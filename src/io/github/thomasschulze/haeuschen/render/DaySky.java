@@ -4,22 +4,18 @@ package io.github.thomasschulze.haeuschen.render;
 import io.github.thomasschulze.haeuschen.animation.Easing;
 
 /**
- * The sunny day's sky: light blue, paler toward the horizon, with a sun whose rays turn slowly. Like the moon, the sun
+ * The sunny day's sky: light blue, paling smoothly toward the bottom, with a sun whose rays turn slowly. Like the moon, the sun
  * drifts slowly to the left and comes round again, so it never stays on one spot. Immutable.
  */
 final class DaySky {
     /** The sun's place in the sky, as a share of the width and height, and its radius as a share of the shorter side. */
     private static final float SUN_X = 0.8f, SUN_Y = 0.13f, SUN_RADIUS = 0.055f;
     static final int RAYS = 12;
-    private static final int HAZE_STEPS = 16;
     /** One turn of the rays, in seconds. */
     private static final float RAY_TURN_SECONDS = 90f;
 
     void draw(Painter painter, float width, float height, float seconds) {
-        painter.fillRoundRect(0, 0, width, height, 0, WeatherPalette.DAY_SKY);
-        for (int i = 1; i <= HAZE_STEPS; i++) {
-            painter.fillRoundRect(0, height * (0.3f + 0.032f * i), width, height, 0, WeatherPalette.DAY_HAZE);
-        }
+        painter.fillVerticalGradient(0, 0, width, height, WeatherPalette.DAY_SKY, WeatherPalette.DAY_SKY_LOW);
         float side = Math.min(width, height);
         float r = SUN_RADIUS * side;
         float cx = Easing.fraction(SUN_X - seconds / StarField.SCROLL_SECONDS) * width, cy = SUN_Y * height;

@@ -34,15 +34,14 @@ public final class NightSceneTest {
     static final CasitaStyle STYLE = CasitaStyle.withBodyColor(0xFF112233);
 
     public static void main(String[] args) {
-        drawsSkyStarsMoonHillShadowAndHouse();
+        drawsSkyStarsMoonAndHouse();
         theHouseIsAsLargeAsTheVoiceSkinsAndSways();
-        theHouseStandsOnTheHill();
-        theShadowShrinksAsItJumps();
+        theHouseFloatsWithoutGround();
         drawsAShootingStarOnlyWhileOneCrosses();
         starsTwinkleAndScroll();
         sunshineIsADaySkyWithTheSun();
         rainFallsBehindAndInFrontOfTheHouse();
-        snowFallsOnASnowyHill();
+        snowFalls();
         cloudsDriftAcross();
         aStormLightsUpWithItsLightning();
         fogHailAndWindShow();
@@ -54,7 +53,7 @@ public final class NightSceneTest {
         return new ShowFrame(null, pose, sway, shootingStar, seconds);
     }
 
-    static void drawsSkyStarsMoonHillShadowAndHouse() {
+    static void drawsSkyStarsMoonAndHouse() {
         Recorder recorder = new Recorder();
         new NightScene().draw(recorder, frame(Pose.NEUTRAL, 0, -1, 1), STYLE, 800, 480);
         assert recorder.depth == 0 : "every save is restored";
@@ -64,8 +63,6 @@ public final class NightSceneTest {
         int last = recorder.circleColors.size() - 1;
         assert recorder.circleColors.get(last) == NightPalette.SKY && recorder.circleColors.get(last - 1) == NightPalette.MOON : "a crescent";
         for (float[] star : recorder.circles) assert star[0] >= 0 && star[0] <= 800 && star[1] >= 0 && star[1] <= 480 : "inside";
-        assert recorder.count("oval " + CasitaRendererTest.Recorder.hex(NightPalette.HILL)) == 1 : "the hill";
-        assert recorder.ovals.size() == 2 : "the hill and the shadow";
         assert recorder.count("outline FF112233") == 1 : "the awake house in its own color";
     }
 
@@ -83,21 +80,15 @@ public final class NightSceneTest {
         }
     }
 
-    static void theHouseStandsOnTheHill() {
-        Recorder recorder = new Recorder();
-        new NightScene().draw(recorder, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
-        float[] hill = recorder.ovals.get(0);
-        assert near(hill[1], recorder.firstY) : "the hill's top is the floor";
-        assert hill[0] < 0 && hill[2] > 1280 && hill[3] > 800 : "it fills the bottom";
-    }
-
-    static void theShadowShrinksAsItJumps() {
-        Recorder standing = new Recorder(), jumping = new Recorder();
-        new NightScene().draw(standing, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
-        new NightScene().draw(jumping, frame(Pose.NEUTRAL.toBuilder().offset(0, -0.2f).build(), 0, -1, 0), STYLE, 1280, 800);
-        float[] low = standing.ovals.get(1), high = jumping.ovals.get(1);
-        assert high[2] - high[0] < 0.8f * (low[2] - low[0]) : "smaller in the air";
-        assert near((low[0] + low[2]) / 2, standing.firstX) : "under the house";
+    static void theHouseFloatsWithoutGround() {
+        for (Weather w : Weather.values()) {
+            Recorder recorder = draw(weather(w, 0, 5));
+            assert recorder.ovals.isEmpty() : w + ": no hill and no shadow, " + recorder.ovals.size();
+        }
+        Recorder resting = new Recorder(), up = new Recorder();
+        new NightScene().draw(resting, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
+        new NightScene().draw(up, frame(Pose.NEUTRAL.toBuilder().offset(0, -0.2f).build(), 0, -1, 0), STYLE, 1280, 800);
+        assert up.firstY < resting.firstY && up.calls.size() == resting.calls.size() : "it rises as in the voice skin, nothing else changes";
     }
 
     static void drawsAShootingStarOnlyWhileOneCrosses() {
@@ -139,10 +130,11 @@ public final class NightSceneTest {
 
     static void sunshineIsADaySkyWithTheSun() {
         Recorder day = draw(weather(Weather.SUNNY, 0, 10));
-        assert day.calls.get(0).equals("roundRect " + CasitaRendererTest.Recorder.hex(WeatherPalette.DAY_SKY)) : day.calls.get(0);
+        assert day.calls.get(0).equals("gradient " + CasitaRendererTest.Recorder.hex(WeatherPalette.DAY_SKY) + " "
+                + CasitaRendererTest.Recorder.hex(WeatherPalette.DAY_SKY_LOW)) : "one smooth blue: " + day.calls.get(0);
+        assert day.count("gradient") == 1;
         assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "line", WeatherPalette.SUN_RAY) == DaySky.RAYS : "the sun and its rays";
         assert inColor(day, "circle", NightPalette.STAR) == 0 && inColor(day, "circle", NightPalette.MOON) == 0 : "no stars, no moon";
-        assert inColor(day, "oval", WeatherPalette.DAY_HILL) == 1 && inColor(day, "oval", NightPalette.HILL) == 0 : "a green hill";
         assert day.count("outline FF112233") == 1 : "the house";
         Recorder star = draw(new ShowFrame(null, Pose.NEUTRAL, 0, 0.5f, 10, Weather.SUNNY, 0));
         assert inColor(star, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star by day";
@@ -172,10 +164,9 @@ public final class NightSceneTest {
         throw new AssertionError("not drawn");
     }
 
-    static void snowFallsOnASnowyHill() {
+    static void snowFalls() {
         Recorder snow = draw(weather(Weather.SNOW, 0, 4));
         assert inColor(snow, "circle", WeatherPalette.SNOW) == WeatherLayers.SNOW : "flakes";
-        assert inColor(snow, "oval", WeatherPalette.SNOW_HILL) == 1 && inColor(snow, "oval", NightPalette.HILL) == 0 : "a snowy hill";
         float[] before = draw(weather(Weather.SNOW, 0, 4)).circles.get(StarField.STAR_COUNT + 2 + 30);
         float[] after = draw(weather(Weather.SNOW, 0, 5)).circles.get(StarField.STAR_COUNT + 2 + 30);
         assert after[1] != before[1] : "flakes fall";

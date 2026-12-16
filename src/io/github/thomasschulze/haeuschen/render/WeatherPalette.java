@@ -3,18 +3,12 @@ package io.github.thomasschulze.haeuschen.render;
 
 /** The colors of the screensaver's weather: the sunny day, clouds, fog, rain, snow, hail, wind and lightning. */
 final class WeatherPalette {
-    static final int DAY_SKY = 0xFF7CC6EE;
-    /** Laid over the lower day sky in a few steps, so it pales toward the horizon. */
-    static final int DAY_HAZE = 0x0BFFFFFF;
+    /** The day sky, deep blue at the top and paling toward the bottom of the screen. */
+    static final int DAY_SKY = 0xFF6FBFEC;
+    static final int DAY_SKY_LOW = 0xFFC6E9F8;
     static final int SUN = 0xFFFFD54A;
     static final int SUN_GLOW = 0x40FFE07A;
     static final int SUN_RAY = 0xE6FFDF6E;
-    static final int DAY_HILL = 0xFF62B65E;
-    static final int DAY_HILL_RIM = 0x66E8FFD8;
-    static final int DAY_SHADOW = 0x59000000;
-    /** A hill under snow, by night. */
-    static final int SNOW_HILL = 0xFF8C98B4;
-    static final int SNOW_HILL_RIM = 0x80F2F6FF;
     /** Night clouds, lit faintly: thin ones lighter, heavy ones darker. */
     static final int LIGHT_CLOUD = 0xFF39445F;
     static final int HEAVY_CLOUD = 0xFF262E44;

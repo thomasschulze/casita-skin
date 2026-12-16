@@ -5,7 +5,7 @@ import io.github.thomasschulze.haeuschen.animation.Easing;
 import java.util.Random;
 
 /**
- * Fog: wide, translucent bands drifting slowly sideways over the lower sky and the hill. The lowest drifts in front
+ * Fog: wide, translucent bands drifting slowly sideways over the lower half of the sky. The lowest drifts in front
  * of the house, faint enough to keep it easy to see. The same bands every time. Immutable.
  */
 final class FogBands {

@@ -31,8 +31,8 @@ liefert Kiosk Satellite keinen Pegel; dann spricht das Häuschen mit künstliche
 ## Bildschirmschoner
 
 **Häuschen unter Sternen** zeigt das Häuschen genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
-Farbe auf einem Hügel unter einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel. Zwischen den
-Auftritten steht es ruhig da wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die Augen wandern. Nach jeder
+Farbe schwebend wie dort vor einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel. Zwischen den
+Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die Augen wandern. Nach jeder
 Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
 
 | Auftritt | Was passiert |
@@ -71,14 +71,14 @@ nicht erreichbar ist oder die Entität keinen Zustand hat, bleibt es beim Sterne
 
 | Wetter in Home Assistant | Himmel | Häuschen |
 | --- | --- | --- |
-| `sunny` | Taghimmel in Hellblau mit Sonne und sich langsam drehenden Strahlen, grüner Hügel | fröhlich |
-| `snowy` | Schneeflocken tanzen herab, ein paar helle Wolken, verschneiter Hügel | fröhlich, schaut den Flocken nach |
+| `sunny` | Taghimmel in Hellblau mit Sonne und sich langsam drehenden Strahlen | fröhlich |
+| `snowy` | Schneeflocken tanzen herab, ein paar helle Wolken | fröhlich, schaut den Flocken nach |
 | `rainy`, `pouring` | dunkle Wolken und Regen, bei `pouring` dichter und kräftiger | traurig |
 | `lightning`, `lightning-rainy` | Gewitter: viele Wolken, Regen, Blitze erhellen den Himmel | traurig, zuckt bei jedem Blitz zusammen |
 | `hail` | Hagelkörner prasseln schnell herab | traurig |
 | `snowy-rainy` | Regen und Schnee gemischt | traurig |
 | `partlycloudy`, `cloudy` | ziehende Wolken, bei `cloudy` mehr und dunklere | wie immer |
-| `fog` | Nebelschwaden ziehen über Hügel und Himmel | wie immer |
+| `fog` | Nebelschwaden ziehen über den unteren Himmel | wie immer |
 | `windy`, `windy-variant` | Windlinien wehen über den Himmel, Wolken ziehen schnell | wie immer |
 | `clear-night` | klarer Sternenhimmel | wie immer |
 
@@ -165,7 +165,7 @@ wandert (braucht Pillow).
 | Paket | Aufgabe |
 | --- | --- |
 | `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`. Für den Bildschirmschoner die Auftritte (`Trick`, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt |
-| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen und Noten für den Bildschirmschoner; `NightScene` zeichnet ihn mit Sternenhimmel, Sternschnuppe und Hügel, `WeatherLayers` das Wetter darin (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
+| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen und Noten für den Bildschirmschoner; `NightScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLayers` das Wetter darin (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
 | `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
 | `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht beides an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |

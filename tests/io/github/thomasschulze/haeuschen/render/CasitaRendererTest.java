@@ -24,6 +24,7 @@ public final class CasitaRendererTest {
         public void fillArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, int argb) { calls.add("arc " + hex(argb)); }
         public void strokeArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, float width, int argb) { calls.add("strokeArc " + hex(argb)); }
         public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) { calls.add("line " + hex(argb)); }
+        public void fillVerticalGradient(float left, float top, float right, float bottom, int topArgb, int bottomArgb) { calls.add("gradient " + hex(topArgb) + " " + hex(bottomArgb)); }
         static String hex(int argb) { return String.format("%08X", argb); }
         long count(String prefix) { return calls.stream().filter(c -> c.startsWith(prefix)).count(); }
     }

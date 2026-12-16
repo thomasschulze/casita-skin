@@ -6,11 +6,13 @@ import io.github.thomasschulze.haeuschen.render.Painter;
 import io.github.thomasschulze.haeuschen.render.PathSink;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayDeque;
@@ -57,6 +59,11 @@ final class Java2DPainter implements Painter {
     }
     @Override public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) {
         stroke(new Line2D.Float(x1, y1, x2, y2), width, argb);
+    }
+
+    @Override public void fillVerticalGradient(float left, float top, float right, float bottom, int topArgb, int bottomArgb) {
+        graphics.setPaint(new GradientPaint(0, top, new Color(topArgb, true), 0, bottom, new Color(bottomArgb, true)));
+        graphics.fill(new Rectangle2D.Float(left, top, right - left, bottom - top));
     }
 
     private void fill(java.awt.Shape shape, int argb) {

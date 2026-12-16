@@ -4,8 +4,8 @@ package io.github.thomasschulze.haeuschen.render;
 import io.github.thomasschulze.haeuschen.animation.Weather;
 
 /**
- * Draws the weather around the house in three layers: in the sky behind the hill (clouds, wind, lightning), on the
- * hill behind the house (rain, snow, hail and fog) and a little in front of the house. Also says how much of the
+ * Draws the weather around the house in three layers: high in the sky (clouds, wind, lightning), around and behind
+ * the house (rain, snow, hail and fog) and a little in front of the house. Also says how much of the
  * night sky's stars and moon show through. Everything is worked out from the clock and allocates nothing per frame.
  * Immutable.
  */
@@ -38,7 +38,7 @@ final class WeatherLayers {
         }
     }
 
-    /** Clouds, wind and lightning in the sky, behind the hill. */
+    /** Clouds, wind and lightning high in the sky. */
     void drawSky(Painter painter, Weather weather, float lightningFlash, float width, float height, float seconds) {
         switch (weather) {
             case PARTLY_CLOUDY: clouds.draw(painter, width, height, seconds, 3, 1, WeatherPalette.LIGHT_CLOUD); break;
@@ -60,7 +60,7 @@ final class WeatherLayers {
         }
     }
 
-    /** What falls or drifts on the hill behind the house. */
+    /** What falls or drifts behind the house. */
     void drawBehindHouse(Painter painter, Weather weather, float width, float height, float seconds) {
         falling(painter, weather, width, height, seconds, false);
         if (weather == Weather.FOG) fog.draw(painter, width, height, seconds, false);
