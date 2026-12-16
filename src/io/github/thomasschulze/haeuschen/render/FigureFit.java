@@ -21,9 +21,18 @@ public final class FigureFit {
         this.houseWidth = houseWidth;
     }
 
-    /** The fit inside the box at {@code left}, {@code top}, with {@code padding} as a share of its shorter side. */
-    public static FigureFit within(float left, float top, float width, float height, float padding) {
-        float inset = Math.min(width, height) * padding;
+    /**
+     * The fit inside the box from {@code left}, {@code top} to {@code right}, {@code bottom}, the same edges
+     * {@link Painter} takes, with {@code paddingFraction} as a share of the box's shorter side, such as
+     * {@link #FULL_SCREEN_PADDING}.
+     */
+    public static FigureFit within(float left, float top, float right, float bottom, float paddingFraction) {
+        if (!(paddingFraction >= 0)) {
+            throw new IllegalArgumentException("paddingFraction must not be negative, was " + paddingFraction);
+        }
+        float width = Math.max(0, right - left);
+        float height = Math.max(0, bottom - top);
+        float inset = Math.min(width, height) * paddingFraction;
         float house = Math.max(0, Math.min((width - 2 * inset) / CasitaGeometry.FIGURE_WIDTH, (height - 2 * inset) / CasitaGeometry.FIGURE_HEIGHT));
         return new FigureFit(left + width / 2, top + height / 2 + CasitaGeometry.FIGURE_DROP * house, house);
     }

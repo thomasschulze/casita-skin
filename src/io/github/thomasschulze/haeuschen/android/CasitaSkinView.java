@@ -48,15 +48,15 @@ final class CasitaSkinView extends View {
         int width = getWidth(), height = getHeight();
         VoiceAppearance appearance = state.appearance();
         boolean dark = appearance.isDark(theme.isDark());
-        float padding;
+        float paddingFraction;
         if (look == Look.DOCKED) {
             background.drawCard(canvas, width, height, theme.px(CARD_RADIUS_DP), Math.max(1, theme.px(1) / 2f), dark);
-            padding = FigureFit.DOCKED_PADDING;
+            paddingFraction = FigureFit.DOCKED_PADDING;
         } else {
             background.drawBackdrop(canvas, width, height, dark, appearance.backdropOpacity());
-            padding = FigureFit.FULL_SCREEN_PADDING;
+            paddingFraction = FigureFit.FULL_SCREEN_PADDING;
         }
-        renderer.drawFitted(painter.on(canvas), poses.poseAt(SystemClock.uptimeMillis()), style(), 0, 0, width, height, padding);
+        renderer.draw(painter.on(canvas), poses.poseAt(SystemClock.uptimeMillis()), style(), FigureFit.within(0, 0, width, height, paddingFraction));
         // Draws again next frame while it is attached; KS removes the view when the overlay hides.
         if (isAttachedToWindow()) postInvalidateOnAnimation();
     }

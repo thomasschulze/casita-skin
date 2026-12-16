@@ -8,12 +8,8 @@ public final class CasitaRenderer {
     private final FaceRenderer face = new FaceRenderer();
     private final AccentRenderer accents = new AccentRenderer();
 
-    /**
-     * Draws the house as large as its whole figure fits the box, inside {@code padding} as a share of the box's
-     * shorter side, such as {@link FigureFit#FULL_SCREEN_PADDING}. See {@link FigureFit}.
-     */
-    public void drawFitted(Painter painter, Pose pose, CasitaStyle style, float left, float top, float width, float height, float padding) {
-        FigureFit fit = FigureFit.within(left, top, width, height, padding);
+    /** Draws the house where {@code fit} places it, such as {@code FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING)}. */
+    public void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit) {
         draw(painter, pose, style, fit.centerX(), fit.centerY(), fit.houseWidth());
     }
 

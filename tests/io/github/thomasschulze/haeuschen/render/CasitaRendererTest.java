@@ -63,7 +63,8 @@ public final class CasitaRendererTest {
 
     static void fitsTheFigureInsideThePadding() {
         // Wide box: the height limits the figure.
-        FigureFit wide = FigureFit.within(10, 20, 1000, 400, FigureFit.FULL_SCREEN_PADDING);
+        // The box runs from left, top to right, bottom, like Painter: 1000 by 400 here.
+        FigureFit wide = FigureFit.within(10, 20, 1010, 420, FigureFit.FULL_SCREEN_PADDING);
         float inner = 400 - 2 * 400 * FigureFit.FULL_SCREEN_PADDING;
         assert near(wide.houseWidth(), inner / CasitaGeometry.FIGURE_HEIGHT) : wide.houseWidth();
         assert near(wide.centerX(), 510) && wide.centerY() > 220 : "centered, the house a little low: " + wide.centerY();
@@ -72,9 +73,16 @@ public final class CasitaRendererTest {
         FigureFit tall = FigureFit.within(0, 0, 300, 900, FigureFit.DOCKED_PADDING);
         assert near(tall.houseWidth() * CasitaGeometry.FIGURE_WIDTH, 300 - 2 * 300 * FigureFit.DOCKED_PADDING);
         assert FigureFit.within(0, 0, 10, 10, 0.6f).houseWidth() == 0 : "no room, no house";
+        assert FigureFit.within(50, 50, 10, 10, FigureFit.FULL_SCREEN_PADDING).houseWidth() == 0 : "an inverted box has no room";
+        try {
+            FigureFit.within(0, 0, 100, 100, -0.1f);
+            assert false : "a negative padding is refused";
+        } catch (IllegalArgumentException expected) {
+            assert expected.getMessage().contains("-0.1") : expected.getMessage();
+        }
 
         Recorder fitted = new Recorder();
-        new CasitaRenderer().drawFitted(fitted, Pose.NEUTRAL, CasitaStyle.withBodyColor(0xFF000000), 10, 20, 1000, 400, FigureFit.FULL_SCREEN_PADDING);
+        new CasitaRenderer().draw(fitted, Pose.NEUTRAL, CasitaStyle.withBodyColor(0xFF000000), wide);
         assert near(fitted.firstX, wide.centerX()) && near(fitted.firstY, wide.centerY() + CasitaGeometry.FLOOR_Y * wide.houseWidth());
     }
 

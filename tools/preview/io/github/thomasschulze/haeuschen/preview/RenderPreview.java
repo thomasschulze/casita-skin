@@ -124,7 +124,7 @@ public final class RenderPreview {
             g.setPaint(new GradientPaint(0, 0, new Color(SkinPalette.LIGHT_BACKDROP_TOP, true), 0, height, new Color(SkinPalette.LIGHT_BACKDROP_BOTTOM, true)));
         }
         g.fillRect(0, 0, width, height);
-        RENDERER.drawFitted(new Java2DPainter(g), pose, STYLE, 0, 0, width, height, FigureFit.FULL_SCREEN_PADDING);
+        RENDERER.draw(new Java2DPainter(g), pose, STYLE, FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING));
         g.dispose();
         return image;
     }
