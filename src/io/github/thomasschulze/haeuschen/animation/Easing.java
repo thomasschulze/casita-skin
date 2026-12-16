@@ -33,7 +33,7 @@ public final class Easing {
     }
 
     /** A sine wave from -1 to 1 with the given period. */
-    static float wave(float seconds, float periodSeconds) {
+    public static float wave(float seconds, float periodSeconds) {
         return (float) Math.sin(2 * Math.PI * seconds / periodSeconds);
     }
 }

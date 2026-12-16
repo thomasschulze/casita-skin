@@ -12,7 +12,7 @@ public final class NightScene {
     private final CasitaRenderer casita = new CasitaRenderer();
 
     /** Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver. */
-    public void draw(Painter painter, float width, float height, NapFrame frame, CasitaStyle style) {
+    public void draw(Painter painter, NapFrame frame, CasitaStyle style, float width, float height) {
         painter.fillRoundRect(0, 0, width, height, 0, NightPalette.SKY);
         stars.draw(painter, width, height, frame.seconds());
         float box = Math.min(width, height) * FIGURE_SHARE;

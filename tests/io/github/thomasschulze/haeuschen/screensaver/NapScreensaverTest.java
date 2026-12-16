@@ -7,7 +7,7 @@ import java.util.List;
 import me.jxl.kiosk.plugins.OverlayFactory;
 import me.jxl.kiosk.plugins.PluginHost;
 
-public final class CasitaScreensaverTest {
+public final class NapScreensaverTest {
     static final class Host implements PluginHost {
         final List<String> logs = new ArrayList<>();
         String key, title;
@@ -27,13 +27,13 @@ public final class CasitaScreensaverTest {
     public static void main(String[] args) {
         publishesTheView();
         olderHostsOnlyLogIt();
-        System.out.println("CasitaScreensaverTest passed");
+        System.out.println("NapScreensaverTest passed");
     }
 
     static void publishesTheView() {
         Host host = new Host();
         OverlayFactory views = (context, theme) -> null;
-        CasitaScreensaver.publish(host, views);
+        NapScreensaver.publish(host, views);
         assert host.key.matches("[a-z][a-z0-9_]{0,39}") : "a valid screensaver key: " + host.key;
         assert !host.title.trim().isEmpty() && host.title.length() <= 80 : host.title;
         assert host.title.getBytes(StandardCharsets.UTF_8).length > 0;
@@ -43,7 +43,7 @@ public final class CasitaScreensaverTest {
     static void olderHostsOnlyLogIt() {
         Host host = new Host();
         host.older = true;
-        CasitaScreensaver.publish(host, (context, theme) -> null);
+        NapScreensaver.publish(host, (context, theme) -> null);
         assert host.key == null && host.logs.size() == 1 : host.logs;
     }
 }

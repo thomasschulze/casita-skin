@@ -6,7 +6,6 @@ import android.graphics.Canvas;
 import android.os.SystemClock;
 import android.view.View;
 import io.github.thomasschulze.haeuschen.render.CasitaRenderer;
-import io.github.thomasschulze.haeuschen.render.CasitaStyle;
 import io.github.thomasschulze.haeuschen.render.FigureFit;
 import io.github.thomasschulze.haeuschen.skin.LiveSkinState;
 import io.github.thomasschulze.haeuschen.skin.Look;
@@ -27,8 +26,8 @@ final class CasitaSkinView extends View {
     private final CasitaRenderer renderer;
     private final CanvasPainter painter = new CanvasPainter();
     private final SkinBackground background = new SkinBackground();
+    private final HouseStyle houseStyle = new HouseStyle();
     private KsTheme theme;
-    private CasitaStyle style;
 
     CasitaSkinView(Context context, KsTheme theme, Look look, LiveSkinState state, PoseSource poses, CasitaRenderer renderer) {
         super(context);
@@ -56,14 +55,8 @@ final class CasitaSkinView extends View {
             background.drawBackdrop(canvas, width, height, dark, appearance.backdropOpacity());
             paddingFraction = FigureFit.FULL_SCREEN_PADDING;
         }
-        renderer.draw(painter.on(canvas), poses.poseAt(SystemClock.uptimeMillis()), style(), FigureFit.within(0, 0, width, height, paddingFraction));
+        renderer.draw(painter.on(canvas), poses.poseAt(SystemClock.uptimeMillis()), houseStyle.of(state.settings()), FigureFit.within(0, 0, width, height, paddingFraction));
         // Draws again next frame while it is attached; KS removes the view when the overlay hides.
         if (isAttachedToWindow()) postInvalidateOnAnimation();
-    }
-
-    private CasitaStyle style() {
-        int color = state.settings().houseColor().orElse(CasitaStyle.DEFAULT_BODY_COLOR);
-        if (style == null || style.bodyColor() != color) style = CasitaStyle.withBodyColor(color);
-        return style;
     }
 }

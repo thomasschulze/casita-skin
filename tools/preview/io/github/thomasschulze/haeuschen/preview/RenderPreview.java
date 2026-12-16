@@ -91,11 +91,11 @@ public final class RenderPreview {
         }
     }
 
-    /** When the eyes first open, found by running the screensaver's animation with the same seed. */
+    /** When the house first dozes, found by running the screensaver's animation with the same seed. */
     private static long firstDoze() {
         NapAnimator animator = new NapAnimator(new Random(NAP_SEED));
         for (long ms = 0; ms < 600_000; ms += NAP_STEP_MS) {
-            if (animator.frameAt(ms).pose().eyeOpenness() > 0.3f) return ms;
+            if (animator.frameAt(ms).phase() == Phase.DOZING) return ms;
         }
         throw new IllegalStateException("The house never dozed");
     }
@@ -103,7 +103,7 @@ public final class RenderPreview {
     private static BufferedImage night(int width, int height, NapFrame frame) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
-        NIGHT.draw(new Java2DPainter(g), width, height, frame, STYLE);
+        NIGHT.draw(new Java2DPainter(g), frame, STYLE, width, height);
         g.dispose();
         return image;
     }

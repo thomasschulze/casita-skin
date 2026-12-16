@@ -38,6 +38,7 @@ public final class NapAnimatorTest {
         NapAnimator animator = new NapAnimator(new Random(5));
         NapFrame asleep = animator.frameAt(0);
         for (long ms = 0; ms < 3000; ms += 16) asleep = animator.frameAt(ms);
+        assert asleep.phase() == Phase.SLEEPING;
         assert asleep.pose().eyeOpenness() < 0.05f && asleep.pose().snoreVisibility() > 0.9f : "asleep at first";
         // The gesture itself: open, but well short of awake, and drawn as eyes rather than closed lines (0.25).
         Pose dozing = new DozingGesture().target(new Moment(2, 0, 0, 0));
@@ -46,9 +47,13 @@ public final class NapAnimatorTest {
         assert dozing.mouth() == MouthShape.SOFT_SMILE;
         // Through the animator: some frame of the first doze has its eyes open to the slit.
         float widest = 0;
+        boolean dozed = false;
         for (long ms = 3000; ms < NapSchedule.MAX_SLEEP_MS + NapSchedule.MAX_DOZE_MS; ms += 16) {
-            widest = Math.max(widest, animator.frameAt(ms).pose().eyeOpenness());
+            NapFrame frame = animator.frameAt(ms);
+            widest = Math.max(widest, frame.pose().eyeOpenness());
+            dozed |= frame.phase() == Phase.DOZING;
         }
+        assert dozed : "the frame says when it dozes";
         assert widest > 0.4f && widest <= DozingGesture.EYE_SLIT + 0.01f : "opens to the slit while dozing: " + widest;
     }
 

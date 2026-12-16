@@ -9,20 +9,20 @@ import java.util.Random;
  * stays on one spot, and each star twinkles at its own pace. The same sky every time. Immutable.
  */
 final class StarField {
-    static final int STARS = 70;
+    static final int STAR_COUNT = 70;
     /** One trip across the screen, in seconds. */
     static final float SCROLL_SECONDS = 600f;
     private static final long SEED = 20261216L;
     /** The moon's place in the sky, as a share of the width and height, and its radius as a share of the shorter side. */
     private static final float MOON_X = 0.78f, MOON_Y = 0.2f, MOON_RADIUS = 0.045f;
 
-    /** x and y as shares of the screen, radius as a share of its shorter side, twinkle period in seconds and phase. */
-    private final float[] x = new float[STARS], y = new float[STARS], radius = new float[STARS];
-    private final float[] period = new float[STARS], phase = new float[STARS];
+    /** x and y as shares of the screen, radius as a share of its shorter side, twinkle period in seconds and phase as a share of it. */
+    private final float[] x = new float[STAR_COUNT], y = new float[STAR_COUNT], radius = new float[STAR_COUNT];
+    private final float[] period = new float[STAR_COUNT], phase = new float[STAR_COUNT];
 
     StarField() {
         Random random = new Random(SEED);
-        for (int i = 0; i < STARS; i++) {
+        for (int i = 0; i < STAR_COUNT; i++) {
             x[i] = random.nextFloat();
             y[i] = random.nextFloat();
             // Mostly tiny stars, a few bright ones.
@@ -36,8 +36,8 @@ final class StarField {
     void draw(Painter painter, float width, float height, float seconds) {
         float side = Math.min(width, height);
         float scroll = seconds / SCROLL_SECONDS;
-        for (int i = 0; i < STARS; i++) {
-            float twinkle = 0.5f + 0.5f * (float) Math.sin(2 * Math.PI * (seconds / period[i] + phase[i]));
+        for (int i = 0; i < STAR_COUNT; i++) {
+            float twinkle = 0.5f + 0.5f * Easing.wave(seconds + phase[i] * period[i], period[i]);
             int color = Colors.fade(NightPalette.STAR, 0.3f + 0.7f * twinkle);
             painter.fillCircle(Easing.fraction(x[i] - scroll) * width, y[i] * height, radius[i] * side, color);
         }

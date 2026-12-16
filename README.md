@@ -109,8 +109,8 @@ wandert (braucht Pillow).
 | --- | --- |
 | `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`. Für den Bildschirmschoner `NapAnimator`: Schlafen und Dösen im Wechsel, das Schweben; ergibt je Bild einen `NapFrame` |
 | `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek; `NightScene` zeichnet den Bildschirmschoner mit Sternenhimmel |
-| `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay |
-| `screensaver` | bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz |
+| `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SkinSettings` hält die Einstellungen des Plugins für Voice-Skin und Bildschirmschoner |
+| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz, und reicht mit `NapFrameSource` die Einstellungen an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |
 
 `HaeuschenPlugin` setzt die Teile nur zusammen. Die Tests unter `tests/` laufen ohne Gerät.

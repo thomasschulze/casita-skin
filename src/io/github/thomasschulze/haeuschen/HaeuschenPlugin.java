@@ -2,10 +2,11 @@
 package io.github.thomasschulze.haeuschen;
 
 import io.github.thomasschulze.haeuschen.android.CasitaOverlayLooks;
-import io.github.thomasschulze.haeuschen.android.NapScreensaverViews;
+import io.github.thomasschulze.haeuschen.android.NapScreensaverFactory;
 import io.github.thomasschulze.haeuschen.animation.CasitaAnimator;
 import io.github.thomasschulze.haeuschen.animation.NapAnimator;
-import io.github.thomasschulze.haeuschen.screensaver.CasitaScreensaver;
+import io.github.thomasschulze.haeuschen.screensaver.NapFrameSource;
+import io.github.thomasschulze.haeuschen.screensaver.NapScreensaver;
 import io.github.thomasschulze.haeuschen.skin.LiveSkinState;
 import io.github.thomasschulze.haeuschen.skin.PoseSource;
 import io.github.thomasschulze.haeuschen.skin.SkinSettings;
@@ -25,12 +26,13 @@ public final class HaeuschenPlugin implements KioskPlugin {
     private final VoiceSkinSession session = new VoiceSkinSession(
             state, new CasitaOverlayLooks(state, new PoseSource(state, new CasitaAnimator(new Random()))));
     /** The screensaver has its own animation, so it sleeps on undisturbed while the voice skin draws a turn. */
-    private final NapScreensaverViews screensaver = new NapScreensaverViews(new NapAnimator(new Random()), state::settings);
+    private final NapScreensaverFactory screensaver = new NapScreensaverFactory(
+            new NapFrameSource(state::settings, new NapAnimator(new Random())), state::settings);
 
     @Override public void start(PluginHost host, Map<String, Object> settings) {
         configure(settings);
         session.start(host);
-        CasitaScreensaver.publish(host, screensaver);
+        NapScreensaver.publish(host, screensaver);
     }
 
     @Override public void configure(Map<String, Object> settings) {

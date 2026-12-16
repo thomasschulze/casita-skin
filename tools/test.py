@@ -26,7 +26,8 @@ tests = [
     'io.github.thomasschulze.haeuschen.animation.NapAnimatorTest',
     'io.github.thomasschulze.haeuschen.render.CasitaRendererTest',
     'io.github.thomasschulze.haeuschen.render.NightSceneTest',
-    'io.github.thomasschulze.haeuschen.screensaver.CasitaScreensaverTest',
+    'io.github.thomasschulze.haeuschen.screensaver.NapScreensaverTest',
+    'io.github.thomasschulze.haeuschen.screensaver.NapFrameSourceTest',
     'io.github.thomasschulze.haeuschen.skin.VoiceSkinSessionTest',
     'io.github.thomasschulze.haeuschen.skin.SkinSettingsTest',
 ]

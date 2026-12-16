@@ -16,6 +16,8 @@ public enum Phase {
     /**
      * Half awake between two naps, as the screensaver shows it: eyes a slit, it looks around, then sleeps again. Voice
      * Satellite's states never lead here.
+     *
+     * @see NapAnimator
      */
     DOZING
 }

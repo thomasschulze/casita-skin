@@ -28,7 +28,7 @@ public final class NapAnimator {
     public NapFrame frameAt(long nowMillis) {
         if (startedAt == Long.MIN_VALUE) startedAt = nowMillis;
         float seconds = Math.max(0, nowMillis - startedAt) / 1000f;
-        Pose pose = casita.poseAt(nowMillis, schedule.phaseAt(nowMillis), 0, MouthDrive.VOICE_LEVEL);
-        return new NapFrame(pose, DriftPath.xAt(seconds), DriftPath.yAt(seconds), seconds);
+        Phase phase = schedule.phaseAt(nowMillis);
+        return new NapFrame(phase, casita.poseAt(nowMillis, phase), DriftPath.xAt(seconds), DriftPath.yAt(seconds), seconds);
     }
 }
