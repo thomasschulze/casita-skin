@@ -20,4 +20,6 @@ public interface Painter {
     void fillArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, int argb);
     void strokeArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, float width, int argb);
     void strokeLine(float x1, float y1, float x2, float y2, float width, int argb);
+    /** Fills the box with a smooth blend from {@code topArgb} along its top edge to {@code bottomArgb} along its bottom edge. */
+    void fillVerticalGradient(float left, float top, float right, float bottom, int topArgb, int bottomArgb);
 }

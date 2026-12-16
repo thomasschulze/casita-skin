@@ -32,6 +32,48 @@ public final class Easing {
         return value - (float) Math.floor(value);
     }
 
+    /** 0 below 0, 1 above 1 and an S-curve between, with no jump in speed at either end. */
+    static float smooth(float progress) {
+        float t = clamp01(progress);
+        return t * t * (3 - 2 * t);
+    }
+
+    /**
+     * How far an act's effect is in at {@code ms} of {@code durationMs}: it eases in over {@code inMs}, holds at 1 and
+     * eases out over the last {@code outMs}, so it starts and ends at rest.
+     */
+    static float window(long ms, long durationMs, long inMs, long outMs) {
+        return Math.min(smooth(ms / (float) inMs), smooth((durationMs - ms) / (float) outMs));
+    }
+
+    /**
+     * A shake that dies away after something happened: a wave of {@code amplitude} and {@code periodSeconds} that
+     * fades out over {@code decayMs}, starting {@code afterMs} after the event; 0 before it.
+     */
+    static float settle(long afterMs, float amplitude, float periodSeconds, long decayMs) {
+        if (afterMs <= 0) return 0;
+        return amplitude * wave(afterMs / 1000f, periodSeconds) * (1 - smooth(afterMs / (float) decayMs));
+    }
+
+    /** {@code from} moved toward {@code to} by {@code amount}, 0 to 1. */
+    static float mix(float from, float to, float amount) {
+        return from + (to - from) * clamp01(amount);
+    }
+
+    /**
+     * A number from 0 to just under 1 that looks random but is always the same for the same {@code n} and
+     * {@code salt}, so things read off a clock need no state. A different salt gives a different pattern.
+     */
+    public static float noise(int n, int salt) {
+        int h = n * 0x9E3779B1 + salt * 0x85EBCA77;
+        h ^= h >>> 16;
+        h *= 0x7FEB352D;
+        h ^= h >>> 15;
+        h *= 0x846CA68B;
+        h ^= h >>> 16;
+        return (h >>> 8) / (float) (1 << 24);
+    }
+
     /** A sine wave from -1 to 1 with the given period. */
     public static float wave(float seconds, float periodSeconds) {
         return (float) Math.sin(2 * Math.PI * seconds / periodSeconds);

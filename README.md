@@ -6,7 +6,8 @@ animiertes Häuschen zeigt. Es sieht aus wie das Häuschen („Casita“) der ES
 als kleine Karte am unteren Rand.
 
 Das Häuschen bewegt beim Sprechen den Mund zur Antwort und macht zu jedem Schritt eine passende Geste. Dazu bringt
-das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem das Häuschen unter Sternen schläft.
+das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem das Häuschen unter Sternen schwebt, zwischendurch
+kleine Auftritte hat und auf Wunsch das [Wetter](#wetter) zeigt und mitfühlt.
 
 ![Häuschen beim Sprechen](assets/voice-skin.webp)
 
@@ -29,21 +30,82 @@ liefert Kiosk Satellite keinen Pegel; dann spricht das Häuschen mit künstliche
 
 ## Bildschirmschoner
 
-**Schlafendes Häuschen** zeigt das Häuschen nachts: Es schläft grau unter funkelnden Sternen und einer Mondsichel,
-atmet tief, und „z“ steigen auf. Alle 40 bis 90 Sekunden döst es für ein paar Sekunden: Es öffnet die Augen einen
-Spalt, wird wieder etwas farbig, schaut sich um und schläft weiter. Dabei schwebt es langsam über den ganzen Bildschirm,
-und der Himmel zieht in zehn Minuten einmal vorbei, damit sich nichts ins Display einbrennt.
+Die **Häuschen-Show** zeigt das Häuschen genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
+Farbe schwebend wie dort vor einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel, die still oben
+rechts steht. Zwischen den Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die
+Augen wandern. Nach jeder Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
 
-![Schlafendes Häuschen](docs/screensaver.webp)
+| Auftritt | Was passiert |
+| --- | --- |
+| Plaudern | hüpft wie beim Wake Word, hört mit Schallwellen zu, denkt mit Denkblasen nach und plaudert mit nickendem Mund, wie eine Sprachrunde im Voice-Skin |
+| Nickerchen | schläft grau mit „z“ ein, döst kurz mit halb offenen Augen und wacht mit einem Hüpfer auf |
+| Niesen | lehnt sich zurück und holt Luft, „hatschi“ nach vorn mit zugekniffenen Augen, schüttelt sich |
+| Tanzen | wippt und wiegt sich im Takt, Augen glücklich zu, Musiknoten steigen auf |
+| Gähnen | streckt sich lang mit großem, rundem Mund und geschlossenen Augen, schüttelt die Müdigkeit ab |
+| Salto | geht in die Knie, springt einen Salto um seine Mitte und landet gestaucht |
+| Zwinkern | schaut dich an, zwinkert mit einem Auge und schickt Herzchen |
+| Sternschnuppe | eine Sternschnuppe zieht über den Himmel, das Häuschen schaut ihr mit großen Augen nach und wünscht sich mit geschlossenen Augen etwas |
+| Schluckauf | hüpft ein paar Mal plötzlich hoch, mit großen Augen und kleinem „o“ |
+| Staunen | „Wow!“: zuckt mit einem kleinen Hüpfer zurück, reckt sich, macht riesige Augen und einen runden Mund, um das Dach funkeln goldene Sternchen, dann lächelt es glücklich |
+| Grübeln | denkt ganz angestrengt nach: schaut mit „hmm“ nach oben, kneift die Augen zusammen, wiegt sich schwer, presst sich zusammen, ein Schweißtropfen läuft die Wand hinunter, Dampf steigt aus dem Dach, die Denkblasen wippen immer schneller, bis eine Glühbirne über dem Dach aufleuchtet: „Aha!“ mit großen Augen, Grinsen und Hüpfer |
 
-Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Schlafendes Häuschen (Häuschen)**,
+![Häuschen-Show beim Zwinkern](docs/screensaver.webp)
+
+Gegen Einbrennen wiegt sich das ganze Häuschen sehr langsam ein Stück nach links und rechts, und die Sterne ziehen in
+zehn Minuten einmal vorbei. Sonne und Mond stehen still. Wer mehr Schutz will, schaltet in Kiosk Satellite zusätzlich
+die Pixelverschiebung des Bildschirmschoners ein.
+
+Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Häuschen-Show (Häuschen)**,
 auch in einem Zeitplan-Eintrag. Wann er startet, wie hell er ist und wodurch er endet, bestimmt wie immer Kiosk
-Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Er folgt den Einstellungen **Farbe des Häuschens**
-(die Farbe kommt beim Dösen durch) und **Gesten** (aus atmet und wiegt es sich nicht, schwebt aber weiter, weil das das
-Display schont). Der Himmel ist immer dunkel, unabhängig vom Theme.
+Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Der Himmel ist dunkel, unabhängig vom Theme; nur
+wenn eine Wetter-Entität Sonnenschein meldet, wird er zum Taghimmel.
+Wer ihn schon als **Schlafendes Häuschen** gewählt hatte, behält die Auswahl: Der Bildschirmschoner hat nur einen
+neuen Namen.
+
+### Nachtruhe
+
+Nachts schläft das Häuschen meistens: grau, mit geschlossenen Augen und „z“, die aufsteigen. Ab und zu schaut es sich
+mitten in der Pause verschlafen mit halb offenen Augen um und schläft wieder ein. Die Pausen sind viermal so lang
+(mindestens eine Minute), und es kommen nur die leisen Auftritte **Gähnen** und **Sternschnuppe** (die nur am
+Nachthimmel); für sie wacht es dösend auf, spielt sie und schläft wieder ein. Alle anderen Auftritte warten auf den
+Morgen. Bricht die Nacht an, döst das Häuschen langsam ein; morgens wacht es mit einem Hüpfer auf. Ein laufender
+Auftritt spielt noch zu Ende. Das Wetter bleibt am Himmel wie immer; im Schlaf zeigt das Häuschen seine Stimmung nur
+leise: im Regen ein trauriger Mund, aber keine Tränen, keine Freudenhüpfer, und bei Blitzen zuckt es nur kurz.
+
+Die Nacht richtet sich nach der Uhr und der Zeitzone des Geräts: Standard ist von 22 bis 7 Uhr, auch über Mitternacht
+hinweg. Sind Beginn und Ende gleich oder ist **Nachtruhe** aus, ist das Häuschen rund um die Uhr wach.
 
 Der Bildschirmschoner braucht eine Version von Kiosk Satellite mit nativen Bildschirmschonern. Ältere Versionen bieten
 ihn nicht an und vermerken das im Log des Plugins; der Voice-Skin funktioniert dort trotzdem.
+
+### Wetter
+
+Wer in den Einstellungen eine **Wetter-Entität** aus Home Assistant wählt (etwa `weather.forecast_home`), bekommt das
+aktuelle Wetter in den Himmel des Bildschirmschoners, und das Häuschen fühlt mit. Ohne Entität, solange Home Assistant
+nicht erreichbar ist oder die Entität keinen Zustand hat, bleibt es beim Sternenhimmel ohne Wetter.
+
+| Wetter in Home Assistant | Himmel | Häuschen |
+| --- | --- | --- |
+| `sunny` | Taghimmel in Hellblau mit Sonne | fröhlich |
+| `snowy` | Schneeflocken tanzen herab, ein paar helle Wolken | fröhlich, schaut den Flocken nach |
+| `rainy`, `pouring` | dunkle Wolken und Regen, bei `pouring` dichter und kräftiger | traurig |
+| `lightning`, `lightning-rainy` | Gewitter: viele Wolken, Regen, Blitze erhellen den Himmel | traurig, zuckt bei jedem Blitz zusammen |
+| `hail` | Hagelkörner prasseln schnell herab | traurig |
+| `snowy-rainy` | Regen und Schnee gemischt | traurig |
+| `partlycloudy`, `cloudy` | ziehende Wolken, bei `cloudy` mehr und dunklere | wie immer |
+| `fog` | Nebelschwaden ziehen über den unteren Himmel | wie immer |
+| `windy`, `windy-variant` | Windlinien wehen über den Himmel, Wolken ziehen schnell | wie immer |
+| `clear-night` | klarer Sternenhimmel | wie immer |
+
+Bei Wolken, Nebel, Regen und Schnee scheinen Sterne und Mond nur schwach durch. So zeigt sich die Stimmung:
+
+| Stimmung | Wie |
+| --- | --- |
+| traurig | ein trauriger Bogen statt des Lächelns, kleinere, müde Augen, die nach unten schauen, das Häuschen sackt etwas zusammen, und alle 8 bis 15 Sekunden kullert eine Träne die Wand hinunter |
+| fröhlich | ein breites, offenes Grinsen, vor Freude zugekniffene Augen („^ ^“) und zwischen den Auftritten alle paar Sekunden ein kleiner Freudenhüpfer |
+
+Die Stimmung blendet weich über, wenn das Wetter wechselt. Die Auftritte spielen bei jedem Wetter weiter; mitten im
+Auftritt bestimmt er, wohin die Augen schauen, und Tränen fließen erst danach wieder.
 
 ## Einstellungen
 
@@ -51,10 +113,18 @@ Unter **Einstellungen > Plugin Manager > Häuschen**:
 
 | Einstellung | Bedeutung |
 | --- | --- |
-| Farbe des Häuschens | Standard ist das Blau der S3-Box (`#18BCF2`). Schlafend wird es grau. |
-| Gesten | Hüpfen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen und Schallwellen. |
+| Farbe des Häuschens | Standard ist das Blau der S3-Box (`#18BCF2`). Schlafend wird es grau. Gilt für Voice-Skin und Bildschirmschoner. |
+| Gesten | Nur im Voice-Skin: Hüpfen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen und Schallwellen. |
 
-Beide gelten für den Voice-Skin und den Bildschirmschoner.
+In der Gruppe **Bildschirmschoner**:
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| Pause zwischen den Auftritten | 5 bis 120 Sekunden, Standard 15. Jede Pause ist zufällig bis zu 30 % kürzer oder länger. |
+| Nachtruhe | Standard an. Nachts schläft das Häuschen meistens und wacht nur selten kurz auf (siehe [Nachtruhe](#nachtruhe)). |
+| Nachtruhe ab, Nachtruhe bis | volle Stunden von 0 bis 23 Uhr nach der Uhr des Geräts, Standard 22 und 7 Uhr. Die Nacht darf über Mitternacht gehen; gleiche Stunden heißen keine Nachtruhe. |
+| Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf, Staunen, Grübeln | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht das Häuschen nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
+| Wetter-Entität | optional, Standard leer. Eine `weather`-Entität aus Home Assistant, deren Wetter der Bildschirmschoner zeigt (siehe [Wetter](#wetter)). Die Auswahl zeigt nur Wetter-Entitäten (ältere Kiosk-Satellite-Versionen zeigen alle; andere als `weather.*` werden ignoriert). |
 
 Das Häuschen folgt außerdem **Voice Satellite > Darstellung**: *Theme* (Auto, Hell, Dunkel), *Hintergrund*
 (Deckkraft des Vollbild-Hintergrunds, Skin-Standard ist deckend wie bei Nur Stimme), *Overlay-Modus* (Vollbild oder
@@ -67,7 +137,9 @@ nach den eingebauten Skins. **Vorschau** zeigt ihn fünf Sekunden lang.
 
 Das Plugin liest nur den Zustand von Voice Satellite, den Sprachpegel und die Darstellungseinstellungen. Es bekommt
 weder Audio noch Text (es verlangt `voice.text` gar nicht), sendet nichts und braucht kein Netz. Für den
-Bildschirmschoner verlangt es nur `screensaver`: Es zeichnet ihn, mehr nicht.
+Bildschirmschoner verlangt es nur `screensaver`: Es zeichnet ihn, mehr nicht. Ist eine Wetter-Entität gewählt, liest
+es über Kiosk Satellites Verbindung zu Home Assistant den Zustand genau dieser einen Entität (etwa `rainy`), sonst
+nichts aus Home Assistant; es ruft keine Dienste auf und schreibt keine Wetterdaten in den Log.
 
 ## Installation
 
@@ -99,18 +171,20 @@ python3 tools/build.py --android-platform 35
 
 `tools/render_preview.py` zeichnet das Häuschen ohne Gerät mit Java2D: einen Kontaktbogen aller Zustände und ein GIF
 einer ganzen Sprachrunde nach `dist/preview/`, dazu das Vorschaubild `assets/voice-skin.webp` und das Icon
-`assets/icon.png`. Für den Bildschirmschoner kommen ein Standbild, ein GIF des ersten Dösens (`dist/preview/screensaver.gif`)
-und das Bild `docs/screensaver.webp` für diese Seite dazu; es liegt nicht unter `assets/`, damit es nicht ins Paket
+`assets/icon.png`. Für den Bildschirmschoner kommen ein Kontaktbogen aller Auftritte mit einer letzten Reihe für die
+Nachtruhe (`dist/preview/screensaver-acts.png`), einer aller Wetter mit der Stimmung des Häuschens
+(`dist/preview/screensaver-weather.png`), ein GIF mehrerer Auftritte mit gekürzten Pausen (`dist/preview/screensaver.gif`),
+ein GIF nur von Staunen und Grübeln (`dist/preview/new-acts.gif`) und das Bild `docs/screensaver.webp` für diese Seite dazu; es liegt nicht unter `assets/`, damit es nicht ins Paket
 wandert (braucht Pillow).
 
 ## Aufbau
 
 | Paket | Aufgabe |
 | --- | --- |
-| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`. Für den Bildschirmschoner `NapAnimator`: Schlafen und Dösen im Wechsel, das Schweben; ergibt je Bild einen `NapFrame` |
-| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek; `NightScene` zeichnet den Bildschirmschoner mit Sternenhimmel |
-| `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SkinSettings` hält die Einstellungen des Plugins für Voice-Skin und Bildschirmschoner |
-| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz, und reicht mit `NapFrameSource` die Einstellungen an seine Animation weiter |
+| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt |
+| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
+| `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
+| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht alles an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |
 
 `HaeuschenPlugin` setzt die Teile nur zusammen. Die Tests unter `tests/` laufen ohne Gerät.

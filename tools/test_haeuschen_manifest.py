@@ -9,11 +9,25 @@ CODE = ROOT / 'src/io/github/thomasschulze/haeuschen'
 
 
 def java_constant(path, name):
-    match = re.search(rf'\b{name}\s*=\s*("[^"]*"|0x[0-9A-Fa-f]+)\s*;', (CODE / path).read_text(encoding='utf-8'))
+    match = re.search(rf'\b{name}\s*=\s*("[^"]*"|0x[0-9A-Fa-f]+|[0-9]+)\s*;', (CODE / path).read_text(encoding='utf-8'))
     if not match:
         raise AssertionError(f'{name} not found in {path}')
     value = match.group(1)
-    return json.loads(value) if value.startswith('"') else int(value, 16)
+    if value.startswith('"'):
+        return json.loads(value)
+    return int(value, 16) if value.startswith('0x') else int(value)
+
+
+SHOW = 'screensaver/ShowSettings.java'
+WEATHER = 'screensaver/WeatherFeed.java'
+
+
+def act_keys():
+    """The settings keys of the screensaver's acts, as each Trick declares it: NAME("key", new SomeAct())."""
+    keys = re.findall(r'^\s*[A-Z_]+\("(\w+)", new \w+Act\(\)\)', (CODE / 'animation/Trick.java').read_text(encoding='utf-8'), re.M)
+    if not keys:
+        raise AssertionError('no act keys found in Trick.java')
+    return keys
 
 
 class ManifestTests(unittest.TestCase):
@@ -22,8 +36,41 @@ class ManifestTests(unittest.TestCase):
         self.settings = {setting['key']: setting for setting in self.manifest['settings']}
 
     def test_declares_exactly_the_keys_the_code_reads(self):
-        keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY')}
+        keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
+                java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY'),
+                java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY')}
         self.assertEqual(set(self.settings), keys)
+
+    def test_every_act_is_a_switch_that_starts_on(self):
+        keys = act_keys()
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(len(keys), 11)
+        for key in keys:
+            setting = self.settings[key]
+            self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, 'Bildschirmschoner'), key)
+
+    def test_pause_range_and_default_match_the_code(self):
+        pause = self.settings[java_constant(SHOW, 'PAUSE_KEY')]
+        self.assertEqual(pause['type'], 'number')
+        self.assertEqual(pause['default'], java_constant(SHOW, 'DEFAULT_PAUSE_SECONDS'))
+        self.assertEqual(pause['min'], java_constant(SHOW, 'MIN_PAUSE_SECONDS'))
+        self.assertEqual(pause['max'], java_constant(SHOW, 'MAX_PAUSE_SECONDS'))
+        self.assertEqual((pause['default'] - pause['min']) % pause['step'], 0)
+
+    def test_night_rest_is_on_from_22_until_7_by_default(self):
+        rest = self.settings[java_constant(SHOW, 'NIGHT_REST_KEY')]
+        self.assertEqual((rest['type'], rest['default'], rest['group']), ('boolean', True, 'Bildschirmschoner'))
+        for key, default in (('NIGHT_FROM_KEY', 'DEFAULT_NIGHT_FROM_HOUR'), ('NIGHT_UNTIL_KEY', 'DEFAULT_NIGHT_UNTIL_HOUR')):
+            hour = self.settings[java_constant(SHOW, key)]
+            self.assertEqual((hour['type'], hour['min'], hour['max'], hour['step'], hour['group']), ('number', 0, 23, 1, 'Bildschirmschoner'), key)
+            self.assertEqual(hour['default'], java_constant(SHOW, default), key)
+        self.assertEqual((self.settings['nightFrom']['default'], self.settings['nightUntil']['default']), (22, 7))
+
+    def test_weather_entity_picks_only_weather_entities(self):
+        setting = self.settings[java_constant(WEATHER, 'ENTITY_KEY')]
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', 'Bildschirmschoner'))
+        self.assertEqual(setting['domains'], ['weather'])
+        self.assertIn('host.read', self.manifest['capabilities'], 'reading an entity needs host.read')
 
     def test_house_color_default_is_the_drawings_default(self):
         key = java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY')

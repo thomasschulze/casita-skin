@@ -9,6 +9,18 @@ public final class CasitaStyle {
     public static final int SLEEPING_BODY_COLOR = 0xFF595959;
     /** The casita's off-white eyes and mouth. */
     public static final int FEATURE_COLOR = 0xFFF2F4F9;
+    /** The hearts the house sends when it winks. */
+    public static final int HEART_COLOR = 0xFFFF6F91;
+    /** The tear the house cries in the rain: a pale, watery blue. */
+    public static final int TEAR_COLOR = 0xFFCFEFFF;
+    /** The glints that burst out when the house is amazed: a warm gold that shows on the night and the day sky. */
+    public static final int SPARKLE_COLOR = 0xFFFFD23F;
+    /** The steam that puffs from the roof while the house thinks very hard. */
+    public static final int STEAM_COLOR = 0xFFEEF2F6;
+    /** The light bulb of an idea, its soft glow and its screw base. */
+    public static final int BULB_COLOR = 0xFFFFE45C;
+    public static final int BULB_GLOW = 0xFFFFF2A8;
+    public static final int BULB_BASE = 0xFFB9C2CF;
 
     private final int bodyColor;
 

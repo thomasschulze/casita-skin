@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "haeuschen-voice-skin",
   "name": "Häuschen",
-  "version": "1.1.0",
+  "version": "1.3.1",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.haeuschen.HaeuschenPlugin",
-  "description": "Ein Voice-Skin mit einem animierten Häuschen im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Dazu ein Bildschirmschoner, in dem das Häuschen unter Sternen schläft, zwischendurch döst und langsam über den Bildschirm schwebt.",
+  "description": "Ein Voice-Skin mit einem animierten Häuschen im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Dazu ein Bildschirmschoner, die Häuschen-Show, in dem das Häuschen genauso groß unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe, Schluckauf, staunen und grübeln. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und das Häuschen fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee. Nachts schläft es meistens.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -24,14 +24,157 @@
       "type": "color",
       "title": "Farbe des Häuschens",
       "default": "#18BCF2",
-      "description": "Die Farbe des Häuschens. Das Blau der ESP32-S3-Box ist voreingestellt. Schläft es, wird es grau."
+      "description": "Die Farbe des Häuschens im Voice-Skin und im Bildschirmschoner. Das Blau der ESP32-S3-Box ist voreingestellt. Schläft es, wird es grau."
     },
     {
       "key": "gestures",
       "type": "boolean",
       "title": "Gesten",
       "default": true,
-      "description": "Hüpfen beim Aufwachen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen und Mund."
+      "description": "Im Voice-Skin: Hüpfen beim Aufwachen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen und Mund. Der Bildschirmschoner hat eigene Schalter."
+    },
+    {
+      "key": "saverPause",
+      "type": "number",
+      "title": "Pause zwischen den Auftritten",
+      "group": "Bildschirmschoner",
+      "default": 15,
+      "min": 5,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "description": "So lange steht das Häuschen ungefähr ruhig da, atmet, blinzelt und schaut sich um, bevor der nächste Auftritt kommt. Jede Pause ist zufällig etwas kürzer oder länger."
+    },
+    {
+      "key": "nightRest",
+      "type": "boolean",
+      "title": "Nachtruhe",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Nachts schläft das Häuschen meistens und wacht nur selten kurz auf: zum Gähnen, für eine Sternschnuppe oder um sich verschlafen umzuschauen. Die Pausen sind dann viermal so lang, mindestens aber eine Minute. Morgens wacht es mit einem Hüpfer auf."
+    },
+    {
+      "key": "nightFrom",
+      "type": "number",
+      "title": "Nachtruhe ab",
+      "group": "Bildschirmschoner",
+      "default": 22,
+      "min": 0,
+      "max": 23,
+      "step": 1,
+      "unit": "Uhr",
+      "description": "Ab dieser vollen Stunde nach der Uhr des Geräts beginnt die Nachtruhe."
+    },
+    {
+      "key": "nightUntil",
+      "type": "number",
+      "title": "Nachtruhe bis",
+      "group": "Bildschirmschoner",
+      "default": 7,
+      "min": 0,
+      "max": 23,
+      "step": 1,
+      "unit": "Uhr",
+      "description": "Bis zu dieser vollen Stunde dauert die Nachtruhe, auch über Mitternacht hinweg. Sind beide Stunden gleich, gibt es keine Nachtruhe."
+    },
+    {
+      "key": "actChat",
+      "type": "boolean",
+      "title": "Plaudern",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Hört zu, denkt mit Denkblasen nach und plaudert, so wie im Voice-Skin."
+    },
+    {
+      "key": "actNap",
+      "type": "boolean",
+      "title": "Nickerchen",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Schläft grau mit „z“ ein, döst kurz und wacht mit einem Hüpfer auf."
+    },
+    {
+      "key": "actSneeze",
+      "type": "boolean",
+      "title": "Niesen",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Holt Luft, „hatschi“ nach vorn, und schüttelt sich."
+    },
+    {
+      "key": "actDance",
+      "type": "boolean",
+      "title": "Tanzen",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Wippt und wiegt sich im Takt, Musiknoten steigen auf."
+    },
+    {
+      "key": "actYawn",
+      "type": "boolean",
+      "title": "Gähnen",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Streckt sich mit großem, rundem Mund und geschlossenen Augen."
+    },
+    {
+      "key": "actFlip",
+      "type": "boolean",
+      "title": "Salto",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Geht in die Knie, springt einen Salto und landet gestaucht."
+    },
+    {
+      "key": "actWink",
+      "type": "boolean",
+      "title": "Zwinkern",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Schaut dich an, zwinkert und schickt Herzchen."
+    },
+    {
+      "key": "actShootingStar",
+      "type": "boolean",
+      "title": "Sternschnuppe",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Eine Sternschnuppe fliegt vorbei, das Häuschen schaut ihr nach und wünscht sich was."
+    },
+    {
+      "key": "actHiccup",
+      "type": "boolean",
+      "title": "Schluckauf",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Hüpft ein paar Mal plötzlich hoch, mit großen Augen."
+    },
+    {
+      "key": "actWow",
+      "type": "boolean",
+      "title": "Staunen",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "„Wow!“: Hüpft vor Staunen, macht riesige Augen und einen runden Mund, und um das Dach funkeln kleine Sterne."
+    },
+    {
+      "key": "actPonder",
+      "type": "boolean",
+      "title": "Grübeln",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Denkt ganz angestrengt nach, schwitzt, presst und dampft aus dem Dach, bis eine Glühbirne aufleuchtet: Aha!"
+    },
+    {
+      "key": "weatherEntity",
+      "type": "entity",
+      "title": "Wetter-Entität",
+      "group": "Bildschirmschoner",
+      "default": "",
+      "domains": [
+        "weather"
+      ],
+      "description": "Optional eine Wetter-Entität aus Home Assistant, etwa weather.forecast_home. Dann zeigt der Bildschirmschoner das aktuelle Wetter: Sonne am blauen Taghimmel, Wolken, Nebel, Wind, Regen, Gewitter, Hagel oder Schnee. Das Häuschen fühlt mit, ist bei Regen traurig und freut sich über Sonne und Schnee. Leer lassen für den Sternenhimmel ohne Wetter."
     }
   ]
 }

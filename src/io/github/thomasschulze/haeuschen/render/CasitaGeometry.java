@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.haeuschen.render;
 
+import io.github.thomasschulze.haeuschen.animation.Pose;
+
 /**
  * Where the parts of the little house sit, in house widths with the origin at the middle of the house: x from -0.5
  * to 0.5, y from the roof's tip at -0.4875 to the floor at 0.4875. The proportions follow the ESP32-S3-Box casita.
  */
 final class CasitaGeometry {
-    static final float ROOF_TIP_Y = -0.4875f;
+    static final float FLOOR_Y = Pose.MIDDLE_ABOVE_FLOOR;
+    static final float ROOF_TIP_Y = -FLOOR_Y;
     static final float EAVE_Y = 0.0125f;
-    static final float FLOOR_Y = 0.4875f;
     static final float HALF_WIDTH = 0.5f;
 
     static final float EYE_X = 0.219f;

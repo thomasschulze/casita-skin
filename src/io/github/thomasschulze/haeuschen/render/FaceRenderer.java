@@ -16,6 +16,9 @@ final class FaceRenderer {
     private static final float CLOSED_BELOW = 0.25f;
     private static final float SMILE_RADIUS = 0.131f;
     private static final float SOFT_SMILE_RADIUS = 0.11f;
+    private static final float FROWN_RADIUS = 0.11f;
+    /** Above this {@link Pose#eyeSmile()} the open eyes become happy arcs. */
+    private static final float ARCS_ABOVE = 0.5f;
     private static final float OPEN_HALF_WIDTH = 0.175f;
     private static final float OPEN_MIN_DEPTH = 0.035f;
     private static final float OPEN_MAX_DEPTH = 0.17f;
@@ -31,10 +34,17 @@ final class FaceRenderer {
         float radius = EYE_RADIUS * pose.eyeSize();
         for (int side = -1; side <= 1; side += 2) {
             float x = side * EYE_X + shift;
-            if (pose.eyeOpenness() < CLOSED_BELOW) {
+            // A wink shuts the right eye only.
+            float openness = side > 0 ? pose.eyeOpenness() * (1 - Easing.clamp01(pose.wink())) : pose.eyeOpenness();
+            if (openness < CLOSED_BELOW) {
                 painter.fillRoundRect(x - 0.065f, y - 0.0225f, x + 0.065f, y + 0.0225f, 0.0225f, color);
+            } else if (pose.eyeSmile() > ARCS_ABOVE) {
+                // Squinting with joy: an arch like a closed, smiling eye.
+                float arc = radius * 0.95f, top = y - arc * 0.45f;
+                painter.strokeArc(x - arc, top, x + arc, top + 2 * arc, 180, 180, STROKE, color);
             } else {
-                float half = Math.max(0.03f, radius * pose.eyeOpenness());
+                // Starting to squint flattens the eyes a little before they turn into arcs.
+                float half = Math.max(0.03f, radius * openness * (1 - 0.4f * Easing.clamp01(pose.eyeSmile() / ARCS_ABOVE)));
                 painter.fillOval(x - radius, y - half, x + radius, y + half, color);
             }
         }
@@ -59,6 +69,12 @@ final class FaceRenderer {
                 painter.fillRoundRect(-0.16f, line - STROKE / 2, 0.16f, line + STROKE / 2, STROKE / 2, color);
                 float bump = 0.094f;
                 painter.fillArc(0.069f - bump, line - STROKE / 2 - bump, 0.069f + bump, line - STROKE / 2 + bump, 180, 180, color);
+                break;
+            }
+            case FROWN: {
+                // The top of a circle sitting low, so its ends turn down.
+                float top = MOUTH_Y + 0.035f;
+                painter.strokeArc(-FROWN_RADIUS, top, FROWN_RADIUS, top + 2 * FROWN_RADIUS, 180, 180, STROKE, color);
                 break;
             }
             default:

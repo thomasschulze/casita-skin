@@ -2,9 +2,11 @@
 package io.github.thomasschulze.haeuschen.android;
 
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import io.github.thomasschulze.haeuschen.render.Outline;
 import io.github.thomasschulze.haeuschen.render.Painter;
 import io.github.thomasschulze.haeuschen.render.PathSink;
@@ -15,6 +17,10 @@ import java.util.WeakHashMap;
 final class CanvasPainter implements Painter {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint gradient = new Paint();
+    /** The last gradient's shader and what it was made for, so a sky that stays the same is not made anew each frame. */
+    private float gradientTop = Float.NaN, gradientBottom = Float.NaN;
+    private int gradientTopArgb, gradientBottomArgb;
     private final RectF box = new RectF();
     /** Outlines are immutable and few, so each becomes an Android path once. */
     private final Map<Outline, Path> paths = new WeakHashMap<>();
@@ -71,6 +77,17 @@ final class CanvasPainter implements Painter {
 
     @Override public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) {
         canvas.drawLine(x1, y1, x2, y2, stroke(width, argb));
+    }
+
+    @Override public void fillVerticalGradient(float left, float top, float right, float bottom, int topArgb, int bottomArgb) {
+        if (top != gradientTop || bottom != gradientBottom || topArgb != gradientTopArgb || bottomArgb != gradientBottomArgb) {
+            gradient.setShader(new LinearGradient(0, top, 0, bottom, topArgb, bottomArgb, Shader.TileMode.CLAMP));
+            gradientTop = top;
+            gradientBottom = bottom;
+            gradientTopArgb = topArgb;
+            gradientBottomArgb = bottomArgb;
+        }
+        canvas.drawRect(left, top, right, bottom, gradient);
     }
 
     private Paint fill(int argb) {

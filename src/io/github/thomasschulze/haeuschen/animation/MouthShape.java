@@ -10,5 +10,7 @@ public enum MouthShape {
     /** An open mouth whose size follows the voice. */
     OPEN,
     /** A flat line with a bump: "hmm". */
-    HMM
+    HMM,
+    /** A sad, downturned arc. Only the screensaver's rain makes it. */
+    FROWN
 }

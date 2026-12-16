@@ -24,11 +24,16 @@ final class PoseSmoother {
                 .eyeSize(ease(current.eyeSize(), target.eyeSize(), dt))
                 .look(ease(current.lookX(), target.lookX(), dt), ease(current.lookY(), target.lookY(), dt))
                 .mouthWidth(ease(current.mouthWidth(), target.mouthWidth(), dt))
-                .thoughts(ease(current.thoughtVisibility(), target.thoughtVisibility(), dt), target.thoughtCycle())
-                .soundWaves(ease(current.soundWaveVisibility(), target.soundWaveVisibility(), dt), target.soundLevel(), target.soundCycle())
-                .snore(ease(current.snoreVisibility(), target.snoreVisibility(), dt), target.snoreCycle())
+                .thoughts(eased(current.thoughts(), target.thoughts(), dt))
+                .soundWaves(eased(current.soundWaves(), target.soundWaves(), dt), target.soundLevel())
+                .snore(eased(current.snore(), target.snore(), dt))
                 .build();
         return current;
+    }
+
+    /** The target's accent, its visibility eased from the current one's; the loop passes straight through. */
+    private static Accent eased(Accent from, Accent to, float dt) {
+        return to.withVisibility(ease(from.visibility(), to.visibility(), dt));
     }
 
     private static float ease(float from, float to, float dt) {
