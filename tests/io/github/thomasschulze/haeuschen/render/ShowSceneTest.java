@@ -7,9 +7,9 @@ import io.github.thomasschulze.haeuschen.animation.Weather;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class NightSceneTest {
+public final class ShowSceneTest {
     /** Records the operations, and the circles and ovals drawn outside any transform. */
-    static final class Recorder extends CasitaRendererTest.Recorder {
+    static class Recorder extends CasitaRendererTest.Recorder {
         final List<float[]> circles = new ArrayList<>();
         final List<Integer> circleColors = new ArrayList<>();
         final List<float[]> ovals = new ArrayList<>();
@@ -46,16 +46,16 @@ public final class NightSceneTest {
         aStormLightsUpWithItsLightning();
         fogHailAndWindShow();
         everyWeatherDrawsOnTheScreenAndRestoresTheCanvas();
-        System.out.println("NightSceneTest passed");
+        System.out.println("ShowSceneTest passed");
     }
 
     static ShowFrame frame(Pose pose, float sway, float shootingStar, float seconds) {
-        return new ShowFrame(null, pose, sway, shootingStar, seconds);
+        return new ShowFrame.Builder().pose(pose).sway(sway).shootingStar(shootingStar).seconds(seconds).build();
     }
 
     static void drawsSkyStarsMoonAndHouse() {
         Recorder recorder = new Recorder();
-        new NightScene().draw(recorder, frame(Pose.NEUTRAL, 0, -1, 1), STYLE, 800, 480);
+        new ShowScene().draw(recorder, frame(Pose.NEUTRAL, 0, -1, 1), STYLE, 800, 480);
         assert recorder.depth == 0 : "every save is restored";
         assert recorder.calls.get(0).equals("roundRect " + CasitaRendererTest.Recorder.hex(NightPalette.SKY)) : recorder.calls.get(0);
         assert recorder.firstRect[0] == 0 && recorder.firstRect[1] == 0 && recorder.firstRect[2] == 800 && recorder.firstRect[3] == 480;
@@ -70,10 +70,10 @@ public final class NightSceneTest {
         for (float[] size : new float[][] {{1280, 800}, {800, 1280}, {600, 600}}) {
             FigureFit voiceSkin = FigureFit.within(0, 0, size[0], size[1], FigureFit.FULL_SCREEN_PADDING);
             float floor = voiceSkin.centerY() + CasitaGeometry.FLOOR_Y * voiceSkin.houseWidth();
-            float swayRoom = Math.min(size[0], size[1]) * FigureFit.FULL_SCREEN_PADDING * NightScene.SWAY_SHARE;
+            float swayRoom = Math.min(size[0], size[1]) * FigureFit.FULL_SCREEN_PADDING * ShowScene.SWAY_SHARE;
             for (float sway : new float[] {-1, 0, 1}) {
                 Recorder recorder = new Recorder();
-                new NightScene().draw(recorder, frame(Pose.NEUTRAL, sway, -1, 0), STYLE, size[0], size[1]);
+                new ShowScene().draw(recorder, frame(Pose.NEUTRAL, sway, -1, 0), STYLE, size[0], size[1]);
                 assert near(recorder.firstX, voiceSkin.centerX() + sway * swayRoom) : recorder.firstX;
                 assert near(recorder.firstY, floor) : "same place and size as the voice skin: " + recorder.firstY + " vs " + floor;
             }
@@ -86,15 +86,15 @@ public final class NightSceneTest {
             assert recorder.ovals.isEmpty() : w + ": no hill and no shadow, " + recorder.ovals.size();
         }
         Recorder resting = new Recorder(), up = new Recorder();
-        new NightScene().draw(resting, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
-        new NightScene().draw(up, frame(Pose.NEUTRAL.toBuilder().offset(0, -0.2f).build(), 0, -1, 0), STYLE, 1280, 800);
+        new ShowScene().draw(resting, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
+        new ShowScene().draw(up, frame(Pose.NEUTRAL.toBuilder().offset(0, -0.2f).build(), 0, -1, 0), STYLE, 1280, 800);
         assert up.firstY < resting.firstY && up.calls.size() == resting.calls.size() : "it rises as in the voice skin, nothing else changes";
     }
 
     static void drawsAShootingStarOnlyWhileOneCrosses() {
         Recorder none = new Recorder(), star = new Recorder();
-        new NightScene().draw(none, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
-        new NightScene().draw(star, frame(Pose.NEUTRAL, 0, 0.5f, 0), STYLE, 1280, 800);
+        new ShowScene().draw(none, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
+        new ShowScene().draw(star, frame(Pose.NEUTRAL, 0, 0.5f, 0), STYLE, 1280, 800);
         String head = "circle " + CasitaRendererTest.Recorder.hex(NightPalette.SHOOTING_STAR);
         assert none.count("line") == star.count("line") - 8 : "a tail of eight pieces";
         assert star.count(head) == 1 && none.count(head) == 0;
@@ -102,8 +102,8 @@ public final class NightSceneTest {
 
     static void starsTwinkleAndScroll() {
         Recorder a = new Recorder(), b = new Recorder();
-        new NightScene().draw(a, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 800, 480);
-        new NightScene().draw(b, frame(Pose.NEUTRAL, 0, -1, 1.5f), STYLE, 800, 480);
+        new ShowScene().draw(a, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 800, 480);
+        new ShowScene().draw(b, frame(Pose.NEUTRAL, 0, -1, 1.5f), STYLE, 800, 480);
         int twinkled = 0;
         for (int i = 0; i < StarField.STAR_COUNT; i++) if (!a.circleColors.get(i).equals(b.circleColors.get(i))) twinkled++;
         assert twinkled > StarField.STAR_COUNT / 2 : "stars twinkle: " + twinkled;
@@ -112,12 +112,12 @@ public final class NightSceneTest {
     }
 
     static ShowFrame weather(Weather weather, float lightning, float seconds) {
-        return new ShowFrame(null, Pose.NEUTRAL, 0, -1, seconds, weather, lightning);
+        return new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(seconds).weather(weather).lightning(lightning, 3).build();
     }
 
     static Recorder draw(ShowFrame frame) {
         Recorder recorder = new Recorder();
-        new NightScene().draw(recorder, frame, STYLE, 1280, 800);
+        new ShowScene().draw(recorder, frame, STYLE, 1280, 800);
         assert recorder.depth == 0 : "every save is restored";
         return recorder;
     }
@@ -136,7 +136,7 @@ public final class NightSceneTest {
         assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "line", WeatherPalette.SUN_RAY) == DaySky.RAYS : "the sun and its rays";
         assert inColor(day, "circle", NightPalette.STAR) == 0 && inColor(day, "circle", NightPalette.MOON) == 0 : "no stars, no moon";
         assert day.count("outline FF112233") == 1 : "the house";
-        Recorder star = draw(new ShowFrame(null, Pose.NEUTRAL, 0, 0.5f, 10, Weather.SUNNY, 0));
+        Recorder star = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).seconds(10).weather(Weather.SUNNY).build());
         assert inColor(star, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star by day";
     }
 
@@ -144,8 +144,7 @@ public final class NightSceneTest {
         for (Weather rainy : new Weather[] {Weather.RAIN, Weather.POURING, Weather.STORM, Weather.SLEET}) {
             Recorder rain = draw(weather(rainy, 0, 3));
             long streaks = inColor(rain, "line", WeatherPalette.RAIN);
-            int expected = rainy == Weather.RAIN ? WeatherLayers.RAIN : rainy == Weather.POURING ? WeatherLayers.POURING
-                    : rainy == Weather.STORM ? WeatherLayers.STORM_RAIN : WeatherLayers.SLEET_RAIN;
+            int expected = WeatherLook.of(rainy).rainStreaks;
             assert streaks == expected : rainy + ": " + streaks;
             int house = rain.calls.indexOf("outline FF112233");
             long behind = rain.calls.subList(0, house).stream().filter(c -> c.startsWith("line") && c.endsWith("A9C8F0")).count();
@@ -166,12 +165,12 @@ public final class NightSceneTest {
 
     static void snowFalls() {
         Recorder snow = draw(weather(Weather.SNOW, 0, 4));
-        assert inColor(snow, "circle", WeatherPalette.SNOW) == WeatherLayers.SNOW : "flakes";
+        assert inColor(snow, "circle", WeatherPalette.SNOW) == WeatherLook.SNOWFLAKES : "flakes";
         float[] before = draw(weather(Weather.SNOW, 0, 4)).circles.get(StarField.STAR_COUNT + 2 + 30);
         float[] after = draw(weather(Weather.SNOW, 0, 5)).circles.get(StarField.STAR_COUNT + 2 + 30);
         assert after[1] != before[1] : "flakes fall";
         Recorder sleet = draw(weather(Weather.SLEET, 0, 4));
-        assert inColor(sleet, "circle", WeatherPalette.SNOW) == WeatherLayers.SLEET_SNOW : "rain and snow together";
+        assert inColor(sleet, "circle", WeatherPalette.SNOW) == WeatherLook.SLEET_SNOWFLAKES : "rain and snow together";
     }
 
     static void cloudsDriftAcross() {
@@ -191,15 +190,31 @@ public final class NightSceneTest {
         assert inColor(flash, "line", WeatherPalette.BOLT) == 2 * LightningBolt.PIECES : "a bolt with its glow";
         assert inColor(flash, "roundRect", WeatherPalette.LIGHTNING_SKY) == 2 : "the sky lights up, and a little in front too";
         assert inColor(flash, "circle", WeatherPalette.STORM_CLOUD) > 0 : "storm clouds";
+        assert boltStart(3) != boltStart(4) : "each strike has a bolt of its own";
+        assert boltStart(3) == boltStart(3) : "the same strike keeps its bolt";
+        assert inColor(draw(weather(Weather.RAIN, 0, 12)), "line", WeatherPalette.BOLT) == 0 : "no lightning in plain rain";
+    }
+
+    /** Where the bolt of {@code strike} starts across the screen. */
+    static float boltStart(int strike) {
+        float[] x = {Float.NaN};
+        Recorder recorder = new Recorder() {
+            @Override public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) {
+                super.strokeLine(x1, y1, x2, y2, width, argb);
+                if (Float.isNaN(x[0]) && (argb & 0xFFFFFF) == (WeatherPalette.BOLT & 0xFFFFFF)) x[0] = x1;
+            }
+        };
+        new ShowScene().draw(recorder, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.STORM).lightning(1, strike).build(), STYLE, 1280, 800);
+        return x[0];
     }
 
     static void fogHailAndWindShow() {
         Recorder fog = draw(weather(Weather.FOG, 0, 30));
-        assert inColor(fog, "roundRect", WeatherPalette.FOG) == FogBands.BANDS * FogBands.LAYERS : "soft bands of fog";
+        assert inColor(fog, "roundRect", WeatherPalette.FOG) == FogBands.BANDS * FogBands.PILLS : "soft bands of fog";
         int house = fog.calls.indexOf("outline FF112233");
-        assert fog.calls.subList(house, fog.calls.size()).stream().filter(c -> c.endsWith("A4ADBF")).count() == FogBands.LAYERS : "one in front";
+        assert fog.calls.subList(house, fog.calls.size()).stream().filter(c -> c.endsWith("A4ADBF")).count() == FogBands.PILLS : "one in front";
         Recorder hail = draw(weather(Weather.HAIL, 0, 30));
-        assert inColor(hail, "circle", WeatherPalette.HAIL) == WeatherLayers.HAIL : "hailstones";
+        assert inColor(hail, "circle", WeatherPalette.HAIL) == WeatherLook.HAILSTONES : "hailstones";
         Recorder wind = draw(weather(Weather.WINDY, 0, 30));
         assert inColor(wind, "line", WeatherPalette.WIND) == WindStreaks.STREAKS * WindStreaks.PIECES : "wind streaks";
     }

@@ -109,10 +109,15 @@ final class AccentRenderer {
         float from = CasitaGeometry.EYE_Y + 0.03f * pose.lookY() + CasitaGeometry.EYE_RADIUS * pose.eyeSize() * 0.7f + 0.03f;
         float y = from + (0.4f - from) * run * run;
         float half = 0.05f * (0.4f + 0.6f * well);
+        stamp(painter, TEAR, x, y, half, Colors.fade(CasitaStyle.TEAR_COLOR, pose.tearVisibility() * fade));
+    }
+
+    /** Fills a shape drawn one unit either side of its middle, with its middle at {@code x}, {@code y} and {@code half} units across. */
+    private static void stamp(Painter painter, Outline shape, float x, float y, float half, int color) {
         painter.save();
         painter.translate(x, y);
         painter.scale(half, half);
-        painter.fillOutline(TEAR, Colors.fade(CasitaStyle.TEAR_COLOR, pose.tearVisibility() * fade));
+        painter.fillOutline(shape, color);
         painter.restore();
     }
 
@@ -123,12 +128,7 @@ final class AccentRenderer {
             float x = 0.24f + 0.2f * progress + 0.03f * (float) Math.sin(2 * Math.PI * (progress + i * 0.4f));
             float y = -0.3f - 0.26f * progress;
             float half = 0.04f + 0.03f * progress;
-            int heart = Colors.fade(CasitaStyle.HEART_COLOR, pose.heartVisibility() * bump(progress));
-            painter.save();
-            painter.translate(x, y);
-            painter.scale(half, half);
-            painter.fillOutline(HEART, heart);
-            painter.restore();
+            stamp(painter, HEART, x, y, half, Colors.fade(CasitaStyle.HEART_COLOR, pose.heartVisibility() * bump(progress)));
         }
     }
 }

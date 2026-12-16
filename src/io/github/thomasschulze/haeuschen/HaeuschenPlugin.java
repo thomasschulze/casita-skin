@@ -30,22 +30,22 @@ public final class HaeuschenPlugin implements KioskPlugin {
             state, new CasitaOverlayLooks(state, new PoseSource(state, new CasitaAnimator(new Random()))));
     /** Written by configure on the plugin's worker, read by the screensaver on the main thread. */
     private volatile ShowSettings showSettings = ShowSettings.DEFAULT;
-    private final WeatherFeed weather = new WeatherFeed();
+    private final WeatherFeed weatherFeed = new WeatherFeed();
     /** The screensaver has its own animation, so its show goes on undisturbed while the voice skin draws a turn. */
     private final ShowScreensaverFactory screensaver = new ShowScreensaverFactory(
-            new ShowFrameSource(() -> showSettings, weather::weather, new ShowAnimator(new Random())), state::settings);
+            new ShowFrameSource(() -> showSettings, weatherFeed::current, new ShowAnimator(new Random())), state::settings);
 
     @Override public void start(PluginHost host, Map<String, Object> settings) {
         configure(settings);
         session.start(host);
-        weather.start(host);
         ShowScreensaver.publish(host, screensaver);
+        weatherFeed.start(host);
     }
 
     @Override public void configure(Map<String, Object> settings) {
         state.setSettings(SkinSettings.from(settings));
         showSettings = ShowSettings.from(settings);
-        weather.configure(settings);
+        weatherFeed.configure(settings);
     }
 
     /** The plugin declares no commands. */
@@ -53,11 +53,11 @@ public final class HaeuschenPlugin implements KioskPlugin {
 
     @Override public void onEvent(String event, Map<String, Object> payload) {
         session.onEvent(event, payload);
-        weather.onEvent(event, payload);
+        weatherFeed.onEvent(event, payload);
     }
 
     @Override public void stop() {
         session.stop();
-        weather.stop();
+        weatherFeed.stop();
     }
 }

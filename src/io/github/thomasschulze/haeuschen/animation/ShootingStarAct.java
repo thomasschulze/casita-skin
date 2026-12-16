@@ -13,7 +13,7 @@ final class ShootingStarAct implements Act {
 
     @Override public float shootingStarAt(long ms) {
         float progress = (ms - STAR_FROM_MS) / (float) STAR_MS;
-        return progress >= 0 && progress <= 1 ? progress : NO_SHOOTING_STAR;
+        return progress >= 0 && progress <= 1 ? progress : ShowFrame.NO_SHOOTING_STAR;
     }
 
     @Override public void shape(long ms, Pose.Builder pose) {

@@ -3,7 +3,7 @@ package io.github.thomasschulze.haeuschen.android;
 
 import android.content.Context;
 import android.view.View;
-import io.github.thomasschulze.haeuschen.render.NightScene;
+import io.github.thomasschulze.haeuschen.render.ShowScene;
 import io.github.thomasschulze.haeuschen.screensaver.ShowFrameSource;
 import io.github.thomasschulze.haeuschen.skin.SkinSettings;
 import java.util.function.Supplier;
@@ -18,7 +18,7 @@ import me.jxl.kiosk.plugins.OverlayFactory;
 public final class ShowScreensaverFactory implements OverlayFactory {
     private final ShowFrameSource frames;
     private final Supplier<SkinSettings> houseSettings;
-    private final NightScene scene = new NightScene();
+    private final ShowScene scene = new ShowScene();
 
     public ShowScreensaverFactory(ShowFrameSource frames, Supplier<SkinSettings> houseSettings) {
         this.frames = frames;

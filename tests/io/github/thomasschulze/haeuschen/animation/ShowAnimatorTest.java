@@ -25,6 +25,7 @@ public final class ShowAnimatorTest {
         swaysSlowlyWithinItsRange();
         sameSeedSameShow();
         refusesBadFrames();
+        keepsMovingSmoothlyAfterWeeks();
         System.out.println("ShowAnimatorTest passed");
     }
 
@@ -184,10 +185,10 @@ public final class ShowAnimatorTest {
         for (ShowFrame frame : frames) {
             if (!frame.hasShootingStar()) continue;
             if (Float.isNaN(first)) {
-                first = frame.shootingStar();
+                first = frame.shootingStarProgress();
                 lookStart = frame.pose().lookX();
             }
-            lastSeen = frame.shootingStar();
+            lastSeen = frame.shootingStarProgress();
             lookEnd = frame.pose().lookX();
         }
         assert first < 0.05f && lastSeen > 0.95f : first + " to " + lastSeen;
@@ -236,10 +237,10 @@ public final class ShowAnimatorTest {
 
     static void refusesBadFrames() {
         for (Runnable bad : Arrays.<Runnable>asList(
-                () -> new ShowFrame(null, Pose.NEUTRAL, 1.5f, -1, 0),
-                () -> new ShowFrame(null, Pose.NEUTRAL, 0, 1.5f, 0),
-                () -> new ShowFrame(null, Pose.NEUTRAL, 0, -1, -1),
-                () -> new ShowFrame(null, null, 0, -1, 0),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).sway(1.5f).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(1.5f).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(-1).build(),
+                () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Trick.class), 0))) {
             try {
                 bad.run();
@@ -248,5 +249,22 @@ public final class ShowAnimatorTest {
                 // fine
             }
         }
+    }
+
+    static void keepsMovingSmoothlyAfterWeeks() {
+        long day = 24 * 3600_000L;
+        ShowAnimator animator = new ShowAnimator(new Random(10));
+        // Frames now and then, never with a gap long enough to start over, for 30 days.
+        for (long ms = 0; ms < 30 * day; ms += 50_000) animator.frameAt(ms);
+        ShowFrame a = animator.frameAt(30 * day), b = animator.frameAt(30 * day + 16), c = animator.frameAt(30 * day + 32);
+        assert a.seconds() != b.seconds() && b.seconds() != c.seconds() : "16 ms apart are still apart: " + a.seconds() + " " + b.seconds();
+        assert a.sway() != b.sway() || b.sway() != c.sway() : "the sway still moves";
+        assert Math.abs((c.seconds() - a.seconds()) - 0.032f) < 0.004f : "at the right pace";
+
+        ShowAnimator resumed = new ShowAnimator(new Random(10));
+        resumed.frameAt(0);
+        assert resumed.frameAt(40 * day).seconds() == 0 : "after a long gap the show and its clock start over";
+        assert resumed.frameAt(40 * day + 16).seconds() > 0;
+        assert Clock.seconds(Clock.WRAP_MILLIS + 16) == Clock.seconds(16) : "the clock comes round";
     }
 }

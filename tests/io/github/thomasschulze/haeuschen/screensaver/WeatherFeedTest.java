@@ -77,16 +77,16 @@ public final class WeatherFeedTest {
         Host host = new Host();
         WeatherFeed feed = new WeatherFeed();
         feed.configure(settings("weather.home"));
-        assert host.calls.isEmpty() && feed.weather() == Weather.UNKNOWN : "nothing before start";
+        assert host.calls.isEmpty() && feed.current() == Weather.UNKNOWN : "nothing before start";
         feed.start(host);
         assert host.calls.equals(Collections.singletonList("+ha.entity.weather.home")) : host.calls;
         feed.onEvent("ks.ha.entity.weather.home", state("available", "rainy"));
-        assert feed.weather() == Weather.RAIN;
+        assert feed.current() == Weather.RAIN;
         feed.onEvent("ks.ha.entity.weather.home", state("disconnected", null));
-        assert feed.weather() == Weather.UNKNOWN : "no weather while HA is away";
+        assert feed.current() == Weather.UNKNOWN : "no weather while HA is away";
         feed.onEvent("ks.voice.state", state("available", "sunny"));
         feed.configure(settings("weather.home"));
-        assert feed.weather() == Weather.UNKNOWN && host.calls.size() == 1 : "the same entity again changes nothing: " + host.calls;
+        assert feed.current() == Weather.UNKNOWN && host.calls.size() == 1 : "the same entity again changes nothing: " + host.calls;
     }
 
     static void switchesEntitiesAndIgnoresTheOldOne() {
@@ -97,11 +97,11 @@ public final class WeatherFeedTest {
         feed.onEvent("ks.ha.entity.weather.home", state("available", "sunny"));
         feed.configure(settings(" weather.cabin "));
         assert host.calls.equals(java.util.Arrays.asList("+ha.entity.weather.home", "-ha.entity.weather.home", "+ha.entity.weather.cabin")) : host.calls;
-        assert feed.weather() == Weather.UNKNOWN : "the old entity's weather is gone";
+        assert feed.current() == Weather.UNKNOWN : "the old entity's weather is gone";
         feed.onEvent("ks.ha.entity.weather.home", state("available", "sunny"));
-        assert feed.weather() == Weather.UNKNOWN : "a late event for the old entity is ignored";
+        assert feed.current() == Weather.UNKNOWN : "a late event for the old entity is ignored";
         feed.onEvent("ks.ha.entity.weather.cabin", state("available", "snowy"));
-        assert feed.weather() == Weather.SNOW;
+        assert feed.current() == Weather.SNOW;
     }
 
     static void followsNothingWithoutAnEntity() {
@@ -114,9 +114,9 @@ public final class WeatherFeedTest {
         feed.onEvent("ks.ha.entity.weather.home", state("available", "pouring"));
         feed.configure(settings(""));
         assert host.calls.equals(java.util.Arrays.asList("+ha.entity.weather.home", "-ha.entity.weather.home")) : host.calls;
-        assert feed.weather() == Weather.UNKNOWN;
+        assert feed.current() == Weather.UNKNOWN;
         feed.onEvent("ks.ha.entity.weather.home", state("available", "pouring"));
-        assert feed.weather() == Weather.UNKNOWN;
+        assert feed.current() == Weather.UNKNOWN;
         feed.configure(new HashMap<>());
         assert host.calls.size() == 2 : "a missing setting is none";
     }
@@ -134,15 +134,15 @@ public final class WeatherFeedTest {
     }
 
     static void olderHostsShowNoWeather() {
-        for (RuntimeException refusal : new RuntimeException[] {new UnsupportedOperationException("SDK 1 required"), new IllegalArgumentException("Unknown event")}) {
+        for (RuntimeException refusal : new RuntimeException[] {new UnsupportedOperationException("SDK 1 required"), new IllegalArgumentException("Unknown event"), new IllegalStateException("Too many entities")}) {
             Host host = new Host();
             host.refusal = refusal;
             WeatherFeed feed = new WeatherFeed();
             feed.configure(settings("weather.home"));
             feed.start(host);
-            assert host.logs.size() == 1 && feed.weather() == Weather.UNKNOWN : host.logs;
+            assert host.logs.size() == 1 && feed.current() == Weather.UNKNOWN : host.logs;
             feed.onEvent("ks.ha.entity.weather.home", state("available", "sunny"));
-            assert feed.weather() == Weather.UNKNOWN : "nothing was subscribed";
+            assert feed.current() == Weather.UNKNOWN : "nothing was subscribed";
             feed.configure(settings("weather.cabin"));
             assert host.logs.size() == 2 : "tries the new entity, and does not end what never began";
         }
@@ -156,7 +156,7 @@ public final class WeatherFeedTest {
         feed.onEvent("ks.ha.entity.weather.home", state("available", "sunny"));
         feed.stop();
         assert host.calls.size() == 1 : "KS has already revoked the host: " + host.calls;
-        assert feed.weather() == Weather.UNKNOWN;
+        assert feed.current() == Weather.UNKNOWN;
         Host again = new Host();
         feed.start(again);
         assert again.calls.equals(Collections.singletonList("+ha.entity.weather.home")) : "subscribes afresh: " + again.calls;

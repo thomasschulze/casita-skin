@@ -5,14 +5,14 @@ import me.jxl.kiosk.plugins.OverlayFactory;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
- * Offers the house's show under the stars as a screensaver mode. KS lists it as "Häuschen unter Sternen (Häuschen)",
- * owns when it shows and removes it when the plugin stops. Throughout, Show names what the house does and Night what
- * is drawn.
+ * Offers the house's show as a screensaver mode. KS lists it as "Häuschen-Show (Häuschen)", owns when it shows and
+ * removes it when the plugin stops. Throughout, Show names the screensaver: what the house does (ShowAnimator,
+ * ShowFrame) and the picture of it (ShowScene).
  */
 public final class ShowScreensaver {
     /** The renderer's key. KS stores the mode as plugin:haeuschen-voice-skin:haeuschen, so it stays. */
     static final String KEY = "haeuschen";
-    static final String TITLE = "Häuschen unter Sternen";
+    static final String TITLE = "Häuschen-Show";
 
     private ShowScreensaver() {}
 

@@ -3,15 +3,14 @@ package io.github.thomasschulze.haeuschen.render;
 
 import io.github.thomasschulze.haeuschen.animation.Easing;
 import io.github.thomasschulze.haeuschen.animation.ShowFrame;
-import io.github.thomasschulze.haeuschen.animation.Weather;
 
 /**
- * Draws the screensaver: the night sky with its stars, moon and now and then a shooting star, and the house floating
- * in it just as large and in the same place as the voice skin draws it full screen. With weather the sky shows it: a
- * blue day sky with the sun when it is sunny, otherwise the night with clouds, fog, rain, snow, hail, wind or a storm.
- * Stateless apart from the fixed sky.
+ * Draws the screensaver's show: the night sky with its stars, moon and now and then a shooting star, and the house
+ * floating in it just as large and in the same place as the voice skin draws it full screen. With weather the sky
+ * shows it as its {@link WeatherLook} says: a blue day sky with the sun when it is sunny, otherwise the night with
+ * clouds, fog, rain, snow, hail, wind or a storm. Stateless apart from the fixed sky.
  */
-public final class NightScene {
+public final class ShowScene {
     /** How far the house sways to either side, as a share of the screen padding around it. */
     static final float SWAY_SHARE = 0.5f;
     /** The shooting star's path, as shares of the screen: from the top right down to the left, over the roof. */
@@ -25,23 +24,22 @@ public final class NightScene {
 
     /** Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver. */
     public void draw(Painter painter, ShowFrame frame, CasitaStyle style, float width, float height) {
-        Weather now = frame.weather();
-        float seconds = frame.seconds();
-        boolean sunny = now == Weather.SUNNY;
-        if (sunny) {
+        WeatherLook look = WeatherLook.of(frame.weather());
+        float seconds = frame.seconds(), flash = frame.lightningFlash();
+        if (look.day) {
             day.draw(painter, width, height, seconds);
         } else {
             painter.fillRoundRect(0, 0, width, height, 0, NightPalette.SKY);
-            stars.draw(painter, width, height, seconds, WeatherLayers.starlight(now));
-            if (frame.hasShootingStar()) drawShootingStar(painter, frame.shootingStar(), width, height);
+            stars.draw(painter, width, height, seconds, look.starlight);
+            if (frame.hasShootingStar()) drawShootingStar(painter, frame.shootingStarProgress(), width, height);
         }
-        weather.drawSky(painter, now, frame.lightning(), width, height, seconds);
+        weather.drawSky(painter, look, flash, frame.lightningStrike(), width, height, seconds);
 
-        FigureFit fit = FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING);
-        float centerX = fit.centerX() + frame.sway() * Math.min(width, height) * FigureFit.FULL_SCREEN_PADDING * SWAY_SHARE;
-        weather.drawBehindHouse(painter, now, width, height, seconds);
-        casita.draw(painter, frame.pose(), style, centerX, fit.centerY(), fit.houseWidth());
-        weather.drawInFront(painter, now, frame.lightning(), width, height, seconds);
+        float sway = frame.sway() * Math.min(width, height) * FigureFit.FULL_SCREEN_PADDING * SWAY_SHARE;
+        FigureFit fit = FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING).shiftedBy(sway);
+        weather.drawAround(painter, look, Layer.BEHIND_HOUSE, flash, width, height, seconds);
+        casita.draw(painter, frame.pose(), style, fit);
+        weather.drawAround(painter, look, Layer.IN_FRONT, flash, width, height, seconds);
     }
 
     /** A bright head with a fading tail, fading in and out itself as it crosses. */

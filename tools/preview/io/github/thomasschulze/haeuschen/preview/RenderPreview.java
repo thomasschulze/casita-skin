@@ -13,7 +13,7 @@ import io.github.thomasschulze.haeuschen.animation.Weather;
 import io.github.thomasschulze.haeuschen.render.CasitaRenderer;
 import io.github.thomasschulze.haeuschen.render.CasitaStyle;
 import io.github.thomasschulze.haeuschen.render.FigureFit;
-import io.github.thomasschulze.haeuschen.render.NightScene;
+import io.github.thomasschulze.haeuschen.render.ShowScene;
 import io.github.thomasschulze.haeuschen.render.SkinPalette;
 import java.awt.Color;
 import java.awt.GradientPaint;
@@ -36,7 +36,7 @@ import javax.imageio.ImageIO;
 public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
     private static final CasitaStyle STYLE = CasitaStyle.withBodyColor(CasitaStyle.DEFAULT_BODY_COLOR);
-    private static final NightScene NIGHT = new NightScene();
+    private static final ShowScene SHOW = new ShowScene();
     /** The screensaver's seed for the GIF, its rests and the acts it plays, and how many acts the GIF shows. */
     private static final long SHOW_SEED = 7;
     private static final long SHOW_STEP_MS = 20;
@@ -100,7 +100,7 @@ public final class RenderPreview {
 
     /** 640 by 400: the house winking with hearts rising, under the stars. */
     private static BufferedImage screensaverStill() {
-        return night(640, 400, intoFirstAct(onlyThis(Trick.WINK, 5), 1500));
+        return show(640, 400, intoFirstAct(onlyThis(Trick.WINK, 5), 1500));
     }
 
     /** A row for every act: eight moments spread over it, on a phone-like 16:10 screen. */
@@ -118,7 +118,7 @@ public final class RenderPreview {
                 long at = start + length * (2 * column + 1) / (2 * columns);
                 ShowFrame frame = null;
                 for (; ms <= at; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
-                g.drawImage(night(width, height, frame), column * width, row * height, null);
+                g.drawImage(show(width, height, frame), column * width, row * height, null);
             }
         }
         g.dispose();
@@ -139,7 +139,7 @@ public final class RenderPreview {
             ShowFrame[] moments = {restingIn(rows[row], 6000, null), restingIn(rows[row], 9000, null),
                     restingIn(rows[row], 6000, momentOf(rows[row])), dancingIn(rows[row])};
             for (int column = 0; column < columns; column++) {
-                g.drawImage(night(width, height, moments[column]), column * width, row * height, null);
+                g.drawImage(show(width, height, moments[column]), column * width, row * height, null);
             }
         }
         g.dispose();
@@ -151,7 +151,7 @@ public final class RenderPreview {
         switch (weather) {
             case SUNNY: case SNOW: return frame -> frame.pose().offsetY() < -0.1f;
             case RAIN: case POURING: case SLEET: case HAIL: return frame -> frame.pose().tearVisibility() > 0.9f && frame.pose().tearCycle() > 0.45f;
-            case STORM: return frame -> frame.lightning() > 0.9f;
+            case STORM: return frame -> frame.lightningFlash() > 0.9f;
             default: return null;
         }
     }
@@ -193,15 +193,15 @@ public final class RenderPreview {
             playing = now;
             boolean shortRest = !now && ms - restingSince < GIF_REST_MS && acts > 0;
             if ((now || shortRest) && ms % 40 == 0) {
-                ImageIO.write(night(320, 200, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+                ImageIO.write(show(320, 200, frame), "png", new File(dir, String.format("f%04d.png", index++)));
             }
         }
     }
 
-    private static BufferedImage night(int width, int height, ShowFrame frame) {
+    private static BufferedImage show(int width, int height, ShowFrame frame) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
-        NIGHT.draw(new Java2DPainter(g), frame, STYLE, width, height);
+        SHOW.draw(new Java2DPainter(g), frame, STYLE, width, height);
         g.dispose();
         return image;
     }

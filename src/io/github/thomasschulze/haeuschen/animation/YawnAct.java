@@ -10,8 +10,7 @@ final class YawnAct implements Act {
 
     @Override public void shape(long ms, Pose.Builder pose) {
         float stretch = Easing.window(ms, STRETCH_UNTIL_MS, 1400, 800);
-        long after = ms - STRETCH_UNTIL_MS;
-        float shake = after > 0 ? 3 * Easing.wave(after / 1000f, 0.2f) * (1 - Easing.smooth(after / 800f)) : 0;
+        float shake = Easing.settle(ms - STRETCH_UNTIL_MS, 3, 0.2f, 800);
         pose.tilt(pose.tilt() - 4 * stretch + shake);
         pose.scale(pose.scaleX() * (1 - 0.035f * stretch), pose.scaleY() * (1 + 0.09f * stretch));
         pose.look(pose.lookX(), Easing.mix(pose.lookY(), -0.4f, stretch));

@@ -20,8 +20,7 @@ final class FlipAct implements Act {
         float lift = flying ? LIFT * Easing.bump(air) : 0;
         float shrink = flying ? AIR_SHRINK * Easing.bump(air) : 0;
         float squash = Easing.bump((ms - TAKE_OFF_MS - AIR_MS) / (float) LAND_MS);
-        long after = ms - TAKE_OFF_MS - AIR_MS - LAND_MS;
-        float wobble = after > 0 ? 3 * Easing.wave(after / 1000f, 0.25f) * (1 - Easing.smooth(after / 650f)) : 0;
+        float wobble = Easing.settle(ms - TAKE_OFF_MS - AIR_MS - LAND_MS, 3, 0.25f, 650);
         float turn = flying ? 360 * Easing.smooth(air) : 0;
 
         pose.tilt(pose.tilt() + turn + wobble);

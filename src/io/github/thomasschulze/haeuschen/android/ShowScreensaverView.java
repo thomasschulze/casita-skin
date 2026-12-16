@@ -5,7 +5,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.os.SystemClock;
 import android.view.View;
-import io.github.thomasschulze.haeuschen.render.NightScene;
+import io.github.thomasschulze.haeuschen.render.ShowScene;
 import io.github.thomasschulze.haeuschen.screensaver.ShowFrameSource;
 import io.github.thomasschulze.haeuschen.skin.SkinSettings;
 import java.util.function.Supplier;
@@ -17,11 +17,11 @@ import java.util.function.Supplier;
 final class ShowScreensaverView extends View {
     private final ShowFrameSource frames;
     private final Supplier<SkinSettings> houseSettings;
-    private final NightScene scene;
+    private final ShowScene scene;
     private final CanvasPainter painter = new CanvasPainter();
     private final HouseStyle houseStyle = new HouseStyle();
 
-    ShowScreensaverView(Context context, ShowFrameSource frames, Supplier<SkinSettings> houseSettings, NightScene scene) {
+    ShowScreensaverView(Context context, ShowFrameSource frames, Supplier<SkinSettings> houseSettings, ShowScene scene) {
         super(context);
         this.frames = frames;
         this.houseSettings = houseSettings;

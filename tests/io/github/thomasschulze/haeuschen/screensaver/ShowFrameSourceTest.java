@@ -18,11 +18,11 @@ public final class ShowFrameSourceTest {
 
     static void appliesChangedSettingsAtOnce() {
         Map<String, Object> onlyFlips = new HashMap<>();
-        for (String key : ShowSettings.KEYS.values()) onlyFlips.put(key, false);
-        onlyFlips.put(ShowSettings.FLIP_KEY, true);
+        for (Trick act : Trick.values()) onlyFlips.put(act.settingsKey(), false);
+        onlyFlips.put(Trick.FLIP.settingsKey(), true);
         onlyFlips.put(ShowSettings.PAUSE_KEY, 5);
         Map<String, Object> none = new HashMap<>(onlyFlips);
-        none.put(ShowSettings.FLIP_KEY, false);
+        none.put(Trick.FLIP.settingsKey(), false);
 
         ShowSettings[] settings = {ShowSettings.from(onlyFlips)};
         ShowFrameSource frames = new ShowFrameSource(() -> settings[0], () -> Weather.UNKNOWN, new ShowAnimator(new Random(3)));

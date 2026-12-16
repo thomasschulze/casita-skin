@@ -14,8 +14,7 @@ final class SneezeAct implements Act {
         float inhale = ms < SNEEZE_AT_MS ? Easing.smooth(ms / (float) INHALE_MS) : 1 - Easing.smooth((ms - SNEEZE_AT_MS) / 120f);
         float tremble = ms > INHALE_MS && ms < SNEEZE_AT_MS ? 0.6f * Easing.wave(ms / 1000f, 0.07f) : 0;
         float sneeze = Easing.bump((ms - SNEEZE_AT_MS) / (float) SNEEZE_MS);
-        long after = ms - SNEEZE_AT_MS - SNEEZE_MS;
-        float shake = after > 0 ? 4 * Easing.wave(after / 1000f, 0.18f) * (1 - Easing.smooth(after / 900f)) : 0;
+        float shake = Easing.settle(ms - SNEEZE_AT_MS - SNEEZE_MS, 4, 0.18f, 900);
 
         pose.tilt(pose.tilt() - 7 * inhale + tremble + 12 * sneeze + shake);
         pose.offset(pose.offsetX() + 0.05f * sneeze, pose.offsetY() + 0.02f * sneeze);

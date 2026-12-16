@@ -40,17 +40,19 @@ public final class ShowAnimator {
 
     /** The frame at {@code nowMillis}. Advances the animation to that moment. */
     public ShowFrame frameAt(long nowMillis) {
-        if (startedAt == Long.MIN_VALUE) startedAt = lastMillis = nowMillis;
-        float seconds = Math.max(0, nowMillis - startedAt) / 1000f;
+        // After a long gap, such as with the screen off, the show starts over, its clock included (see Clock).
+        if (startedAt == Long.MIN_VALUE || nowMillis - lastMillis > ShowSchedule.RESTART_AFTER_MS) startedAt = lastMillis = nowMillis;
+        float seconds = Clock.seconds(Math.max(0, nowMillis - startedAt));
         mood.follow(weather, (nowMillis - lastMillis) / 1000f);
         lastMillis = nowMillis;
-        float lightning = weather == Weather.STORM ? Lightning.flashAt(seconds) : 0;
+        ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather);
+        if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
         ShowSchedule.Cue cue = schedule.cueAt(nowMillis, program);
         if (cue.trick == null) {
             Pose.Builder pose = casita.poseAt(nowMillis, Phase.IDLE).toBuilder();
             mood.shape(pose, seconds, 1);
             mood.hopDuringRest(pose, cue.intoMillis, cue.lengthMillis);
-            return new ShowFrame(null, pose.build(), sway(seconds), Act.NO_SHOOTING_STAR, seconds, weather, lightning);
+            return frame.pose(pose.build()).build();
         }
         Act act = cue.trick.act();
         long into = cue.intoMillis;
@@ -58,7 +60,7 @@ public final class ShowAnimator {
         act.shape(into, pose);
         float calm = 1 - Easing.window(into, cue.lengthMillis, CALM_EASE_MS, CALM_EASE_MS);
         mood.shape(pose, seconds, calm);
-        return new ShowFrame(cue.trick, pose.build(), sway(seconds), act.shootingStarAt(into), seconds, weather, lightning);
+        return frame.trick(cue.trick).pose(pose.build()).shootingStar(act.shootingStarAt(into)).build();
     }
 
     private static float sway(float seconds) {

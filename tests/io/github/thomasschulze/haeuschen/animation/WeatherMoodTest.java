@@ -100,7 +100,7 @@ public final class WeatherMoodTest {
                 Pose a = expected.pose(), b = frame.pose();
                 assert a.mouth() == b.mouth() && a.eyeSize() == b.eyeSize() && a.lookY() == b.lookY() && a.offsetY() == b.offsetY()
                         && b.eyeSmile() == 0 && b.tearVisibility() == 0 : weather + " leaves the house as it was";
-                assert frame.weather() == weather && frame.lightning() == 0;
+                assert frame.weather() == weather && frame.lightningFlash() == 0;
             }
         }
     }
@@ -147,7 +147,8 @@ public final class WeatherMoodTest {
         for (long ms = 0; ms < 60_000; ms += STEP_MS) {
             ShowFrame frame = storm.frameAt(ms);
             float seconds = frame.seconds(), since = Lightning.sinceStrikeAt(seconds);
-            assert frame.lightning() == Lightning.flashAt(seconds) : "the sky and the house share the lightning";
+            assert frame.lightningFlash() == Lightning.flashAt(seconds) && frame.lightningStrike() == Lightning.strikeAt(seconds)
+                    : "the sky and the house share the lightning";
             if (ms < 5000) continue;
             if (since >= 0.1f && since < 0.25f) {
                 assert frame.pose().eyeSize() > 1.1f : "wide eyes at the flash: " + frame.pose().eyeSize();
@@ -193,9 +194,9 @@ public final class WeatherMoodTest {
     static void refusesNoWeather() {
         for (Runnable bad : Arrays.<Runnable>asList(
                 () -> new ShowAnimator(new Random(1)).setWeather(null),
-                () -> new ShowFrame(null, Pose.NEUTRAL, 0, -1, 0, null, 0),
-                () -> new ShowFrame(null, Pose.NEUTRAL, 0, -1, 0, Weather.STORM, 1.5f),
-                () -> new ShowFrame(null, Pose.NEUTRAL, 0, -1, 0, Weather.STORM, -0.1f))) {
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(null).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.STORM).lightning(1.5f, 0).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.STORM).lightning(-0.1f, 0).build())) {
             try {
                 bad.run();
                 assert false : "refused";

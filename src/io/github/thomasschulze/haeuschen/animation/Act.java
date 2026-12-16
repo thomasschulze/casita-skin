@@ -7,9 +7,6 @@ package io.github.thomasschulze.haeuschen.animation;
  * house at rest. Stateless: everything follows from how far into the act a frame is.
  */
 interface Act {
-    /** Marks a frame without a shooting star. */
-    float NO_SHOOTING_STAR = -1;
-
     long durationMillis();
 
     /** The phase the house's animator plays {@code ms} into the act. Awake and content unless the act says more. */
@@ -21,6 +18,6 @@ interface Act {
     /** Shapes the animator's pose {@code ms} into the act. */
     default void shape(long ms, Pose.Builder pose) {}
 
-    /** How far a shooting star has crossed the sky {@code ms} into the act, 0 to 1, or {@link #NO_SHOOTING_STAR}. */
-    default float shootingStarAt(long ms) { return NO_SHOOTING_STAR; }
+    /** How far a shooting star has crossed the sky {@code ms} into the act, 0 to 1, or {@link ShowFrame#NO_SHOOTING_STAR}. */
+    default float shootingStarAt(long ms) { return ShowFrame.NO_SHOOTING_STAR; }
 }

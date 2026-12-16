@@ -37,6 +37,9 @@ public final class FigureFit {
         return new FigureFit(left + width / 2, top + height / 2 + CasitaGeometry.FIGURE_DROP * house, house);
     }
 
+    /** The same fit moved {@code dx} to the right, such as for the screensaver's slow sway. */
+    public FigureFit shiftedBy(float dx) { return new FigureFit(centerX + dx, centerY, houseWidth); }
+
     public float centerX() { return centerX; }
     public float centerY() { return centerY; }
     public float houseWidth() { return houseWidth; }

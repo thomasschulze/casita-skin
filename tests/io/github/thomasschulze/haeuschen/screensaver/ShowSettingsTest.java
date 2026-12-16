@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.haeuschen.screensaver;
 
+import io.github.thomasschulze.haeuschen.animation.ShowProgram;
 import io.github.thomasschulze.haeuschen.animation.Trick;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -24,15 +25,19 @@ public final class ShowSettingsTest {
     static void defaultsPlayEveryActEvery15Seconds() {
         assert ShowSettings.DEFAULT.program().tricks().equals(EnumSet.allOf(Trick.class));
         assert ShowSettings.DEFAULT.program().pauseMillis() == 15_000;
-        assert ShowSettings.KEYS.keySet().equals(EnumSet.allOf(Trick.class));
+        assert ShowSettings.DEFAULT.program().tricks().equals(ShowProgram.DEFAULT.tricks())
+                && ShowSettings.DEFAULT.program().pauseMillis() == ShowProgram.DEFAULT.pauseMillis() : "the settings' default is the animator's";
+        assert ShowSettings.DEFAULT_PAUSE_SECONDS * 1000L == ShowProgram.DEFAULT.pauseMillis();
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (Trick act : Trick.values()) assert act.settingsKey().matches("act[A-Z][A-Za-z]+") && keys.add(act.settingsKey()) : act;
     }
 
     static void switchesTurnActsOff() {
-        ShowSettings some = ShowSettings.from(map(ShowSettings.FLIP_KEY, false, ShowSettings.SNEEZE_KEY, false, ShowSettings.WINK_KEY, true,
-                ShowSettings.DANCE_KEY, "nonsense"));
+        ShowSettings some = ShowSettings.from(map(Trick.FLIP.settingsKey(), false, Trick.SNEEZE.settingsKey(), false, Trick.WINK.settingsKey(), true,
+                Trick.DANCE.settingsKey(), "nonsense"));
         assert some.program().tricks().equals(EnumSet.complementOf(EnumSet.of(Trick.FLIP, Trick.SNEEZE))) : some.program().tricks();
         Map<String, Object> allOff = new HashMap<>();
-        for (String key : ShowSettings.KEYS.values()) allOff.put(key, false);
+        for (Trick act : Trick.values()) allOff.put(act.settingsKey(), false);
         assert ShowSettings.from(allOff).program().tricks().isEmpty();
     }
 

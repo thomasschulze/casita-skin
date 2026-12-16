@@ -7,7 +7,7 @@
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.haeuschen.HaeuschenPlugin",
-  "description": "Ein Voice-Skin mit einem animierten Häuschen im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Dazu ein Bildschirmschoner, in dem das Häuschen genauso groß unter Sternen steht und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe und Schluckauf. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und das Häuschen fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee.",
+  "description": "Ein Voice-Skin mit einem animierten Häuschen im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Dazu ein Bildschirmschoner, die Häuschen-Show, in dem das Häuschen genauso groß unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe und Schluckauf. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und das Häuschen fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [

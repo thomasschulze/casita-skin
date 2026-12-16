@@ -20,7 +20,14 @@ def java_constant(path, name):
 
 SHOW = 'screensaver/ShowSettings.java'
 WEATHER = 'screensaver/WeatherFeed.java'
-ACT_KEYS = ('CHAT_KEY', 'NAP_KEY', 'SNEEZE_KEY', 'DANCE_KEY', 'YAWN_KEY', 'FLIP_KEY', 'WINK_KEY', 'SHOOTING_STAR_KEY', 'HICCUP_KEY')
+
+
+def act_keys():
+    """The settings keys of the screensaver's acts, as each Trick declares it: NAME("key", new SomeAct())."""
+    keys = re.findall(r'^\s*[A-Z_]+\("(\w+)", new \w+Act\(\)\)', (CODE / 'animation/Trick.java').read_text(encoding='utf-8'), re.M)
+    if not keys:
+        raise AssertionError('no act keys found in Trick.java')
+    return keys
 
 
 class ManifestTests(unittest.TestCase):
@@ -30,13 +37,16 @@ class ManifestTests(unittest.TestCase):
 
     def test_declares_exactly_the_keys_the_code_reads(self):
         keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
-                java_constant(SHOW, 'PAUSE_KEY'), *(java_constant(SHOW, name) for name in ACT_KEYS), java_constant(WEATHER, 'ENTITY_KEY')}
+                java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY')}
         self.assertEqual(set(self.settings), keys)
 
     def test_every_act_is_a_switch_that_starts_on(self):
-        for name in ACT_KEYS:
-            setting = self.settings[java_constant(SHOW, name)]
-            self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, 'Bildschirmschoner'), name)
+        keys = act_keys()
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(len(keys), 9)
+        for key in keys:
+            setting = self.settings[key]
+            self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, 'Bildschirmschoner'), key)
 
     def test_pause_range_and_default_match_the_code(self):
         pause = self.settings[java_constant(SHOW, 'PAUSE_KEY')]

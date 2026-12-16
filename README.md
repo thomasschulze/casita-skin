@@ -6,7 +6,7 @@ animiertes Häuschen zeigt. Es sieht aus wie das Häuschen („Casita“) der ES
 als kleine Karte am unteren Rand.
 
 Das Häuschen bewegt beim Sprechen den Mund zur Antwort und macht zu jedem Schritt eine passende Geste. Dazu bringt
-das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem das Häuschen unter Sternen steht, zwischendurch
+das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem das Häuschen unter Sternen schwebt, zwischendurch
 kleine Auftritte hat und auf Wunsch das [Wetter](#wetter) zeigt und mitfühlt.
 
 ![Häuschen beim Sprechen](assets/voice-skin.webp)
@@ -30,7 +30,7 @@ liefert Kiosk Satellite keinen Pegel; dann spricht das Häuschen mit künstliche
 
 ## Bildschirmschoner
 
-**Häuschen unter Sternen** zeigt das Häuschen genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
+Die **Häuschen-Show** zeigt das Häuschen genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
 Farbe schwebend wie dort vor einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel. Zwischen den
 Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die Augen wandern. Nach jeder
 Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
@@ -47,13 +47,13 @@ Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
 | Sternschnuppe | eine Sternschnuppe zieht über den Himmel, das Häuschen schaut ihr mit großen Augen nach und wünscht sich mit geschlossenen Augen etwas |
 | Schluckauf | hüpft ein paar Mal plötzlich hoch, mit großen Augen und kleinem „o“ |
 
-![Häuschen unter Sternen beim Zwinkern](docs/screensaver.webp)
+![Häuschen-Show beim Zwinkern](docs/screensaver.webp)
 
 Gegen Einbrennen wiegt sich das ganze Häuschen sehr langsam ein Stück nach links und rechts, und der Himmel zieht in
 zehn Minuten einmal vorbei. Wer mehr Schutz will, schaltet in Kiosk Satellite zusätzlich die Pixelverschiebung des
 Bildschirmschoners ein.
 
-Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Häuschen unter Sternen (Häuschen)**,
+Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Häuschen-Show (Häuschen)**,
 auch in einem Zeitplan-Eintrag. Wann er startet, wie hell er ist und wodurch er endet, bestimmt wie immer Kiosk
 Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Der Himmel ist dunkel, unabhängig vom Theme; nur
 wenn eine Wetter-Entität Sonnenschein meldet, wird er zum Taghimmel.
@@ -164,8 +164,8 @@ wandert (braucht Pillow).
 
 | Paket | Aufgabe |
 | --- | --- |
-| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`. Für den Bildschirmschoner die Auftritte (`Trick`, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt |
-| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen und Noten für den Bildschirmschoner; `NightScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLayers` das Wetter darin (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
+| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt |
+| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen und Noten für den Bildschirmschoner; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
 | `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
 | `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht beides an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |

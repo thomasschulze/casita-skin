@@ -28,7 +28,7 @@ public final class WeatherFeed {
     private volatile Weather weather = Weather.UNKNOWN;
 
     /** The weather to show now; {@link Weather#UNKNOWN} with no entity, before its first state or when it has none. */
-    public Weather weather() { return weather; }
+    public Weather current() { return weather; }
 
     /** Starts following the chosen entity on {@code host}. Call it once the plugin starts, after {@link #configure}. */
     public synchronized void start(PluginHost host) {
@@ -69,15 +69,17 @@ public final class WeatherFeed {
             subscribed = null;
             try {
                 host.unsubscribe(EVENT_PREFIX + old);
-            } catch (IllegalArgumentException | UnsupportedOperationException olderHost) {
-                // Nothing to end where nothing could be followed.
+            } catch (RuntimeException ignored) {
+                // Nothing to end where nothing could be followed; the weather must never stop the plugin.
             }
         }
         if (entityId.isEmpty() || entityId.equals(subscribed)) return;
         try {
             host.subscribe(EVENT_PREFIX + entityId);
             subscribed = entityId;
-        } catch (IllegalArgumentException | UnsupportedOperationException olderHost) {
+        } catch (RuntimeException refused) {
+            // Older hosts refuse entity events; whatever else goes wrong, the screensaver shows no weather and the
+            // rest of the plugin carries on.
             host.log("This Kiosk Satellite cannot follow the weather entity, so the screensaver shows no weather.");
         }
     }

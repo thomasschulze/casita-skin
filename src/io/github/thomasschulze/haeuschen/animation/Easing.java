@@ -46,6 +46,15 @@ public final class Easing {
         return Math.min(smooth(ms / (float) inMs), smooth((durationMs - ms) / (float) outMs));
     }
 
+    /**
+     * A shake that dies away after something happened: a wave of {@code amplitude} and {@code periodSeconds} that
+     * fades out over {@code decayMs}, starting {@code afterMs} after the event; 0 before it.
+     */
+    static float settle(long afterMs, float amplitude, float periodSeconds, long decayMs) {
+        if (afterMs <= 0) return 0;
+        return amplitude * wave(afterMs / 1000f, periodSeconds) * (1 - smooth(afterMs / (float) decayMs));
+    }
+
     /** {@code from} moved toward {@code to} by {@code amount}, 0 to 1. */
     static float mix(float from, float to, float amount) {
         return from + (to - from) * clamp01(amount);

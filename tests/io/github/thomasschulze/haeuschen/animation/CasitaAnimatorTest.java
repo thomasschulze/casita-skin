@@ -13,6 +13,7 @@ public final class CasitaAnimatorTest {
     }
 
     public static void main(String[] args) {
+        breathesSmoothlyAfterWeeks();
         wakeHopsOnceThenSettles();
         speakingMouthFollowsTheLevel();
         envelopeIsFrameRateIndependent();
@@ -130,5 +131,19 @@ public final class CasitaAnimatorTest {
             Pose x = a.poseAt(ms, phase, 0, MouthDrive.BABBLE), y = b.poseAt(ms, phase, 0, MouthDrive.BABBLE);
             assert x.eyeOpenness() == y.eyeOpenness() && x.mouthOpenness() == y.mouthOpenness();
         }
+    }
+
+    static void breathesSmoothlyAfterWeeks() {
+        long weeks = 30 * 24 * 3600_000L;
+        CasitaAnimator animator = new CasitaAnimator(new Random(4));
+        animator.poseAt(0, Phase.IDLE);
+        int moved = 0;
+        Pose previous = animator.poseAt(weeks, Phase.IDLE);
+        for (long ms = weeks + 16; ms < weeks + 16 * 40; ms += 16) {
+            Pose pose = animator.poseAt(ms, Phase.IDLE);
+            if (pose.scaleY() != previous.scaleY()) moved++;
+            previous = pose;
+        }
+        assert moved > 35 : "breathes on every frame, a month in: " + moved;
     }
 }

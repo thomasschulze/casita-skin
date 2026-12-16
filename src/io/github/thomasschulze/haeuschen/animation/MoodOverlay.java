@@ -23,16 +23,16 @@ final class MoodOverlay {
 
     private float sadness;
     private float joy;
-    private float snowGaze;
-    private float storm;
+    private float upwardGaze;
+    private float flinching;
 
     /** Moves the moods toward what {@code weather} makes the house feel, {@code dtSeconds} later. */
     void follow(Weather weather, float dtSeconds) {
         float dt = Math.max(0, dtSeconds);
         sadness = Easing.approach(sadness, weather.mood() == Mood.SAD ? 1 : 0, RATE_PER_FRAME, dt);
         joy = Easing.approach(joy, weather.mood() == Mood.HAPPY ? 1 : 0, RATE_PER_FRAME, dt);
-        snowGaze = Easing.approach(snowGaze, weather == Weather.SNOW ? 1 : 0, RATE_PER_FRAME, dt);
-        storm = Easing.approach(storm, weather == Weather.STORM ? 1 : 0, RATE_PER_FRAME, dt);
+        upwardGaze = Easing.approach(upwardGaze, weather.gazesUp() ? 1 : 0, RATE_PER_FRAME, dt);
+        flinching = Easing.approach(flinching, weather.hasLightning() ? 1 : 0, RATE_PER_FRAME, dt);
     }
 
     /** How sad the house is now, 0 to 1. */
@@ -47,7 +47,7 @@ final class MoodOverlay {
     void shape(Pose.Builder pose, float seconds, float calm) {
         if (sadness > 0.001f) sad(pose, seconds, calm);
         if (joy > 0.001f) happy(pose, seconds, calm);
-        if (storm > 0.001f) flinch(pose, seconds);
+        if (flinching > 0.001f) flinch(pose, seconds);
     }
 
     /** The hops of joy, {@code intoRestMillis} into a rest of {@code restMillis}; only hops that end before the rest does. */
@@ -80,7 +80,7 @@ final class MoodOverlay {
             pose.mouth(MouthShape.OPEN).mouthOpenness(0.45f).mouthWidth(1.08f);
         }
         pose.eyeSmile(h);
-        float up = snowGaze * calm;
+        float up = upwardGaze * calm;
         if (up > 0.001f) {
             // Watching the flakes drift down: up and slowly from side to side.
             pose.look(Easing.mix(pose.lookX(), 0.6f * Easing.wave(seconds, 7), up), Easing.mix(pose.lookY(), -0.8f, up));
@@ -92,7 +92,7 @@ final class MoodOverlay {
         float since = Lightning.sinceStrikeAt(seconds);
         if (since < 0 || since >= FLINCH_SECONDS) return;
         // In at once with the flash, out again slowly.
-        float f = storm * Math.min(Easing.clamp01(since / 0.08f), 1 - Easing.smooth((since - 0.15f) / (FLINCH_SECONDS - 0.15f)));
+        float f = flinching * Math.min(Easing.clamp01(since / 0.08f), 1 - Easing.smooth((since - 0.15f) / (FLINCH_SECONDS - 0.15f)));
         pose.scale(pose.scaleX() * (1 + 0.07f * f), pose.scaleY() * (1 - 0.1f * f));
         pose.eyeSize(pose.eyeSize() * (1 + 0.45f * f));
         pose.eyeOpenness(Easing.mix(pose.eyeOpenness(), 1, f));

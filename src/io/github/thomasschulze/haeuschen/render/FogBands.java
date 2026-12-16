@@ -11,7 +11,7 @@ import java.util.Random;
 final class FogBands {
     static final int BANDS = 7;
     /** Each band is this many pills, each thinner than the last, so it is thickest in the middle and soft at its edges. */
-    static final int LAYERS = 3;
+    static final int PILLS = 3;
     private static final long SEED = 20261218L;
     private static final float OPACITY = 0.09f, FRONT_OPACITY = 0.05f;
 
@@ -31,14 +31,15 @@ final class FogBands {
     }
 
     /** The bands behind the house, or only the lowest one, in front of it. */
-    void draw(Painter painter, float width, float height, float seconds, boolean front) {
+    void draw(Painter painter, float width, float height, float seconds, Layer layer) {
+        boolean front = layer == Layer.IN_FRONT;
         for (int i = front ? 0 : 1; i < (front ? 1 : BANDS); i++) {
             float bandWidth = length[i] * width, half = thickness[i] * height / 2;
             float left = Easing.fraction(start[i] + seconds * laps[i]) * (width + bandWidth) - bandWidth;
             float cy = y[i] * height;
             int color = Colors.fade(WeatherPalette.FOG, front ? FRONT_OPACITY : OPACITY);
-            for (int layer = 0; layer < LAYERS; layer++) {
-                float shrink = layer / (float) LAYERS, h = half * (1 - shrink), inset = bandWidth * 0.12f * shrink;
+            for (int pill = 0; pill < PILLS; pill++) {
+                float shrink = pill / (float) PILLS, h = half * (1 - shrink), inset = bandWidth * 0.12f * shrink;
                 painter.fillRoundRect(left + inset, cy - h, left + bandWidth - inset, cy + h, h, color);
             }
         }
