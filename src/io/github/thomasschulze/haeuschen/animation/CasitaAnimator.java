@@ -77,7 +77,7 @@ public final class CasitaAnimator {
             speech = voiced ? eased : babble.openness(nowMillis);
             nod.listen(speech, nowMillis);
         }
-        Moment moment = new Moment((nowMillis - startedAt) / 1000f, eased, speech, nod.depth(nowMillis));
+        Moment moment = new Moment(Clock.seconds(nowMillis - startedAt), eased, speech, nod.depth(nowMillis));
         Pose target = gestures.get(phase).target(moment);
         if (!bodyMotionEnabled) target = target.withoutBodyMotion();
 

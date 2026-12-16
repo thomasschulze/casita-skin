@@ -3,7 +3,7 @@ package io.github.thomasschulze.haeuschen.animation;
 
 /** What a gesture needs to know about one frame. */
 final class Moment {
-    /** Seconds since the animator started, for loops that should not restart with each phase. */
+    /** Seconds since the animator started, for loops that should not restart with each phase; see {@link Clock}. */
     final float seconds;
     /** The eased voice level, 0 to 1. 0 while Reactive activity bar is off. */
     final float level;
