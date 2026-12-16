@@ -10,15 +10,15 @@ public final class StepAside {
     /** Long enough to follow, short enough to be clear before the panel has faded in. */
     public static final long DURATION_MS = 450;
 
-    /** Linear progress, eased only on the way out, so turning back keeps the position. */
+    /** Linear progress; only the returned amount is eased, so turning back resumes from the same position. */
     private float progress;
     private long lastFrameAt = Long.MIN_VALUE;
 
-    /** The eased amount at {@code nowMillis}, moving toward aside when {@code aside} and back otherwise. */
-    public float amountAt(long nowMillis, boolean aside) {
+    /** The eased amount at {@code nowMillis}, moving toward aside when {@code towardAside} and back otherwise. */
+    public float amountAt(long nowMillis, boolean towardAside) {
         float step = lastFrameAt == Long.MIN_VALUE ? 0 : Math.max(0, nowMillis - lastFrameAt) / (float) DURATION_MS;
         lastFrameAt = nowMillis;
-        progress = Easing.clamp01(progress + (aside ? step : -step));
+        progress = Easing.clamp01(progress + (towardAside ? step : -step));
         return Easing.smooth(progress);
     }
 }

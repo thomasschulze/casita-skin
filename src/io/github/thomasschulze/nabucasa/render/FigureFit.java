@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.nabucasa.render;
 
+import io.github.thomasschulze.nabucasa.animation.Easing;
+
 /**
  * Where the house goes in a box: as large as the whole figure, sound waves, bubbles and z's included, fits inside
  * the padding, with the house a little below the middle so the bubbles have room above it. Immutable.
@@ -45,9 +47,8 @@ public final class FigureFit {
      * for KS's result panel: it glides and shrinks rather than jumping.
      */
     public FigureFit towards(FigureFit target, float amount) {
-        float t = Math.max(0, Math.min(1, amount));
-        return new FigureFit(centerX + (target.centerX - centerX) * t, centerY + (target.centerY - centerY) * t,
-                houseWidth + (target.houseWidth - houseWidth) * t);
+        return new FigureFit(Easing.mix(centerX, target.centerX, amount), Easing.mix(centerY, target.centerY, amount),
+                Easing.mix(houseWidth, target.houseWidth, amount));
     }
 
     public float centerX() { return centerX; }

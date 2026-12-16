@@ -68,9 +68,7 @@ public final class VoiceSkinSession {
                 String previous = overlay;
                 overlay = String.valueOf(payload.get("overlay"));
                 // The overlay coming up is a good moment to learn whether Voice Satellite is on, which only a read says.
-                if (Look.forOverlay(previous) == null && Look.forOverlay(overlay) != null) readVoiceState();
-                // KS clears its result panel only with the overlay, so a panel stays through follow-up turns.
-                if (Look.forOverlay(overlay) == null) state.setResultPanel(false);
+                if (!Look.isShown(previous) && Look.isShown(overlay)) readVoiceState();
                 break;
             case "ks.voice.state":
                 stateEvents++;
@@ -90,9 +88,7 @@ public final class VoiceSkinSession {
                 state.setAppearance(VoiceAppearance.from(payload));
                 return;
             case "ks.voice.text":
-                // An announcement shows no panel; a turn without panel tools leaves the last one up, as KS does.
-                if (Boolean.TRUE.equals(payload.get("announcement"))) state.setResultPanel(false);
-                else if (Look.forOverlay(overlay) != null && ResultPanelTools.showPanel(payload.get("tools"))) state.setResultPanel(true);
+                forecastResultPanel(payload);
                 return;
             default:
                 return;
@@ -174,16 +170,27 @@ public final class VoiceSkinSession {
         onset.restart();
     }
 
+    /**
+     * Expects KS's result panel once a tool of the turn makes one, and only while the skin draws, so a late event
+     * cannot carry into a later turn. An announcement shows no panel; a turn without such tools leaves the last panel
+     * up, as KS does.
+     */
+    private void forecastResultPanel(Map<String, Object> text) {
+        if (Boolean.TRUE.equals(text.get("announcement"))) state.setResultPanelExpected(false);
+        else if (drawn != null && ResultPanelForecast.expectsPanel(text.get("tools"))) state.setResultPanelExpected(true);
+    }
+
     /** Shows the look KS asks for while the skin is picked, and nothing otherwise. */
     private void update() {
         state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.speechHeard()));
         Look want = selected ? Look.forOverlay(overlay) : null;
+        // KS clears its result panel only with the overlay; nothing drawn means no panel to step aside for.
+        if (want == null) state.setResultPanelExpected(false);
         if (want == drawn) return;
         drawn = want;
         if (want == null) {
             host.hideOverlay(OVERLAY_KEY);
             state.setLevel(0);
-            state.setResultPanel(false);
         } else {
             host.showOverlay(OVERLAY_KEY, looks.spec(want), looks.factory(want));
         }

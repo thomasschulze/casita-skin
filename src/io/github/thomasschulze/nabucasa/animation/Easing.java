@@ -56,7 +56,7 @@ public final class Easing {
     }
 
     /** {@code from} moved toward {@code to} by {@code amount}, 0 to 1. */
-    static float mix(float from, float to, float amount) {
+    public static float mix(float from, float to, float amount) {
         return from + (to - from) * clamp01(amount);
     }
 

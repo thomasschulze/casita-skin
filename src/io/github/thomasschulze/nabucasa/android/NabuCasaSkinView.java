@@ -12,7 +12,6 @@ import io.github.thomasschulze.nabucasa.render.PanelClearance;
 import io.github.thomasschulze.nabucasa.skin.LiveSkinState;
 import io.github.thomasschulze.nabucasa.skin.Look;
 import io.github.thomasschulze.nabucasa.skin.PoseSource;
-import io.github.thomasschulze.nabucasa.skin.VoiceAppearance;
 import me.jxl.kiosk.plugins.KsTheme;
 
 /**
@@ -30,6 +29,7 @@ final class NabuCasaSkinView extends View {
     private final CanvasPainter painter = new CanvasPainter();
     private final SkinBackground background = new SkinBackground();
     private final HouseStyle houseStyle = new HouseStyle();
+    /** Only the full screen look steps aside; the docked card keeps one unused, which costs a few bytes. */
     private final StepAside stepAside = new StepAside();
     private KsTheme theme;
 
@@ -48,22 +48,28 @@ final class NabuCasaSkinView extends View {
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        int width = getWidth(), height = getHeight();
         long now = SystemClock.uptimeMillis();
-        VoiceAppearance appearance = state.appearance();
-        boolean dark = appearance.isDark(theme.isDark());
-        FigureFit fit;
-        if (look == Look.DOCKED) {
-            background.drawCard(canvas, width, height, theme.px(CARD_RADIUS_DP), Math.max(1, theme.px(1) / 2f), dark);
-            fit = FigureFit.within(0, 0, width, height, FigureFit.DOCKED_PADDING);
-        } else {
-            background.drawBackdrop(canvas, width, height, dark, appearance.backdropOpacity());
-            FigureFit centered = FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING);
-            FigureFit aside = PanelClearance.besidePanel(width, height, theme.px(PanelClearance.GAP_DP), FigureFit.FULL_SCREEN_PADDING);
-            fit = centered.towards(aside, stepAside.amountAt(now, state.resultPanel()));
-        }
+        FigureFit fit = look == Look.DOCKED ? drawCard(canvas) : drawBackdrop(canvas, now);
         renderer.draw(painter.on(canvas), poses.poseAt(now), houseStyle.of(state.settings()), fit);
         // Draws again next frame while it is attached; KS removes the view when the overlay hides.
         if (isAttachedToWindow()) postInvalidateOnAnimation();
     }
+
+    /** The docked card and where the house sits in it. KS shows no result panel docked. */
+    private FigureFit drawCard(Canvas canvas) {
+        int width = getWidth(), height = getHeight();
+        background.drawCard(canvas, width, height, theme.px(CARD_RADIUS_DP), Math.max(1, theme.px(1) / 2f), isDark());
+        return FigureFit.within(0, 0, width, height, FigureFit.DOCKED_PADDING);
+    }
+
+    /** The full screen backdrop and where the house sits, stepped aside as far as KS's result panel asks. */
+    private FigureFit drawBackdrop(Canvas canvas, long now) {
+        int width = getWidth(), height = getHeight();
+        background.drawBackdrop(canvas, width, height, isDark(), state.appearance().backdropOpacity());
+        // The context's density includes the kiosk's UI scale, as KS's own panel does.
+        float pixelsPerDp = getResources().getDisplayMetrics().density;
+        return PanelClearance.fullScreenFit(width, height, pixelsPerDp, stepAside.amountAt(now, state.isResultPanelExpected()));
+    }
+
+    private boolean isDark() { return state.appearance().isDark(theme.isDark()); }
 }

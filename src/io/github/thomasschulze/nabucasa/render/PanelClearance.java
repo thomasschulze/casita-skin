@@ -2,10 +2,12 @@
 package io.github.thomasschulze.nabucasa.render;
 
 /**
- * The room KS's result panel leaves full screen, where the house goes while the panel shows. KS draws the panel over
- * a plugin skin without telling the plugin where, so these shares follow KS's own layout: in landscape the panel
- * stands at the right, at most 37.5 % of the width from its right edge, and keeps a gap to the left; in portrait it
- * fills the top half at most.
+ * Where the house goes full screen while KS shows a result panel over the skin. KS draws the panel without telling
+ * the plugin where, so these shares follow KS's own layout: in landscape the panel stands at the right, at most
+ * 37.5 % of the width from its right edge, and keeps a gap to its left; in portrait it fills the top half at most.
+ * <p>
+ * Matches Kiosk Satellite 2026.12.24: app/lib/ui/assist/assist_panels.dart (panelTop, panelMaxPortrait,
+ * chatRightInset) and assist_overlay.dart (_panel).
  */
 public final class PanelClearance {
     /** In landscape, the share of the width left of the widest panel (images and videos), before the gap. */
@@ -13,16 +15,26 @@ public final class PanelClearance {
     /** In portrait, where the tallest panel ends, as a share of the height. */
     static final float PORTRAIT_PANEL_BOTTOM = 0.5f;
     /** The gap KS keeps between its chat and the panel, in dp. */
-    public static final int GAP_DP = 40;
+    static final float GAP_DP = 40;
 
     private PanelClearance() {}
 
     /**
-     * The fit beside the panel in a {@code width} by {@code height} screen with {@code paddingFraction} as for
-     * {@link FigureFit#within}. {@code gap} is {@link #GAP_DP} in the screen's pixels.
+     * The house full screen in a {@code width} by {@code height} screen, {@code amountAside} of the way, 0 to 1, from
+     * the middle to beside the panel, with Voice Only's padding. {@code pixelsPerDp} is the screen's density.
      */
-    public static FigureFit besidePanel(float width, float height, float gap, float paddingFraction) {
-        if (height > width) return FigureFit.within(0, height * PORTRAIT_PANEL_BOTTOM, width, height, paddingFraction);
-        return FigureFit.within(0, 0, Math.max(0, width * LANDSCAPE_FREE_WIDTH - gap), height, paddingFraction);
+    public static FigureFit fullScreenFit(float width, float height, float pixelsPerDp, float amountAside) {
+        FigureFit centered = FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING);
+        if (amountAside <= 0) return centered;
+        return centered.towards(besidePanel(width, height, pixelsPerDp), amountAside);
+    }
+
+    /** The fit beside the panel: left of it in landscape, below it in portrait, where the gap does not apply. */
+    static FigureFit besidePanel(float width, float height, float pixelsPerDp) {
+        if (height > width) {
+            return FigureFit.within(0, height * PORTRAIT_PANEL_BOTTOM, width, height, FigureFit.FULL_SCREEN_PADDING);
+        }
+        float right = Math.max(0, width * LANDSCAPE_FREE_WIDTH - GAP_DP * pixelsPerDp);
+        return FigureFit.within(0, 0, right, height, FigureFit.FULL_SCREEN_PADDING);
     }
 }
