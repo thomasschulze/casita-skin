@@ -17,8 +17,13 @@ final class Hop {
 
     /** Applies the hop at {@code nowMillis} on top of the pose. */
     void apply(long nowMillis, Pose.Builder pose) {
-        if (!running(nowMillis)) return;
-        float p = (nowMillis - startedAt) / (float) DURATION_MS;
+        if (running(nowMillis)) shape(nowMillis - startedAt, pose);
+    }
+
+    /** Applies the hop {@code intoMillis} after it started on top of the pose; nothing before or after it. */
+    static void shape(long intoMillis, Pose.Builder pose) {
+        if (intoMillis < 0 || intoMillis >= DURATION_MS) return;
+        float p = intoMillis / (float) DURATION_MS;
         float squash;
         float lift = 0;
         if (p < 0.2f) {

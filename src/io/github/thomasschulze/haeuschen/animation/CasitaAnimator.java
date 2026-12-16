@@ -90,7 +90,7 @@ public final class CasitaAnimator {
 
     private void enter(Phase next, long nowMillis) {
         if (next == phase) return;
-        // Dozing only ever turns back to sleep, so it never wakes with a hop.
+        // Dozing is the screensaver's: its nap wakes with a hop of its own, so dozing never starts one here.
         boolean wakes = next == Phase.LISTENING && (phase == null || phase == Phase.IDLE || phase == Phase.SLEEPING);
         if (wakes) hop.start(nowMillis);
         phase = next;

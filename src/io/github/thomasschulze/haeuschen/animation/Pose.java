@@ -29,6 +29,11 @@ public final class Pose {
     private final float soundCycle;
     private final float snore;
     private final float snoreCycle;
+    private final float wink;
+    private final float notes;
+    private final float noteCycle;
+    private final float hearts;
+    private final float heartCycle;
 
     private Pose(Builder b) {
         tilt = b.tilt;
@@ -51,6 +56,11 @@ public final class Pose {
         soundCycle = b.soundCycle;
         snore = b.snore;
         snoreCycle = b.snoreCycle;
+        wink = b.wink;
+        notes = b.notes;
+        noteCycle = b.noteCycle;
+        hearts = b.hearts;
+        heartCycle = b.heartCycle;
     }
 
     /** Lean around the bottom center, in degrees. Positive leans right. */
@@ -92,6 +102,16 @@ public final class Pose {
     public float snoreVisibility() { return snore; }
     /** Where the snoring z's are in their loop, 0 to 1. */
     public float snoreCycle() { return snoreCycle; }
+    /** How far the right eye (as seen on screen) is shut on top of {@link #eyeOpenness()}: 0 open, 1 a wink. */
+    public float wink() { return wink; }
+    /** How visible the music notes are. Only the screensaver plays music. */
+    public float noteVisibility() { return notes; }
+    /** Where the music notes are in their loop, 0 to 1. */
+    public float noteCycle() { return noteCycle; }
+    /** How visible the little hearts are. Only the screensaver shows them. */
+    public float heartVisibility() { return hearts; }
+    /** Where the hearts are in their loop, 0 to 1. */
+    public float heartCycle() { return heartCycle; }
 
     public Builder toBuilder() { return new Builder(this); }
 
@@ -125,6 +145,11 @@ public final class Pose {
         private float soundCycle;
         private float snore;
         private float snoreCycle;
+        private float wink;
+        private float notes;
+        private float noteCycle;
+        private float hearts;
+        private float heartCycle;
 
         public Builder() {}
 
@@ -149,6 +174,11 @@ public final class Pose {
             soundCycle = p.soundCycle;
             snore = p.snore;
             snoreCycle = p.snoreCycle;
+            wink = p.wink;
+            notes = p.notes;
+            noteCycle = p.noteCycle;
+            hearts = p.hearts;
+            heartCycle = p.heartCycle;
         }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
@@ -164,6 +194,9 @@ public final class Pose {
         public Builder thoughts(float visibility, float cycle) { thoughts = visibility; thoughtCycle = cycle; return this; }
         public Builder soundWaves(float visibility, float level, float cycle) { soundWaves = visibility; soundLevel = level; soundCycle = cycle; return this; }
         public Builder snore(float visibility, float cycle) { snore = visibility; snoreCycle = cycle; return this; }
+        public Builder wink(float amount) { wink = amount; return this; }
+        public Builder notes(float visibility, float cycle) { notes = visibility; noteCycle = cycle; return this; }
+        public Builder hearts(float visibility, float cycle) { hearts = visibility; heartCycle = cycle; return this; }
 
         float tilt() { return tilt; }
         float offsetX() { return offsetX; }
@@ -171,6 +204,12 @@ public final class Pose {
         float scaleX() { return scaleX; }
         float scaleY() { return scaleY; }
         float eyeOpenness() { return eyeOpenness; }
+        float eyeSize() { return eyeSize; }
+        float lookX() { return lookX; }
+        float lookY() { return lookY; }
+        MouthShape mouth() { return mouth; }
+        float mouthOpenness() { return mouthOpenness; }
+        float mouthWidth() { return mouthWidth; }
 
         public Pose build() { return new Pose(this); }
     }

@@ -32,6 +32,25 @@ public final class Easing {
         return value - (float) Math.floor(value);
     }
 
+    /** 0 below 0, 1 above 1 and an S-curve between, with no jump in speed at either end. */
+    static float smooth(float progress) {
+        float t = clamp01(progress);
+        return t * t * (3 - 2 * t);
+    }
+
+    /**
+     * How far an act's effect is in at {@code ms} of {@code durationMs}: it eases in over {@code inMs}, holds at 1 and
+     * eases out over the last {@code outMs}, so it starts and ends at rest.
+     */
+    static float window(long ms, long durationMs, long inMs, long outMs) {
+        return Math.min(smooth(ms / (float) inMs), smooth((durationMs - ms) / (float) outMs));
+    }
+
+    /** {@code from} moved toward {@code to} by {@code amount}, 0 to 1. */
+    static float mix(float from, float to, float amount) {
+        return from + (to - from) * clamp01(amount);
+    }
+
     /** A sine wave from -1 to 1 with the given period. */
     public static float wave(float seconds, float periodSeconds) {
         return (float) Math.sin(2 * Math.PI * seconds / periodSeconds);
