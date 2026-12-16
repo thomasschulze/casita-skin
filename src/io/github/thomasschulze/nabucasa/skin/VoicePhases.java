@@ -12,7 +12,9 @@ final class VoicePhases {
      * look. The house sleeps only while Voice Satellite itself is off. It speaks as soon as the answer is audible,
      * even while KS still says {@code processing}.
      *
-     * @param answerAudible whether the voice level already carries the answer
+     * @param voiceState Voice Satellite's state as KS names it, such as {@code listening}
+     * @param satelliteEnabled whether Voice Satellite is on
+     * @param answerAudible whether the voice level already carries the answer; counts only during {@code processing}
      */
     static Phase of(String voiceState, boolean satelliteEnabled, boolean answerAudible) {
         if (!satelliteEnabled) return Phase.SLEEPING;

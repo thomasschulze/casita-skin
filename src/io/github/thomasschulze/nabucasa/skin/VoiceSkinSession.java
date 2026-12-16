@@ -31,7 +31,6 @@ public final class VoiceSkinSession {
     private Look drawn;
     private String voiceState = "idle";
     private boolean satelliteEnabled = true;
-    private float level;
     /** Counts events, so a read only applies what no newer event already said. */
     private int skinEvents;
     private int overlayEvents;
@@ -78,10 +77,10 @@ public final class VoiceSkinSession {
                 break;
             case "ks.voice.level":
                 Object heard = payload.get("level");
-                level = heard instanceof Number ? ((Number) heard).floatValue() : 0;
+                float level = heard instanceof Number ? ((Number) heard).floatValue() : 0;
                 state.setLevel(level);
-                // The answer can be audible before KS says responding; speak with it instead of thinking on.
-                if ("processing".equals(voiceState) && !onset.heard() && onset.hear(level)) update();
+                // The answer can be audible before KS says responding; VoicePhases decides when that matters.
+                if (onset.startsSpeech(level)) update();
                 return;
             case "ks.voice.appearance":
                 appearanceEvents++;
@@ -102,8 +101,7 @@ public final class VoiceSkinSession {
         drawn = null;
         voiceState = "idle";
         satelliteEnabled = true;
-        level = 0;
-        onset.restart(0);
+        onset.reset();
         state.reset();
     }
 
@@ -165,18 +163,17 @@ public final class VoiceSkinSession {
     private void enterVoiceState(String next) {
         if (next.equals(voiceState)) return;
         voiceState = next;
-        onset.restart(level);
+        onset.restart();
     }
 
     /** Shows the look KS asks for while the skin is picked, and nothing otherwise. */
     private void update() {
-        state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.heard()));
+        state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.speechHeard()));
         Look want = selected ? Look.forOverlay(overlay) : null;
         if (want == drawn) return;
         drawn = want;
         if (want == null) {
             host.hideOverlay(OVERLAY_KEY);
-            level = 0;
             state.setLevel(0);
         } else {
             host.showOverlay(OVERLAY_KEY, looks.spec(want), looks.factory(want));

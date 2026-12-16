@@ -34,6 +34,7 @@ tests = [
     'io.github.thomasschulze.nabucasa.screensaver.WeatherFeedTest',
     'io.github.thomasschulze.nabucasa.skin.VoiceSkinSessionTest',
     'io.github.thomasschulze.nabucasa.skin.SkinSettingsTest',
+    'io.github.thomasschulze.nabucasa.skin.SpeechOnsetTest',
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', platform, '-d', directory, *map(str, sources)], check=True)

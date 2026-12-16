@@ -53,6 +53,7 @@ public final class VoiceSkinSessionTest {
         followsTheTurnIntoPhases();
         speaksAsSoonAsTheAnswerIsAudible();
         theMicrophonesLastLevelIsNoAnswer();
+        hidingTheOverlayDoesNotSilenceTheMicrophone();
         eventsWinOverOlderReads();
         sleepsWhileVoiceSatelliteIsOff();
         stepsAsideWhenAnotherSkinIsPicked();
@@ -150,6 +151,21 @@ public final class VoiceSkinSessionTest {
         session.onEvent("ks.voice.level", map("level", 0.01));
         session.onEvent("ks.voice.level", map("level", 0.3));
         assert state.phase() == Phase.SPEAKING : "after the silence the level is the answer";
+    }
+
+    static void hidingTheOverlayDoesNotSilenceTheMicrophone() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        session.onEvent("ks.voice.level", map("level", 0.6));
+        session.onEvent("ks.voice.overlay", map("overlay", "hidden"));
+        assert state.level() == 0 : "nothing is drawn, so the mouth rests";
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        session.onEvent("ks.voice.level", map("level", 0.4));
+        assert state.phase() == Phase.THINKING : "the microphone rang on while the overlay was hidden";
     }
 
     static void eventsWinOverOlderReads() {
