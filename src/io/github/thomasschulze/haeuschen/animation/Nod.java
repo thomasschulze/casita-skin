@@ -11,11 +11,13 @@ final class Nod {
     static final long DURATION_MS = 320;
     static final long COOLDOWN_MS = 420;
     private boolean armed = true;
-    private long startedAt = Long.MIN_VALUE;
+    private boolean nodded;
+    private long startedAt;
 
     /** Feeds the eased level; starts a nod on a rising edge. */
     void listen(float level, long nowMillis) {
-        if (armed && level >= RISE_THRESHOLD && nowMillis - startedAt >= COOLDOWN_MS) {
+        if (armed && level >= RISE_THRESHOLD && (!nodded || nowMillis - startedAt >= COOLDOWN_MS)) {
+            nodded = true;
             startedAt = nowMillis;
             armed = false;
         } else if (level <= REARM_THRESHOLD) {
@@ -25,7 +27,7 @@ final class Nod {
 
     /** How deep the nod is now, 0 to 1. */
     float depth(long nowMillis) {
-        if (startedAt == Long.MIN_VALUE) return 0;
+        if (!nodded) return 0;
         long into = nowMillis - startedAt;
         return into >= DURATION_MS ? 0 : Easing.bump(into / (float) DURATION_MS);
     }
