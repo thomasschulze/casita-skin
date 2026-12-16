@@ -15,6 +15,8 @@ public final class VoiceSkinSessionTest {
         final Map<String, OverlaySpec> overlays = new HashMap<>();
         int shows;
         boolean older;
+        /** Events this host does not have, such as voice.text before its release. */
+        final Set<String> missing = new HashSet<>();
         /** Commands this host does not know, which it refuses as Kiosk Satellite refuses unknown names. */
         final Set<String> unknownCommands = new HashSet<>();
         public void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) {
@@ -22,7 +24,10 @@ public final class VoiceSkinSessionTest {
             if (unknownCommands.contains(command)) throw new IllegalArgumentException("Unknown command " + command);
             reads.put(command, callback);
         }
-        public void subscribe(String event) { if (older) throw new IllegalArgumentException("Unknown KS event"); subscriptions.add(event); }
+        public void subscribe(String event) {
+            if (older || missing.contains(event)) throw new IllegalArgumentException("Unknown KS event");
+            subscriptions.add(event);
+        }
         public void unsubscribe(String event) { subscriptions.remove(event); }
         public void showOverlay(String key, OverlaySpec spec, OverlayFactory factory) {
             assert key.matches("[a-z][a-z0-9_]{0,39}") : key;
@@ -62,6 +67,11 @@ public final class VoiceSkinSessionTest {
         stepsAsideWhenAnotherSkinIsPicked();
         pickedAgainWaitsForTheOverlay();
         olderHostsNeverDraw();
+        stepsAsideForAResultPanel();
+        theResultPanelStaysUntilTheOverlayHides();
+        noResultPanelWithoutAnOverlay();
+        followsTheTurnWithoutVoiceText();
+        aSkinPickedAgainStartsInPlace();
         hostsWithoutAReadStillDraw();
         System.out.println("VoiceSkinSessionTest passed");
     }
@@ -223,6 +233,76 @@ public final class VoiceSkinSessionTest {
         VoiceSkinSession session = new VoiceSkinSession(new LiveSkinState(), new Looks());
         session.start(host);
         assert host.reads.isEmpty() && host.subscriptions.isEmpty();
+    }
+
+    static void stepsAsideForAResultPanel() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        assert host.subscriptions.contains("voice.text");
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.text", map("command", "how much is bitcoin", "tools", Collections.emptyList(), "announcement", false));
+        assert !state.isResultPanelExpected() : "no tool yet";
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search web"), "announcement", false));
+        assert !state.isResultPanelExpected() : "web search shows no panel";
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search web", "Get financial data"), "announcement", false));
+        assert state.isResultPanelExpected() : "a quote shows a panel";
+        session.onEvent("ks.voice.text", map("tools", Collections.emptyList(), "announcement", true));
+        assert !state.isResultPanelExpected() : "an announcement shows no panel";
+    }
+
+    static void theResultPanelStaysUntilTheOverlayHides() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search images"), "announcement", false));
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Turn on"), "announcement", false));
+        assert state.isResultPanelExpected() : "KS keeps the last panel through a follow-up turn";
+        session.onEvent("ks.voice.overlay", map("overlay", "docked"));
+        assert state.isResultPanelExpected() : "docking keeps the turn; only the full screen look steps aside";
+        session.onEvent("ks.voice.overlay", map("overlay", "hidden"));
+        assert !state.isResultPanelExpected() : "the panel goes with the overlay";
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Get weather forecast"), "announcement", false));
+        session.onEvent("ks.voice.skin", map("selected", false));
+        assert !state.isResultPanelExpected() : "another skin draws the turn";
+        session.onEvent("ks.voice.skin", map("selected", true));
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search videos"), "announcement", false));
+        session.stop();
+        assert !state.isResultPanelExpected() : "a stopped session starts in place";
+    }
+
+    static void noResultPanelWithoutAnOverlay() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search wikipedia"), "announcement", false));
+        assert !state.isResultPanelExpected() : "a late event must not carry into the next turn";
+    }
+
+    static void followsTheTurnWithoutVoiceText() {
+        Host host = new Host();
+        host.missing.add("voice.text");
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        assert host.subscriptions.contains("voice.state") && !host.subscriptions.contains("voice.text");
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        assert session.drawnLook().get() == Look.FULL && !state.isResultPanelExpected();
+    }
+
+    static void aSkinPickedAgainStartsInPlace() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.skin", map("selected", false));
+        // A voice.text still queued from before the other skin was picked arrives.
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search images"), "announcement", false));
+        assert !state.isResultPanelExpected() : "another skin draws the turn";
+        session.onEvent("ks.voice.skin", map("selected", true));
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        assert session.drawnLook().get() == Look.FULL && !state.isResultPanelExpected() : "picked again, it starts in place";
     }
 
     static void pickedAgainWaitsForTheOverlay() {

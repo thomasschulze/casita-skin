@@ -80,6 +80,10 @@ class ManifestTests(unittest.TestCase):
     def test_declares_the_screensaver(self):
         self.assertIn('screensaver', self.manifest['capabilities'])
 
+    def test_reads_the_tool_lines_for_the_result_panel(self):
+        self.assertIn('voice.text', self.manifest['capabilities'], 'the tool lines of a turn come with voice.text')
+        self.assertIn('host.read', self.manifest['capabilities'], 'voice.text needs host.read')
+
     def test_entry_class_exists(self):
         entry = self.manifest['entryClass'].replace('.', '/') + '.java'
         self.assertTrue((ROOT / 'src' / entry).is_file(), entry)

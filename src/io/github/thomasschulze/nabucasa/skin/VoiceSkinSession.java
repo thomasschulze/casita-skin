@@ -11,13 +11,14 @@ import me.jxl.kiosk.plugins.PluginHost;
  * Follows Voice Satellite for the skin and shows the overlay in the look KS asks for while the skin is picked. Only
  * the skin choice is followed all along; the turn's events are followed only while the skin is picked, so the plugin
  * costs nothing while another skin draws the turn. Events win over reads, which may be older. Callbacks run on the
- * plugin's serialized worker; the methods are synchronized for the read callbacks.
+ * plugin's serialized worker; the methods are synchronized for the read callbacks. Of {@code voice.text} it reads only
+ * the tool lines, to know when KS will show a result panel; the words said and answered are not kept.
  */
 public final class VoiceSkinSession {
     /** The overlay's key. */
     static final String OVERLAY_KEY = "nabucasa";
     /** The turn's events, followed only while the skin is picked. */
-    static final String[] TURN_EVENTS = {"voice.overlay", "voice.level", "voice.state", "voice.appearance"};
+    static final String[] TURN_EVENTS = {"voice.overlay", "voice.level", "voice.state", "voice.appearance", "voice.text"};
 
     private final LiveSkinState state;
     private final OverlayLooks looks;
@@ -67,7 +68,7 @@ public final class VoiceSkinSession {
                 String previous = overlay;
                 overlay = String.valueOf(payload.get("overlay"));
                 // The overlay coming up is a good moment to learn whether Voice Satellite is on, which only a read says.
-                if (Look.forOverlay(previous) == null && Look.forOverlay(overlay) != null) readVoiceState();
+                if (!Look.isShown(previous) && Look.isShown(overlay)) readVoiceState();
                 break;
             case "ks.voice.state":
                 stateEvents++;
@@ -85,6 +86,9 @@ public final class VoiceSkinSession {
             case "ks.voice.appearance":
                 appearanceEvents++;
                 state.setAppearance(VoiceAppearance.from(payload));
+                return;
+            case "ks.voice.text":
+                forecastResultPanel(payload);
                 return;
             default:
                 return;
@@ -182,10 +186,22 @@ public final class VoiceSkinSession {
         onset.restart();
     }
 
+    /**
+     * Expects KS's result panel once a tool of the turn makes one, and only while the skin draws, so a late event
+     * cannot carry into a later turn. An announcement shows no panel; a turn without such tools leaves the last panel
+     * up, as KS does.
+     */
+    private void forecastResultPanel(Map<String, Object> text) {
+        if (Boolean.TRUE.equals(text.get("announcement"))) state.setResultPanelExpected(false);
+        else if (drawn != null && ResultPanelForecast.expectsPanel(text.get("tools"))) state.setResultPanelExpected(true);
+    }
+
     /** Shows the look KS asks for while the skin is picked, and nothing otherwise. */
     private void update() {
         state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.speechHeard()));
         Look want = selected ? Look.forOverlay(overlay) : null;
+        // KS clears its result panel only with the overlay; nothing drawn means no panel to step aside for.
+        if (want == null) state.setResultPanelExpected(false);
         if (want == drawn) return;
         drawn = want;
         if (want == null) {

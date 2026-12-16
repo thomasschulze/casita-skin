@@ -29,6 +29,21 @@ pro Sekunde), mit schnellem Öffnen und etwas weicherem Schließen. Ist **Reakti
 liefert Kiosk Satellite keinen Pegel; dann spricht Nabu Casa mit künstlichen Silben weiter und wechselt erst mit
 `responding` vom Nachdenken zum Sprechen.
 
+### Platz für Ergebnisse
+
+Mit den [Voice Satellite LLM Tools](https://github.com/jxlarrea/voice-satellite-card-llm-tools) zeigt Kiosk Satellite
+im Vollbild auch über Nabu Casa ein Ergebnis: Bilder, Videos, die Wettervorhersage, einen Aktien- oder Kryptokurs
+oder das Bild zu einem Wikipedia-Artikel. Damit das Ergebnis Nabu Casa nicht verdeckt, gleitet es zur Seite und wird
+kleiner: im Querformat nach links neben das Ergebnis, im Hochformat in die untere Hälfte. Es bleibt dort, solange
+Kiosk Satellite das Ergebnis zeigt, also auch durch Folgefragen hindurch, und kehrt erst zurück, wenn das Overlay
+verschwindet. Angedockt zeigt Kiosk Satellite kein Ergebnis; die Karte bleibt, wie sie ist.
+
+Die Ergebnisse selbst bekommt ein Plugin nicht. Nabu Casa erkennt sie an den Werkzeugen, die der Assistent aufruft
+(`search_images`, `search_videos`, `get_weather_forecast`, `get_financial_data`, `search_wikipedia`), und braucht
+dafür unter **Voice Satellite > Unterhaltung** den Schalter **Werkzeugnutzung anzeigen** (Standard an). Schlägt ein
+Werkzeug fehl, rückt Nabu Casa trotzdem zur Seite, obwohl kein Ergebnis erscheint. Die Websuche zeigt kein
+Ergebnis, dafür bleibt Nabu Casa in der Mitte.
+
 ## Bildschirmschoner
 
 Die **Nabu-Casa-Show** zeigt Nabu Casa genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
@@ -138,7 +153,10 @@ nach den eingebauten Skins. **Vorschau** zeigt ihn fünf Sekunden lang.
 ## Datenschutz
 
 Das Plugin liest nur den Zustand von Voice Satellite, den Sprachpegel und die Darstellungseinstellungen. Es bekommt
-weder Audio noch Text (es verlangt `voice.text` gar nicht), sendet nichts und braucht kein Netz. Für den
+kein Audio. Für [Platz für Ergebnisse](#platz-für-ergebnisse) verlangt es `voice.text`: Damit schickt Kiosk Satellite
+ihm auch, was gesagt und geantwortet wurde, soweit **Voice Satellite > Unterhaltung** diese Zeilen zeigt. Das Plugin
+schaut davon nur auf die Namen der aufgerufenen Werkzeuge; Befehl und Antwort liest es nicht, behält nichts und
+schreibt nichts in den Log. Es sendet nichts und braucht kein Netz. Für den
 Bildschirmschoner verlangt es nur `screensaver`: Es zeichnet ihn, mehr nicht. Ist eine Wetter-Entität gewählt, liest
 es über Kiosk Satellites Verbindung zu Home Assistant den Zustand genau dieser einen Entität (etwa `rainy`), sonst
 nichts aus Home Assistant; es ruft keine Dienste auf und schreibt keine Wetterdaten in den Log.
@@ -183,9 +201,9 @@ wandert (braucht Pillow).
 
 | Paket | Aufgabe |
 | --- | --- |
-| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt |
-| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
-| `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SpeechOnset` erkennt am Pegel, wann die Antwort zu hören ist; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
+| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt; `StepAside` lässt den Voice-Skin weich zur Seite gleiten und zurück |
+| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` setzt Nabu Casa in einen Rahmen, `PanelClearance` kennt den Platz neben dem Ergebnis von Kiosk Satellite |
+| `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SpeechOnset` erkennt am Pegel, wann die Antwort zu hören ist; `ResultPanelForecast` sagt an den Werkzeugen einer Runde voraus, ob Kiosk Satellite ein Ergebnis zeigt; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
 | `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht alles an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |
 
