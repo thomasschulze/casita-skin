@@ -51,6 +51,8 @@ public final class VoiceSkinSessionTest {
         followsOnlyTheSkinUntilPicked();
         drawsTheLookKsAsksFor();
         followsTheTurnIntoPhases();
+        speaksAsSoonAsTheAnswerIsAudible();
+        theMicrophonesLastLevelIsNoAnswer();
         eventsWinOverOlderReads();
         sleepsWhileVoiceSatelliteIsOff();
         stepsAsideWhenAnotherSkinIsPicked();
@@ -112,6 +114,42 @@ public final class VoiceSkinSessionTest {
         assert state.appearance().isDark(false) && state.appearance().mouthDrive() == MouthDrive.BABBLE;
         session.onEvent("ks.voice.overlay", map("overlay", "hidden"));
         assert state.level() == 0 : "the level resets with the overlay";
+    }
+
+    static void speaksAsSoonAsTheAnswerIsAudible() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        session.onEvent("ks.voice.level", map("level", 0.02));
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        session.onEvent("ks.voice.level", map("level", 0.1));
+        assert state.phase() == Phase.THINKING : "a murmur below the speech level is no answer";
+        session.onEvent("ks.voice.level", map("level", 0.4));
+        assert state.phase() == Phase.SPEAKING : "the answer plays before KS says responding";
+        session.onEvent("ks.voice.level", map("level", 0));
+        assert state.phase() == Phase.SPEAKING : "a pause between words keeps it speaking";
+        session.onEvent("ks.voice.state", map("state", "responding"));
+        assert state.phase() == Phase.SPEAKING;
+        session.onEvent("ks.voice.state", map("state", "idle"));
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        assert state.phase() == Phase.THINKING : "the next turn thinks again until its answer is heard";
+    }
+
+    static void theMicrophonesLastLevelIsNoAnswer() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        session.onEvent("ks.voice.level", map("level", 0.6));
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        session.onEvent("ks.voice.level", map("level", 0.5));
+        assert state.phase() == Phase.THINKING : "the microphone still rings as thinking starts";
+        session.onEvent("ks.voice.level", map("level", 0.01));
+        session.onEvent("ks.voice.level", map("level", 0.3));
+        assert state.phase() == Phase.SPEAKING : "after the silence the level is the answer";
     }
 
     static void eventsWinOverOlderReads() {
