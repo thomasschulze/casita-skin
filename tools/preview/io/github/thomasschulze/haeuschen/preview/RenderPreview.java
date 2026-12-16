@@ -150,7 +150,7 @@ public final class RenderPreview {
     private static java.util.function.Predicate<ShowFrame> momentOf(Weather weather) {
         switch (weather) {
             case SUNNY: case SNOW: return frame -> frame.pose().offsetY() < -0.1f;
-            case RAIN: case POURING: case SLEET: case HAIL: return frame -> frame.pose().tearVisibility() > 0.9f && frame.pose().tearCycle() > 0.45f;
+            case RAIN: case POURING: case SLEET: case HAIL: return frame -> frame.pose().tear().visibility() > 0.9f && frame.pose().tear().cycle() > 0.45f;
             case STORM: return frame -> frame.lightningFlash() > 0.9f;
             default: return null;
         }

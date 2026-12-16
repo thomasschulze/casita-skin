@@ -27,21 +27,19 @@ public final class Pose {
     private final MouthShape mouth;
     private final float mouthOpenness;
     private final float mouthWidth;
-    private final float thoughts;
-    private final float thoughtCycle;
-    private final float soundWaves;
+    private final Accent thoughts;
+    private final Accent soundWaves;
     private final float soundLevel;
-    private final float soundCycle;
-    private final float snore;
-    private final float snoreCycle;
+    private final Accent snore;
     private final float wink;
-    private final float notes;
-    private final float noteCycle;
-    private final float hearts;
-    private final float heartCycle;
+    private final Accent notes;
+    private final Accent hearts;
     private final float eyeSmile;
-    private final float tear;
-    private final float tearCycle;
+    private final Accent tear;
+    private final Accent sparkles;
+    private final Accent steam;
+    private final Accent sweat;
+    private final Accent bulb;
 
     private Pose(Builder b) {
         tilt = b.tilt;
@@ -58,20 +56,18 @@ public final class Pose {
         mouthOpenness = b.mouthOpenness;
         mouthWidth = b.mouthWidth;
         thoughts = b.thoughts;
-        thoughtCycle = b.thoughtCycle;
         soundWaves = b.soundWaves;
         soundLevel = b.soundLevel;
-        soundCycle = b.soundCycle;
         snore = b.snore;
-        snoreCycle = b.snoreCycle;
         wink = b.wink;
         notes = b.notes;
-        noteCycle = b.noteCycle;
         hearts = b.hearts;
-        heartCycle = b.heartCycle;
         eyeSmile = b.eyeSmile;
         tear = b.tear;
-        tearCycle = b.tearCycle;
+        sparkles = b.sparkles;
+        steam = b.steam;
+        sweat = b.sweat;
+        bulb = b.bulb;
     }
 
     /** Lean around the bottom center, in degrees. Positive leans right. */
@@ -99,36 +95,35 @@ public final class Pose {
     public float mouthOpenness() { return mouthOpenness; }
     /** 1 for the resting mouth width; narrower makes a rounder "o". */
     public float mouthWidth() { return mouthWidth; }
-    /** How far the thought bubbles have appeared; they pop in one after another. */
-    public float thoughtVisibility() { return thoughts; }
-    /** Where the thought bubbles are in their loop, 0 to 1. */
-    public float thoughtCycle() { return thoughtCycle; }
-    /** How visible the listening sound waves are. */
-    public float soundWaveVisibility() { return soundWaves; }
+    /** The thought bubbles: they pop in one after another as they become visible, then bob in their loop. */
+    public Accent thoughts() { return thoughts; }
+    /** The listening sound waves, rippling out in their loop. */
+    public Accent soundWaves() { return soundWaves; }
     /** How loud the voice is that the sound waves show. */
     public float soundLevel() { return soundLevel; }
-    /** Where the sound waves are in their loop, 0 to 1. */
-    public float soundCycle() { return soundCycle; }
-    /** How visible the snoring z's are. */
-    public float snoreVisibility() { return snore; }
-    /** Where the snoring z's are in their loop, 0 to 1. */
-    public float snoreCycle() { return snoreCycle; }
+    /** The snoring z's, drifting up in their loop. */
+    public Accent snore() { return snore; }
     /** How far the right eye (as seen on screen) is shut on top of {@link #eyeOpenness()}: 0 open, 1 a wink. */
     public float wink() { return wink; }
-    /** How visible the music notes are. Only the screensaver plays music. */
-    public float noteVisibility() { return notes; }
-    /** Where the music notes are in their loop, 0 to 1. */
-    public float noteCycle() { return noteCycle; }
-    /** How visible the little hearts are. Only the screensaver shows them. */
-    public float heartVisibility() { return hearts; }
-    /** Where the hearts are in their loop, 0 to 1. */
-    public float heartCycle() { return heartCycle; }
+    /** The music notes, rising in their loop. Only the screensaver plays music. */
+    public Accent notes() { return notes; }
+    /** The little hearts, floating up in their loop. Only the screensaver shows them. */
+    public Accent hearts() { return hearts; }
     /** How far the open eyes squint into happy arcs, 0 (round eyes) to 1. Only the screensaver's sunshine does it. */
     public float eyeSmile() { return eyeSmile; }
-    /** How visible the tear is that runs down from the left eye (as seen on screen). Only the screensaver's rain makes it. */
-    public float tearVisibility() { return tear; }
-    /** How far the tear has run, 0 (welling up at the eye) to 1 (gone at the floor). */
-    public float tearCycle() { return tearCycle; }
+    /**
+     * The tear that runs down from the left eye (as seen on screen), its cycle how far it has run: 0 welling up at the
+     * eye, 1 gone at the floor. Only the screensaver's rain makes it.
+     */
+    public Accent tear() { return tear; }
+    /** The glints of amazement bursting out around the roof, its cycle how far they have flown, 0 to 1. Screensaver only. */
+    public Accent sparkles() { return sparkles; }
+    /** The puffs of steam rising from the roof's tip while the house thinks hard, in their loop. Screensaver only. */
+    public Accent steam() { return steam; }
+    /** The drop of sweat that runs down the right wall (as seen on screen), in its loop. Screensaver only. */
+    public Accent sweat() { return sweat; }
+    /** The light bulb of an idea over the roof, its cycle how far it has popped up and lit, 0 to 1. Screensaver only. */
+    public Accent bulb() { return bulb; }
 
     public Builder toBuilder() { return new Builder(this); }
 
@@ -155,21 +150,19 @@ public final class Pose {
         private MouthShape mouth = MouthShape.SMILE;
         private float mouthOpenness;
         private float mouthWidth = 1;
-        private float thoughts;
-        private float thoughtCycle;
-        private float soundWaves;
+        private Accent thoughts = Accent.NONE;
+        private Accent soundWaves = Accent.NONE;
         private float soundLevel;
-        private float soundCycle;
-        private float snore;
-        private float snoreCycle;
+        private Accent snore = Accent.NONE;
         private float wink;
-        private float notes;
-        private float noteCycle;
-        private float hearts;
-        private float heartCycle;
+        private Accent notes = Accent.NONE;
+        private Accent hearts = Accent.NONE;
         private float eyeSmile;
-        private float tear;
-        private float tearCycle;
+        private Accent tear = Accent.NONE;
+        private Accent sparkles = Accent.NONE;
+        private Accent steam = Accent.NONE;
+        private Accent sweat = Accent.NONE;
+        private Accent bulb = Accent.NONE;
 
         public Builder() {}
 
@@ -188,20 +181,18 @@ public final class Pose {
             mouthOpenness = p.mouthOpenness;
             mouthWidth = p.mouthWidth;
             thoughts = p.thoughts;
-            thoughtCycle = p.thoughtCycle;
             soundWaves = p.soundWaves;
             soundLevel = p.soundLevel;
-            soundCycle = p.soundCycle;
             snore = p.snore;
-            snoreCycle = p.snoreCycle;
             wink = p.wink;
             notes = p.notes;
-            noteCycle = p.noteCycle;
             hearts = p.hearts;
-            heartCycle = p.heartCycle;
             eyeSmile = p.eyeSmile;
             tear = p.tear;
-            tearCycle = p.tearCycle;
+            sparkles = p.sparkles;
+            steam = p.steam;
+            sweat = p.sweat;
+            bulb = p.bulb;
         }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
@@ -214,14 +205,33 @@ public final class Pose {
         public Builder mouth(MouthShape shape) { mouth = shape; return this; }
         public Builder mouthOpenness(float amount) { mouthOpenness = amount; return this; }
         public Builder mouthWidth(float factor) { mouthWidth = factor; return this; }
-        public Builder thoughts(float visibility, float cycle) { thoughts = visibility; thoughtCycle = cycle; return this; }
-        public Builder soundWaves(float visibility, float level, float cycle) { soundWaves = visibility; soundLevel = level; soundCycle = cycle; return this; }
-        public Builder snore(float visibility, float cycle) { snore = visibility; snoreCycle = cycle; return this; }
+        public Builder thoughts(float visibility, float cycle) { return thoughts(Accent.of(visibility, cycle)); }
+        public Builder thoughts(Accent accent) { thoughts = required(accent); return this; }
+        public Builder soundWaves(float visibility, float level, float cycle) { return soundWaves(Accent.of(visibility, cycle), level); }
+        public Builder soundWaves(Accent accent, float level) { soundWaves = required(accent); soundLevel = level; return this; }
+        public Builder snore(float visibility, float cycle) { return snore(Accent.of(visibility, cycle)); }
+        public Builder snore(Accent accent) { snore = required(accent); return this; }
         public Builder wink(float amount) { wink = amount; return this; }
-        public Builder notes(float visibility, float cycle) { notes = visibility; noteCycle = cycle; return this; }
-        public Builder hearts(float visibility, float cycle) { hearts = visibility; heartCycle = cycle; return this; }
+        public Builder notes(float visibility, float cycle) { return notes(Accent.of(visibility, cycle)); }
+        public Builder notes(Accent accent) { notes = required(accent); return this; }
+        public Builder hearts(float visibility, float cycle) { return hearts(Accent.of(visibility, cycle)); }
+        public Builder hearts(Accent accent) { hearts = required(accent); return this; }
         public Builder eyeSmile(float amount) { eyeSmile = amount; return this; }
-        public Builder tear(float visibility, float cycle) { tear = visibility; tearCycle = cycle; return this; }
+        public Builder tear(float visibility, float cycle) { return tear(Accent.of(visibility, cycle)); }
+        public Builder tear(Accent accent) { tear = required(accent); return this; }
+        public Builder sparkles(float visibility, float cycle) { return sparkles(Accent.of(visibility, cycle)); }
+        public Builder sparkles(Accent accent) { sparkles = required(accent); return this; }
+        public Builder steam(float visibility, float cycle) { return steam(Accent.of(visibility, cycle)); }
+        public Builder steam(Accent accent) { steam = required(accent); return this; }
+        public Builder sweat(float visibility, float cycle) { return sweat(Accent.of(visibility, cycle)); }
+        public Builder sweat(Accent accent) { sweat = required(accent); return this; }
+        public Builder bulb(float visibility, float cycle) { return bulb(Accent.of(visibility, cycle)); }
+        public Builder bulb(Accent accent) { bulb = required(accent); return this; }
+
+        private static Accent required(Accent accent) {
+            if (accent == null) throw new IllegalArgumentException("accent is required; use Accent.NONE for none");
+            return accent;
+        }
 
         float tilt() { return tilt; }
         float offsetX() { return offsetX; }
@@ -235,6 +245,7 @@ public final class Pose {
         MouthShape mouth() { return mouth; }
         float mouthOpenness() { return mouthOpenness; }
         float mouthWidth() { return mouthWidth; }
+        Accent thoughts() { return thoughts; }
 
         public Pose build() { return new Pose(this); }
     }

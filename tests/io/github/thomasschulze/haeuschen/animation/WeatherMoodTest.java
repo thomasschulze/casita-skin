@@ -47,7 +47,7 @@ public final class WeatherMoodTest {
                 assert pose.eyeSize() < 0.9f || weather == Weather.STORM : "smaller eyes: " + pose.eyeSize();
                 assert pose.lookY() > 0.4f : "looks down: " + pose.lookY();
                 assert pose.eyeSmile() == 0;
-                boolean now = pose.tearVisibility() > 0.5f;
+                boolean now = pose.tear().visibility() > 0.5f;
                 if (now && !crying) tears.add(ms / 1000f);
                 crying = now;
             }
@@ -69,7 +69,7 @@ public final class WeatherMoodTest {
                 if (ms < 5000) continue;
                 assert pose.mouth() == MouthShape.OPEN && pose.mouthOpenness() > 0.3f : weather + " grins: " + pose.mouth();
                 assert pose.eyeSmile() > 0.95f : "happy eyes";
-                assert pose.tearVisibility() == 0;
+                assert pose.tear().visibility() == 0;
                 boolean now = pose.offsetY() < -0.08f;
                 if (now && !up) hops++;
                 up = now;
@@ -100,7 +100,7 @@ public final class WeatherMoodTest {
                 ShowFrame expected = plain.frameAt(ms), frame = animator.frameAt(ms);
                 Pose a = expected.pose(), b = frame.pose();
                 assert a.mouth() == b.mouth() && a.eyeSize() == b.eyeSize() && a.lookY() == b.lookY() && a.offsetY() == b.offsetY()
-                        && b.eyeSmile() == 0 && b.tearVisibility() == 0 : weather + " leaves the house as it was";
+                        && b.eyeSmile() == 0 && b.tear().visibility() == 0 : weather + " leaves the house as it was";
                 assert frame.weather() == weather && frame.lightningFlash() == 0;
             }
         }
@@ -195,8 +195,8 @@ public final class WeatherMoodTest {
             ShowFrame frame = animator.frameAt(ms);
             if (!frame.trick().isPresent()) continue;
             danced = true;
-            if (frame.pose().noteVisibility() > 0.9f) {
-                assert frame.pose().tearVisibility() == 0 : "no tears in the thick of a dance";
+            if (frame.pose().notes().visibility() > 0.9f) {
+                assert frame.pose().tear().visibility() == 0 : "no tears in the thick of a dance";
             }
         }
         assert danced : "the dance plays in the rain";

@@ -40,7 +40,7 @@ public final class CasitaAnimatorTest {
         assert widest > 1.03f : "it squashes: " + widest;
         Pose after = run(animator, 1600, 600, 60, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
         assert Math.abs(after.offsetY()) < 0.02f : after.offsetY();
-        assert after.soundWaveVisibility() > 0.9f && after.eyeSize() > 1.1f && after.tilt() < -4;
+        assert after.soundWaves().visibility() > 0.9f && after.eyeSize() > 1.1f && after.tilt() < -4;
         // Listening on to thinking is no wake-up: no second hop.
         float lowestThinking = 0;
         for (long ms = 2216; ms < 2700; ms += 16) lowestThinking = Math.min(lowestThinking, animator.poseAt(ms, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL).offsetY());
@@ -103,13 +103,13 @@ public final class CasitaAnimatorTest {
 
     static void thinkingShowsBubblesAndHmm() {
         Pose pose = run(new CasitaAnimator(new Random(6)), 0, 800, 60, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL);
-        assert pose.mouth() == MouthShape.HMM && pose.thoughtVisibility() > 0.95f;
+        assert pose.mouth() == MouthShape.HMM && pose.thoughts().visibility() > 0.95f;
         assert pose.lookX() > 0.4f && pose.lookY() < -0.4f : "looks up and to the right";
     }
 
     static void sleepingIsGreyWithClosedEyes() {
         Pose pose = run(new CasitaAnimator(new Random(7)), 0, 1500, 60, Phase.SLEEPING, 0, MouthDrive.VOICE_LEVEL);
-        assert pose.sleepiness() > 0.95f && pose.eyeOpenness() < 0.05f && pose.snoreVisibility() > 0.95f;
+        assert pose.sleepiness() > 0.95f && pose.eyeOpenness() < 0.05f && pose.snore().visibility() > 0.95f;
         assert pose.mouth() == MouthShape.SOFT_SMILE;
     }
 

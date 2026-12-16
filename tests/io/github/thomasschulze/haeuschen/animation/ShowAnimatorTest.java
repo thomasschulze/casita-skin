@@ -142,7 +142,7 @@ public final class ShowAnimatorTest {
 
     static boolean finite(Pose p) {
         for (float value : new float[] {p.tilt(), p.offsetX(), p.offsetY(), p.scaleX(), p.scaleY(), p.eyeOpenness(), p.eyeSize(),
-                p.lookX(), p.lookY(), p.mouthOpenness(), p.mouthWidth(), p.wink(), p.noteVisibility(), p.heartVisibility()}) {
+                p.lookX(), p.lookY(), p.mouthOpenness(), p.mouthWidth(), p.wink(), p.notes().visibility(), p.hearts().visibility()}) {
             if (Float.isNaN(value) || Float.isInfinite(value)) return false;
         }
         return true;
@@ -158,7 +158,7 @@ public final class ShowAnimatorTest {
                 float turn = shaped.tilt() % 360;
                 assert Math.abs(turn) < 0.5f && Math.abs(shaped.offsetX()) < 0.005f && Math.abs(shaped.offsetY()) < 0.005f : trick + " " + turn;
                 assert Math.abs(shaped.scaleX() - 1) < 0.005f && Math.abs(shaped.scaleY() - 1) < 0.005f : trick;
-                assert shaped.wink() < 0.01f && shaped.noteVisibility() < 0.01f && shaped.heartVisibility() < 0.01f : trick;
+                assert shaped.wink() < 0.01f && shaped.notes().visibility() < 0.01f && shaped.hearts().visibility() < 0.01f : trick;
             }
             assert act.phaseAt(act.durationMillis() - 1) == Phase.IDLE : trick + " ends awake";
             for (ShowFrame frame : play(trick)) assert finite(frame.pose()) : trick;
@@ -206,7 +206,7 @@ public final class ShowAnimatorTest {
     static void napSleepsDozesAndWakesWithAHop() {
         boolean slept = false, rose = false;
         for (ShowFrame frame : play(Trick.NAP)) {
-            slept |= frame.pose().sleepiness() > 0.9f && frame.pose().snoreVisibility() > 0.5f;
+            slept |= frame.pose().sleepiness() > 0.9f && frame.pose().snore().visibility() > 0.5f;
             rose |= frame.pose().offsetY() < -0.08f;
         }
         assert slept && rose;
@@ -232,7 +232,7 @@ public final class ShowAnimatorTest {
         float wink = 0, hearts = 0;
         for (ShowFrame frame : play(Trick.WINK)) {
             wink = Math.max(wink, frame.pose().wink());
-            hearts = Math.max(hearts, frame.pose().heartVisibility());
+            hearts = Math.max(hearts, frame.pose().hearts().visibility());
         }
         assert wink > 0.99f && hearts > 0.9f;
     }
@@ -240,7 +240,7 @@ public final class ShowAnimatorTest {
     static void danceSendsNotes() {
         float notes = 0, lean = 0;
         for (ShowFrame frame : play(Trick.DANCE)) {
-            notes = Math.max(notes, frame.pose().noteVisibility());
+            notes = Math.max(notes, frame.pose().notes().visibility());
             lean = Math.max(lean, Math.abs(frame.pose().tilt()));
         }
         assert notes > 0.9f && lean > 8 : notes + ", " + lean;
