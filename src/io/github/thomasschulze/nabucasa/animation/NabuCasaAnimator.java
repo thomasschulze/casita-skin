@@ -14,6 +14,12 @@ import java.util.Random;
 public final class NabuCasaAnimator {
     /** Longer gaps, such as after the app was paused, count as one frame so nothing jumps. */
     private static final float MAX_STEP_SECONDS = 0.1f;
+    /**
+     * After a gap this long nothing was drawn, as while the overlay was hidden between two turns, the house starts
+     * afresh: it takes its new pose at once and wakes with a hop if the turn begins with listening, whatever phase
+     * the last frame before the gap showed.
+     */
+    static final long FRESH_START_AFTER_MS = 1000;
     private final Map<Phase, Gesture> gestures = new EnumMap<>(Phase.class);
     private final LevelEnvelope envelope = new LevelEnvelope();
     private final PoseSmoother smoother = new PoseSmoother();
@@ -65,8 +71,14 @@ public final class NabuCasaAnimator {
 
     private Pose advance(long nowMillis, Phase phase, float level, MouthDrive drive) {
         if (nowMillis == lastFrameAt && phase == this.phase) return lastPose;
-        float dt = lastFrameAt == Long.MIN_VALUE ? 0 : Math.max(0, Math.min(MAX_STEP_SECONDS, (nowMillis - lastFrameAt) / 1000f));
-        if (lastFrameAt == Long.MIN_VALUE) startedAt = nowMillis;
+        boolean first = lastFrameAt == Long.MIN_VALUE;
+        if (first) startedAt = nowMillis;
+        boolean fresh = first || nowMillis - lastFrameAt > FRESH_START_AFTER_MS;
+        if (fresh) {
+            this.phase = null;
+            smoother.reset();
+        }
+        float dt = fresh ? 0 : Math.max(0, Math.min(MAX_STEP_SECONDS, (nowMillis - lastFrameAt) / 1000f));
         lastFrameAt = nowMillis;
         enter(phase, nowMillis);
 

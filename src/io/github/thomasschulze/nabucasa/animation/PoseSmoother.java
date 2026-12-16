@@ -9,6 +9,9 @@ final class PoseSmoother {
     static final float RATE_PER_FRAME = 0.18f;
     private Pose current;
 
+    /** Forgets the current pose, so the next target is taken as it is. */
+    void reset() { current = null; }
+
     Pose follow(Pose target, float dtSeconds) {
         if (current == null) {
             current = target;

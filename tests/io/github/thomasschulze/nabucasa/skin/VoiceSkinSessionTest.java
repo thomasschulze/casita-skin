@@ -15,8 +15,11 @@ public final class VoiceSkinSessionTest {
         final Map<String, OverlaySpec> overlays = new HashMap<>();
         int shows;
         boolean older;
+        /** Commands this host does not know, which it refuses as Kiosk Satellite refuses unknown names. */
+        final Set<String> unknownCommands = new HashSet<>();
         public void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) {
             assert arguments.isEmpty();
+            if (unknownCommands.contains(command)) throw new IllegalArgumentException("Unknown command " + command);
             reads.put(command, callback);
         }
         public void subscribe(String event) { if (older) throw new IllegalArgumentException("Unknown KS event"); subscriptions.add(event); }
@@ -57,7 +60,9 @@ public final class VoiceSkinSessionTest {
         eventsWinOverOlderReads();
         sleepsWhileVoiceSatelliteIsOff();
         stepsAsideWhenAnotherSkinIsPicked();
+        pickedAgainWaitsForTheOverlay();
         olderHostsNeverDraw();
+        hostsWithoutAReadStillDraw();
         System.out.println("VoiceSkinSessionTest passed");
     }
 
@@ -218,5 +223,33 @@ public final class VoiceSkinSessionTest {
         VoiceSkinSession session = new VoiceSkinSession(new LiveSkinState(), new Looks());
         session.start(host);
         assert host.reads.isEmpty() && host.subscriptions.isEmpty();
+    }
+
+    static void pickedAgainWaitsForTheOverlay() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        PluginHost.CommandCallback olderRead = host.reads.get("getVoiceState");
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "responding"));
+        session.onEvent("ks.voice.skin", map("selected", false));
+        assert host.overlays.isEmpty();
+        // A read from before the other skin was picked must not bring the old overlay back.
+        olderRead.onResult(true, map("enabled", true, "state", "responding", "skinSelected", true, "overlay", "full"), null);
+        session.onEvent("ks.voice.skin", map("selected", true));
+        assert host.overlays.isEmpty() && !session.drawnLook().isPresent() : "the overlay hid while another skin was picked";
+        host.reads.get("getVoiceState").onResult(true, map("enabled", true, "state", "listening", "skinSelected", true, "overlay", "docked"), null);
+        assert session.drawnLook().get() == Look.DOCKED && state.phase() == Phase.LISTENING : "the fresh read decides";
+    }
+
+    static void hostsWithoutAReadStillDraw() {
+        Host host = new Host();
+        host.unknownCommands.add("getVoiceAppearance");
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        assert host.subscriptions.containsAll(Arrays.asList(VoiceSkinSession.TURN_EVENTS));
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        assert session.drawnLook().get() == Look.FULL && state.phase() == Phase.LISTENING;
     }
 }
