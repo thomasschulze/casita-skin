@@ -26,8 +26,10 @@ tests = [
     'io.github.thomasschulze.nabucasa.animation.ShowAnimatorTest',
     'io.github.thomasschulze.nabucasa.animation.WeatherMoodTest',
     'io.github.thomasschulze.nabucasa.animation.NightRestTest',
+    'io.github.thomasschulze.nabucasa.animation.StepAsideTest',
     'io.github.thomasschulze.nabucasa.render.NabuCasaRendererTest',
     'io.github.thomasschulze.nabucasa.render.ShowSceneTest',
+    'io.github.thomasschulze.nabucasa.render.PanelClearanceTest',
     'io.github.thomasschulze.nabucasa.screensaver.ShowScreensaverTest',
     'io.github.thomasschulze.nabucasa.screensaver.ShowSettingsTest',
     'io.github.thomasschulze.nabucasa.screensaver.ShowFrameSourceTest',
@@ -35,6 +37,7 @@ tests = [
     'io.github.thomasschulze.nabucasa.skin.VoiceSkinSessionTest',
     'io.github.thomasschulze.nabucasa.skin.SkinSettingsTest',
     'io.github.thomasschulze.nabucasa.skin.SpeechOnsetTest',
+    'io.github.thomasschulze.nabucasa.skin.ResultPanelToolsTest',
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', platform, '-d', directory, *map(str, sources)], check=True)

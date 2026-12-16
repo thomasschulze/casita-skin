@@ -40,6 +40,16 @@ public final class FigureFit {
     /** The same fit moved {@code dx} to the right, such as for the screensaver's slow sway. */
     public FigureFit shiftedBy(float dx) { return new FigureFit(centerX + dx, centerY, houseWidth); }
 
+    /**
+     * The fit {@code amount} of the way from this one to {@code target}, 0 to 1, such as while the house steps aside
+     * for KS's result panel: it glides and shrinks rather than jumping.
+     */
+    public FigureFit towards(FigureFit target, float amount) {
+        float t = Math.max(0, Math.min(1, amount));
+        return new FigureFit(centerX + (target.centerX - centerX) * t, centerY + (target.centerY - centerY) * t,
+                houseWidth + (target.houseWidth - houseWidth) * t);
+    }
+
     public float centerX() { return centerX; }
     public float centerY() { return centerY; }
     public float houseWidth() { return houseWidth; }
