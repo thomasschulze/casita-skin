@@ -18,11 +18,14 @@ import java.util.Set;
  */
 final class ResultPanelForecast {
     /**
-     * The Voice Satellite LLM Tools whose results KS shows in a panel: images, videos, the weather, a quote and
-     * Wikipedia's picture. Web search shows none. Written as KS humanizes tool names, lower case.
+     * The Voice Satellite LLM Tools whose results KS shows in a panel: images, videos, the weather, a quote,
+     * Wikipedia's picture and the web search's featured image, which KS shows whenever a hit has a thumbnail. A
+     * search without one shows no panel, so the house then steps aside for nothing, as for a tool that fails.
+     * Written as KS humanizes tool names, lower case.
      */
     static final Set<String> PANEL_TOOLS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "search images", "search videos", "get weather forecast", "get financial data", "search wikipedia")));
+            "search images", "search videos", "get weather forecast", "get financial data", "search wikipedia",
+            "search web")));
 
     private ResultPanelForecast() {}
 
