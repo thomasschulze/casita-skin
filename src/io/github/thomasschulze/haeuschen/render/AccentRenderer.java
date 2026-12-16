@@ -9,7 +9,7 @@ import io.github.thomasschulze.haeuschen.animation.Pose;
 
 /**
  * Draws what floats around the house: listening sound waves, thought bubbles and snoring z's, and for the screensaver
- * music notes and hearts. Everything stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by
+ * music notes, hearts and a tear. Everything stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by
  * {@link CasitaGeometry#FIGURE_HEIGHT}.
  */
 final class AccentRenderer {
@@ -27,12 +27,18 @@ final class AccentRenderer {
             new float[] {0, -0.42f, 0.5f, -0.98f, 1.08f, -0.5f, 0.78f, 0.22f, 0, 1, -0.78f, 0.22f, -1.08f, -0.5f, -0.5f, -0.98f},
             new float[] {0.1f, 0.4f, 0.42f, 0.3f, 0.14f, 0.3f, 0.42f, 0.4f});
 
+    /** A drop one unit either side of its middle: a point on top, round below. */
+    static final Outline TEAR = Outline.roundedPolygon(
+            new float[] {0, -1.25f, 0.8f, 0.2f, 0, 1, -0.8f, 0.2f},
+            new float[] {0.08f, 0.6f, 0.75f, 0.6f});
+
     void draw(Painter painter, Pose pose, int color) {
         if (pose.soundWaveVisibility() > 0.01f) drawSoundWaves(painter, pose, color);
         if (pose.thoughtVisibility() > 0.01f) drawThoughts(painter, pose, color);
         if (pose.snoreVisibility() > 0.01f) drawSnore(painter, pose, color);
         if (pose.noteVisibility() > 0.01f) drawNotes(painter, pose, color);
         if (pose.heartVisibility() > 0.01f) drawHearts(painter, pose);
+        if (pose.tearVisibility() > 0.01f) drawTear(painter, pose);
     }
 
     /** Ripples leave both walls and fade as they spread; a louder voice makes them stronger. */
@@ -91,6 +97,23 @@ final class AccentRenderer {
             painter.strokeLine(stemX, y, stemX, stemTop, width, note);
             painter.strokeLine(stemX, stemTop, stemX + 0.045f * size, stemTop + 0.045f * size, width, note);
         }
+    }
+
+    /** A tear wells up under the left eye, runs down the wall and fades before the floor. */
+    private void drawTear(Painter painter, Pose pose) {
+        float p = clamp01(pose.tearCycle());
+        float well = clamp01(p / 0.25f), run = clamp01((p - 0.25f) / 0.65f), fade = 1 - clamp01((p - 0.85f) / 0.15f);
+        if (pose.tearVisibility() * fade <= 0.01f) return;
+        // Under the eye where it looks, as the face draws it.
+        float x = -CasitaGeometry.EYE_X + 0.035f * pose.lookX();
+        float from = CasitaGeometry.EYE_Y + 0.03f * pose.lookY() + CasitaGeometry.EYE_RADIUS * pose.eyeSize() * 0.7f + 0.03f;
+        float y = from + (0.4f - from) * run * run;
+        float half = 0.05f * (0.4f + 0.6f * well);
+        painter.save();
+        painter.translate(x, y);
+        painter.scale(half, half);
+        painter.fillOutline(TEAR, Colors.fade(CasitaStyle.TEAR_COLOR, pose.tearVisibility() * fade));
+        painter.restore();
     }
 
     /** Little hearts float up on the right of the roof, growing and fading. */

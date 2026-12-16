@@ -19,6 +19,7 @@ def java_constant(path, name):
 
 
 SHOW = 'screensaver/ShowSettings.java'
+WEATHER = 'screensaver/WeatherFeed.java'
 ACT_KEYS = ('CHAT_KEY', 'NAP_KEY', 'SNEEZE_KEY', 'DANCE_KEY', 'YAWN_KEY', 'FLIP_KEY', 'WINK_KEY', 'SHOOTING_STAR_KEY', 'HICCUP_KEY')
 
 
@@ -29,7 +30,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_declares_exactly_the_keys_the_code_reads(self):
         keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
-                java_constant(SHOW, 'PAUSE_KEY'), *(java_constant(SHOW, name) for name in ACT_KEYS)}
+                java_constant(SHOW, 'PAUSE_KEY'), *(java_constant(SHOW, name) for name in ACT_KEYS), java_constant(WEATHER, 'ENTITY_KEY')}
         self.assertEqual(set(self.settings), keys)
 
     def test_every_act_is_a_switch_that_starts_on(self):
@@ -44,6 +45,12 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(pause['min'], java_constant(SHOW, 'MIN_PAUSE_SECONDS'))
         self.assertEqual(pause['max'], java_constant(SHOW, 'MAX_PAUSE_SECONDS'))
         self.assertEqual((pause['default'] - pause['min']) % pause['step'], 0)
+
+    def test_weather_entity_picks_only_weather_entities(self):
+        setting = self.settings[java_constant(WEATHER, 'ENTITY_KEY')]
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', 'Bildschirmschoner'))
+        self.assertEqual(setting['domains'], ['weather'])
+        self.assertIn('host.read', self.manifest['capabilities'], 'reading an entity needs host.read')
 
     def test_house_color_default_is_the_drawings_default(self):
         key = java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY')

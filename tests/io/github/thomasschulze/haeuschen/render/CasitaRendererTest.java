@@ -31,6 +31,7 @@ public final class CasitaRendererTest {
     public static void main(String[] args) {
         drawsEachPart();
         drawsTheScreensaversExtras();
+        drawsTheWeathersMoods();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
         mixesColors();
@@ -79,6 +80,30 @@ public final class CasitaRendererTest {
         String heart = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2);
         assert love.calls.stream().filter(c -> c.startsWith("outline") && c.endsWith(heart)).count() == 3 : "three hearts, each one shape";
         assert love.depth == 0;
+    }
+
+    static void drawsTheWeathersMoods() {
+        CasitaRenderer renderer = new CasitaRenderer();
+        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        String feature = Recorder.hex(CasitaStyle.FEATURE_COLOR);
+
+        Recorder sad = new Recorder();
+        renderer.draw(sad, Pose.NEUTRAL.toBuilder().mouth(MouthShape.FROWN).tear(1, 0.5f).build(), style, 0, 0, 10);
+        assert sad.count("strokeArc " + feature) == 1 && sad.count("oval") == 2 : "a frown under round eyes: " + sad.calls;
+        assert sad.count("outline " + Recorder.hex(CasitaStyle.TEAR_COLOR)) == 1 : "a tear: " + sad.calls;
+        Recorder gone = new Recorder();
+        renderer.draw(gone, Pose.NEUTRAL.toBuilder().tear(1, 1).build(), style, 0, 0, 10);
+        assert gone.count("outline") == 1 : "a tear that has run down is gone";
+
+        Recorder happy = new Recorder();
+        renderer.draw(happy, Pose.NEUTRAL.toBuilder().eyeSmile(1).build(), style, 0, 0, 10);
+        assert happy.count("oval") == 0 && happy.count("strokeArc " + feature) == 3 : "two happy arcs and the smile: " + happy.calls;
+        Recorder blinking = new Recorder();
+        renderer.draw(blinking, Pose.NEUTRAL.toBuilder().eyeSmile(1).eyeOpenness(0).build(), style, 0, 0, 10);
+        assert blinking.count("roundRect") == 2 : "it still blinks";
+        Recorder starting = new Recorder();
+        renderer.draw(starting, Pose.NEUTRAL.toBuilder().eyeSmile(0.3f).build(), style, 0, 0, 10);
+        assert starting.count("oval") == 2 : "round eyes until the smile is half in";
     }
 
     static void fitsTheFigureInsideThePadding() {

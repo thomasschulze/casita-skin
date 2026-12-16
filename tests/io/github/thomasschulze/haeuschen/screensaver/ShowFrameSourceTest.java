@@ -4,6 +4,7 @@ package io.github.thomasschulze.haeuschen.screensaver;
 import io.github.thomasschulze.haeuschen.animation.ShowAnimator;
 import io.github.thomasschulze.haeuschen.animation.ShowFrame;
 import io.github.thomasschulze.haeuschen.animation.Trick;
+import io.github.thomasschulze.haeuschen.animation.Weather;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -11,6 +12,7 @@ import java.util.Random;
 public final class ShowFrameSourceTest {
     public static void main(String[] args) {
         appliesChangedSettingsAtOnce();
+        showsTheWeatherAsItChanges();
         System.out.println("ShowFrameSourceTest passed");
     }
 
@@ -23,7 +25,7 @@ public final class ShowFrameSourceTest {
         none.put(ShowSettings.FLIP_KEY, false);
 
         ShowSettings[] settings = {ShowSettings.from(onlyFlips)};
-        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], new ShowAnimator(new Random(3)));
+        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], () -> Weather.UNKNOWN, new ShowAnimator(new Random(3)));
         int flips = 0;
         long ms = 0;
         for (; ms < 60_000; ms += 16) {
@@ -36,5 +38,13 @@ public final class ShowFrameSourceTest {
         // A flip under way ends; after it the house only rests.
         for (long end = ms + Trick.FLIP.durationMillis(); ms < end; ms += 16) frames.frameAt(ms);
         for (long end = ms + 60_000; ms < end; ms += 16) assert !frames.frameAt(ms).trick().isPresent();
+    }
+
+    static void showsTheWeatherAsItChanges() {
+        Weather[] weather = {Weather.UNKNOWN};
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> weather[0], new ShowAnimator(new Random(4)));
+        assert frames.frameAt(0).weather() == Weather.UNKNOWN;
+        weather[0] = Weather.SNOW;
+        assert frames.frameAt(16).weather() == Weather.SNOW : "the next frame shows it";
     }
 }

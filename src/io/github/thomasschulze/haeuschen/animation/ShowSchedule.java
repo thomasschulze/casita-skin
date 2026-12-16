@@ -16,14 +16,16 @@ final class ShowSchedule {
     /** Each rest is the program's pause times 0.7 to 1.3. */
     static final float PAUSE_SPREAD = 0.3f;
 
-    /** What plays at a moment: an act, or a rest when {@link #trick} is null, and how long it has been going. */
+    /** What plays at a moment: an act, or a rest when {@link #trick} is null, how long it has been going and how long it lasts. */
     static final class Cue {
         final Trick trick;
         final long intoMillis;
+        final long lengthMillis;
 
-        Cue(Trick trick, long intoMillis) {
+        Cue(Trick trick, long intoMillis, long lengthMillis) {
             this.trick = trick;
             this.intoMillis = intoMillis;
+            this.lengthMillis = lengthMillis;
         }
     }
 
@@ -52,7 +54,7 @@ final class ShowSchedule {
                 }
             }
         }
-        return new Cue(playing, nowMillis - startedAt);
+        return new Cue(playing, nowMillis - startedAt, endsAt - startedAt);
     }
 
     private void rest(long fromMillis, ShowProgram program) {

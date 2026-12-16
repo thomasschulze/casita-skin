@@ -39,6 +39,9 @@ public final class Pose {
     private final float noteCycle;
     private final float hearts;
     private final float heartCycle;
+    private final float eyeSmile;
+    private final float tear;
+    private final float tearCycle;
 
     private Pose(Builder b) {
         tilt = b.tilt;
@@ -66,6 +69,9 @@ public final class Pose {
         noteCycle = b.noteCycle;
         hearts = b.hearts;
         heartCycle = b.heartCycle;
+        eyeSmile = b.eyeSmile;
+        tear = b.tear;
+        tearCycle = b.tearCycle;
     }
 
     /** Lean around the bottom center, in degrees. Positive leans right. */
@@ -117,6 +123,12 @@ public final class Pose {
     public float heartVisibility() { return hearts; }
     /** Where the hearts are in their loop, 0 to 1. */
     public float heartCycle() { return heartCycle; }
+    /** How far the open eyes squint into happy arcs, 0 (round eyes) to 1. Only the screensaver's sunshine does it. */
+    public float eyeSmile() { return eyeSmile; }
+    /** How visible the tear is that runs down from the left eye (as seen on screen). Only the screensaver's rain makes it. */
+    public float tearVisibility() { return tear; }
+    /** How far the tear has run, 0 (welling up at the eye) to 1 (gone at the floor). */
+    public float tearCycle() { return tearCycle; }
 
     public Builder toBuilder() { return new Builder(this); }
 
@@ -155,6 +167,9 @@ public final class Pose {
         private float noteCycle;
         private float hearts;
         private float heartCycle;
+        private float eyeSmile;
+        private float tear;
+        private float tearCycle;
 
         public Builder() {}
 
@@ -184,6 +199,9 @@ public final class Pose {
             noteCycle = p.noteCycle;
             hearts = p.hearts;
             heartCycle = p.heartCycle;
+            eyeSmile = p.eyeSmile;
+            tear = p.tear;
+            tearCycle = p.tearCycle;
         }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
@@ -202,6 +220,8 @@ public final class Pose {
         public Builder wink(float amount) { wink = amount; return this; }
         public Builder notes(float visibility, float cycle) { notes = visibility; noteCycle = cycle; return this; }
         public Builder hearts(float visibility, float cycle) { hearts = visibility; heartCycle = cycle; return this; }
+        public Builder eyeSmile(float amount) { eyeSmile = amount; return this; }
+        public Builder tear(float visibility, float cycle) { tear = visibility; tearCycle = cycle; return this; }
 
         float tilt() { return tilt; }
         float offsetX() { return offsetX; }

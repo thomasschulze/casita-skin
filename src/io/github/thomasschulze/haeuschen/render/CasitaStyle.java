@@ -11,6 +11,8 @@ public final class CasitaStyle {
     public static final int FEATURE_COLOR = 0xFFF2F4F9;
     /** The hearts the house sends when it winks. */
     public static final int HEART_COLOR = 0xFFFF6F91;
+    /** The tear the house cries in the rain: a pale, watery blue. */
+    public static final int TEAR_COLOR = 0xFFCFEFFF;
 
     private final int bodyColor;
 

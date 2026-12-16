@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "haeuschen-voice-skin",
   "name": "Häuschen",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.haeuschen.HaeuschenPlugin",
-  "description": "Ein Voice-Skin mit einem animierten Häuschen im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Dazu ein Bildschirmschoner, in dem das Häuschen genauso groß unter Sternen steht und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe und Schluckauf.",
+  "description": "Ein Voice-Skin mit einem animierten Häuschen im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Dazu ein Bildschirmschoner, in dem das Häuschen genauso groß unter Sternen steht und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe und Schluckauf. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und das Häuschen fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -116,6 +116,17 @@
       "group": "Bildschirmschoner",
       "default": true,
       "description": "Hüpft ein paar Mal plötzlich hoch, mit großen Augen."
+    },
+    {
+      "key": "weatherEntity",
+      "type": "entity",
+      "title": "Wetter-Entität",
+      "group": "Bildschirmschoner",
+      "default": "",
+      "domains": [
+        "weather"
+      ],
+      "description": "Optional eine Wetter-Entität aus Home Assistant, etwa weather.forecast_home. Dann zeigt der Bildschirmschoner das aktuelle Wetter: Sonne am blauen Taghimmel, Wolken, Nebel, Wind, Regen, Gewitter, Hagel oder Schnee. Das Häuschen fühlt mit, ist bei Regen traurig und freut sich über Sonne und Schnee. Leer lassen für den Sternenhimmel ohne Wetter."
     }
   ]
 }

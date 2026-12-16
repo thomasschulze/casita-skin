@@ -9,6 +9,7 @@ import io.github.thomasschulze.haeuschen.animation.ShowAnimator;
 import io.github.thomasschulze.haeuschen.animation.ShowFrame;
 import io.github.thomasschulze.haeuschen.animation.ShowProgram;
 import io.github.thomasschulze.haeuschen.animation.Trick;
+import io.github.thomasschulze.haeuschen.animation.Weather;
 import io.github.thomasschulze.haeuschen.render.CasitaRenderer;
 import io.github.thomasschulze.haeuschen.render.CasitaStyle;
 import io.github.thomasschulze.haeuschen.render.FigureFit;
@@ -27,7 +28,8 @@ import javax.imageio.ImageIO;
 
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, an animation's frames, the skin picker thumbnail
- * and the plugin icon, and for the screensaver a still, a sheet of every act and the frames of several acts. Not part of the plugin package.
+ * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather and the frames
+ * of several acts. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -76,6 +78,7 @@ public final class RenderPreview {
         new File(previews, "screensaver-frames").mkdirs();
         writeScreensaverFrames(new File(previews, "screensaver-frames"));
         writeActsSheet(new File(previews, "screensaver-acts.png"));
+        writeWeatherSheet(new File(previews, "screensaver-weather.png"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
     }
 
@@ -120,6 +123,59 @@ public final class RenderPreview {
         }
         g.dispose();
         ImageIO.write(sheet, "png", file);
+    }
+
+    /**
+     * A row for every weather, the house resting in its mood: two calm moments and, where the weather has one, the
+     * moment that shows it best (a hop of joy, a tear, a flash of lightning), then the house in the middle of a dance.
+     */
+    private static void writeWeatherSheet(File file) throws IOException {
+        int width = 240, height = 150, columns = 4;
+        Weather[] rows = {Weather.SUNNY, Weather.SNOW, Weather.RAIN, Weather.STORM, Weather.CLOUDY, Weather.FOG,
+                Weather.PARTLY_CLOUDY, Weather.POURING, Weather.HAIL, Weather.SLEET, Weather.WINDY, Weather.CLEAR_NIGHT};
+        BufferedImage sheet = new BufferedImage(width * columns, height * rows.length, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = sheet.createGraphics();
+        for (int row = 0; row < rows.length; row++) {
+            ShowFrame[] moments = {restingIn(rows[row], 6000, null), restingIn(rows[row], 9000, null),
+                    restingIn(rows[row], 6000, momentOf(rows[row])), dancingIn(rows[row])};
+            for (int column = 0; column < columns; column++) {
+                g.drawImage(night(width, height, moments[column]), column * width, row * height, null);
+            }
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", file);
+    }
+
+    /** What to wait for to show a weather at its best, or null for none. */
+    private static java.util.function.Predicate<ShowFrame> momentOf(Weather weather) {
+        switch (weather) {
+            case SUNNY: case SNOW: return frame -> frame.pose().offsetY() < -0.1f;
+            case RAIN: case POURING: case SLEET: case HAIL: return frame -> frame.pose().tearVisibility() > 0.9f && frame.pose().tearCycle() > 0.45f;
+            case STORM: return frame -> frame.lightning() > 0.9f;
+            default: return null;
+        }
+    }
+
+    /** The house resting in {@code weather} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
+    private static ShowFrame restingIn(Weather weather, long fromMs, java.util.function.Predicate<ShowFrame> moment) {
+        ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+        animator.setWeather(weather);
+        ShowFrame frame = null;
+        for (long ms = 0; ms <= fromMs; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
+        if (moment == null) return frame;
+        for (long ms = fromMs; ms < fromMs + 60_000; ms += SHOW_STEP_MS) {
+            frame = animator.frameAt(ms);
+            if (moment.test(frame)) return frame;
+        }
+        throw new IllegalStateException("No such moment in " + weather);
+    }
+
+    /** The house dancing in {@code weather}: the acts go on whatever the weather. */
+    private static ShowFrame dancingIn(Weather weather) {
+        ShowAnimator animator = onlyThis(Trick.DANCE, 3);
+        animator.setWeather(weather);
+        return intoFirstAct(animator, 2600);
     }
 
     /** Every 40 ms of several acts in a row, the rests between them cut to a moment, at the kiosk's own pace. */

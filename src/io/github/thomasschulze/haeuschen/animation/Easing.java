@@ -51,6 +51,20 @@ public final class Easing {
         return from + (to - from) * clamp01(amount);
     }
 
+    /**
+     * A number from 0 to just under 1 that looks random but is always the same for the same {@code n} and
+     * {@code salt}, so things read off a clock need no state. A different salt gives a different pattern.
+     */
+    public static float noise(int n, int salt) {
+        int h = n * 0x9E3779B1 + salt * 0x85EBCA77;
+        h ^= h >>> 16;
+        h *= 0x7FEB352D;
+        h ^= h >>> 15;
+        h *= 0x846CA68B;
+        h ^= h >>> 16;
+        return (h >>> 8) / (float) (1 << 24);
+    }
+
     /** A sine wave from -1 to 1 with the given period. */
     public static float wave(float seconds, float periodSeconds) {
         return (float) Math.sin(2 * Math.PI * seconds / periodSeconds);

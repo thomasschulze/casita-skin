@@ -24,11 +24,13 @@ sources = [*sorted((root / 'sdk/src').rglob('*.java')), *sorted((root / 'src').r
 tests = [
     'io.github.thomasschulze.haeuschen.animation.CasitaAnimatorTest',
     'io.github.thomasschulze.haeuschen.animation.ShowAnimatorTest',
+    'io.github.thomasschulze.haeuschen.animation.WeatherMoodTest',
     'io.github.thomasschulze.haeuschen.render.CasitaRendererTest',
     'io.github.thomasschulze.haeuschen.render.NightSceneTest',
     'io.github.thomasschulze.haeuschen.screensaver.ShowScreensaverTest',
     'io.github.thomasschulze.haeuschen.screensaver.ShowSettingsTest',
     'io.github.thomasschulze.haeuschen.screensaver.ShowFrameSourceTest',
+    'io.github.thomasschulze.haeuschen.screensaver.WeatherFeedTest',
     'io.github.thomasschulze.haeuschen.skin.VoiceSkinSessionTest',
     'io.github.thomasschulze.haeuschen.skin.SkinSettingsTest',
 ]

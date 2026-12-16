@@ -37,4 +37,4 @@ Image.open(out / 'screensaver.png').convert('RGB').save(ROOT / 'docs/screensaver
 night = [Image.open(path).convert('RGB').quantize(colors=64, method=Image.Quantize.MEDIANCUT) for path in sorted((out / 'screensaver-frames').glob('f*.png'))]
 night[0].save(out / 'screensaver.gif', save_all=True, append_images=night[1:], duration=40, loop=0, optimize=True)
 print(f'Sheet: {out / "haeuschen-sheet.png"}\nGIF: {out / "haeuschen.gif"}\nThumbnail: {ROOT / "assets/voice-skin.webp"}\nIcon: {ROOT / "assets/icon.png"}')
-print(f'Screensaver: {ROOT / "docs/screensaver.webp"}\nScreensaver GIF: {out / "screensaver.gif"}\nScreensaver acts: {out / "screensaver-acts.png"}')
+print(f'Screensaver: {ROOT / "docs/screensaver.webp"}\nScreensaver GIF: {out / "screensaver.gif"}\nScreensaver acts: {out / "screensaver-acts.png"}\nScreensaver weather: {out / "screensaver-weather.png"}')

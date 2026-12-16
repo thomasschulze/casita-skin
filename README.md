@@ -6,8 +6,8 @@ animiertes Häuschen zeigt. Es sieht aus wie das Häuschen („Casita“) der ES
 als kleine Karte am unteren Rand.
 
 Das Häuschen bewegt beim Sprechen den Mund zur Antwort und macht zu jedem Schritt eine passende Geste. Dazu bringt
-das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem das Häuschen unter Sternen steht und zwischendurch
-kleine Auftritte hat.
+das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem das Häuschen unter Sternen steht, zwischendurch
+kleine Auftritte hat und auf Wunsch das [Wetter](#wetter) zeigt und mitfühlt.
 
 ![Häuschen beim Sprechen](assets/voice-skin.webp)
 
@@ -55,12 +55,42 @@ Bildschirmschoners ein.
 
 Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Häuschen unter Sternen (Häuschen)**,
 auch in einem Zeitplan-Eintrag. Wann er startet, wie hell er ist und wodurch er endet, bestimmt wie immer Kiosk
-Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Der Himmel ist immer dunkel, unabhängig vom Theme.
+Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Der Himmel ist dunkel, unabhängig vom Theme; nur
+wenn eine Wetter-Entität Sonnenschein meldet, wird er zum Taghimmel.
 Wer ihn schon als **Schlafendes Häuschen** gewählt hatte, behält die Auswahl: Der Bildschirmschoner hat nur einen
 neuen Namen.
 
 Der Bildschirmschoner braucht eine Version von Kiosk Satellite mit nativen Bildschirmschonern. Ältere Versionen bieten
 ihn nicht an und vermerken das im Log des Plugins; der Voice-Skin funktioniert dort trotzdem.
+
+### Wetter
+
+Wer in den Einstellungen eine **Wetter-Entität** aus Home Assistant wählt (etwa `weather.forecast_home`), bekommt das
+aktuelle Wetter in den Himmel des Bildschirmschoners, und das Häuschen fühlt mit. Ohne Entität, solange Home Assistant
+nicht erreichbar ist oder die Entität keinen Zustand hat, bleibt es beim Sternenhimmel ohne Wetter.
+
+| Wetter in Home Assistant | Himmel | Häuschen |
+| --- | --- | --- |
+| `sunny` | Taghimmel in Hellblau mit Sonne und sich langsam drehenden Strahlen, grüner Hügel | fröhlich |
+| `snowy` | Schneeflocken tanzen herab, ein paar helle Wolken, verschneiter Hügel | fröhlich, schaut den Flocken nach |
+| `rainy`, `pouring` | dunkle Wolken und Regen, bei `pouring` dichter und kräftiger | traurig |
+| `lightning`, `lightning-rainy` | Gewitter: viele Wolken, Regen, Blitze erhellen den Himmel | traurig, zuckt bei jedem Blitz zusammen |
+| `hail` | Hagelkörner prasseln schnell herab | traurig |
+| `snowy-rainy` | Regen und Schnee gemischt | traurig |
+| `partlycloudy`, `cloudy` | ziehende Wolken, bei `cloudy` mehr und dunklere | wie immer |
+| `fog` | Nebelschwaden ziehen über Hügel und Himmel | wie immer |
+| `windy`, `windy-variant` | Windlinien wehen über den Himmel, Wolken ziehen schnell | wie immer |
+| `clear-night` | klarer Sternenhimmel | wie immer |
+
+Bei Wolken, Nebel, Regen und Schnee scheinen Sterne und Mond nur schwach durch. So zeigt sich die Stimmung:
+
+| Stimmung | Wie |
+| --- | --- |
+| traurig | ein trauriger Bogen statt des Lächelns, kleinere, müde Augen, die nach unten schauen, das Häuschen sackt etwas zusammen, und alle 8 bis 15 Sekunden kullert eine Träne die Wand hinunter |
+| fröhlich | ein breites, offenes Grinsen, vor Freude zugekniffene Augen („^ ^“) und zwischen den Auftritten alle paar Sekunden ein kleiner Freudenhüpfer |
+
+Die Stimmung blendet weich über, wenn das Wetter wechselt. Die Auftritte spielen bei jedem Wetter weiter; mitten im
+Auftritt bestimmt er, wohin die Augen schauen, und Tränen fließen erst danach wieder.
 
 ## Einstellungen
 
@@ -77,6 +107,7 @@ In der Gruppe **Bildschirmschoner**:
 | --- | --- |
 | Pause zwischen den Auftritten | 5 bis 120 Sekunden, Standard 15. Jede Pause ist zufällig bis zu 30 % kürzer oder länger. |
 | Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht das Häuschen nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
+| Wetter-Entität | optional, Standard leer. Eine `weather`-Entität aus Home Assistant, deren Wetter der Bildschirmschoner zeigt (siehe [Wetter](#wetter)). Die Auswahl zeigt nur Wetter-Entitäten (ältere Kiosk-Satellite-Versionen zeigen alle; andere als `weather.*` werden ignoriert). |
 
 Das Häuschen folgt außerdem **Voice Satellite > Darstellung**: *Theme* (Auto, Hell, Dunkel), *Hintergrund*
 (Deckkraft des Vollbild-Hintergrunds, Skin-Standard ist deckend wie bei Nur Stimme), *Overlay-Modus* (Vollbild oder
@@ -89,7 +120,9 @@ nach den eingebauten Skins. **Vorschau** zeigt ihn fünf Sekunden lang.
 
 Das Plugin liest nur den Zustand von Voice Satellite, den Sprachpegel und die Darstellungseinstellungen. Es bekommt
 weder Audio noch Text (es verlangt `voice.text` gar nicht), sendet nichts und braucht kein Netz. Für den
-Bildschirmschoner verlangt es nur `screensaver`: Es zeichnet ihn, mehr nicht.
+Bildschirmschoner verlangt es nur `screensaver`: Es zeichnet ihn, mehr nicht. Ist eine Wetter-Entität gewählt, liest
+es über Kiosk Satellites Verbindung zu Home Assistant den Zustand genau dieser einen Entität (etwa `rainy`), sonst
+nichts aus Home Assistant; es ruft keine Dienste auf und schreibt keine Wetterdaten in den Log.
 
 ## Installation
 
@@ -122,7 +155,8 @@ python3 tools/build.py --android-platform 35
 `tools/render_preview.py` zeichnet das Häuschen ohne Gerät mit Java2D: einen Kontaktbogen aller Zustände und ein GIF
 einer ganzen Sprachrunde nach `dist/preview/`, dazu das Vorschaubild `assets/voice-skin.webp` und das Icon
 `assets/icon.png`. Für den Bildschirmschoner kommen ein Kontaktbogen aller Auftritte
-(`dist/preview/screensaver-acts.png`), ein GIF mehrerer Auftritte mit gekürzten Pausen (`dist/preview/screensaver.gif`)
+(`dist/preview/screensaver-acts.png`), einer aller Wetter mit der Stimmung des Häuschens
+(`dist/preview/screensaver-weather.png`), ein GIF mehrerer Auftritte mit gekürzten Pausen (`dist/preview/screensaver.gif`)
 und das Bild `docs/screensaver.webp` für diese Seite dazu; es liegt nicht unter `assets/`, damit es nicht ins Paket
 wandert (braucht Pillow).
 
@@ -130,10 +164,10 @@ wandert (braucht Pillow).
 
 | Paket | Aufgabe |
 | --- | --- |
-| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`. Für den Bildschirmschoner die Auftritte (`Trick`, je eine `Act`), `ShowSchedule` für Pausen und Zufall und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt |
-| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen und Noten für den Bildschirmschoner; `NightScene` zeichnet ihn mit Sternenhimmel, Sternschnuppe und Hügel |
+| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`. Für den Bildschirmschoner die Auftritte (`Trick`, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt |
+| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen und Noten für den Bildschirmschoner; `NightScene` zeichnet ihn mit Sternenhimmel, Sternschnuppe und Hügel, `WeatherLayers` das Wetter darin (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
 | `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
-| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `ShowFrameSource` reicht sie an seine Animation weiter |
+| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht beides an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |
 
 `HaeuschenPlugin` setzt die Teile nur zusammen. Die Tests unter `tests/` laufen ohne Gerät.

@@ -3,6 +3,7 @@ package io.github.thomasschulze.haeuschen.render;
 
 import io.github.thomasschulze.haeuschen.animation.Pose;
 import io.github.thomasschulze.haeuschen.animation.ShowFrame;
+import io.github.thomasschulze.haeuschen.animation.Weather;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,6 +40,13 @@ public final class NightSceneTest {
         theShadowShrinksAsItJumps();
         drawsAShootingStarOnlyWhileOneCrosses();
         starsTwinkleAndScroll();
+        sunshineIsADaySkyWithTheSun();
+        rainFallsBehindAndInFrontOfTheHouse();
+        snowFallsOnASnowyHill();
+        cloudsDriftAcross();
+        aStormLightsUpWithItsLightning();
+        fogHailAndWindShow();
+        everyWeatherDrawsOnTheScreenAndRestoresTheCanvas();
         System.out.println("NightSceneTest passed");
     }
 
@@ -110,6 +118,112 @@ public final class NightSceneTest {
         assert twinkled > StarField.STAR_COUNT / 2 : "stars twinkle: " + twinkled;
         assert a.circles.get(0)[0] != b.circles.get(0)[0] : "the sky moves";
         assert a.circles.get(0)[1] == b.circles.get(0)[1] : "sideways only";
+    }
+
+    static ShowFrame weather(Weather weather, float lightning, float seconds) {
+        return new ShowFrame(null, Pose.NEUTRAL, 0, -1, seconds, weather, lightning);
+    }
+
+    static Recorder draw(ShowFrame frame) {
+        Recorder recorder = new Recorder();
+        new NightScene().draw(recorder, frame, STYLE, 1280, 800);
+        assert recorder.depth == 0 : "every save is restored";
+        return recorder;
+    }
+
+    /** How many calls of {@code operation} drew in {@code color}, whatever its opacity. */
+    static long inColor(Recorder recorder, String operation, int color) {
+        String rgb = CasitaRendererTest.Recorder.hex(color).substring(2);
+        return recorder.calls.stream().filter(c -> c.startsWith(operation + " ") && c.endsWith(rgb)).count();
+    }
+
+    static void sunshineIsADaySkyWithTheSun() {
+        Recorder day = draw(weather(Weather.SUNNY, 0, 10));
+        assert day.calls.get(0).equals("roundRect " + CasitaRendererTest.Recorder.hex(WeatherPalette.DAY_SKY)) : day.calls.get(0);
+        assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "line", WeatherPalette.SUN_RAY) == DaySky.RAYS : "the sun and its rays";
+        assert inColor(day, "circle", NightPalette.STAR) == 0 && inColor(day, "circle", NightPalette.MOON) == 0 : "no stars, no moon";
+        assert inColor(day, "oval", WeatherPalette.DAY_HILL) == 1 && inColor(day, "oval", NightPalette.HILL) == 0 : "a green hill";
+        assert day.count("outline FF112233") == 1 : "the house";
+        Recorder star = draw(new ShowFrame(null, Pose.NEUTRAL, 0, 0.5f, 10, Weather.SUNNY, 0));
+        assert inColor(star, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star by day";
+    }
+
+    static void rainFallsBehindAndInFrontOfTheHouse() {
+        for (Weather rainy : new Weather[] {Weather.RAIN, Weather.POURING, Weather.STORM, Weather.SLEET}) {
+            Recorder rain = draw(weather(rainy, 0, 3));
+            long streaks = inColor(rain, "line", WeatherPalette.RAIN);
+            int expected = rainy == Weather.RAIN ? WeatherLayers.RAIN : rainy == Weather.POURING ? WeatherLayers.POURING
+                    : rainy == Weather.STORM ? WeatherLayers.STORM_RAIN : WeatherLayers.SLEET_RAIN;
+            assert streaks == expected : rainy + ": " + streaks;
+            int house = rain.calls.indexOf("outline FF112233");
+            long behind = rain.calls.subList(0, house).stream().filter(c -> c.startsWith("line") && c.endsWith("A9C8F0")).count();
+            assert behind > 0 && behind < streaks : "most behind the house, some in front: " + behind;
+            assert inColor(rain, "circle", NightPalette.STAR) == StarField.STAR_COUNT : "the stars still there";
+        }
+        Recorder rain = draw(weather(Weather.RAIN, 0, 3)), clear = draw(weather(Weather.CLEAR_NIGHT, 0, 3));
+        assert brightness(rain, NightPalette.MOON) < brightness(clear, NightPalette.MOON) : "dimmer behind the rain";
+        assert inColor(clear, "line", WeatherPalette.RAIN) == 0 && clear.calls.size() == draw(weather(Weather.UNKNOWN, 0, 3)).calls.size()
+                : "a clear night is the plain night sky";
+    }
+
+    static int brightness(Recorder recorder, int color) {
+        String rgb = CasitaRendererTest.Recorder.hex(color).substring(2);
+        for (String call : recorder.calls) if (call.startsWith("circle ") && call.endsWith(rgb)) return Integer.parseInt(call.substring(7, 9), 16);
+        throw new AssertionError("not drawn");
+    }
+
+    static void snowFallsOnASnowyHill() {
+        Recorder snow = draw(weather(Weather.SNOW, 0, 4));
+        assert inColor(snow, "circle", WeatherPalette.SNOW) == WeatherLayers.SNOW : "flakes";
+        assert inColor(snow, "oval", WeatherPalette.SNOW_HILL) == 1 && inColor(snow, "oval", NightPalette.HILL) == 0 : "a snowy hill";
+        float[] before = draw(weather(Weather.SNOW, 0, 4)).circles.get(StarField.STAR_COUNT + 2 + 30);
+        float[] after = draw(weather(Weather.SNOW, 0, 5)).circles.get(StarField.STAR_COUNT + 2 + 30);
+        assert after[1] != before[1] : "flakes fall";
+        Recorder sleet = draw(weather(Weather.SLEET, 0, 4));
+        assert inColor(sleet, "circle", WeatherPalette.SNOW) == WeatherLayers.SLEET_SNOW : "rain and snow together";
+    }
+
+    static void cloudsDriftAcross() {
+        Recorder partly = draw(weather(Weather.PARTLY_CLOUDY, 0, 20)), cloudy = draw(weather(Weather.CLOUDY, 0, 20));
+        long few = inColor(partly, "circle", WeatherPalette.LIGHT_CLOUD), many = inColor(cloudy, "circle", WeatherPalette.HEAVY_CLOUD);
+        assert few > 0 && many > 2 * few : "cloudy has more clouds: " + few + " vs " + many;
+        assert inColor(cloudy, "circle", WeatherPalette.LIGHT_CLOUD) == 0 : "and darker ones";
+        Recorder later = draw(weather(Weather.CLOUDY, 0, 40));
+        int firstCloud = StarField.STAR_COUNT + 2;
+        assert cloudy.circles.get(firstCloud)[0] != later.circles.get(firstCloud)[0] : "they drift";
+        assert cloudy.circles.get(firstCloud)[1] == later.circles.get(firstCloud)[1] : "sideways";
+    }
+
+    static void aStormLightsUpWithItsLightning() {
+        Recorder dark = draw(weather(Weather.STORM, 0, 12)), flash = draw(weather(Weather.STORM, 1, 12));
+        assert inColor(dark, "line", WeatherPalette.BOLT) == 0 && inColor(dark, "roundRect", WeatherPalette.LIGHTNING_SKY) == 0 : "no bolt between strikes";
+        assert inColor(flash, "line", WeatherPalette.BOLT) == 2 * LightningBolt.PIECES : "a bolt with its glow";
+        assert inColor(flash, "roundRect", WeatherPalette.LIGHTNING_SKY) == 2 : "the sky lights up, and a little in front too";
+        assert inColor(flash, "circle", WeatherPalette.STORM_CLOUD) > 0 : "storm clouds";
+    }
+
+    static void fogHailAndWindShow() {
+        Recorder fog = draw(weather(Weather.FOG, 0, 30));
+        assert inColor(fog, "roundRect", WeatherPalette.FOG) == FogBands.BANDS * FogBands.LAYERS : "soft bands of fog";
+        int house = fog.calls.indexOf("outline FF112233");
+        assert fog.calls.subList(house, fog.calls.size()).stream().filter(c -> c.endsWith("A4ADBF")).count() == FogBands.LAYERS : "one in front";
+        Recorder hail = draw(weather(Weather.HAIL, 0, 30));
+        assert inColor(hail, "circle", WeatherPalette.HAIL) == WeatherLayers.HAIL : "hailstones";
+        Recorder wind = draw(weather(Weather.WINDY, 0, 30));
+        assert inColor(wind, "line", WeatherPalette.WIND) == WindStreaks.STREAKS * WindStreaks.PIECES : "wind streaks";
+    }
+
+    static void everyWeatherDrawsOnTheScreenAndRestoresTheCanvas() {
+        for (Weather w : Weather.values()) {
+            for (float seconds : new float[] {0, 7.3f, 333, 4000}) {
+                Recorder recorder = draw(weather(w, w == Weather.STORM ? 0.7f : 0, seconds));
+                // Clouds come in from just off the side; nothing goes further.
+                float margin = 0.2f * 800;
+                for (float[] c : recorder.circles) {
+                    assert c[0] + c[2] >= -margin && c[0] - c[2] <= 1280 + margin && c[1] + c[2] >= -1 && c[1] - c[2] <= 801 : w + " draws on the screen";
+                }
+            }
+        }
     }
 
     static boolean near(float a, float b) { return Math.abs(a - b) < 0.01f; }

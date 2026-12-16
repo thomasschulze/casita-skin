@@ -33,20 +33,24 @@ final class StarField {
         }
     }
 
-    void draw(Painter painter, float width, float height, float seconds) {
+    /** Draws the stars and the moon; {@code starlight}, 0 to 1, dims them behind clouds, fog or rain. */
+    void draw(Painter painter, float width, float height, float seconds, float starlight) {
         float side = Math.min(width, height);
         float scroll = seconds / SCROLL_SECONDS;
         for (int i = 0; i < STAR_COUNT; i++) {
             float twinkle = 0.5f + 0.5f * Easing.wave(seconds + phase[i] * period[i], period[i]);
-            int color = Colors.fade(NightPalette.STAR, 0.3f + 0.7f * twinkle);
+            int color = Colors.fade(NightPalette.STAR, (0.3f + 0.7f * twinkle) * starlight);
             painter.fillCircle(Easing.fraction(x[i] - scroll) * width, y[i] * height, radius[i] * side, color);
         }
-        drawMoon(painter, Easing.fraction(MOON_X - scroll) * width, MOON_Y * height, MOON_RADIUS * side);
+        drawMoon(painter, Easing.fraction(MOON_X - scroll) * width, MOON_Y * height, MOON_RADIUS * side, starlight);
     }
 
-    /** A crescent: the moon, then the sky over most of it. The sky is one solid color, so the cut does not show. */
-    private static void drawMoon(Painter painter, float cx, float cy, float r) {
-        painter.fillCircle(cx, cy, r, NightPalette.MOON);
+    /**
+     * A crescent: the moon, then the sky over most of it. The sky is one solid color, so the cut does not show, also
+     * with the moon dimmed.
+     */
+    private static void drawMoon(Painter painter, float cx, float cy, float r, float starlight) {
+        painter.fillCircle(cx, cy, r, Colors.fade(NightPalette.MOON, starlight));
         painter.fillCircle(cx + r * 0.45f, cy - r * 0.2f, r * 0.9f, NightPalette.SKY);
     }
 }
