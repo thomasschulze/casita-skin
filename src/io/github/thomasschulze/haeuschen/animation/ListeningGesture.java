@@ -15,7 +15,7 @@ final class ListeningGesture implements Gesture {
                 .eyeSize(1.18f)
                 .look(-0.15f, -0.1f)
                 .mouth(MouthShape.SMILE)
-                .soundWaves(1, m.level, m.cycle(1.2f))
+                .soundWaves(Accent.of(1, m.cycle(1.2f)), m.level)
                 .build();
     }
 }

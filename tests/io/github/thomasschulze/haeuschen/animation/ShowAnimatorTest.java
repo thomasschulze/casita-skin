@@ -274,7 +274,7 @@ public final class ShowAnimatorTest {
         assert eyes > 1.45f && sparkles > 0.9f && oh : "huge eyes, a round open mouth, sparkles: " + eyes + ", " + sparkles;
         assert hop < -0.08f : "a little hop: " + hop;
         assert smiled : "and a happy smile after";
-        assert Trick.WOW.settingsKey().equals("actWow") && !Trick.WOW.quiet();
+        assert Trick.WOW.settingsKey().equals("actWow") && !Trick.WOW.playsDuringNightRest();
     }
 
     static void ponderStrainsUntilTheBulbLights() {
@@ -310,7 +310,7 @@ public final class ShowAnimatorTest {
         ShowAnimator animator = new ShowAnimator(new Random(9));
         animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
         animator.setWeather(Weather.CLEAR_NIGHT);
-        animator.setNight(true);
+        animator.setNightRest(true);
         java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
         int sleeping = 0, frames = 0, peeks = 0;
         boolean wasPeeking = false;
@@ -325,16 +325,16 @@ public final class ShowAnimatorTest {
         assert sleeping > frames * 0.8f : "mostly asleep: " + sleeping / (float) frames;
         assert played.equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts: " + played;
         assert peeks >= 5 : "it peeks around now and then: " + peeks;
-        for (Trick trick : Trick.values()) assert trick.quiet() == (trick == Trick.YAWN || trick == Trick.SHOOTING_STAR) : trick;
+        for (Trick trick : Trick.values()) assert trick.playsDuringNightRest() == (trick == Trick.YAWN || trick == Trick.SHOOTING_STAR) : trick;
 
         ShowProgram program = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
-        assert program.atNight().tricks().equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) && program.atNight().pauseMillis() == 60_000;
-        assert new ShowProgram(EnumSet.allOf(Trick.class), 30_000).atNight().pauseMillis() == 120_000;
+        assert program.forNightRest().tricks().equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) && program.forNightRest().pauseMillis() == 60_000;
+        assert new ShowProgram(EnumSet.allOf(Trick.class), 30_000).forNightRest().pauseMillis() == 120_000;
 
         // An act at night starts dozing: half grey, waking gently.
         ShowAnimator yawning = new ShowAnimator(new Random(9));
         yawning.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN), 5000));
-        yawning.setNight(true);
+        yawning.setNightRest(true);
         long ms = 0;
         ShowFrame frame;
         while (!(frame = yawning.frameAt(ms)).trick().isPresent()) ms += 16;
@@ -355,8 +355,8 @@ public final class ShowAnimatorTest {
         float steepest = 0, highest = 0;
         boolean fellAsleep = false, rose = false;
         for (ms = 16; ms < 40_000; ms += 16) {
-            if (ms == 10_000) animator.setNight(true);
-            if (ms == 25_008) animator.setNight(false);
+            if (ms == 10_000) animator.setNightRest(true);
+            if (ms == 25_008) animator.setNightRest(false);
             Pose pose = animator.frameAt(ms).pose();
             steepest = Math.max(steepest, Math.abs(pose.sleepiness() - previous.sleepiness()));
             if (ms > 10_000 && ms < 15_000) fellAsleep |= asleep(pose);

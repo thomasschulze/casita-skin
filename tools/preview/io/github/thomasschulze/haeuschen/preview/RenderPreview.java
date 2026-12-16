@@ -138,7 +138,7 @@ public final class RenderPreview {
     private static ShowFrame[] nightMoments() {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
         animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR), SHOW_PAUSE_MS));
-        animator.setNight(true);
+        animator.setNightRest(true);
         ShowFrame[] moments = new ShowFrame[8];
         java.util.Map<Trick, Long> started = new java.util.EnumMap<>(Trick.class);
         boolean slept = false, peeked = false;

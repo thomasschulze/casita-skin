@@ -22,6 +22,7 @@ public final class WeatherMoodTest {
         onlyStormsHaveLightning();
         actsPlayOnInAnyWeather();
         asleepItShowsTheMoodOnlyALittle();
+        dozingIntoAnActItCriesNoTears();
         refusesNoWeather();
         System.out.println("WeatherMoodTest passed");
     }
@@ -220,7 +221,7 @@ public final class WeatherMoodTest {
 
     static void asleepItShowsTheMoodOnlyALittle() {
         ShowAnimator rain = resting(Weather.RAIN, 2);
-        rain.setNight(true);
+        rain.setNightRest(true);
         boolean frowned = false;
         for (long ms = 0; ms < 120_000; ms += STEP_MS) {
             Pose pose = rain.frameAt(ms).pose();
@@ -230,13 +231,37 @@ public final class WeatherMoodTest {
         assert frowned : "a frown in its sleep";
 
         ShowAnimator storm = resting(Weather.STORM, 2), sunny = resting(Weather.SUNNY, 2);
-        storm.setNight(true);
-        sunny.setNight(true);
+        storm.setNightRest(true);
+        sunny.setNightRest(true);
         for (long ms = 0; ms < 120_000; ms += STEP_MS) {
             Pose pose = storm.frameAt(ms).pose();
             assert pose.eyeSize() < 1.01f : "asleep it only stirs at the lightning: " + pose.eyeSize();
             Pose happy = sunny.frameAt(ms).pose();
             assert happy.offsetY() > -0.02f && happy.eyeSmile() == 0 : "no hops of joy asleep";
+        }
+    }
+
+    /** Waking for an act and dozing off after it, the house is half asleep, so the rain brings no tears then either. */
+    static void dozingIntoAnActItCriesNoTears() {
+        ShowAnimator animator = new ShowAnimator(new Random(4));
+        animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN), 5000));
+        animator.setWeather(Weather.RAIN);
+        animator.setNightRest(true);
+        int yawning = 0, cried = 0;
+        for (long ms = 0; ms < 20 * 60_000L; ms += STEP_MS) {
+            ShowFrame frame = animator.frameAt(ms);
+            Pose pose = frame.pose();
+            if (frame.trick().isPresent()) yawning++;
+            if (pose.tear().showing()) cried++;
+            assert !(pose.sleepiness() > 0.5f && pose.tear().showing()) : "a tear on a sleepy house at " + ms;
+        }
+        assert yawning > 0 : "it woke for a yawn";
+        ShowAnimator day = new ShowAnimator(new Random(4));
+        day.setProgram(new ShowProgram(EnumSet.of(Trick.NAP), 5000));
+        day.setWeather(Weather.RAIN);
+        for (long ms = 0; ms < 5 * 60_000L; ms += STEP_MS) {
+            Pose pose = day.frameAt(ms).pose();
+            assert !(pose.sleepiness() > 0.5f && pose.tear().showing()) : "no tears napping either, at " + ms;
         }
     }
 }

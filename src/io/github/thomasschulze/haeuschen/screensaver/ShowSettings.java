@@ -19,18 +19,18 @@ public final class ShowSettings {
     public static final String NIGHT_REST_KEY = "nightRest";
     public static final String NIGHT_FROM_KEY = "nightFrom";
     public static final String NIGHT_UNTIL_KEY = "nightUntil";
-    public static final int DEFAULT_NIGHT_FROM = 22;
-    public static final int DEFAULT_NIGHT_UNTIL = 7;
+    public static final int DEFAULT_NIGHT_FROM_HOUR = 22;
+    public static final int DEFAULT_NIGHT_UNTIL_HOUR = 7;
 
     /** Every act on and the default pause: the same program as {@link ShowProgram#DEFAULT}. */
     public static final ShowSettings DEFAULT = from(Collections.<String, Object>emptyMap());
 
     private final ShowProgram program;
-    private final NightHours night;
+    private final NightHours nightRest;
 
-    private ShowSettings(ShowProgram program, NightHours night) {
+    private ShowSettings(ShowProgram program, NightHours nightRest) {
         this.program = program;
-        this.night = night;
+        this.nightRest = nightRest;
     }
 
     /**
@@ -44,16 +44,16 @@ public final class ShowSettings {
         for (Trick act : Trick.values()) {
             if (!Boolean.FALSE.equals(settings.get(act.settingsKey()))) tricks.add(act);
         }
-        NightHours night = Boolean.FALSE.equals(settings.get(NIGHT_REST_KEY)) ? NightHours.NONE
-                : NightHours.between(hour(settings.get(NIGHT_FROM_KEY), DEFAULT_NIGHT_FROM), hour(settings.get(NIGHT_UNTIL_KEY), DEFAULT_NIGHT_UNTIL));
-        return new ShowSettings(new ShowProgram(tricks, pauseSeconds(settings.get(PAUSE_KEY)) * 1000L), night);
+        NightHours nightRest = Boolean.FALSE.equals(settings.get(NIGHT_REST_KEY)) ? NightHours.NONE
+                : NightHours.between(hour(settings.get(NIGHT_FROM_KEY), DEFAULT_NIGHT_FROM_HOUR), hour(settings.get(NIGHT_UNTIL_KEY), DEFAULT_NIGHT_UNTIL_HOUR));
+        return new ShowSettings(new ShowProgram(tricks, pauseSeconds(settings.get(PAUSE_KEY)) * 1000L), nightRest);
     }
 
     /** What the screensaver may play: the acts that are on and the rest between them. */
     public ShowProgram program() { return program; }
 
     /** When the house mostly sleeps: {@link NightHours#NONE} with the night's rest off. */
-    public NightHours night() { return night; }
+    public NightHours nightRest() { return nightRest; }
 
     private static int hour(Object value, int fallback) {
         if (!(value instanceof Number)) return fallback;

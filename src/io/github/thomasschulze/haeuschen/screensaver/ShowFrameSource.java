@@ -30,7 +30,7 @@ public final class ShowFrameSource {
         ShowSettings now = settings.get();
         animator.setProgram(now.program());
         animator.setWeather(weather.get());
-        animator.setNight(now.night().contains(minuteOfDay.getAsInt()));
+        animator.setNightRest(now.nightRest().contains(minuteOfDay.getAsInt()));
         return animator.frameAt(nowMillis);
     }
 }

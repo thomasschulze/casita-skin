@@ -60,7 +60,7 @@ class ManifestTests(unittest.TestCase):
     def test_night_rest_is_on_from_22_until_7_by_default(self):
         rest = self.settings[java_constant(SHOW, 'NIGHT_REST_KEY')]
         self.assertEqual((rest['type'], rest['default'], rest['group']), ('boolean', True, 'Bildschirmschoner'))
-        for key, default in (('NIGHT_FROM_KEY', 'DEFAULT_NIGHT_FROM'), ('NIGHT_UNTIL_KEY', 'DEFAULT_NIGHT_UNTIL')):
+        for key, default in (('NIGHT_FROM_KEY', 'DEFAULT_NIGHT_FROM_HOUR'), ('NIGHT_UNTIL_KEY', 'DEFAULT_NIGHT_UNTIL_HOUR')):
             hour = self.settings[java_constant(SHOW, key)]
             self.assertEqual((hour['type'], hour['min'], hour['max'], hour['step'], hour['group']), ('number', 0, 23, 1, 'Bildschirmschoner'), key)
             self.assertEqual(hour['default'], java_constant(SHOW, default), key)

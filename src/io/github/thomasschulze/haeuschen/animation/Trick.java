@@ -40,14 +40,14 @@ public enum Trick {
     /** The key of the act's switch in the plugin's settings, as the manifest declares it. */
     public String settingsKey() { return settingsKey; }
 
-    /** Whether the act needs the night sky, so the show leaves it out by day. */
+    /** Whether the act needs the night sky, so the show leaves it out under a daytime sky ({@link Weather#daytime()}). */
     public boolean needsNightSky() { return act.needsNightSky(); }
 
     /**
-     * Whether the act is quiet enough for the night's rest: the house wakes gently for it and falls asleep again.
+     * Whether the act plays during the night rest, being quiet: the house wakes gently for it and falls asleep again.
      * Every other act waits for the morning.
      */
-    public boolean quiet() { return act.quiet(); }
+    public boolean playsDuringNightRest() { return act.playsDuringNightRest(); }
 
     /** How long the act takes. */
     public long durationMillis() { return act.durationMillis(); }

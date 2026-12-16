@@ -207,7 +207,6 @@ public final class Pose {
         public Builder mouthWidth(float factor) { mouthWidth = factor; return this; }
         public Builder thoughts(float visibility, float cycle) { return thoughts(Accent.of(visibility, cycle)); }
         public Builder thoughts(Accent accent) { thoughts = required(accent); return this; }
-        public Builder soundWaves(float visibility, float level, float cycle) { return soundWaves(Accent.of(visibility, cycle), level); }
         public Builder soundWaves(Accent accent, float level) { soundWaves = required(accent); soundLevel = level; return this; }
         public Builder snore(float visibility, float cycle) { return snore(Accent.of(visibility, cycle)); }
         public Builder snore(Accent accent) { snore = required(accent); return this; }

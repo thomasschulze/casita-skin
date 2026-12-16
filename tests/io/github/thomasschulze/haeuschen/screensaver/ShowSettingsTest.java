@@ -53,14 +53,14 @@ public final class ShowSettingsTest {
     }
 
     static void readsTheNightsRest() {
-        assert ShowSettings.DEFAULT.night().equals(NightHours.between(22, 7)) : ShowSettings.DEFAULT.night();
-        assert ShowSettings.from(map(ShowSettings.NIGHT_REST_KEY, false)).night() == NightHours.NONE;
-        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, 23.0, ShowSettings.NIGHT_UNTIL_KEY, 6)).night().equals(NightHours.between(23, 6));
-        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, 20.6)).night().fromHour() == 21 : "rounded";
-        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, 30, ShowSettings.NIGHT_UNTIL_KEY, "5")).night().equals(NightHours.between(22, 7))
+        assert ShowSettings.DEFAULT.nightRest().equals(NightHours.between(22, 7)) : ShowSettings.DEFAULT.nightRest();
+        assert ShowSettings.from(map(ShowSettings.NIGHT_REST_KEY, false)).nightRest() == NightHours.NONE;
+        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, 23.0, ShowSettings.NIGHT_UNTIL_KEY, 6)).nightRest().equals(NightHours.between(23, 6));
+        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, 20.6)).nightRest().fromHour() == 21 : "rounded";
+        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, 30, ShowSettings.NIGHT_UNTIL_KEY, "5")).nightRest().equals(NightHours.between(22, 7))
                 : "bad hours keep their defaults";
-        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, -1, ShowSettings.NIGHT_UNTIL_KEY, Double.NaN)).night().equals(NightHours.between(22, 7));
-        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, 5, ShowSettings.NIGHT_UNTIL_KEY, 5)).night() == NightHours.NONE : "the same hour twice: no night";
+        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, -1, ShowSettings.NIGHT_UNTIL_KEY, Double.NaN)).nightRest().equals(NightHours.between(22, 7));
+        assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, 5, ShowSettings.NIGHT_UNTIL_KEY, 5)).nightRest() == NightHours.NONE : "the same hour twice: no night";
     }
 
     static void nightHoursMayWrapMidnight() {

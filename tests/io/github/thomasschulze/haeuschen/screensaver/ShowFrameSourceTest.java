@@ -70,7 +70,7 @@ public final class ShowFrameSourceTest {
         java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
         float night = sleeping(frames, 0, 30, played);
         assert night > 0.8f : "at 23 o'clock it mostly sleeps: " + night;
-        for (Trick trick : played) assert trick.quiet() : "only quiet acts at night: " + played;
+        for (Trick trick : played) assert trick.playsDuringNightRest() : "only quiet acts at night: " + played;
         assert !played.isEmpty() : "but it wakes for one now and then";
 
         minute[0] = 3 * 60;

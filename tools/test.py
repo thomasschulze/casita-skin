@@ -25,6 +25,7 @@ tests = [
     'io.github.thomasschulze.haeuschen.animation.CasitaAnimatorTest',
     'io.github.thomasschulze.haeuschen.animation.ShowAnimatorTest',
     'io.github.thomasschulze.haeuschen.animation.WeatherMoodTest',
+    'io.github.thomasschulze.haeuschen.animation.NightRestTest',
     'io.github.thomasschulze.haeuschen.render.CasitaRendererTest',
     'io.github.thomasschulze.haeuschen.render.ShowSceneTest',
     'io.github.thomasschulze.haeuschen.screensaver.ShowScreensaverTest',

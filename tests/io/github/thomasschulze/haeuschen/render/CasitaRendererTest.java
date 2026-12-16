@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.haeuschen.render;
 
+import io.github.thomasschulze.haeuschen.animation.Accent;
 import io.github.thomasschulze.haeuschen.animation.MouthShape;
 import io.github.thomasschulze.haeuschen.animation.Pose;
 import java.util.ArrayList;
@@ -62,7 +63,7 @@ public final class CasitaRendererTest {
         assert asleep.count("line") == 9 : "three z's of three strokes";
 
         Recorder listening = new Recorder();
-        renderer.draw(listening, Pose.NEUTRAL.toBuilder().soundWaves(1, 0.5f, 0.2f).build(), style, 0, 0, 10);
+        renderer.draw(listening, Pose.NEUTRAL.toBuilder().soundWaves(Accent.of(1, 0.2f), 0.5f).build(), style, 0, 0, 10);
         assert listening.count("strokeArc") == 1 + 6 : "three ripples on each side";
     }
 
