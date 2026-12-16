@@ -28,7 +28,7 @@ public final class HaeuschenPlugin implements KioskPlugin {
     }
 
     @Override public void configure(Map<String, Object> settings) {
-        state.settings(SkinSettings.from(settings));
+        state.setSettings(SkinSettings.from(settings));
     }
 
     /** The plugin declares no commands. */

@@ -7,6 +7,7 @@ import static io.github.thomasschulze.haeuschen.render.CasitaGeometry.EYE_Y;
 import static io.github.thomasschulze.haeuschen.render.CasitaGeometry.MOUTH_Y;
 import static io.github.thomasschulze.haeuschen.render.CasitaGeometry.STROKE;
 
+import io.github.thomasschulze.haeuschen.animation.Easing;
 import io.github.thomasschulze.haeuschen.animation.Pose;
 
 /** Draws the eyes and the mouth in house units. */
@@ -49,7 +50,7 @@ final class FaceRenderer {
                 break;
             case OPEN: {
                 float half = OPEN_HALF_WIDTH * pose.mouthWidth();
-                float depth = OPEN_MIN_DEPTH + (OPEN_MAX_DEPTH - OPEN_MIN_DEPTH) * clamp01(pose.mouthOpenness());
+                float depth = OPEN_MIN_DEPTH + (OPEN_MAX_DEPTH - OPEN_MIN_DEPTH) * Easing.clamp01(pose.mouthOpenness());
                 painter.fillArc(-half, MOUTH_Y - depth, half, MOUTH_Y + depth, 0, 180, color);
                 break;
             }
@@ -67,9 +68,5 @@ final class FaceRenderer {
 
     private static void smile(Painter painter, float radius, int color) {
         painter.strokeArc(-radius, MOUTH_Y - radius, radius, MOUTH_Y + radius, 0, 180, STROKE, color);
-    }
-
-    private static float clamp01(float value) {
-        return value < 0 ? 0 : value > 1 ? 1 : value;
     }
 }

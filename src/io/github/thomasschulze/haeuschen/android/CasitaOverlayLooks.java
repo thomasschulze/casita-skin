@@ -41,10 +41,9 @@ public final class CasitaOverlayLooks implements OverlayLooks {
     }
 
     @Override public OverlayFactory factory(Look look) {
-        boolean docked = look == Look.DOCKED;
         return new OverlayFactory() {
             @Override public View create(Context context, KsTheme theme) {
-                return new CasitaSkinView(context, theme, docked, state, poses, renderer);
+                return new CasitaSkinView(context, theme, look, state, poses, renderer);
             }
 
             @Override public void onThemeChanged(View view, KsTheme theme) {

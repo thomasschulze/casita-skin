@@ -79,21 +79,29 @@ public final class Pose {
     /** 1 for the resting mouth width; narrower makes a rounder "o". */
     public float mouthWidth() { return mouthWidth; }
     /** How far the thought bubbles have appeared; they pop in one after another. */
-    public float thoughts() { return thoughts; }
+    public float thoughtVisibility() { return thoughts; }
     /** Where the thought bubbles are in their loop, 0 to 1. */
     public float thoughtCycle() { return thoughtCycle; }
     /** How visible the listening sound waves are. */
-    public float soundWaves() { return soundWaves; }
+    public float soundWaveVisibility() { return soundWaves; }
     /** How loud the voice is that the sound waves show. */
     public float soundLevel() { return soundLevel; }
     /** Where the sound waves are in their loop, 0 to 1. */
     public float soundCycle() { return soundCycle; }
     /** How visible the snoring z's are. */
-    public float snore() { return snore; }
+    public float snoreVisibility() { return snore; }
     /** Where the snoring z's are in their loop, 0 to 1. */
     public float snoreCycle() { return snoreCycle; }
 
     public Builder toBuilder() { return new Builder(this); }
+
+    /**
+     * This pose with the body at rest: no lean ({@link #tilt()}), no shift ({@link #offsetX()}, {@link #offsetY()})
+     * and no squash or stretch ({@link #scaleX()}, {@link #scaleY()}). The face and the accents stay as they are.
+     */
+    public Pose withoutBodyMotion() {
+        return toBuilder().tilt(0).offset(0, 0).scale(1, 1).build();
+    }
 
     /** Builds a {@link Pose}. Starts from the neutral pose. */
     public static final class Builder {

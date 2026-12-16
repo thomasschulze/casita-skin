@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.haeuschen.skin;
 
+import io.github.thomasschulze.haeuschen.animation.Easing;
+import io.github.thomasschulze.haeuschen.animation.MouthDrive;
 import java.util.Map;
 
 /** Voice Satellite > Appearance as a skin follows it. Text size does not apply: this skin shows no text. Immutable. */
@@ -13,7 +15,7 @@ public final class VoiceAppearance {
     private final Float background;
     private final boolean reactive;
 
-    VoiceAppearance(String theme, Float background, boolean reactive) {
+    private VoiceAppearance(String theme, Float background, boolean reactive) {
         this.theme = theme;
         this.background = background;
         this.reactive = reactive;
@@ -35,9 +37,9 @@ public final class VoiceAppearance {
 
     /** The full screen backdrop's opacity, 0 to 1: the Background setting, or opaque for Skin default. */
     public float backdropOpacity() {
-        return background == null ? DEFAULT_BACKDROP_OPACITY : Math.max(0, Math.min(1, background));
+        return background == null ? DEFAULT_BACKDROP_OPACITY : Easing.clamp01(background);
     }
 
-    /** False while Reactive activity bar is off: KS then sends no voice level. */
-    public boolean reactive() { return reactive; }
+    /** The voice level drives the mouth, unless Reactive activity bar is off: KS then sends no level, so it babbles. */
+    public MouthDrive mouthDrive() { return reactive ? MouthDrive.VOICE_LEVEL : MouthDrive.BABBLE; }
 }

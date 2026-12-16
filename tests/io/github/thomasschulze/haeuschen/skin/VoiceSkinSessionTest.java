@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.haeuschen.skin;
 
+import io.github.thomasschulze.haeuschen.animation.MouthDrive;
 import io.github.thomasschulze.haeuschen.animation.Phase;
 import java.util.*;
 import me.jxl.kiosk.plugins.OverlayFactory;
@@ -71,11 +72,11 @@ public final class VoiceSkinSessionTest {
         assert host.subscriptions.equals(Collections.singleton("voice.skin")) : host.subscriptions;
         assert host.reads.keySet().equals(Collections.singleton("getVoiceState"));
         host.reads.get("getVoiceState").onResult(true, map("enabled", true, "state", "idle", "skinSelected", false, "overlay", "full"), null);
-        assert host.overlays.isEmpty() && session.drawn() == null : "another skin draws the turn";
+        assert host.overlays.isEmpty() && !session.drawnLook().isPresent() : "another skin draws the turn";
         session.onEvent("ks.voice.skin", map("selected", true));
         assert host.subscriptions.containsAll(Arrays.asList(VoiceSkinSession.TURN_EVENTS));
         assert host.reads.containsKey("getVoiceAppearance");
-        assert session.drawn() == Look.FULL : "the overlay was already up";
+        assert session.drawnLook().get() == Look.FULL : "the overlay was already up";
     }
 
     static void drawsTheLookKsAsksFor() {
@@ -84,14 +85,14 @@ public final class VoiceSkinSessionTest {
         VoiceSkinSession session = picked(host, new LiveSkinState(), looks);
         assert host.overlays.isEmpty() : "nothing until the overlay shows";
         session.onEvent("ks.voice.overlay", map("overlay", "full"));
-        assert host.overlays.get(VoiceSkinSession.OVERLAY_KEY) == looks.full && session.drawn() == Look.FULL;
+        assert host.overlays.get(VoiceSkinSession.OVERLAY_KEY) == looks.full && session.drawnLook().get() == Look.FULL;
         session.onEvent("ks.voice.overlay", map("overlay", "docked"));
-        assert host.overlays.get(VoiceSkinSession.OVERLAY_KEY) == looks.docked && session.drawn() == Look.DOCKED;
+        assert host.overlays.get(VoiceSkinSession.OVERLAY_KEY) == looks.docked && session.drawnLook().get() == Look.DOCKED;
         int shows = host.shows;
         session.onEvent("ks.voice.overlay", map("overlay", "docked"));
         assert host.shows == shows : "the same look is not shown again";
         session.onEvent("ks.voice.overlay", map("overlay", "hidden"));
-        assert host.overlays.isEmpty() && session.drawn() == null;
+        assert host.overlays.isEmpty() && !session.drawnLook().isPresent();
     }
 
     static void followsTheTurnIntoPhases() {
@@ -108,7 +109,7 @@ public final class VoiceSkinSessionTest {
         session.onEvent("ks.voice.state", map("state", "responding"));
         assert state.phase() == Phase.SPEAKING;
         session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 0.5, "reactive", false));
-        assert state.appearance().isDark(false) && !state.appearance().reactive();
+        assert state.appearance().isDark(false) && state.appearance().mouthDrive() == MouthDrive.BABBLE;
         session.onEvent("ks.voice.overlay", map("overlay", "hidden"));
         assert state.level() == 0 : "the level resets with the overlay";
     }
@@ -124,8 +125,8 @@ public final class VoiceSkinSessionTest {
         session.onEvent("ks.voice.appearance", map("theme", "dark", "reactive", true));
         stateRead.onResult(true, map("enabled", true, "state", "idle", "skinSelected", true, "overlay", "hidden"), null);
         appearanceRead.onResult(true, map("theme", "light", "reactive", false), null);
-        assert session.drawn() == Look.DOCKED && state.phase() == Phase.SPEAKING;
-        assert state.appearance().isDark(false) && state.appearance().reactive();
+        assert session.drawnLook().get() == Look.DOCKED && state.phase() == Phase.SPEAKING;
+        assert state.appearance().isDark(false) && state.appearance().mouthDrive() == MouthDrive.VOICE_LEVEL;
     }
 
     static void sleepsWhileVoiceSatelliteIsOff() {
@@ -135,7 +136,7 @@ public final class VoiceSkinSessionTest {
         session.start(host);
         // Preview with Voice Satellite off.
         host.reads.get("getVoiceState").onResult(true, map("enabled", false, "state", "idle", "skinSelected", true, "overlay", "full"), null);
-        assert session.drawn() == Look.FULL && state.phase() == Phase.SLEEPING;
+        assert session.drawnLook().get() == Look.FULL && state.phase() == Phase.SLEEPING;
         session.onEvent("ks.voice.state", map("state", "listening"));
         assert state.phase() == Phase.LISTENING : "events come only from a running Voice Satellite";
     }
@@ -151,7 +152,7 @@ public final class VoiceSkinSessionTest {
         session.onEvent("ks.voice.skin", map("selected", true));
         session.onEvent("ks.voice.overlay", map("overlay", "full"));
         session.stop();
-        assert host.overlays.isEmpty() && session.drawn() == null;
+        assert host.overlays.isEmpty() && !session.drawnLook().isPresent();
         // Replies to a stopped session are dropped.
         host.reads.get("getVoiceState").onResult(true, map("enabled", true, "state", "listening", "skinSelected", true, "overlay", "full"), null);
         assert host.overlays.isEmpty() && state.phase() == Phase.IDLE;

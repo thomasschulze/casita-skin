@@ -5,10 +5,10 @@ import java.util.Random;
 
 public final class CasitaAnimatorTest {
     /** Runs the animator at {@code fps} from {@code fromMs} for {@code forMs} and returns the last pose. */
-    static Pose run(CasitaAnimator animator, long fromMs, long forMs, int fps, Phase phase, float level, boolean reactive) {
+    static Pose run(CasitaAnimator animator, long fromMs, long forMs, int fps, Phase phase, float level, MouthDrive drive) {
         Pose pose = null;
         long step = 1000 / fps;
-        for (long ms = fromMs; ms <= fromMs + forMs; ms += step) pose = animator.update(ms, phase, level, reactive);
+        for (long ms = fromMs; ms <= fromMs + forMs; ms += step) pose = animator.poseAt(ms, phase, level, drive);
         return pose;
     }
 
@@ -28,37 +28,37 @@ public final class CasitaAnimatorTest {
 
     static void wakeHopsOnceThenSettles() {
         CasitaAnimator animator = new CasitaAnimator(new Random(1));
-        run(animator, 0, 1000, 60, Phase.IDLE, 0, true);
+        run(animator, 0, 1000, 60, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL);
         float lowest = 0, widest = 1;
         for (long ms = 1016; ms < 1016 + Hop.DURATION_MS; ms += 16) {
-            Pose pose = animator.update(ms, Phase.LISTENING, 0, true);
+            Pose pose = animator.poseAt(ms, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
             lowest = Math.min(lowest, pose.offsetY());
             widest = Math.max(widest, pose.scaleX());
         }
         assert lowest < -0.08f : "the house leaves the ground: " + lowest;
         assert widest > 1.03f : "it squashes: " + widest;
-        Pose after = run(animator, 1600, 600, 60, Phase.LISTENING, 0, true);
+        Pose after = run(animator, 1600, 600, 60, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
         assert Math.abs(after.offsetY()) < 0.02f : after.offsetY();
-        assert after.soundWaves() > 0.9f && after.eyeSize() > 1.1f && after.tilt() < -4;
+        assert after.soundWaveVisibility() > 0.9f && after.eyeSize() > 1.1f && after.tilt() < -4;
         // Listening on to thinking is no wake-up: no second hop.
         float lowestThinking = 0;
-        for (long ms = 2216; ms < 2700; ms += 16) lowestThinking = Math.min(lowestThinking, animator.update(ms, Phase.THINKING, 0, true).offsetY());
+        for (long ms = 2216; ms < 2700; ms += 16) lowestThinking = Math.min(lowestThinking, animator.poseAt(ms, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL).offsetY());
         assert lowestThinking > -0.03f : lowestThinking;
     }
 
     static void speakingMouthFollowsTheLevel() {
         CasitaAnimator animator = new CasitaAnimator(new Random(2));
-        Pose quiet = run(animator, 0, 500, 60, Phase.SPEAKING, 0.05f, true);
-        Pose loud = run(animator, 516, 200, 60, Phase.SPEAKING, 0.9f, true);
+        Pose quiet = run(animator, 0, 500, 60, Phase.SPEAKING, 0.05f, MouthDrive.VOICE_LEVEL);
+        Pose loud = run(animator, 516, 200, 60, Phase.SPEAKING, 0.9f, MouthDrive.VOICE_LEVEL);
         assert quiet.mouth() == MouthShape.OPEN && loud.mouth() == MouthShape.OPEN;
         assert loud.mouthOpenness() > 0.8f && quiet.mouthOpenness() < 0.1f : quiet.mouthOpenness() + " " + loud.mouthOpenness();
         // Fast attack: half way open within two frames.
         CasitaAnimator fresh = new CasitaAnimator(new Random(2));
-        fresh.update(0, Phase.SPEAKING, 0, true);
-        fresh.update(16, Phase.SPEAKING, 1, true);
-        assert fresh.update(33, Phase.SPEAKING, 1, true).mouthOpenness() > 0.6f;
+        fresh.poseAt(0, Phase.SPEAKING, 0, MouthDrive.VOICE_LEVEL);
+        fresh.poseAt(16, Phase.SPEAKING, 1, MouthDrive.VOICE_LEVEL);
+        assert fresh.poseAt(33, Phase.SPEAKING, 1, MouthDrive.VOICE_LEVEL).mouthOpenness() > 0.6f;
         // Slower release: still open two frames after the voice stops.
-        Pose released = run(animator, 732, 33, 60, Phase.SPEAKING, 0, true);
+        Pose released = run(animator, 732, 33, 60, Phase.SPEAKING, 0, MouthDrive.VOICE_LEVEL);
         assert released.mouthOpenness() > 0.3f : released.mouthOpenness();
     }
 
@@ -73,21 +73,21 @@ public final class CasitaAnimatorTest {
         CasitaAnimator animator = new CasitaAnimator(new Random(3));
         float most = 0, least = 1;
         for (long ms = 0; ms < 3000; ms += 16) {
-            float open = animator.update(ms, Phase.SPEAKING, 0, false).mouthOpenness();
+            float open = animator.poseAt(ms, Phase.SPEAKING, 0, MouthDrive.BABBLE).mouthOpenness();
             most = Math.max(most, open);
             least = Math.min(least, open);
         }
         assert most > 0.5f && least < 0.05f : least + " " + most;
-        // The level is ignored while Reactive activity bar is off, even if one arrived.
+        // Babbling ignores any level that arrives, for the sound waves too.
         CasitaAnimator listening = new CasitaAnimator(new Random(3));
-        assert run(listening, 0, 600, 60, Phase.LISTENING, 1, false).soundLevel() == 0;
+        assert run(listening, 0, 600, 60, Phase.LISTENING, 1, MouthDrive.BABBLE).soundLevel() == 0;
     }
 
     static void speakingNodsOnEmphasis() {
         CasitaAnimator animator = new CasitaAnimator(new Random(4));
-        run(animator, 0, 500, 60, Phase.SPEAKING, 0, true);
+        run(animator, 0, 500, 60, Phase.SPEAKING, 0, MouthDrive.VOICE_LEVEL);
         float deepest = 0;
-        for (long ms = 516; ms < 900; ms += 16) deepest = Math.max(deepest, animator.update(ms, Phase.SPEAKING, 1, true).offsetY());
+        for (long ms = 516; ms < 900; ms += 16) deepest = Math.max(deepest, animator.poseAt(ms, Phase.SPEAKING, 1, MouthDrive.VOICE_LEVEL).offsetY());
         assert deepest > 0.01f : "nods down: " + deepest;
     }
 
@@ -95,39 +95,39 @@ public final class CasitaAnimatorTest {
         CasitaAnimator animator = new CasitaAnimator(new Random(5));
         boolean blinked = false;
         for (long ms = 0; ms < Blinker.MAX_GAP_MS + Blinker.BLINK_MS + 100; ms += 16) {
-            if (animator.update(ms, Phase.IDLE, 0, true).eyeOpenness() < 0.3f) blinked = true;
+            if (animator.poseAt(ms, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL).eyeOpenness() < 0.3f) blinked = true;
         }
         assert blinked;
     }
 
     static void thinkingShowsBubblesAndHmm() {
-        Pose pose = run(new CasitaAnimator(new Random(6)), 0, 800, 60, Phase.THINKING, 0, true);
-        assert pose.mouth() == MouthShape.HMM && pose.thoughts() > 0.95f;
+        Pose pose = run(new CasitaAnimator(new Random(6)), 0, 800, 60, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL);
+        assert pose.mouth() == MouthShape.HMM && pose.thoughtVisibility() > 0.95f;
         assert pose.lookX() > 0.4f && pose.lookY() < -0.4f : "looks up and to the right";
     }
 
     static void sleepingIsGreyWithClosedEyes() {
-        Pose pose = run(new CasitaAnimator(new Random(7)), 0, 1500, 60, Phase.SLEEPING, 0, true);
-        assert pose.sleepiness() > 0.95f && pose.eyeOpenness() < 0.05f && pose.snore() > 0.95f;
+        Pose pose = run(new CasitaAnimator(new Random(7)), 0, 1500, 60, Phase.SLEEPING, 0, MouthDrive.VOICE_LEVEL);
+        assert pose.sleepiness() > 0.95f && pose.eyeOpenness() < 0.05f && pose.snoreVisibility() > 0.95f;
         assert pose.mouth() == MouthShape.SOFT_SMILE;
     }
 
     static void gesturesOffStillsTheBody() {
         CasitaAnimator animator = new CasitaAnimator(new Random(8));
-        animator.setGesturesEnabled(false);
-        run(animator, 0, 300, 60, Phase.IDLE, 0, true);
+        animator.setBodyMotionEnabled(false);
+        run(animator, 0, 300, 60, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL);
         for (long ms = 316; ms < 3000; ms += 16) {
-            Pose pose = animator.update(ms, ms < 1500 ? Phase.LISTENING : Phase.SPEAKING, 0.8f, true);
+            Pose pose = animator.poseAt(ms, ms < 1500 ? Phase.LISTENING : Phase.SPEAKING, 0.8f, MouthDrive.VOICE_LEVEL);
             assert Math.abs(pose.tilt()) < 1e-3f && Math.abs(pose.offsetY()) < 1e-3f && Math.abs(pose.scaleY() - 1) < 1e-3f : ms;
         }
-        assert animator.update(3016, Phase.SPEAKING, 0.8f, true).mouthOpenness() > 0.5f : "the mouth still talks";
+        assert animator.poseAt(3016, Phase.SPEAKING, 0.8f, MouthDrive.VOICE_LEVEL).mouthOpenness() > 0.5f : "the mouth still talks";
     }
 
     static void sameSeedSamePoses() {
         CasitaAnimator a = new CasitaAnimator(new Random(9)), b = new CasitaAnimator(new Random(9));
         for (long ms = 0; ms < 8000; ms += 16) {
             Phase phase = ms < 4000 ? Phase.IDLE : Phase.SPEAKING;
-            Pose x = a.update(ms, phase, 0, false), y = b.update(ms, phase, 0, false);
+            Pose x = a.poseAt(ms, phase, 0, MouthDrive.BABBLE), y = b.poseAt(ms, phase, 0, MouthDrive.BABBLE);
             assert x.eyeOpenness() == y.eyeOpenness() && x.mouthOpenness() == y.mouthOpenness();
         }
     }

@@ -7,6 +7,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import io.github.thomasschulze.haeuschen.render.Outline;
 import io.github.thomasschulze.haeuschen.render.Painter;
+import io.github.thomasschulze.haeuschen.render.PathSink;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -58,14 +59,14 @@ final class CanvasPainter implements Painter {
         canvas.drawRoundRect(box, radius, radius, fill(argb));
     }
 
-    @Override public void fillArc(float left, float top, float right, float bottom, float start, float sweep, int argb) {
+    @Override public void fillArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, int argb) {
         box.set(left, top, right, bottom);
-        canvas.drawArc(box, start, sweep, true, fill(argb));
+        canvas.drawArc(box, startDegrees, sweepDegrees, true, fill(argb));
     }
 
-    @Override public void strokeArc(float left, float top, float right, float bottom, float start, float sweep, float width, int argb) {
+    @Override public void strokeArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, float width, int argb) {
         box.set(left, top, right, bottom);
-        canvas.drawArc(box, start, sweep, false, stroke(width, argb));
+        canvas.drawArc(box, startDegrees, sweepDegrees, false, stroke(width, argb));
     }
 
     @Override public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) {
@@ -85,15 +86,12 @@ final class CanvasPainter implements Painter {
 
     private static Path toPath(Outline outline) {
         Path path = new Path();
-        for (Outline.Segment s : outline.segments()) {
-            switch (s.kind) {
-                case MOVE: path.moveTo(s.x1, s.y1); break;
-                case LINE: path.lineTo(s.x1, s.y1); break;
-                case QUAD: path.quadTo(s.x1, s.y1, s.x2, s.y2); break;
-                default: throw new IllegalStateException("Unknown segment " + s.kind);
-            }
-        }
-        path.close();
+        outline.trace(new PathSink() {
+            @Override public void moveTo(float x, float y) { path.moveTo(x, y); }
+            @Override public void lineTo(float x, float y) { path.lineTo(x, y); }
+            @Override public void quadTo(float controlX, float controlY, float x, float y) { path.quadTo(controlX, controlY, x, y); }
+            @Override public void close() { path.close(); }
+        });
         return path;
     }
 }

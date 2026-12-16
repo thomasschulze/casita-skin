@@ -18,10 +18,10 @@ public final class LiveSkinState {
     public VoiceAppearance appearance() { return appearance; }
     public SkinSettings settings() { return settings; }
 
-    void phase(Phase phase) { this.phase = phase; }
-    void level(float level) { this.level = level; }
-    void appearance(VoiceAppearance appearance) { this.appearance = appearance; }
-    public void settings(SkinSettings settings) { this.settings = settings; }
+    void setPhase(Phase phase) { this.phase = phase; }
+    void setLevel(float level) { this.level = level; }
+    void setAppearance(VoiceAppearance appearance) { this.appearance = appearance; }
+    public void setSettings(SkinSettings settings) { this.settings = settings; }
 
     /** Back to how a fresh plugin starts, keeping the settings, which KS passes again on start. */
     void reset() {

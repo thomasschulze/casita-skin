@@ -8,7 +8,8 @@ import java.util.Random;
 /**
  * Turns the voice turn into a pose for every frame: the gesture of the current phase, blended smoothly, with
  * blinking, the wake-up hop and emphasis nods on top. Pure Java and deterministic for a given {@link Random}, so it
- * runs the same on a kiosk and in a test. Not thread safe: call it from the drawing thread only.
+ * runs the same on a kiosk and in a test. It keeps state between frames, so ask it for frames in time order. Not
+ * thread safe: call it from the drawing thread only.
  */
 public final class CasitaAnimator {
     /** Longer gaps, such as after the app was paused, count as one frame so nothing jumps. */
@@ -20,7 +21,7 @@ public final class CasitaAnimator {
     private final Babble babble;
     private final Hop hop = new Hop();
     private final Nod nod = new Nod();
-    private boolean gesturesEnabled = true;
+    private boolean bodyMotionEnabled = true;
     private Phase phase;
     private long startedAt;
     private long lastFrameAt = Long.MIN_VALUE;
@@ -34,37 +35,45 @@ public final class CasitaAnimator {
         gestures.put(Phase.THINKING, new ThinkingGesture());
         gestures.put(Phase.SPEAKING, new SpeakingGesture());
         gestures.put(Phase.SLEEPING, new SleepingGesture());
+        for (Phase each : Phase.values()) {
+            if (!gestures.containsKey(each)) throw new IllegalStateException("No gesture for " + each);
+        }
     }
 
-    /** Off keeps the face (eyes, mouth, blinking, bubbles) and stills the body: no hop, lean, sway, nod or breathing. */
-    public void setGesturesEnabled(boolean enabled) { gesturesEnabled = enabled; }
+    /**
+     * Whether the body moves: the hop, lean, sway, nod and breathing. It stays as set for every following frame until
+     * set again. Off still moves the face: eyes, blinking, mouth, thought bubbles, sound waves and z's. On by default.
+     */
+    public void setBodyMotionEnabled(boolean enabled) { bodyMotionEnabled = enabled; }
 
     /**
-     * The pose at {@code nowMillis}.
+     * The pose at {@code nowMillis}. Advances the animation to that moment; asking twice for the same moment and
+     * phase returns the same pose.
      *
-     * @param level the voice level from 0 to 1, as KS sends it
-     * @param reactive false while Reactive activity bar is off: KS sends no level then, so the mouth babbles
+     * @param level the voice level from 0 to 1, as KS sends it. Ignored with {@link MouthDrive#BABBLE}
+     * @param drive what moves the mouth while speaking
      */
-    public Pose update(long nowMillis, Phase phase, float level, boolean reactive) {
+    public Pose poseAt(long nowMillis, Phase phase, float level, MouthDrive drive) {
         if (nowMillis == lastFrameAt && phase == this.phase) return lastPose;
         float dt = lastFrameAt == Long.MIN_VALUE ? 0 : Math.max(0, Math.min(MAX_STEP_SECONDS, (nowMillis - lastFrameAt) / 1000f));
         if (lastFrameAt == Long.MIN_VALUE) startedAt = nowMillis;
         lastFrameAt = nowMillis;
         enter(phase, nowMillis);
 
-        float eased = envelope.update(reactive ? level : 0, dt);
+        boolean voiced = drive == MouthDrive.VOICE_LEVEL;
+        float eased = envelope.update(voiced ? level : 0, dt);
         float speech = 0;
         if (phase == Phase.SPEAKING) {
-            speech = reactive ? eased : babble.openness(nowMillis);
+            speech = voiced ? eased : babble.openness(nowMillis);
             nod.listen(speech, nowMillis);
         }
         Moment moment = new Moment((nowMillis - startedAt) / 1000f, eased, speech, nod.depth(nowMillis));
         Pose target = gestures.get(phase).target(moment);
-        if (!gesturesEnabled) target = target.toBuilder().tilt(0).offset(0, 0).scale(1, 1).build();
+        if (!bodyMotionEnabled) target = target.withoutBodyMotion();
 
         Pose.Builder pose = smoother.follow(target, dt).toBuilder();
         if (phase != Phase.SLEEPING) pose.eyeOpenness(pose.eyeOpenness() * blinker.openness(nowMillis));
-        if (gesturesEnabled) hop.apply(nowMillis, pose);
+        if (bodyMotionEnabled) hop.apply(nowMillis, pose);
         lastPose = pose.build();
         return lastPose;
     }

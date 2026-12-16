@@ -21,7 +21,6 @@ final class Moment {
 
     /** Where a loop of {@code periodSeconds} is now, 0 to 1. */
     float cycle(float periodSeconds) {
-        float turns = seconds / periodSeconds;
-        return turns - (float) Math.floor(turns);
+        return Easing.fraction(seconds / periodSeconds);
     }
 }

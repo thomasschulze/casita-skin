@@ -7,49 +7,44 @@ import java.util.List;
 
 /** A closed shape made of lines and quadratic curves, independent of any drawing library. Immutable. */
 public final class Outline {
-    /** One step of the outline. MOVE and LINE use x1 and y1; QUAD uses the control point x1, y1 and the end x2, y2. */
-    public static final class Segment {
-        public enum Kind { MOVE, LINE, QUAD }
-
-        public final Kind kind;
-        public final float x1;
-        public final float y1;
-        public final float x2;
-        public final float y2;
-
-        Segment(Kind kind, float x1, float y1, float x2, float y2) {
-            this.kind = kind;
-            this.x1 = x1;
-            this.y1 = y1;
-            this.x2 = x2;
-            this.y2 = y2;
-        }
+    private interface Step {
+        void replay(PathSink sink);
     }
 
-    private final List<Segment> segments;
+    private final List<Step> steps;
 
-    private Outline(List<Segment> segments) { this.segments = Collections.unmodifiableList(segments); }
+    private Outline(List<Step> steps) { this.steps = Collections.unmodifiableList(steps); }
 
-    /** The steps in order. The outline closes from the last point back to the first. */
-    public List<Segment> segments() { return segments; }
+    /** Replays the shape into {@code sink}, ending with {@link PathSink#close()}. */
+    public void trace(PathSink sink) {
+        for (Step step : steps) step.replay(sink);
+        sink.close();
+    }
 
     /**
-     * A polygon whose corners are rounded with quadratic curves. {@code points} holds x, y pairs and {@code radii}
-     * one cut length per corner: how far from the corner along each edge the rounding starts.
+     * A polygon whose corners are rounded with quadratic curves. {@code points} holds x, y pairs and
+     * {@code cornerCuts} one length per corner: how far from the corner along each edge the rounding starts.
      */
-    public static Outline roundedPolygon(float[] points, float[] radii) {
+    public static Outline roundedPolygon(float[] points, float[] cornerCuts) {
         int count = points.length / 2;
-        if (points.length % 2 != 0 || radii.length != count || count < 3) throw new IllegalArgumentException("points and radii do not match");
-        List<Segment> segments = new ArrayList<>();
+        if (points.length % 2 != 0 || cornerCuts.length != count || count < 3) {
+            throw new IllegalArgumentException("Need at least 3 x, y pairs and one corner cut per corner, got "
+                    + points.length + " coordinates and " + cornerCuts.length + " corner cuts");
+        }
+        List<Step> steps = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             float cx = points[2 * i], cy = points[2 * i + 1];
             int prev = (i + count - 1) % count, next = (i + 1) % count;
-            float[] in = toward(cx, cy, points[2 * prev], points[2 * prev + 1], radii[i]);
-            float[] out = toward(cx, cy, points[2 * next], points[2 * next + 1], radii[i]);
-            segments.add(new Segment(i == 0 ? Segment.Kind.MOVE : Segment.Kind.LINE, in[0], in[1], 0, 0));
-            segments.add(new Segment(Segment.Kind.QUAD, cx, cy, out[0], out[1]));
+            float[] in = toward(cx, cy, points[2 * prev], points[2 * prev + 1], cornerCuts[i]);
+            float[] out = toward(cx, cy, points[2 * next], points[2 * next + 1], cornerCuts[i]);
+            boolean first = i == 0;
+            steps.add(sink -> {
+                if (first) sink.moveTo(in[0], in[1]);
+                else sink.lineTo(in[0], in[1]);
+            });
+            steps.add(sink -> sink.quadTo(cx, cy, out[0], out[1]));
         }
-        return new Outline(segments);
+        return new Outline(steps);
     }
 
     private static float[] toward(float fromX, float fromY, float toX, float toY, float distance) {

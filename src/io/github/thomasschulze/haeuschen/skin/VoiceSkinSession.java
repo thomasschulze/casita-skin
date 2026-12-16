@@ -3,6 +3,8 @@ package io.github.thomasschulze.haeuschen.skin;
 
 import java.util.Collections;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
@@ -74,11 +76,11 @@ public final class VoiceSkinSession {
                 break;
             case "ks.voice.level":
                 Object level = payload.get("level");
-                state.level(level instanceof Number ? ((Number) level).floatValue() : 0);
+                state.setLevel(level instanceof Number ? ((Number) level).floatValue() : 0);
                 return;
             case "ks.voice.appearance":
                 appearanceEvents++;
-                state.appearance(VoiceAppearance.from(payload));
+                state.setAppearance(VoiceAppearance.from(payload));
                 return;
             default:
                 return;
@@ -98,8 +100,8 @@ public final class VoiceSkinSession {
         state.reset();
     }
 
-    /** The look on screen, or null while nothing is drawn. */
-    public synchronized Look drawn() { return drawn; }
+    /** The look on screen, or empty while nothing is drawn. */
+    public synchronized Optional<Look> drawnLook() { return Optional.ofNullable(drawn); }
 
     /** Subscribes to the turn while the skin is picked and lets it go when another skin is. */
     private void follow() {
@@ -136,15 +138,11 @@ public final class VoiceSkinSession {
     private void readAppearance() {
         int current = generation, heard = appearanceEvents;
         read("getVoiceAppearance", data -> {
-            if (current == generation && heard == appearanceEvents) state.appearance(VoiceAppearance.from(data));
+            if (current == generation && heard == appearanceEvents) state.setAppearance(VoiceAppearance.from(data));
         });
     }
 
-    private interface Reply {
-        void accept(Map<?, ?> data);
-    }
-
-    private void read(String command, Reply reply) {
+    private void read(String command, Consumer<Map<?, ?>> reply) {
         try {
             host.executeCommand(command, Collections.<String, Object>emptyMap(), (ok, data, error) -> {
                 synchronized (VoiceSkinSession.this) {
@@ -158,13 +156,13 @@ public final class VoiceSkinSession {
 
     /** Shows the look KS asks for while the skin is picked, and nothing otherwise. */
     private void update() {
-        state.phase(VoicePhases.of(voiceState, satelliteEnabled));
+        state.setPhase(VoicePhases.of(voiceState, satelliteEnabled));
         Look want = selected ? Look.forOverlay(overlay) : null;
         if (want == drawn) return;
         drawn = want;
         if (want == null) {
             host.hideOverlay(OVERLAY_KEY);
-            state.level(0);
+            state.setLevel(0);
         } else {
             host.showOverlay(OVERLAY_KEY, looks.spec(want), looks.factory(want));
         }

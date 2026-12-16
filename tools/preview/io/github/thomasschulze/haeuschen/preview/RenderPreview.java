@@ -2,11 +2,13 @@
 package io.github.thomasschulze.haeuschen.preview;
 
 import io.github.thomasschulze.haeuschen.animation.CasitaAnimator;
+import io.github.thomasschulze.haeuschen.animation.MouthDrive;
 import io.github.thomasschulze.haeuschen.animation.Phase;
 import io.github.thomasschulze.haeuschen.animation.Pose;
-import io.github.thomasschulze.haeuschen.render.CasitaGeometry;
 import io.github.thomasschulze.haeuschen.render.CasitaRenderer;
 import io.github.thomasschulze.haeuschen.render.CasitaStyle;
+import io.github.thomasschulze.haeuschen.render.FigureFit;
+import io.github.thomasschulze.haeuschen.render.SkinPalette;
 import java.awt.Color;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
@@ -25,10 +27,7 @@ import javax.imageio.ImageIO;
  */
 public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
-    private static final CasitaStyle STYLE = CasitaStyle.withBody(CasitaStyle.DEFAULT_BODY);
-    private static final int LIGHT_TOP = 0xFFF5F4F2;
-    private static final int LIGHT_BOTTOM = 0xFFE7E4DF;
-    private static final int DARK = 0xFF121316;
+    private static final CasitaStyle STYLE = CasitaStyle.withBodyColor(CasitaStyle.DEFAULT_BODY_COLOR);
 
     /** One scripted voice turn: wake, listen, think, speak, linger, then Voice Satellite off. */
     private static final class Script {
@@ -67,14 +66,14 @@ public final class RenderPreview {
         CasitaAnimator animator = new CasitaAnimator(new Random(7));
         int index = 0;
         for (long ms = 0; ms < Script.END_MS; ms += 20) {
-            Pose pose = animator.update(ms, Script.phaseAt(ms), Script.levelAt(ms), true);
+            Pose pose = animator.poseAt(ms, Script.phaseAt(ms), Script.levelAt(ms), MouthDrive.VOICE_LEVEL);
             if (ms % 40 != 0) continue;
             BufferedImage frame = screen(360, 240, pose, false);
             ImageIO.write(frame, "png", new File(dir, String.format("f%04d.png", index++)));
         }
     }
 
-    /** Rows: the phases, light and dark backdrops, gestures on and off. Columns: moments 150 ms apart. */
+    /** Rows: the phases, on light and dark backdrops in turn. Columns: moments 150 ms apart. */
     private static void writeSheet(File file) throws IOException {
         Phase[] phases = {Phase.IDLE, Phase.LISTENING, Phase.THINKING, Phase.SPEAKING, Phase.SLEEPING};
         int cell = 200, columns = 8;
@@ -85,7 +84,8 @@ public final class RenderPreview {
             long ms = 0;
             int column = 0;
             while (column < columns) {
-                Pose pose = animator.update(ms, phases[row], phases[row] == Phase.SPEAKING || phases[row] == Phase.LISTENING ? (float) Math.abs(Math.sin(ms / 120.0)) : 0, true);
+                float level = phases[row] == Phase.SPEAKING || phases[row] == Phase.LISTENING ? (float) Math.abs(Math.sin(ms / 120.0)) : 0;
+                Pose pose = animator.poseAt(ms, phases[row], level, MouthDrive.VOICE_LEVEL);
                 if (ms >= 60 && ms % 150 == 0) {
                     g.drawImage(screen(cell, cell, pose, row % 2 == 1), column * cell, row * cell, null);
                     column++;
@@ -101,8 +101,8 @@ public final class RenderPreview {
     private static BufferedImage thumbnail() {
         CasitaAnimator animator = new CasitaAnimator(new Random(11));
         Pose pose = Pose.NEUTRAL;
-        for (long ms = 0; ms <= 900; ms += 16) pose = animator.update(ms, Phase.SPEAKING, 0.75f, true);
-        return screen(640, 400, pose.toBuilder().tilt(0).offset(0, 0).scale(1, 1).build(), false);
+        for (long ms = 0; ms <= 900; ms += 16) pose = animator.poseAt(ms, Phase.SPEAKING, 0.75f, MouthDrive.VOICE_LEVEL);
+        return screen(640, 400, pose.withoutBodyMotion(), false);
     }
 
     /** 256 by 256, the smiling house on a transparent background. */
@@ -114,19 +114,17 @@ public final class RenderPreview {
         return image;
     }
 
-    /** The full screen look: the backdrop and the figure as large as 8% padding allows, as Voice Only does. */
+    /** The full screen look: the backdrop and the figure with Voice Only's padding, as the kiosk draws it. */
     private static BufferedImage screen(int width, int height, Pose pose, boolean dark) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
         if (dark) {
-            g.setColor(new Color(DARK, true));
+            g.setColor(new Color(SkinPalette.DARK_BACKDROP, true));
         } else {
-            g.setPaint(new GradientPaint(0, 0, new Color(LIGHT_TOP, true), 0, height, new Color(LIGHT_BOTTOM, true)));
+            g.setPaint(new GradientPaint(0, 0, new Color(SkinPalette.LIGHT_BACKDROP_TOP, true), 0, height, new Color(SkinPalette.LIGHT_BACKDROP_BOTTOM, true)));
         }
         g.fillRect(0, 0, width, height);
-        float pad = Math.min(width, height) * 0.08f;
-        float house = CasitaGeometry.houseWidthToFit(width - 2 * pad, height - 2 * pad);
-        RENDERER.draw(new Java2DPainter(g), pose, STYLE, width / 2f, height / 2f + CasitaGeometry.centerDrop() * house, house);
+        RENDERER.drawFitted(new Java2DPainter(g), pose, STYLE, 0, 0, width, height, FigureFit.FULL_SCREEN_PADDING);
         g.dispose();
         return image;
     }

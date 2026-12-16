@@ -18,7 +18,7 @@ public final class PoseSource {
     }
 
     public Pose poseAt(long nowMillis) {
-        animator.setGesturesEnabled(state.settings().gestures());
-        return animator.update(nowMillis, state.phase(), state.level(), state.appearance().reactive());
+        animator.setBodyMotionEnabled(state.settings().isBodyMotionEnabled());
+        return animator.poseAt(nowMillis, state.phase(), state.level(), state.appearance().mouthDrive());
     }
 }

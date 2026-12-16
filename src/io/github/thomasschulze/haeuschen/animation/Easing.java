@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.haeuschen.animation;
 
-/** Frame-rate independent easing helpers. */
-final class Easing {
+/** Frame-rate independent easing and the small numeric helpers the animation and drawing share. */
+public final class Easing {
     /** The frame length the per-frame rates refer to: 60 frames a second. */
     static final float REFERENCE_FRAME_SECONDS = 1f / 60f;
 
@@ -17,17 +17,19 @@ final class Easing {
         return target + (current - target) * keep;
     }
 
-    static float clamp01(float value) {
+    /** {@code value} limited to 0 to 1. */
+    public static float clamp01(float value) {
         return value < 0 ? 0 : value > 1 ? 1 : value;
     }
 
-    static float lerp(float from, float to, float amount) {
-        return from + (to - from) * amount;
+    /** 0 to 1 and back to 0 over {@code progress} 0 to 1, smooth at both ends. */
+    public static float bump(float progress) {
+        return (float) Math.sin(Math.PI * clamp01(progress));
     }
 
-    /** 0 to 1 and back to 0 over {@code progress} 0 to 1, smooth at both ends. */
-    static float bump(float progress) {
-        return (float) Math.sin(Math.PI * clamp01(progress));
+    /** The part of {@code value} after the decimal point, 0 to just under 1, also for negative values. */
+    public static float fraction(float value) {
+        return value - (float) Math.floor(value);
     }
 
     /** A sine wave from -1 to 1 with the given period. */
