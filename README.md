@@ -18,7 +18,7 @@ kleine Auftritte hat und auf Wunsch das [Wetter](#wetter) zeigt und mitfühlt.
 | Aufwachen (Wake Word) | hüpft hoch: duckt sich, streckt sich im Sprung, landet gestaucht |
 | Zuhören (`listening`) | große Augen, Lächeln, neigt ein „Ohr“ zur Seite; Schallwellen links und rechts und Nabu Casa als Ganzes pulsieren mit deiner Stimme |
 | Nachdenken (`processing`) | schaut nach oben rechts, macht „hmm“, wiegt sich langsam; drei Denkblasen steigen nacheinander aus dem Dach |
-| Sprechen (`responding`) | der Mund öffnet sich mit jeder Silbe der Antwort und wechselt zwischen breit und rund; nickt bei Betonungen, wiegt sich und federt mit |
+| Sprechen (`responding`) | der Mund öffnet sich mit jeder Silbe der Antwort und wechselt zwischen breit und rund; nickt bei Betonungen, wiegt sich und federt mit. Beginnt, sobald die Antwort am Pegel zu hören ist, auch wenn Kiosk Satellite noch `processing` meldet |
 | Ruhig, Overlay sichtbar (`idle`, z. B. Vorschau oder nachklingende Antwort) | atmet, lächelt, lässt die Augen wandern |
 | Voice Satellite ist aus (z. B. Vorschau bei ausgeschaltetem Voice Satellite) | schläft: grau, Augen zu („-  -“), sanftes Lächeln, tiefe Atemzüge, „z“ steigen auf |
 
@@ -26,7 +26,8 @@ In allen wachen Zuständen blinzelt es alle 2,5 bis 6 Sekunden. Zustandswechsel 
 
 Der Mund folgt dem Pegel, den Kiosk Satellite auch für seinen reaktiven Balken liefert (`voice.level`, etwa 30-mal
 pro Sekunde), mit schnellem Öffnen und etwas weicherem Schließen. Ist **Reaktiver Aktivitätsbalken** ausgeschaltet,
-liefert Kiosk Satellite keinen Pegel; dann spricht Nabu Casa mit künstlichen Silben weiter.
+liefert Kiosk Satellite keinen Pegel; dann spricht Nabu Casa mit künstlichen Silben weiter und wechselt erst mit
+`responding` vom Nachdenken zum Sprechen.
 
 ## Bildschirmschoner
 
@@ -184,7 +185,7 @@ wandert (braucht Pillow).
 | --- | --- |
 | `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt |
 | `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
-| `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
+| `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SpeechOnset` erkennt am Pegel, wann die Antwort zu hören ist; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
 | `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht alles an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |
 

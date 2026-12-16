@@ -21,6 +21,7 @@ public final class VoiceSkinSession {
 
     private final LiveSkinState state;
     private final OverlayLooks looks;
+    private final SpeechOnset onset = new SpeechOnset();
     private PluginHost host;
     /** Bumped on every start and stop, so replies to an earlier session are dropped. */
     private int generation;
@@ -30,6 +31,7 @@ public final class VoiceSkinSession {
     private Look drawn;
     private String voiceState = "idle";
     private boolean satelliteEnabled = true;
+    private float level;
     /** Counts events, so a read only applies what no newer event already said. */
     private int skinEvents;
     private int overlayEvents;
@@ -70,13 +72,16 @@ public final class VoiceSkinSession {
                 break;
             case "ks.voice.state":
                 stateEvents++;
-                voiceState = String.valueOf(payload.get("state"));
+                enterVoiceState(String.valueOf(payload.get("state")));
                 // Only a running Voice Satellite sends events.
                 satelliteEnabled = true;
                 break;
             case "ks.voice.level":
-                Object level = payload.get("level");
-                state.setLevel(level instanceof Number ? ((Number) level).floatValue() : 0);
+                Object heard = payload.get("level");
+                level = heard instanceof Number ? ((Number) heard).floatValue() : 0;
+                state.setLevel(level);
+                // The answer can be audible before KS says responding; speak with it instead of thinking on.
+                if ("processing".equals(voiceState) && !onset.heard() && onset.hear(level)) update();
                 return;
             case "ks.voice.appearance":
                 appearanceEvents++;
@@ -97,6 +102,8 @@ public final class VoiceSkinSession {
         drawn = null;
         voiceState = "idle";
         satelliteEnabled = true;
+        level = 0;
+        onset.restart(0);
         state.reset();
     }
 
@@ -127,7 +134,7 @@ public final class VoiceSkinSession {
             if (skin == skinEvents) selected = Boolean.TRUE.equals(data.get("skinSelected"));
             if (shown == overlayEvents && data.get("overlay") instanceof String) overlay = (String) data.get("overlay");
             if (turn == stateEvents) {
-                if (data.get("state") instanceof String) voiceState = (String) data.get("state");
+                if (data.get("state") instanceof String) enterVoiceState((String) data.get("state"));
                 satelliteEnabled = !Boolean.FALSE.equals(data.get("enabled"));
             }
             follow();
@@ -154,14 +161,22 @@ public final class VoiceSkinSession {
         }
     }
 
+    /** Takes Voice Satellite's state; a new one listens for the answer afresh. */
+    private void enterVoiceState(String next) {
+        if (next.equals(voiceState)) return;
+        voiceState = next;
+        onset.restart(level);
+    }
+
     /** Shows the look KS asks for while the skin is picked, and nothing otherwise. */
     private void update() {
-        state.setPhase(VoicePhases.of(voiceState, satelliteEnabled));
+        state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.heard()));
         Look want = selected ? Look.forOverlay(overlay) : null;
         if (want == drawn) return;
         drawn = want;
         if (want == null) {
             host.hideOverlay(OVERLAY_KEY);
+            level = 0;
             state.setLevel(0);
         } else {
             host.showOverlay(OVERLAY_KEY, looks.spec(want), looks.factory(want));

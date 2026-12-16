@@ -28,11 +28,12 @@ public final class SkinSettingsTest {
         assert VoiceAppearance.DEFAULT.isDark(true) && !VoiceAppearance.DEFAULT.isDark(false);
         assert VoiceAppearance.DEFAULT.backdropOpacity() == 1 && VoiceAppearance.DEFAULT.mouthDrive() == MouthDrive.VOICE_LEVEL;
 
-        assert VoicePhases.of("listening", true) == Phase.LISTENING;
-        assert VoicePhases.of("processing", true) == Phase.THINKING;
-        assert VoicePhases.of("responding", true) == Phase.SPEAKING;
-        assert VoicePhases.of("idle", true) == Phase.IDLE;
-        assert VoicePhases.of("listening", false) == Phase.SLEEPING;
+        assert VoicePhases.of("listening", true, false) == Phase.LISTENING;
+        assert VoicePhases.of("processing", true, false) == Phase.THINKING;
+        assert VoicePhases.of("processing", true, true) == Phase.SPEAKING : "the answer is already audible";
+        assert VoicePhases.of("responding", true, false) == Phase.SPEAKING;
+        assert VoicePhases.of("idle", true, false) == Phase.IDLE;
+        assert VoicePhases.of("listening", false, false) == Phase.SLEEPING;
         System.out.println("SkinSettingsTest passed");
     }
 }
