@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.haeuschen.animation;
+
+/** The mouths the little house can make. */
+public enum MouthShape {
+    /** A closed, happy smile. */
+    SMILE,
+    /** A smaller, relaxed smile while asleep. */
+    SOFT_SMILE,
+    /** An open mouth whose size follows the voice. */
+    OPEN,
+    /** A flat line with a bump: "hmm". */
+    HMM
+}
