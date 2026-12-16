@@ -35,6 +35,7 @@ public final class CasitaAnimator {
         gestures.put(Phase.THINKING, new ThinkingGesture());
         gestures.put(Phase.SPEAKING, new SpeakingGesture());
         gestures.put(Phase.SLEEPING, new SleepingGesture());
+        gestures.put(Phase.DOZING, new DozingGesture());
         for (Phase each : Phase.values()) {
             if (!gestures.containsKey(each)) throw new IllegalStateException("No gesture for " + each);
         }
@@ -54,6 +55,15 @@ public final class CasitaAnimator {
      * @param drive what moves the mouth while speaking
      */
     public Pose poseAt(long nowMillis, Phase phase, float level, MouthDrive drive) {
+        return advance(nowMillis, phase, level, drive);
+    }
+
+    /** The pose at {@code nowMillis} with no voice to follow, such as for the screensaver. */
+    public Pose poseAt(long nowMillis, Phase phase) {
+        return advance(nowMillis, phase, 0, MouthDrive.VOICE_LEVEL);
+    }
+
+    private Pose advance(long nowMillis, Phase phase, float level, MouthDrive drive) {
         if (nowMillis == lastFrameAt && phase == this.phase) return lastPose;
         float dt = lastFrameAt == Long.MIN_VALUE ? 0 : Math.max(0, Math.min(MAX_STEP_SECONDS, (nowMillis - lastFrameAt) / 1000f));
         if (lastFrameAt == Long.MIN_VALUE) startedAt = nowMillis;
@@ -80,6 +90,7 @@ public final class CasitaAnimator {
 
     private void enter(Phase next, long nowMillis) {
         if (next == phase) return;
+        // Dozing only ever turns back to sleep, so it never wakes with a hop.
         boolean wakes = next == Phase.LISTENING && (phase == null || phase == Phase.IDLE || phase == Phase.SLEEPING);
         if (wakes) hop.start(nowMillis);
         phase = next;

@@ -3,11 +3,14 @@ package io.github.thomasschulze.haeuschen.preview;
 
 import io.github.thomasschulze.haeuschen.animation.CasitaAnimator;
 import io.github.thomasschulze.haeuschen.animation.MouthDrive;
+import io.github.thomasschulze.haeuschen.animation.NapAnimator;
+import io.github.thomasschulze.haeuschen.animation.NapFrame;
 import io.github.thomasschulze.haeuschen.animation.Phase;
 import io.github.thomasschulze.haeuschen.animation.Pose;
 import io.github.thomasschulze.haeuschen.render.CasitaRenderer;
 import io.github.thomasschulze.haeuschen.render.CasitaStyle;
 import io.github.thomasschulze.haeuschen.render.FigureFit;
+import io.github.thomasschulze.haeuschen.render.NightScene;
 import io.github.thomasschulze.haeuschen.render.SkinPalette;
 import java.awt.Color;
 import java.awt.GradientPaint;
@@ -21,13 +24,17 @@ import javax.imageio.ImageIO;
 
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, an animation's frames, the skin picker thumbnail
- * and the plugin icon. Not part of the plugin package.
+ * and the plugin icon, and for the screensaver a still and the frames of a doze. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
 public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
     private static final CasitaStyle STYLE = CasitaStyle.withBodyColor(CasitaStyle.DEFAULT_BODY_COLOR);
+    private static final NightScene NIGHT = new NightScene();
+    /** The screensaver's seed: its first doze comes after about a minute. */
+    private static final long NAP_SEED = 7;
+    private static final long NAP_STEP_MS = 20;
 
     /** One scripted voice turn: wake, listen, think, speak, linger, then Voice Satellite off. */
     private static final class Script {
@@ -59,6 +66,46 @@ public final class RenderPreview {
         writeSheet(new File(previews, "haeuschen-sheet.png"));
         ImageIO.write(thumbnail(), "png", new File(previews, "voice-skin.png"));
         ImageIO.write(icon(), "png", new File(assets, "icon.png"));
+        new File(previews, "screensaver-frames").mkdirs();
+        writeScreensaverFrames(new File(previews, "screensaver-frames"));
+        ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
+    }
+
+    /** 640 by 400: the house asleep under the stars, z's rising. */
+    private static BufferedImage screensaverStill() {
+        NapAnimator animator = new NapAnimator(new Random(NAP_SEED));
+        NapFrame frame = null;
+        for (long ms = 0; ms <= 21_000; ms += NAP_STEP_MS) frame = animator.frameAt(ms);
+        return night(640, 400, frame);
+    }
+
+    /** Every 40 ms from a little before the first doze until it has fallen asleep again, at the kiosk's own pace. */
+    private static void writeScreensaverFrames(File dir) throws IOException {
+        long dozeAt = firstDoze();
+        NapAnimator animator = new NapAnimator(new Random(NAP_SEED));
+        int index = 0;
+        for (long ms = 0; ms <= dozeAt + 11_000; ms += NAP_STEP_MS) {
+            NapFrame frame = animator.frameAt(ms);
+            if (ms < dozeAt - 3000 || ms % 40 != 0) continue;
+            ImageIO.write(night(360, 240, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+        }
+    }
+
+    /** When the house first dozes, found by running the screensaver's animation with the same seed. */
+    private static long firstDoze() {
+        NapAnimator animator = new NapAnimator(new Random(NAP_SEED));
+        for (long ms = 0; ms < 600_000; ms += NAP_STEP_MS) {
+            if (animator.frameAt(ms).phase() == Phase.DOZING) return ms;
+        }
+        throw new IllegalStateException("The house never dozed");
+    }
+
+    private static BufferedImage night(int width, int height, NapFrame frame) {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = graphics(image);
+        NIGHT.draw(new Java2DPainter(g), frame, STYLE, width, height);
+        g.dispose();
+        return image;
     }
 
     /** Every 40 ms of the scripted turn, full screen on the light backdrop. */
