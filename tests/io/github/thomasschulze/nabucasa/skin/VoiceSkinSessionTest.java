@@ -243,9 +243,9 @@ public final class VoiceSkinSessionTest {
         session.onEvent("ks.voice.overlay", map("overlay", "full"));
         session.onEvent("ks.voice.text", map("command", "how much is bitcoin", "tools", Collections.emptyList(), "announcement", false));
         assert !state.isResultPanelExpected() : "no tool yet";
-        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search web"), "announcement", false));
-        assert !state.isResultPanelExpected() : "web search shows no panel";
-        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search web", "Get financial data"), "announcement", false));
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Turn on"), "announcement", false));
+        assert !state.isResultPanelExpected() : "turning a light on shows no panel";
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Turn on", "Get financial data"), "announcement", false));
         assert state.isResultPanelExpected() : "a quote shows a panel";
         session.onEvent("ks.voice.text", map("tools", Collections.emptyList(), "announcement", true));
         assert !state.isResultPanelExpected() : "an announcement shows no panel";

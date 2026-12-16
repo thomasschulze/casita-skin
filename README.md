@@ -32,17 +32,17 @@ liefert Kiosk Satellite keinen Pegel; dann spricht Nabu Casa mit künstlichen Si
 ### Platz für Ergebnisse
 
 Mit den [Voice Satellite LLM Tools](https://github.com/jxlarrea/voice-satellite-card-llm-tools) zeigt Kiosk Satellite
-im Vollbild auch über Nabu Casa ein Ergebnis: Bilder, Videos, die Wettervorhersage, einen Aktien- oder Kryptokurs
-oder das Bild zu einem Wikipedia-Artikel. Damit das Ergebnis Nabu Casa nicht verdeckt, gleitet es zur Seite und wird
-kleiner: im Querformat nach links neben das Ergebnis, im Hochformat in die untere Hälfte. Es bleibt dort, solange
-Kiosk Satellite das Ergebnis zeigt, also auch durch Folgefragen hindurch, und kehrt erst zurück, wenn das Overlay
-verschwindet. Angedockt zeigt Kiosk Satellite kein Ergebnis; die Karte bleibt, wie sie ist.
+im Vollbild auch über Nabu Casa ein Ergebnis: Bilder, Videos, die Wettervorhersage, einen Aktien- oder Kryptokurs,
+das Bild zu einem Wikipedia-Artikel oder ein Vorschaubild aus der Websuche. Damit das Ergebnis Nabu Casa nicht
+verdeckt, gleitet es zur Seite und wird kleiner: im Querformat nach links neben das Ergebnis, im Hochformat in die
+untere Hälfte. Es bleibt dort, solange Kiosk Satellite das Ergebnis zeigt, also auch durch Folgefragen hindurch, und
+kehrt erst zurück, wenn das Overlay verschwindet. Angedockt zeigt Kiosk Satellite kein Ergebnis; die Karte bleibt, wie sie ist.
 
 Die Ergebnisse selbst bekommt ein Plugin nicht. Nabu Casa erkennt sie an den Werkzeugen, die der Assistent aufruft
-(`search_images`, `search_videos`, `get_weather_forecast`, `get_financial_data`, `search_wikipedia`), und braucht
-dafür unter **Voice Satellite > Unterhaltung** den Schalter **Werkzeugnutzung anzeigen** (Standard an). Schlägt ein
-Werkzeug fehl, rückt Nabu Casa trotzdem zur Seite, obwohl kein Ergebnis erscheint. Die Websuche zeigt kein
-Ergebnis, dafür bleibt Nabu Casa in der Mitte.
+(`search_images`, `search_videos`, `get_weather_forecast`, `get_financial_data`, `search_wikipedia`, `search_web`),
+und braucht dafür unter **Voice Satellite > Unterhaltung** den Schalter **Werkzeugnutzung anzeigen** (Standard an).
+Schlägt ein Werkzeug fehl, rückt Nabu Casa trotzdem zur Seite, obwohl kein Ergebnis erscheint. Ebenso bei der
+Websuche, wenn keiner ihrer Treffer ein Vorschaubild hat: Kiosk Satellite zeigt dann kein Bild.
 
 ## Bildschirmschoner
 
