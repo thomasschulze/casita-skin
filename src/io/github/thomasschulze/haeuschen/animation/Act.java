@@ -23,4 +23,7 @@ interface Act {
 
     /** Whether the act needs the night sky, as one about a shooting star does; by day it is not played. */
     default boolean needsNightSky() { return false; }
+
+    /** Whether the act is quiet enough for the night's rest, when the house mostly sleeps and wakes only for these. */
+    default boolean quiet() { return false; }
 }

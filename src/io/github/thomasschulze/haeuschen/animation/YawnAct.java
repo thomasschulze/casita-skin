@@ -8,6 +8,8 @@ final class YawnAct implements Act {
 
     @Override public long durationMillis() { return DURATION_MS; }
 
+    @Override public boolean quiet() { return true; }
+
     @Override public void shape(long ms, Pose.Builder pose) {
         float stretch = Easing.window(ms, STRETCH_UNTIL_MS, 1400, 800);
         float shake = Easing.settle(ms - STRETCH_UNTIL_MS, 3, 0.2f, 800);

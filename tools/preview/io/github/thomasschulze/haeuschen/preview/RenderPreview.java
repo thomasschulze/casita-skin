@@ -29,7 +29,7 @@ import javax.imageio.ImageIO;
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, an animation's frames, the skin picker thumbnail
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather and the frames
- * of several acts. Not part of the plugin package.
+ * of several acts, and the frames of the newest acts alone. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -77,6 +77,8 @@ public final class RenderPreview {
         ImageIO.write(icon(), "png", new File(assets, "icon.png"));
         new File(previews, "screensaver-frames").mkdirs();
         writeScreensaverFrames(new File(previews, "screensaver-frames"));
+        new File(previews, "new-acts-frames").mkdirs();
+        writeNewActsFrames(new File(previews, "new-acts-frames"), Trick.WOW, Trick.PONDER);
         writeActsSheet(new File(previews, "screensaver-acts.png"));
         writeWeatherSheet(new File(previews, "screensaver-weather.png"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
@@ -103,11 +105,11 @@ public final class RenderPreview {
         return show(640, 400, intoFirstAct(onlyThis(Trick.WINK, 5), 1500));
     }
 
-    /** A row for every act: eight moments spread over it, on a phone-like 16:10 screen. */
+    /** A row for every act: eight moments spread over it, on a phone-like 16:10 screen; and a last row for the night. */
     private static void writeActsSheet(File file) throws IOException {
         int width = 240, height = 150, columns = 8;
         Trick[] tricks = Trick.values();
-        BufferedImage sheet = new BufferedImage(width * columns, height * tricks.length, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage sheet = new BufferedImage(width * columns, height * (tricks.length + 1), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < tricks.length; row++) {
             ShowAnimator animator = onlyThis(tricks[row], 3);
@@ -121,8 +123,62 @@ public final class RenderPreview {
                 g.drawImage(show(width, height, frame), column * width, row * height, null);
             }
         }
+        ShowFrame[] night = nightMoments();
+        for (int column = 0; column < columns; column++) {
+            g.drawImage(show(width, height, night[column]), column * width, tricks.length * height, null);
+        }
         g.dispose();
         ImageIO.write(sheet, "png", file);
+    }
+
+    /**
+     * The night's rest: asleep, peeking around, waking for a yawn, yawning, dozing off again, waking for a shooting
+     * star, wishing on it and asleep again.
+     */
+    private static ShowFrame[] nightMoments() {
+        ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
+        animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR), SHOW_PAUSE_MS));
+        animator.setNight(true);
+        ShowFrame[] moments = new ShowFrame[8];
+        java.util.Map<Trick, Long> started = new java.util.EnumMap<>(Trick.class);
+        boolean slept = false, peeked = false;
+        Trick previous = null;
+        for (long ms = 0; ms < 30 * 60_000L && java.util.Arrays.asList(moments).contains(null); ms += SHOW_STEP_MS) {
+            ShowFrame frame = animator.frameAt(ms);
+            Trick now = frame.trick().orElse(null);
+            if (now != null && now != previous && !started.containsKey(now)) started.put(now, ms);
+            previous = now;
+            Pose pose = frame.pose();
+            if (!slept && ms > 8000 && now == null) { moments[0] = frame; slept = true; }
+            if (slept && !peeked && now == null && pose.eyeOpenness() > 0.45f && pose.sleepiness() < 0.7f && ms > 20_000) { moments[1] = frame; peeked = true; }
+            Long yawn = started.get(Trick.YAWN), star = started.get(Trick.SHOOTING_STAR);
+            if (yawn != null && now == Trick.YAWN) {
+                if (moments[2] == null && ms - yawn >= 400) moments[2] = frame;
+                if (moments[3] == null && ms - yawn >= 2200) moments[3] = frame;
+                if (moments[4] == null && ms - yawn >= Trick.YAWN.durationMillis() - 500) moments[4] = frame;
+            }
+            if (star != null && now == Trick.SHOOTING_STAR) {
+                if (moments[5] == null && ms - star >= 1500) moments[5] = frame;
+                if (moments[6] == null && ms - star >= 3400) moments[6] = frame;
+            }
+            if (moments[6] != null && star != null && now == null && ms - star > Trick.SHOOTING_STAR.durationMillis() + 4000) moments[7] = frame;
+        }
+        for (int i = 0; i < moments.length; i++) if (moments[i] == null) throw new IllegalStateException("The night misses moment " + i);
+        return moments;
+    }
+
+    /** Every 40 ms of {@code tricks}, one after another with a short rest between them, at 480 by 300. */
+    private static void writeNewActsFrames(File dir, Trick... tricks) throws IOException {
+        int index = 0;
+        for (Trick trick : tricks) {
+            ShowAnimator animator = onlyThis(trick, 3);
+            long ms = 0;
+            while (!animator.frameAt(ms).trick().isPresent()) ms += SHOW_STEP_MS;
+            for (long end = ms + trick.durationMillis() + GIF_REST_MS; ms < end; ms += SHOW_STEP_MS) {
+                ShowFrame frame = animator.frameAt(ms);
+                if (ms % 40 == 0) ImageIO.write(show(480, 300, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+            }
+        }
     }
 
     /**

@@ -23,6 +23,10 @@ public final class ShowAnimatorTest {
         shootingStarCrossesAndTheEyesFollow();
         winkShutsOneEyeAndSendsHearts();
         danceSendsNotes();
+        wowGaspsWithBigEyesAndSparkles();
+        ponderStrainsUntilTheBulbLights();
+        atNightItMostlySleeps();
+        nightFallsAndDayBreaksSmoothly();
         swaysSlowlyWithinItsRange();
         sameSeedSameShow();
         refusesBadFrames();
@@ -142,10 +146,19 @@ public final class ShowAnimatorTest {
 
     static boolean finite(Pose p) {
         for (float value : new float[] {p.tilt(), p.offsetX(), p.offsetY(), p.scaleX(), p.scaleY(), p.eyeOpenness(), p.eyeSize(),
-                p.lookX(), p.lookY(), p.mouthOpenness(), p.mouthWidth(), p.wink(), p.notes().visibility(), p.hearts().visibility()}) {
+                p.lookX(), p.lookY(), p.mouthOpenness(), p.mouthWidth(), p.wink(), p.eyeSmile()}) {
+            if (Float.isNaN(value) || Float.isInfinite(value)) return false;
+        }
+        for (Accent accent : accents(p)) {
+            float value = accent.visibility() + accent.cycle();
             if (Float.isNaN(value) || Float.isInfinite(value)) return false;
         }
         return true;
+    }
+
+    /** The accents an act may bring, all but those the house's own phases show. */
+    static Accent[] accents(Pose p) {
+        return new Accent[] {p.notes(), p.hearts(), p.tear(), p.sparkles(), p.steam(), p.sweat(), p.bulb()};
     }
 
     static void everyActStartsAndEndsAtRest() {
@@ -158,7 +171,8 @@ public final class ShowAnimatorTest {
                 float turn = shaped.tilt() % 360;
                 assert Math.abs(turn) < 0.5f && Math.abs(shaped.offsetX()) < 0.005f && Math.abs(shaped.offsetY()) < 0.005f : trick + " " + turn;
                 assert Math.abs(shaped.scaleX() - 1) < 0.005f && Math.abs(shaped.scaleY() - 1) < 0.005f : trick;
-                assert shaped.wink() < 0.01f && shaped.notes().visibility() < 0.01f && shaped.hearts().visibility() < 0.01f : trick;
+                assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f : trick;
+                for (Accent accent : accents(shaped)) assert !accent.showing() : trick + " " + accent;
             }
             assert act.phaseAt(act.durationMillis() - 1) == Phase.IDLE : trick + " ends awake";
             for (ShowFrame frame : play(trick)) assert finite(frame.pose()) : trick;
@@ -244,6 +258,115 @@ public final class ShowAnimatorTest {
             lean = Math.max(lean, Math.abs(frame.pose().tilt()));
         }
         assert notes > 0.9f && lean > 8 : notes + ", " + lean;
+    }
+
+    static void wowGaspsWithBigEyesAndSparkles() {
+        float eyes = 0, sparkles = 0, hop = 0;
+        boolean oh = false, smiled = false;
+        for (ShowFrame frame : play(Trick.WOW)) {
+            Pose pose = frame.pose();
+            eyes = Math.max(eyes, pose.eyeSize());
+            sparkles = Math.max(sparkles, pose.sparkles().visibility());
+            hop = Math.min(hop, pose.offsetY());
+            oh |= pose.mouth() == MouthShape.OPEN && pose.mouthWidth() < 0.6f && pose.mouthOpenness() > 0.7f && pose.sparkles().showing();
+            smiled |= frame.trick().isPresent() && pose.mouth() == MouthShape.SMILE && pose.eyeSmile() > 0.5f;
+        }
+        assert eyes > 1.45f && sparkles > 0.9f && oh : "huge eyes, a round open mouth, sparkles: " + eyes + ", " + sparkles;
+        assert hop < -0.08f : "a little hop: " + hop;
+        assert smiled : "and a happy smile after";
+        assert Trick.WOW.settingsKey().equals("actWow") && !Trick.WOW.quiet();
+    }
+
+    static void ponderStrainsUntilTheBulbLights() {
+        List<ShowFrame> frames = play(Trick.PONDER);
+        long firstSteam = -1, firstSweat = -1, firstBulb = -1, length = Trick.PONDER.durationMillis();
+        float squeezed = 1, squint = 1;
+        boolean thought = false, grinned = false;
+        for (int i = 0; i < frames.size(); i++) {
+            Pose pose = frames.get(i).pose();
+            long at = i * 16L;
+            if (firstSteam < 0 && pose.steam().visibility() > 0.5f) firstSteam = at;
+            if (firstSweat < 0 && pose.sweat().visibility() > 0.5f) firstSweat = at;
+            if (firstBulb < 0 && pose.bulb().visibility() > 0.5f) firstBulb = at;
+            if (pose.steam().showing()) {
+                squeezed = Math.min(squeezed, pose.scaleY());
+                squint = Math.min(squint, pose.eyeOpenness());
+            }
+            thought |= pose.thoughts().visibility() > 0.9f && pose.mouth() == MouthShape.HMM;
+            grinned |= pose.bulb().showing() && pose.mouth() == MouthShape.OPEN && pose.eyeSize() > 1.2f;
+            assert !(pose.bulb().showing() && (pose.steam().showing() || pose.sweat().showing())) : "the strain is over when the bulb lights";
+        }
+        assert thought : "it thinks with a hmm and thought bubbles";
+        assert firstSteam > 0 && firstSweat > 0 && firstBulb > firstSteam && firstBulb > firstSweat : firstSteam + ", " + firstSweat + ", " + firstBulb;
+        assert firstBulb > length * 0.7f && firstBulb < length : "the bulb near the end: " + firstBulb;
+        assert squeezed < 0.95f && squint < 0.5f : "it presses and squints: " + squeezed + ", " + squint;
+        assert grinned : "aha: wide eyes and a grin";
+        assert Trick.PONDER.act().phaseAt(0) == Phase.THINKING;
+    }
+
+    static boolean asleep(Pose pose) { return pose.sleepiness() > 0.9f && pose.eyeOpenness() < 0.05f; }
+
+    static void atNightItMostlySleeps() {
+        ShowAnimator animator = new ShowAnimator(new Random(9));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
+        animator.setWeather(Weather.CLEAR_NIGHT);
+        animator.setNight(true);
+        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
+        int sleeping = 0, frames = 0, peeks = 0;
+        boolean wasPeeking = false;
+        for (long ms = 0; ms < 30 * 60_000L; ms += 50, frames++) {
+            ShowFrame frame = animator.frameAt(ms);
+            frame.trick().ifPresent(played::add);
+            if (asleep(frame.pose())) sleeping++;
+            boolean peeking = !frame.trick().isPresent() && frame.pose().eyeOpenness() > 0.3f && frame.pose().sleepiness() > 0.3f;
+            if (peeking && !wasPeeking) peeks++;
+            wasPeeking = peeking;
+        }
+        assert sleeping > frames * 0.8f : "mostly asleep: " + sleeping / (float) frames;
+        assert played.equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts: " + played;
+        assert peeks >= 5 : "it peeks around now and then: " + peeks;
+        for (Trick trick : Trick.values()) assert trick.quiet() == (trick == Trick.YAWN || trick == Trick.SHOOTING_STAR) : trick;
+
+        ShowProgram program = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
+        assert program.atNight().tricks().equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) && program.atNight().pauseMillis() == 60_000;
+        assert new ShowProgram(EnumSet.allOf(Trick.class), 30_000).atNight().pauseMillis() == 120_000;
+
+        // An act at night starts dozing: half grey, waking gently.
+        ShowAnimator yawning = new ShowAnimator(new Random(9));
+        yawning.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN), 5000));
+        yawning.setNight(true);
+        long ms = 0;
+        ShowFrame frame;
+        while (!(frame = yawning.frameAt(ms)).trick().isPresent()) ms += 16;
+        assert frame.pose().sleepiness() > 0.5f : "still sleepy as the act starts";
+        ShowFrame middle = null;
+        for (long end = ms + Trick.YAWN.durationMillis() / 2; ms < end; ms += 16) middle = yawning.frameAt(ms);
+        assert middle.pose().sleepiness() < 0.1f && !middle.pose().snore().showing() : "awake for it";
+        while ((frame = yawning.frameAt(ms)).trick().isPresent()) ms += 16;
+        for (long end = ms + 3000; ms < end; ms += 16) frame = yawning.frameAt(ms);
+        assert asleep(frame.pose()) : "asleep again after it";
+    }
+
+    static void nightFallsAndDayBreaksSmoothly() {
+        ShowAnimator animator = new ShowAnimator(new Random(2));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+        long ms = 0;
+        Pose previous = animator.frameAt(ms).pose();
+        float steepest = 0, highest = 0;
+        boolean fellAsleep = false, rose = false;
+        for (ms = 16; ms < 40_000; ms += 16) {
+            if (ms == 10_000) animator.setNight(true);
+            if (ms == 25_008) animator.setNight(false);
+            Pose pose = animator.frameAt(ms).pose();
+            steepest = Math.max(steepest, Math.abs(pose.sleepiness() - previous.sleepiness()));
+            if (ms > 10_000 && ms < 15_000) fellAsleep |= asleep(pose);
+            if (ms > 25_008 && ms < 28_000) highest = Math.min(highest, pose.offsetY());
+            if (ms > 28_000) rose |= !asleep(pose) && pose.sleepiness() < 0.05f;
+            previous = pose;
+        }
+        assert steepest < 0.25f : "no jump between frames: " + steepest;
+        assert fellAsleep && rose : "falls asleep, wakes up";
+        assert highest < -0.08f : "wakes with a hop: " + highest;
     }
 
     static void swaysSlowlyWithinItsRange() {

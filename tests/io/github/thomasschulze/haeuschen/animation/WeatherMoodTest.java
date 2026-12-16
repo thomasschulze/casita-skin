@@ -21,6 +21,7 @@ public final class WeatherMoodTest {
         lightningStrikesNowAndThen();
         onlyStormsHaveLightning();
         actsPlayOnInAnyWeather();
+        asleepItShowsTheMoodOnlyALittle();
         refusesNoWeather();
         System.out.println("WeatherMoodTest passed");
     }
@@ -134,11 +135,11 @@ public final class WeatherMoodTest {
         mood.follow(Weather.RAIN, 0.2f);
         assert mood.sadness() > 0.1f && mood.sadness() < MoodOverlay.MOUTH_TURNS_AT;
         Pose.Builder pose = new Pose.Builder();
-        mood.shape(pose, 0, 1);
+        mood.shape(pose, 0, 1, false);
         assert pose.mouth() == MouthShape.SMILE && pose.eyeSize() < 1 : "a little sad already, still smiling";
         Pose.Builder speaking = new Pose.Builder().mouth(MouthShape.OPEN).mouthOpenness(0.8f);
         mood.follow(Weather.RAIN, 60);
-        mood.shape(speaking, 0, 1);
+        mood.shape(speaking, 0, 1, false);
         assert speaking.mouth() == MouthShape.OPEN && speaking.mouthOpenness() == 0.8f : "an act's own mouth stays";
     }
 
@@ -214,6 +215,28 @@ public final class WeatherMoodTest {
             } catch (IllegalArgumentException expected) {
                 // fine
             }
+        }
+    }
+
+    static void asleepItShowsTheMoodOnlyALittle() {
+        ShowAnimator rain = resting(Weather.RAIN, 2);
+        rain.setNight(true);
+        boolean frowned = false;
+        for (long ms = 0; ms < 120_000; ms += STEP_MS) {
+            Pose pose = rain.frameAt(ms).pose();
+            assert pose.tear().visibility() == 0 : "no tears asleep";
+            if (pose.sleepiness() > 0.9f) frowned |= pose.mouth() == MouthShape.FROWN;
+        }
+        assert frowned : "a frown in its sleep";
+
+        ShowAnimator storm = resting(Weather.STORM, 2), sunny = resting(Weather.SUNNY, 2);
+        storm.setNight(true);
+        sunny.setNight(true);
+        for (long ms = 0; ms < 120_000; ms += STEP_MS) {
+            Pose pose = storm.frameAt(ms).pose();
+            assert pose.eyeSize() < 1.01f : "asleep it only stirs at the lightning: " + pose.eyeSize();
+            Pose happy = sunny.frameAt(ms).pose();
+            assert happy.offsetY() > -0.02f && happy.eyeSmile() == 0 : "no hops of joy asleep";
         }
     }
 }

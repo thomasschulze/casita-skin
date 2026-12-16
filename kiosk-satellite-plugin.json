@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "haeuschen-voice-skin",
   "name": "Häuschen",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.haeuschen.HaeuschenPlugin",
-  "description": "Ein Voice-Skin mit einem animierten Häuschen im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Dazu ein Bildschirmschoner, die Häuschen-Show, in dem das Häuschen genauso groß unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe und Schluckauf. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und das Häuschen fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee.",
+  "description": "Ein Voice-Skin mit einem animierten Häuschen im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Dazu ein Bildschirmschoner, die Häuschen-Show, in dem das Häuschen genauso groß unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe, Schluckauf, staunen und grübeln. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und das Häuschen fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee. Nachts schläft es meistens.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -44,6 +44,38 @@
       "step": 5,
       "unit": "s",
       "description": "So lange steht das Häuschen ungefähr ruhig da, atmet, blinzelt und schaut sich um, bevor der nächste Auftritt kommt. Jede Pause ist zufällig etwas kürzer oder länger."
+    },
+    {
+      "key": "nightRest",
+      "type": "boolean",
+      "title": "Nachtruhe",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Nachts schläft das Häuschen meistens und wacht nur selten kurz auf: zum Gähnen, für eine Sternschnuppe oder um sich verschlafen umzuschauen. Die Pausen sind dann viermal so lang. Morgens wacht es mit einem Hüpfer auf."
+    },
+    {
+      "key": "nightFrom",
+      "type": "number",
+      "title": "Nachtruhe ab",
+      "group": "Bildschirmschoner",
+      "default": 22,
+      "min": 0,
+      "max": 23,
+      "step": 1,
+      "unit": "Uhr",
+      "description": "Ab dieser vollen Stunde nach der Uhr des Geräts beginnt die Nachtruhe."
+    },
+    {
+      "key": "nightUntil",
+      "type": "number",
+      "title": "Nachtruhe bis",
+      "group": "Bildschirmschoner",
+      "default": 7,
+      "min": 0,
+      "max": 23,
+      "step": 1,
+      "unit": "Uhr",
+      "description": "Bis zu dieser vollen Stunde dauert die Nachtruhe, auch über Mitternacht hinweg. Sind beide Stunden gleich, gibt es keine Nachtruhe."
     },
     {
       "key": "actChat",
@@ -116,6 +148,22 @@
       "group": "Bildschirmschoner",
       "default": true,
       "description": "Hüpft ein paar Mal plötzlich hoch, mit großen Augen."
+    },
+    {
+      "key": "actWow",
+      "type": "boolean",
+      "title": "Staunen",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "„Wow!“: Hüpft vor Staunen, macht riesige Augen und einen runden Mund, und um das Dach funkeln kleine Sterne."
+    },
+    {
+      "key": "actPonder",
+      "type": "boolean",
+      "title": "Grübeln",
+      "group": "Bildschirmschoner",
+      "default": true,
+      "description": "Denkt ganz angestrengt nach, schwitzt, presst und dampft aus dem Dach, bis eine Glühbirne aufleuchtet: Aha!"
     },
     {
       "key": "weatherEntity",

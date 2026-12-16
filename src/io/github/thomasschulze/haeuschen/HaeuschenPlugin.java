@@ -5,6 +5,7 @@ import io.github.thomasschulze.haeuschen.android.CasitaOverlayLooks;
 import io.github.thomasschulze.haeuschen.android.ShowScreensaverFactory;
 import io.github.thomasschulze.haeuschen.animation.CasitaAnimator;
 import io.github.thomasschulze.haeuschen.animation.ShowAnimator;
+import io.github.thomasschulze.haeuschen.screensaver.DeviceClock;
 import io.github.thomasschulze.haeuschen.screensaver.ShowFrameSource;
 import io.github.thomasschulze.haeuschen.screensaver.ShowScreensaver;
 import io.github.thomasschulze.haeuschen.screensaver.ShowSettings;
@@ -22,7 +23,8 @@ import me.jxl.kiosk.plugins.PluginHost;
  * Häuschen: a voice skin with a little animated house in the style of the ESP32-S3-Box casita. It shows no text,
  * like Voice Only: the house listens, thinks, talks with its mouth moving to the answer and gestures as it goes.
  * It also offers a screensaver in which the house stands under the stars, now and then plays a little act and, if
- * the user picks a weather entity, shows the weather and feels it. This class only wires the parts together.
+ * the user picks a weather entity, shows the weather and feels it; at night it mostly sleeps. This class only wires
+ * the parts together.
  */
 public final class HaeuschenPlugin implements KioskPlugin {
     private final LiveSkinState state = new LiveSkinState();
@@ -33,7 +35,7 @@ public final class HaeuschenPlugin implements KioskPlugin {
     private final WeatherFeed weatherFeed = new WeatherFeed();
     /** The screensaver has its own animation, so its show goes on undisturbed while the voice skin draws a turn. */
     private final ShowScreensaverFactory screensaver = new ShowScreensaverFactory(
-            new ShowFrameSource(() -> showSettings, weatherFeed::current, new ShowAnimator(new Random())), state::settings);
+            new ShowFrameSource(() -> showSettings, weatherFeed::current, new DeviceClock(), new ShowAnimator(new Random())), state::settings);
 
     @Override public void start(PluginHost host, Map<String, Object> settings) {
         configure(settings);

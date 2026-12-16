@@ -37,13 +37,14 @@ class ManifestTests(unittest.TestCase):
 
     def test_declares_exactly_the_keys_the_code_reads(self):
         keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
-                java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY')}
+                java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY'),
+                java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY')}
         self.assertEqual(set(self.settings), keys)
 
     def test_every_act_is_a_switch_that_starts_on(self):
         keys = act_keys()
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(len(keys), 9)
+        self.assertEqual(len(keys), 11)
         for key in keys:
             setting = self.settings[key]
             self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, 'Bildschirmschoner'), key)
@@ -55,6 +56,15 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(pause['min'], java_constant(SHOW, 'MIN_PAUSE_SECONDS'))
         self.assertEqual(pause['max'], java_constant(SHOW, 'MAX_PAUSE_SECONDS'))
         self.assertEqual((pause['default'] - pause['min']) % pause['step'], 0)
+
+    def test_night_rest_is_on_from_22_until_7_by_default(self):
+        rest = self.settings[java_constant(SHOW, 'NIGHT_REST_KEY')]
+        self.assertEqual((rest['type'], rest['default'], rest['group']), ('boolean', True, 'Bildschirmschoner'))
+        for key, default in (('NIGHT_FROM_KEY', 'DEFAULT_NIGHT_FROM'), ('NIGHT_UNTIL_KEY', 'DEFAULT_NIGHT_UNTIL')):
+            hour = self.settings[java_constant(SHOW, key)]
+            self.assertEqual((hour['type'], hour['min'], hour['max'], hour['step'], hour['group']), ('number', 0, 23, 1, 'Bildschirmschoner'), key)
+            self.assertEqual(hour['default'], java_constant(SHOW, default), key)
+        self.assertEqual((self.settings['nightFrom']['default'], self.settings['nightUntil']['default']), (22, 7))
 
     def test_weather_entity_picks_only_weather_entities(self):
         setting = self.settings[java_constant(WEATHER, 'ENTITY_KEY')]

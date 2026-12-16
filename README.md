@@ -46,6 +46,8 @@ Augen wandern. Nach jeder Pause kommt ein zufälliger Auftritt, nie zweimal ders
 | Zwinkern | schaut dich an, zwinkert mit einem Auge und schickt Herzchen |
 | Sternschnuppe | eine Sternschnuppe zieht über den Himmel, das Häuschen schaut ihr mit großen Augen nach und wünscht sich mit geschlossenen Augen etwas |
 | Schluckauf | hüpft ein paar Mal plötzlich hoch, mit großen Augen und kleinem „o“ |
+| Staunen | „Wow!“: zuckt mit einem kleinen Hüpfer zurück, reckt sich, macht riesige Augen und einen runden Mund, um das Dach funkeln goldene Sternchen, dann lächelt es glücklich |
+| Grübeln | denkt ganz angestrengt nach: schaut mit „hmm“ nach oben, kneift die Augen zusammen, wiegt sich schwer, presst sich zusammen, ein Schweißtropfen läuft die Wand hinunter, Dampf steigt aus dem Dach, die Denkblasen wippen immer schneller, bis eine Glühbirne über dem Dach aufleuchtet: „Aha!“ mit großen Augen, Grinsen und Hüpfer |
 
 ![Häuschen-Show beim Zwinkern](docs/screensaver.webp)
 
@@ -59,6 +61,19 @@ Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Der Himmel ist d
 wenn eine Wetter-Entität Sonnenschein meldet, wird er zum Taghimmel.
 Wer ihn schon als **Schlafendes Häuschen** gewählt hatte, behält die Auswahl: Der Bildschirmschoner hat nur einen
 neuen Namen.
+
+### Nachtruhe
+
+Nachts schläft das Häuschen meistens: grau, mit geschlossenen Augen und „z“, die aufsteigen. Ab und zu schaut es sich
+mitten in der Pause verschlafen mit halb offenen Augen um und schläft wieder ein. Die Pausen sind viermal so lang
+(mindestens eine Minute), und es kommen nur die leisen Auftritte **Gähnen** und **Sternschnuppe** (die nur am
+Nachthimmel); für sie wacht es dösend auf, spielt sie und schläft wieder ein. Alle anderen Auftritte warten auf den
+Morgen. Bricht die Nacht an, döst das Häuschen langsam ein; morgens wacht es mit einem Hüpfer auf. Ein laufender
+Auftritt spielt noch zu Ende. Das Wetter bleibt am Himmel wie immer; im Schlaf zeigt das Häuschen seine Stimmung nur
+leise: im Regen ein trauriger Mund, aber keine Tränen, keine Freudenhüpfer, und bei Blitzen zuckt es nur kurz.
+
+Die Nacht richtet sich nach der Uhr und der Zeitzone des Geräts: Standard ist von 22 bis 7 Uhr, auch über Mitternacht
+hinweg. Sind Beginn und Ende gleich oder ist **Nachtruhe** aus, ist das Häuschen rund um die Uhr wach.
 
 Der Bildschirmschoner braucht eine Version von Kiosk Satellite mit nativen Bildschirmschonern. Ältere Versionen bieten
 ihn nicht an und vermerken das im Log des Plugins; der Voice-Skin funktioniert dort trotzdem.
@@ -106,7 +121,9 @@ In der Gruppe **Bildschirmschoner**:
 | Einstellung | Bedeutung |
 | --- | --- |
 | Pause zwischen den Auftritten | 5 bis 120 Sekunden, Standard 15. Jede Pause ist zufällig bis zu 30 % kürzer oder länger. |
-| Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht das Häuschen nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
+| Nachtruhe | Standard an. Nachts schläft das Häuschen meistens und wacht nur selten kurz auf (siehe [Nachtruhe](#nachtruhe)). |
+| Nachtruhe ab, Nachtruhe bis | volle Stunden von 0 bis 23 Uhr nach der Uhr des Geräts, Standard 22 und 7 Uhr. Die Nacht darf über Mitternacht gehen; gleiche Stunden heißen keine Nachtruhe. |
+| Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf, Staunen, Grübeln | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht das Häuschen nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
 | Wetter-Entität | optional, Standard leer. Eine `weather`-Entität aus Home Assistant, deren Wetter der Bildschirmschoner zeigt (siehe [Wetter](#wetter)). Die Auswahl zeigt nur Wetter-Entitäten (ältere Kiosk-Satellite-Versionen zeigen alle; andere als `weather.*` werden ignoriert). |
 
 Das Häuschen folgt außerdem **Voice Satellite > Darstellung**: *Theme* (Auto, Hell, Dunkel), *Hintergrund*
@@ -154,20 +171,20 @@ python3 tools/build.py --android-platform 35
 
 `tools/render_preview.py` zeichnet das Häuschen ohne Gerät mit Java2D: einen Kontaktbogen aller Zustände und ein GIF
 einer ganzen Sprachrunde nach `dist/preview/`, dazu das Vorschaubild `assets/voice-skin.webp` und das Icon
-`assets/icon.png`. Für den Bildschirmschoner kommen ein Kontaktbogen aller Auftritte
-(`dist/preview/screensaver-acts.png`), einer aller Wetter mit der Stimmung des Häuschens
-(`dist/preview/screensaver-weather.png`), ein GIF mehrerer Auftritte mit gekürzten Pausen (`dist/preview/screensaver.gif`)
-und das Bild `docs/screensaver.webp` für diese Seite dazu; es liegt nicht unter `assets/`, damit es nicht ins Paket
+`assets/icon.png`. Für den Bildschirmschoner kommen ein Kontaktbogen aller Auftritte mit einer letzten Reihe für die
+Nachtruhe (`dist/preview/screensaver-acts.png`), einer aller Wetter mit der Stimmung des Häuschens
+(`dist/preview/screensaver-weather.png`), ein GIF mehrerer Auftritte mit gekürzten Pausen (`dist/preview/screensaver.gif`),
+ein GIF nur von Staunen und Grübeln (`dist/preview/new-acts.gif`) und das Bild `docs/screensaver.webp` für diese Seite dazu; es liegt nicht unter `assets/`, damit es nicht ins Paket
 wandert (braucht Pillow).
 
 ## Aufbau
 
 | Paket | Aufgabe |
 | --- | --- |
-| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt |
-| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen und Noten für den Bildschirmschoner; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
+| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt |
+| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`) |
 | `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
-| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht beides an seine Animation weiter |
+| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht alles an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |
 
 `HaeuschenPlugin` setzt die Teile nur zusammen. Die Tests unter `tests/` laufen ohne Gerät.

@@ -10,6 +10,9 @@ import java.util.Set;
 public final class ShowProgram {
     /** Every act, with 15 seconds of rest between them. */
     public static final ShowProgram DEFAULT = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
+    /** At night the rests are this many times as long, and at least {@link #MIN_NIGHT_PAUSE_MS}. */
+    static final int NIGHT_PAUSE_FACTOR = 4;
+    static final long MIN_NIGHT_PAUSE_MS = 60_000;
 
     private final Set<Trick> tricks;
     private final long pauseMillis;
@@ -28,4 +31,11 @@ public final class ShowProgram {
     public Set<Trick> tricks() { return tricks; }
 
     public long pauseMillis() { return pauseMillis; }
+
+    /** The program for the night's rest: only its {@link Trick#quiet() quiet} acts, with much longer rests between them. */
+    ShowProgram atNight() {
+        EnumSet<Trick> quiet = EnumSet.noneOf(Trick.class);
+        for (Trick trick : tricks) if (trick.quiet()) quiet.add(trick);
+        return new ShowProgram(quiet, Math.max(MIN_NIGHT_PAUSE_MS, pauseMillis * NIGHT_PAUSE_FACTOR));
+    }
 }

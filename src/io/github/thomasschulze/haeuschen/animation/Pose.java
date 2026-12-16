@@ -245,6 +245,7 @@ public final class Pose {
         MouthShape mouth() { return mouth; }
         float mouthOpenness() { return mouthOpenness; }
         float mouthWidth() { return mouthWidth; }
+        float eyeSmile() { return eyeSmile; }
         Accent thoughts() { return thoughts; }
 
         public Pose build() { return new Pose(this); }

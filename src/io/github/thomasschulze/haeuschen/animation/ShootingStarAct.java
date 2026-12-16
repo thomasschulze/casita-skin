@@ -31,4 +31,6 @@ final class ShootingStarAct implements Act {
     }
 
     @Override public boolean needsNightSky() { return true; }
+
+    @Override public boolean quiet() { return true; }
 }

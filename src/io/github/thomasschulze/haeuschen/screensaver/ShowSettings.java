@@ -15,29 +15,52 @@ public final class ShowSettings {
     public static final int DEFAULT_PAUSE_SECONDS = 15;
     public static final int MIN_PAUSE_SECONDS = 5;
     public static final int MAX_PAUSE_SECONDS = 120;
+    /** The manifest keys of the night's rest: whether the house mostly sleeps at night, and from and until which hour. */
+    public static final String NIGHT_REST_KEY = "nightRest";
+    public static final String NIGHT_FROM_KEY = "nightFrom";
+    public static final String NIGHT_UNTIL_KEY = "nightUntil";
+    public static final int DEFAULT_NIGHT_FROM = 22;
+    public static final int DEFAULT_NIGHT_UNTIL = 7;
 
     /** Every act on and the default pause: the same program as {@link ShowProgram#DEFAULT}. */
     public static final ShowSettings DEFAULT = from(Collections.<String, Object>emptyMap());
 
     private final ShowProgram program;
+    private final NightHours night;
 
-    private ShowSettings(ShowProgram program) { this.program = program; }
+    private ShowSettings(ShowProgram program, NightHours night) {
+        this.program = program;
+        this.night = night;
+    }
 
     /**
      * From the settings map KS passes to {@code start} and {@code configure}. A missing or bad pause keeps the
      * default and one out of range is held to the range; an act is on unless its switch, under
-     * {@link Trick#settingsKey()}, is false.
+     * {@link Trick#settingsKey()}, is false. The night's rest is on unless switched off; a missing or bad hour keeps
+     * its default, and a fraction is rounded.
      */
     public static ShowSettings from(Map<String, Object> settings) {
         Set<Trick> tricks = EnumSet.noneOf(Trick.class);
         for (Trick act : Trick.values()) {
             if (!Boolean.FALSE.equals(settings.get(act.settingsKey()))) tricks.add(act);
         }
-        return new ShowSettings(new ShowProgram(tricks, pauseSeconds(settings.get(PAUSE_KEY)) * 1000L));
+        NightHours night = Boolean.FALSE.equals(settings.get(NIGHT_REST_KEY)) ? NightHours.NONE
+                : NightHours.between(hour(settings.get(NIGHT_FROM_KEY), DEFAULT_NIGHT_FROM), hour(settings.get(NIGHT_UNTIL_KEY), DEFAULT_NIGHT_UNTIL));
+        return new ShowSettings(new ShowProgram(tricks, pauseSeconds(settings.get(PAUSE_KEY)) * 1000L), night);
     }
 
     /** What the screensaver may play: the acts that are on and the rest between them. */
     public ShowProgram program() { return program; }
+
+    /** When the house mostly sleeps: {@link NightHours#NONE} with the night's rest off. */
+    public NightHours night() { return night; }
+
+    private static int hour(Object value, int fallback) {
+        if (!(value instanceof Number)) return fallback;
+        double hour = ((Number) value).doubleValue();
+        if (Double.isNaN(hour) || hour < 0 || hour > 23.5) return fallback;
+        return (int) Math.min(23, Math.round(hour));
+    }
 
     private static int pauseSeconds(Object value) {
         if (!(value instanceof Number)) return DEFAULT_PAUSE_SECONDS;
