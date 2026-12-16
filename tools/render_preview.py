@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the skin off the kiosk: contact sheet, animated GIF, the skin picker thumbnail and the plugin icon."""
+"""Render the skin off the kiosk: contact sheet, animated GIF, the skin picker thumbnail, the plugin icon and the screensaver."""
 import argparse
 import os
 from pathlib import Path
@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory(prefix='haeuschen-preview-') as classes:
     subprocess.run([tool('javac'), '-encoding', 'UTF-8', '-d', classes, *map(str, sources)], check=True)
     frames = out / 'frames'
     shutil.rmtree(frames, ignore_errors=True)
+    shutil.rmtree(out / 'screensaver-frames', ignore_errors=True)
     subprocess.run([tool('java'), '-Djava.awt.headless=true', '-cp', classes, 'io.github.thomasschulze.haeuschen.preview.RenderPreview', str(out), str(ROOT / 'assets')], check=True)
 
 from PIL import Image  # noqa: E402  Pillow is needed only for WebP and GIF.
@@ -30,4 +31,10 @@ from PIL import Image  # noqa: E402  Pillow is needed only for WebP and GIF.
 Image.open(out / 'voice-skin.png').convert('RGB').save(ROOT / 'assets/voice-skin.webp', 'WEBP', quality=88, method=6)
 images = [Image.open(path).convert('RGB').quantize(colors=64, method=Image.Quantize.MEDIANCUT) for path in sorted(frames.glob('f*.png'))]
 images[0].save(out / 'haeuschen.gif', save_all=True, append_images=images[1:], duration=40, loop=0, optimize=True)
+# The screensaver's picture is for the README only, so it stays out of assets/, which goes into the package.
+(ROOT / 'docs').mkdir(exist_ok=True)
+Image.open(out / 'screensaver.png').convert('RGB').save(ROOT / 'docs/screensaver.webp', 'WEBP', quality=88, method=6)
+night = [Image.open(path).convert('RGB').quantize(colors=64, method=Image.Quantize.MEDIANCUT) for path in sorted((out / 'screensaver-frames').glob('f*.png'))]
+night[0].save(out / 'screensaver.gif', save_all=True, append_images=night[1:], duration=40, loop=0, optimize=True)
 print(f'Sheet: {out / "haeuschen-sheet.png"}\nGIF: {out / "haeuschen.gif"}\nThumbnail: {ROOT / "assets/voice-skin.webp"}\nIcon: {ROOT / "assets/icon.png"}')
+print(f'Screensaver: {ROOT / "docs/screensaver.webp"}\nScreensaver GIF: {out / "screensaver.gif"}')

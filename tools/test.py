@@ -23,7 +23,10 @@ except ValueError as error:
 sources = [*sorted((root / 'sdk/src').rglob('*.java')), *sorted((root / 'src').rglob('*.java')), *sorted((root / 'tests').rglob('*.java'))]
 tests = [
     'io.github.thomasschulze.haeuschen.animation.CasitaAnimatorTest',
+    'io.github.thomasschulze.haeuschen.animation.NapAnimatorTest',
     'io.github.thomasschulze.haeuschen.render.CasitaRendererTest',
+    'io.github.thomasschulze.haeuschen.render.NightSceneTest',
+    'io.github.thomasschulze.haeuschen.screensaver.CasitaScreensaverTest',
     'io.github.thomasschulze.haeuschen.skin.VoiceSkinSessionTest',
     'io.github.thomasschulze.haeuschen.skin.SkinSettingsTest',
 ]

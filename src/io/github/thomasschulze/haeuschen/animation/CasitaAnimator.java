@@ -35,6 +35,7 @@ public final class CasitaAnimator {
         gestures.put(Phase.THINKING, new ThinkingGesture());
         gestures.put(Phase.SPEAKING, new SpeakingGesture());
         gestures.put(Phase.SLEEPING, new SleepingGesture());
+        gestures.put(Phase.DOZING, new DozingGesture());
         for (Phase each : Phase.values()) {
             if (!gestures.containsKey(each)) throw new IllegalStateException("No gesture for " + each);
         }

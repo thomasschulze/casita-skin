@@ -30,6 +30,9 @@ class ManifestTests(unittest.TestCase):
         default = int(self.settings[key]['default'].lstrip('#'), 16) | 0xFF000000
         self.assertEqual(default, java_constant('render/CasitaStyle.java', 'DEFAULT_BODY_COLOR'))
 
+    def test_declares_the_screensaver(self):
+        self.assertIn('screensaver', self.manifest['capabilities'])
+
     def test_entry_class_exists(self):
         entry = self.manifest['entryClass'].replace('.', '/') + '.java'
         self.assertTrue((ROOT / 'src' / entry).is_file(), entry)

@@ -8,7 +8,7 @@ import java.util.List;
 
 public final class CasitaRendererTest {
     /** Records what is drawn, by operation and color, and the first translation. */
-    static final class Recorder implements Painter {
+    static class Recorder implements Painter {
         final List<String> calls = new ArrayList<>();
         float firstX = Float.NaN, firstY = Float.NaN;
         int depth;
