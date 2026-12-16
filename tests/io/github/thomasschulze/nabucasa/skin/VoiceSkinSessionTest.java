@@ -17,8 +17,11 @@ public final class VoiceSkinSessionTest {
         boolean older;
         /** Events this host does not have, such as voice.text before its release. */
         final Set<String> missing = new HashSet<>();
+        /** Commands this host does not know, which it refuses as Kiosk Satellite refuses unknown names. */
+        final Set<String> unknownCommands = new HashSet<>();
         public void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) {
             assert arguments.isEmpty();
+            if (unknownCommands.contains(command)) throw new IllegalArgumentException("Unknown command " + command);
             reads.put(command, callback);
         }
         public void subscribe(String event) {
@@ -62,12 +65,14 @@ public final class VoiceSkinSessionTest {
         eventsWinOverOlderReads();
         sleepsWhileVoiceSatelliteIsOff();
         stepsAsideWhenAnotherSkinIsPicked();
+        pickedAgainWaitsForTheOverlay();
         olderHostsNeverDraw();
         stepsAsideForAResultPanel();
         theResultPanelStaysUntilTheOverlayHides();
         noResultPanelWithoutAnOverlay();
         followsTheTurnWithoutVoiceText();
         aSkinPickedAgainStartsInPlace();
+        hostsWithoutAReadStillDraw();
         System.out.println("VoiceSkinSessionTest passed");
     }
 
@@ -292,10 +297,39 @@ public final class VoiceSkinSessionTest {
         VoiceSkinSession session = picked(host, state, new Looks());
         session.onEvent("ks.voice.overlay", map("overlay", "full"));
         session.onEvent("ks.voice.skin", map("selected", false));
-        // voice.overlay is no longer followed, so the session still thinks the overlay is full; a queued event arrives.
+        // A voice.text still queued from before the other skin was picked arrives.
         session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search images"), "announcement", false));
         assert !state.isResultPanelExpected() : "another skin draws the turn";
         session.onEvent("ks.voice.skin", map("selected", true));
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
         assert session.drawnLook().get() == Look.FULL && !state.isResultPanelExpected() : "picked again, it starts in place";
+    }
+
+    static void pickedAgainWaitsForTheOverlay() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        PluginHost.CommandCallback olderRead = host.reads.get("getVoiceState");
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "responding"));
+        session.onEvent("ks.voice.skin", map("selected", false));
+        assert host.overlays.isEmpty();
+        // A read from before the other skin was picked must not bring the old overlay back.
+        olderRead.onResult(true, map("enabled", true, "state", "responding", "skinSelected", true, "overlay", "full"), null);
+        session.onEvent("ks.voice.skin", map("selected", true));
+        assert host.overlays.isEmpty() && !session.drawnLook().isPresent() : "the overlay hid while another skin was picked";
+        host.reads.get("getVoiceState").onResult(true, map("enabled", true, "state", "listening", "skinSelected", true, "overlay", "docked"), null);
+        assert session.drawnLook().get() == Look.DOCKED && state.phase() == Phase.LISTENING : "the fresh read decides";
+    }
+
+    static void hostsWithoutAReadStillDraw() {
+        Host host = new Host();
+        host.unknownCommands.add("getVoiceAppearance");
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        assert host.subscriptions.containsAll(Arrays.asList(VoiceSkinSession.TURN_EVENTS));
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        assert session.drawnLook().get() == Look.FULL && state.phase() == Phase.LISTENING;
     }
 }
