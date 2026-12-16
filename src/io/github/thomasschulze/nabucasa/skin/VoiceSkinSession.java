@@ -120,9 +120,25 @@ public final class VoiceSkinSession {
                 // An event this Kiosk Satellite does not have.
             }
         }
-        if (!following) return;
+        if (!following) {
+            forgetTurn();
+            return;
+        }
         readVoiceState();
         readAppearance();
+    }
+
+    /**
+     * Forgets the overlay and the turn once their events are no longer followed, so picking the skin again waits for
+     * a fresh read or event instead of showing what was true back then. Counts as an event, so an older read that is
+     * still on its way does not bring them back.
+     */
+    private void forgetTurn() {
+        overlayEvents++;
+        stateEvents++;
+        overlay = "hidden";
+        voiceState = "idle";
+        onset.reset();
     }
 
     private void readVoiceState() {
@@ -154,8 +170,8 @@ public final class VoiceSkinSession {
                     if (ok && data instanceof Map && host != null) reply.accept((Map<?, ?>) data);
                 }
             });
-        } catch (UnsupportedOperationException olderHost) {
-            // Events alone still bring the skin up.
+        } catch (UnsupportedOperationException | IllegalArgumentException olderHost) {
+            // A Kiosk Satellite without this command; events alone still bring the skin up.
         }
     }
 

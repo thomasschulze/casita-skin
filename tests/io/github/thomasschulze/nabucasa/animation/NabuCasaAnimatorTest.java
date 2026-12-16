@@ -15,6 +15,7 @@ public final class NabuCasaAnimatorTest {
     public static void main(String[] args) {
         breathesSmoothlyAfterWeeks();
         wakeHopsOnceThenSettles();
+        wakesWithAHopAfterTheOverlayWasHidden();
         speakingMouthFollowsTheLevel();
         envelopeIsFrameRateIndependent();
         mouthBabblesWithoutReactiveLevel();
@@ -45,6 +46,22 @@ public final class NabuCasaAnimatorTest {
         float lowestThinking = 0;
         for (long ms = 2216; ms < 2700; ms += 16) lowestThinking = Math.min(lowestThinking, animator.poseAt(ms, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL).offsetY());
         assert lowestThinking > -0.03f : lowestThinking;
+    }
+
+    /** The last turn's overlay hid while it still spoke; the next turn, after a gap, wakes with a hop all the same. */
+    static void wakesWithAHopAfterTheOverlayWasHidden() {
+        NabuCasaAnimator animator = new NabuCasaAnimator(new Random(1));
+        run(animator, 0, 1000, 60, Phase.SPEAKING, 0.5f, MouthDrive.VOICE_LEVEL);
+        long next = 1000 + 30_000;
+        float lowest = 0;
+        for (long ms = next; ms < next + Hop.DURATION_MS; ms += 16) lowest = Math.min(lowest, animator.poseAt(ms, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL).offsetY());
+        assert lowest < -0.08f : "the house hops on waking: " + lowest;
+        // Speaking on to listening without a gap, as in a follow-up question, is no wake-up.
+        NabuCasaAnimator talking = new NabuCasaAnimator(new Random(1));
+        run(talking, 0, 1000, 60, Phase.SPEAKING, 0.5f, MouthDrive.VOICE_LEVEL);
+        float lowestFollowUp = 0;
+        for (long ms = 1016; ms < 1016 + Hop.DURATION_MS; ms += 16) lowestFollowUp = Math.min(lowestFollowUp, talking.poseAt(ms, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL).offsetY());
+        assert lowestFollowUp > -0.03f : lowestFollowUp;
     }
 
     static void speakingMouthFollowsTheLevel() {
