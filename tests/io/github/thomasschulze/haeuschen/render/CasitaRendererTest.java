@@ -30,6 +30,7 @@ public final class CasitaRendererTest {
 
     public static void main(String[] args) {
         drawsEachPart();
+        drawsTheScreensaversExtras();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
         mixesColors();
@@ -59,6 +60,25 @@ public final class CasitaRendererTest {
         Recorder listening = new Recorder();
         renderer.draw(listening, Pose.NEUTRAL.toBuilder().soundWaves(1, 0.5f, 0.2f).build(), style, 0, 0, 10);
         assert listening.count("strokeArc") == 1 + 6 : "three ripples on each side";
+    }
+
+    static void drawsTheScreensaversExtras() {
+        CasitaRenderer renderer = new CasitaRenderer();
+        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+
+        Recorder winking = new Recorder();
+        renderer.draw(winking, Pose.NEUTRAL.toBuilder().wink(1).build(), style, 0, 0, 10);
+        assert winking.count("oval") == 1 && winking.count("roundRect") == 1 : "one eye open, one shut: " + winking.calls;
+
+        Recorder music = new Recorder();
+        renderer.draw(music, Pose.NEUTRAL.toBuilder().notes(1, 0.3f).build(), style, 0, 0, 10);
+        assert music.count("oval") == 2 + 3 && music.count("line") == 3 * 2 : "three notes, each a head, a stem and a flag";
+
+        Recorder love = new Recorder();
+        renderer.draw(love, Pose.NEUTRAL.toBuilder().hearts(1, 0.3f).build(), style, 0, 0, 10);
+        String heart = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2);
+        assert love.calls.stream().filter(c -> c.startsWith("outline") && c.endsWith(heart)).count() == 3 : "three hearts, each one shape";
+        assert love.depth == 0;
     }
 
     static void fitsTheFigureInsideThePadding() {

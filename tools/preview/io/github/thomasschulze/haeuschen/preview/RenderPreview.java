@@ -3,10 +3,12 @@ package io.github.thomasschulze.haeuschen.preview;
 
 import io.github.thomasschulze.haeuschen.animation.CasitaAnimator;
 import io.github.thomasschulze.haeuschen.animation.MouthDrive;
-import io.github.thomasschulze.haeuschen.animation.NapAnimator;
-import io.github.thomasschulze.haeuschen.animation.NapFrame;
 import io.github.thomasschulze.haeuschen.animation.Phase;
 import io.github.thomasschulze.haeuschen.animation.Pose;
+import io.github.thomasschulze.haeuschen.animation.ShowAnimator;
+import io.github.thomasschulze.haeuschen.animation.ShowFrame;
+import io.github.thomasschulze.haeuschen.animation.ShowProgram;
+import io.github.thomasschulze.haeuschen.animation.Trick;
 import io.github.thomasschulze.haeuschen.render.CasitaRenderer;
 import io.github.thomasschulze.haeuschen.render.CasitaStyle;
 import io.github.thomasschulze.haeuschen.render.FigureFit;
@@ -19,12 +21,13 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.EnumSet;
 import java.util.Random;
 import javax.imageio.ImageIO;
 
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, an animation's frames, the skin picker thumbnail
- * and the plugin icon, and for the screensaver a still and the frames of a doze. Not part of the plugin package.
+ * and the plugin icon, and for the screensaver a still, a sheet of every act and the frames of several acts. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -32,9 +35,13 @@ public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
     private static final CasitaStyle STYLE = CasitaStyle.withBodyColor(CasitaStyle.DEFAULT_BODY_COLOR);
     private static final NightScene NIGHT = new NightScene();
-    /** The screensaver's seed: its first doze comes after about a minute. */
-    private static final long NAP_SEED = 7;
-    private static final long NAP_STEP_MS = 20;
+    /** The screensaver's seed for the GIF, its rests and the acts it plays, and how many acts the GIF shows. */
+    private static final long SHOW_SEED = 7;
+    private static final long SHOW_STEP_MS = 20;
+    private static final long SHOW_PAUSE_MS = 5000;
+    private static final int GIF_ACTS = 6;
+    /** How much of each rest the GIF keeps. */
+    private static final long GIF_REST_MS = 600;
 
     /** One scripted voice turn: wake, listen, think, speak, linger, then Voice Satellite off. */
     private static final class Script {
@@ -68,39 +75,74 @@ public final class RenderPreview {
         ImageIO.write(icon(), "png", new File(assets, "icon.png"));
         new File(previews, "screensaver-frames").mkdirs();
         writeScreensaverFrames(new File(previews, "screensaver-frames"));
+        writeActsSheet(new File(previews, "screensaver-acts.png"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
     }
 
-    /** 640 by 400: the house asleep under the stars, z's rising. */
+    /** A program of one act with short rests, to find that act quickly. */
+    private static ShowAnimator onlyThis(Trick trick, long seed) {
+        ShowAnimator animator = new ShowAnimator(new Random(seed));
+        animator.setProgram(new ShowProgram(EnumSet.of(trick), SHOW_PAUSE_MS));
+        return animator;
+    }
+
+    /** Runs the animator to {@code into} milliseconds into its first act and returns that frame. */
+    private static ShowFrame intoFirstAct(ShowAnimator animator, long into) {
+        long ms = 0;
+        while (!animator.frameAt(ms).trick().isPresent()) ms += SHOW_STEP_MS;
+        ShowFrame frame = null;
+        for (long end = ms + into; ms <= end; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
+        return frame;
+    }
+
+    /** 640 by 400: the house winking with hearts rising, under the stars. */
     private static BufferedImage screensaverStill() {
-        NapAnimator animator = new NapAnimator(new Random(NAP_SEED));
-        NapFrame frame = null;
-        for (long ms = 0; ms <= 21_000; ms += NAP_STEP_MS) frame = animator.frameAt(ms);
-        return night(640, 400, frame);
+        return night(640, 400, intoFirstAct(onlyThis(Trick.WINK, 5), 1500));
     }
 
-    /** Every 40 ms from a little before the first doze until it has fallen asleep again, at the kiosk's own pace. */
+    /** A row for every act: eight moments spread over it, on a phone-like 16:10 screen. */
+    private static void writeActsSheet(File file) throws IOException {
+        int width = 240, height = 150, columns = 8;
+        Trick[] tricks = Trick.values();
+        BufferedImage sheet = new BufferedImage(width * columns, height * tricks.length, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = sheet.createGraphics();
+        for (int row = 0; row < tricks.length; row++) {
+            ShowAnimator animator = onlyThis(tricks[row], 3);
+            long ms = 0;
+            while (!animator.frameAt(ms).trick().isPresent()) ms += SHOW_STEP_MS;
+            long start = ms, length = tricks[row].durationMillis();
+            for (int column = 0; column < columns; column++) {
+                long at = start + length * (2 * column + 1) / (2 * columns);
+                ShowFrame frame = null;
+                for (; ms <= at; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
+                g.drawImage(night(width, height, frame), column * width, row * height, null);
+            }
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", file);
+    }
+
+    /** Every 40 ms of several acts in a row, the rests between them cut to a moment, at the kiosk's own pace. */
     private static void writeScreensaverFrames(File dir) throws IOException {
-        long dozeAt = firstDoze();
-        NapAnimator animator = new NapAnimator(new Random(NAP_SEED));
-        int index = 0;
-        for (long ms = 0; ms <= dozeAt + 11_000; ms += NAP_STEP_MS) {
-            NapFrame frame = animator.frameAt(ms);
-            if (ms < dozeAt - 3000 || ms % 40 != 0) continue;
-            ImageIO.write(night(360, 240, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+        ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), SHOW_PAUSE_MS));
+        int index = 0, acts = 0;
+        long restingSince = 0;
+        boolean playing = false;
+        for (long ms = 0; acts < GIF_ACTS || playing; ms += SHOW_STEP_MS) {
+            ShowFrame frame = animator.frameAt(ms);
+            boolean now = frame.trick().isPresent();
+            if (now && !playing) acts++;
+            if (!now && playing) restingSince = ms;
+            playing = now;
+            boolean shortRest = !now && ms - restingSince < GIF_REST_MS && acts > 0;
+            if ((now || shortRest) && ms % 40 == 0) {
+                ImageIO.write(night(320, 200, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+            }
         }
     }
 
-    /** When the house first dozes, found by running the screensaver's animation with the same seed. */
-    private static long firstDoze() {
-        NapAnimator animator = new NapAnimator(new Random(NAP_SEED));
-        for (long ms = 0; ms < 600_000; ms += NAP_STEP_MS) {
-            if (animator.frameAt(ms).phase() == Phase.DOZING) return ms;
-        }
-        throw new IllegalStateException("The house never dozed");
-    }
-
-    private static BufferedImage night(int width, int height, NapFrame frame) {
+    private static BufferedImage night(int width, int height, ShowFrame frame) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
         NIGHT.draw(new Java2DPainter(g), frame, STYLE, width, height);

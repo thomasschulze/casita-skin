@@ -6,7 +6,7 @@ import java.util.Random;
 
 /**
  * The stars and the moon of the screensaver's sky. They scroll slowly to the left and come round again, so nothing
- * stays on one spot, and each star twinkles at its own pace. The same sky every time. Immutable.
+ * stays on one spot, and each star twinkles at its own pace. The moon sits high, above the house's roof. The same sky every time. Immutable.
  */
 final class StarField {
     static final int STAR_COUNT = 70;
@@ -14,7 +14,7 @@ final class StarField {
     static final float SCROLL_SECONDS = 600f;
     private static final long SEED = 20261216L;
     /** The moon's place in the sky, as a share of the width and height, and its radius as a share of the shorter side. */
-    private static final float MOON_X = 0.78f, MOON_Y = 0.2f, MOON_RADIUS = 0.045f;
+    private static final float MOON_X = 0.8f, MOON_Y = 0.1f, MOON_RADIUS = 0.04f;
 
     /** x and y as shares of the screen, radius as a share of its shorter side, twinkle period in seconds and phase as a share of it. */
     private final float[] x = new float[STAR_COUNT], y = new float[STAR_COUNT], radius = new float[STAR_COUNT];

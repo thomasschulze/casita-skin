@@ -9,6 +9,8 @@ public final class CasitaStyle {
     public static final int SLEEPING_BODY_COLOR = 0xFF595959;
     /** The casita's off-white eyes and mouth. */
     public static final int FEATURE_COLOR = 0xFFF2F4F9;
+    /** The hearts the house sends when it winks. */
+    public static final int HEART_COLOR = 0xFFFF6F91;
 
     private final int bodyColor;
 

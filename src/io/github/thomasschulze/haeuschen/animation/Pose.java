@@ -6,6 +6,11 @@ package io.github.thomasschulze.haeuschen.animation;
  * amounts from 0 to 1 unless noted. Immutable; build one with {@link Builder}.
  */
 public final class Pose {
+    /**
+     * How far the house's middle sits above its floor, in house widths: the drawing is as tall as it is wide, less a
+     * little. The lean, squash and stretch turn around the middle of the floor; this says where the middle goes.
+     */
+    public static final float MIDDLE_ABOVE_FLOOR = 0.4875f;
     /** The pose at rest: upright, eyes open, smiling, no decorations. */
     public static final Pose NEUTRAL = new Builder().build();
 

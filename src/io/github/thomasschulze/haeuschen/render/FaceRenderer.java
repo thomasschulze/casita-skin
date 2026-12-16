@@ -31,10 +31,12 @@ final class FaceRenderer {
         float radius = EYE_RADIUS * pose.eyeSize();
         for (int side = -1; side <= 1; side += 2) {
             float x = side * EYE_X + shift;
-            if (pose.eyeOpenness() < CLOSED_BELOW) {
+            // A wink shuts the right eye only.
+            float openness = side > 0 ? pose.eyeOpenness() * (1 - Easing.clamp01(pose.wink())) : pose.eyeOpenness();
+            if (openness < CLOSED_BELOW) {
                 painter.fillRoundRect(x - 0.065f, y - 0.0225f, x + 0.065f, y + 0.0225f, 0.0225f, color);
             } else {
-                float half = Math.max(0.03f, radius * pose.eyeOpenness());
+                float half = Math.max(0.03f, radius * openness);
                 painter.fillOval(x - radius, y - half, x + radius, y + half, color);
             }
         }
