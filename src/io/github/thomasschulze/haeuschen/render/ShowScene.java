@@ -31,7 +31,7 @@ public final class ShowScene {
         } else {
             painter.fillRoundRect(0, 0, width, height, 0, NightPalette.SKY);
             stars.draw(painter, width, height, seconds, look.starlight);
-            if (frame.hasShootingStar()) drawShootingStar(painter, frame.shootingStarProgress(), width, height);
+            if (frame.hasShootingStar()) drawShootingStar(painter, frame.shootingStarProgress(), look.starlight, width, height);
         }
         weather.drawSky(painter, look, flash, frame.lightningStrike(), width, height, seconds);
 
@@ -42,13 +42,13 @@ public final class ShowScene {
         weather.drawAround(painter, look, Layer.IN_FRONT, flash, width, height, seconds);
     }
 
-    /** A bright head with a fading tail, fading in and out itself as it crosses. */
-    private static void drawShootingStar(Painter painter, float progress, float width, float height) {
+    /** A bright head with a fading tail, fading in and out itself as it crosses, and dimmed like the stars by clouds. */
+    private static void drawShootingStar(Painter painter, float progress, float starlight, float width, float height) {
         float side = Math.min(width, height);
         float dx = (STAR_TO_X - STAR_FROM_X) * width, dy = (STAR_TO_Y - STAR_FROM_Y) * height;
         float length = (float) Math.hypot(dx, dy);
         float headX = STAR_FROM_X * width + dx * progress, headY = STAR_FROM_Y * height + dy * progress;
-        float tail = 0.3f * side, glow = (float) Math.sqrt(Easing.bump(progress));
+        float tail = 0.3f * side, glow = starlight * (float) Math.sqrt(Easing.bump(progress));
         for (int i = 0; i < STAR_TAIL_PIECES; i++) {
             float from = tail * i / STAR_TAIL_PIECES, to = tail * (i + 1) / STAR_TAIL_PIECES;
             int color = Colors.fade(NightPalette.SHOOTING_STAR, glow * (1 - i / (float) STAR_TAIL_PIECES) * 0.8f);

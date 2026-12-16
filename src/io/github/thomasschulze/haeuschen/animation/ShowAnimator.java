@@ -41,13 +41,16 @@ public final class ShowAnimator {
     /** The frame at {@code nowMillis}. Advances the animation to that moment. */
     public ShowFrame frameAt(long nowMillis) {
         // After a long gap, such as with the screen off, the show starts over, its clock included (see Clock).
-        if (startedAt == Long.MIN_VALUE || nowMillis - lastMillis > ShowSchedule.RESTART_AFTER_MS) startedAt = lastMillis = nowMillis;
+        if (startedAt == Long.MIN_VALUE || nowMillis - lastMillis > ShowSchedule.RESTART_AFTER_MS) {
+            startedAt = lastMillis = nowMillis;
+            schedule.restart(nowMillis, program);
+        }
         float seconds = Clock.seconds(Math.max(0, nowMillis - startedAt));
         mood.follow(weather, (nowMillis - lastMillis) / 1000f);
         lastMillis = nowMillis;
         ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather);
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
-        ShowSchedule.Cue cue = schedule.cueAt(nowMillis, program);
+        ShowSchedule.Cue cue = schedule.cueAt(nowMillis, program, weather.daytime());
         if (cue.trick == null) {
             Pose.Builder pose = casita.poseAt(nowMillis, Phase.IDLE).toBuilder();
             mood.shape(pose, seconds, 1);

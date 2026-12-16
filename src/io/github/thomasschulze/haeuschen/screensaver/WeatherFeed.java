@@ -9,7 +9,7 @@ import me.jxl.kiosk.plugins.PluginHost;
 /**
  * Follows the weather entity the user chose for the screensaver through Kiosk Satellite's entity events and keeps the
  * latest {@link Weather} for the screensaver to read. It reads that one entity's state and nothing else. Its calls
- * come on the plugin's worker; {@link #weather()} may be read from any thread.
+ * come on the plugin's worker; {@link #current()} may be read from any thread.
  */
 public final class WeatherFeed {
     /** The setting that names the weather entity, such as weather.home; empty for none. */

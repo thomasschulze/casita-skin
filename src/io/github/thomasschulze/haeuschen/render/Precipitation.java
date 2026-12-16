@@ -38,8 +38,8 @@ final class Precipitation {
     /** Of {@code count} rain streaks, those on {@code layer}'s side of the house. */
     void drawRain(Painter painter, float width, float height, float seconds, int count, Rainfall rainfall, Layer layer) {
         float side = Math.min(width, height);
-        boolean heavy = rainfall == Rainfall.HEAVY, front = layer == Layer.IN_FRONT;
-        float length = (heavy ? 0.065f : 0.045f) * side, stroke = Math.max(1, (heavy ? 0.0034f : 0.0026f) * side);
+        boolean front = layer == Layer.IN_FRONT;
+        float length = rainfall.length * side, stroke = Math.max(1, rainfall.width * side);
         for (int i = 0; i < Math.min(count, MAX); i++) {
             if (layerOf(i) != layer) continue;
             float fall = Easing.fraction(y[i] + seconds * RAIN_SPEED * pace[i]);

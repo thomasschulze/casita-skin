@@ -20,25 +20,25 @@ final class WeatherLook {
     private static final Map<Weather, WeatherLook> LOOKS;
     static {
         Map<Weather, WeatherLook> looks = new EnumMap<>(Weather.class);
-        looks.put(Weather.UNKNOWN, night().build());
-        looks.put(Weather.CLEAR_NIGHT, night().build());
-        looks.put(Weather.SUNNY, new Builder(true).build());
-        looks.put(Weather.PARTLY_CLOUDY, night().starlight(0.8f).clouds(3, 1, WeatherPalette.LIGHT_CLOUD).build());
-        looks.put(Weather.CLOUDY, night().starlight(0.35f).clouds(Clouds.MAX, 1, WeatherPalette.HEAVY_CLOUD).build());
-        looks.put(Weather.FOG, night().starlight(0.35f).fog().build());
-        looks.put(Weather.WINDY, night().clouds(2, 4, WeatherPalette.LIGHT_CLOUD).wind().build());
-        looks.put(Weather.RAIN, night().starlight(0.35f).clouds(5, 1, WeatherPalette.HEAVY_CLOUD).rain(Rainfall.LIGHT, RAIN_STREAKS).build());
-        looks.put(Weather.POURING, night().starlight(0.2f).clouds(Clouds.MAX, 1, WeatherPalette.HEAVY_CLOUD).rain(Rainfall.HEAVY, POURING_STREAKS).build());
-        looks.put(Weather.STORM, night().starlight(0.2f).clouds(Clouds.MAX, 1.5f, WeatherPalette.STORM_CLOUD).rain(Rainfall.HEAVY, STORM_STREAKS).build());
-        looks.put(Weather.HAIL, night().starlight(0.35f).clouds(Clouds.MAX, 1, WeatherPalette.HEAVY_CLOUD).hail(HAILSTONES).build());
-        looks.put(Weather.SLEET, night().starlight(0.35f).clouds(5, 1, WeatherPalette.HEAVY_CLOUD)
-                .rain(Rainfall.LIGHT, SLEET_STREAKS).snow(SLEET_SNOWFLAKES).build());
-        looks.put(Weather.SNOW, night().starlight(0.35f).clouds(4, 1, WeatherPalette.LIGHT_CLOUD).snow(SNOWFLAKES).build());
+        put(looks, Weather.UNKNOWN, sky());
+        put(looks, Weather.CLEAR_NIGHT, sky());
+        put(looks, Weather.SUNNY, sky());
+        put(looks, Weather.PARTLY_CLOUDY, sky().starlight(0.8f).clouds(3, 1, WeatherPalette.LIGHT_CLOUD));
+        put(looks, Weather.CLOUDY, sky().starlight(0.35f).clouds(Clouds.MAX, 1, WeatherPalette.HEAVY_CLOUD));
+        put(looks, Weather.FOG, sky().starlight(0.35f).fog());
+        put(looks, Weather.WINDY, sky().clouds(2, 4, WeatherPalette.LIGHT_CLOUD).wind());
+        put(looks, Weather.RAIN, sky().starlight(0.35f).clouds(5, 1, WeatherPalette.HEAVY_CLOUD).rain(Rainfall.LIGHT, RAIN_STREAKS));
+        put(looks, Weather.POURING, sky().starlight(0.2f).clouds(Clouds.MAX, 1, WeatherPalette.HEAVY_CLOUD).rain(Rainfall.HEAVY, POURING_STREAKS));
+        put(looks, Weather.STORM, sky().starlight(0.2f).clouds(Clouds.MAX, 1.5f, WeatherPalette.STORM_CLOUD).rain(Rainfall.HEAVY, STORM_STREAKS));
+        put(looks, Weather.HAIL, sky().starlight(0.35f).clouds(Clouds.MAX, 1, WeatherPalette.HEAVY_CLOUD).hail(HAILSTONES));
+        put(looks, Weather.SLEET, sky().starlight(0.35f).clouds(5, 1, WeatherPalette.HEAVY_CLOUD)
+                .rain(Rainfall.LIGHT, SLEET_STREAKS).snow(SLEET_SNOWFLAKES));
+        put(looks, Weather.SNOW, sky().starlight(0.35f).clouds(4, 1, WeatherPalette.LIGHT_CLOUD).snow(SNOWFLAKES));
         if (looks.size() != Weather.values().length) throw new IllegalStateException("Every weather needs a look");
         LOOKS = Collections.unmodifiableMap(looks);
     }
 
-    /** A blue day sky with the sun instead of the night with its stars and moon. */
+    /** A blue day sky with the sun instead of the night with its stars and moon, as {@link Weather#daytime()} says. */
     final boolean day;
     /** How much of the stars and the moon shows through, 0 to 1. */
     final float starlight;
@@ -53,8 +53,8 @@ final class WeatherLook {
     final boolean fog;
     final boolean wind;
 
-    private WeatherLook(Builder b) {
-        day = b.day;
+    private WeatherLook(Weather weather, Builder b) {
+        day = weather.daytime();
         starlight = b.starlight;
         clouds = b.clouds;
         cloudPace = b.cloudPace;
@@ -69,10 +69,14 @@ final class WeatherLook {
 
     static WeatherLook of(Weather weather) { return LOOKS.get(weather); }
 
-    private static Builder night() { return new Builder(false); }
+    /** Puts {@code weather}'s look in the table; whether it is day comes from the weather itself. */
+    private static void put(Map<Weather, WeatherLook> looks, Weather weather, Builder look) {
+        looks.put(weather, new WeatherLook(weather, look));
+    }
+
+    private static Builder sky() { return new Builder(); }
 
     private static final class Builder {
-        private final boolean day;
         private float starlight = 1;
         private int clouds;
         private float cloudPace = 1;
@@ -84,8 +88,6 @@ final class WeatherLook {
         private boolean fog;
         private boolean wind;
 
-        Builder(boolean day) { this.day = day; }
-
         Builder starlight(float amount) { starlight = amount; return this; }
         Builder clouds(int count, float pace, int color) { clouds = count; cloudPace = pace; cloudColor = color; return this; }
         Builder rain(Rainfall how, int streaks) { rainfall = how; rainStreaks = streaks; return this; }
@@ -94,6 +96,5 @@ final class WeatherLook {
         Builder fog() { fog = true; return this; }
         Builder wind() { wind = true; return this; }
 
-        WeatherLook build() { return new WeatherLook(this); }
     }
 }

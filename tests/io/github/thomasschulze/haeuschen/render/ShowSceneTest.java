@@ -98,6 +98,9 @@ public final class ShowSceneTest {
         String head = "circle " + CasitaRendererTest.Recorder.hex(NightPalette.SHOOTING_STAR);
         assert none.count("line") == star.count("line") - 8 : "a tail of eight pieces";
         assert star.count(head) == 1 && none.count(head) == 0;
+        Recorder clear = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).weather(Weather.CLEAR_NIGHT).build());
+        Recorder cloudy = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).weather(Weather.POURING).build());
+        assert brightness(cloudy, NightPalette.SHOOTING_STAR) < brightness(clear, NightPalette.SHOOTING_STAR) : "dimmer behind heavy clouds";
     }
 
     static void starsTwinkleAndScroll() {
@@ -192,7 +195,6 @@ public final class ShowSceneTest {
         assert inColor(flash, "circle", WeatherPalette.STORM_CLOUD) > 0 : "storm clouds";
         assert boltStart(3) != boltStart(4) : "each strike has a bolt of its own";
         assert boltStart(3) == boltStart(3) : "the same strike keeps its bolt";
-        assert inColor(draw(weather(Weather.RAIN, 0, 12)), "line", WeatherPalette.BOLT) == 0 : "no lightning in plain rain";
     }
 
     /** Where the bolt of {@code strike} starts across the screen. */

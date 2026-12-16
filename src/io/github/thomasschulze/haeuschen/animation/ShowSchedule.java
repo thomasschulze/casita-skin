@@ -11,7 +11,10 @@ import java.util.Random;
  * to its end even if the program drops it meanwhile. Ask it in time order. Not thread safe.
  */
 final class ShowSchedule {
-    /** After a longer gap, such as with the screen off, the show starts over with a rest instead of catching up. */
+    /**
+     * After a longer gap, such as with the screen off, the show starts over with a rest instead of catching up;
+     * {@link ShowAnimator} decides that and calls {@link #restart}.
+     */
     static final long RESTART_AFTER_MS = 60_000;
     /** Each rest is the program's pause times 0.7 to 1.3. */
     static final float PAUSE_SPREAD = 0.3f;
@@ -37,14 +40,20 @@ final class ShowSchedule {
 
     ShowSchedule(Random random) { this.random = random; }
 
-    Cue cueAt(long nowMillis, ShowProgram program) {
-        if (endsAt == Long.MIN_VALUE || nowMillis - endsAt > RESTART_AFTER_MS) rest(nowMillis, program);
+    /** Starts over at {@code nowMillis} with a rest, such as after a long gap with the screen off. */
+    void restart(long nowMillis, ShowProgram program) {
+        rest(nowMillis, program);
+    }
+
+    /** What plays at {@code nowMillis}; by {@code daytime} acts that need the night sky are not picked. */
+    Cue cueAt(long nowMillis, ShowProgram program, boolean daytime) {
+        if (endsAt == Long.MIN_VALUE) rest(nowMillis, program);
         while (nowMillis >= endsAt) {
             if (playing != null) {
                 last = playing;
                 rest(endsAt, program);
             } else {
-                Trick next = pick(program);
+                Trick next = pick(program, daytime);
                 if (next == null) {
                     rest(endsAt, program);
                 } else {
@@ -64,9 +73,12 @@ final class ShowSchedule {
         endsAt = fromMillis + Math.max(1, (long) (program.pauseMillis() * spread));
     }
 
-    /** A random act of the program, not the last one if there is another; null when the program has none. */
-    private Trick pick(ShowProgram program) {
+    /**
+     * A random act of the program that suits the sky, not the last one if there is another; null when there is none.
+     */
+    private Trick pick(ShowProgram program, boolean daytime) {
         List<Trick> choices = new ArrayList<>(program.tricks());
+        if (daytime) choices.removeIf(Trick::needsNightSky);
         if (choices.size() > 1) choices.remove(last);
         return choices.isEmpty() ? null : choices.get(random.nextInt(choices.size()));
     }

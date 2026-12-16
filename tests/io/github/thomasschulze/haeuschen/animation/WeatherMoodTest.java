@@ -19,6 +19,7 @@ public final class WeatherMoodTest {
         theMouthTurnsOnlyHalfWayIn();
         stormFlinchesWithTheLightning();
         lightningStrikesNowAndThen();
+        onlyStormsHaveLightning();
         actsPlayOnInAnyWeather();
         refusesNoWeather();
         System.out.println("WeatherMoodTest passed");
@@ -173,6 +174,16 @@ public final class WeatherMoodTest {
         }
         assert strikes >= 20 && strikes <= 60 : "every 4 to 12 seconds: " + strikes;
         assert brightest > 0.95f;
+    }
+
+    static void onlyStormsHaveLightning() {
+        for (Weather weather : Weather.values()) {
+            if (weather == Weather.STORM) continue;
+            ShowAnimator animator = resting(weather, 9);
+            for (long ms = 0; ms < 30_000; ms += STEP_MS) {
+                assert animator.frameAt(ms).lightningFlash() == 0 : weather + " has no lightning";
+            }
+        }
     }
 
     static void actsPlayOnInAnyWeather() {

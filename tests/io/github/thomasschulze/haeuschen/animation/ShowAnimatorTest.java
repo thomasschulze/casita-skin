@@ -15,6 +15,7 @@ public final class ShowAnimatorTest {
         restsAllAlongWithoutActs();
         followsAProgramChangeAfterTheCurrentAct();
         startsOverAfterALongGap();
+        byDayNoShootingStar();
         everyActStartsAndEndsAtRest();
         flipTurnsAFullCircleAboutTheMiddle();
         chatListensThinksAndTalks();
@@ -34,7 +35,7 @@ public final class ShowAnimatorTest {
         List<Trick> played = new ArrayList<>();
         Trick previous = null;
         for (long ms = fromMs; ms < fromMs + minutes * 60_000L; ms += 100) {
-            Trick now = schedule.cueAt(ms, program).trick;
+            Trick now = schedule.cueAt(ms, program, false).trick;
             if (now != null && now != previous) played.add(now);
             previous = now;
         }
@@ -46,7 +47,7 @@ public final class ShowAnimatorTest {
             ShowSchedule schedule = new ShowSchedule(new Random(seed));
             ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK), 10_000);
             long first = -1;
-            for (long ms = 0; first < 0; ms += 10) if (schedule.cueAt(ms, program).trick != null) first = ms;
+            for (long ms = 0; first < 0; ms += 10) if (schedule.cueAt(ms, program, false).trick != null) first = ms;
             assert first >= 7000 && first <= 13_010 : "the first act comes after one rest: " + first;
         }
     }
@@ -74,10 +75,10 @@ public final class ShowAnimatorTest {
         ShowProgram all = ShowProgram.DEFAULT, winkOnly = new ShowProgram(EnumSet.of(Trick.WINK), 5000);
         long ms = 0;
         Trick playing = null;
-        while (playing == null) playing = schedule.cueAt(ms += 50, all).trick;
+        while (playing == null) playing = schedule.cueAt(ms += 50, all, false).trick;
         Trick before = playing;
         // The act that began plays to its end, then only winks follow.
-        while (schedule.cueAt(ms, winkOnly).trick == before && before != Trick.WINK) ms += 50;
+        while (schedule.cueAt(ms, winkOnly, false).trick == before && before != Trick.WINK) ms += 50;
         List<Trick> after = acts(schedule, winkOnly, ms, 3);
         assert !after.isEmpty() && new java.util.HashSet<>(after).equals(Collections.singleton(Trick.WINK)) : after;
     }
@@ -85,9 +86,41 @@ public final class ShowAnimatorTest {
     static void startsOverAfterALongGap() {
         ShowSchedule schedule = new ShowSchedule(new Random(5));
         ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK), 5000);
-        schedule.cueAt(0, program);
-        ShowSchedule.Cue cue = schedule.cueAt(10 * 60 * 60_000L, program);
-        assert cue.trick == null && cue.intoMillis == 0 : "rests again after hours with the screen off";
+        long ms = 0;
+        while (schedule.cueAt(ms, program, false).trick == null) ms += 50;
+        schedule.restart(ms + 10, program);
+        ShowSchedule.Cue cue = schedule.cueAt(ms + 10, program, false);
+        assert cue.trick == null && cue.intoMillis == 0 : "a restart begins with a rest";
+
+        ShowAnimator animator = new ShowAnimator(new Random(5));
+        animator.setProgram(program);
+        long at = 0;
+        while (!animator.frameAt(at).trick().isPresent()) at += 16;
+        ShowFrame later = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1000);
+        assert !later.trick().isPresent() && later.seconds() == 0 : "after a long gap the show and its clock start over with a rest";
+        ShowFrame next = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1016);
+        assert !next.trick().isPresent() && Math.abs(next.seconds() - 0.016f) < 1e-4f : "0 ms into that rest, then on";
+    }
+
+    static void byDayNoShootingStar() {
+        ShowAnimator sunny = new ShowAnimator(new Random(8));
+        sunny.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 5000));
+        sunny.setWeather(Weather.SUNNY);
+        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
+        for (long ms = 0; ms < 30 * 60_000L; ms += 50) sunny.frameAt(ms).trick().ifPresent(played::add);
+        assert !played.contains(Trick.SHOOTING_STAR) : "no wishing on a star the day sky does not show";
+        assert played.size() == Trick.values().length - 1 : "every other act plays by day: " + played;
+
+        ShowAnimator onlyStars = new ShowAnimator(new Random(8));
+        onlyStars.setProgram(new ShowProgram(EnumSet.of(Trick.SHOOTING_STAR), 5000));
+        onlyStars.setWeather(Weather.SUNNY);
+        long ms = 0;
+        for (; ms < 60_000; ms += 50) assert !onlyStars.frameAt(ms).trick().isPresent() : "by day it only rests";
+        onlyStars.setWeather(Weather.CLEAR_NIGHT);
+        boolean wished = false;
+        for (long end = ms + 30_000; ms < end; ms += 50) wished |= onlyStars.frameAt(ms).trick().isPresent();
+        assert wished : "at night the shooting star comes";
+        assert Trick.SHOOTING_STAR.needsNightSky() && !Trick.DANCE.needsNightSky();
     }
 
     /** Drives one act from start to end and returns its frames. */
@@ -239,6 +272,7 @@ public final class ShowAnimatorTest {
         for (Runnable bad : Arrays.<Runnable>asList(
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).sway(1.5f).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(1.5f).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(-0.5f).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(-1).build(),
                 () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Trick.class), 0))) {

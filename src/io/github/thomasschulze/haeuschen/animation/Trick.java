@@ -36,6 +36,9 @@ public enum Trick {
     /** The key of the act's switch in the plugin's settings, as the manifest declares it. */
     public String settingsKey() { return settingsKey; }
 
+    /** Whether the act needs the night sky, so the show leaves it out by day. */
+    public boolean needsNightSky() { return act.needsNightSky(); }
+
     /** How long the act takes. */
     public long durationMillis() { return act.durationMillis(); }
 

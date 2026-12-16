@@ -29,4 +29,6 @@ final class ShootingStarAct implements Act {
         if (wish > 0.2f) pose.eyeOpenness(0).mouth(MouthShape.SMILE);
         pose.scale(pose.scaleX(), pose.scaleY() * (1 + 0.03f * wish));
     }
+
+    @Override public boolean needsNightSky() { return true; }
 }

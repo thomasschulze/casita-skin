@@ -80,7 +80,9 @@ public final class ShowFrame {
             if (pose == null) throw new IllegalArgumentException("pose is required");
             if (weather == null) throw new IllegalArgumentException("weather is required");
             if (!(sway >= -1 && sway <= 1)) throw new IllegalArgumentException("sway must be -1 to 1, was " + sway);
-            if (!(shootingStar <= 1)) throw new IllegalArgumentException("shootingStar must be at most 1, was " + shootingStar);
+            if (shootingStar != NO_SHOOTING_STAR && !(shootingStar >= 0 && shootingStar <= 1)) {
+                throw new IllegalArgumentException("shootingStar must be 0 to 1 or NO_SHOOTING_STAR, was " + shootingStar);
+            }
             if (!(seconds >= 0)) throw new IllegalArgumentException("seconds must not be negative, was " + seconds);
             if (!(lightningFlash >= 0 && lightningFlash <= 1)) throw new IllegalArgumentException("lightning must be 0 to 1, was " + lightningFlash);
             return new ShowFrame(this);
