@@ -31,9 +31,9 @@ liefert Kiosk Satellite keinen Pegel; dann spricht das Häuschen mit künstliche
 ## Bildschirmschoner
 
 Die **Häuschen-Show** zeigt das Häuschen genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
-Farbe schwebend wie dort vor einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel. Zwischen den
-Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die Augen wandern. Nach jeder
-Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
+Farbe schwebend wie dort vor einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel, die still oben
+rechts steht. Zwischen den Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die
+Augen wandern. Nach jeder Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
 
 | Auftritt | Was passiert |
 | --- | --- |
@@ -49,9 +49,9 @@ Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
 
 ![Häuschen-Show beim Zwinkern](docs/screensaver.webp)
 
-Gegen Einbrennen wiegt sich das ganze Häuschen sehr langsam ein Stück nach links und rechts, und der Himmel zieht in
-zehn Minuten einmal vorbei. Wer mehr Schutz will, schaltet in Kiosk Satellite zusätzlich die Pixelverschiebung des
-Bildschirmschoners ein.
+Gegen Einbrennen wiegt sich das ganze Häuschen sehr langsam ein Stück nach links und rechts, und die Sterne ziehen in
+zehn Minuten einmal vorbei. Sonne und Mond stehen still. Wer mehr Schutz will, schaltet in Kiosk Satellite zusätzlich
+die Pixelverschiebung des Bildschirmschoners ein.
 
 Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Häuschen-Show (Häuschen)**,
 auch in einem Zeitplan-Eintrag. Wann er startet, wie hell er ist und wodurch er endet, bestimmt wie immer Kiosk
@@ -71,7 +71,7 @@ nicht erreichbar ist oder die Entität keinen Zustand hat, bleibt es beim Sterne
 
 | Wetter in Home Assistant | Himmel | Häuschen |
 | --- | --- | --- |
-| `sunny` | Taghimmel in Hellblau mit Sonne und sich langsam drehenden Strahlen | fröhlich |
+| `sunny` | Taghimmel in Hellblau mit Sonne | fröhlich |
 | `snowy` | Schneeflocken tanzen herab, ein paar helle Wolken | fröhlich, schaut den Flocken nach |
 | `rainy`, `pouring` | dunkle Wolken und Regen, bei `pouring` dichter und kräftiger | traurig |
 | `lightning`, `lightning-rainy` | Gewitter: viele Wolken, Regen, Blitze erhellen den Himmel | traurig, zuckt bei jedem Blitz zusammen |

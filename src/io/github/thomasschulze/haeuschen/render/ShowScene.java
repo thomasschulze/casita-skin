@@ -27,7 +27,7 @@ public final class ShowScene {
         WeatherLook look = WeatherLook.of(frame.weather());
         float seconds = frame.seconds(), flash = frame.lightningFlash();
         if (look.day) {
-            day.draw(painter, width, height, seconds);
+            day.draw(painter, width, height);
         } else {
             painter.fillRoundRect(0, 0, width, height, 0, NightPalette.SKY);
             stars.draw(painter, width, height, seconds, look.starlight);

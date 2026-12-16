@@ -39,6 +39,8 @@ public final class ShowSceneTest {
         theHouseFloatsWithoutGround();
         drawsAShootingStarOnlyWhileOneCrosses();
         starsTwinkleAndScroll();
+        sunAndMoonStayPut();
+        sunAndMoonClearTheRoofAndTheShootingStar();
         sunshineIsADaySkyWithTheSun();
         rainFallsBehindAndInFrontOfTheHouse();
         snowFalls();
@@ -110,8 +112,72 @@ public final class ShowSceneTest {
         int twinkled = 0;
         for (int i = 0; i < StarField.STAR_COUNT; i++) if (!a.circleColors.get(i).equals(b.circleColors.get(i))) twinkled++;
         assert twinkled > StarField.STAR_COUNT / 2 : "stars twinkle: " + twinkled;
-        assert a.circles.get(0)[0] != b.circles.get(0)[0] : "the sky moves";
+        assert a.circles.get(0)[0] != b.circles.get(0)[0] : "the stars move";
         assert a.circles.get(0)[1] == b.circles.get(0)[1] : "sideways only";
+    }
+
+    static void sunAndMoonStayPut() {
+        for (Weather weather : new Weather[] {Weather.CLEAR_NIGHT, Weather.SUNNY}) {
+            Recorder first = draw(weather(weather, 0, 0));
+            for (float seconds : new float[] {1.5f, 45, 300, 3000, 60000}) {
+                Recorder later = draw(weather(weather, 0, seconds));
+                int body = weather.daytime() ? WeatherPalette.SUN : NightPalette.MOON;
+                assert circle(first, body) != null && java.util.Arrays.equals(circle(first, body), circle(later, body)) : weather + " at " + seconds;
+                assert first.calls.stream().filter(c -> c.startsWith("line")).collect(java.util.stream.Collectors.toList())
+                        .equals(later.calls.stream().filter(c -> c.startsWith("line")).collect(java.util.stream.Collectors.toList()))
+                        : "the rays stay still too";
+            }
+            Recorder night = draw(weather(Weather.CLEAR_NIGHT, 0, 300));
+            int last = night.circleColors.size() - 1;
+            float[] moon = night.circles.get(last - 1), cut = night.circles.get(last);
+            assert night.circleColors.get(last) == NightPalette.SKY && cut[0] > moon[0] && cut[1] < moon[1] && cut[2] < moon[2]
+                    : "the crescent's cut stays on the upper right";
+        }
+    }
+
+    /** At every usual screen shape, the sun with its rays and the moon keep off the roof, also as the house sways, and off the shooting star's path. */
+    static void sunAndMoonClearTheRoofAndTheShootingStar() {
+        int[][] screens = {{1280, 800}, {800, 480}, {1920, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280}, {1080, 1920}, {600, 1024}};
+        for (int[] screen : screens) {
+            float w = screen[0], h = screen[1], side = Math.min(w, h);
+            float[] sun = circle(drawAt(weather(Weather.SUNNY, 0, 3), w, h), WeatherPalette.SUN);
+            float[] moon = circle(drawAt(weather(Weather.CLEAR_NIGHT, 0, 3), w, h), NightPalette.MOON);
+            for (float sway : new float[] {-1, 0, 1}) {
+                FigureFit fit = FigureFit.within(0, 0, w, h, FigureFit.FULL_SCREEN_PADDING)
+                        .shiftedBy(sway * side * FigureFit.FULL_SCREEN_PADDING * ShowScene.SWAY_SHARE);
+                assert offTheRoof(fit, sun[0], sun[1]) > sun[2] * 2 : "the sun's rays clear the roof at " + w + "x" + h;
+                assert offTheRoof(fit, moon[0], moon[1]) > moon[2] : "the moon clears the roof at " + w + "x" + h;
+            }
+            for (int step = 0; step <= 50; step++) {
+                Recorder star = drawAt(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(step / 50f).weather(Weather.CLEAR_NIGHT).build(), w, h);
+                float[] head = circle(star, NightPalette.SHOOTING_STAR);
+                if (head == null) continue;
+                // 1.4 radii: the crescent's cut reaches that far toward the path.
+                assert Math.hypot(head[0] - moon[0], head[1] - moon[1]) > moon[2] * 1.4f + head[2] : "the shooting star passes the moon at " + w + "x" + h;
+            }
+        }
+    }
+
+    /** How far the point is from the roof's two slopes. */
+    static double offTheRoof(FigureFit fit, float x, float y) {
+        float house = fit.houseWidth();
+        float tipX = fit.centerX(), tipY = fit.centerY() + CasitaGeometry.ROOF_TIP_Y * house, eaveY = fit.centerY() + CasitaGeometry.EAVE_Y * house;
+        float half = CasitaGeometry.HALF_WIDTH * house;
+        return Math.min(toSegment(x, y, tipX, tipY, tipX - half, eaveY), toSegment(x, y, tipX, tipY, tipX + half, eaveY));
+    }
+
+    static double toSegment(float px, float py, float ax, float ay, float bx, float by) {
+        float dx = bx - ax, dy = by - ay;
+        float t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+        return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+    }
+
+    /** The first circle drawn in {@code color}, whatever its opacity, or null. */
+    static float[] circle(Recorder recorder, int color) {
+        for (int i = 0; i < recorder.circles.size(); i++) {
+            if ((recorder.circleColors.get(i) & 0xFFFFFF) == (color & 0xFFFFFF)) return recorder.circles.get(i);
+        }
+        return null;
     }
 
     static ShowFrame weather(Weather weather, float lightning, float seconds) {
@@ -119,8 +185,12 @@ public final class ShowSceneTest {
     }
 
     static Recorder draw(ShowFrame frame) {
+        return drawAt(frame, 1280, 800);
+    }
+
+    static Recorder drawAt(ShowFrame frame, float width, float height) {
         Recorder recorder = new Recorder();
-        new ShowScene().draw(recorder, frame, STYLE, 1280, 800);
+        new ShowScene().draw(recorder, frame, STYLE, width, height);
         assert recorder.depth == 0 : "every save is restored";
         return recorder;
     }
