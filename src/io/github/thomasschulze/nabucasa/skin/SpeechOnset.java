@@ -4,30 +4,43 @@ package io.github.thomasschulze.nabucasa.skin;
 /**
  * Tells when the answer becomes audible while Voice Satellite still says {@code processing}. KS can report
  * {@code responding} only once the answer already plays, but the voice level follows the answer at once. The
- * microphone's last level may still ring when processing starts, so speech counts only after the level was quiet
+ * microphone's last level may still ring when a new state starts, so speech counts only after the level was silent
  * and rose again. Without levels, as with the reactive bar off, it never hears anything.
  */
 final class SpeechOnset {
     /** At or below this the level counts as silence. */
-    static final float QUIET = 0.05f;
+    static final float SILENCE_LEVEL = 0.05f;
     /** At or above this, after silence, the level counts as speech. */
-    static final float VOICED = 0.15f;
-    private boolean armed;
+    static final float SPEECH_LEVEL = 0.15f;
+    private float lastLevel;
+    private boolean armed = true;
     private boolean heard;
 
-    /** Starts listening afresh, as when a new voice state begins; {@code lastLevel} is the level heard before. */
-    void restart(float lastLevel) {
-        armed = lastLevel <= QUIET;
+    /** Listens afresh, as when a new voice state begins. A level still ringing from before must fall silent first. */
+    void restart() {
+        armed = lastLevel <= SILENCE_LEVEL;
         heard = false;
     }
 
-    /** Follows one level and says whether speech was heard since the last restart. */
-    boolean hear(float level) {
-        if (level <= QUIET) armed = true;
-        else if (armed && level >= VOICED) heard = true;
-        return heard;
+    /** Forgets everything, as when a new session starts: silent and ready to hear. */
+    void reset() {
+        lastLevel = 0;
+        armed = true;
+        heard = false;
+    }
+
+    /** Follows one level and says whether speech starts with it: true once per restart, at the first spoken level. */
+    boolean startsSpeech(float level) {
+        lastLevel = level;
+        if (level <= SILENCE_LEVEL) {
+            armed = true;
+            return false;
+        }
+        if (heard || !armed || level < SPEECH_LEVEL) return false;
+        heard = true;
+        return true;
     }
 
     /** Whether speech was heard since the last restart. */
-    boolean heard() { return heard; }
+    boolean speechHeard() { return heard; }
 }
