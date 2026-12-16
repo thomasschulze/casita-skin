@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.nabucasa.animation;
+
+import java.util.Random;
+
+/**
+ * Animates the screensaver: the house rests as it does in the voice skin, breathing, blinking and looking about, and
+ * now and then plays one of the program's acts. The whole house sways slowly from side to side, and it feels the
+ * weather: sad in the rain, happy in sunshine and snow (see {@link MoodOverlay}). During the night rest it mostly
+ * sleeps (see {@link NightRest}): it rests
+ * asleep, peeks around now and then, and wakes gently only for the quiet acts (see {@link Trick#playsDuringNightRest()}). Pure Java
+ * and deterministic for a given {@link Random}. It keeps state between frames, so ask it for frames in time order.
+ * Not thread safe: call it from the drawing thread only.
+ */
+public final class ShowAnimator {
+    /** How long the mood takes to hand the eyes to an act and to take them back. */
+    static final long CALM_EASE_MS = 500;
+    private final NabuCasaAnimator nabuCasa;
+    private final ShowSchedule schedule;
+    private final MoodOverlay mood = new MoodOverlay();
+    private ShowProgram program = ShowProgram.DEFAULT;
+    private ShowProgram nightProgram = ShowProgram.DEFAULT.forNightRest();
+    private Weather weather = Weather.UNKNOWN;
+    private final NightRest nightRest = new NightRest();
+    private boolean nightRestWanted;
+    private long startedAt = Long.MIN_VALUE;
+    private long lastMillis;
+
+    public ShowAnimator(Random random) {
+        nabuCasa = new NabuCasaAnimator(random);
+        schedule = new ShowSchedule(random);
+    }
+
+    /** The acts to pick from and the rest between them, from the next frame on. {@link ShowProgram#DEFAULT} at first. */
+    public void setProgram(ShowProgram program) {
+        if (program == null) throw new IllegalArgumentException("program is required");
+        if (program != this.program) nightProgram = program.forNightRest();
+        this.program = program;
+    }
+
+    /** The weather to show and feel, from the next frame on; the house's mood follows it over a second or two. {@link Weather#UNKNOWN} at first. */
+    public void setWeather(Weather weather) {
+        if (weather == null) throw new IllegalArgumentException("weather is required");
+        this.weather = weather;
+    }
+
+    /**
+     * Whether the night rest is on, from the next frame on: the house mostly sleeps, with rests {@link
+     * ShowProgram#forNightRest() four times as long, but at least a minute,} and only the acts that {@link
+     * Trick#playsDuringNightRest() play during it}. It falls asleep, and when the night rest ends wakes with a hop.
+     * Off at first.
+     */
+    public void setNightRest(boolean nightRest) { nightRestWanted = nightRest; }
+
+    /** The frame at {@code nowMillis}. Advances the animation to that moment. */
+    public ShowFrame frameAt(long nowMillis) {
+        ShowProgram current = nightRestWanted ? nightProgram : program;
+        // After a long gap, such as with the screen off, the show starts over, its clock included (see Clock).
+        if (startedAt == Long.MIN_VALUE || nowMillis - lastMillis > ShowSchedule.RESTART_AFTER_MS) {
+            startedAt = lastMillis = nowMillis;
+            nightRest.reset(nightRestWanted);
+            schedule.restart(nowMillis, current);
+        }
+        float seconds = Clock.seconds(Math.max(0, nowMillis - startedAt));
+        mood.follow(weather, (nowMillis - lastMillis) / 1000f);
+        lastMillis = nowMillis;
+        ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather);
+        if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
+        ShowSchedule.Cue cue = schedule.cueAt(nowMillis, current, weather.daytime());
+        // When the night rest begins or ends, a rest starts over as the new kind; an act plays to its end first.
+        if (nightRest.update(nightRestWanted, nowMillis) && cue.trick == null) {
+            schedule.restart(nowMillis, current);
+            cue = schedule.cueAt(nowMillis, current, weather.daytime());
+        }
+        if (cue.trick == null) {
+            Phase phase = nightRest.restPhase(nowMillis, cue.intoMillis, cue.lengthMillis);
+            boolean asleep = asleep(phase);
+            Pose.Builder pose = nabuCasa.poseAt(nowMillis, phase).toBuilder();
+            mood.shape(pose, seconds, 1, asleep);
+            if (!asleep) {
+                mood.hopDuringRest(pose, cue.intoMillis, cue.lengthMillis);
+                nightRest.morningHop(pose, nowMillis);
+            }
+            return frame.pose(pose.build()).build();
+        }
+        Act act = cue.trick.act();
+        long into = cue.intoMillis;
+        Phase phase = nightRest.actPhase(act.phaseAt(into), into, cue.lengthMillis);
+        Pose.Builder pose = nabuCasa.poseAt(nowMillis, phase, act.levelAt(into), MouthDrive.VOICE_LEVEL).toBuilder();
+        act.shape(into, pose);
+        float calm = 1 - Easing.window(into, cue.lengthMillis, CALM_EASE_MS, CALM_EASE_MS);
+        mood.shape(pose, seconds, calm, asleep(phase));
+        return frame.trick(cue.trick).pose(pose.build()).shootingStar(act.shootingStarAt(into)).build();
+    }
+
+    /** Whether the house sleeps or dozes in {@code phase}, when the weather's mood shows only a little. */
+    private static boolean asleep(Phase phase) {
+        return phase == Phase.SLEEPING || phase == Phase.DOZING;
+    }
+
+    private static float sway(float seconds) {
+        return 2 * DriftPath.xAt(seconds) - 1;
+    }
+}

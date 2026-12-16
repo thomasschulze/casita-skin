@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.nabucasa.render;
+
+/** The colors of the little house. Immutable. */
+public final class NabuCasaStyle {
+    /** The blue of the ESP32-S3-Box casita, the house's color unless the user picks another. */
+    public static final int DEFAULT_BODY_COLOR = 0xFF18BCF2;
+    /** Nabu Casa's grey while it sleeps. */
+    public static final int SLEEPING_BODY_COLOR = 0xFF595959;
+    /** Nabu Casa's off-white eyes and mouth. */
+    public static final int FEATURE_COLOR = 0xFFF2F4F9;
+    /** The hearts the house sends when it winks. */
+    public static final int HEART_COLOR = 0xFFFF6F91;
+    /** The tear the house cries in the rain: a pale, watery blue. */
+    public static final int TEAR_COLOR = 0xFFCFEFFF;
+    /** The glints that burst out when the house is amazed: a warm gold that shows on the night and the day sky. */
+    public static final int SPARKLE_COLOR = 0xFFFFD23F;
+    /** The steam that puffs from the roof while the house thinks very hard. */
+    public static final int STEAM_COLOR = 0xFFEEF2F6;
+    /** The light bulb of an idea, its soft glow and its screw base. */
+    public static final int BULB_COLOR = 0xFFFFE45C;
+    public static final int BULB_GLOW = 0xFFFFF2A8;
+    public static final int BULB_BASE = 0xFFB9C2CF;
+
+    private final int bodyColor;
+
+    private NabuCasaStyle(int bodyColor) { this.bodyColor = bodyColor; }
+
+    /** Nabu Casa's own colors with the house painted {@code bodyColor}. */
+    public static NabuCasaStyle withBodyColor(int bodyColor) { return new NabuCasaStyle(bodyColor); }
+
+    public int bodyColor() { return bodyColor; }
+    public int sleepingBodyColor() { return SLEEPING_BODY_COLOR; }
+    public int featureColor() { return FEATURE_COLOR; }
+
+    /** The house color for a pose that is {@code sleepiness} asleep, 0 to 1. */
+    public int bodyColorAt(float sleepiness) { return Colors.mix(bodyColor, SLEEPING_BODY_COLOR, sleepiness); }
+}
