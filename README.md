@@ -1,22 +1,22 @@
-# Häuschen – Voice-Skin für Kiosk Satellite
+# Nabu Casa – Voice-Skin für Kiosk Satellite
 
 Ein Plugin für [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite), das den Sprachassistenten als
-animiertes Häuschen zeigt. Es sieht aus wie das Häuschen („Casita“) der ESP32-S3-Box und zeigt wie der eingebaute Skin
+animiertes Haus namens Nabu Casa zeigt. Es sieht aus wie die „Casita“ der ESP32-S3-Box und zeigt wie der eingebaute Skin
 **Nur Stimme** (*Voice Only*) keinen Text, nur die Figur: im Vollbild so groß, wie der Bildschirm erlaubt, angedockt
 als kleine Karte am unteren Rand.
 
-Das Häuschen bewegt beim Sprechen den Mund zur Antwort und macht zu jedem Schritt eine passende Geste. Dazu bringt
-das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem das Häuschen unter Sternen schwebt, zwischendurch
+Nabu Casa bewegt beim Sprechen den Mund zur Antwort und macht zu jedem Schritt eine passende Geste. Dazu bringt
+das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem Nabu Casa unter Sternen schwebt, zwischendurch
 kleine Auftritte hat und auf Wunsch das [Wetter](#wetter) zeigt und mitfühlt.
 
-![Häuschen beim Sprechen](assets/voice-skin.webp)
+![Nabu Casa beim Sprechen](assets/voice-skin.webp)
 
-## Was das Häuschen macht
+## Was Nabu Casa macht
 
-| Zustand von Voice Satellite | Häuschen |
+| Zustand von Voice Satellite | Nabu Casa |
 | --- | --- |
 | Aufwachen (Wake Word) | hüpft hoch: duckt sich, streckt sich im Sprung, landet gestaucht |
-| Zuhören (`listening`) | große Augen, Lächeln, neigt ein „Ohr“ zur Seite; Schallwellen links und rechts und das ganze Häuschen pulsieren mit deiner Stimme |
+| Zuhören (`listening`) | große Augen, Lächeln, neigt ein „Ohr“ zur Seite; Schallwellen links und rechts und Nabu Casa als Ganzes pulsieren mit deiner Stimme |
 | Nachdenken (`processing`) | schaut nach oben rechts, macht „hmm“, wiegt sich langsam; drei Denkblasen steigen nacheinander aus dem Dach |
 | Sprechen (`responding`) | der Mund öffnet sich mit jeder Silbe der Antwort und wechselt zwischen breit und rund; nickt bei Betonungen, wiegt sich und federt mit |
 | Ruhig, Overlay sichtbar (`idle`, z. B. Vorschau oder nachklingende Antwort) | atmet, lächelt, lässt die Augen wandern |
@@ -26,11 +26,11 @@ In allen wachen Zuständen blinzelt es alle 2,5 bis 6 Sekunden. Zustandswechsel 
 
 Der Mund folgt dem Pegel, den Kiosk Satellite auch für seinen reaktiven Balken liefert (`voice.level`, etwa 30-mal
 pro Sekunde), mit schnellem Öffnen und etwas weicherem Schließen. Ist **Reaktiver Aktivitätsbalken** ausgeschaltet,
-liefert Kiosk Satellite keinen Pegel; dann spricht das Häuschen mit künstlichen Silben weiter.
+liefert Kiosk Satellite keinen Pegel; dann spricht Nabu Casa mit künstlichen Silben weiter.
 
 ## Bildschirmschoner
 
-Die **Häuschen-Show** zeigt das Häuschen genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
+Die **Nabu-Casa-Show** zeigt Nabu Casa genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
 Farbe schwebend wie dort vor einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel, die still oben
 rechts steht. Zwischen den Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die
 Augen wandern. Nach jeder Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
@@ -44,36 +44,37 @@ Augen wandern. Nach jeder Pause kommt ein zufälliger Auftritt, nie zweimal ders
 | Gähnen | streckt sich lang mit großem, rundem Mund und geschlossenen Augen, schüttelt die Müdigkeit ab |
 | Salto | geht in die Knie, springt einen Salto um seine Mitte und landet gestaucht |
 | Zwinkern | schaut dich an, zwinkert mit einem Auge und schickt Herzchen |
-| Sternschnuppe | eine Sternschnuppe zieht über den Himmel, das Häuschen schaut ihr mit großen Augen nach und wünscht sich mit geschlossenen Augen etwas |
+| Sternschnuppe | eine Sternschnuppe zieht über den Himmel, Nabu Casa schaut ihr mit großen Augen nach und wünscht sich mit geschlossenen Augen etwas |
 | Schluckauf | hüpft ein paar Mal plötzlich hoch, mit großen Augen und kleinem „o“ |
 | Staunen | „Wow!“: zuckt mit einem kleinen Hüpfer zurück, reckt sich, macht riesige Augen und einen runden Mund, um das Dach funkeln goldene Sternchen, dann lächelt es glücklich |
 | Grübeln | denkt ganz angestrengt nach: schaut mit „hmm“ nach oben, kneift die Augen zusammen, wiegt sich schwer, presst sich zusammen, ein Schweißtropfen läuft die Wand hinunter, Dampf steigt aus dem Dach, die Denkblasen wippen immer schneller, bis eine Glühbirne über dem Dach aufleuchtet: „Aha!“ mit großen Augen, Grinsen und Hüpfer |
 
-![Häuschen-Show beim Zwinkern](docs/screensaver.webp)
+![Nabu-Casa-Show beim Zwinkern](docs/screensaver.webp)
 
-Gegen Einbrennen wiegt sich das ganze Häuschen sehr langsam ein Stück nach links und rechts, und die Sterne ziehen in
+Gegen Einbrennen wiegt sich Nabu Casa als Ganzes sehr langsam ein Stück nach links und rechts, und die Sterne ziehen in
 zehn Minuten einmal vorbei. Sonne und Mond stehen still. Wer mehr Schutz will, schaltet in Kiosk Satellite zusätzlich
 die Pixelverschiebung des Bildschirmschoners ein.
 
-Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Häuschen-Show (Häuschen)**,
+Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Nabu-Casa-Show (Nabu Casa)**,
 auch in einem Zeitplan-Eintrag. Wann er startet, wie hell er ist und wodurch er endet, bestimmt wie immer Kiosk
 Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Der Himmel ist dunkel, unabhängig vom Theme; nur
 wenn eine Wetter-Entität Sonnenschein meldet, wird er zum Taghimmel.
-Wer ihn schon als **Schlafendes Häuschen** gewählt hatte, behält die Auswahl: Der Bildschirmschoner hat nur einen
-neuen Namen.
+Bis Version 1.3.1 hieß das Plugin **Häuschen** (ID `haeuschen-voice-skin`). Seit 2.0.0 hat es die ID
+`nabu-casa-voice-skin`; Kiosk Satellite sieht es deshalb als neues Plugin. Das alte Plugin entfernen, das neue
+installieren und Skin und Bildschirmschoner neu auswählen.
 
 ### Nachtruhe
 
-Nachts schläft das Häuschen meistens: grau, mit geschlossenen Augen und „z“, die aufsteigen. Ab und zu schaut es sich
+Nachts schläft Nabu Casa meistens: grau, mit geschlossenen Augen und „z“, die aufsteigen. Ab und zu schaut es sich
 mitten in der Pause verschlafen mit halb offenen Augen um und schläft wieder ein. Die Pausen sind viermal so lang
 (mindestens eine Minute), und es kommen nur die leisen Auftritte **Gähnen** und **Sternschnuppe** (die nur am
 Nachthimmel); für sie wacht es dösend auf, spielt sie und schläft wieder ein. Alle anderen Auftritte warten auf den
-Morgen. Bricht die Nacht an, döst das Häuschen langsam ein; morgens wacht es mit einem Hüpfer auf. Ein laufender
-Auftritt spielt noch zu Ende. Das Wetter bleibt am Himmel wie immer; im Schlaf zeigt das Häuschen seine Stimmung nur
+Morgen. Bricht die Nacht an, döst Nabu Casa langsam ein; morgens wacht es mit einem Hüpfer auf. Ein laufender
+Auftritt spielt noch zu Ende. Das Wetter bleibt am Himmel wie immer; im Schlaf zeigt Nabu Casa seine Stimmung nur
 leise: im Regen ein trauriger Mund, aber keine Tränen, keine Freudenhüpfer, und bei Blitzen zuckt es nur kurz.
 
 Die Nacht richtet sich nach der Uhr und der Zeitzone des Geräts: Standard ist von 22 bis 7 Uhr, auch über Mitternacht
-hinweg. Sind Beginn und Ende gleich oder ist **Nachtruhe** aus, ist das Häuschen rund um die Uhr wach.
+hinweg. Sind Beginn und Ende gleich oder ist **Nachtruhe** aus, ist Nabu Casa rund um die Uhr wach.
 
 Der Bildschirmschoner braucht eine Version von Kiosk Satellite mit nativen Bildschirmschonern. Ältere Versionen bieten
 ihn nicht an und vermerken das im Log des Plugins; der Voice-Skin funktioniert dort trotzdem.
@@ -81,10 +82,10 @@ ihn nicht an und vermerken das im Log des Plugins; der Voice-Skin funktioniert d
 ### Wetter
 
 Wer in den Einstellungen eine **Wetter-Entität** aus Home Assistant wählt (etwa `weather.forecast_home`), bekommt das
-aktuelle Wetter in den Himmel des Bildschirmschoners, und das Häuschen fühlt mit. Ohne Entität, solange Home Assistant
+aktuelle Wetter in den Himmel des Bildschirmschoners, und Nabu Casa fühlt mit. Ohne Entität, solange Home Assistant
 nicht erreichbar ist oder die Entität keinen Zustand hat, bleibt es beim Sternenhimmel ohne Wetter.
 
-| Wetter in Home Assistant | Himmel | Häuschen |
+| Wetter in Home Assistant | Himmel | Nabu Casa |
 | --- | --- | --- |
 | `sunny` | Taghimmel in Hellblau mit Sonne | fröhlich |
 | `snowy` | Schneeflocken tanzen herab, ein paar helle Wolken | fröhlich, schaut den Flocken nach |
@@ -101,7 +102,7 @@ Bei Wolken, Nebel, Regen und Schnee scheinen Sterne und Mond nur schwach durch. 
 
 | Stimmung | Wie |
 | --- | --- |
-| traurig | ein trauriger Bogen statt des Lächelns, kleinere, müde Augen, die nach unten schauen, das Häuschen sackt etwas zusammen, und alle 8 bis 15 Sekunden kullert eine Träne die Wand hinunter |
+| traurig | ein trauriger Bogen statt des Lächelns, kleinere, müde Augen, die nach unten schauen, Nabu Casa sackt etwas zusammen, und alle 8 bis 15 Sekunden kullert eine Träne die Wand hinunter |
 | fröhlich | ein breites, offenes Grinsen, vor Freude zugekniffene Augen („^ ^“) und zwischen den Auftritten alle paar Sekunden ein kleiner Freudenhüpfer |
 
 Die Stimmung blendet weich über, wenn das Wetter wechselt. Die Auftritte spielen bei jedem Wetter weiter; mitten im
@@ -109,11 +110,11 @@ Auftritt bestimmt er, wohin die Augen schauen, und Tränen fließen erst danach 
 
 ## Einstellungen
 
-Unter **Einstellungen > Plugin Manager > Häuschen**:
+Unter **Einstellungen > Plugin Manager > Nabu Casa**:
 
 | Einstellung | Bedeutung |
 | --- | --- |
-| Farbe des Häuschens | Standard ist das Blau der S3-Box (`#18BCF2`). Schlafend wird es grau. Gilt für Voice-Skin und Bildschirmschoner. |
+| Farbe von Nabu Casa | Standard ist das Blau der S3-Box (`#18BCF2`). Schlafend wird es grau. Gilt für Voice-Skin und Bildschirmschoner. |
 | Gesten | Nur im Voice-Skin: Hüpfen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen und Schallwellen. |
 
 In der Gruppe **Bildschirmschoner**:
@@ -121,16 +122,16 @@ In der Gruppe **Bildschirmschoner**:
 | Einstellung | Bedeutung |
 | --- | --- |
 | Pause zwischen den Auftritten | 5 bis 120 Sekunden, Standard 15. Jede Pause ist zufällig bis zu 30 % kürzer oder länger. |
-| Nachtruhe | Standard an. Nachts schläft das Häuschen meistens und wacht nur selten kurz auf (siehe [Nachtruhe](#nachtruhe)). |
+| Nachtruhe | Standard an. Nachts schläft Nabu Casa meistens und wacht nur selten kurz auf (siehe [Nachtruhe](#nachtruhe)). |
 | Nachtruhe ab, Nachtruhe bis | volle Stunden von 0 bis 23 Uhr nach der Uhr des Geräts, Standard 22 und 7 Uhr. Die Nacht darf über Mitternacht gehen; gleiche Stunden heißen keine Nachtruhe. |
-| Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf, Staunen, Grübeln | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht das Häuschen nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
+| Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf, Staunen, Grübeln | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht Nabu Casa nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
 | Wetter-Entität | optional, Standard leer. Eine `weather`-Entität aus Home Assistant, deren Wetter der Bildschirmschoner zeigt (siehe [Wetter](#wetter)). Die Auswahl zeigt nur Wetter-Entitäten (ältere Kiosk-Satellite-Versionen zeigen alle; andere als `weather.*` werden ignoriert). |
 
-Das Häuschen folgt außerdem **Voice Satellite > Darstellung**: *Theme* (Auto, Hell, Dunkel), *Hintergrund*
+Nabu Casa folgt außerdem **Voice Satellite > Darstellung**: *Theme* (Auto, Hell, Dunkel), *Hintergrund*
 (Deckkraft des Vollbild-Hintergrunds, Skin-Standard ist deckend wie bei Nur Stimme), *Overlay-Modus* (Vollbild oder
 angedockt) und *Reaktiver Aktivitätsbalken*. *Textgröße* spielt keine Rolle, weil der Skin keinen Text zeigt.
 
-Ausgewählt wird der Skin unter **Voice Satellite > Darstellung > Skin für Assistent 1** (oder 2): Häuschen steht dort
+Ausgewählt wird der Skin unter **Voice Satellite > Darstellung > Skin für Assistent 1** (oder 2): Nabu Casa steht dort
 nach den eingebauten Skins. **Vorschau** zeigt ihn fünf Sekunden lang.
 
 ## Datenschutz
@@ -147,7 +148,7 @@ nichts aus Home Assistant; es ruft keine Dienste auf und schreibt keine Wetterda
 
 1. Bauen (siehe unten) oder die ZIP aus einem Release laden.
 2. In Kiosk Satellite **Einstellungen > Plugin Manager** öffnen und **Plugins aktivieren** einschalten.
-3. **Entwicklerwerkzeuge > Aus ZIP installieren** wählen, `dist/haeuschen-voice-skin-<version>.zip` auswählen, dem
+3. **Entwicklerwerkzeuge > Aus ZIP installieren** wählen, `dist/nabu-casa-voice-skin-<version>.zip` auswählen, dem
    Code vertrauen und das Plugin einschalten.
 
 ### Aus GitHub
@@ -169,10 +170,10 @@ python3 tools/test.py
 python3 tools/build.py --android-platform 35
 ```
 
-`tools/render_preview.py` zeichnet das Häuschen ohne Gerät mit Java2D: einen Kontaktbogen aller Zustände und ein GIF
+`tools/render_preview.py` zeichnet Nabu Casa ohne Gerät mit Java2D: einen Kontaktbogen aller Zustände und ein GIF
 einer ganzen Sprachrunde nach `dist/preview/`, dazu das Vorschaubild `assets/voice-skin.webp` und das Icon
 `assets/icon.png`. Für den Bildschirmschoner kommen ein Kontaktbogen aller Auftritte mit einer letzten Reihe für die
-Nachtruhe (`dist/preview/screensaver-acts.png`), einer aller Wetter mit der Stimmung des Häuschens
+Nachtruhe (`dist/preview/screensaver-acts.png`), einer aller Wetter mit der Stimmung von Nabu Casa
 (`dist/preview/screensaver-weather.png`), ein GIF mehrerer Auftritte mit gekürzten Pausen (`dist/preview/screensaver.gif`),
 ein GIF nur von Staunen und Grübeln (`dist/preview/new-acts.gif`) und das Bild `docs/screensaver.webp` für diese Seite dazu; es liegt nicht unter `assets/`, damit es nicht ins Paket
 wandert (braucht Pillow).
@@ -187,14 +188,14 @@ wandert (braucht Pillow).
 | `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht alles an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |
 
-`HaeuschenPlugin` setzt die Teile nur zusammen. Die Tests unter `tests/` laufen ohne Gerät.
+`NabuCasaPlugin` setzt die Teile nur zusammen. Die Tests unter `tests/` laufen ohne Gerät.
 
 ## Herkunft und Lizenz
 
-Der Stil des Häuschens ist dem Casita der ESPHome-Firmware
+Der Stil von Nabu Casa ist dem Casita der ESPHome-Firmware
 [wake-word-voice-assistants](https://github.com/esphome/wake-word-voice-assistants) für die ESP32-S3-Box nachempfunden
 (Apache-2.0). Die Figur wird vollständig im Code gezeichnet, es werden keine Bilder daraus verwendet. Dieses Plugin
-steht in keiner Verbindung zu Home Assistant, ESPHome, Espressif oder Kiosk Satellite.
+steht in keiner Verbindung zur Firma Nabu Casa, zu Home Assistant, ESPHome, Espressif oder Kiosk Satellite.
 
 Das Plugin, das SDK unter `sdk/` und die Werkzeuge unter `tools/` (aus der
 [Plugin-Vorlage](https://github.com/jxlarrea/kiosk-satellite-plugins)) stehen unter der [Apache-2.0](LICENSE).

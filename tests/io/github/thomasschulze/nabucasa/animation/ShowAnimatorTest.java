@@ -1,0 +1,427 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.nabucasa.animation;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Random;
+
+public final class ShowAnimatorTest {
+    public static void main(String[] args) {
+        restsFirstThenPlaysWithinThePause();
+        playsOnlyTheProgramsActsWithoutRepeats();
+        restsAllAlongWithoutActs();
+        followsAProgramChangeAfterTheCurrentAct();
+        startsOverAfterALongGap();
+        byDayNoShootingStar();
+        everyActStartsAndEndsAtRest();
+        flipTurnsAFullCircleAboutTheMiddle();
+        chatListensThinksAndTalks();
+        napSleepsDozesAndWakesWithAHop();
+        shootingStarCrossesAndTheEyesFollow();
+        winkShutsOneEyeAndSendsHearts();
+        danceSendsNotes();
+        wowGaspsWithBigEyesAndSparkles();
+        ponderStrainsUntilTheBulbLights();
+        atNightItMostlySleeps();
+        nightFallsAndDayBreaksSmoothly();
+        swaysSlowlyWithinItsRange();
+        sameSeedSameShow();
+        refusesBadFrames();
+        keepsMovingSmoothlyAfterWeeks();
+        System.out.println("ShowAnimatorTest passed");
+    }
+
+    /** The acts that start in {@code minutes} of the show, in order. */
+    static List<Trick> acts(ShowSchedule schedule, ShowProgram program, long fromMs, int minutes) {
+        List<Trick> played = new ArrayList<>();
+        Trick previous = null;
+        for (long ms = fromMs; ms < fromMs + minutes * 60_000L; ms += 100) {
+            Trick now = schedule.cueAt(ms, program, false).trick;
+            if (now != null && now != previous) played.add(now);
+            previous = now;
+        }
+        return played;
+    }
+
+    static void restsFirstThenPlaysWithinThePause() {
+        for (int seed = 0; seed < 20; seed++) {
+            ShowSchedule schedule = new ShowSchedule(new Random(seed));
+            ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK), 10_000);
+            long first = -1;
+            for (long ms = 0; first < 0; ms += 10) if (schedule.cueAt(ms, program, false).trick != null) first = ms;
+            assert first >= 7000 && first <= 13_010 : "the first act comes after one rest: " + first;
+        }
+    }
+
+    static void playsOnlyTheProgramsActsWithoutRepeats() {
+        ShowProgram program = new ShowProgram(EnumSet.of(Trick.DANCE, Trick.FLIP, Trick.HICCUP), 5000);
+        List<Trick> played = acts(new ShowSchedule(new Random(2)), program, 0, 30);
+        assert played.size() > 50 : played.size();
+        assert program.tricks().containsAll(played) : played;
+        for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "never twice in a row: " + played;
+        assert EnumSet.copyOf(played).equals(program.tricks()) : "each comes up: " + played;
+        // With one act, it is the only choice, so it may come again.
+        assert new java.util.HashSet<>(acts(new ShowSchedule(new Random(2)), new ShowProgram(EnumSet.of(Trick.YAWN), 5000), 0, 5))
+                .equals(Collections.singleton(Trick.YAWN));
+    }
+
+    static void restsAllAlongWithoutActs() {
+        ShowAnimator animator = new ShowAnimator(new Random(3));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 5000));
+        for (long ms = 0; ms < 120_000; ms += 50) assert !animator.frameAt(ms).trick().isPresent();
+    }
+
+    static void followsAProgramChangeAfterTheCurrentAct() {
+        ShowSchedule schedule = new ShowSchedule(new Random(4));
+        ShowProgram all = ShowProgram.DEFAULT, winkOnly = new ShowProgram(EnumSet.of(Trick.WINK), 5000);
+        long ms = 0;
+        Trick playing = null;
+        while (playing == null) playing = schedule.cueAt(ms += 50, all, false).trick;
+        Trick before = playing;
+        // The act that began plays to its end, then only winks follow.
+        while (schedule.cueAt(ms, winkOnly, false).trick == before && before != Trick.WINK) ms += 50;
+        List<Trick> after = acts(schedule, winkOnly, ms, 3);
+        assert !after.isEmpty() && new java.util.HashSet<>(after).equals(Collections.singleton(Trick.WINK)) : after;
+    }
+
+    static void startsOverAfterALongGap() {
+        ShowSchedule schedule = new ShowSchedule(new Random(5));
+        ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK), 5000);
+        long ms = 0;
+        while (schedule.cueAt(ms, program, false).trick == null) ms += 50;
+        schedule.restart(ms + 10, program);
+        ShowSchedule.Cue cue = schedule.cueAt(ms + 10, program, false);
+        assert cue.trick == null && cue.intoMillis == 0 : "a restart begins with a rest";
+
+        ShowAnimator animator = new ShowAnimator(new Random(5));
+        animator.setProgram(program);
+        long at = 0;
+        while (!animator.frameAt(at).trick().isPresent()) at += 16;
+        ShowFrame later = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1000);
+        assert !later.trick().isPresent() && later.seconds() == 0 : "after a long gap the show and its clock start over with a rest";
+        ShowFrame next = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1016);
+        assert !next.trick().isPresent() && Math.abs(next.seconds() - 0.016f) < 1e-4f : "0 ms into that rest, then on";
+    }
+
+    static void byDayNoShootingStar() {
+        ShowAnimator sunny = new ShowAnimator(new Random(8));
+        sunny.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 5000));
+        sunny.setWeather(Weather.SUNNY);
+        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
+        for (long ms = 0; ms < 30 * 60_000L; ms += 50) sunny.frameAt(ms).trick().ifPresent(played::add);
+        assert !played.contains(Trick.SHOOTING_STAR) : "no wishing on a star the day sky does not show";
+        assert played.size() == Trick.values().length - 1 : "every other act plays by day: " + played;
+
+        ShowAnimator onlyStars = new ShowAnimator(new Random(8));
+        onlyStars.setProgram(new ShowProgram(EnumSet.of(Trick.SHOOTING_STAR), 5000));
+        onlyStars.setWeather(Weather.SUNNY);
+        long ms = 0;
+        for (; ms < 60_000; ms += 50) assert !onlyStars.frameAt(ms).trick().isPresent() : "by day it only rests";
+        onlyStars.setWeather(Weather.CLEAR_NIGHT);
+        boolean wished = false;
+        for (long end = ms + 30_000; ms < end; ms += 50) wished |= onlyStars.frameAt(ms).trick().isPresent();
+        assert wished : "at night the shooting star comes";
+        assert Trick.SHOOTING_STAR.needsNightSky() && !Trick.DANCE.needsNightSky();
+    }
+
+    /** Drives one act from start to end and returns its frames. */
+    static List<ShowFrame> play(Trick trick) {
+        ShowAnimator animator = new ShowAnimator(new Random(6));
+        animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
+        List<ShowFrame> frames = new ArrayList<>();
+        long ms = 0;
+        while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
+        ShowFrame frame;
+        while ((frame = animator.frameAt(ms)).trick().isPresent()) {
+            frames.add(frame);
+            ms += 16;
+        }
+        // One more second of rest, to see it settle.
+        for (long end = ms + 1000; ms < end; ms += 16) frames.add(animator.frameAt(ms));
+        return frames;
+    }
+
+    static boolean finite(Pose p) {
+        for (float value : new float[] {p.tilt(), p.offsetX(), p.offsetY(), p.scaleX(), p.scaleY(), p.eyeOpenness(), p.eyeSize(),
+                p.lookX(), p.lookY(), p.mouthOpenness(), p.mouthWidth(), p.wink(), p.eyeSmile()}) {
+            if (Float.isNaN(value) || Float.isInfinite(value)) return false;
+        }
+        for (Accent accent : accents(p)) {
+            float value = accent.visibility() + accent.cycle();
+            if (Float.isNaN(value) || Float.isInfinite(value)) return false;
+        }
+        return true;
+    }
+
+    /** The accents an act may bring, all but those the house's own phases show. */
+    static Accent[] accents(Pose p) {
+        return new Accent[] {p.notes(), p.hearts(), p.tear(), p.sparkles(), p.steam(), p.sweat(), p.bulb()};
+    }
+
+    static void everyActStartsAndEndsAtRest() {
+        for (Trick trick : Trick.values()) {
+            Act act = trick.act();
+            Pose.Builder start = Pose.NEUTRAL.toBuilder(), end = Pose.NEUTRAL.toBuilder();
+            act.shape(0, start);
+            act.shape(act.durationMillis(), end);
+            for (Pose shaped : new Pose[] {start.build(), end.build()}) {
+                float turn = shaped.tilt() % 360;
+                assert Math.abs(turn) < 0.5f && Math.abs(shaped.offsetX()) < 0.005f && Math.abs(shaped.offsetY()) < 0.005f : trick + " " + turn;
+                assert Math.abs(shaped.scaleX() - 1) < 0.005f && Math.abs(shaped.scaleY() - 1) < 0.005f : trick;
+                assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f : trick;
+                for (Accent accent : accents(shaped)) assert !accent.showing() : trick + " " + accent;
+            }
+            assert act.phaseAt(act.durationMillis() - 1) == Phase.IDLE : trick + " ends awake";
+            for (ShowFrame frame : play(trick)) assert finite(frame.pose()) : trick;
+            List<ShowFrame> frames = play(trick);
+            Pose last = frames.get(frames.size() - 1).pose();
+            assert Math.abs(last.offsetY()) < 0.01f && Math.abs(last.tilt()) < 3 : trick + " settles: " + last.tilt();
+            assert !frames.get(frames.size() - 1).hasShootingStar();
+        }
+    }
+
+    static void flipTurnsAFullCircleAboutTheMiddle() {
+        Act flip = Trick.FLIP.act();
+        float most = 0;
+        for (long ms = 0; ms <= flip.durationMillis(); ms += 10) {
+            Pose.Builder builder = Pose.NEUTRAL.toBuilder();
+            flip.shape(ms, builder);
+            Pose pose = builder.build();
+            most = Math.max(most, pose.tilt());
+            // Where the middle of the house goes: the floor's middle plus the middle, turned with the house.
+            double radians = Math.toRadians(pose.tilt());
+            float middle = Pose.MIDDLE_ABOVE_FLOOR * pose.scaleY();
+            float middleX = pose.offsetX() + middle * (float) Math.sin(radians);
+            // Only the turn goes round the middle; the landing's little wobble leans on the floor like every lean.
+            if (pose.tilt() > 10) assert Math.abs(middleX) < 0.01f : "turns about its middle at " + ms + ": " + middleX;
+        }
+        assert most > 350 : "a full circle: " + most;
+    }
+
+    static void chatListensThinksAndTalks() {
+        Act chat = Trick.CHAT.act();
+        List<Phase> phases = new ArrayList<>();
+        for (long ms = 0; ms < chat.durationMillis(); ms += 50) {
+            Phase phase = chat.phaseAt(ms);
+            if (phases.isEmpty() || phases.get(phases.size() - 1) != phase) phases.add(phase);
+        }
+        assert phases.equals(Arrays.asList(Phase.LISTENING, Phase.THINKING, Phase.SPEAKING, Phase.IDLE)) : phases;
+        float loudest = 0;
+        for (long ms = ChatAct.THINK_UNTIL_MS; ms < ChatAct.SPEAK_UNTIL_MS; ms += 10) loudest = Math.max(loudest, chat.levelAt(ms));
+        assert loudest > 0.5f : "it talks: " + loudest;
+        boolean opened = false;
+        for (ShowFrame frame : play(Trick.CHAT)) opened |= frame.pose().mouth() == MouthShape.OPEN && frame.pose().mouthOpenness() > 0.4f;
+        assert opened : "the mouth moves";
+    }
+
+    static void napSleepsDozesAndWakesWithAHop() {
+        boolean slept = false, rose = false;
+        for (ShowFrame frame : play(Trick.NAP)) {
+            slept |= frame.pose().sleepiness() > 0.9f && frame.pose().snore().visibility() > 0.5f;
+            rose |= frame.pose().offsetY() < -0.08f;
+        }
+        assert slept && rose;
+    }
+
+    static void shootingStarCrossesAndTheEyesFollow() {
+        List<ShowFrame> frames = play(Trick.SHOOTING_STAR);
+        float first = Float.NaN, lastSeen = Float.NaN, lookStart = 0, lookEnd = 0;
+        for (ShowFrame frame : frames) {
+            if (!frame.hasShootingStar()) continue;
+            if (Float.isNaN(first)) {
+                first = frame.shootingStarProgress();
+                lookStart = frame.pose().lookX();
+            }
+            lastSeen = frame.shootingStarProgress();
+            lookEnd = frame.pose().lookX();
+        }
+        assert first < 0.05f && lastSeen > 0.95f : first + " to " + lastSeen;
+        assert lookStart > 0.3f && lookEnd < -0.3f : "the eyes follow it right to left: " + lookStart + ", " + lookEnd;
+    }
+
+    static void winkShutsOneEyeAndSendsHearts() {
+        float wink = 0, hearts = 0;
+        for (ShowFrame frame : play(Trick.WINK)) {
+            wink = Math.max(wink, frame.pose().wink());
+            hearts = Math.max(hearts, frame.pose().hearts().visibility());
+        }
+        assert wink > 0.99f && hearts > 0.9f;
+    }
+
+    static void danceSendsNotes() {
+        float notes = 0, lean = 0;
+        for (ShowFrame frame : play(Trick.DANCE)) {
+            notes = Math.max(notes, frame.pose().notes().visibility());
+            lean = Math.max(lean, Math.abs(frame.pose().tilt()));
+        }
+        assert notes > 0.9f && lean > 8 : notes + ", " + lean;
+    }
+
+    static void wowGaspsWithBigEyesAndSparkles() {
+        float eyes = 0, sparkles = 0, hop = 0;
+        boolean oh = false, smiled = false;
+        for (ShowFrame frame : play(Trick.WOW)) {
+            Pose pose = frame.pose();
+            eyes = Math.max(eyes, pose.eyeSize());
+            sparkles = Math.max(sparkles, pose.sparkles().visibility());
+            hop = Math.min(hop, pose.offsetY());
+            oh |= pose.mouth() == MouthShape.OPEN && pose.mouthWidth() < 0.6f && pose.mouthOpenness() > 0.7f && pose.sparkles().showing();
+            smiled |= frame.trick().isPresent() && pose.mouth() == MouthShape.SMILE && pose.eyeSmile() > 0.5f;
+        }
+        assert eyes > 1.45f && sparkles > 0.9f && oh : "huge eyes, a round open mouth, sparkles: " + eyes + ", " + sparkles;
+        assert hop < -0.08f : "a little hop: " + hop;
+        assert smiled : "and a happy smile after";
+        assert Trick.WOW.settingsKey().equals("actWow") && !Trick.WOW.playsDuringNightRest();
+    }
+
+    static void ponderStrainsUntilTheBulbLights() {
+        List<ShowFrame> frames = play(Trick.PONDER);
+        long firstSteam = -1, firstSweat = -1, firstBulb = -1, length = Trick.PONDER.durationMillis();
+        float squeezed = 1, squint = 1;
+        boolean thought = false, grinned = false;
+        for (int i = 0; i < frames.size(); i++) {
+            Pose pose = frames.get(i).pose();
+            long at = i * 16L;
+            if (firstSteam < 0 && pose.steam().visibility() > 0.5f) firstSteam = at;
+            if (firstSweat < 0 && pose.sweat().visibility() > 0.5f) firstSweat = at;
+            if (firstBulb < 0 && pose.bulb().visibility() > 0.5f) firstBulb = at;
+            if (pose.steam().showing()) {
+                squeezed = Math.min(squeezed, pose.scaleY());
+                squint = Math.min(squint, pose.eyeOpenness());
+            }
+            thought |= pose.thoughts().visibility() > 0.9f && pose.mouth() == MouthShape.HMM;
+            grinned |= pose.bulb().showing() && pose.mouth() == MouthShape.OPEN && pose.eyeSize() > 1.2f;
+            assert !(pose.bulb().showing() && (pose.steam().showing() || pose.sweat().showing())) : "the strain is over when the bulb lights";
+        }
+        assert thought : "it thinks with a hmm and thought bubbles";
+        assert firstSteam > 0 && firstSweat > 0 && firstBulb > firstSteam && firstBulb > firstSweat : firstSteam + ", " + firstSweat + ", " + firstBulb;
+        assert firstBulb > length * 0.7f && firstBulb < length : "the bulb near the end: " + firstBulb;
+        assert squeezed < 0.95f && squint < 0.5f : "it presses and squints: " + squeezed + ", " + squint;
+        assert grinned : "aha: wide eyes and a grin";
+        assert Trick.PONDER.act().phaseAt(0) == Phase.THINKING;
+    }
+
+    static boolean asleep(Pose pose) { return pose.sleepiness() > 0.9f && pose.eyeOpenness() < 0.05f; }
+
+    static void atNightItMostlySleeps() {
+        ShowAnimator animator = new ShowAnimator(new Random(9));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
+        animator.setWeather(Weather.CLEAR_NIGHT);
+        animator.setNightRest(true);
+        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
+        int sleeping = 0, frames = 0, peeks = 0;
+        boolean wasPeeking = false;
+        for (long ms = 0; ms < 30 * 60_000L; ms += 50, frames++) {
+            ShowFrame frame = animator.frameAt(ms);
+            frame.trick().ifPresent(played::add);
+            if (asleep(frame.pose())) sleeping++;
+            boolean peeking = !frame.trick().isPresent() && frame.pose().eyeOpenness() > 0.3f && frame.pose().sleepiness() > 0.3f;
+            if (peeking && !wasPeeking) peeks++;
+            wasPeeking = peeking;
+        }
+        assert sleeping > frames * 0.8f : "mostly asleep: " + sleeping / (float) frames;
+        assert played.equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts: " + played;
+        assert peeks >= 5 : "it peeks around now and then: " + peeks;
+        for (Trick trick : Trick.values()) assert trick.playsDuringNightRest() == (trick == Trick.YAWN || trick == Trick.SHOOTING_STAR) : trick;
+
+        ShowProgram program = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
+        assert program.forNightRest().tricks().equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) && program.forNightRest().pauseMillis() == 60_000;
+        assert new ShowProgram(EnumSet.allOf(Trick.class), 30_000).forNightRest().pauseMillis() == 120_000;
+
+        // An act at night starts dozing: half grey, waking gently.
+        ShowAnimator yawning = new ShowAnimator(new Random(9));
+        yawning.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN), 5000));
+        yawning.setNightRest(true);
+        long ms = 0;
+        ShowFrame frame;
+        while (!(frame = yawning.frameAt(ms)).trick().isPresent()) ms += 16;
+        assert frame.pose().sleepiness() > 0.5f : "still sleepy as the act starts";
+        ShowFrame middle = null;
+        for (long end = ms + Trick.YAWN.durationMillis() / 2; ms < end; ms += 16) middle = yawning.frameAt(ms);
+        assert middle.pose().sleepiness() < 0.1f && !middle.pose().snore().showing() : "awake for it";
+        while ((frame = yawning.frameAt(ms)).trick().isPresent()) ms += 16;
+        for (long end = ms + 3000; ms < end; ms += 16) frame = yawning.frameAt(ms);
+        assert asleep(frame.pose()) : "asleep again after it";
+    }
+
+    static void nightFallsAndDayBreaksSmoothly() {
+        ShowAnimator animator = new ShowAnimator(new Random(2));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+        long ms = 0;
+        Pose previous = animator.frameAt(ms).pose();
+        float steepest = 0, highest = 0;
+        boolean fellAsleep = false, rose = false;
+        for (ms = 16; ms < 40_000; ms += 16) {
+            if (ms == 10_000) animator.setNightRest(true);
+            if (ms == 25_008) animator.setNightRest(false);
+            Pose pose = animator.frameAt(ms).pose();
+            steepest = Math.max(steepest, Math.abs(pose.sleepiness() - previous.sleepiness()));
+            if (ms > 10_000 && ms < 15_000) fellAsleep |= asleep(pose);
+            if (ms > 25_008 && ms < 28_000) highest = Math.min(highest, pose.offsetY());
+            if (ms > 28_000) rose |= !asleep(pose) && pose.sleepiness() < 0.05f;
+            previous = pose;
+        }
+        assert steepest < 0.25f : "no jump between frames: " + steepest;
+        assert fellAsleep && rose : "falls asleep, wakes up";
+        assert highest < -0.08f : "wakes with a hop: " + highest;
+    }
+
+    static void swaysSlowlyWithinItsRange() {
+        ShowAnimator animator = new ShowAnimator(new Random(7));
+        float lowest = 1, highest = -1, previous = animator.frameAt(0).sway();
+        for (long ms = 16; ms < 200_000; ms += 16) {
+            float sway = animator.frameAt(ms).sway();
+            assert sway >= -1 && sway <= 1;
+            assert Math.abs(sway - previous) < 0.002f : "slow";
+            previous = sway;
+            lowest = Math.min(lowest, sway);
+            highest = Math.max(highest, sway);
+        }
+        assert lowest < -0.95f && highest > 0.95f : "the whole range";
+    }
+
+    static void sameSeedSameShow() {
+        ShowAnimator a = new ShowAnimator(new Random(9)), b = new ShowAnimator(new Random(9));
+        for (long ms = 0; ms < 90_000; ms += 33) {
+            ShowFrame x = a.frameAt(ms), y = b.frameAt(ms);
+            assert x.trick().equals(y.trick()) && x.pose().tilt() == y.pose().tilt() && x.pose().eyeOpenness() == y.pose().eyeOpenness();
+        }
+    }
+
+    static void refusesBadFrames() {
+        for (Runnable bad : Arrays.<Runnable>asList(
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).sway(1.5f).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(1.5f).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(-0.5f).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(-1).build(),
+                () -> new ShowFrame.Builder().build(),
+                () -> new ShowProgram(EnumSet.allOf(Trick.class), 0))) {
+            try {
+                bad.run();
+                assert false : "refused";
+            } catch (IllegalArgumentException expected) {
+                // fine
+            }
+        }
+    }
+
+    static void keepsMovingSmoothlyAfterWeeks() {
+        long day = 24 * 3600_000L;
+        ShowAnimator animator = new ShowAnimator(new Random(10));
+        // Frames now and then, never with a gap long enough to start over, for 30 days.
+        for (long ms = 0; ms < 30 * day; ms += 50_000) animator.frameAt(ms);
+        ShowFrame a = animator.frameAt(30 * day), b = animator.frameAt(30 * day + 16), c = animator.frameAt(30 * day + 32);
+        assert a.seconds() != b.seconds() && b.seconds() != c.seconds() : "16 ms apart are still apart: " + a.seconds() + " " + b.seconds();
+        assert a.sway() != b.sway() || b.sway() != c.sway() : "the sway still moves";
+        assert Math.abs((c.seconds() - a.seconds()) - 0.032f) < 0.004f : "at the right pace";
+
+        ShowAnimator resumed = new ShowAnimator(new Random(10));
+        resumed.frameAt(0);
+        assert resumed.frameAt(40 * day).seconds() == 0 : "after a long gap the show and its clock start over";
+        assert resumed.frameAt(40 * day + 16).seconds() > 0;
+        assert Clock.seconds(Clock.WRAP_MILLIS + 16) == Clock.seconds(16) : "the clock comes round";
+    }
+}

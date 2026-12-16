@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.nabucasa.animation;
+
+import java.util.Random;
+
+public final class NabuCasaAnimatorTest {
+    /** Runs the animator at {@code fps} from {@code fromMs} for {@code forMs} and returns the last pose. */
+    static Pose run(NabuCasaAnimator animator, long fromMs, long forMs, int fps, Phase phase, float level, MouthDrive drive) {
+        Pose pose = null;
+        long step = 1000 / fps;
+        for (long ms = fromMs; ms <= fromMs + forMs; ms += step) pose = animator.poseAt(ms, phase, level, drive);
+        return pose;
+    }
+
+    public static void main(String[] args) {
+        breathesSmoothlyAfterWeeks();
+        wakeHopsOnceThenSettles();
+        speakingMouthFollowsTheLevel();
+        envelopeIsFrameRateIndependent();
+        mouthBabblesWithoutReactiveLevel();
+        speakingNodsOnEmphasis();
+        blinksWithinTheGap();
+        thinkingShowsBubblesAndHmm();
+        sleepingIsGreyWithClosedEyes();
+        gesturesOffStillsTheBody();
+        sameSeedSamePoses();
+        System.out.println("NabuCasaAnimatorTest passed");
+    }
+
+    static void wakeHopsOnceThenSettles() {
+        NabuCasaAnimator animator = new NabuCasaAnimator(new Random(1));
+        run(animator, 0, 1000, 60, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL);
+        float lowest = 0, widest = 1;
+        for (long ms = 1016; ms < 1016 + Hop.DURATION_MS; ms += 16) {
+            Pose pose = animator.poseAt(ms, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
+            lowest = Math.min(lowest, pose.offsetY());
+            widest = Math.max(widest, pose.scaleX());
+        }
+        assert lowest < -0.08f : "the house leaves the ground: " + lowest;
+        assert widest > 1.03f : "it squashes: " + widest;
+        Pose after = run(animator, 1600, 600, 60, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
+        assert Math.abs(after.offsetY()) < 0.02f : after.offsetY();
+        assert after.soundWaves().visibility() > 0.9f && after.eyeSize() > 1.1f && after.tilt() < -4;
+        // Listening on to thinking is no wake-up: no second hop.
+        float lowestThinking = 0;
+        for (long ms = 2216; ms < 2700; ms += 16) lowestThinking = Math.min(lowestThinking, animator.poseAt(ms, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL).offsetY());
+        assert lowestThinking > -0.03f : lowestThinking;
+    }
+
+    static void speakingMouthFollowsTheLevel() {
+        NabuCasaAnimator animator = new NabuCasaAnimator(new Random(2));
+        Pose quiet = run(animator, 0, 500, 60, Phase.SPEAKING, 0.05f, MouthDrive.VOICE_LEVEL);
+        Pose loud = run(animator, 516, 200, 60, Phase.SPEAKING, 0.9f, MouthDrive.VOICE_LEVEL);
+        assert quiet.mouth() == MouthShape.OPEN && loud.mouth() == MouthShape.OPEN;
+        assert loud.mouthOpenness() > 0.8f && quiet.mouthOpenness() < 0.1f : quiet.mouthOpenness() + " " + loud.mouthOpenness();
+        // Fast attack: half way open within two frames.
+        NabuCasaAnimator fresh = new NabuCasaAnimator(new Random(2));
+        fresh.poseAt(0, Phase.SPEAKING, 0, MouthDrive.VOICE_LEVEL);
+        fresh.poseAt(16, Phase.SPEAKING, 1, MouthDrive.VOICE_LEVEL);
+        assert fresh.poseAt(33, Phase.SPEAKING, 1, MouthDrive.VOICE_LEVEL).mouthOpenness() > 0.6f;
+        // Slower release: still open two frames after the voice stops.
+        Pose released = run(animator, 732, 33, 60, Phase.SPEAKING, 0, MouthDrive.VOICE_LEVEL);
+        assert released.mouthOpenness() > 0.3f : released.mouthOpenness();
+    }
+
+    static void envelopeIsFrameRateIndependent() {
+        LevelEnvelope at60 = new LevelEnvelope(), at30 = new LevelEnvelope();
+        for (int i = 0; i < 6; i++) at60.update(1, 1 / 60f);
+        for (int i = 0; i < 3; i++) at30.update(1, 1 / 30f);
+        assert Math.abs(at60.value() - at30.value()) < 1e-4f : at60.value() + " " + at30.value();
+    }
+
+    static void mouthBabblesWithoutReactiveLevel() {
+        NabuCasaAnimator animator = new NabuCasaAnimator(new Random(3));
+        float most = 0, least = 1;
+        for (long ms = 0; ms < 3000; ms += 16) {
+            float open = animator.poseAt(ms, Phase.SPEAKING, 0, MouthDrive.BABBLE).mouthOpenness();
+            most = Math.max(most, open);
+            least = Math.min(least, open);
+        }
+        assert most > 0.5f && least < 0.05f : least + " " + most;
+        // Babbling ignores any level that arrives, for the sound waves too.
+        NabuCasaAnimator listening = new NabuCasaAnimator(new Random(3));
+        assert run(listening, 0, 600, 60, Phase.LISTENING, 1, MouthDrive.BABBLE).soundLevel() == 0;
+    }
+
+    static void speakingNodsOnEmphasis() {
+        NabuCasaAnimator animator = new NabuCasaAnimator(new Random(4));
+        run(animator, 0, 500, 60, Phase.SPEAKING, 0, MouthDrive.VOICE_LEVEL);
+        float deepest = 0;
+        for (long ms = 516; ms < 900; ms += 16) deepest = Math.max(deepest, animator.poseAt(ms, Phase.SPEAKING, 1, MouthDrive.VOICE_LEVEL).offsetY());
+        assert deepest > 0.01f : "nods down: " + deepest;
+    }
+
+    static void blinksWithinTheGap() {
+        NabuCasaAnimator animator = new NabuCasaAnimator(new Random(5));
+        boolean blinked = false;
+        for (long ms = 0; ms < Blinker.MAX_GAP_MS + Blinker.BLINK_MS + 100; ms += 16) {
+            if (animator.poseAt(ms, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL).eyeOpenness() < 0.3f) blinked = true;
+        }
+        assert blinked;
+    }
+
+    static void thinkingShowsBubblesAndHmm() {
+        Pose pose = run(new NabuCasaAnimator(new Random(6)), 0, 800, 60, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL);
+        assert pose.mouth() == MouthShape.HMM && pose.thoughts().visibility() > 0.95f;
+        assert pose.lookX() > 0.4f && pose.lookY() < -0.4f : "looks up and to the right";
+    }
+
+    static void sleepingIsGreyWithClosedEyes() {
+        Pose pose = run(new NabuCasaAnimator(new Random(7)), 0, 1500, 60, Phase.SLEEPING, 0, MouthDrive.VOICE_LEVEL);
+        assert pose.sleepiness() > 0.95f && pose.eyeOpenness() < 0.05f && pose.snore().visibility() > 0.95f;
+        assert pose.mouth() == MouthShape.SOFT_SMILE;
+    }
+
+    static void gesturesOffStillsTheBody() {
+        NabuCasaAnimator animator = new NabuCasaAnimator(new Random(8));
+        animator.setBodyMotionEnabled(false);
+        run(animator, 0, 300, 60, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL);
+        for (long ms = 316; ms < 3000; ms += 16) {
+            Pose pose = animator.poseAt(ms, ms < 1500 ? Phase.LISTENING : Phase.SPEAKING, 0.8f, MouthDrive.VOICE_LEVEL);
+            assert Math.abs(pose.tilt()) < 1e-3f && Math.abs(pose.offsetY()) < 1e-3f && Math.abs(pose.scaleY() - 1) < 1e-3f : ms;
+        }
+        assert animator.poseAt(3016, Phase.SPEAKING, 0.8f, MouthDrive.VOICE_LEVEL).mouthOpenness() > 0.5f : "the mouth still talks";
+    }
+
+    static void sameSeedSamePoses() {
+        NabuCasaAnimator a = new NabuCasaAnimator(new Random(9)), b = new NabuCasaAnimator(new Random(9));
+        for (long ms = 0; ms < 8000; ms += 16) {
+            Phase phase = ms < 4000 ? Phase.IDLE : Phase.SPEAKING;
+            Pose x = a.poseAt(ms, phase, 0, MouthDrive.BABBLE), y = b.poseAt(ms, phase, 0, MouthDrive.BABBLE);
+            assert x.eyeOpenness() == y.eyeOpenness() && x.mouthOpenness() == y.mouthOpenness();
+        }
+    }
+
+    static void breathesSmoothlyAfterWeeks() {
+        long weeks = 30 * 24 * 3600_000L;
+        NabuCasaAnimator animator = new NabuCasaAnimator(new Random(4));
+        animator.poseAt(0, Phase.IDLE);
+        int moved = 0;
+        Pose previous = animator.poseAt(weeks, Phase.IDLE);
+        for (long ms = weeks + 16; ms < weeks + 16 * 40; ms += 16) {
+            Pose pose = animator.poseAt(ms, Phase.IDLE);
+            if (pose.scaleY() != previous.scaleY()) moved++;
+            previous = pose;
+        }
+        assert moved > 35 : "breathes on every frame, a month in: " + moved;
+    }
+}
