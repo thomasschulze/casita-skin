@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,8 +42,25 @@ tests = [
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', platform, '-d', directory, *map(str, sources)], check=True)
-    for test in tests:
-        subprocess.run([tool('java'), '-ea', '-cp', os.pathsep.join([directory, platform]), test], check=True, cwd=root)
+
+    # Each test class runs in its own JVM, as its static state needs, but they all run at once.
+    def run(test):
+        return subprocess.run([tool('java'), '-ea', '-cp', os.pathsep.join([directory, platform]), test],
+                              capture_output=True, text=True, cwd=root)
+
+    with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+        results = list(pool.map(run, tests))
+    # The results come in the list's order, whichever finished first; the output only of those that failed.
+    failed = [test for test, result in zip(tests, results) if result.returncode != 0]
+    for test, result in zip(tests, results):
+        print(('FAIL ' if result.returncode else 'ok   ') + test)
+    for test, result in zip(tests, results):
+        if result.returncode:
+            print(f'\n===== {test} (exit {result.returncode}) =====')
+            print(result.stdout, end='')
+            print(result.stderr, end='', file=sys.stderr)
+    if failed:
+        raise SystemExit(f'{len(failed)} of {len(tests)} test classes failed.')
 
 for script in ('test_android_sdk.py', 'test_plugin_manifest.py', 'test_plugin_assets.py', 'test_nabu_casa_manifest.py'):
     subprocess.run([sys.executable, str(root / 'tools' / script)], check=True)
