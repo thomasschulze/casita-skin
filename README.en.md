@@ -75,13 +75,9 @@ Or search for `Casita` in **Settings > Plugin Manager > Browse plugins** in Kios
 Then choose **Casita** under **Voice Satellite > Appearance > Skin for assistant 1** (or 2) and **Casita-Show
 (Casita)** as the screensaver mode. Needs Kiosk Satellite 2026.11.14 or newer and Android 7.0 (API 24) or newer.
 
-From 2.0.0 to 2.5.0 the plugin was called **Nabu Casa** (ID `nabu-casa-voice-skin`), before that **Häuschen** (ID
-`haeuschen-voice-skin`). Kiosk Satellite treats Casita as a new plugin: remove the old one, install Casita, choose the
-skin and screensaver again and re-enter any settings you had changed.
-
 ## Origin and licence
 
 Casita's name and style follow the house "Casita" of the ESPHome firmware
 [wake-word-voice-assistants](https://github.com/esphome/wake-word-voice-assistants) for the ESP32-S3-Box (Apache-2.0).
-The figure is drawn entirely in code; no images from it are used. This plugin is not affiliated with Nabu Casa,
+The figure is drawn entirely in code; no images from it are used. This plugin is not affiliated with
 Home Assistant, ESPHome, Espressif or Kiosk Satellite. Licensed under [Apache-2.0](LICENSE).

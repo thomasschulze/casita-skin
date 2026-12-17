@@ -3,7 +3,7 @@
 *English: [README.en.md](README.en.md)*
 
 Ein Plugin für [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite), das den Sprachassistenten als
-animiertes Haus namens Casita zeigt. Es sieht aus wie das Häuschen der ESP32-S3-Box, dem es auch seinen Namen
+animiertes Haus namens Casita zeigt. Es sieht aus wie das Haus der ESP32-S3-Box, dem es auch seinen Namen
 verdankt, und zeigt wie der eingebaute Skin
 **Nur Stimme** (*Voice Only*) keinen Text, nur die Figur: im Vollbild so groß, wie der Bildschirm erlaubt, angedockt
 als kleine Karte am unteren Rand.
@@ -212,13 +212,6 @@ Unter **Plugin Manager > Entwicklerwerkzeuge > Aus ZIP installieren** lässt sic
 (`dist/casita-voice-skin-<version>.zip`, siehe unten) direkt installieren. Ein aus GitHub installiertes Casita kann
 sie nicht ersetzen; das muss vorher deinstalliert werden, wobei seine Einstellungen verloren gehen.
 
-### Umstieg von Nabu Casa oder Häuschen
-
-Bis Version 1.3.1 hieß das Plugin **Häuschen** (ID `haeuschen-voice-skin`), von 2.0.0 bis 2.5.0 **Nabu Casa** (ID
-`nabu-casa-voice-skin`). Seit 3.0.0 heißt es **Casita** und hat die ID `casita-voice-skin`; Kiosk Satellite sieht es
-deshalb als neues Plugin. Das alte Plugin entfernen, das neue installieren, Skin und Bildschirmschoner neu auswählen
-und geänderte [Einstellungen](#einstellungen) neu setzen.
-
 Benötigt Kiosk Satellite 2026.11.14 oder neuer und Android 7.0 (API 24) oder neuer.
 
 ## Bauen und testen
@@ -253,10 +246,10 @@ wandert (braucht Pillow).
 
 ## Herkunft und Lizenz
 
-Name und Stil von Casita sind dem Häuschen „Casita“ der ESPHome-Firmware
+Name und Stil von Casita sind dem Haus „Casita“ der ESPHome-Firmware
 [wake-word-voice-assistants](https://github.com/esphome/wake-word-voice-assistants) für die ESP32-S3-Box nachempfunden
 (Apache-2.0). Die Figur wird vollständig im Code gezeichnet, es werden keine Bilder daraus verwendet. Dieses Plugin
-steht in keiner Verbindung zur Firma Nabu Casa, zu Home Assistant, ESPHome, Espressif oder Kiosk Satellite.
+steht in keiner Verbindung zu Home Assistant, ESPHome, Espressif oder Kiosk Satellite.
 
 Das Plugin, das SDK unter `sdk/` und die Werkzeuge unter `tools/` (aus der
 [Plugin-Vorlage](https://github.com/jxlarrea/kiosk-satellite-plugins)) stehen unter der [Apache-2.0](LICENSE).
