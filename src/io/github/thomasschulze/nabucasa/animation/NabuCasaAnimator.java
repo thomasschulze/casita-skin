@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.nabucasa.animation;
 
-import java.util.EnumMap;
-import java.util.Map;
 import java.util.Random;
 
 /**
@@ -20,7 +18,6 @@ public final class NabuCasaAnimator {
      * the last frame before the gap showed.
      */
     static final long FRESH_START_AFTER_MS = 1000;
-    private final Map<Phase, Gesture> gestures = new EnumMap<>(Phase.class);
     private final LevelEnvelope envelope = new LevelEnvelope();
     private final PoseSmoother smoother = new PoseSmoother();
     private final Blinker blinker;
@@ -36,15 +33,6 @@ public final class NabuCasaAnimator {
     public NabuCasaAnimator(Random random) {
         blinker = new Blinker(random);
         babble = new Babble(random);
-        gestures.put(Phase.IDLE, new IdleGesture());
-        gestures.put(Phase.LISTENING, new ListeningGesture());
-        gestures.put(Phase.THINKING, new ThinkingGesture());
-        gestures.put(Phase.SPEAKING, new SpeakingGesture());
-        gestures.put(Phase.SLEEPING, new SleepingGesture());
-        gestures.put(Phase.DOZING, new DozingGesture());
-        for (Phase each : Phase.values()) {
-            if (!gestures.containsKey(each)) throw new IllegalStateException("No gesture for " + each);
-        }
     }
 
     /**
@@ -81,7 +69,7 @@ public final class NabuCasaAnimator {
             nod.listen(speech, nowMillis);
         }
         Moment moment = new Moment(Clock.seconds(nowMillis - startedAt), eased, speech, nod.depth(nowMillis));
-        Pose target = gestures.get(phase).target(moment);
+        Pose target = phase.gesture().target(moment);
         if (!bodyMotionEnabled) target = target.withoutBodyMotion();
 
         Pose.Builder pose = smoother.follow(target, dt).toBuilder();
