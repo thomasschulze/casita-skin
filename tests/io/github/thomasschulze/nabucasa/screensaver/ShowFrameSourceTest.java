@@ -95,7 +95,7 @@ public final class ShowFrameSourceTest {
 
         settings.put(ShowSettings.NIGHT_REST_KEY, false);
         minute[0] = 23 * 60;
-        assert sleeping(frames, 65 * 60_000L, 10, played) < 0.05f : "no night's rest when it is off";
+        assert sleeping(frames, 65 * 60_000L, 10, played) < 0.05f : "no night rest when it is off";
     }
 
     static void readsTheDevicesTimeOfDay() {

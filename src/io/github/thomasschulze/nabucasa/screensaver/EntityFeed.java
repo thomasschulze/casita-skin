@@ -91,10 +91,12 @@ final class EntityFeed<T> {
         try {
             host.subscribe(EVENT_PREFIX + entityId);
             subscribed = entityId;
+            // A later refusal is news again, even of this same entity.
+            refusedEntity = null;
             subscribedEvent = "ks." + EVENT_PREFIX + entityId;
         } catch (RuntimeException refused) {
             // Older hosts refuse entity events; whatever else goes wrong, the screensaver does without the entity and
-            // the rest of the plugin carries on. The log notes it once per entity, however often it is tried again.
+            // the rest of the plugin carries on. The log notes it once while the same entity is tried again.
             if (!entityId.equals(refusedEntity)) host.log(refusedNote);
             refusedEntity = entityId;
         }

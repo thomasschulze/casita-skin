@@ -166,6 +166,10 @@ public final class WeatherFeedTest {
         assert feed.current() == Weather.SUNNY;
         feed.configure(settings("weather.home"));
         assert host.calls.size() == 1 : "once followed, not again: " + host.calls;
+        feed.configure(settings("weather.cabin"));
+        host.refusal = new IllegalStateException("Not connected");
+        feed.configure(settings("weather.home"));
+        assert host.logs.size() == 2 : "refused again after it once worked, so the log notes it again: " + host.logs;
     }
 
     static void stopLeavesTheSubscriptionToKioskSatellite() {

@@ -15,7 +15,7 @@ public final class ShowSettings {
     public static final int DEFAULT_PAUSE_SECONDS = 15;
     public static final int MIN_PAUSE_SECONDS = 5;
     public static final int MAX_PAUSE_SECONDS = 120;
-    /** The manifest keys of the night's rest: whether the house mostly sleeps at night, and from and until which hour. */
+    /** The manifest keys of the night rest: whether the house mostly sleeps at night, and from and until which hour. */
     public static final String NIGHT_REST_KEY = "nightRest";
     public static final String NIGHT_FROM_KEY = "nightFrom";
     public static final String NIGHT_UNTIL_KEY = "nightUntil";
@@ -23,7 +23,7 @@ public final class ShowSettings {
     public static final int DEFAULT_NIGHT_UNTIL_HOUR = 7;
 
     /**
-     * Every act on and the default pause, the same program as {@link ShowProgram#DEFAULT}, and the night's rest from
+     * Every act on and the default pause, the same program as {@link ShowProgram#DEFAULT}, and the night rest from
      * 22 until 7 o'clock: what an empty settings map gives.
      */
     public static final ShowSettings DEFAULT = from(Collections.<String, Object>emptyMap());
@@ -39,7 +39,7 @@ public final class ShowSettings {
     /**
      * From the settings map KS passes to {@code start} and {@code configure}. A missing or bad pause keeps the
      * default and one out of range is held to the range; an act is on unless its switch, under
-     * {@link Trick#settingsKey()}, is false. The night's rest is on unless switched off; a missing or bad hour keeps
+     * {@link Trick#settingsKey()}, is false. The night rest is on unless switched off; a missing or bad hour keeps
      * its default, and a fraction is rounded. No map at all, {@code null}, gives {@link #DEFAULT}.
      */
     public static ShowSettings from(Map<String, Object> settings) {
@@ -56,7 +56,7 @@ public final class ShowSettings {
     /** What the screensaver may play: the acts that are on and the rest between them. */
     public ShowProgram program() { return program; }
 
-    /** When the house mostly sleeps: {@link NightHours#NONE} with the night's rest off. */
+    /** The hours of the night rest, when the house mostly sleeps: {@link NightHours#NONE} with the night rest off. */
     public NightHours nightRest() { return nightRest; }
 
     private static int hour(Object value, int fallback) {
