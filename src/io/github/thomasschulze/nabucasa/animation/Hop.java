@@ -3,44 +3,40 @@ package io.github.thomasschulze.nabucasa.animation;
 
 /**
  * The wake-up hop: the house crouches, jumps with a stretch, lands with a squash and settles, in 450 ms. Offsets are
- * in house widths; negative y is up.
+ * in house widths; negative y is up. A lower hop, such as the house perking up (see {@link PerkUp}), runs the same
+ * curve with its squash and lift scaled down.
  */
 final class Hop {
     static final long DURATION_MS = 450;
+    /** The wake-up hop's strength. */
+    private static final float FULL_STRENGTH = 1;
     private long startedAt = Long.MIN_VALUE;
 
     void start(long nowMillis) { startedAt = nowMillis; }
 
-    /** Applies the hop at {@code nowMillis} on top of the pose. */
+    /** Applies the full hop at {@code nowMillis} on top of the pose. */
     void apply(long nowMillis, Pose.Builder pose) {
         if (startedAt != Long.MIN_VALUE) shape(nowMillis - startedAt, pose);
     }
 
-    /** Applies the hop {@code intoMillis} after it started on top of the pose; nothing before or after it. */
+    /** Applies the full hop {@code intoMillis} after it started on top of the pose; nothing before or after it. */
     static void shape(long intoMillis, Pose.Builder pose) {
-        if (!during(intoMillis)) return;
-        float p = progress(intoMillis);
-        float squash = squash(p);
-        pose.stretch(widthFactor(squash), heightFactor(squash));
-        pose.offset(pose.offsetX(), pose.offsetY() - lift(p));
-    }
-
-    /** How much wider the hop makes the house {@code intoMillis} after it started: 1 before and after it. */
-    static float scaleXFactorAt(long intoMillis) {
-        return during(intoMillis) ? widthFactor(squash(progress(intoMillis))) : 1;
-    }
-
-    /** How much taller the hop makes the house {@code intoMillis} after it started: 1 before and after it. */
-    static float scaleYFactorAt(long intoMillis) {
-        return during(intoMillis) ? heightFactor(squash(progress(intoMillis))) : 1;
+        shape(intoMillis, FULL_STRENGTH, pose);
     }
 
     /**
-     * How far the hop moves a house at rest {@code intoMillis} after it started, negative up: 0 before and after it.
-     * Written as {@code 0 - lift}, as {@link #shape} gives it to a house at rest, so no lift gives 0 and not -0.
+     * Applies a hop {@code strength} times as strong as the wake-up hop, {@code intoMillis} after it started, on top
+     * of the pose: its lift, squash and stretch scaled alike. Nothing before or after it, and nothing at a strength of
+     * 0 or less.
+     *
+     * @param strength 0 (no hop) to 1 (the full wake-up hop)
      */
-    static float offsetYAt(long intoMillis) {
-        return during(intoMillis) ? 0 - lift(progress(intoMillis)) : 0;
+    static void shape(long intoMillis, float strength, Pose.Builder pose) {
+        if (!during(intoMillis) || !(strength > 0)) return;
+        float p = progress(intoMillis);
+        float squash = squash(p);
+        pose.stretch(Easing.mix(1, widthFactor(squash), strength), Easing.mix(1, heightFactor(squash), strength));
+        pose.offset(pose.offsetX(), pose.offsetY() - lift(p) * Easing.clamp01(strength));
     }
 
     private static boolean during(long intoMillis) {

@@ -3,7 +3,8 @@ package io.github.thomasschulze.nabucasa.animation;
 
 /**
  * Irregular beats read off a clock, the same every time: time is cut into slots and each slot has one beat at a
- * moment of its own. Tears and lightning use it, so they need no state and the sky and the house agree on them.
+ * moment of its own. Tears, lightning and the sun's and moon's moments use it, so they need no state and the sky
+ * and the house agree on them.
  */
 final class Beats {
     private Beats() {}
