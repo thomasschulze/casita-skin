@@ -88,11 +88,14 @@ up from `Trick.values()` by itself.
 
 1. Tests: `python3 tools/test.py` must pass. If it cannot find an Android platform, fetch one as `CLAUDE.md`
    describes under "Build and test" (takes seconds), then run it.
-2. Look at it: `python3 tools/render_preview.py`, then read `dist/preview/screensaver-acts.png` (the new act's row)
-   and a few frames from `dist/preview/new-acts-frames/`. Check that nothing is clipped, the house never sinks into a
-   prop, and the act starts and ends at rest. Fix and repeat.
-3. The preview rewrote `assets/voice-skin.webp`, `assets/icon.png` and `docs/screensaver.webp`. Keep them in the commit
-   only if they changed for a reason; otherwise `git checkout --` them.
+2. Look at it with the `preview` skill: render, read the new act's row of `dist/preview/screensaver-acts.png` (the
+   second-to-last row; the last is the night rest) and a few frames of `dist/preview/new-acts-frames/`. Check that
+   nothing is clipped, the house never sinks into a prop, and the act starts and ends at rest. Fix and repeat. Run
+   `/preview compare` too. Expected: the acts sheet is one row taller (reported as "size changed"), the new-acts
+   frames show the new act, and the screensaver frames may change because the random choice of acts now includes it.
+   The voice-skin sheet, the weather sheet and the two stills must not differ.
+3. Rendering rewrites `assets/voice-skin.webp`, `assets/icon.png` and `docs/screensaver.webp`; for a new act they
+   should come out unchanged. If one changed, find out why before committing it.
 4. Search for the previous last act's title in `README.md` and the manifest to catch any list you missed.
 
 ## 9. Commit
