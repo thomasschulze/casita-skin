@@ -78,7 +78,7 @@ public final class RenderPreview {
         new File(previews, "screensaver-frames").mkdirs();
         writeScreensaverFrames(new File(previews, "screensaver-frames"));
         new File(previews, "new-acts-frames").mkdirs();
-        writeNewActsFrames(new File(previews, "new-acts-frames"), Trick.WOW, Trick.PONDER);
+        writeNewActsFrames(new File(previews, "new-acts-frames"), Trick.KICKFLIP);
         writeActsSheet(new File(previews, "screensaver-acts.png"));
         writeWeatherSheet(new File(previews, "screensaver-weather.png"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));

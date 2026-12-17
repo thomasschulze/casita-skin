@@ -27,7 +27,9 @@ public enum Trick {
     /** Gasps "wow" with huge eyes and a round mouth while glints burst around the roof. */
     WOW("actWow", new WowAct()),
     /** Thinks very hard, sweating and steaming, until a light bulb pops up: "Aha!". */
-    PONDER("actPonder", new PonderAct());
+    PONDER("actPonder", new PonderAct()),
+    /** Hops on a skateboard, rolls about and lands a kickflip. */
+    KICKFLIP("actKickflip", new KickflipAct());
 
     private final String settingsKey;
     private final Act act;

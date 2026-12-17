@@ -7,6 +7,7 @@ import io.github.thomasschulze.nabucasa.animation.Pose;
 public final class NabuCasaRenderer {
     private final FaceRenderer face = new FaceRenderer();
     private final AccentRenderer accents = new AccentRenderer();
+    private final SkateboardRenderer skateboard = new SkateboardRenderer();
 
     /** Draws the house where {@code fit} places it, such as {@code FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING)}. */
     public void draw(Painter painter, Pose pose, NabuCasaStyle style, FigureFit fit) {
@@ -20,6 +21,8 @@ public final class NabuCasaRenderer {
      */
     public void draw(Painter painter, Pose pose, NabuCasaStyle style, float centerX, float centerY, float houseWidth) {
         int body = style.bodyColorAt(pose.sleepiness());
+        // The board goes under the house and keeps level while the house leans, squashes and stretches on it.
+        if (pose.skateboard().showing()) skateboard.draw(painter, pose.skateboard(), centerX, centerY, houseWidth);
         painter.save();
         painter.translate(centerX + pose.offsetX() * houseWidth, centerY + (pose.offsetY() + NabuCasaGeometry.FLOOR_Y) * houseWidth);
         painter.rotate(pose.tilt());

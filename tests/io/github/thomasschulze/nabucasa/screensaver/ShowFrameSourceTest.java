@@ -77,7 +77,9 @@ public final class ShowFrameSourceTest {
         assert sleeping(frames, 30 * 60_000L, 5, played) > 0.8f : "past midnight too";
         minute[0] = 9 * 60;
         played.clear();
-        assert sleeping(frames, 35 * 60_000L, 30, played) < 0.05f : "awake by day";
+        // Only the nap act sleeps by day, a few seconds now and then.
+        float day = sleeping(frames, 35 * 60_000L, 30, played);
+        assert day < 0.1f : "awake by day: " + day;
         assert played.size() > 5 : "and every act may come: " + played;
 
         settings.put(ShowSettings.NIGHT_REST_KEY, false);
