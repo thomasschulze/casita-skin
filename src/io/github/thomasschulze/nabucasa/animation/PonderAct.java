@@ -37,7 +37,7 @@ final class PonderAct implements Act {
         pose.tilt(Easing.mix(pose.tilt(), heavy, think));
         // Pressing: the house squeezes itself down in pulses.
         float press = strain * (0.5f + 0.5f * Easing.wave(seconds, 0.75f));
-        pose.scale(pose.scaleX() * (1 + 0.045f * press), pose.scaleY() * (1 - 0.07f * press));
+        pose.stretch(1 + 0.045f * press, 1 - 0.07f * press);
         pose.eyeOpenness(Math.min(pose.eyeOpenness(), 1 - 0.4f * think - 0.3f * strain));
 
         Accent thoughts = pose.thoughts();

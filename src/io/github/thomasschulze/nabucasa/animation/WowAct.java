@@ -26,7 +26,7 @@ final class WowAct implements Act {
 
         Hop.shape(sinceGasp, pose);
         pose.tilt(pose.tilt() - 6 * jerk + Easing.settle(sinceGasp - AMAZED_MS + 300, 2, 0.32f, 700));
-        pose.scale(pose.scaleX() * (1 - 0.04f * amazed), pose.scaleY() * (1 + 0.08f * amazed));
+        pose.stretch(1 - 0.04f * amazed, 1 + 0.08f * amazed);
         pose.look(Easing.mix(pose.lookX(), 0, amazed), Easing.mix(pose.lookY(), -0.15f, amazed));
         pose.eyeSize(pose.eyeSize() * (1 + EYES_GROW * amazed));
         pose.eyeOpenness(Easing.mix(pose.eyeOpenness(), 1, amazed));

@@ -18,7 +18,7 @@ final class SneezeAct implements Act {
 
         pose.tilt(pose.tilt() - 7 * inhale + tremble + 12 * sneeze + shake);
         pose.offset(pose.offsetX() + 0.05f * sneeze, pose.offsetY() + 0.02f * sneeze);
-        pose.scale(pose.scaleX() * (1 - 0.02f * inhale + 0.07f * sneeze), pose.scaleY() * (1 + 0.07f * inhale - 0.12f * sneeze));
+        pose.stretch(1 - 0.02f * inhale + 0.07f * sneeze, 1 + 0.07f * inhale - 0.12f * sneeze);
         pose.look(Easing.mix(pose.lookX(), 0, inhale), Easing.mix(pose.lookY(), -0.5f, inhale));
         if (inhale > 0.15f) {
             pose.eyeOpenness(Math.min(pose.eyeOpenness(), 1 - 0.45f * inhale));

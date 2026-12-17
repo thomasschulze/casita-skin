@@ -275,6 +275,8 @@ public final class Pose {
         public Builder tilt(float degrees) { tilt = degrees; return this; }
         public Builder offset(float x, float y) { offsetX = x; offsetY = y; return this; }
         public Builder scale(float x, float y) { scaleX = x; scaleY = y; return this; }
+        /** Squashes or stretches the house further: multiplies the scale it has so far by {@code x} and {@code y}. */
+        Builder stretch(float x, float y) { scaleX *= x; scaleY *= y; return this; }
         public Builder sleepiness(float amount) { sleepiness = amount; return this; }
         public Builder eyeOpenness(float amount) { eyeOpenness = amount; return this; }
         public Builder eyeSize(float factor) { eyeSize = factor; return this; }

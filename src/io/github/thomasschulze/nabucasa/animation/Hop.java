@@ -21,7 +21,7 @@ final class Hop {
         if (!during(intoMillis)) return;
         float p = progress(intoMillis);
         float squash = squash(p);
-        pose.scale(pose.scaleX() * widthFactor(squash), pose.scaleY() * heightFactor(squash));
+        pose.stretch(widthFactor(squash), heightFactor(squash));
         pose.offset(pose.offsetX(), pose.offsetY() - lift(p));
     }
 
