@@ -71,6 +71,13 @@ public final class VoiceSkinSessionTest {
         theResultPanelStaysUntilTheOverlayHides();
         aNewTurnTakesTheResultPanelAway();
         noResultPanelWithoutAnOverlay();
+        toolsBeforeTheOverlayShowNoPanel();
+        aFollowUpKeepsTheResultPanel();
+        aWakeWordAfterIdleTakesTheResultPanelAway();
+        anAnnouncementTakesTheResultPanelAway();
+        aLateTextAfterTheOverlayHidShowsNoPanel();
+        aRestartedSessionShowsNoPanel();
+        levelAndAppearanceLeaveTheResultPanelAlone();
         followsTheTurnWithoutVoiceText();
         aSkinPickedAgainStartsInPlace();
         hostsWithoutAReadStillDraw();
@@ -310,6 +317,101 @@ public final class VoiceSkinSessionTest {
         VoiceSkinSession session = picked(host, state, new Looks());
         session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search wikipedia"), "announcement", false));
         assert !state.isResultPanelExpected() : "a late event must not carry into the next turn";
+    }
+
+    /** A session with the full screen look up and a panel expected, in the middle of a turn's answer. */
+    static VoiceSkinSession withAResultPanel(Host host, LiveSkinState state) {
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search images"), "announcement", false));
+        session.onEvent("ks.voice.state", map("state", "responding"));
+        assert state.isResultPanelExpected();
+        return session;
+    }
+
+    static void toolsBeforeTheOverlayShowNoPanel() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search images"), "announcement", false));
+        assert !state.isResultPanelExpected() : "nothing is drawn yet";
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "responding"));
+        assert !state.isResultPanelExpected() : "the overlay coming up later does not bring the panel back";
+    }
+
+    static void aFollowUpKeepsTheResultPanel() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = withAResultPanel(host, state);
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        assert state.isResultPanelExpected() : "responding straight to listening is a follow-up";
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        assert state.isResultPanelExpected();
+    }
+
+    static void aWakeWordAfterIdleTakesTheResultPanelAway() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = withAResultPanel(host, state);
+        session.onEvent("ks.voice.state", map("state", "idle"));
+        assert state.isResultPanelExpected() : "the panel lingers while idle";
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        assert !state.isResultPanelExpected() : "leaving idle starts a new interaction";
+    }
+
+    static void anAnnouncementTakesTheResultPanelAway() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = withAResultPanel(host, state);
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search images"), "announcement", true));
+        assert !state.isResultPanelExpected() : "an announcement shows no panel, whatever tools it lists";
+    }
+
+    static void aLateTextAfterTheOverlayHidShowsNoPanel() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = withAResultPanel(host, state);
+        session.onEvent("ks.voice.overlay", map("overlay", "hidden"));
+        assert !state.isResultPanelExpected();
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Get weather forecast"), "announcement", false));
+        assert !state.isResultPanelExpected() : "nothing is drawn, so a late text carries nothing over";
+    }
+
+    static void aRestartedSessionShowsNoPanel() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = withAResultPanel(host, state);
+        session.stop();
+        assert !state.isResultPanelExpected();
+        session.start(host);
+        session.onEvent("ks.voice.skin", map("selected", true));
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "responding"));
+        assert session.drawnLook().get() == Look.FULL && !state.isResultPanelExpected() : "started again, it starts in place";
+    }
+
+    static void levelAndAppearanceLeaveTheResultPanelAlone() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = withAResultPanel(host, state);
+        session.onEvent("ks.voice.level", map("level", 0.01));
+        session.onEvent("ks.voice.level", map("level", 0.6));
+        session.onEvent("ks.voice.appearance", map("theme", "dark", "reactive", true));
+        assert state.isResultPanelExpected() : "level and appearance keep the panel";
+        Host other = new Host();
+        LiveSkinState none = new LiveSkinState();
+        VoiceSkinSession plain = picked(other, none, new Looks());
+        plain.onEvent("ks.voice.overlay", map("overlay", "full"));
+        plain.onEvent("ks.voice.state", map("state", "processing"));
+        plain.onEvent("ks.voice.level", map("level", 0.01));
+        plain.onEvent("ks.voice.level", map("level", 0.6));
+        plain.onEvent("ks.voice.appearance", map("theme", "light", "reactive", false));
+        assert !none.isResultPanelExpected() : "nor do they bring one";
     }
 
     static void followsTheTurnWithoutVoiceText() {
