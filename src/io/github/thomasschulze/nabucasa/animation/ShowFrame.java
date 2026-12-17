@@ -5,7 +5,8 @@ import java.util.Optional;
 
 /**
  * One frame of the screensaver: the act playing, the house's pose, its sway, the sky by day or at night with the
- * motion of its sun or moon and its shooting star, and the weather with its lightning. Immutable; {@link ShowAnimator} makes them, and {@link Builder} makes one for a chosen moment.
+ * motion of its sun or moon and its shooting star, and the weather with its lightning. Immutable; {@link ShowAnimator}
+ * makes them, and {@link Builder} makes one for a chosen moment.
  */
 public final class ShowFrame {
     /** The shooting star's progress in a frame without one. */
@@ -58,8 +59,8 @@ public final class ShowFrame {
     public int lightningStrike() { return lightningStrike; }
 
     /**
-     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, the sun or moon at rest, at 0 seconds and with no weather at
-     * night; the pose is required. {@link #build()} refuses values out of range.
+     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, the sun or moon at rest, at 0 seconds
+     * and with no weather at night; the pose is required. {@link #build()} refuses values out of range.
      */
     public static final class Builder {
         private Trick trick;

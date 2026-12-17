@@ -61,6 +61,9 @@ public final class SkyBodyMotionTest {
 
     static void refusesValuesOutOfRange() {
         assert SkyBodyMotion.REST.swing() == 0 && SkyBodyMotion.REST.flare() == 0;
+        assert SkyBodyMotion.of(0, 0).equals(SkyBodyMotion.REST) && SkyBodyMotion.of(0, 0).hashCode() == SkyBodyMotion.REST.hashCode()
+                : "rest is a value: " + SkyBodyMotion.REST;
+        assert !SkyBodyMotion.of(0.5f, 0).equals(SkyBodyMotion.of(0.5f, 0.2f)) && !SkyBodyMotion.REST.equals(null);
         for (float[] bad : new float[][] {{1.1f, 0}, {-1.1f, 0}, {0, -0.1f}, {0, 1.1f}, {Float.NaN, 0}, {0, Float.NaN}}) {
             try {
                 SkyBodyMotion.of(bad[0], bad[1]);
@@ -79,13 +82,13 @@ public final class SkyBodyMotionTest {
 
     /** The screensaver's frames move the sun or the moon as its clock says; frames built for a moment keep them still. */
     static void theScreensaverCarriesIt() {
-        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().skyBodyMotion() == SkyBodyMotion.REST;
+        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().skyBodyMotion().equals(SkyBodyMotion.REST);
         ShowAnimator show = new ShowAnimator(new Random(3));
         boolean flared = false;
         for (long ms = 0; ms < 120_000; ms += 50) {
             ShowFrame frame = show.frameAt(ms);
             SkyBodyMotion expected = SkyBodyMotion.at(frame.seconds());
-            assert frame.skyBodyMotion().swing() == expected.swing() && frame.skyBodyMotion().flare() == expected.flare() : "at " + ms;
+            assert frame.skyBodyMotion().equals(expected) : "at " + ms + ": " + frame.skyBodyMotion() + " instead of " + expected;
             flared |= frame.skyBodyMotion().flare() > 0.5f;
         }
         assert flared : "within two minutes the sky moves";

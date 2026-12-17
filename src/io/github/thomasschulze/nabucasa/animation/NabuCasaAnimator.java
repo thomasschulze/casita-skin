@@ -5,9 +5,9 @@ import java.util.Random;
 
 /**
  * Turns the voice turn into a pose for every frame: the gesture of the current phase, blended smoothly, with
- * blinking, the wake-up hop, the perk-up of a follow-up question and emphasis nods on top. Pure Java and deterministic for a given {@link Random}, so it
- * runs the same on a kiosk and in a test. It keeps state between frames, so ask it for frames in time order. Not
- * thread safe: call it from the drawing thread only.
+ * blinking, the wake-up hop, the perk-up of a follow-up question and emphasis nods on top. Pure Java and
+ * deterministic for a given {@link Random}, so it runs the same on a kiosk and in a test. It keeps state between
+ * frames, so ask it for frames in time order. Not thread safe: call it from the drawing thread only.
  */
 public final class NabuCasaAnimator {
     /** Longer gaps, such as after the app was paused, count as one frame so nothing jumps. */
@@ -94,7 +94,8 @@ public final class NabuCasaAnimator {
         phase.gesture().shape(moment, out.reset());
         if (!bodyMotionEnabled) out.withoutBodyMotion();
 
-        // The smoother keeps the pose before blinking, the hop and the perk-up, so none of them lingers into the next frame.
+        // The smoother keeps the pose before blinking, the hop and the perk-up, so none of them lingers into the next
+        // frame.
         smoother.follow(out, dt);
         if (phase != Phase.SLEEPING) out.eyeOpenness(out.eyeOpenness() * blinker.openness(nowMillis));
         perkUp.applyToFace(nowMillis, out);

@@ -10,22 +10,21 @@ package io.github.thomasschulze.nabucasa.animation;
  */
 final class PerkUp {
     static final long DURATION_MS = Hop.DURATION_MS;
-    /** How high it hops, as a share of the wake-up hop. */
-    static final float HOP_HEIGHT = 0.4f;
-    /** How far the ear flicks over on top of the listening tilt, at its furthest; negative leans the ear left. */
-    static final float EAR_FLICK_DEGREES = -6f;
+    /** How strong its hop is, as a share of the wake-up hop: lift, squash and stretch alike. */
+    static final float HOP_STRENGTH = 0.4f;
+    /**
+     * How much further the house leans toward its listening side, its "ear" (see {@link ListeningGesture}), at the
+     * flick's furthest; negative leans left.
+     */
+    static final float EXTRA_TILT_DEGREES = -6f;
     /** How much larger the eyes pop at the flick's furthest. */
     static final float EYE_POP = 0.15f;
     /** Share of the cue the flick takes to reach its furthest; it settles over the rest. */
     private static final float FLICK_PEAK = 0.25f;
 
-    private final Hop hop = new Hop(HOP_HEIGHT);
     private long startedAt = Long.MIN_VALUE;
 
-    void start(long nowMillis) {
-        startedAt = nowMillis;
-        hop.start(nowMillis);
-    }
+    void start(long nowMillis) { startedAt = nowMillis; }
 
     /** Lays the eyes' pop and the sound waves at full strength over the pose; nothing outside the cue. */
     void applyToFace(long nowMillis, Pose.Builder pose) {
@@ -37,8 +36,8 @@ final class PerkUp {
     /** Lays the little hop and the ear's flick over the pose; nothing outside the cue. */
     void applyToBody(long nowMillis, Pose.Builder pose) {
         if (!during(nowMillis)) return;
-        pose.tilt(pose.tilt() + EAR_FLICK_DEGREES * flick(nowMillis));
-        hop.apply(nowMillis, pose);
+        pose.tilt(pose.tilt() + EXTRA_TILT_DEGREES * flick(nowMillis));
+        Hop.shape(nowMillis - startedAt, HOP_STRENGTH, pose);
     }
 
     private boolean during(long nowMillis) {
