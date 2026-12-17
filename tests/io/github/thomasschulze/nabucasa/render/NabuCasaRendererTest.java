@@ -64,7 +64,7 @@ public final class NabuCasaRendererTest {
 
         Recorder thinking = new Recorder();
         renderer.draw(thinking, Pose.NEUTRAL.toBuilder().mouth(MouthShape.HMM).thoughts(1, 0).build(), style, 0, 0, 10);
-        assert thinking.count("circle") == 3 && thinking.count("roundRect") == 1 && thinking.count("arc") == 1 : thinking.calls;
+        assert thinking.count("circle") == 3 && thinking.count("roundRect") == 2 && thinking.count("arc") == 1 : "line, bump and its foot: " + thinking.calls;
 
         Recorder asleep = new Recorder();
         renderer.draw(asleep, Pose.NEUTRAL.toBuilder().sleepiness(1).eyeOpenness(0).snore(1, 0.4f).build(), style, 0, 0, 10);
