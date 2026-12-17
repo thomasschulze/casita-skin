@@ -4,6 +4,7 @@ package io.github.thomasschulze.nabucasa.render;
 import io.github.thomasschulze.nabucasa.animation.Daylight;
 import io.github.thomasschulze.nabucasa.animation.Pose;
 import io.github.thomasschulze.nabucasa.animation.ShowFrame;
+import io.github.thomasschulze.nabucasa.animation.SkyBodyMotion;
 import io.github.thomasschulze.nabucasa.animation.Weather;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +42,9 @@ public final class ShowSceneTest {
         drawsAShootingStarOnlyWhileOneCrosses();
         starsTwinkleAndScroll();
         sunAndMoonStayPut();
+        sunAndMoonShareOnePlace();
+        sunAndMoonMoveAsTheFrameSays();
+        theSunsRaysStayOnTheScreen();
         sunAndMoonClearTheRoofAndTheShootingStar();
         sunshineIsADaySkyWithTheSun();
         theSkyFollowsTheTimeOfDayWhateverTheWeather();
@@ -119,6 +123,7 @@ public final class ShowSceneTest {
         assert a.circles.get(0)[1] == b.circles.get(0)[1] : "sideways only";
     }
 
+    /** Built for a chosen moment, a frame has the sun and the moon at rest: they stay put whatever the time. */
     static void sunAndMoonStayPut() {
         for (Weather weather : new Weather[] {Weather.CLEAR_NIGHT, Weather.SUNNY}) {
             Recorder first = draw(weather(weather, 0, 0));
@@ -126,9 +131,7 @@ public final class ShowSceneTest {
                 Recorder later = draw(weather(weather, 0, seconds));
                 int body = weather == Weather.SUNNY ? WeatherPalette.SUN : NightPalette.MOON;
                 assert circle(first, body) != null && java.util.Arrays.equals(circle(first, body), circle(later, body)) : weather + " at " + seconds;
-                assert first.calls.stream().filter(c -> c.startsWith("line")).collect(java.util.stream.Collectors.toList())
-                        .equals(later.calls.stream().filter(c -> c.startsWith("line")).collect(java.util.stream.Collectors.toList()))
-                        : "the rays stay still too";
+                assert lines(first).equals(lines(later)) : "the rays stay still too";
             }
             Recorder night = draw(weather(Weather.CLEAR_NIGHT, 0, 300));
             int last = night.circleColors.size() - 1;
@@ -136,6 +139,79 @@ public final class ShowSceneTest {
             assert night.circleColors.get(last) == NightPalette.SKY && cut[0] > moon[0] && cut[1] < moon[1] && cut[2] < moon[2]
                     : "the crescent's cut stays on the upper right";
         }
+    }
+
+    /** The sun's disc and the moon are the same size in the same place, as far from the top edge as from the right one. */
+    static void sunAndMoonShareOnePlace() {
+        for (float[] screen : new float[][] {{1280, 800}, {800, 1280}, {1920, 1080}}) {
+            float w = screen[0], h = screen[1];
+            float[] sun = circle(drawAt(weather(Weather.SUNNY, 0, 3), w, h), WeatherPalette.SUN);
+            float[] moon = circle(drawAt(weather(Weather.CLEAR_NIGHT, 0, 3), w, h), NightPalette.MOON);
+            assert java.util.Arrays.equals(sun, moon) : "one place and size: " + java.util.Arrays.toString(sun) + " " + java.util.Arrays.toString(moon);
+            assert near(w - sun[0], sun[1]) : "as far from the right as from the top at " + w + "x" + h;
+            assert near(sun[2], SkyBodyPlace.RADIUS * Math.min(w, h)) : "the radius follows the shorter side";
+        }
+    }
+
+    /** As the frame's motion says, the sun turns and stretches its rays and swells its glow, and the moon rocks and swells. */
+    static void sunAndMoonMoveAsTheFrameSays() {
+        ShowFrame.Builder sunny = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.SUNNY).daylight(Daylight.DAY);
+        Recorder still = draw(sunny.build()), moving = draw(sunny.skyBodyMotion(SkyBodyMotion.of(1, 1)).build());
+        assert java.util.Arrays.equals(circle(still, WeatherPalette.SUN), circle(moving, WeatherPalette.SUN)) : "the disc stays put";
+        assert circle(moving, WeatherPalette.SUN_GLOW)[2] > circle(still, WeatherPalette.SUN_GLOW)[2] : "the glow swells";
+        float[] stillRay = firstRay(sunny.skyBodyMotion(SkyBodyMotion.REST).build()), movingRay = firstRay(sunny.skyBodyMotion(SkyBodyMotion.of(1, 1)).build());
+        assert inColor(moving, "line", WeatherPalette.SUN_RAY) == Sun.RAYS && Math.abs(stillRay[1] - movingRay[1]) > 1 : "the rays turn";
+        assert Math.hypot(movingRay[0] - stillRay[2], movingRay[1] - stillRay[3]) > Math.hypot(stillRay[0] - stillRay[2], stillRay[1] - stillRay[3])
+                : "and reach further";
+        ShowFrame.Builder night = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.CLEAR_NIGHT);
+        Recorder calm = draw(night.build()), rocking = draw(night.skyBodyMotion(SkyBodyMotion.of(1, 1)).build());
+        int last = rocking.circles.size() - 1;
+        float[] moon = rocking.circles.get(last - 1), cut = rocking.circles.get(last);
+        float[] restingMoon = calm.circles.get(calm.circles.size() - 2), restingCut = calm.circles.get(calm.circles.size() - 1);
+        assert moon[0] == restingMoon[0] && moon[1] == restingMoon[1] && moon[2] > restingMoon[2] : "the moon swells in its place";
+        float distance = (float) Math.hypot(cut[0] - moon[0], cut[1] - moon[1]), restingDistance = (float) Math.hypot(restingCut[0] - moon[0], restingCut[1] - moon[1]);
+        assert near(distance / moon[2], restingDistance / restingMoon[2]) && Math.abs(Math.atan2(cut[1] - moon[1], cut[0] - moon[0])
+                - Math.atan2(restingCut[1] - moon[1], restingCut[0] - moon[0])) > 0.1 : "the crescent rocks about the moon's middle";
+    }
+
+    /** The sun's rays, turned and stretched as far as they go, stay on every usual screen. */
+    static void theSunsRaysStayOnTheScreen() {
+        int[][] screens = {{1280, 800}, {800, 480}, {1920, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280}, {1080, 1920}, {600, 1024}};
+        for (int[] screen : screens) {
+            for (float swing : new float[] {-1, -0.5f, 0, 0.5f, 1}) {
+                Recorder recorder = new Recorder() {
+                    @Override public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) {
+                        super.strokeLine(x1, y1, x2, y2, width, argb);
+                        if ((argb & 0xFFFFFF) != (WeatherPalette.SUN_RAY & 0xFFFFFF)) return;
+                        assert x2 + width / 2 <= screen[0] && y2 - width / 2 >= 0 : "a ray leaves the screen at " + screen[0] + "x" + screen[1];
+                    }
+                };
+                new ShowScene().draw(recorder, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.SUNNY).daylight(Daylight.DAY)
+                        .skyBodyMotion(SkyBodyMotion.of(swing, 1)).build(), STYLE, screen[0], screen[1]);
+            }
+        }
+    }
+
+    /** The first ray's far end and the sun's middle: x, y, middle x, middle y. */
+    static float[] firstRay(ShowFrame frame) {
+        float[] ray = new float[2];
+        boolean[] seen = {false};
+        Recorder recorder = new Recorder() {
+            @Override public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) {
+                super.strokeLine(x1, y1, x2, y2, width, argb);
+                if (seen[0] || (argb & 0xFFFFFF) != (WeatherPalette.SUN_RAY & 0xFFFFFF)) return;
+                seen[0] = true;
+                ray[0] = x2;
+                ray[1] = y2;
+            }
+        };
+        new ShowScene().draw(recorder, frame, STYLE, 1280, 800);
+        float[] sun = circle(recorder, WeatherPalette.SUN);
+        return new float[] {ray[0], ray[1], sun[0], sun[1]};
+    }
+
+    static List<String> lines(Recorder recorder) {
+        return recorder.calls.stream().filter(c -> c.startsWith("line")).collect(java.util.stream.Collectors.toList());
     }
 
     /** At every usual screen shape, the sun with its rays and the moon keep off the roof, also as the house sways, and off the shooting star's path. */
@@ -148,7 +224,7 @@ public final class ShowSceneTest {
             for (float sway : new float[] {-1, 0, 1}) {
                 FigureFit fit = FigureFit.within(0, 0, w, h, FigureFit.FULL_SCREEN_PADDING)
                         .shiftedBy(sway * side * FigureFit.FULL_SCREEN_PADDING * ShowScene.SWAY_SHARE);
-                assert offTheRoof(fit, sun[0], sun[1]) > sun[2] * 2 : "the sun's rays clear the roof at " + w + "x" + h;
+                assert offTheRoof(fit, sun[0], sun[1]) > sun[2] * Sun.farthestReach() : "the sun's rays clear the roof at " + w + "x" + h;
                 assert offTheRoof(fit, moon[0], moon[1]) > moon[2] : "the moon clears the roof at " + w + "x" + h;
             }
             for (int step = 0; step <= 50; step++) {
@@ -214,7 +290,7 @@ public final class ShowSceneTest {
         assert day.calls.get(0).equals("gradient " + NabuCasaRendererTest.Recorder.hex(WeatherPalette.DAY_SKY) + " "
                 + NabuCasaRendererTest.Recorder.hex(WeatherPalette.DAY_SKY_LOW)) : "one smooth blue: " + day.calls.get(0);
         assert day.count("gradient") == 1;
-        assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "line", WeatherPalette.SUN_RAY) == DaySky.RAYS : "the sun and its rays";
+        assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "line", WeatherPalette.SUN_RAY) == Sun.RAYS : "the sun and its rays";
         assert inColor(day, "circle", NightPalette.STAR) == 0 && inColor(day, "circle", NightPalette.MOON) == 0 : "no stars, no moon";
         assert day.count("outline FF112233") == 1 : "the house";
         Recorder star = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).seconds(10).weather(Weather.SUNNY).daylight(Daylight.DAY).build());

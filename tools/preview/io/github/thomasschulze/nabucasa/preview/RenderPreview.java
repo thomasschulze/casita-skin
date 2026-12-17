@@ -33,8 +33,8 @@ import javax.imageio.ImageIO;
 
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, an animation's frames, the skin picker thumbnail
- * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather and the frames
- * of several acts, and the frames of the newest act, the last {@link Trick}, alone. Not part of the plugin package.
+ * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of the
+ * sun and the moon moving, the frames of several acts, and the frames of the newest act, the last {@link Trick}, alone. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -87,6 +87,7 @@ public final class RenderPreview {
         writeNewActsFrames(new File(previews, "new-acts-frames"), tricks[tricks.length - 1]);
         writeActsSheet(new File(previews, "screensaver-acts.png"));
         writeWeatherSheet(new File(previews, "screensaver-weather.png"));
+        writeSkySheet(new File(previews, "screensaver-sky.png"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
     }
 
@@ -208,6 +209,35 @@ public final class RenderPreview {
                     restingIn(weather, Daylight.NIGHT, 6000, null), bestMomentOf(weather, Daylight.NIGHT)};
             for (int column = 0; column < columns; column++) {
                 g.drawImage(show(width, height, moments[column]), column * width, row * height, null);
+            }
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", file);
+    }
+
+    /**
+     * The sun and the moon through one of their moments, eight frames half a second apart, on a landscape and on a
+     * portrait screen: rows sun and moon at 240 by 150, then sun and moon at 150 by 240.
+     */
+    private static void writeSkySheet(File file) throws IOException {
+        int columns = 8;
+        int[][] screens = {{240, 150}, {150, 240}};
+        BufferedImage sheet = new BufferedImage(240 * columns, 2 * 150 + 2 * 240, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = sheet.createGraphics();
+        int y = 0;
+        for (int[] screen : screens) {
+            for (Daylight daylight : new Daylight[] {Daylight.DAY, Daylight.NIGHT}) {
+                ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
+                animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+                animator.setDaylight(daylight);
+                long ms = 0;
+                while (animator.frameAt(ms).skyBodyMotion().flare() == 0) ms += SHOW_STEP_MS;
+                for (int column = 0; column < columns; column++) {
+                    ShowFrame frame = null;
+                    for (long end = ms + 500; ms < end; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
+                    g.drawImage(show(screen[0], screen[1], frame), column * 240, y, null);
+                }
+                y += screen[1];
             }
         }
         g.dispose();

@@ -5,11 +5,12 @@ import java.util.Random;
 
 /**
  * Animates the screensaver: the house rests as it does in the voice skin, breathing, blinking and looking about, and
- * now and then plays one of the program's acts. The whole house sways slowly from side to side, and it feels the
- * weather: sad in the rain, happy in sunshine and snow (see {@link MoodOverlay}). During the night rest it mostly
- * sleeps (see {@link NightRest}): it rests asleep, peeks around now and then, and wakes gently only for the quiet
- * acts (see {@link Trick#playsDuringNightRest()}). Pure Java and deterministic for a given {@link Random}. It keeps
- * state between frames, so ask it for frames in time order. Not thread safe: call it from the drawing thread only.
+ * now and then plays one of the program's acts. The whole house sways slowly from side to side, the sun or the moon
+ * moves now and then (see {@link SkyBodyMotion}), and the house feels the weather: sad in the rain, happy in sunshine
+ * and snow (see {@link MoodOverlay}). During the night rest it mostly sleeps (see {@link NightRest}): it rests asleep,
+ * peeks around now and then, and wakes gently only for the quiet acts (see {@link Trick#playsDuringNightRest()}).
+ * Pure Java and deterministic for a given {@link Random}. It keeps state between frames, so ask it for frames in time
+ * order. Not thread safe: call it from the drawing thread only.
  */
 public final class ShowAnimator {
     /** How long the mood takes to hand the eyes to an act and to take them back. */
@@ -75,7 +76,8 @@ public final class ShowAnimator {
         float seconds = Clock.seconds(Math.max(0, nowMillis - startedAt));
         mood.follow(weather, (nowMillis - lastMillis) / 1000f);
         lastMillis = nowMillis;
-        ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather).daylight(daylight);
+        ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather).daylight(daylight)
+                .skyBodyMotion(SkyBodyMotion.at(seconds));
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
         ShowSchedule.Cue cue = schedule.cueAt(nowMillis, current, daylight.isDay());
         // When the night rest begins or ends, a rest starts over as the new kind. An act plays to its end first, and

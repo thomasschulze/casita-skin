@@ -3,26 +3,43 @@ package io.github.thomasschulze.nabucasa.animation;
 
 /**
  * The wake-up hop: the house crouches, jumps with a stretch, lands with a squash and settles, in 450 ms. Offsets are
- * in house widths; negative y is up.
+ * in house widths; negative y is up. A lower hop, such as the house perking up (see {@link PerkUp}), runs the same
+ * curve with its squash and lift scaled down.
  */
 final class Hop {
     static final long DURATION_MS = 450;
+    /** The wake-up hop's height, which the static methods use. */
+    static final float FULL_HEIGHT = 1;
+    private final float height;
     private long startedAt = Long.MIN_VALUE;
+
+    /** The full wake-up hop. */
+    Hop() { this(FULL_HEIGHT); }
+
+    /** A hop {@code height} times as high as the wake-up hop, with its squash and stretch scaled alike. */
+    Hop(float height) {
+        if (!(height > 0)) throw new IllegalArgumentException("height must be positive, was " + height);
+        this.height = height;
+    }
 
     void start(long nowMillis) { startedAt = nowMillis; }
 
     /** Applies the hop at {@code nowMillis} on top of the pose. */
     void apply(long nowMillis, Pose.Builder pose) {
-        if (startedAt != Long.MIN_VALUE) shape(nowMillis - startedAt, pose);
+        if (startedAt != Long.MIN_VALUE) shape(nowMillis - startedAt, height, pose);
     }
 
-    /** Applies the hop {@code intoMillis} after it started on top of the pose; nothing before or after it. */
+    /** Applies the full hop {@code intoMillis} after it started on top of the pose; nothing before or after it. */
     static void shape(long intoMillis, Pose.Builder pose) {
+        shape(intoMillis, FULL_HEIGHT, pose);
+    }
+
+    private static void shape(long intoMillis, float height, Pose.Builder pose) {
         if (!during(intoMillis)) return;
         float p = progress(intoMillis);
-        float squash = squash(p);
+        float squash = height * squash(p);
         pose.stretch(widthFactor(squash), heightFactor(squash));
-        pose.offset(pose.offsetX(), pose.offsetY() - lift(p));
+        pose.offset(pose.offsetX(), pose.offsetY() - height * lift(p));
     }
 
     /** How much wider the hop makes the house {@code intoMillis} after it started: 1 before and after it. */

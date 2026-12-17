@@ -27,6 +27,7 @@ tests = [
     'io.github.thomasschulze.nabucasa.animation.WeatherMoodTest',
     'io.github.thomasschulze.nabucasa.animation.NightRestTest',
     'io.github.thomasschulze.nabucasa.animation.StepAsideTest',
+    'io.github.thomasschulze.nabucasa.animation.SkyBodyMotionTest',
     'io.github.thomasschulze.nabucasa.render.NabuCasaRendererTest',
     'io.github.thomasschulze.nabucasa.render.ShowSceneTest',
     'io.github.thomasschulze.nabucasa.render.PanelClearanceTest',

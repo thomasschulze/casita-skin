@@ -5,7 +5,7 @@ import java.util.Random;
 
 /**
  * Turns the voice turn into a pose for every frame: the gesture of the current phase, blended smoothly, with
- * blinking, the wake-up hop and emphasis nods on top. Pure Java and deterministic for a given {@link Random}, so it
+ * blinking, the wake-up hop, the perk-up of a follow-up question and emphasis nods on top. Pure Java and deterministic for a given {@link Random}, so it
  * runs the same on a kiosk and in a test. It keeps state between frames, so ask it for frames in time order. Not
  * thread safe: call it from the drawing thread only.
  */
@@ -23,6 +23,7 @@ public final class NabuCasaAnimator {
     private final Blinker blinker;
     private final Babble babble;
     private final Hop hop = new Hop();
+    private final PerkUp perkUp = new PerkUp();
     private final Nod nod = new Nod();
     private boolean bodyMotionEnabled = true;
     private Phase phase;
@@ -42,7 +43,7 @@ public final class NabuCasaAnimator {
     }
 
     /**
-     * Whether the body moves: the hop, lean, sway, nod and breathing. It stays as set for every following frame until
+     * Whether the body moves: the hops, lean, sway, nod and breathing. It stays as set for every following frame until
      * set again. Off still moves the face: eyes, blinking, mouth, thought bubbles, sound waves and z's. On by default.
      */
     public void setBodyMotionEnabled(boolean enabled) { bodyMotionEnabled = enabled; }
@@ -93,10 +94,14 @@ public final class NabuCasaAnimator {
         phase.gesture().shape(moment, out.reset());
         if (!bodyMotionEnabled) out.withoutBodyMotion();
 
-        // The smoother keeps the pose before blinking and the hop, so neither lingers into the next frame.
+        // The smoother keeps the pose before blinking, the hop and the perk-up, so none of them lingers into the next frame.
         smoother.follow(out, dt);
         if (phase != Phase.SLEEPING) out.eyeOpenness(out.eyeOpenness() * blinker.openness(nowMillis));
-        if (bodyMotionEnabled) hop.apply(nowMillis, out);
+        perkUp.applyToFace(nowMillis, out);
+        if (bodyMotionEnabled) {
+            hop.apply(nowMillis, out);
+            perkUp.applyToBody(nowMillis, out);
+        }
         last.set(out);
     }
 
@@ -110,6 +115,9 @@ public final class NabuCasaAnimator {
         // Dozing is the screensaver's: its nap wakes with a hop of its own, so dozing never starts one here.
         boolean wakes = next == Phase.LISTENING && (phase == null || phase == Phase.IDLE || phase == Phase.SLEEPING);
         if (wakes) hop.start(nowMillis);
+        // Listening right after speaking or thinking is a follow-up question: no wake-up, but it perks up.
+        boolean followsUp = next == Phase.LISTENING && (phase == Phase.SPEAKING || phase == Phase.THINKING);
+        if (followsUp) perkUp.start(nowMillis);
         phase = next;
     }
 }

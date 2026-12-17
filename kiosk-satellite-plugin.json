@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "nabu-casa-voice-skin",
   "name": "Nabu Casa",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.nabucasa.NabuCasaPlugin",
-  "description": "Ein Voice-Skin mit Nabu Casa, einem animierten Haus im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Zeigt Kiosk Satellite ein Ergebnis wie Bilder, Videos, Wetter oder Kurse, rückt es zur Seite. Dazu ein Bildschirmschoner, die Nabu-Casa-Show, in dem Nabu Casa genauso groß tagsüber unter der Sonne und nachts unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe, Schluckauf, staunen, grübeln, Kickflip und Ollie. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und Nabu Casa fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee. Nachts schläft es meistens.",
+  "description": "Ein Voice-Skin mit Nabu Casa, einem animierten Haus im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, horcht bei einer Rückfrage sichtbar auf, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Zeigt Kiosk Satellite ein Ergebnis wie Bilder, Videos, Wetter oder Kurse, rückt es zur Seite. Dazu ein Bildschirmschoner, die Nabu-Casa-Show, in dem Nabu Casa genauso groß tagsüber unter der Sonne und nachts unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe, Schluckauf, staunen, grübeln, Kickflip und Ollie. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und Nabu Casa fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee. Nachts schläft es meistens.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -32,7 +32,7 @@
       "type": "boolean",
       "title": "Gesten",
       "default": true,
-      "description": "Im Voice-Skin: Hüpfen beim Aufwachen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen, Schallwellen und „z“. Der Bildschirmschoner hat eigene Schalter."
+      "description": "Im Voice-Skin: Hüpfen beim Aufwachen und bei einer Rückfrage, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen, Schallwellen und „z“. Der Bildschirmschoner hat eigene Schalter."
     },
     {
       "key": "saverPause",

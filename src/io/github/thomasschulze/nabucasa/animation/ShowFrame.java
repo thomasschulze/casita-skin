@@ -4,8 +4,8 @@ package io.github.thomasschulze.nabucasa.animation;
 import java.util.Optional;
 
 /**
- * One frame of the screensaver: the act playing, the house's pose, its sway, the sky by day or at night with its
- * shooting star, and the weather with its lightning. Immutable; {@link ShowAnimator} makes them, and {@link Builder} makes one for a chosen moment.
+ * One frame of the screensaver: the act playing, the house's pose, its sway, the sky by day or at night with the
+ * motion of its sun or moon and its shooting star, and the weather with its lightning. Immutable; {@link ShowAnimator} makes them, and {@link Builder} makes one for a chosen moment.
  */
 public final class ShowFrame {
     /** The shooting star's progress in a frame without one. */
@@ -15,6 +15,7 @@ public final class ShowFrame {
     private final Pose pose;
     private final float sway;
     private final float shootingStar;
+    private final SkyBodyMotion skyBodyMotion;
     private final float seconds;
     private final Weather weather;
     private final Daylight daylight;
@@ -26,6 +27,7 @@ public final class ShowFrame {
         pose = b.pose;
         sway = b.sway;
         shootingStar = b.shootingStar;
+        skyBodyMotion = b.skyBodyMotion;
         seconds = b.seconds;
         weather = b.weather;
         daylight = b.daylight;
@@ -42,6 +44,8 @@ public final class ShowFrame {
     public boolean hasShootingStar() { return shootingStar >= 0; }
     /** How far the shooting star has crossed the sky, 0 to 1; {@link #NO_SHOOTING_STAR} without one. */
     public float shootingStarProgress() { return shootingStar; }
+    /** How the sun by day, or the moon at night, moves in this frame. */
+    public SkyBodyMotion skyBodyMotion() { return skyBodyMotion; }
     /** Seconds since the screensaver's animation started, for the sky's slow motion and the stars' twinkle. */
     public float seconds() { return seconds; }
     /** The weather the sky shows. */
@@ -54,7 +58,7 @@ public final class ShowFrame {
     public int lightningStrike() { return lightningStrike; }
 
     /**
-     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, at 0 seconds and with no weather at
+     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, the sun or moon at rest, at 0 seconds and with no weather at
      * night; the pose is required. {@link #build()} refuses values out of range.
      */
     public static final class Builder {
@@ -62,6 +66,7 @@ public final class ShowFrame {
         private Pose pose;
         private float sway;
         private float shootingStar = NO_SHOOTING_STAR;
+        private SkyBodyMotion skyBodyMotion = SkyBodyMotion.REST;
         private float seconds;
         private Weather weather = Weather.UNKNOWN;
         private Daylight daylight = Daylight.NIGHT;
@@ -75,6 +80,8 @@ public final class ShowFrame {
         public Builder sway(float sway) { this.sway = sway; return this; }
         /** How far a shooting star has crossed the sky, 0 to 1, or {@link #NO_SHOOTING_STAR}. */
         public Builder shootingStar(float progress) { this.shootingStar = progress; return this; }
+        /** How the sun or the moon moves. */
+        public Builder skyBodyMotion(SkyBodyMotion motion) { this.skyBodyMotion = motion; return this; }
         /** Seconds since the animation started, 0 or more. */
         public Builder seconds(float seconds) { this.seconds = seconds; return this; }
         public Builder weather(Weather weather) { this.weather = weather; return this; }
@@ -86,6 +93,7 @@ public final class ShowFrame {
             if (pose == null) throw new IllegalArgumentException("pose is required");
             if (weather == null) throw new IllegalArgumentException("weather is required");
             if (daylight == null) throw new IllegalArgumentException("daylight is required");
+            if (skyBodyMotion == null) throw new IllegalArgumentException("skyBodyMotion is required");
             if (!(sway >= -1 && sway <= 1)) throw new IllegalArgumentException("sway must be -1 to 1, was " + sway);
             if (shootingStar != NO_SHOOTING_STAR && !(shootingStar >= 0 && shootingStar <= 1)) {
                 throw new IllegalArgumentException("shootingStar must be 0 to 1 or NO_SHOOTING_STAR, was " + shootingStar);

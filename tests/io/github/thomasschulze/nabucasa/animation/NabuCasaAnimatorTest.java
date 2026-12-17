@@ -16,6 +16,7 @@ public final class NabuCasaAnimatorTest {
         breathesSmoothlyAfterWeeks();
         wakeHopsOnceThenSettles();
         wakesWithAHopAfterTheOverlayWasHidden();
+        perksUpOnAFollowUpQuestion();
         speakingMouthFollowsTheLevel();
         envelopeIsFrameRateIndependent();
         mouthBabblesWithoutReactiveLevel();
@@ -57,12 +58,47 @@ public final class NabuCasaAnimatorTest {
         float lowest = 0;
         for (long ms = next; ms < next + Hop.DURATION_MS; ms += 16) lowest = Math.min(lowest, animator.poseAt(ms, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL).offsetY());
         assert lowest < -0.08f : "the house hops on waking: " + lowest;
-        // Speaking on to listening without a gap, as in a follow-up question, is no wake-up.
+        // Speaking on to listening without a gap, as in a follow-up question, is no wake-up: it only perks up, lower.
         NabuCasaAnimator talking = new NabuCasaAnimator(new Random(1));
         run(talking, 0, 1000, 60, Phase.SPEAKING, 0.5f, MouthDrive.VOICE_LEVEL);
         float lowestFollowUp = 0;
         for (long ms = 1016; ms < 1016 + Hop.DURATION_MS; ms += 16) lowestFollowUp = Math.min(lowestFollowUp, talking.poseAt(ms, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL).offsetY());
-        assert lowestFollowUp > -0.03f : lowestFollowUp;
+        assert lowestFollowUp < -0.03f && lowestFollowUp > lowest / 2 : "a little hop, well below the wake-up hop: " + lowestFollowUp + " vs " + lowest;
+    }
+
+    /**
+     * A follow-up question opens the microphone right after the answer: the house perks up at once, with a little hop,
+     * its ear flicked over, its eyes popping and the sound waves there from the first frame, then listens as ever.
+     */
+    static void perksUpOnAFollowUpQuestion() {
+        for (Phase before : new Phase[] {Phase.SPEAKING, Phase.THINKING}) {
+            NabuCasaAnimator animator = new NabuCasaAnimator(new Random(1));
+            run(animator, 0, 1000, 60, before, 0.5f, MouthDrive.VOICE_LEVEL);
+            Pose first = animator.poseAt(1016, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
+            assert first.soundWaves().visibility() == 1 : before + ": the sound waves are there at once, " + first.soundWaves();
+            float mostTilt = 0, biggestEyes = 0;
+            for (long ms = 1032; ms < 1016 + PerkUp.DURATION_MS; ms += 16) {
+                Pose pose = animator.poseAt(ms, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
+                mostTilt = Math.min(mostTilt, pose.tilt());
+                biggestEyes = Math.max(biggestEyes, pose.eyeSize());
+            }
+            Pose settled = run(animator, 1016 + PerkUp.DURATION_MS, 1000, 60, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
+            assert mostTilt < settled.tilt() - 3 : before + ": the ear flicks over, " + mostTilt + " vs " + settled.tilt();
+            assert biggestEyes > settled.eyeSize() * 1.05f : before + ": the eyes pop, " + biggestEyes + " vs " + settled.eyeSize();
+            assert Math.abs(settled.offsetY()) < 0.02f && settled.eyeSize() < 1.2f : before + ": then it listens as ever";
+        }
+        // Without body motion it still pops its eyes and shows the sound waves at once, but does not hop or lean.
+        NabuCasaAnimator still = new NabuCasaAnimator(new Random(1));
+        still.setBodyMotionEnabled(false);
+        run(still, 0, 1000, 60, Phase.SPEAKING, 0.5f, MouthDrive.VOICE_LEVEL);
+        assert still.poseAt(1016, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL).soundWaves().visibility() == 1;
+        float biggestEyes = 0;
+        for (long ms = 1032; ms < 1016 + PerkUp.DURATION_MS; ms += 16) {
+            Pose pose = still.poseAt(ms, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
+            assert pose.offsetY() == 0 && pose.tilt() == 0 : "the body stays still: " + pose.offsetY() + " " + pose.tilt();
+            biggestEyes = Math.max(biggestEyes, pose.eyeSize());
+        }
+        assert biggestEyes > 1.2f : "the eyes pop all the same: " + biggestEyes;
     }
 
     static void speakingMouthFollowsTheLevel() {
