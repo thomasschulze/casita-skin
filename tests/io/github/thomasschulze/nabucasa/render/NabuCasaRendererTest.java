@@ -45,7 +45,7 @@ public final class NabuCasaRendererTest {
         newAccentsStayInsideTheFigure();
         drawsTheSkateboard();
         skateboardStaysInsideTheFigure();
-        ollieStaysInsideTheFigure();
+        skateboardActsStayInsideTheFigure();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
         mixesColors();
@@ -284,12 +284,12 @@ public final class NabuCasaRendererTest {
         public void fillVerticalGradient(float l, float t, float r, float bt, int topArgb, int bottomArgb) {}
     }
 
-    /** Riding and tipped nose up in the ollie, house and board stay in the figure's room in every frame. */
-    static void ollieStaysInsideTheFigure() {
+    /** Riding, flipping or tipped nose up in the ollie, house and board stay in the figure's room in every frame. */
+    static void skateboardActsStayInsideTheFigure() {
         NabuCasaRenderer renderer = new NabuCasaRenderer();
         NabuCasaStyle style = NabuCasaStyle.withBodyColor(0xFF112233);
         float halfWidth = NabuCasaGeometry.FIGURE_WIDTH / 2, middle = -NabuCasaGeometry.FIGURE_DROP, halfHeight = NabuCasaGeometry.FIGURE_HEIGHT / 2;
-        for (Trick trick : new Trick[] {Trick.OLLIE}) {
+        for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE}) {
             ShowAnimator animator = new ShowAnimator(new Random(4));
             animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
             long ms = 0;
