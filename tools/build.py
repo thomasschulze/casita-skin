@@ -5,12 +5,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import zipfile
 
-from android_sdk import android_platform
+from android_sdk import android_platform, java_tool, sdk_root
 from plugin_manifest import build_manifest
 from plugin_assets import asset_files, MAX_PACKAGE_BYTES
 
@@ -30,16 +29,13 @@ try:
     assets = asset_files(plugin)
 except ValueError as error:
     parser.error(str(error))
-sdk_root = Path(os.environ.get('ANDROID_HOME', os.environ.get('ANDROID_SDK_ROOT', str(Path.home() / 'android-sdk'))))
-java_root = os.environ.get('JAVA_HOME')
-def java_tool(name):
-    return str(Path(java_root) / 'bin' / name) if java_root else name
+sdk = sdk_root()
 # Windows ships d8 as d8.bat.
-build_tools = sorted([*(sdk_root / 'build-tools').glob('*/d8'), *(sdk_root / 'build-tools').glob('*/d8.bat')], key=lambda p: tuple(int(v) for v in p.parent.name.split('.') if v.isdigit()))
+build_tools = sorted([*(sdk / 'build-tools').glob('*/d8'), *(sdk / 'build-tools').glob('*/d8.bat')], key=lambda p: tuple(int(v) for v in p.parent.name.split('.') if v.isdigit()))
 if not build_tools:
     raise SystemExit('Set ANDROID_HOME to an Android SDK with build-tools installed.')
 try:
-    platform = android_platform(sdk_root, args.android_platform)
+    platform = android_platform(sdk, args.android_platform)
 except ValueError as error:
     raise SystemExit(str(error)) from error
 out = plugin / 'dist'

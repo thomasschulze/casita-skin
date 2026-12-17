@@ -314,7 +314,7 @@ public final class ShowAnimatorTest {
                 assert floor - deckTop > reach : "room for the turning board at " + ms + ": " + (floor - deckTop) + " < " + reach;
                 watched |= pose.lookY() > 0.5f && pose.eyeSize() > 1.1f;
             }
-            if (ms > KickflipAct.RIDE_AT_MS && ms < KickflipAct.CROUCH_AT_MS) {
+            if (ms > SkateRide.RIDE_AT_MS && ms < KickflipAct.CROUCH_AT_MS) {
                 stood |= Math.abs(floor - deckTop) < 0.002f;
                 assert Math.abs(pose.offsetX() - board.offsetX()) < 1e-4f : "the board rides along at " + ms;
             }
@@ -352,7 +352,7 @@ public final class ShowAnimatorTest {
                 mostLeap = Math.max(mostLeap, -board.offsetY());
                 lookedUp |= pose.lookY() < -0.3f && pose.eyeSize() > 1.1f;
             }
-            if (ms > OllieAct.RIDE_AT_MS && ms < OllieAct.CROUCH_AT_MS) {
+            if (ms > SkateRide.RIDE_AT_MS && ms < OllieAct.CROUCH_AT_MS) {
                 stood |= Math.abs(floor - deckTop) < 0.002f;
                 assert Math.abs(pose.offsetX() - board.offsetX()) < 1e-4f : "the board rides along at " + ms;
             }

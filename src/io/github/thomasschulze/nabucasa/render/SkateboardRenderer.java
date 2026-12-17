@@ -61,6 +61,7 @@ final class SkateboardRenderer {
     /** The two wheels further from the viewer than the deck, or the two nearer, each on its truck. */
     private static void drawWheels(Painter painter, float cos, float sin, float seen, boolean far) {
         float halfHeight = Math.abs(cos) * WHEEL_RADIUS + Math.abs(sin) * WHEEL_THICKNESS / 2;
+        int truck = Colors.fade(NabuCasaStyle.BOARD_TRUCK, seen), wheel = Colors.fade(NabuCasaStyle.BOARD_WHEEL, seen);
         for (int side = -1; side <= 1; side += 2) {
             float across = side * WHEEL_SPREAD;
             // Positive depth is away from the viewer.
@@ -70,8 +71,8 @@ final class SkateboardRenderer {
             float rootY = DECK_THICKNESS / 2 * cos + across * sin;
             for (int end = -1; end <= 1; end += 2) {
                 float x = end * WHEEL_X;
-                painter.strokeLine(x, rootY, x, y, 0.026f, Colors.fade(NabuCasaStyle.BOARD_TRUCK, seen));
-                painter.fillOval(x - WHEEL_RADIUS, y - halfHeight, x + WHEEL_RADIUS, y + halfHeight, Colors.fade(NabuCasaStyle.BOARD_WHEEL, seen));
+                painter.strokeLine(x, rootY, x, y, 0.026f, truck);
+                painter.fillOval(x - WHEEL_RADIUS, y - halfHeight, x + WHEEL_RADIUS, y + halfHeight, wheel);
             }
         }
     }

@@ -68,13 +68,14 @@ final class Precipitation {
     /** Of {@code count} hailstones in {@code hailColor}, falling fast and nearly straight with a short streak, those on {@code layer}'s side. */
     void drawHail(Painter painter, float width, float height, float seconds, int count, Layer layer, int hailColor) {
         float side = Math.min(width, height);
+        int streak = Colors.fade(hailColor, 0.35f);
         for (int i = 0; i < Math.min(count, MAX); i++) {
             if (layerOf(i) != layer) continue;
             float radius = (0.0028f + 0.0022f * size[i]) * side;
             float fall = Easing.fraction(y[i] + seconds * HAIL_SPEED * pace[i]);
             float cx = Easing.fraction(x[i] - 0.06f * fall * height / width) * width;
             float cy = fall * (height + 2 * radius) - radius;
-            painter.strokeLine(cx, cy, cx + 0.06f * 5 * radius, cy - 5 * radius, radius, Colors.fade(hailColor, 0.35f));
+            painter.strokeLine(cx, cy, cx + 0.06f * 5 * radius, cy - 5 * radius, radius, streak);
             painter.fillCircle(cx, cy, radius, hailColor);
         }
     }

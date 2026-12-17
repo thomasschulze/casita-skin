@@ -43,5 +43,5 @@ public final class NightHours {
 
     @Override public int hashCode() { return 31 * fromHour + untilHour; }
 
-    @Override public String toString() { return this == NONE || fromHour == untilHour ? "no night" : fromHour + " to " + untilHour + " o'clock"; }
+    @Override public String toString() { return fromHour == untilHour ? "no night" : fromHour + " to " + untilHour + " o'clock"; }
 }

@@ -23,7 +23,6 @@ final class SkinBackground {
     void drawBackdrop(Canvas canvas, int width, int height, boolean dark, float opacity) {
         paint.setStyle(Paint.Style.FILL);
         if (dark) {
-            paint.setShader(null);
             paint.setColor(Colors.fade(SkinPalette.DARK_BACKDROP, opacity));
         } else {
             if (gradient == null || gradientHeight != height || gradientOpacity != opacity) {
@@ -40,7 +39,6 @@ final class SkinBackground {
     }
 
     void drawCard(Canvas canvas, int width, int height, float radius, float edge, boolean dark) {
-        paint.setShader(null);
         box.set(edge / 2, edge / 2, width - edge / 2, height - edge / 2);
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(dark ? SkinPalette.DARK_CARD : SkinPalette.LIGHT_CARD);

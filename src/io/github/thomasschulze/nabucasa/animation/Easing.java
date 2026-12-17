@@ -13,7 +13,19 @@ public final class Easing {
      * {@code dtSeconds}, so 30 and 60 frames a second end up at the same place.
      */
     static float approach(float current, float target, float ratePerFrame, float dtSeconds) {
-        float keep = (float) Math.pow(1 - clamp01(ratePerFrame), dtSeconds / REFERENCE_FRAME_SECONDS);
+        return approachKeeping(current, target, keep(ratePerFrame, dtSeconds));
+    }
+
+    /**
+     * The share of the distance to its target a value keeps after {@code dtSeconds} at {@code ratePerFrame}, for
+     * {@link #approachKeeping}: worked out once, it moves several values by the same step.
+     */
+    static float keep(float ratePerFrame, float dtSeconds) {
+        return (float) Math.pow(1 - clamp01(ratePerFrame), dtSeconds / REFERENCE_FRAME_SECONDS);
+    }
+
+    /** Moves {@code current} toward {@code target}, keeping {@code keep} of the distance, as {@link #keep} gives it. */
+    static float approachKeeping(float current, float target, float keep) {
         return target + (current - target) * keep;
     }
 

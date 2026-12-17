@@ -11,13 +11,9 @@ final class Hop {
 
     void start(long nowMillis) { startedAt = nowMillis; }
 
-    boolean running(long nowMillis) {
-        return startedAt != Long.MIN_VALUE && nowMillis - startedAt < DURATION_MS;
-    }
-
     /** Applies the hop at {@code nowMillis} on top of the pose. */
     void apply(long nowMillis, Pose.Builder pose) {
-        if (running(nowMillis)) shape(nowMillis - startedAt, pose);
+        if (startedAt != Long.MIN_VALUE) shape(nowMillis - startedAt, pose);
     }
 
     /** Applies the hop {@code intoMillis} after it started on top of the pose; nothing before or after it. */

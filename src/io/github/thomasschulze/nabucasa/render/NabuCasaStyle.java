@@ -36,7 +36,6 @@ public final class NabuCasaStyle {
     public static NabuCasaStyle withBodyColor(int bodyColor) { return new NabuCasaStyle(bodyColor); }
 
     public int bodyColor() { return bodyColor; }
-    public int sleepingBodyColor() { return SLEEPING_BODY_COLOR; }
     public int featureColor() { return FEATURE_COLOR; }
 
     /** The house color for a pose that is {@code sleepiness} asleep, 0 to 1. */

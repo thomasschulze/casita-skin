@@ -61,15 +61,6 @@ public final class NabuCasaAnimator {
      * @param drive what moves the mouth while speaking
      */
     public Pose poseAt(long nowMillis, Phase phase, float level, MouthDrive drive) {
-        return advance(nowMillis, phase, level, drive);
-    }
-
-    /** The pose at {@code nowMillis} with no voice to follow, such as for the screensaver. */
-    public Pose poseAt(long nowMillis, Phase phase) {
-        return advance(nowMillis, phase, 0, MouthDrive.VOICE_LEVEL);
-    }
-
-    private Pose advance(long nowMillis, Phase phase, float level, MouthDrive drive) {
         if (nowMillis == lastFrameAt && phase == this.phase) return lastPose;
         boolean first = lastFrameAt == Long.MIN_VALUE;
         if (first) startedAt = nowMillis;
@@ -98,6 +89,11 @@ public final class NabuCasaAnimator {
         if (bodyMotionEnabled) hop.apply(nowMillis, pose);
         lastPose = pose.build();
         return lastPose;
+    }
+
+    /** The pose at {@code nowMillis} with no voice to follow, such as for the screensaver. */
+    public Pose poseAt(long nowMillis, Phase phase) {
+        return poseAt(nowMillis, phase, 0, MouthDrive.VOICE_LEVEL);
     }
 
     private void enter(Phase next, long nowMillis) {

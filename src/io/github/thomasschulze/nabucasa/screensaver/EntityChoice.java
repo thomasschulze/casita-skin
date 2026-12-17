@@ -22,8 +22,6 @@ final class EntityChoice {
         this.defaultEntityId = defaultEntityId;
     }
 
-    String settingKey() { return settingKey; }
-
     /**
      * The entity {@code settings} name: the default while they lack the setting, and empty when they name none or
      * something that is no entity of the domain.

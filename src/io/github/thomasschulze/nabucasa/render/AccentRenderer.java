@@ -4,6 +4,7 @@ package io.github.thomasschulze.nabucasa.render;
 import static io.github.thomasschulze.nabucasa.animation.Easing.bump;
 import static io.github.thomasschulze.nabucasa.animation.Easing.clamp01;
 import static io.github.thomasschulze.nabucasa.animation.Easing.fraction;
+import static io.github.thomasschulze.nabucasa.animation.Easing.wave;
 
 import io.github.thomasschulze.nabucasa.animation.Accent;
 import io.github.thomasschulze.nabucasa.animation.Pose;
@@ -106,7 +107,7 @@ final class AccentRenderer {
     private void drawNotes(Painter painter, Accent notes, int color) {
         for (int i = 0; i < NOTES; i++) {
             float progress = fraction(notes.cycle() + i / (float) NOTES);
-            float x = -0.42f - 0.26f * progress + 0.04f * (float) Math.sin(2 * Math.PI * (progress * 1.5f + i * 0.3f));
+            float x = -0.42f - 0.26f * progress + 0.04f * wave(progress * 1.5f + i * 0.3f, 1);
             float y = -0.2f - 0.3f * progress;
             float size = 1 + 0.4f * progress;
             int note = Colors.fade(color, notes.visibility() * bump(progress));
@@ -143,7 +144,7 @@ final class AccentRenderer {
     private void drawHearts(Painter painter, Accent hearts) {
         for (int i = 0; i < HEARTS; i++) {
             float progress = fraction(hearts.cycle() + i / (float) HEARTS);
-            float x = 0.24f + 0.2f * progress + 0.03f * (float) Math.sin(2 * Math.PI * (progress + i * 0.4f));
+            float x = 0.24f + 0.2f * progress + 0.03f * wave(progress + i * 0.4f, 1);
             float y = -0.3f - 0.26f * progress;
             float half = 0.04f + 0.03f * progress;
             stamp(painter, HEART, x, y, half, Colors.fade(NabuCasaStyle.HEART_COLOR, hearts.visibility() * bump(progress)));
@@ -164,7 +165,7 @@ final class AccentRenderer {
     private void drawSteam(Painter painter, Accent steam) {
         for (int i = 0; i < STEAM_PUFFS; i++) {
             float progress = fraction(steam.cycle() + i / (float) STEAM_PUFFS);
-            float x = (i % 2 == 0 ? 1 : -1) * 0.05f * progress + 0.025f * (float) Math.sin(2 * Math.PI * (progress + i * 0.37f));
+            float x = (i % 2 == 0 ? 1 : -1) * 0.05f * progress + 0.025f * wave(progress + i * 0.37f, 1);
             float y = NabuCasaGeometry.ROOF_TIP_Y + 0.02f - 0.12f * progress;
             float radius = 0.03f + 0.045f * progress;
             painter.fillCircle(x, y, radius, Colors.fade(NabuCasaStyle.STEAM_COLOR, 0.95f * steam.visibility() * (float) Math.sqrt(bump(progress))));
@@ -197,11 +198,11 @@ final class AccentRenderer {
         painter.fillCircle(cx, cy, BULB_GLOW_RADIUS * size, Colors.fade(NabuCasaStyle.BULB_GLOW, 0.4f * seen));
         float rays = seen * (1 - clamp01((p - 0.35f) / 0.25f));
         if (rays > 0.01f) {
+            int ray = Colors.fade(NabuCasaStyle.BULB_COLOR, rays);
             for (int i = 0; i < BULB_RAYS; i++) {
                 double angle = Math.toRadians(-90 + 45 * (i - (BULB_RAYS - 1) / 2f));
                 float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
-                painter.strokeLine(cx + cos * r * 1.3f, cy + sin * r * 1.3f, cx + cos * r * 1.55f, cy + sin * r * 1.55f, 0.02f,
-                        Colors.fade(NabuCasaStyle.BULB_COLOR, rays));
+                painter.strokeLine(cx + cos * r * 1.3f, cy + sin * r * 1.3f, cx + cos * r * 1.55f, cy + sin * r * 1.55f, 0.02f, ray);
             }
         }
         painter.fillRoundRect(cx - 0.042f * size, cy + r * 0.7f, cx + 0.042f * size, cy + r * 0.7f + 0.055f * size, 0.015f * size,
