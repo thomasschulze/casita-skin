@@ -1,10 +1,10 @@
 ---
 name: preview
-description: Render Nabu Casa without a device and look at it, or prove a change left every picture identical. Use after any change under animation/ or render/ (an act, a gesture, a weather, colours), for a refactor that must not change pixels, or when asked to show how the voice skin or the screensaver looks.
+description: Render Casita without a device and look at it, or prove a change left every picture identical. Use after any change under animation/ or render/ (an act, a gesture, a weather, colours), for a refactor that must not change pixels, or when asked to show how the voice skin or the screensaver looks.
 argument-hint: "[compare [BASE_REF]]"
 ---
 
-# Preview Nabu Casa
+# Preview Casita
 
 Request: $ARGUMENTS
 
@@ -29,7 +29,7 @@ Then read only what the change touches. All under `dist/preview/`:
 
 | File | What it shows |
 | --- | --- |
-| `nabu-casa-sheet.png` (1600×1000) | Voice skin. Rows: IDLE, LISTENING, THINKING, SPEAKING, SLEEPING, on light and dark backdrops in turn; 8 moments 150 ms apart. 200 px cells. |
+| `casita-sheet.png` (1600×1000) | Voice skin. Rows: IDLE, LISTENING, THINKING, SPEAKING, SLEEPING, on light and dark backdrops in turn; 8 moments 150 ms apart. 200 px cells. |
 | `screensaver-acts.png` (1920×2100) | One row per act in `Trick` order, then a last row for the night rest; 8 moments spread over each act. 240×150 px cells, so row *n* (from 0) is y = 150·n to 150·n+150. |
 | `screensaver-weather.png` (960×1800) | Rows: SUNNY, SNOW, RAIN, STORM, CLOUDY, FOG, PARTLY_CLOUDY, POURING, HAIL, SLEET, WINDY, CLEAR_NIGHT. Columns: day resting, day at its best moment, night resting, night at its best. 240×150 px cells. |
 | `screensaver-sky.png` (1920×780) | Sun and moon through one of their random moments, 8 frames 0.5 s apart. Rows: day and night at 240×150, then day and night at 150×240 (portrait, left part of each 240 px column). |

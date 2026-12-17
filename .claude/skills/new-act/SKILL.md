@@ -1,6 +1,6 @@
 ---
 name: new-act
-description: Add a new act to the Nabu Casa screensaver show (Nabu-Casa-Show), wired through Trick, the manifest switch, German README and manifest text, tests, the preview and a minor version bump. Use when asked for a new Auftritt, trick or performance of the house in the screensaver.
+description: Add a new act to the Casita screensaver show (Casita-Show), wired through Trick, the manifest switch, German README and manifest text, tests, the preview and a minor version bump. Use when asked for a new Auftritt, trick or performance of the house in the screensaver.
 argument-hint: "<Name> – <what the house does>"
 ---
 
@@ -24,7 +24,7 @@ Before writing code, pin down with the user (or from the request) and state in o
 - **Night.** Does it play during the night rest (only quiet acts: `YAWN`, `SHOOTING_STAR`)? Does it need the night
   sky (`SHOOTING_STAR`)? Most acts: neither.
 
-## 1. The act class – `src/io/github/thomasschulze/nabucasa/animation/<Name>Act.java`
+## 1. The act class – `src/io/github/thomasschulze/casita/animation/<Name>Act.java`
 
 - Package-private `final class <Name>Act implements Act`, starting with `// SPDX-License-Identifier: Apache-2.0` and an
   English Javadoc sentence saying what the house does.
@@ -58,11 +58,11 @@ The order is the order in settings and in the acts sheet.
 - Add the act to the list in the top-level `"description"` ("…, grübeln, Kickflip und Ollie."): move the "und".
 - Bump `"version"` by a minor step (`2.4.0` → `2.5.0`), unless the user says otherwise.
 
-## 4. Manifest test – `tools/test_nabu_casa_manifest.py`
+## 4. Manifest test – `tools/test_casita_manifest.py`
 
 Raise the count in `self.assertEqual(len(keys), N)` by one.
 
-## 5. Tests – `tests/io/github/thomasschulze/nabucasa/animation/ShowAnimatorTest.java`
+## 5. Tests – `tests/io/github/thomasschulze/casita/animation/ShowAnimatorTest.java`
 
 - Add a method named for the behaviour in plain English (`ollieLeapsWithTheBoardUnderItsFeet`) and call it from `main`
   next to the other act tests.
@@ -70,11 +70,11 @@ Raise the count in `self.assertEqual(len(keys), N)` by one.
   play it through the animator with `play(Trick.<NAME>)` and inspect the `ShowFrame`s (see `ponderStrains…`).
 - Assert each beat the design promises (with messages that say what should happen), and finish with
   `Trick.<NAME>.settingsKey().equals("act<Name>")` and the night flags.
-- If the act draws something new, add a test in `tests/.../render/NabuCasaRendererTest.java` that the drawing stays
+- If the act draws something new, add a test in `tests/.../render/CasitaRendererTest.java` that the drawing stays
   inside the figure's frame (see the loop over `Trick.KICKFLIP, Trick.OLLIE`).
 - No new test class is needed. If you do add one, register it in the `tests` list in `tools/test.py`.
 
-## 6. Preview – `tools/preview/io/github/thomasschulze/nabucasa/preview/RenderPreview.java`
+## 6. Preview – `tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java`
 
 Point `writeNewActsFrames(new File(previews, "new-acts-frames"), Trick.<NAME>)` at the new act. The acts sheet picks it
 up from `Trick.values()` by itself.
@@ -103,7 +103,7 @@ up from `Trick.values()` by itself.
 
 ## 9. Commit
 
-German title with the new version: `Nabu-Casa-Show: <Titel> (<version>)`. Body: a short German paragraph describing
+German title with the new version: `Casita-Show: <Titel> (<version>)`. Body: a short German paragraph describing
 what the house does, the new switch `act<Name>` (Standard an) and what the tests measure. Follow the session's
 attribution rules for trailers.
 
@@ -112,5 +112,5 @@ attribution rules for trailers.
 A new accent or prop touches more than the steps above. Follow the Kickflip commit (`git show 98fc432 --stat`) as the
 model: a field and builder method in `animation/Pose.java` (an `Accent` for floating things, an own value class like
 `Skateboard` for props), drawing in `render/AccentRenderer.java` or an own renderer called from
-`render/NabuCasaRenderer.java`, colours in `render/NabuCasaStyle.java`, and a renderer test. Propose this to the user
+`render/CasitaRenderer.java`, colours in `render/CasitaStyle.java`, and a renderer test. Propose this to the user
 before building it, and consider running the `arxitect:architect` review loop for it.

@@ -55,7 +55,7 @@ def side_by_side(before, after, target):
 base_commit = subprocess.run(['git', 'log', '-1', '--format=%h %s', base_ref, '--'], cwd=ROOT, check=True,
                              capture_output=True, text=True).stdout.strip()
 print(f'Base {base_ref}: {base_commit}')
-with tempfile.TemporaryDirectory(prefix='nabu-casa-compare-') as scratch:
+with tempfile.TemporaryDirectory(prefix='casita-compare-') as scratch:
     worktree, base_out = Path(scratch) / 'base', Path(scratch) / 'base-out'
     subprocess.run(['git', 'worktree', 'add', '--quiet', '--detach', str(worktree), base_ref], cwd=ROOT, check=True)
     try:

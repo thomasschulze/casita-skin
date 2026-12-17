@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "nabu-casa-voice-skin",
-  "name": "Nabu Casa",
-  "version": "2.5.0",
+  "id": "casita-voice-skin",
+  "name": "Casita",
+  "version": "3.0.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
-  "entryClass": "io.github.thomasschulze.nabucasa.NabuCasaPlugin",
-  "description": "Ein Voice-Skin mit Nabu Casa, einem animierten Haus im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, horcht bei einer Rückfrage sichtbar auf, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Zeigt Kiosk Satellite ein Ergebnis wie Bilder, Videos, Wetter oder Kurse, rückt es zur Seite. Dazu ein Bildschirmschoner, die Nabu-Casa-Show, in dem Nabu Casa genauso groß tagsüber unter der Sonne und nachts unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe, Schluckauf, staunen, grübeln, Kickflip und Ollie. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und Nabu Casa fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee. Nachts schläft es meistens.",
+  "entryClass": "io.github.thomasschulze.casita.CasitaPlugin",
+  "description": "Ein Voice-Skin mit Casita, einem animierten Haus im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, horcht bei einer Rückfrage sichtbar auf, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Zeigt Kiosk Satellite ein Ergebnis wie Bilder, Videos, Wetter oder Kurse, rückt es zur Seite. Dazu ein Bildschirmschoner, die Casita-Show, in dem Casita genauso groß wie im Voice-Skin tagsüber unter der Sonne und nachts unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe, Schluckauf, staunen, grübeln, Kickflip und Ollie. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und Casita fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee. Nachts schläft es meistens.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -23,9 +23,9 @@
     {
       "key": "houseColor",
       "type": "color",
-      "title": "Farbe von Nabu Casa",
+      "title": "Farbe von Casita",
       "default": "#18BCF2",
-      "description": "Die Farbe von Nabu Casa im Voice-Skin und im Bildschirmschoner. Das Blau der ESP32-S3-Box ist voreingestellt. Schläft es, wird es grau."
+      "description": "Die Farbe von Casita im Voice-Skin und im Bildschirmschoner. Das Blau der ESP32-S3-Box ist voreingestellt. Schläft es, wird es grau."
     },
     {
       "key": "gestures",
@@ -44,7 +44,7 @@
       "max": 120,
       "step": 5,
       "unit": "s",
-      "description": "So lange steht Nabu Casa ungefähr ruhig da, atmet, blinzelt und schaut sich um, bevor der nächste Auftritt kommt. Jede Pause ist zufällig etwas kürzer oder länger."
+      "description": "So lange steht Casita ungefähr ruhig da, atmet, blinzelt und schaut sich um, bevor der nächste Auftritt kommt. Jede Pause ist zufällig etwas kürzer oder länger."
     },
     {
       "key": "nightRest",
@@ -52,7 +52,7 @@
       "title": "Nachtruhe",
       "group": "Bildschirmschoner",
       "default": true,
-      "description": "Nachts schläft Nabu Casa meistens und wacht nur selten kurz auf: zum Gähnen, für eine Sternschnuppe oder um sich verschlafen umzuschauen. Die Pausen sind dann viermal so lang, mindestens aber eine Minute. Morgens wacht es mit einem Hüpfer auf."
+      "description": "Nachts schläft Casita meistens und wacht nur selten kurz auf: zum Gähnen, für eine Sternschnuppe oder um sich verschlafen umzuschauen. Die Pausen sind dann viermal so lang, mindestens aber eine Minute. Morgens wacht es mit einem Hüpfer auf."
     },
     {
       "key": "nightFrom",
@@ -140,7 +140,7 @@
       "title": "Sternschnuppe",
       "group": "Bildschirmschoner",
       "default": true,
-      "description": "Eine Sternschnuppe fliegt vorbei, Nabu Casa schaut ihr nach und wünscht sich was."
+      "description": "Eine Sternschnuppe fliegt vorbei, Casita schaut ihr nach und wünscht sich was."
     },
     {
       "key": "actHiccup",
@@ -191,7 +191,7 @@
       "domains": [
         "weather"
       ],
-      "description": "Optional eine Wetter-Entität aus Home Assistant, etwa weather.forecast_home. Dann zeigt der Bildschirmschoner das aktuelle Wetter am Tag- wie am Nachthimmel: Sonne, Wolken, Nebel, Wind, Regen, Gewitter, Hagel oder Schnee. Nabu Casa fühlt mit, ist bei Regen traurig und freut sich über Sonne und Schnee. Leer lassen für den Himmel ohne Wetter."
+      "description": "Optional eine Wetter-Entität aus Home Assistant, etwa weather.forecast_home. Dann zeigt der Bildschirmschoner das aktuelle Wetter am Tag- wie am Nachthimmel: Sonne, Wolken, Nebel, Wind, Regen, Gewitter, Hagel oder Schnee. Casita fühlt mit, ist bei Regen traurig und freut sich über Sonne und Schnee. Leer lassen für den Himmel ohne Wetter."
     },
     {
       "key": "sunEntity",
