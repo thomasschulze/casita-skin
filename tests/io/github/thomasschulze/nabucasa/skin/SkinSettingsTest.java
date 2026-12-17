@@ -18,6 +18,7 @@ public final class SkinSettingsTest {
         assert !SkinSettings.from(values).houseColor().isPresent() : "a bad color leaves the default to the drawing";
         assert SkinSettings.from(Collections.<String, Object>emptyMap()).isBodyMotionEnabled();
         assert !SkinSettings.DEFAULT.houseColor().isPresent();
+        assert SkinSettings.from(null) == SkinSettings.DEFAULT : "no map, the defaults";
 
         Map<String, Object> appearance = new HashMap<>();
         appearance.put("theme", "light");

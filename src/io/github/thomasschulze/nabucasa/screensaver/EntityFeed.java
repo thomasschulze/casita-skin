@@ -25,6 +25,8 @@ final class EntityFeed<T> {
     private String subscribed;
     /** The event that brings {@link #subscribed}'s states, or null for none. */
     private String subscribedEvent;
+    /** The entity whose refusal the log already notes on the current host, so trying it again stays quiet. */
+    private String refusedEntity;
     private volatile T current;
 
     /**
@@ -46,14 +48,20 @@ final class EntityFeed<T> {
     synchronized void start(PluginHost host) {
         this.host = host;
         unsubscribed();
+        refusedEntity = null;
         follow();
     }
 
+    /**
+     * Follows the entity {@code settings} name. Another entity starts from unknown; the same one keeps its state, and
+     * is subscribed to again only if that failed before.
+     */
     synchronized void configure(Map<String, Object> settings) {
         String chosen = choice.entityIdFrom(settings);
-        if (chosen.equals(entityId)) return;
-        entityId = chosen;
-        current = unknown;
+        if (!chosen.equals(entityId)) {
+            entityId = chosen;
+            current = unknown;
+        }
         follow();
     }
 
@@ -83,11 +91,14 @@ final class EntityFeed<T> {
         try {
             host.subscribe(EVENT_PREFIX + entityId);
             subscribed = entityId;
+            // A later refusal is news again, even of this same entity.
+            refusedEntity = null;
             subscribedEvent = "ks." + EVENT_PREFIX + entityId;
         } catch (RuntimeException refused) {
             // Older hosts refuse entity events; whatever else goes wrong, the screensaver does without the entity and
-            // the rest of the plugin carries on.
-            host.log(refusedNote);
+            // the rest of the plugin carries on. The log notes it once while the same entity is tried again.
+            if (!entityId.equals(refusedEntity)) host.log(refusedNote);
+            refusedEntity = entityId;
         }
     }
 

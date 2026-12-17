@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 
 /**
  * Feeds the screensaver's settings, the weather, whether the sky is the day's or the night's and whether it is the
- * night's rest into its animator and hands out the frame to
+ * night rest into its animator and hands out the frame to
  * draw, so changes apply at once. It outlives the views, which KS builds anew each time the screensaver shows, so the show goes on
  * where it was. Main thread only.
  */
@@ -23,7 +23,7 @@ public final class ShowFrameSource {
 
     /**
      * @param daylight the day's or the night's sky, such as a {@link DaylightSource}
-     * @param minuteOfDay the time of day for the night's rest, in minutes since local midnight, such as a {@link DeviceClock}
+     * @param minuteOfDay the time of day for the night rest, in minutes since local midnight, such as a {@link DeviceClock}
      */
     public ShowFrameSource(Supplier<ShowSettings> settings, Supplier<Weather> weather, Supplier<Daylight> daylight, IntSupplier minuteOfDay,
             ShowAnimator animator) {

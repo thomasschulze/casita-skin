@@ -12,8 +12,10 @@ public final class ShowScreensaverTest {
         String key, title;
         OverlayFactory factory;
         boolean older;
+        RuntimeException refusal;
         @Override public void publishScreensaverView(String key, String title, OverlayFactory factory) {
             if (older) throw new UnsupportedOperationException("Native screensavers are unavailable");
+            if (refusal != null) throw refusal;
             this.key = key;
             this.title = title;
             this.factory = factory;
@@ -26,6 +28,7 @@ public final class ShowScreensaverTest {
     public static void main(String[] args) {
         publishesTheView();
         olderHostsOnlyLogIt();
+        anyRefusalOnlyLogsIt();
         System.out.println("ShowScreensaverTest passed");
     }
 
@@ -44,5 +47,19 @@ public final class ShowScreensaverTest {
         host.older = true;
         ShowScreensaver.publish(host, (context, theme) -> null);
         assert host.key == null && host.logs.size() == 1 : host.logs;
+    }
+
+    static void anyRefusalOnlyLogsIt() {
+        Host host = new Host();
+        host.refusal = new IllegalStateException("Screensaver key taken");
+        ShowScreensaver.publish(host, (context, theme) -> null);
+        assert host.key == null && host.logs.size() == 1 && host.logs.get(0).contains("Screensaver key taken") : host.logs;
+
+        try {
+            ShowScreensaver.publish(new Host(), null);
+            assert false : "no views, no screensaver";
+        } catch (IllegalArgumentException expected) {
+            // fine
+        }
     }
 }

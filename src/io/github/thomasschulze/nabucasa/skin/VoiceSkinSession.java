@@ -12,7 +12,11 @@ import me.jxl.kiosk.plugins.PluginHost;
  * the skin choice is followed all along; the turn's events are followed only while the skin is picked, so the plugin
  * costs nothing while another skin draws the turn. Events win over reads, which may be older. Callbacks run on the
  * plugin's serialized worker; the methods are synchronized for the read callbacks. Of {@code voice.text} it reads only
- * the tool lines, to know when KS will show a result panel; the words said and answered are not kept.
+ * the tool lines, to know when KS will show a result panel; the words said and answered are not kept. A Kiosk
+ * Satellite that lacks an event or a command refuses it with an IllegalArgumentException or an
+ * UnsupportedOperationException; the session does without it. Only the first subscription, in {@link #start}, also
+ * survives any other refusal, so the plugin's other parts start all the same; elsewhere such a failure is a bug and
+ * shows.
  */
 public final class VoiceSkinSession {
     /** The overlay's key. */
@@ -52,12 +56,16 @@ public final class VoiceSkinSession {
         } catch (IllegalArgumentException | UnsupportedOperationException olderHost) {
             // Kiosk Satellite versions without voice skins never list this one.
             return;
+        } catch (RuntimeException refused) {
+            host.log("Kiosk Satellite refused the voice skin's events, so the skin stays away: " + refused);
+            return;
         }
         readVoiceState();
     }
 
+    /** Takes an event KS sends; one without a payload is ignored. */
     public synchronized void onEvent(String event, Map<String, Object> payload) {
-        if (host == null) return;
+        if (host == null || payload == null) return;
         switch (event) {
             case "ks.voice.skin":
                 skinEvents++;
@@ -123,7 +131,7 @@ public final class VoiceSkinSession {
             try {
                 if (following) host.subscribe(event);
                 else host.unsubscribe(event);
-            } catch (IllegalArgumentException olderHost) {
+            } catch (IllegalArgumentException | UnsupportedOperationException olderHost) {
                 // An event this Kiosk Satellite does not have.
             }
         }

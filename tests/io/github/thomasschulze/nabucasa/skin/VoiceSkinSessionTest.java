@@ -15,8 +15,13 @@ public final class VoiceSkinSessionTest {
         final Map<String, OverlaySpec> overlays = new HashMap<>();
         int shows;
         boolean older;
+        /** What this host throws on any subscription, such as a host that is not ready; null for none. */
+        RuntimeException refusal;
+        final List<String> logs = new ArrayList<>();
         /** Events this host does not have, such as voice.text before its release. */
         final Set<String> missing = new HashSet<>();
+        /** Events this host refuses as unsupported, as hosts without an SDK feature do. */
+        final Set<String> unsupported = new HashSet<>();
         /** Commands this host does not know, which it refuses as Kiosk Satellite refuses unknown names. */
         final Set<String> unknownCommands = new HashSet<>();
         public void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) {
@@ -25,10 +30,15 @@ public final class VoiceSkinSessionTest {
             reads.put(command, callback);
         }
         public void subscribe(String event) {
+            if (refusal != null) throw refusal;
             if (older || missing.contains(event)) throw new IllegalArgumentException("Unknown KS event");
+            if (unsupported.contains(event)) throw new UnsupportedOperationException("SDK 2 required");
             subscriptions.add(event);
         }
-        public void unsubscribe(String event) { subscriptions.remove(event); }
+        public void unsubscribe(String event) {
+            if (unsupported.contains(event)) throw new UnsupportedOperationException("SDK 2 required");
+            subscriptions.remove(event);
+        }
         public void showOverlay(String key, OverlaySpec spec, OverlayFactory factory) {
             assert key.matches("[a-z][a-z0-9_]{0,39}") : key;
             overlays.put(key, spec);
@@ -37,7 +47,7 @@ public final class VoiceSkinSessionTest {
         public void hideOverlay(String key) { overlays.remove(key); }
         public void showWindow(String title, String message, String button) {}
         public void hideWindow() {}
-        public void log(String message) {}
+        public void log(String message) { logs.add(message); }
         public void status(String message, boolean error) {}
     }
 
@@ -81,6 +91,9 @@ public final class VoiceSkinSessionTest {
         followsTheTurnWithoutVoiceText();
         aSkinPickedAgainStartsInPlace();
         hostsWithoutAReadStillDraw();
+        unsupportedTurnEventsAreSkipped();
+        eventsWithoutAPayloadAreIgnored();
+        anyRefusalAtStartOnlyLogsIt();
         System.out.println("VoiceSkinSessionTest passed");
     }
 
@@ -464,5 +477,40 @@ public final class VoiceSkinSessionTest {
         session.onEvent("ks.voice.overlay", map("overlay", "full"));
         session.onEvent("ks.voice.state", map("state", "listening"));
         assert session.drawnLook().get() == Look.FULL && state.phase() == Phase.LISTENING;
+    }
+
+    static void unsupportedTurnEventsAreSkipped() {
+        Host host = new Host();
+        host.unsupported.add("voice.appearance");
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        assert host.subscriptions.contains("voice.overlay") && host.subscriptions.contains("voice.text") : "the rest still followed: " + host.subscriptions;
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        assert session.drawnLook().get() == Look.FULL;
+        session.onEvent("ks.voice.skin", map("selected", false));
+        assert !session.drawnLook().isPresent() && !host.subscriptions.contains("voice.overlay") : "and let go again";
+    }
+
+    static void eventsWithoutAPayloadAreIgnored() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        for (String event : VoiceSkinSession.TURN_EVENTS) session.onEvent("ks." + event, null);
+        session.onEvent("ks.voice.skin", null);
+        assert session.drawnLook().get() == Look.FULL : "nothing changed";
+    }
+
+    static void anyRefusalAtStartOnlyLogsIt() {
+        Host host = new Host();
+        host.refusal = new IllegalStateException("Not ready");
+        VoiceSkinSession session = new VoiceSkinSession(new LiveSkinState(), new Looks());
+        session.start(host);
+        assert host.logs.size() == 1 && host.logs.get(0).contains("Not ready") : host.logs;
+        assert host.reads.isEmpty() && !session.drawnLook().isPresent() : "the skin stays away";
+        Host older = new Host();
+        older.older = true;
+        new VoiceSkinSession(new LiveSkinState(), new Looks()).start(older);
+        assert older.logs.isEmpty() : "an older host is no news";
     }
 }

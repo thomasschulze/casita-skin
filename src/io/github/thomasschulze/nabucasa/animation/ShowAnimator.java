@@ -7,10 +7,9 @@ import java.util.Random;
  * Animates the screensaver: the house rests as it does in the voice skin, breathing, blinking and looking about, and
  * now and then plays one of the program's acts. The whole house sways slowly from side to side, and it feels the
  * weather: sad in the rain, happy in sunshine and snow (see {@link MoodOverlay}). During the night rest it mostly
- * sleeps (see {@link NightRest}): it rests
- * asleep, peeks around now and then, and wakes gently only for the quiet acts (see {@link Trick#playsDuringNightRest()}). Pure Java
- * and deterministic for a given {@link Random}. It keeps state between frames, so ask it for frames in time order.
- * Not thread safe: call it from the drawing thread only.
+ * sleeps (see {@link NightRest}): it rests asleep, peeks around now and then, and wakes gently only for the quiet
+ * acts (see {@link Trick#playsDuringNightRest()}). Pure Java and deterministic for a given {@link Random}. It keeps
+ * state between frames, so ask it for frames in time order. Not thread safe: call it from the drawing thread only.
  */
 public final class ShowAnimator {
     /** How long the mood takes to hand the eyes to an act and to take them back. */
@@ -59,8 +58,8 @@ public final class ShowAnimator {
     /**
      * Whether the night rest is on, from the next frame on: the house mostly sleeps, with rests {@link
      * ShowProgram#forNightRest() four times as long, but at least a minute,} and only the acts that {@link
-     * Trick#playsDuringNightRest() play during it}. It falls asleep, and when the night rest ends wakes with a hop.
-     * Off at first.
+     * Trick#playsDuringNightRest() play during it}. It falls asleep, and when the night rest ends wakes with a hop. An
+     * act that is playing ends first, and the dozing off, or the waking and the hop, follow it. Off at first.
      */
     public void setNightRest(boolean nightRest) { nightRestWanted = nightRest; }
 
@@ -79,12 +78,14 @@ public final class ShowAnimator {
         ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather).daylight(daylight);
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
         ShowSchedule.Cue cue = schedule.cueAt(nowMillis, current, daylight.isDay());
-        // When the night rest begins or ends, a rest starts over as the new kind; an act plays to its end first.
-        if (nightRest.update(nightRestWanted, nowMillis) && cue.trick == null) {
+        // When the night rest begins or ends, a rest starts over as the new kind. An act plays to its end first, and
+        // the change counts from there, so the house still dozes off, or wakes with a hop, once the act is over.
+        long dozeFrom = cue.isRest() ? nowMillis : nowMillis + cue.remainingMillis();
+        if (nightRest.update(nightRestWanted, nowMillis, dozeFrom) && cue.isRest()) {
             schedule.restart(nowMillis, current);
             cue = schedule.cueAt(nowMillis, current, daylight.isDay());
         }
-        if (cue.trick == null) {
+        if (cue.isRest()) {
             Phase phase = nightRest.restPhase(nowMillis, cue.intoMillis, cue.lengthMillis);
             boolean asleep = asleep(phase);
             nabuCasa.poseInto(nowMillis, phase, 0, MouthDrive.VOICE_LEVEL, pose);

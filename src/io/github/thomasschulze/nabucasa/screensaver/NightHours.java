@@ -2,7 +2,7 @@
 package io.github.thomasschulze.nabucasa.screensaver;
 
 /**
- * The hours of the night's rest on the device's clock, from one full hour to another; they may run past midnight,
+ * The hours of the night rest on the device's clock, from one full hour to another; they may run past midnight,
  * such as from 22 to 7 o'clock. Immutable.
  */
 public final class NightHours {

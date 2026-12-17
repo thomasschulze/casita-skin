@@ -36,6 +36,7 @@ public final class WeatherFeedTest {
         followsNothingWithoutAnEntity();
         takesOnlyWeatherEntities();
         olderHostsShowNoWeather();
+        triesAFailedSubscriptionAgain();
         stopLeavesTheSubscriptionToKioskSatellite();
         System.out.println("WeatherFeedTest passed");
     }
@@ -146,6 +147,29 @@ public final class WeatherFeedTest {
             feed.configure(settings("weather.cabin"));
             assert host.logs.size() == 2 : "tries the new entity, and does not end what never began";
         }
+    }
+
+    static void triesAFailedSubscriptionAgain() {
+        Host host = new Host();
+        host.refusal = new IllegalStateException("Not connected yet");
+        WeatherFeed feed = new WeatherFeed();
+        feed.configure(settings("weather.home"));
+        feed.start(host);
+        assert host.calls.isEmpty() && host.logs.size() == 1;
+        feed.configure(settings("weather.home"));
+        feed.configure(settings("weather.home"));
+        assert host.calls.isEmpty() && host.logs.size() == 1 : "tried again, but the log notes it once: " + host.logs;
+        host.refusal = null;
+        feed.configure(settings("weather.home"));
+        assert host.calls.equals(Collections.singletonList("+ha.entity.weather.home")) : "the same entity, tried again: " + host.calls;
+        feed.onEvent("ks.ha.entity.weather.home", state("available", "sunny"));
+        assert feed.current() == Weather.SUNNY;
+        feed.configure(settings("weather.home"));
+        assert host.calls.size() == 1 : "once followed, not again: " + host.calls;
+        feed.configure(settings("weather.cabin"));
+        host.refusal = new IllegalStateException("Not connected");
+        feed.configure(settings("weather.home"));
+        assert host.logs.size() == 2 : "refused again after it once worked, so the log notes it again: " + host.logs;
     }
 
     static void stopLeavesTheSubscriptionToKioskSatellite() {

@@ -30,6 +30,12 @@ final class ShowSchedule {
             this.intoMillis = intoMillis;
             this.lengthMillis = lengthMillis;
         }
+
+        /** Whether the house rests: no act plays. */
+        boolean isRest() { return trick == null; }
+
+        /** How long it goes on from the moment asked about: until the act ends, or the rest. */
+        long remainingMillis() { return lengthMillis - intoMillis; }
     }
 
     private final Random random;

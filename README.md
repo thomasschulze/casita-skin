@@ -90,8 +90,9 @@ mitten in der Pause verschlafen mit halb offenen Augen um und schläft wieder ei
 (mindestens eine Minute), und es kommen nur die leisen Auftritte **Gähnen** und **Sternschnuppe** (die nur am
 Nachthimmel); für sie wacht es dösend auf, spielt sie und schläft wieder ein. Alle anderen Auftritte warten auf den
 Morgen. Bricht die Nacht an, döst Nabu Casa langsam ein; morgens wacht es mit einem Hüpfer auf. Ein laufender
-Auftritt spielt noch zu Ende. Das Wetter bleibt am Himmel wie immer; im Schlaf zeigt Nabu Casa seine Stimmung nur
-leise: im Regen ein trauriger Mund, aber keine Tränen, keine Freudenhüpfer, und bei Blitzen zuckt es nur kurz.
+Auftritt spielt noch zu Ende: abends döst es schon zu seinem Schluss ein, morgens hüpft es erst danach. Das Wetter
+bleibt am Himmel wie immer; im Schlaf zeigt Nabu Casa seine Stimmung nur leise: im Regen ein trauriger Mund, aber
+keine Tränen, keine Freudenhüpfer, und bei Blitzen zuckt es nur kurz.
 
 Die Nacht richtet sich nach der Uhr und der Zeitzone des Geräts: Standard ist von 22 bis 7 Uhr, auch über Mitternacht
 hinweg. Sind Beginn und Ende gleich oder ist **Nachtruhe** aus, ist Nabu Casa rund um die Uhr wach.
