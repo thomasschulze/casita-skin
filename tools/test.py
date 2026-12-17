@@ -17,7 +17,9 @@ try:
     platform = str(android_platform(sdk_root()))
 except ValueError as error:
     raise SystemExit(str(error)) from error
-sources = [*sorted((root / 'sdk/src').rglob('*.java')), *sorted((root / 'src').rglob('*.java')), *sorted((root / 'tests').rglob('*.java'))]
+# The preview tools are compiled too, so they keep to Java 8 and follow the code they draw.
+sources = [*sorted((root / 'sdk/src').rglob('*.java')), *sorted((root / 'src').rglob('*.java')), *sorted((root / 'tests').rglob('*.java')),
+           *sorted((root / 'tools/preview').rglob('*.java'))]
 tests = [
     'io.github.thomasschulze.nabucasa.animation.PoseTest',
     'io.github.thomasschulze.nabucasa.animation.NabuCasaAnimatorTest',

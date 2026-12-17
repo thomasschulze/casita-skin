@@ -29,6 +29,7 @@ public final class ShowAnimatorTest {
         ollieLeapsWithTheBoardUnderItsFeet();
         atNightItMostlySleeps();
         nightFallsAndDayBreaksSmoothly();
+        nightFallingOrEndingDuringAnActCountsFromItsEnd();
         swaysSlowlyWithinItsRange();
         sameSeedSameShow();
         refusesBadFrames();
@@ -456,6 +457,56 @@ public final class ShowAnimatorTest {
         assert steepest < 0.25f : "no jump between frames: " + steepest;
         assert fellAsleep && rose : "falls asleep, wakes up";
         assert highest < -0.08f : "wakes with a hop: " + highest;
+    }
+
+    static void nightFallingOrEndingDuringAnActCountsFromItsEnd() {
+        // Night falls half way through a dance: the dance plays on, and only then the house dozes off.
+        ShowAnimator dancing = new ShowAnimator(new Random(4));
+        dancing.setProgram(new ShowProgram(EnumSet.of(Trick.DANCE), 5000));
+        long ms = 0;
+        while (!dancing.frameAt(ms).trick().isPresent()) ms += 16;
+        for (long end = ms + Trick.DANCE.durationMillis() / 2; ms < end; ms += 16) dancing.frameAt(ms);
+        dancing.setNightRest(true);
+        while (dancing.frameAt(ms).trick().isPresent()) ms += 16;
+        long danceEnded = ms;
+        boolean dozing = true;
+        for (; ms < danceEnded + NightRest.DOZE_MS; ms += 16) dozing &= !asleep(dancing.frameAt(ms).pose());
+        assert dozing : "dozes off after the dance, not asleep at once";
+        Pose later = null;
+        for (long end = ms + 3000; ms < end; ms += 16) later = dancing.frameAt(ms).pose();
+        assert asleep(later) : "then asleep";
+
+        // Day breaks half way through a yawn: the yawn plays on, then the house wakes with a hop.
+        ShowAnimator yawning = new ShowAnimator(new Random(4));
+        yawning.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN), 5000));
+        yawning.setNightRest(true);
+        ms = 0;
+        while (!yawning.frameAt(ms).trick().isPresent()) ms += 16;
+        for (long end = ms + Trick.YAWN.durationMillis() / 2; ms < end; ms += 16) yawning.frameAt(ms);
+        yawning.setNightRest(false);
+        while (yawning.frameAt(ms).trick().isPresent()) ms += 16;
+        float highest = 0;
+        for (long end = ms + NightRest.DOZE_MS + Hop.DURATION_MS; ms < end; ms += 16) highest = Math.min(highest, yawning.frameAt(ms).pose().offsetY());
+        assert highest < -0.08f : "wakes with a hop after the yawn: " + highest;
+
+        // The night rest switched on and off again during a dance by day: after the dance no doze and no hop.
+        ShowAnimator flipping = new ShowAnimator(new Random(4));
+        flipping.setProgram(new ShowProgram(EnumSet.of(Trick.DANCE), 5000));
+        ms = 0;
+        while (!flipping.frameAt(ms).trick().isPresent()) ms += 16;
+        for (long end = ms + Trick.DANCE.durationMillis() / 3; ms < end; ms += 16) flipping.frameAt(ms);
+        flipping.setNightRest(true);
+        for (long end = ms + Trick.DANCE.durationMillis() / 3; ms < end; ms += 16) flipping.frameAt(ms);
+        flipping.setNightRest(false);
+        while (flipping.frameAt(ms).trick().isPresent()) ms += 16;
+        float sleepiest = 0;
+        highest = 0;
+        for (long end = ms + NightRest.DOZE_MS + Hop.DURATION_MS; ms < end; ms += 16) {
+            Pose pose = flipping.frameAt(ms).pose();
+            sleepiest = Math.max(sleepiest, pose.sleepiness());
+            highest = Math.min(highest, pose.offsetY());
+        }
+        assert sleepiest < 0.1f && highest > -0.02f : "nothing to wake from: " + sleepiest + ", " + highest;
     }
 
     static void swaysSlowlyWithinItsRange() {

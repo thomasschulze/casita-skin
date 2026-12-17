@@ -22,7 +22,10 @@ public final class ShowSettings {
     public static final int DEFAULT_NIGHT_FROM_HOUR = 22;
     public static final int DEFAULT_NIGHT_UNTIL_HOUR = 7;
 
-    /** Every act on and the default pause: the same program as {@link ShowProgram#DEFAULT}. */
+    /**
+     * Every act on and the default pause, the same program as {@link ShowProgram#DEFAULT}, and the night's rest from
+     * 22 until 7 o'clock: what an empty settings map gives.
+     */
     public static final ShowSettings DEFAULT = from(Collections.<String, Object>emptyMap());
 
     private final ShowProgram program;
@@ -37,9 +40,10 @@ public final class ShowSettings {
      * From the settings map KS passes to {@code start} and {@code configure}. A missing or bad pause keeps the
      * default and one out of range is held to the range; an act is on unless its switch, under
      * {@link Trick#settingsKey()}, is false. The night's rest is on unless switched off; a missing or bad hour keeps
-     * its default, and a fraction is rounded.
+     * its default, and a fraction is rounded. No map at all, {@code null}, gives {@link #DEFAULT}.
      */
     public static ShowSettings from(Map<String, Object> settings) {
+        if (settings == null) return DEFAULT;
         Set<Trick> tricks = EnumSet.noneOf(Trick.class);
         for (Trick act : Trick.values()) {
             if (!Boolean.FALSE.equals(settings.get(act.settingsKey()))) tricks.add(act);

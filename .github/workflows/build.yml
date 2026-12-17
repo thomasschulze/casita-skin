@@ -15,10 +15,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
+          import json
           import os
 
           if os.environ['GITHUB_REF_TYPE'] != 'tag':
               raise SystemExit('Run this workflow on a release tag, not a branch.')
+          tag = os.environ['GITHUB_REF_NAME'].removeprefix('v')
+          with open('kiosk-satellite-plugin.json', encoding='utf-8') as manifest:
+              version = json.load(manifest)['version']
+          if tag != version:
+              raise SystemExit(f'Tag v{tag} does not match the manifest version {version}: bump the manifest or retag.')
           PY
           gh release view "$GITHUB_REF_NAME"
       - uses: actions/setup-java@v4

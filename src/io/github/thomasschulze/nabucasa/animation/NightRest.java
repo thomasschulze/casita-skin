@@ -3,9 +3,11 @@ package io.github.thomasschulze.nabucasa.animation;
 
 /**
  * The house's night rest between frames: whether it is on, since when, and what that makes the house do. Resting, it
- * sleeps and peeks around half way through a long rest; for an act it dozes awake first and dozes off again after.
- * Right after the night rest begins or ends it dozes for a moment, and in the morning it then wakes with a hop. Ask
- * it in time order. Not thread safe.
+ * sleeps and peeks around half way through a long rest; during the night rest an act starts with the house dozing
+ * awake and ends with it dozing off over its last moments. After the night rest begins or ends the house dozes for a
+ * moment, and in the morning it then wakes with a hop. That doze, and the hop after it, count from the change's doze
+ * start: the change itself when the house rests, the end of the act when one plays on. {@link #restPhase} and {@link
+ * #morningHop} are asked only from then on, as rests begin there. Ask it in time order. Not thread safe.
  */
 final class NightRest {
     /** How long the house dozes between sleeping and being awake: falling asleep, waking for an act or in the morning. */
@@ -15,20 +17,35 @@ final class NightRest {
     static final long PEEK_MS = 4000;
 
     private boolean on;
-    /** When the night rest last began or ended; {@link Long#MIN_VALUE} for not since the show started. */
-    private long changedAt = Long.MIN_VALUE;
+    /**
+     * When the doze after the latest change starts, which lies ahead while an act plays on; {@link Long#MIN_VALUE}
+     * for no change since the show started.
+     */
+    private long dozeFrom = Long.MIN_VALUE;
+    /** The doze start before the latest change, back in force when that change is undone before its doze starts. */
+    private long dozeFromBefore = Long.MIN_VALUE;
 
     /** Starts over, such as when the show does: on or off as {@code nightRest} says, with no dozing or hop to come. */
     void reset(boolean nightRest) {
         on = nightRest;
-        changedAt = Long.MIN_VALUE;
+        dozeFrom = dozeFromBefore = Long.MIN_VALUE;
     }
 
-    /** Follows {@code nightRest} at {@code nowMillis}; true if it began or ended just now. */
-    boolean update(boolean nightRest, long nowMillis) {
+    /**
+     * Follows {@code nightRest} at {@code nowMillis}, at once; true if that switched it on or off. The doze, and in the
+     * morning the hop, count from {@code dozeFromMillis}, which may lie ahead. A change undone before its doze
+     * starts is dropped, doze and hop included, as if it had never come.
+     */
+    boolean update(boolean nightRest, long nowMillis, long dozeFromMillis) {
         if (nightRest == on) return false;
         on = nightRest;
-        changedAt = nowMillis;
+        if (dozeFrom != Long.MIN_VALUE && dozeFrom > nowMillis) {
+            dozeFrom = dozeFromBefore;
+            dozeFromBefore = Long.MIN_VALUE;
+        } else {
+            dozeFromBefore = dozeFrom;
+            dozeFrom = dozeFromMillis;
+        }
         return true;
     }
 
@@ -40,7 +57,7 @@ final class NightRest {
      * asleep with it, peeking around half way through a long rest, and dozing right after a change.
      */
     Phase restPhase(long nowMillis, long intoRestMillis, long restMillis) {
-        if (sinceChange(nowMillis) < DOZE_MS) return Phase.DOZING;
+        if (sinceDozeFrom(nowMillis) < DOZE_MS) return Phase.DOZING;
         if (!on) return Phase.IDLE;
         long peekAt = restMillis / 2;
         boolean peeking = restMillis >= PEEK_IN_RESTS_FROM_MS && intoRestMillis >= peekAt && intoRestMillis < peekAt + PEEK_MS;
@@ -58,10 +75,10 @@ final class NightRest {
 
     /** The morning's hop as the house wakes after dozing, at {@code nowMillis}; nothing during the night rest. */
     void morningHop(Pose.Builder pose, long nowMillis) {
-        if (!on) Hop.shape(sinceChange(nowMillis) - DOZE_MS, pose);
+        if (!on) Hop.shape(sinceDozeFrom(nowMillis) - DOZE_MS, pose);
     }
 
-    private long sinceChange(long nowMillis) {
-        return changedAt == Long.MIN_VALUE ? Long.MAX_VALUE : nowMillis - changedAt;
+    private long sinceDozeFrom(long nowMillis) {
+        return dozeFrom == Long.MIN_VALUE ? Long.MAX_VALUE : nowMillis - dozeFrom;
     }
 }

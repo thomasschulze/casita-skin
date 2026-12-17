@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.nabucasa.skin;
 
+import java.util.Collections;
 import java.util.Map;
 import java.util.OptionalInt;
 
@@ -13,7 +14,8 @@ public final class SkinSettings {
      * published under that key, so the key stays.
      */
     public static final String BODY_MOTION_KEY = "gestures";
-    public static final SkinSettings DEFAULT = new SkinSettings(OptionalInt.empty(), true);
+    /** No house color, so the drawing's own, and body motion on: what an empty settings map gives. */
+    public static final SkinSettings DEFAULT = from(Collections.<String, Object>emptyMap());
 
     private final OptionalInt houseColor;
     private final boolean bodyMotionEnabled;
@@ -23,8 +25,12 @@ public final class SkinSettings {
         this.bodyMotionEnabled = bodyMotionEnabled;
     }
 
-    /** From the settings map KS passes to {@code start} and {@code configure}. Missing or bad values keep defaults. */
+    /**
+     * From the settings map KS passes to {@code start} and {@code configure}. Missing or bad values keep defaults; no
+     * map at all, {@code null}, gives {@link #DEFAULT}.
+     */
     public static SkinSettings from(Map<String, Object> settings) {
+        if (settings == null) return DEFAULT;
         return new SkinSettings(color(settings.get(HOUSE_COLOR_KEY)), !Boolean.FALSE.equals(settings.get(BODY_MOTION_KEY)));
     }
 

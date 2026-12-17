@@ -18,7 +18,7 @@ base = ROOT / 'src/io/github/thomasschulze/nabucasa'
 # The animation and drawing code have no Android dependency, so plain Java renders them.
 sources = [*sorted((base / 'animation').rglob('*.java')), *sorted((base / 'render').rglob('*.java')), *sorted((ROOT / 'tools/preview').rglob('*.java'))]
 with tempfile.TemporaryDirectory(prefix='nabu-casa-preview-') as classes:
-    subprocess.run([tool('javac'), '-encoding', 'UTF-8', '-d', classes, *map(str, sources)], check=True)
+    subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-d', classes, *map(str, sources)], check=True)
     frames = out / 'frames'
     shutil.rmtree(frames, ignore_errors=True)
     shutil.rmtree(out / 'screensaver-frames', ignore_errors=True)

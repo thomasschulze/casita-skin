@@ -50,6 +50,7 @@ public final class ShowSettingsTest {
         assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, Double.NaN)).program().pauseMillis() == 15_000;
         assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, "30")).program().pauseMillis() == 15_000;
         assert ShowSettings.from(Collections.<String, Object>emptyMap()).program().pauseMillis() == 15_000;
+        assert ShowSettings.from(null) == ShowSettings.DEFAULT : "no map, the defaults";
     }
 
     static void readsTheNightsRest() {
