@@ -23,6 +23,7 @@ public final class VoiceSkinSession {
     private final LiveSkinState state;
     private final OverlayLooks looks;
     private final SpeechOnset onset = new SpeechOnset();
+    private final ResultPanelExpectation resultPanel = new ResultPanelExpectation();
     private PluginHost host;
     /** Bumped on every start and stop, so replies to an earlier session are dropped. */
     private int generation;
@@ -88,7 +89,7 @@ public final class VoiceSkinSession {
                 state.setAppearance(VoiceAppearance.from(payload));
                 return;
             case "ks.voice.text":
-                forecastResultPanel(payload);
+                state.setResultPanelExpected(resultPanel.heardText(payload, drawn != null));
                 return;
             default:
                 return;
@@ -106,6 +107,8 @@ public final class VoiceSkinSession {
         voiceState = "idle";
         satelliteEnabled = true;
         onset.reset();
+        // Both forget the result panel: the session's expectation and what the drawing thread reads.
+        resultPanel.reset();
         state.reset();
     }
 
@@ -181,33 +184,20 @@ public final class VoiceSkinSession {
 
     /**
      * Takes Voice Satellite's state; a new one listens for the answer afresh. Leaving {@code idle} starts a new
-     * interaction, such as a wake word, a {@code vs_show} or an announcement, whose view KS starts without the last
-     * result panel even while the overlay stays up. A follow-up goes from {@code responding} straight to
-     * {@code listening} and keeps the panel.
+     * interaction (see {@link ResultPanelExpectation#interactionStarted()}).
      */
     private void enterVoiceState(String next) {
         if (next.equals(voiceState)) return;
-        if ("idle".equals(voiceState)) state.setResultPanelExpected(false);
+        if ("idle".equals(voiceState)) state.setResultPanelExpected(resultPanel.interactionStarted());
         voiceState = next;
         onset.restart();
-    }
-
-    /**
-     * Expects KS's result panel once a tool of the turn makes one, and only while the skin draws, so a late event
-     * cannot carry into a later turn. An announcement shows no panel; a follow-up without such tools leaves the last
-     * panel up, as KS does.
-     */
-    private void forecastResultPanel(Map<String, Object> text) {
-        if (Boolean.TRUE.equals(text.get("announcement"))) state.setResultPanelExpected(false);
-        else if (drawn != null && ResultPanelForecast.expectsPanel(text.get("tools"))) state.setResultPanelExpected(true);
     }
 
     /** Shows the look KS asks for while the skin is picked, and nothing otherwise. */
     private void update() {
         state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.speechHeard()));
         Look want = selected ? Look.forOverlay(overlay) : null;
-        // KS clears its result panel with the overlay, too; nothing drawn means no panel to step aside for.
-        if (want == null) state.setResultPanelExpected(false);
+        if (want == null) state.setResultPanelExpected(resultPanel.overlayGone());
         if (want == drawn) return;
         drawn = want;
         if (want == null) {
