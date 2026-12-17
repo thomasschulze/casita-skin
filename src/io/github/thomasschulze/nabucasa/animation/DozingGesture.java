@@ -9,15 +9,13 @@ final class DozingGesture implements Gesture {
     /** Half the drawing's resting eye height: open, but sleepy. */
     static final float EYE_SLIT = 0.5f;
 
-    @Override public Pose target(Moment m) {
+    @Override public void shape(Moment m, Pose.Builder out) {
         float breath = Easing.wave(m.seconds, 4f);
-        return new Pose.Builder()
-                .tilt(1.5f * Easing.wave(m.seconds, 9f))
+        out.tilt(1.5f * Easing.wave(m.seconds, 9f))
                 .scale(1 - 0.01f * breath, 1.02f + 0.02f * breath)
                 .sleepiness(0.6f)
                 .eyeOpenness(EYE_SLIT)
                 .look(0.6f * Easing.wave(m.seconds, 6f), 0.15f)
-                .mouth(MouthShape.SOFT_SMILE)
-                .build();
+                .mouth(MouthShape.SOFT_SMILE);
     }
 }

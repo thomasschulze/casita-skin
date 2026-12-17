@@ -25,6 +25,7 @@ public final class NabuCasaAnimatorTest {
         sleepingIsGreyWithClosedEyes();
         gesturesOffStillsTheBody();
         sameSeedSamePoses();
+        askingTwiceAdvancesNothing();
         System.out.println("NabuCasaAnimatorTest passed");
     }
 
@@ -147,6 +148,27 @@ public final class NabuCasaAnimatorTest {
             Phase phase = ms < 4000 ? Phase.IDLE : Phase.SPEAKING;
             Pose x = a.poseAt(ms, phase, 0, MouthDrive.BABBLE), y = b.poseAt(ms, phase, 0, MouthDrive.BABBLE);
             assert x.eyeOpenness() == y.eyeOpenness() && x.mouthOpenness() == y.mouthOpenness();
+        }
+    }
+
+    /**
+     * A second call at the same moment gives the same pose, the very same instance from poseAt, and moves nothing on:
+     * not the blinking, not the smoother, not the hop. An animator asked once per frame stays in step with one asked
+     * twice, through the wake-up hop, a change of phase and blinks.
+     */
+    static void askingTwiceAdvancesNothing() {
+        NabuCasaAnimator once = new NabuCasaAnimator(new Random(5)), twice = new NabuCasaAnimator(new Random(5));
+        Pose.Builder filled = new Pose.Builder();
+        for (long ms = 0; ms < 12_000; ms += 16) {
+            Phase phase = ms < 1000 ? Phase.IDLE : ms < 6000 ? Phase.LISTENING : Phase.SPEAKING;
+            float level = (ms / 16) % 7 / 7f;
+            Pose expected = once.poseAt(ms, phase, level, MouthDrive.VOICE_LEVEL);
+            Pose first = twice.poseAt(ms, phase, level, MouthDrive.VOICE_LEVEL);
+            twice.poseInto(ms, phase, level, MouthDrive.VOICE_LEVEL, filled);
+            Pose again = twice.poseAt(ms, phase, level, MouthDrive.VOICE_LEVEL);
+            assert again == first : "the same pose at " + ms;
+            PoseTest.assertSamePose(expected, first, "in step at " + ms);
+            PoseTest.assertSamePose(first, filled.build(), "filled in at " + ms);
         }
     }
 

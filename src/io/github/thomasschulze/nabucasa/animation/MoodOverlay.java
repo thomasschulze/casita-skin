@@ -60,10 +60,10 @@ final class MoodOverlay {
         long since = intoRestMillis - FIRST_HOP_MS;
         long hopStart = since - since % HOP_EVERY_MS;
         if (FIRST_HOP_MS + hopStart + Hop.DURATION_MS > restMillis) return;
-        Pose.Builder hop = new Pose.Builder();
-        Hop.shape(since % HOP_EVERY_MS, hop);
-        pose.scale(pose.scaleX() * Easing.mix(1, hop.scaleX(), joy), pose.scaleY() * Easing.mix(1, hop.scaleY(), joy));
-        pose.offset(pose.offsetX(), pose.offsetY() + hop.offsetY() * joy);
+        long intoHop = since % HOP_EVERY_MS;
+        pose.scale(pose.scaleX() * Easing.mix(1, Hop.scaleXFactorAt(intoHop), joy),
+                pose.scaleY() * Easing.mix(1, Hop.scaleYFactorAt(intoHop), joy));
+        pose.offset(pose.offsetX(), pose.offsetY() + Hop.offsetYAt(intoHop) * joy);
     }
 
     private void sad(Pose.Builder pose, float seconds, float calm, boolean asleep) {

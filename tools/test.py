@@ -18,6 +18,7 @@ except ValueError as error:
     raise SystemExit(str(error)) from error
 sources = [*sorted((root / 'sdk/src').rglob('*.java')), *sorted((root / 'src').rglob('*.java')), *sorted((root / 'tests').rglob('*.java'))]
 tests = [
+    'io.github.thomasschulze.nabucasa.animation.PoseTest',
     'io.github.thomasschulze.nabucasa.animation.NabuCasaAnimatorTest',
     'io.github.thomasschulze.nabucasa.animation.ShowAnimatorTest',
     'io.github.thomasschulze.nabucasa.animation.WeatherMoodTest',

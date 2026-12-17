@@ -6,19 +6,17 @@ package io.github.thomasschulze.nabucasa.animation;
  * a little with the voice and nods on emphasis.
  */
 final class SpeakingGesture implements Gesture {
-    @Override public Pose target(Moment m) {
+    @Override public void shape(Moment m, Pose.Builder out) {
         float sway = Easing.wave(m.seconds, 2.0f);
         float bounce = 0.03f * m.speech;
         float roundness = 0.5f + 0.5f * Easing.wave(m.seconds, 0.53f);
-        return new Pose.Builder()
-                .tilt(2.5f * sway + 2 * m.nod)
+        out.tilt(2.5f * sway + 2 * m.nod)
                 .offset(0, 0.035f * m.nod - 0.01f * m.speech)
                 .scale(1 + bounce * 0.5f, 1 + bounce - 0.045f * m.nod)
                 .eyeSize(1 + 0.06f * m.speech)
                 .look(0, 0.25f * m.nod)
                 .mouth(MouthShape.OPEN)
                 .mouthOpenness(m.speech)
-                .mouthWidth(1.08f - 0.3f * roundness * m.speech)
-                .build();
+                .mouthWidth(1.08f - 0.3f * roundness * m.speech);
     }
 }

@@ -7,31 +7,35 @@ package io.github.thomasschulze.nabucasa.animation;
  */
 final class PoseSmoother {
     static final float RATE_PER_FRAME = 0.18f;
-    private Pose current;
+    /** The pose the last frame eased to, before anything was laid over it. */
+    private final Pose.Builder current = new Pose.Builder();
+    private boolean started;
 
     /** Forgets the current pose, so the next target is taken as it is. */
-    void reset() { current = null; }
+    void reset() { started = false; }
 
-    Pose follow(Pose target, float dtSeconds) {
-        if (current == null) {
-            current = target;
-            return current;
+    /**
+     * Eases {@code pose}, the target the house moves toward, in place: afterwards it holds the pose eased from the
+     * current one, {@code dtSeconds} later, which is kept as the new current pose. Call it before laying anything over
+     * the pose, such as blinking or a hop, so they do not linger.
+     */
+    void follow(Pose.Builder pose, float dtSeconds) {
+        if (started) {
+            float keep = Easing.keep(RATE_PER_FRAME, dtSeconds);
+            pose.tilt(ease(current.tilt(), pose.tilt(), keep))
+                    .offset(ease(current.offsetX(), pose.offsetX(), keep), ease(current.offsetY(), pose.offsetY(), keep))
+                    .scale(ease(current.scaleX(), pose.scaleX(), keep), ease(current.scaleY(), pose.scaleY(), keep))
+                    .sleepiness(ease(current.sleepiness(), pose.sleepiness(), keep))
+                    .eyeOpenness(ease(current.eyeOpenness(), pose.eyeOpenness(), keep))
+                    .eyeSize(ease(current.eyeSize(), pose.eyeSize(), keep))
+                    .look(ease(current.lookX(), pose.lookX(), keep), ease(current.lookY(), pose.lookY(), keep))
+                    .mouthWidth(ease(current.mouthWidth(), pose.mouthWidth(), keep))
+                    .thoughts(eased(current.thoughts(), pose.thoughts(), keep))
+                    .soundWaves(eased(current.soundWaves(), pose.soundWaves(), keep), pose.soundLevel())
+                    .snore(eased(current.snore(), pose.snore(), keep));
         }
-        float keep = Easing.keep(RATE_PER_FRAME, dtSeconds);
-        current = target.toBuilder()
-                .tilt(ease(current.tilt(), target.tilt(), keep))
-                .offset(ease(current.offsetX(), target.offsetX(), keep), ease(current.offsetY(), target.offsetY(), keep))
-                .scale(ease(current.scaleX(), target.scaleX(), keep), ease(current.scaleY(), target.scaleY(), keep))
-                .sleepiness(ease(current.sleepiness(), target.sleepiness(), keep))
-                .eyeOpenness(ease(current.eyeOpenness(), target.eyeOpenness(), keep))
-                .eyeSize(ease(current.eyeSize(), target.eyeSize(), keep))
-                .look(ease(current.lookX(), target.lookX(), keep), ease(current.lookY(), target.lookY(), keep))
-                .mouthWidth(ease(current.mouthWidth(), target.mouthWidth(), keep))
-                .thoughts(eased(current.thoughts(), target.thoughts(), keep))
-                .soundWaves(eased(current.soundWaves(), target.soundWaves(), keep), target.soundLevel())
-                .snore(eased(current.snore(), target.snore(), keep))
-                .build();
-        return current;
+        current.set(pose);
+        started = true;
     }
 
     /** The target's accent, its visibility eased from the current one's; the loop passes straight through. */

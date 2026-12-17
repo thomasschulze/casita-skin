@@ -18,20 +18,55 @@ final class Hop {
 
     /** Applies the hop {@code intoMillis} after it started on top of the pose; nothing before or after it. */
     static void shape(long intoMillis, Pose.Builder pose) {
-        if (intoMillis < 0 || intoMillis >= DURATION_MS) return;
-        float p = intoMillis / (float) DURATION_MS;
-        float squash;
-        float lift = 0;
-        if (p < 0.2f) {
-            squash = -0.12f * Easing.bump(p / 0.4f);
-        } else if (p < 0.65f) {
-            float air = (p - 0.2f) / 0.45f;
-            lift = 0.14f * Easing.bump(air);
-            squash = 0.08f * Easing.bump(air);
-        } else {
-            squash = -0.10f * Easing.bump((p - 0.65f) / 0.35f);
-        }
-        pose.scale(pose.scaleX() * (1 - squash * 0.6f), pose.scaleY() * (1 + squash));
-        pose.offset(pose.offsetX(), pose.offsetY() - lift);
+        if (!during(intoMillis)) return;
+        float p = progress(intoMillis);
+        float squash = squash(p);
+        pose.scale(pose.scaleX() * widthFactor(squash), pose.scaleY() * heightFactor(squash));
+        pose.offset(pose.offsetX(), pose.offsetY() - lift(p));
+    }
+
+    /** How much wider the hop makes the house {@code intoMillis} after it started: 1 before and after it. */
+    static float scaleXFactorAt(long intoMillis) {
+        return during(intoMillis) ? widthFactor(squash(progress(intoMillis))) : 1;
+    }
+
+    /** How much taller the hop makes the house {@code intoMillis} after it started: 1 before and after it. */
+    static float scaleYFactorAt(long intoMillis) {
+        return during(intoMillis) ? heightFactor(squash(progress(intoMillis))) : 1;
+    }
+
+    /**
+     * How far the hop moves a house at rest {@code intoMillis} after it started, negative up: 0 before and after it.
+     * Written as {@code 0 - lift}, as {@link #shape} gives it to a house at rest, so no lift gives 0 and not -0.
+     */
+    static float offsetYAt(long intoMillis) {
+        return during(intoMillis) ? 0 - lift(progress(intoMillis)) : 0;
+    }
+
+    private static boolean during(long intoMillis) {
+        return intoMillis >= 0 && intoMillis < DURATION_MS;
+    }
+
+    private static float progress(long intoMillis) {
+        return intoMillis / (float) DURATION_MS;
+    }
+
+    /** The squash at {@code p} of the way through: negative is squashed flat, positive stretched tall. */
+    private static float squash(float p) {
+        if (p < 0.2f) return -0.12f * Easing.bump(p / 0.4f);
+        if (p < 0.65f) return 0.08f * Easing.bump((p - 0.2f) / 0.45f);
+        return -0.10f * Easing.bump((p - 0.65f) / 0.35f);
+    }
+
+    /** How much wider a {@code squash} makes the house: squashed flat it bulges, stretched tall it slims. */
+    private static float widthFactor(float squash) { return 1 - squash * 0.6f; }
+
+    /** How much taller a {@code squash} makes the house. */
+    private static float heightFactor(float squash) { return 1 + squash; }
+
+    /** How high the house is in the air at {@code p} of the way through, in house widths. */
+    private static float lift(float p) {
+        if (p < 0.2f || p >= 0.65f) return 0;
+        return 0.14f * Easing.bump((p - 0.2f) / 0.45f);
     }
 }
