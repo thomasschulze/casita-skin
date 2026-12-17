@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Render the previews of a base ref and of the working tree, and say which pictures differ.
+
+Usage: python3 .claude/skills/preview/scripts/compare.py [BASE_REF]   (default: origin/main)
+
+Run `git fetch origin main` first: a local `main` branch is often stale in cloud sessions.
+
+The base is rendered in a temporary git worktree, the working tree into dist/preview/ as usual. Every PNG is
+compared byte for byte (rendering is deterministic, so equal code gives equal bytes). For each differing sheet, a
+side-by-side image (before | after | differences in red) goes to dist/preview-diff/. Needs a JDK and Pillow.
+"""
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from PIL import Image, ImageChops
+
+ROOT = Path(__file__).resolve().parents[4]
+base_ref = sys.argv[1] if len(sys.argv) > 1 else 'origin/main'
+
+
+def render(root, out):
+    """Runs {root}'s own preview script into {out}; the Java noise goes away, errors stay."""
+    result = subprocess.run([sys.executable, str(root / 'tools/render_preview.py'), '--out', str(out)],
+                            cwd=root, capture_output=True, text=True)
+    if result.returncode:
+        sys.exit(f'render_preview.py failed in {root}:\n{result.stdout}{result.stderr}')
+
+
+def pngs(folder):
+    return {path.relative_to(folder): path for path in folder.rglob('*.png')}
+
+
+def side_by_side(before, after, target):
+    """Writes before | after | changes in red to {target}; returns the changed area (left, top, right, bottom) or None."""
+    a, b = Image.open(before).convert('RGB'), Image.open(after).convert('RGB')
+    if a.size != b.size:
+        canvas = Image.new('RGB', (a.width + b.width, max(a.height, b.height)), 'white')
+        canvas.paste(a, (0, 0))
+        canvas.paste(b, (a.width, 0))
+        box = None
+    else:
+        mask = ImageChops.difference(a, b).convert('L').point(lambda v: 255 if v else 0)
+        diff = Image.composite(Image.new('RGB', a.size, (255, 0, 0)), a.point(lambda v: v // 3), mask)
+        canvas = Image.new('RGB', (a.width * 3, a.height))
+        for i, image in enumerate((a, b, diff)):
+            canvas.paste(image, (a.width * i, 0))
+        box = mask.getbbox()
+    canvas.save(target)
+    return box
+
+
+base_commit = subprocess.run(['git', 'log', '-1', '--format=%h %s', base_ref, '--'], cwd=ROOT, check=True,
+                             capture_output=True, text=True).stdout.strip()
+print(f'Base {base_ref}: {base_commit}')
+with tempfile.TemporaryDirectory(prefix='nabu-casa-compare-') as scratch:
+    worktree, base_out = Path(scratch) / 'base', Path(scratch) / 'base-out'
+    subprocess.run(['git', 'worktree', 'add', '--quiet', '--detach', str(worktree), base_ref], cwd=ROOT, check=True)
+    try:
+        render(worktree, base_out)
+    finally:
+        subprocess.run(['git', 'worktree', 'remove', '--force', str(worktree)], cwd=ROOT, check=True)
+    new_out = ROOT / 'dist/preview'
+    render(ROOT, new_out)
+
+    before, after = pngs(base_out), pngs(new_out)
+    differing = sorted(p for p in before.keys() & after.keys() if before[p].read_bytes() != after[p].read_bytes())
+    only_base, only_new = sorted(before.keys() - after.keys()), sorted(after.keys() - before.keys())
+    print(f'Compared {len(before.keys() & after.keys())} PNGs against {base_ref}: {len(differing)} differ.')
+
+    diff_dir = ROOT / 'dist/preview-diff'
+    shutil.rmtree(diff_dir, ignore_errors=True)
+    sheets = [p for p in differing if len(p.parts) == 1]
+    if sheets:
+        diff_dir.mkdir(parents=True)
+        print('Differing sheets (before | after | changes in red), with the changed area in sheet pixels:')
+        for sheet in sheets:
+            box = side_by_side(before[sheet], after[sheet], diff_dir / sheet.name)
+            where = f'x {box[0]}-{box[2]}, y {box[1]}-{box[3]}' if box else 'size changed'
+            print(f'  {diff_dir / sheet.name}  ({where})')
+    frames = {}
+    for path in differing:
+        if len(path.parts) > 1:
+            frames.setdefault(path.parts[0], []).append(path.name)
+    for folder, names in sorted(frames.items()):
+        print(f'Differing frames in {folder}/: {len(names)}, from {names[0]} to {names[-1]}')
+    for label, paths in ((f'Only in {base_ref}', only_base), ('Only in the working tree', only_new)):
+        by_folder = {}
+        for path in paths:
+            by_folder.setdefault(str(path.parent), []).append(path.name)
+        for folder, names in sorted(by_folder.items()):
+            print(f'{label}: {len(names)} in {folder}/, from {names[0]} to {names[-1]}')
