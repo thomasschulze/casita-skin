@@ -32,7 +32,7 @@
       "type": "boolean",
       "title": "Gesten",
       "default": true,
-      "description": "Im Voice-Skin: Hüpfen beim Aufwachen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen und Mund. Der Bildschirmschoner hat eigene Schalter."
+      "description": "Im Voice-Skin: Hüpfen beim Aufwachen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen, Schallwellen und „z“. Der Bildschirmschoner hat eigene Schalter."
     },
     {
       "key": "saverPause",
