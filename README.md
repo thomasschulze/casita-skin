@@ -36,7 +36,8 @@ im Vollbild auch über Nabu Casa ein Ergebnis: Bilder, Videos, die Wettervorhers
 das Bild zu einem Wikipedia-Artikel oder ein Vorschaubild aus der Websuche. Damit das Ergebnis Nabu Casa nicht
 verdeckt, gleitet es zur Seite und wird kleiner: im Querformat nach links neben das Ergebnis, im Hochformat in die
 untere Hälfte. Es bleibt dort, solange Kiosk Satellite das Ergebnis zeigt, also auch durch Folgefragen hindurch, und
-kehrt erst zurück, wenn das Overlay verschwindet. Angedockt zeigt Kiosk Satellite kein Ergebnis; die Karte bleibt, wie sie ist.
+kehrt zurück, wenn das Overlay verschwindet oder eine neue Unterhaltung beginnt, etwa mit dem Wake Word: Dann
+nimmt Kiosk Satellite das Ergebnis weg. Angedockt zeigt Kiosk Satellite kein Ergebnis; die Karte bleibt, wie sie ist.
 
 Die Ergebnisse selbst bekommt ein Plugin nicht. Nabu Casa erkennt sie an den Werkzeugen, die der Assistent aufruft
 (`search_images`, `search_videos`, `get_weather_forecast`, `get_financial_data`, `search_wikipedia`, `search_web`),

@@ -69,6 +69,7 @@ public final class VoiceSkinSessionTest {
         olderHostsNeverDraw();
         stepsAsideForAResultPanel();
         theResultPanelStaysUntilTheOverlayHides();
+        aNewTurnTakesTheResultPanelAway();
         noResultPanelWithoutAnOverlay();
         followsTheTurnWithoutVoiceText();
         aSkinPickedAgainStartsInPlace();
@@ -271,6 +272,36 @@ public final class VoiceSkinSessionTest {
         session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search videos"), "announcement", false));
         session.stop();
         assert !state.isResultPanelExpected() : "a stopped session starts in place";
+    }
+
+    static void aNewTurnTakesTheResultPanelAway() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search images"), "announcement", false));
+        session.onEvent("ks.voice.state", map("state", "responding"));
+        // A follow-up listens right after the answer.
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        session.onEvent("ks.voice.text", map("tools", Collections.emptyList(), "announcement", false));
+        assert state.isResultPanelExpected() : "a follow-up keeps the panel";
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        session.onEvent("ks.voice.state", map("state", "responding"));
+        // The turn is over; the panel lingers with the overlay.
+        session.onEvent("ks.voice.state", map("state", "idle"));
+        assert state.isResultPanelExpected() && session.drawnLook().get() == Look.FULL : "the panel lingers";
+        // A wake word starts a new turn on the overlay still up.
+        session.onEvent("ks.voice.state", map("state", "listening"));
+        assert !state.isResultPanelExpected() : "a new turn starts without the panel";
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        session.onEvent("ks.voice.text", map("tools", Arrays.asList("Search videos"), "announcement", false));
+        assert state.isResultPanelExpected() : "the new turn brings its own panel";
+        session.onEvent("ks.voice.state", map("state", "idle"));
+        // vs_show starts thinking straight away.
+        session.onEvent("ks.voice.state", map("state", "processing"));
+        assert !state.isResultPanelExpected() : "vs_show starts without the panel";
     }
 
     static void noResultPanelWithoutAnOverlay() {

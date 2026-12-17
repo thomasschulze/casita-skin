@@ -179,17 +179,23 @@ public final class VoiceSkinSession {
         }
     }
 
-    /** Takes Voice Satellite's state; a new one listens for the answer afresh. */
+    /**
+     * Takes Voice Satellite's state; a new one listens for the answer afresh. Leaving {@code idle} starts a new
+     * interaction, such as a wake word, a {@code vs_show} or an announcement, whose view KS starts without the last
+     * result panel even while the overlay stays up. A follow-up goes from {@code responding} straight to
+     * {@code listening} and keeps the panel.
+     */
     private void enterVoiceState(String next) {
         if (next.equals(voiceState)) return;
+        if ("idle".equals(voiceState)) state.setResultPanelExpected(false);
         voiceState = next;
         onset.restart();
     }
 
     /**
      * Expects KS's result panel once a tool of the turn makes one, and only while the skin draws, so a late event
-     * cannot carry into a later turn. An announcement shows no panel; a turn without such tools leaves the last panel
-     * up, as KS does.
+     * cannot carry into a later turn. An announcement shows no panel; a follow-up without such tools leaves the last
+     * panel up, as KS does.
      */
     private void forecastResultPanel(Map<String, Object> text) {
         if (Boolean.TRUE.equals(text.get("announcement"))) state.setResultPanelExpected(false);
@@ -200,7 +206,7 @@ public final class VoiceSkinSession {
     private void update() {
         state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.speechHeard()));
         Look want = selected ? Look.forOverlay(overlay) : null;
-        // KS clears its result panel only with the overlay; nothing drawn means no panel to step aside for.
+        // KS clears its result panel with the overlay, too; nothing drawn means no panel to step aside for.
         if (want == null) state.setResultPanelExpected(false);
         if (want == drawn) return;
         drawn = want;
