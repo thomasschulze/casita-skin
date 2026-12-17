@@ -21,7 +21,7 @@ final class ResultPanelExpectation {
      *
      * @return whether a result panel is expected now
      */
-    boolean interactionStarted() { return expected = false; }
+    boolean onInteractionStarted() { return expected = false; }
 
     /**
      * A {@code voice.text} of the turn. An announcement shows no panel. A text whose tools make a panel brings one,
@@ -29,9 +29,10 @@ final class ResultPanelExpectation {
      * tools leaves the last panel up, as KS does through a follow-up.
      *
      * @param voiceText the payload of the {@code voice.text} event
+     * @param drawing whether the skin draws its overlay now
      * @return whether a result panel is expected now
      */
-    boolean heardText(Map<String, Object> voiceText, boolean drawing) {
+    boolean onTextHeard(Map<String, Object> voiceText, boolean drawing) {
         if (Boolean.TRUE.equals(voiceText.get("announcement"))) expected = false;
         else if (drawing && ResultPanelForecast.expectsPanel(voiceText.get("tools"))) expected = true;
         return expected;
@@ -42,7 +43,7 @@ final class ResultPanelExpectation {
      *
      * @return whether a result panel is expected now
      */
-    boolean overlayGone() { return expected = false; }
+    boolean onOverlayGone() { return expected = false; }
 
     /** Back to how a fresh session starts. */
     void reset() { expected = false; }

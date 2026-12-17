@@ -29,7 +29,7 @@ public final class ResultPanelExpectationTest {
     /** An expectation with a panel expected. */
     static ResultPanelExpectation withAPanel() {
         ResultPanelExpectation panel = new ResultPanelExpectation();
-        panel.heardText(text(false, "Search images"), true);
+        assert panel.onTextHeard(text(false, "Search images"), true) : "each event returns the expectation it leads to";
         assert panel.expected();
         return panel;
     }
@@ -40,44 +40,44 @@ public final class ResultPanelExpectationTest {
 
     static void panelToolsBringAPanelWhileDrawing() {
         ResultPanelExpectation panel = new ResultPanelExpectation();
-        panel.heardText(text(false, "Turn on", "Get financial data"), true);
+        assert panel.onTextHeard(text(false, "Turn on", "Get financial data"), true);
         assert panel.expected();
     }
 
     static void panelToolsBringNoPanelWhileNothingIsDrawn() {
         ResultPanelExpectation panel = new ResultPanelExpectation();
-        panel.heardText(text(false, "Search images"), false);
+        assert !panel.onTextHeard(text(false, "Search images"), false);
         assert !panel.expected() : "a late event must not carry into the next turn";
     }
 
     static void aTextWithoutPanelToolsLeavesThePanelAsItIs() {
         ResultPanelExpectation panel = withAPanel();
-        panel.heardText(text(false, "Turn on"), true);
+        assert panel.onTextHeard(text(false, "Turn on"), true);
         assert panel.expected() : "a follow-up keeps the last panel";
         Map<String, Object> noTools = new HashMap<>();
         noTools.put("tools", Collections.emptyList());
-        panel.heardText(noTools, true);
+        assert panel.onTextHeard(noTools, true);
         assert panel.expected();
         ResultPanelExpectation none = new ResultPanelExpectation();
-        none.heardText(text(false, "Turn on"), true);
+        assert !none.onTextHeard(text(false, "Turn on"), true);
         assert !none.expected() : "turning a light on shows no panel";
     }
 
     static void anAnnouncementTakesThePanelAway() {
         ResultPanelExpectation panel = withAPanel();
-        panel.heardText(text(true, "Search images"), true);
+        assert !panel.onTextHeard(text(true, "Search images"), true);
         assert !panel.expected() : "an announcement shows no panel, whatever tools it lists";
     }
 
     static void aNewInteractionTakesThePanelAway() {
         ResultPanelExpectation panel = withAPanel();
-        panel.interactionStarted();
+        assert !panel.onInteractionStarted();
         assert !panel.expected();
     }
 
     static void thePanelGoesWithTheOverlay() {
         ResultPanelExpectation panel = withAPanel();
-        panel.overlayGone();
+        assert !panel.onOverlayGone();
         assert !panel.expected();
     }
 

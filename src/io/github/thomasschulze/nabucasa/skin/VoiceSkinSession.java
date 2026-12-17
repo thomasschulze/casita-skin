@@ -89,7 +89,7 @@ public final class VoiceSkinSession {
                 state.setAppearance(VoiceAppearance.from(payload));
                 return;
             case "ks.voice.text":
-                state.setResultPanelExpected(resultPanel.heardText(payload, drawn != null));
+                state.setResultPanelExpected(resultPanel.onTextHeard(payload, drawn != null));
                 return;
             default:
                 return;
@@ -184,11 +184,11 @@ public final class VoiceSkinSession {
 
     /**
      * Takes Voice Satellite's state; a new one listens for the answer afresh. Leaving {@code idle} starts a new
-     * interaction (see {@link ResultPanelExpectation#interactionStarted()}).
+     * interaction (see {@link ResultPanelExpectation#onInteractionStarted()}).
      */
     private void enterVoiceState(String next) {
         if (next.equals(voiceState)) return;
-        if ("idle".equals(voiceState)) state.setResultPanelExpected(resultPanel.interactionStarted());
+        if ("idle".equals(voiceState)) state.setResultPanelExpected(resultPanel.onInteractionStarted());
         voiceState = next;
         onset.restart();
     }
@@ -197,7 +197,7 @@ public final class VoiceSkinSession {
     private void update() {
         state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.speechHeard()));
         Look want = selected ? Look.forOverlay(overlay) : null;
-        if (want == null) state.setResultPanelExpected(resultPanel.overlayGone());
+        if (want == null) state.setResultPanelExpected(resultPanel.onOverlayGone());
         if (want == drawn) return;
         drawn = want;
         if (want == null) {
