@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.nabucasa.animation;
 
-import java.util.EnumMap;
-import java.util.Map;
 import java.util.Random;
 
 /**
@@ -20,7 +18,6 @@ public final class NabuCasaAnimator {
      * the last frame before the gap showed.
      */
     static final long FRESH_START_AFTER_MS = 1000;
-    private final Map<Phase, Gesture> gestures = new EnumMap<>(Phase.class);
     private final LevelEnvelope envelope = new LevelEnvelope();
     private final PoseSmoother smoother = new PoseSmoother();
     private final Blinker blinker;
@@ -31,20 +28,17 @@ public final class NabuCasaAnimator {
     private Phase phase;
     private long startedAt;
     private long lastFrameAt = Long.MIN_VALUE;
-    private Pose lastPose = Pose.NEUTRAL;
+    /** The moment and the pose being worked on, both reused for every frame, so a frame builds only the pose it returns. */
+    private final Moment moment = new Moment();
+    private final Pose.Builder work = new Pose.Builder();
+    /** The last frame's pose, all laid over, for a second call at the same moment. */
+    private final Pose.Builder last = new Pose.Builder();
+    /** The last frame's pose as {@link #poseAt} built it, or null while it has not built this frame's pose. */
+    private Pose lastPose;
 
     public NabuCasaAnimator(Random random) {
         blinker = new Blinker(random);
         babble = new Babble(random);
-        gestures.put(Phase.IDLE, new IdleGesture());
-        gestures.put(Phase.LISTENING, new ListeningGesture());
-        gestures.put(Phase.THINKING, new ThinkingGesture());
-        gestures.put(Phase.SPEAKING, new SpeakingGesture());
-        gestures.put(Phase.SLEEPING, new SleepingGesture());
-        gestures.put(Phase.DOZING, new DozingGesture());
-        for (Phase each : Phase.values()) {
-            if (!gestures.containsKey(each)) throw new IllegalStateException("No gesture for " + each);
-        }
     }
 
     /**
@@ -61,7 +55,22 @@ public final class NabuCasaAnimator {
      * @param drive what moves the mouth while speaking
      */
     public Pose poseAt(long nowMillis, Phase phase, float level, MouthDrive drive) {
-        if (nowMillis == lastFrameAt && phase == this.phase) return lastPose;
+        poseInto(nowMillis, phase, level, drive, work);
+        if (lastPose == null) lastPose = work.build();
+        return lastPose;
+    }
+
+    /**
+     * Fills {@code out} with the pose at {@code nowMillis}, as {@link #poseAt(long, Phase, float, MouthDrive)} does,
+     * without building a {@link Pose}, so the caller can lay more over it and build once. Advances the animation to
+     * that moment; asking twice for the same moment and phase fills in the same values and advances nothing.
+     */
+    void poseInto(long nowMillis, Phase phase, float level, MouthDrive drive, Pose.Builder out) {
+        if (nowMillis == lastFrameAt && phase == this.phase) {
+            out.set(last);
+            return;
+        }
+        lastPose = null;
         boolean first = lastFrameAt == Long.MIN_VALUE;
         if (first) startedAt = nowMillis;
         boolean fresh = first || nowMillis - lastFrameAt > FRESH_START_AFTER_MS;
@@ -80,15 +89,15 @@ public final class NabuCasaAnimator {
             speech = voiced ? eased : babble.openness(nowMillis);
             nod.listen(speech, nowMillis);
         }
-        Moment moment = new Moment(Clock.seconds(nowMillis - startedAt), eased, speech, nod.depth(nowMillis));
-        Pose target = gestures.get(phase).target(moment);
-        if (!bodyMotionEnabled) target = target.withoutBodyMotion();
+        moment.set(Clock.seconds(nowMillis - startedAt), eased, speech, nod.depth(nowMillis));
+        phase.gesture().shape(moment, out.reset());
+        if (!bodyMotionEnabled) out.withoutBodyMotion();
 
-        Pose.Builder pose = smoother.follow(target, dt).toBuilder();
-        if (phase != Phase.SLEEPING) pose.eyeOpenness(pose.eyeOpenness() * blinker.openness(nowMillis));
-        if (bodyMotionEnabled) hop.apply(nowMillis, pose);
-        lastPose = pose.build();
-        return lastPose;
+        // The smoother keeps the pose before blinking and the hop, so neither lingers into the next frame.
+        smoother.follow(out, dt);
+        if (phase != Phase.SLEEPING) out.eyeOpenness(out.eyeOpenness() * blinker.openness(nowMillis));
+        if (bodyMotionEnabled) hop.apply(nowMillis, out);
+        last.set(out);
     }
 
     /** The pose at {@code nowMillis} with no voice to follow, such as for the screensaver. */

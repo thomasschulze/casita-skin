@@ -4,20 +4,27 @@ package io.github.thomasschulze.nabucasa.animation;
 /** What the little house is doing. Each phase has its own face and gestures. */
 public enum Phase {
     /** Awake and content: the overlay shows, but no turn runs, such as during Preview or while an answer lingers. */
-    IDLE,
+    IDLE(new IdleGesture()),
     /** The microphone captures the request. */
-    LISTENING,
+    LISTENING(new ListeningGesture()),
     /** The request is with the assistant. */
-    THINKING,
+    THINKING(new ThinkingGesture()),
     /** The answer or an announcement plays. */
-    SPEAKING,
+    SPEAKING(new SpeakingGesture()),
     /** Voice Satellite is off: grey house, closed eyes, snoring. */
-    SLEEPING,
+    SLEEPING(new SleepingGesture()),
     /**
      * Half awake at the end of a nap, as the screensaver shows it: eyes a slit, it looks slowly around. Voice
      * Satellite's states never lead here.
      *
      * @see Trick#NAP
      */
-    DOZING
+    DOZING(new DozingGesture());
+
+    private final Gesture gesture;
+
+    Phase(Gesture gesture) { this.gesture = gesture; }
+
+    /** The face and body language the house moves toward in this phase. */
+    Gesture gesture() { return gesture; }
 }

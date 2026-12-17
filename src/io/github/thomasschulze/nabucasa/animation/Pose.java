@@ -136,7 +136,7 @@ public final class Pose {
      * and no squash or stretch ({@link #scaleX()}, {@link #scaleY()}). The face and the accents stay as they are.
      */
     public Pose withoutBodyMotion() {
-        return toBuilder().tilt(0).offset(0, 0).scale(1, 1).build();
+        return toBuilder().withoutBodyMotion().build();
     }
 
     /** Builds a {@link Pose}. Starts from the neutral pose. */
@@ -144,34 +144,69 @@ public final class Pose {
         private float tilt;
         private float offsetX;
         private float offsetY;
-        private float scaleX = 1;
-        private float scaleY = 1;
+        private float scaleX;
+        private float scaleY;
         private float sleepiness;
-        private float eyeOpenness = 1;
-        private float eyeSize = 1;
+        private float eyeOpenness;
+        private float eyeSize;
         private float lookX;
         private float lookY;
-        private MouthShape mouth = MouthShape.SMILE;
+        private MouthShape mouth;
         private float mouthOpenness;
-        private float mouthWidth = 1;
-        private Accent thoughts = Accent.NONE;
-        private Accent soundWaves = Accent.NONE;
+        private float mouthWidth;
+        private Accent thoughts;
+        private Accent soundWaves;
         private float soundLevel;
-        private Accent snore = Accent.NONE;
+        private Accent snore;
         private float wink;
-        private Accent notes = Accent.NONE;
-        private Accent hearts = Accent.NONE;
+        private Accent notes;
+        private Accent hearts;
         private float eyeSmile;
-        private Accent tear = Accent.NONE;
-        private Accent sparkles = Accent.NONE;
-        private Accent steam = Accent.NONE;
-        private Accent sweat = Accent.NONE;
-        private Accent bulb = Accent.NONE;
-        private Skateboard skateboard = Skateboard.NONE;
+        private Accent tear;
+        private Accent sparkles;
+        private Accent steam;
+        private Accent sweat;
+        private Accent bulb;
+        private Skateboard skateboard;
 
-        public Builder() {}
+        public Builder() { reset(); }
 
-        private Builder(Pose p) {
+        private Builder(Pose p) { set(p); }
+
+        /** Back to the neutral pose, as a new builder starts. */
+        Builder reset() {
+            tilt = 0;
+            offsetX = 0;
+            offsetY = 0;
+            scaleX = 1;
+            scaleY = 1;
+            sleepiness = 0;
+            eyeOpenness = 1;
+            eyeSize = 1;
+            lookX = 0;
+            lookY = 0;
+            mouth = MouthShape.SMILE;
+            mouthOpenness = 0;
+            mouthWidth = 1;
+            thoughts = Accent.NONE;
+            soundWaves = Accent.NONE;
+            soundLevel = 0;
+            snore = Accent.NONE;
+            wink = 0;
+            notes = Accent.NONE;
+            hearts = Accent.NONE;
+            eyeSmile = 0;
+            tear = Accent.NONE;
+            sparkles = Accent.NONE;
+            steam = Accent.NONE;
+            sweat = Accent.NONE;
+            bulb = Accent.NONE;
+            skateboard = Skateboard.NONE;
+            return this;
+        }
+
+        /** Takes every field of {@code p}. */
+        Builder set(Pose p) {
             tilt = p.tilt;
             offsetX = p.offsetX;
             offsetY = p.offsetY;
@@ -199,11 +234,49 @@ public final class Pose {
             sweat = p.sweat;
             bulb = p.bulb;
             skateboard = p.skateboard;
+            return this;
         }
+
+        /** Takes every field of {@code other}. */
+        Builder set(Builder other) {
+            tilt = other.tilt;
+            offsetX = other.offsetX;
+            offsetY = other.offsetY;
+            scaleX = other.scaleX;
+            scaleY = other.scaleY;
+            sleepiness = other.sleepiness;
+            eyeOpenness = other.eyeOpenness;
+            eyeSize = other.eyeSize;
+            lookX = other.lookX;
+            lookY = other.lookY;
+            mouth = other.mouth;
+            mouthOpenness = other.mouthOpenness;
+            mouthWidth = other.mouthWidth;
+            thoughts = other.thoughts;
+            soundWaves = other.soundWaves;
+            soundLevel = other.soundLevel;
+            snore = other.snore;
+            wink = other.wink;
+            notes = other.notes;
+            hearts = other.hearts;
+            eyeSmile = other.eyeSmile;
+            tear = other.tear;
+            sparkles = other.sparkles;
+            steam = other.steam;
+            sweat = other.sweat;
+            bulb = other.bulb;
+            skateboard = other.skateboard;
+            return this;
+        }
+
+        /** Puts the body at rest, as {@link Pose#withoutBodyMotion()} says; the face and the accents stay. */
+        Builder withoutBodyMotion() { return tilt(0).offset(0, 0).scale(1, 1); }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
         public Builder offset(float x, float y) { offsetX = x; offsetY = y; return this; }
         public Builder scale(float x, float y) { scaleX = x; scaleY = y; return this; }
+        /** Squashes or stretches the house further: multiplies the scale it has so far by {@code x} and {@code y}. */
+        Builder stretch(float x, float y) { scaleX *= x; scaleY *= y; return this; }
         public Builder sleepiness(float amount) { sleepiness = amount; return this; }
         public Builder eyeOpenness(float amount) { eyeOpenness = amount; return this; }
         public Builder eyeSize(float factor) { eyeSize = factor; return this; }
@@ -248,6 +321,7 @@ public final class Pose {
         float offsetY() { return offsetY; }
         float scaleX() { return scaleX; }
         float scaleY() { return scaleY; }
+        float sleepiness() { return sleepiness; }
         float eyeOpenness() { return eyeOpenness; }
         float eyeSize() { return eyeSize; }
         float lookX() { return lookX; }
@@ -257,6 +331,9 @@ public final class Pose {
         float mouthWidth() { return mouthWidth; }
         float eyeSmile() { return eyeSmile; }
         Accent thoughts() { return thoughts; }
+        Accent soundWaves() { return soundWaves; }
+        float soundLevel() { return soundLevel; }
+        Accent snore() { return snore; }
 
         public Pose build() { return new Pose(this); }
     }

@@ -18,6 +18,8 @@ public final class ShowAnimator {
     private final NabuCasaAnimator nabuCasa;
     private final ShowSchedule schedule;
     private final MoodOverlay mood = new MoodOverlay();
+    /** The frame's pose, refilled every frame, so each frame builds only the one pose it shows. */
+    private final Pose.Builder pose = new Pose.Builder();
     private ShowProgram program = ShowProgram.DEFAULT;
     private ShowProgram nightProgram = ShowProgram.DEFAULT.forNightRest();
     private Weather weather = Weather.UNKNOWN;
@@ -85,7 +87,7 @@ public final class ShowAnimator {
         if (cue.trick == null) {
             Phase phase = nightRest.restPhase(nowMillis, cue.intoMillis, cue.lengthMillis);
             boolean asleep = asleep(phase);
-            Pose.Builder pose = nabuCasa.poseAt(nowMillis, phase).toBuilder();
+            nabuCasa.poseInto(nowMillis, phase, 0, MouthDrive.VOICE_LEVEL, pose);
             mood.shape(pose, seconds, 1, asleep);
             if (!asleep) {
                 mood.hopDuringRest(pose, cue.intoMillis, cue.lengthMillis);
@@ -96,7 +98,7 @@ public final class ShowAnimator {
         Act act = cue.trick.act();
         long into = cue.intoMillis;
         Phase phase = nightRest.actPhase(act.phaseAt(into), into, cue.lengthMillis);
-        Pose.Builder pose = nabuCasa.poseAt(nowMillis, phase, act.levelAt(into), MouthDrive.VOICE_LEVEL).toBuilder();
+        nabuCasa.poseInto(nowMillis, phase, act.levelAt(into), MouthDrive.VOICE_LEVEL, pose);
         act.shape(into, pose);
         float calm = 1 - Easing.window(into, cue.lengthMillis, CALM_EASE_MS, CALM_EASE_MS);
         mood.shape(pose, seconds, calm, asleep(phase));

@@ -60,10 +60,9 @@ final class MoodOverlay {
         long since = intoRestMillis - FIRST_HOP_MS;
         long hopStart = since - since % HOP_EVERY_MS;
         if (FIRST_HOP_MS + hopStart + Hop.DURATION_MS > restMillis) return;
-        Pose.Builder hop = new Pose.Builder();
-        Hop.shape(since % HOP_EVERY_MS, hop);
-        pose.scale(pose.scaleX() * Easing.mix(1, hop.scaleX(), joy), pose.scaleY() * Easing.mix(1, hop.scaleY(), joy));
-        pose.offset(pose.offsetX(), pose.offsetY() + hop.offsetY() * joy);
+        long intoHop = since % HOP_EVERY_MS;
+        pose.stretch(Easing.mix(1, Hop.scaleXFactorAt(intoHop), joy), Easing.mix(1, Hop.scaleYFactorAt(intoHop), joy));
+        pose.offset(pose.offsetX(), pose.offsetY() + Hop.offsetYAt(intoHop) * joy);
     }
 
     private void sad(Pose.Builder pose, float seconds, float calm, boolean asleep) {
@@ -71,14 +70,14 @@ final class MoodOverlay {
         boolean smiling = pose.mouth() == MouthShape.SMILE || asleep && pose.mouth() == MouthShape.SOFT_SMILE;
         if (smiling && s >= MOUTH_TURNS_AT) pose.mouth(MouthShape.FROWN);
         if (asleep) {
-            pose.scale(pose.scaleX() * (1 + 0.015f * s), pose.scaleY() * (1 - 0.025f * s));
+            pose.stretch(1 + 0.015f * s, 1 - 0.025f * s);
             return;
         }
         pose.eyeSize(pose.eyeSize() * (1 - 0.15f * s));
         pose.eyeOpenness(pose.eyeOpenness() * (1 - 0.3f * s));
         float down = 0.8f * s * calm;
         pose.look(Easing.mix(pose.lookX(), 0.4f * pose.lookX(), down), Easing.mix(pose.lookY(), 0.85f, down));
-        pose.scale(pose.scaleX() * (1 + 0.03f * s), pose.scaleY() * (1 - 0.05f * s));
+        pose.stretch(1 + 0.03f * s, 1 - 0.05f * s);
         float since = Beats.sinceBeat(seconds, TEAR_SLOT_SECONDS, TEAR_JITTER_SECONDS, TEAR_SALT);
         if (since >= 0 && since < TEAR_SECONDS) pose.tear(s * calm, since / TEAR_SECONDS);
     }
@@ -105,11 +104,11 @@ final class MoodOverlay {
         // In at once with the flash, out again slowly.
         float f = flinching * Math.min(Easing.clamp01(since / 0.08f), 1 - Easing.smooth((since - 0.15f) / (FLINCH_SECONDS - 0.15f)));
         if (asleep) {
-            pose.scale(pose.scaleX() * (1 + 0.02f * f), pose.scaleY() * (1 - 0.03f * f));
+            pose.stretch(1 + 0.02f * f, 1 - 0.03f * f);
             pose.tilt(pose.tilt() + 1.5f * f);
             return;
         }
-        pose.scale(pose.scaleX() * (1 + 0.07f * f), pose.scaleY() * (1 - 0.1f * f));
+        pose.stretch(1 + 0.07f * f, 1 - 0.1f * f);
         pose.eyeSize(pose.eyeSize() * (1 + 0.45f * f));
         pose.eyeOpenness(Easing.mix(pose.eyeOpenness(), 1, f));
     }
