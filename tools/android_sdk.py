@@ -1,6 +1,18 @@
-"""Select an installed Android platform without assuming integer directory names."""
+"""Locate the Android SDK, its platform and the JDK tools, without assuming integer platform directory names."""
+import os
 import re
 from pathlib import Path
+
+
+def sdk_root():
+    """The Android SDK named by ANDROID_HOME or ANDROID_SDK_ROOT, else ~/android-sdk."""
+    return Path(os.environ.get('ANDROID_HOME', os.environ.get('ANDROID_SDK_ROOT', str(Path.home() / 'android-sdk'))))
+
+
+def java_tool(name):
+    """The JDK tool from JAVA_HOME if it is set, else the one on the PATH."""
+    java_home = os.environ.get('JAVA_HOME')
+    return str(Path(java_home) / 'bin' / name) if java_home else name
 
 
 def android_platform(sdk_root, requested=None):

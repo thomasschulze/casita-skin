@@ -17,29 +17,29 @@ final class PoseSmoother {
             current = target;
             return current;
         }
-        float dt = dtSeconds;
+        float keep = Easing.keep(RATE_PER_FRAME, dtSeconds);
         current = target.toBuilder()
-                .tilt(ease(current.tilt(), target.tilt(), dt))
-                .offset(ease(current.offsetX(), target.offsetX(), dt), ease(current.offsetY(), target.offsetY(), dt))
-                .scale(ease(current.scaleX(), target.scaleX(), dt), ease(current.scaleY(), target.scaleY(), dt))
-                .sleepiness(ease(current.sleepiness(), target.sleepiness(), dt))
-                .eyeOpenness(ease(current.eyeOpenness(), target.eyeOpenness(), dt))
-                .eyeSize(ease(current.eyeSize(), target.eyeSize(), dt))
-                .look(ease(current.lookX(), target.lookX(), dt), ease(current.lookY(), target.lookY(), dt))
-                .mouthWidth(ease(current.mouthWidth(), target.mouthWidth(), dt))
-                .thoughts(eased(current.thoughts(), target.thoughts(), dt))
-                .soundWaves(eased(current.soundWaves(), target.soundWaves(), dt), target.soundLevel())
-                .snore(eased(current.snore(), target.snore(), dt))
+                .tilt(ease(current.tilt(), target.tilt(), keep))
+                .offset(ease(current.offsetX(), target.offsetX(), keep), ease(current.offsetY(), target.offsetY(), keep))
+                .scale(ease(current.scaleX(), target.scaleX(), keep), ease(current.scaleY(), target.scaleY(), keep))
+                .sleepiness(ease(current.sleepiness(), target.sleepiness(), keep))
+                .eyeOpenness(ease(current.eyeOpenness(), target.eyeOpenness(), keep))
+                .eyeSize(ease(current.eyeSize(), target.eyeSize(), keep))
+                .look(ease(current.lookX(), target.lookX(), keep), ease(current.lookY(), target.lookY(), keep))
+                .mouthWidth(ease(current.mouthWidth(), target.mouthWidth(), keep))
+                .thoughts(eased(current.thoughts(), target.thoughts(), keep))
+                .soundWaves(eased(current.soundWaves(), target.soundWaves(), keep), target.soundLevel())
+                .snore(eased(current.snore(), target.snore(), keep))
                 .build();
         return current;
     }
 
     /** The target's accent, its visibility eased from the current one's; the loop passes straight through. */
-    private static Accent eased(Accent from, Accent to, float dt) {
-        return to.withVisibility(ease(from.visibility(), to.visibility(), dt));
+    private static Accent eased(Accent from, Accent to, float keep) {
+        return to.withVisibility(ease(from.visibility(), to.visibility(), keep));
     }
 
-    private static float ease(float from, float to, float dt) {
-        return Easing.approach(from, to, RATE_PER_FRAME, dt);
+    private static float ease(float from, float to, float keep) {
+        return Easing.approachKeeping(from, to, keep);
     }
 }

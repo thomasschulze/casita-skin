@@ -31,11 +31,11 @@ final class MoodOverlay {
 
     /** Moves the moods toward what {@code weather} makes the house feel, {@code dtSeconds} later. */
     void follow(Weather weather, float dtSeconds) {
-        float dt = Math.max(0, dtSeconds);
-        sadness = Easing.approach(sadness, weather.mood() == Mood.SAD ? 1 : 0, RATE_PER_FRAME, dt);
-        joy = Easing.approach(joy, weather.mood() == Mood.HAPPY ? 1 : 0, RATE_PER_FRAME, dt);
-        upwardGaze = Easing.approach(upwardGaze, weather.gazesUp() ? 1 : 0, RATE_PER_FRAME, dt);
-        flinching = Easing.approach(flinching, weather.hasLightning() ? 1 : 0, RATE_PER_FRAME, dt);
+        float keep = Easing.keep(RATE_PER_FRAME, Math.max(0, dtSeconds));
+        sadness = Easing.approachKeeping(sadness, weather.mood() == Mood.SAD ? 1 : 0, keep);
+        joy = Easing.approachKeeping(joy, weather.mood() == Mood.HAPPY ? 1 : 0, keep);
+        upwardGaze = Easing.approachKeeping(upwardGaze, weather.gazesUp() ? 1 : 0, keep);
+        flinching = Easing.approachKeeping(flinching, weather.hasLightning() ? 1 : 0, keep);
     }
 
     /** How sad the house is now, 0 to 1. */

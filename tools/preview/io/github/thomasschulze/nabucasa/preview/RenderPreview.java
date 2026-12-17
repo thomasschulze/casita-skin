@@ -23,14 +23,18 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Random;
+import java.util.function.Predicate;
 import javax.imageio.ImageIO;
 
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, an animation's frames, the skin picker thumbnail
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather and the frames
- * of several acts, and the frames of the newest acts alone. Not part of the plugin package.
+ * of several acts, and the frames of the newest act, the last {@link Trick}, alone. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -62,7 +66,7 @@ public final class RenderPreview {
             if (phase != Phase.SPEAKING) return 0;
             double syllable = Math.abs(Math.sin(ms / 95.0));
             double phrase = 0.55 + 0.45 * Math.sin(ms / 700.0);
-            return (float) Math.max(0, syllable * phrase - (ms % 1700 < 220 ? 1 : 0));
+            return ms % 1700 < 220 ? 0 : (float) (syllable * phrase);
         }
 
         static final long END_MS = 12000;
@@ -79,7 +83,8 @@ public final class RenderPreview {
         new File(previews, "screensaver-frames").mkdirs();
         writeScreensaverFrames(new File(previews, "screensaver-frames"));
         new File(previews, "new-acts-frames").mkdirs();
-        writeNewActsFrames(new File(previews, "new-acts-frames"), Trick.OLLIE);
+        Trick[] tricks = Trick.values();
+        writeNewActsFrames(new File(previews, "new-acts-frames"), tricks[tricks.length - 1]);
         writeActsSheet(new File(previews, "screensaver-acts.png"));
         writeWeatherSheet(new File(previews, "screensaver-weather.png"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
@@ -92,10 +97,16 @@ public final class RenderPreview {
         return animator;
     }
 
-    /** Runs the animator to {@code into} milliseconds into its first act and returns that frame. */
-    private static ShowFrame intoFirstAct(ShowAnimator animator, long into) {
+    /** Runs the animator from the start to the first frame of its first act and returns when that is. */
+    private static long firstActAt(ShowAnimator animator) {
         long ms = 0;
         while (!animator.frameAt(ms).trick().isPresent()) ms += SHOW_STEP_MS;
+        return ms;
+    }
+
+    /** Runs the animator to {@code into} milliseconds into its first act and returns that frame. */
+    private static ShowFrame intoFirstAct(ShowAnimator animator, long into) {
+        long ms = firstActAt(animator);
         ShowFrame frame = null;
         for (long end = ms + into; ms <= end; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
         return frame;
@@ -114,8 +125,7 @@ public final class RenderPreview {
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < tricks.length; row++) {
             ShowAnimator animator = onlyThis(tricks[row], 3);
-            long ms = 0;
-            while (!animator.frameAt(ms).trick().isPresent()) ms += SHOW_STEP_MS;
+            long ms = firstActAt(animator);
             long start = ms, length = tricks[row].durationMillis();
             for (int column = 0; column < columns; column++) {
                 long at = start + length * (2 * column + 1) / (2 * columns);
@@ -141,10 +151,10 @@ public final class RenderPreview {
         animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR), SHOW_PAUSE_MS));
         animator.setNightRest(true);
         ShowFrame[] moments = new ShowFrame[8];
-        java.util.Map<Trick, Long> started = new java.util.EnumMap<>(Trick.class);
+        Map<Trick, Long> started = new EnumMap<>(Trick.class);
         boolean slept = false, peeked = false;
         Trick previous = null;
-        for (long ms = 0; ms < 30 * 60_000L && java.util.Arrays.asList(moments).contains(null); ms += SHOW_STEP_MS) {
+        for (long ms = 0; ms < 30 * 60_000L && Arrays.asList(moments).contains(null); ms += SHOW_STEP_MS) {
             ShowFrame frame = animator.frameAt(ms);
             Trick now = frame.trick().orElse(null);
             if (now != null && now != previous && !started.containsKey(now)) started.put(now, ms);
@@ -173,8 +183,7 @@ public final class RenderPreview {
         int index = 0;
         for (Trick trick : tricks) {
             ShowAnimator animator = onlyThis(trick, 3);
-            long ms = 0;
-            while (!animator.frameAt(ms).trick().isPresent()) ms += SHOW_STEP_MS;
+            long ms = firstActAt(animator);
             for (long end = ms + trick.durationMillis() + GIF_REST_MS; ms < end; ms += SHOW_STEP_MS) {
                 ShowFrame frame = animator.frameAt(ms);
                 if (ms % 40 == 0) ImageIO.write(show(480, 300, frame), "png", new File(dir, String.format("f%04d.png", index++)));
@@ -206,7 +215,7 @@ public final class RenderPreview {
     }
 
     /** What to wait for to show a weather at its best, or null for none. */
-    private static java.util.function.Predicate<ShowFrame> momentOf(Weather weather) {
+    private static Predicate<ShowFrame> momentOf(Weather weather) {
         switch (weather) {
             case SUNNY: case SNOW: return frame -> frame.pose().offsetY() < -0.1f;
             case RAIN: case POURING: case SLEET: case HAIL: return frame -> frame.pose().tear().visibility() > 0.9f && frame.pose().tear().cycle() > 0.45f;
@@ -217,12 +226,12 @@ public final class RenderPreview {
 
     /** The moment that shows {@code weather} best under the sky of {@code daylight}, or a dance where it has none. */
     private static ShowFrame bestMomentOf(Weather weather, Daylight daylight) {
-        java.util.function.Predicate<ShowFrame> moment = momentOf(weather);
+        Predicate<ShowFrame> moment = momentOf(weather);
         return moment == null ? dancingIn(weather, daylight) : restingIn(weather, daylight, 6000, moment);
     }
 
     /** The house resting in {@code weather} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
-    private static ShowFrame restingIn(Weather weather, Daylight daylight, long fromMs, java.util.function.Predicate<ShowFrame> moment) {
+    private static ShowFrame restingIn(Weather weather, Daylight daylight, long fromMs, Predicate<ShowFrame> moment) {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
         animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
         animator.setWeather(weather);

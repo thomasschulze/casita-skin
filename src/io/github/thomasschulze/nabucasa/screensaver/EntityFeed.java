@@ -23,6 +23,8 @@ final class EntityFeed<T> {
     private String entityId;
     /** The entity subscribed to on the current host, or null for none. */
     private String subscribed;
+    /** The event that brings {@link #subscribed}'s states, or null for none. */
+    private String subscribedEvent;
     private volatile T current;
 
     /**
@@ -43,7 +45,7 @@ final class EntityFeed<T> {
 
     synchronized void start(PluginHost host) {
         this.host = host;
-        subscribed = null;
+        unsubscribed();
         follow();
     }
 
@@ -56,13 +58,13 @@ final class EntityFeed<T> {
     }
 
     synchronized void onEvent(String event, Map<String, Object> payload) {
-        if (subscribed == null || payload == null || !event.equals("ks." + EVENT_PREFIX + subscribed)) return;
+        if (subscribedEvent == null || payload == null || !event.equals(subscribedEvent)) return;
         current = reading.apply(payload.get("status"), payload.get("state"));
     }
 
     synchronized void stop() {
         host = null;
-        subscribed = null;
+        unsubscribed();
         current = unknown;
     }
 
@@ -70,7 +72,7 @@ final class EntityFeed<T> {
         if (host == null) return;
         if (subscribed != null && !subscribed.equals(entityId)) {
             String old = subscribed;
-            subscribed = null;
+            unsubscribed();
             try {
                 host.unsubscribe(EVENT_PREFIX + old);
             } catch (RuntimeException ignored) {
@@ -81,10 +83,16 @@ final class EntityFeed<T> {
         try {
             host.subscribe(EVENT_PREFIX + entityId);
             subscribed = entityId;
+            subscribedEvent = "ks." + EVENT_PREFIX + entityId;
         } catch (RuntimeException refused) {
             // Older hosts refuse entity events; whatever else goes wrong, the screensaver does without the entity and
             // the rest of the plugin carries on.
             host.log(refusedNote);
         }
+    }
+
+    private void unsubscribed() {
+        subscribed = null;
+        subscribedEvent = null;
     }
 }

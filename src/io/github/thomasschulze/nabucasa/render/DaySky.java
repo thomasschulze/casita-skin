@@ -20,11 +20,12 @@ final class DaySky {
         float r = SUN_RADIUS * side;
         float cx = SUN_X * width, cy = SUN_Y * height;
         painter.fillCircle(cx, cy, r * 1.7f, Colors.fade(WeatherPalette.SUN_GLOW, sunlight));
+        int ray = Colors.fade(WeatherPalette.SUN_RAY, sunlight);
         for (int i = 0; i < RAYS; i++) {
             double angle = 2 * Math.PI * i / RAYS;
             float from = r * 1.35f, to = r * (i % 2 == 0 ? 1.95f : 1.7f);
             float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
-            painter.strokeLine(cx + cos * from, cy + sin * from, cx + cos * to, cy + sin * to, 0.012f * side, Colors.fade(WeatherPalette.SUN_RAY, sunlight));
+            painter.strokeLine(cx + cos * from, cy + sin * from, cx + cos * to, cy + sin * to, 0.012f * side, ray);
         }
         painter.fillCircle(cx, cy, r, Colors.fade(WeatherPalette.SUN, sunlight));
     }
