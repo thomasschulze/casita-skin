@@ -24,13 +24,14 @@ final class WindStreaks {
         }
     }
 
-    void draw(Painter painter, float width, float height, float seconds) {
+    /** Draws the streaks in {@code windColor}. */
+    void draw(Painter painter, float width, float height, float seconds, int windColor) {
         float side = Math.min(width, height), stroke = Math.max(1, 0.004f * side), wave = 0.012f * side;
         for (int i = 0; i < STREAKS; i++) {
             // Each crosses from just off the left to just off the right, then comes round again.
             float trip = Easing.fraction(start[i] + seconds * SPEED * pace[i] / (1 + length[i]));
             float left = (trip * (1 + length[i]) - length[i]) * width, run = length[i] * width;
-            int color = Colors.fade(WeatherPalette.WIND, 0.55f * Easing.bump(trip));
+            int color = Colors.fade(windColor, 0.55f * Easing.bump(trip));
             float px = left, py = y[i] * height;
             for (int k = 1; k <= PIECES; k++) {
                 float nx = left + run * k / PIECES;

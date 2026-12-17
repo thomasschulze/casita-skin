@@ -5,10 +5,10 @@ import io.github.thomasschulze.nabucasa.animation.Easing;
 import io.github.thomasschulze.nabucasa.animation.ShowFrame;
 
 /**
- * Draws the screensaver's show: the night sky with its stars, moon and now and then a shooting star, and the house
- * floating in it just as large and in the same place as the voice skin draws it full screen. With weather the sky
- * shows it as its {@link WeatherLook} says: a blue day sky with the sun when it is sunny, otherwise the night with
- * clouds, fog, rain, snow, hail, wind or a storm. Stateless apart from the fixed sky.
+ * Draws the screensaver's show: by day a blue sky with the sun, at night a dark one with its stars, moon and now and
+ * then a shooting star, and the house floating in it just as large and in the same place as the voice skin draws it
+ * full screen. The sky shows the weather as its {@link WeatherLook} says: clouds, fog, rain, snow, hail, wind or a
+ * storm, which grey the day and dim the night. Stateless apart from the fixed sky.
  */
 public final class ShowScene {
     /** How far the house sways to either side, as a share of the screen padding around it. */
@@ -24,14 +24,14 @@ public final class ShowScene {
 
     /** Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver. */
     public void draw(Painter painter, ShowFrame frame, NabuCasaStyle style, float width, float height) {
-        WeatherLook look = WeatherLook.of(frame.weather());
+        WeatherLook look = WeatherLook.of(frame.weather(), frame.daylight());
         float seconds = frame.seconds(), flash = frame.lightningFlash();
         if (look.day) {
-            day.draw(painter, width, height);
+            day.draw(painter, width, height, look.skyLight);
         } else {
             painter.fillRoundRect(0, 0, width, height, 0, NightPalette.SKY);
-            stars.draw(painter, width, height, seconds, look.starlight);
-            if (frame.hasShootingStar()) drawShootingStar(painter, frame.shootingStarProgress(), look.starlight, width, height);
+            stars.draw(painter, width, height, seconds, look.skyLight);
+            if (frame.hasShootingStar()) drawShootingStar(painter, frame.shootingStarProgress(), look.skyLight, width, height);
         }
         weather.drawSky(painter, look, flash, frame.lightningStrike(), width, height, seconds);
 

@@ -6,8 +6,8 @@ animiertes Haus namens Nabu Casa zeigt. Es sieht aus wie die „Casita“ der ES
 als kleine Karte am unteren Rand.
 
 Nabu Casa bewegt beim Sprechen den Mund zur Antwort und macht zu jedem Schritt eine passende Geste. Dazu bringt
-das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem Nabu Casa unter Sternen schwebt, zwischendurch
-kleine Auftritte hat und auf Wunsch das [Wetter](#wetter) zeigt und mitfühlt.
+das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem Nabu Casa tagsüber unter der Sonne und nachts
+unter Sternen schwebt, zwischendurch kleine Auftritte hat und auf Wunsch das [Wetter](#wetter) zeigt und mitfühlt.
 
 ![Nabu Casa beim Sprechen](assets/voice-skin.webp)
 
@@ -48,9 +48,10 @@ Websuche, wenn keiner ihrer Treffer ein Vorschaubild hat: Kiosk Satellite zeigt 
 ## Bildschirmschoner
 
 Die **Nabu-Casa-Show** zeigt Nabu Casa genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
-Farbe schwebend wie dort vor einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel, die still oben
-rechts steht. Zwischen den Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die
-Augen wandern. Nach jeder Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
+Farbe schwebend wie dort: tagsüber vor einem hellblauen [Taghimmel](#tag-und-nacht) mit der Sonne, nachts vor
+einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel; beide stehen still oben rechts. Zwischen den
+Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die Augen wandern. Nach jeder
+Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
 
 | Auftritt | Was passiert |
 | --- | --- |
@@ -76,8 +77,8 @@ die Pixelverschiebung des Bildschirmschoners ein.
 
 Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Nabu-Casa-Show (Nabu Casa)**,
 auch in einem Zeitplan-Eintrag. Wann er startet, wie hell er ist und wodurch er endet, bestimmt wie immer Kiosk
-Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Der Himmel ist dunkel, unabhängig vom Theme; nur
-wenn eine Wetter-Entität Sonnenschein meldet, wird er zum Taghimmel.
+Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Ob Tag- oder Nachthimmel, richtet sich nach der
+Tageszeit, nicht nach dem Theme.
 Bis Version 1.3.1 hieß das Plugin **Häuschen** (ID `haeuschen-voice-skin`). Seit 2.0.0 hat es die ID
 `nabu-casa-voice-skin`; Kiosk Satellite sieht es deshalb als neues Plugin. Das alte Plugin entfernen, das neue
 installieren und Skin und Bildschirmschoner neu auswählen.
@@ -98,15 +99,25 @@ hinweg. Sind Beginn und Ende gleich oder ist **Nachtruhe** aus, ist Nabu Casa ru
 Der Bildschirmschoner braucht eine Version von Kiosk Satellite mit nativen Bildschirmschonern. Ältere Versionen bieten
 ihn nicht an und vermerken das im Log des Plugins; der Voice-Skin funktioniert dort trotzdem.
 
+### Tag und Nacht
+
+Steht die Sonne über dem Horizont, zeigt der Bildschirmschoner den Taghimmel, sonst den Nachthimmel, bei jedem
+Wetter. Das sagt ihm die **Sonnen-Entität** aus Home Assistant, Standard `sun.sun`, die Home Assistant von sich aus
+anlegt (`above_horizon` oder `below_horizon`). Ist sie leer, nicht erreichbar oder ohne Zustand, nimmt er das Wetter,
+sofern es die Tageszeit verrät (`sunny` nur tags, `clear-night` nur nachts), und sonst die Uhr des Geräts: Tag von 7
+bis 19 Uhr. Die Sternschnuppe kommt nur am Nachthimmel. Mit der [Nachtruhe](#nachtruhe) hat das nichts zu tun: Sie
+bestimmt, wann Nabu Casa schläft, nicht, wie der Himmel aussieht.
+
 ### Wetter
 
 Wer in den Einstellungen eine **Wetter-Entität** aus Home Assistant wählt (etwa `weather.forecast_home`), bekommt das
 aktuelle Wetter in den Himmel des Bildschirmschoners, und Nabu Casa fühlt mit. Ohne Entität, solange Home Assistant
-nicht erreichbar ist oder die Entität keinen Zustand hat, bleibt es beim Sternenhimmel ohne Wetter.
+nicht erreichbar ist oder die Entität keinen Zustand hat, bleibt es beim Tag- oder Nachthimmel ohne Wetter. Jedes
+Wetter kommt am Tag- wie am Nachthimmel:
 
 | Wetter in Home Assistant | Himmel | Nabu Casa |
 | --- | --- | --- |
-| `sunny` | Taghimmel in Hellblau mit Sonne | fröhlich |
+| `sunny` | klarer Himmel: tags hellblau mit Sonne | fröhlich |
 | `snowy` | Schneeflocken tanzen herab, ein paar helle Wolken | fröhlich, schaut den Flocken nach |
 | `rainy`, `pouring` | dunkle Wolken und Regen, bei `pouring` dichter und kräftiger | traurig |
 | `lightning`, `lightning-rainy` | Gewitter: viele Wolken, Regen, Blitze erhellen den Himmel | traurig, zuckt bei jedem Blitz zusammen |
@@ -115,9 +126,10 @@ nicht erreichbar ist oder die Entität keinen Zustand hat, bleibt es beim Sterne
 | `partlycloudy`, `cloudy` | ziehende Wolken, bei `cloudy` mehr und dunklere | wie immer |
 | `fog` | Nebelschwaden ziehen über den unteren Himmel | wie immer |
 | `windy`, `windy-variant` | Windlinien wehen über den Himmel, Wolken ziehen schnell | wie immer |
-| `clear-night` | klarer Sternenhimmel | wie immer |
+| `clear-night` | klarer Himmel: nachts mit Sternen und Mond | wie immer |
 
-Bei Wolken, Nebel, Regen und Schnee scheinen Sterne und Mond nur schwach durch. So zeigt sich die Stimmung:
+Bei Wolken, Nebel, Regen und Schnee scheinen Sonne, Sterne und Mond nur schwach durch, und der Taghimmel wird grau.
+Tags sind die Wolken weiß bis grau und Regen, Hagel und Wind dunkler, damit sie sich vom hellen Himmel abheben. So zeigt sich die Stimmung:
 
 | Stimmung | Wie |
 | --- | --- |
@@ -145,6 +157,7 @@ In der Gruppe **Bildschirmschoner**:
 | Nachtruhe ab, Nachtruhe bis | volle Stunden von 0 bis 23 Uhr nach der Uhr des Geräts, Standard 22 und 7 Uhr. Die Nacht darf über Mitternacht gehen; gleiche Stunden heißen keine Nachtruhe. |
 | Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf, Staunen, Grübeln, Kickflip, Ollie | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht Nabu Casa nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
 | Wetter-Entität | optional, Standard leer. Eine `weather`-Entität aus Home Assistant, deren Wetter der Bildschirmschoner zeigt (siehe [Wetter](#wetter)). Die Auswahl zeigt nur Wetter-Entitäten (ältere Kiosk-Satellite-Versionen zeigen alle; andere als `weather.*` werden ignoriert). |
+| Sonnen-Entität | Standard `sun.sun`. Eine `sun`-Entität aus Home Assistant, nach der der Bildschirmschoner Tag- und Nachthimmel wählt (siehe [Tag und Nacht](#tag-und-nacht)). Leer: nach dem Wetter und der Uhr des Geräts. |
 
 Nabu Casa folgt außerdem **Voice Satellite > Darstellung**: *Theme* (Auto, Hell, Dunkel), *Hintergrund*
 (Deckkraft des Vollbild-Hintergrunds, Skin-Standard ist deckend wie bei Nur Stimme), *Overlay-Modus* (Vollbild oder
@@ -160,9 +173,10 @@ kein Audio. Für [Platz für Ergebnisse](#platz-für-ergebnisse) verlangt es `vo
 ihm auch, was gesagt und geantwortet wurde, soweit **Voice Satellite > Unterhaltung** diese Zeilen zeigt. Das Plugin
 schaut davon nur auf die Namen der aufgerufenen Werkzeuge; Befehl und Antwort liest es nicht, behält nichts und
 schreibt nichts in den Log. Es sendet nichts und braucht kein Netz. Für den
-Bildschirmschoner verlangt es nur `screensaver`: Es zeichnet ihn, mehr nicht. Ist eine Wetter-Entität gewählt, liest
-es über Kiosk Satellites Verbindung zu Home Assistant den Zustand genau dieser einen Entität (etwa `rainy`), sonst
-nichts aus Home Assistant; es ruft keine Dienste auf und schreibt keine Wetterdaten in den Log.
+Bildschirmschoner verlangt es nur `screensaver`: Es zeichnet ihn, mehr nicht. Über Kiosk Satellites Verbindung zu
+Home Assistant liest es den Zustand genau der gewählten Sonnen-Entität (etwa `above_horizon`) und, falls gewählt, der
+Wetter-Entität (etwa `rainy`), sonst nichts aus Home Assistant; es ruft keine Dienste auf und schreibt keine
+Wetterdaten in den Log.
 
 ## Installation
 
@@ -204,10 +218,10 @@ wandert (braucht Pillow).
 
 | Paket | Aufgabe |
 | --- | --- |
-| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind und das Skateboard ein `Skateboard`. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt; `StepAside` lässt den Voice-Skin weich zur Seite gleiten und zurück |
-| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner, `SkateboardRenderer` zeichnet das Brett von der Seite, auch mitten im Kickflip oder schräg im Ollie; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` setzt Nabu Casa in einen Rahmen, `PanelClearance` kennt den Platz neben dem Ergebnis von Kiosk Satellite |
+| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind und das Skateboard ein `Skateboard`. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Daylight` für Tag oder Nacht, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt; `StepAside` lässt den Voice-Skin weich zur Seite gleiten und zurück |
+| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner, `SkateboardRenderer` zeichnet das Brett von der Seite, auch mitten im Kickflip oder schräg im Ollie; `ShowScene` zeichnet ihn mit Tag- oder Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter tags und nachts aussieht, `WeatherTint` gibt seine Farben, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` setzt Nabu Casa in einen Rahmen, `PanelClearance` kennt den Platz neben dem Ergebnis von Kiosk Satellite |
 | `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SpeechOnset` erkennt am Pegel, wann die Antwort zu hören ist; `ResultPanelForecast` sagt an den Werkzeugen einer Runde voraus, ob Kiosk Satellite ein Ergebnis zeigt; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
-| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht alles an seine Animation weiter |
+| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` und `SunFeed` folgen der gewählten Wetter- und Sonnen-Entität (beide über `EntityFeed`), `DaylightSource` entscheidet zwischen Tag und Nacht, `ShowFrameSource` reicht alles an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |
 
 `NabuCasaPlugin` setzt die Teile nur zusammen. Die Tests unter `tests/` laufen ohne Gerät.

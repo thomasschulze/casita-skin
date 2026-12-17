@@ -20,6 +20,8 @@ def java_constant(path, name):
 
 SHOW = 'screensaver/ShowSettings.java'
 WEATHER = 'screensaver/WeatherFeed.java'
+SUN = 'screensaver/SunFeed.java'
+DAYLIGHT = 'screensaver/DaylightSource.java'
 
 
 def act_keys():
@@ -37,7 +39,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_declares_exactly_the_keys_the_code_reads(self):
         keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
-                java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY'),
+                java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY'), java_constant(SUN, 'ENTITY_KEY'),
                 java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY')}
         self.assertEqual(set(self.settings), keys)
 
@@ -71,6 +73,15 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', 'Bildschirmschoner'))
         self.assertEqual(setting['domains'], ['weather'])
         self.assertIn('host.read', self.manifest['capabilities'], 'reading an entity needs host.read')
+
+    def test_sun_entity_picks_sun_entities_and_starts_on_sun_sun(self):
+        setting = self.settings[java_constant(SUN, 'ENTITY_KEY')]
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', java_constant(SUN, 'DEFAULT_ENTITY_ID'), 'Bildschirmschoner'))
+        self.assertEqual(setting['default'], 'sun.sun')
+        self.assertEqual(setting['domains'], ['sun'])
+        hours = re.search(r'Tag von (\d+) bis (\d+) Uhr', setting['description'])
+        self.assertIsNotNone(hours, 'the description names the clock fallback')
+        self.assertEqual((int(hours.group(1)), int(hours.group(2))), (java_constant(DAYLIGHT, 'DAWN_HOUR'), java_constant(DAYLIGHT, 'DUSK_HOUR')))
 
     def test_house_color_default_is_the_drawings_default(self):
         key = java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY')

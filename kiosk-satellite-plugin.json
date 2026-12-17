@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "nabu-casa-voice-skin",
   "name": "Nabu Casa",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.nabucasa.NabuCasaPlugin",
-  "description": "Ein Voice-Skin mit Nabu Casa, einem animierten Haus im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Zeigt Kiosk Satellite ein Ergebnis wie Bilder, Videos, Wetter oder Kurse, rückt es zur Seite. Dazu ein Bildschirmschoner, die Nabu-Casa-Show, in dem Nabu Casa genauso groß unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe, Schluckauf, staunen, grübeln, Kickflip und Ollie. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und Nabu Casa fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee. Nachts schläft es meistens.",
+  "description": "Ein Voice-Skin mit Nabu Casa, einem animierten Haus im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Zeigt Kiosk Satellite ein Ergebnis wie Bilder, Videos, Wetter oder Kurse, rückt es zur Seite. Dazu ein Bildschirmschoner, die Nabu-Casa-Show, in dem Nabu Casa genauso groß tagsüber unter der Sonne und nachts unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe, Schluckauf, staunen, grübeln, Kickflip und Ollie. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und Nabu Casa fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee. Nachts schläft es meistens.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -191,7 +191,18 @@
       "domains": [
         "weather"
       ],
-      "description": "Optional eine Wetter-Entität aus Home Assistant, etwa weather.forecast_home. Dann zeigt der Bildschirmschoner das aktuelle Wetter: Sonne am blauen Taghimmel, Wolken, Nebel, Wind, Regen, Gewitter, Hagel oder Schnee. Nabu Casa fühlt mit, ist bei Regen traurig und freut sich über Sonne und Schnee. Leer lassen für den Sternenhimmel ohne Wetter."
+      "description": "Optional eine Wetter-Entität aus Home Assistant, etwa weather.forecast_home. Dann zeigt der Bildschirmschoner das aktuelle Wetter am Tag- wie am Nachthimmel: Sonne, Wolken, Nebel, Wind, Regen, Gewitter, Hagel oder Schnee. Nabu Casa fühlt mit, ist bei Regen traurig und freut sich über Sonne und Schnee. Leer lassen für den Himmel ohne Wetter."
+    },
+    {
+      "key": "sunEntity",
+      "type": "entity",
+      "title": "Sonnen-Entität",
+      "group": "Bildschirmschoner",
+      "default": "sun.sun",
+      "domains": [
+        "sun"
+      ],
+      "description": "Die Sonne aus Home Assistant, Standard sun.sun. Steht sie über dem Horizont, zeigt der Bildschirmschoner den Taghimmel, sonst den Nachthimmel, bei jedem Wetter. Ohne sie richtet sich der Himmel nach dem Wetter (sunny oder clear-night) und sonst nach der Uhr des Geräts: Tag von 7 bis 19 Uhr."
     }
   ]
 }

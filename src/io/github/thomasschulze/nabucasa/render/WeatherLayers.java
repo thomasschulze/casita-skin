@@ -25,15 +25,16 @@ final class WeatherLayers {
     void drawSky(Painter painter, WeatherLook look, float lightningFlash, int lightningStrike, float width, float height, float seconds) {
         lightning.drawSky(painter, width, height, lightningFlash, lightningStrike);
         if (look.clouds > 0) clouds.draw(painter, width, height, seconds, look.clouds, look.cloudPace, look.cloudColor);
-        if (look.wind) wind.draw(painter, width, height, seconds);
+        if (look.wind) wind.draw(painter, width, height, seconds, look.tint.wind);
     }
 
     /** What falls or drifts on {@code layer}'s side of the house; in front, a flash of lightning lights the house too. */
     void drawAround(Painter painter, WeatherLook look, Layer layer, float lightningFlash, float width, float height, float seconds) {
-        if (look.rainStreaks > 0) rain.drawRain(painter, width, height, seconds, look.rainStreaks, look.rainfall, layer);
-        if (look.snowflakes > 0) snow.drawSnow(painter, width, height, seconds, look.snowflakes, layer);
-        if (look.hailstones > 0) hail.drawHail(painter, width, height, seconds, look.hailstones, layer);
-        if (look.fog) fog.draw(painter, width, height, seconds, layer);
+        WeatherTint tint = look.tint;
+        if (look.rainStreaks > 0) rain.drawRain(painter, width, height, seconds, look.rainStreaks, look.rainfall, layer, tint.rain);
+        if (look.snowflakes > 0) snow.drawSnow(painter, width, height, seconds, look.snowflakes, layer, tint.snow);
+        if (look.hailstones > 0) hail.drawHail(painter, width, height, seconds, look.hailstones, layer, tint.hail);
+        if (look.fog) fog.draw(painter, width, height, seconds, layer, tint.fog);
         if (layer == Layer.IN_FRONT) lightning.drawFront(painter, width, height, lightningFlash);
     }
 }

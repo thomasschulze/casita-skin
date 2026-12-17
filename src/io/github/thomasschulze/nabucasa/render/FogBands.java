@@ -30,14 +30,14 @@ final class FogBands {
         }
     }
 
-    /** The bands behind the house, or only the lowest one, in front of it. */
-    void draw(Painter painter, float width, float height, float seconds, Layer layer) {
+    /** The bands in {@code fogColor} behind the house, or only the lowest one, in front of it. */
+    void draw(Painter painter, float width, float height, float seconds, Layer layer, int fogColor) {
         boolean front = layer == Layer.IN_FRONT;
         for (int i = front ? 0 : 1; i < (front ? 1 : BANDS); i++) {
             float bandWidth = length[i] * width, half = thickness[i] * height / 2;
             float left = Easing.fraction(start[i] + seconds * laps[i]) * (width + bandWidth) - bandWidth;
             float cy = y[i] * height;
-            int color = Colors.fade(WeatherPalette.FOG, front ? FRONT_OPACITY : OPACITY);
+            int color = Colors.fade(fogColor, front ? FRONT_OPACITY : OPACITY);
             for (int pill = 0; pill < PILLS; pill++) {
                 float shrink = pill / (float) PILLS, h = half * (1 - shrink), inset = bandWidth * 0.12f * shrink;
                 painter.fillRoundRect(left + inset, cy - h, left + bandWidth - inset, cy + h, h, color);
