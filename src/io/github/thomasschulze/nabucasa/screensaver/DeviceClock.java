@@ -7,7 +7,8 @@ import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 
 /**
- * The time of day on the device, in minutes since its local midnight, for the night's rest. It reads the clock at
+ * The time of day on the device, in minutes since its local midnight, for the night's rest and, when nothing better
+ * tells, the day's or the night's sky. It reads the clock at
  * most every {@link #REFRESH_MS} and follows a change of time zone. Main thread only.
  */
 public final class DeviceClock implements IntSupplier {

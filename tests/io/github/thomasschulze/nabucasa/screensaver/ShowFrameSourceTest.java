@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.nabucasa.screensaver;
 
+import io.github.thomasschulze.nabucasa.animation.Daylight;
 import io.github.thomasschulze.nabucasa.animation.ShowAnimator;
 import io.github.thomasschulze.nabucasa.animation.ShowFrame;
 import io.github.thomasschulze.nabucasa.animation.Trick;
@@ -15,6 +16,7 @@ public final class ShowFrameSourceTest {
     public static void main(String[] args) {
         appliesChangedSettingsAtOnce();
         showsTheWeatherAsItChanges();
+        showsTheDaysOrTheNightsSky();
         sleepsInTheNightHours();
         readsTheDevicesTimeOfDay();
         System.out.println("ShowFrameSourceTest passed");
@@ -29,7 +31,7 @@ public final class ShowFrameSourceTest {
         none.put(Trick.FLIP.settingsKey(), false);
 
         ShowSettings[] settings = {ShowSettings.from(onlyFlips)};
-        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], () -> Weather.UNKNOWN, () -> NOON, new ShowAnimator(new Random(3)));
+        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], () -> Weather.UNKNOWN, () -> Daylight.DAY, () -> NOON, new ShowAnimator(new Random(3)));
         int flips = 0;
         long ms = 0;
         for (; ms < 60_000; ms += 16) {
@@ -46,10 +48,19 @@ public final class ShowFrameSourceTest {
 
     static void showsTheWeatherAsItChanges() {
         Weather[] weather = {Weather.UNKNOWN};
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> weather[0], () -> NOON, new ShowAnimator(new Random(4)));
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> weather[0], () -> Daylight.NIGHT, () -> NOON, new ShowAnimator(new Random(4)));
         assert frames.frameAt(0).weather() == Weather.UNKNOWN;
         weather[0] = Weather.SNOW;
         assert frames.frameAt(16).weather() == Weather.SNOW : "the next frame shows it";
+    }
+
+    static void showsTheDaysOrTheNightsSky() {
+        Daylight[] daylight = {Daylight.DAY};
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.CLOUDY, () -> daylight[0], () -> NOON,
+                new ShowAnimator(new Random(4)));
+        assert frames.frameAt(0).daylight() == Daylight.DAY : "a cloudy morning is still day";
+        daylight[0] = Daylight.NIGHT;
+        assert frames.frameAt(16).daylight() == Daylight.NIGHT : "the next frame shows the night";
     }
 
     /** The share of frames in which the house sleeps, over {@code minutes} from {@code fromMs}, and the acts played. */
@@ -66,7 +77,7 @@ public final class ShowFrameSourceTest {
     static void sleepsInTheNightHours() {
         int[] minute = {23 * 60};
         Map<String, Object> settings = new HashMap<>();
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), () -> Weather.CLEAR_NIGHT, () -> minute[0], new ShowAnimator(new Random(5)));
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), () -> Weather.CLEAR_NIGHT, () -> Daylight.NIGHT, () -> minute[0], new ShowAnimator(new Random(5)));
         java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
         float night = sleeping(frames, 0, 30, played);
         assert night > 0.8f : "at 23 o'clock it mostly sleeps: " + night;

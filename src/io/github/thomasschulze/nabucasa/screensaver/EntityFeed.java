@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.nabucasa.screensaver;
+
+import java.util.Map;
+import java.util.function.BiFunction;
+import me.jxl.kiosk.plugins.PluginHost;
+
+/**
+ * Follows the entity the user chose in one {@link EntityChoice} through Kiosk Satellite's entity events and keeps
+ * what its latest state says, such as the weather. It reads that one entity's state and nothing else. Its calls come
+ * on the plugin's worker; {@link #current()} may be read from any thread.
+ *
+ * @param <T> what a state says
+ */
+final class EntityFeed<T> {
+    private static final String EVENT_PREFIX = "ha.entity.";
+
+    private final EntityChoice choice;
+    private final BiFunction<Object, Object, T> reading;
+    private final T unknown;
+    private final String refusedNote;
+    private PluginHost host;
+    private String entityId;
+    /** The entity subscribed to on the current host, or null for none. */
+    private String subscribed;
+    private volatile T current;
+
+    /**
+     * @param reading what an entity event's status and state say
+     * @param unknown what to say with no entity, before its first state or when it has none
+     * @param refusedNote what the plugin's log says when Kiosk Satellite cannot follow the entity
+     */
+    EntityFeed(EntityChoice choice, BiFunction<Object, Object, T> reading, T unknown, String refusedNote) {
+        this.choice = choice;
+        this.reading = reading;
+        this.unknown = unknown;
+        this.refusedNote = refusedNote;
+        this.entityId = choice.entityIdFrom(null);
+        this.current = unknown;
+    }
+
+    T current() { return current; }
+
+    synchronized void start(PluginHost host) {
+        this.host = host;
+        subscribed = null;
+        follow();
+    }
+
+    synchronized void configure(Map<String, Object> settings) {
+        String chosen = choice.entityIdFrom(settings);
+        if (chosen.equals(entityId)) return;
+        entityId = chosen;
+        current = unknown;
+        follow();
+    }
+
+    synchronized void onEvent(String event, Map<String, Object> payload) {
+        if (subscribed == null || payload == null || !event.equals("ks." + EVENT_PREFIX + subscribed)) return;
+        current = reading.apply(payload.get("status"), payload.get("state"));
+    }
+
+    synchronized void stop() {
+        host = null;
+        subscribed = null;
+        current = unknown;
+    }
+
+    private void follow() {
+        if (host == null) return;
+        if (subscribed != null && !subscribed.equals(entityId)) {
+            String old = subscribed;
+            subscribed = null;
+            try {
+                host.unsubscribe(EVENT_PREFIX + old);
+            } catch (RuntimeException ignored) {
+                // Nothing to end where nothing could be followed; an entity must never stop the plugin.
+            }
+        }
+        if (entityId.isEmpty() || entityId.equals(subscribed)) return;
+        try {
+            host.subscribe(EVENT_PREFIX + entityId);
+            subscribed = entityId;
+        } catch (RuntimeException refused) {
+            // Older hosts refuse entity events; whatever else goes wrong, the screensaver does without the entity and
+            // the rest of the plugin carries on.
+            host.log(refusedNote);
+        }
+    }
+}

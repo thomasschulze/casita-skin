@@ -21,6 +21,7 @@ public final class ShowAnimator {
     private ShowProgram program = ShowProgram.DEFAULT;
     private ShowProgram nightProgram = ShowProgram.DEFAULT.forNightRest();
     private Weather weather = Weather.UNKNOWN;
+    private Daylight daylight = Daylight.NIGHT;
     private final NightRest nightRest = new NightRest();
     private boolean nightRestWanted;
     private long startedAt = Long.MIN_VALUE;
@@ -45,6 +46,15 @@ public final class ShowAnimator {
     }
 
     /**
+     * Whether the sky is the day's or the night's, from the next frame on, whatever the weather. By day acts that
+     * {@link Trick#needsNightSky() need the night sky} are not picked. {@link Daylight#NIGHT} at first.
+     */
+    public void setDaylight(Daylight daylight) {
+        if (daylight == null) throw new IllegalArgumentException("daylight is required");
+        this.daylight = daylight;
+    }
+
+    /**
      * Whether the night rest is on, from the next frame on: the house mostly sleeps, with rests {@link
      * ShowProgram#forNightRest() four times as long, but at least a minute,} and only the acts that {@link
      * Trick#playsDuringNightRest() play during it}. It falls asleep, and when the night rest ends wakes with a hop.
@@ -64,13 +74,13 @@ public final class ShowAnimator {
         float seconds = Clock.seconds(Math.max(0, nowMillis - startedAt));
         mood.follow(weather, (nowMillis - lastMillis) / 1000f);
         lastMillis = nowMillis;
-        ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather);
+        ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather).daylight(daylight);
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
-        ShowSchedule.Cue cue = schedule.cueAt(nowMillis, current, weather.daytime());
+        ShowSchedule.Cue cue = schedule.cueAt(nowMillis, current, daylight.isDay());
         // When the night rest begins or ends, a rest starts over as the new kind; an act plays to its end first.
         if (nightRest.update(nightRestWanted, nowMillis) && cue.trick == null) {
             schedule.restart(nowMillis, current);
-            cue = schedule.cueAt(nowMillis, current, weather.daytime());
+            cue = schedule.cueAt(nowMillis, current, daylight.isDay());
         }
         if (cue.trick == null) {
             Phase phase = nightRest.restPhase(nowMillis, cue.intoMillis, cue.lengthMillis);

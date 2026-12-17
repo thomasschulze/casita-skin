@@ -34,6 +34,8 @@ tests = [
     'io.github.thomasschulze.nabucasa.screensaver.ShowSettingsTest',
     'io.github.thomasschulze.nabucasa.screensaver.ShowFrameSourceTest',
     'io.github.thomasschulze.nabucasa.screensaver.WeatherFeedTest',
+    'io.github.thomasschulze.nabucasa.screensaver.SunFeedTest',
+    'io.github.thomasschulze.nabucasa.screensaver.DaylightSourceTest',
     'io.github.thomasschulze.nabucasa.skin.VoiceSkinSessionTest',
     'io.github.thomasschulze.nabucasa.skin.SkinSettingsTest',
     'io.github.thomasschulze.nabucasa.skin.SpeechOnsetTest',

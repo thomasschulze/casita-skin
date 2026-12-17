@@ -109,24 +109,36 @@ public final class ShowAnimatorTest {
     }
 
     static void byDayNoShootingStar() {
-        ShowAnimator sunny = new ShowAnimator(new Random(8));
-        sunny.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 5000));
-        sunny.setWeather(Weather.SUNNY);
+        ShowAnimator rainyDay = new ShowAnimator(new Random(8));
+        rainyDay.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 5000));
+        rainyDay.setWeather(Weather.RAIN);
+        rainyDay.setDaylight(Daylight.DAY);
         java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
-        for (long ms = 0; ms < 30 * 60_000L; ms += 50) sunny.frameAt(ms).trick().ifPresent(played::add);
+        for (long ms = 0; ms < 30 * 60_000L; ms += 50) {
+            ShowFrame frame = rainyDay.frameAt(ms);
+            assert frame.daylight() == Daylight.DAY && frame.weather() == Weather.RAIN : "the day's sky, whatever the weather";
+            frame.trick().ifPresent(played::add);
+        }
         assert !played.contains(Trick.SHOOTING_STAR) : "no wishing on a star the day sky does not show";
         assert played.size() == Trick.values().length - 1 : "every other act plays by day: " + played;
 
         ShowAnimator onlyStars = new ShowAnimator(new Random(8));
         onlyStars.setProgram(new ShowProgram(EnumSet.of(Trick.SHOOTING_STAR), 5000));
-        onlyStars.setWeather(Weather.SUNNY);
+        onlyStars.setDaylight(Daylight.DAY);
         long ms = 0;
         for (; ms < 60_000; ms += 50) assert !onlyStars.frameAt(ms).trick().isPresent() : "by day it only rests";
-        onlyStars.setWeather(Weather.CLEAR_NIGHT);
+        onlyStars.setDaylight(Daylight.NIGHT);
         boolean wished = false;
         for (long end = ms + 30_000; ms < end; ms += 50) wished |= onlyStars.frameAt(ms).trick().isPresent();
         assert wished : "at night the shooting star comes";
         assert Trick.SHOOTING_STAR.needsNightSky() && !Trick.DANCE.needsNightSky();
+        assert new ShowAnimator(new Random(1)).frameAt(0).daylight() == Daylight.NIGHT : "night at first";
+        try {
+            onlyStars.setDaylight(null);
+            assert false : "daylight is required";
+        } catch (IllegalArgumentException expected) {
+            // as it should
+        }
     }
 
     /** Drives one act from start to end and returns its frames. */

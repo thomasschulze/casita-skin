@@ -2,6 +2,7 @@
 package io.github.thomasschulze.nabucasa.preview;
 
 import io.github.thomasschulze.nabucasa.animation.NabuCasaAnimator;
+import io.github.thomasschulze.nabucasa.animation.Daylight;
 import io.github.thomasschulze.nabucasa.animation.MouthDrive;
 import io.github.thomasschulze.nabucasa.animation.Phase;
 import io.github.thomasschulze.nabucasa.animation.Pose;
@@ -182,8 +183,9 @@ public final class RenderPreview {
     }
 
     /**
-     * A row for every weather, the house resting in its mood: two calm moments and, where the weather has one, the
-     * moment that shows it best (a hop of joy, a tear, a flash of lightning), then the house in the middle of a dance.
+     * A row for every weather, the house resting in its mood by day and at night: a calm moment and, where the weather
+     * has one, the moment that shows it best (a hop of joy, a tear, a flash of lightning) or else the house in the
+     * middle of a dance, first under the day's sky and then under the night's.
      */
     private static void writeWeatherSheet(File file) throws IOException {
         int width = 240, height = 150, columns = 4;
@@ -192,8 +194,9 @@ public final class RenderPreview {
         BufferedImage sheet = new BufferedImage(width * columns, height * rows.length, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < rows.length; row++) {
-            ShowFrame[] moments = {restingIn(rows[row], 6000, null), restingIn(rows[row], 9000, null),
-                    restingIn(rows[row], 6000, momentOf(rows[row])), dancingIn(rows[row])};
+            Weather weather = rows[row];
+            ShowFrame[] moments = {restingIn(weather, Daylight.DAY, 6000, null), bestMomentOf(weather, Daylight.DAY),
+                    restingIn(weather, Daylight.NIGHT, 6000, null), bestMomentOf(weather, Daylight.NIGHT)};
             for (int column = 0; column < columns; column++) {
                 g.drawImage(show(width, height, moments[column]), column * width, row * height, null);
             }
@@ -212,11 +215,18 @@ public final class RenderPreview {
         }
     }
 
+    /** The moment that shows {@code weather} best under the sky of {@code daylight}, or a dance where it has none. */
+    private static ShowFrame bestMomentOf(Weather weather, Daylight daylight) {
+        java.util.function.Predicate<ShowFrame> moment = momentOf(weather);
+        return moment == null ? dancingIn(weather, daylight) : restingIn(weather, daylight, 6000, moment);
+    }
+
     /** The house resting in {@code weather} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
-    private static ShowFrame restingIn(Weather weather, long fromMs, java.util.function.Predicate<ShowFrame> moment) {
+    private static ShowFrame restingIn(Weather weather, Daylight daylight, long fromMs, java.util.function.Predicate<ShowFrame> moment) {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
         animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
         animator.setWeather(weather);
+        animator.setDaylight(daylight);
         ShowFrame frame = null;
         for (long ms = 0; ms <= fromMs; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
         if (moment == null) return frame;
@@ -228,9 +238,10 @@ public final class RenderPreview {
     }
 
     /** The house dancing in {@code weather}: the acts go on whatever the weather. */
-    private static ShowFrame dancingIn(Weather weather) {
+    private static ShowFrame dancingIn(Weather weather, Daylight daylight) {
         ShowAnimator animator = onlyThis(Trick.DANCE, 3);
         animator.setWeather(weather);
+        animator.setDaylight(daylight);
         return intoFirstAct(animator, 2600);
     }
 

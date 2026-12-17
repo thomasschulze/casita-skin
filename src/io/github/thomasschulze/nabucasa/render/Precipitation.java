@@ -35,8 +35,8 @@ final class Precipitation {
     /** The side of the house the {@code i}th falls on. */
     static Layer layerOf(int i) { return i % FRONT_EVERY == 0 ? Layer.IN_FRONT : Layer.BEHIND_HOUSE; }
 
-    /** Of {@code count} rain streaks, those on {@code layer}'s side of the house. */
-    void drawRain(Painter painter, float width, float height, float seconds, int count, Rainfall rainfall, Layer layer) {
+    /** Of {@code count} rain streaks in {@code rainColor}, those on {@code layer}'s side of the house. */
+    void drawRain(Painter painter, float width, float height, float seconds, int count, Rainfall rainfall, Layer layer, int rainColor) {
         float side = Math.min(width, height);
         boolean front = layer == Layer.IN_FRONT;
         float length = rainfall.length * side, stroke = Math.max(1, rainfall.width * side);
@@ -45,13 +45,13 @@ final class Precipitation {
             float fall = Easing.fraction(y[i] + seconds * RAIN_SPEED * pace[i]);
             float headY = fall * (height + length);
             float headX = Easing.fraction(x[i] - RAIN_SLANT * fall * height / width) * width;
-            int color = Colors.fade(WeatherPalette.RAIN, (0.55f + 0.45f * size[i]) * (front ? 0.8f : 1));
+            int color = Colors.fade(rainColor, (0.55f + 0.45f * size[i]) * (front ? 0.8f : 1));
             painter.strokeLine(headX, headY, headX + RAIN_SLANT * length, headY - length, stroke, color);
         }
     }
 
-    /** Of {@code count} snowflakes, those on {@code layer}'s side of the house; those in front are a little larger. */
-    void drawSnow(Painter painter, float width, float height, float seconds, int count, Layer layer) {
+    /** Of {@code count} snowflakes in {@code snowColor}, those on {@code layer}'s side of the house; those in front are a little larger. */
+    void drawSnow(Painter painter, float width, float height, float seconds, int count, Layer layer, int snowColor) {
         float side = Math.min(width, height);
         boolean front = layer == Layer.IN_FRONT;
         for (int i = 0; i < Math.min(count, MAX); i++) {
@@ -61,12 +61,12 @@ final class Precipitation {
             float sway = 0.025f * Easing.wave(seconds + phase[i] * 6, 4 + 3 * phase[i]);
             float cx = Easing.fraction(x[i] + sway + seconds * 0.004f) * width;
             float cy = fall * (height + 2 * radius) - radius;
-            painter.fillCircle(cx, cy, radius, WeatherPalette.SNOW);
+            painter.fillCircle(cx, cy, radius, snowColor);
         }
     }
 
-    /** Of {@code count} hailstones, falling fast and nearly straight with a short streak, those on {@code layer}'s side. */
-    void drawHail(Painter painter, float width, float height, float seconds, int count, Layer layer) {
+    /** Of {@code count} hailstones in {@code hailColor}, falling fast and nearly straight with a short streak, those on {@code layer}'s side. */
+    void drawHail(Painter painter, float width, float height, float seconds, int count, Layer layer, int hailColor) {
         float side = Math.min(width, height);
         for (int i = 0; i < Math.min(count, MAX); i++) {
             if (layerOf(i) != layer) continue;
@@ -74,8 +74,8 @@ final class Precipitation {
             float fall = Easing.fraction(y[i] + seconds * HAIL_SPEED * pace[i]);
             float cx = Easing.fraction(x[i] - 0.06f * fall * height / width) * width;
             float cy = fall * (height + 2 * radius) - radius;
-            painter.strokeLine(cx, cy, cx + 0.06f * 5 * radius, cy - 5 * radius, radius, Colors.fade(WeatherPalette.HAIL, 0.35f));
-            painter.fillCircle(cx, cy, radius, WeatherPalette.HAIL);
+            painter.strokeLine(cx, cy, cx + 0.06f * 5 * radius, cy - 5 * radius, radius, Colors.fade(hailColor, 0.35f));
+            painter.fillCircle(cx, cy, radius, hailColor);
         }
     }
 }

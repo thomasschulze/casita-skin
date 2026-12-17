@@ -4,8 +4,8 @@ package io.github.thomasschulze.nabucasa.animation;
 import java.util.Optional;
 
 /**
- * One frame of the screensaver: the act playing, the house's pose, its sway, the sky's shooting star and the weather
- * with its lightning. Immutable; {@link ShowAnimator} makes them, and {@link Builder} makes one for a chosen moment.
+ * One frame of the screensaver: the act playing, the house's pose, its sway, the sky by day or at night with its
+ * shooting star, and the weather with its lightning. Immutable; {@link ShowAnimator} makes them, and {@link Builder} makes one for a chosen moment.
  */
 public final class ShowFrame {
     /** The shooting star's progress in a frame without one. */
@@ -17,6 +17,7 @@ public final class ShowFrame {
     private final float shootingStar;
     private final float seconds;
     private final Weather weather;
+    private final Daylight daylight;
     private final float lightningFlash;
     private final int lightningStrike;
 
@@ -27,6 +28,7 @@ public final class ShowFrame {
         shootingStar = b.shootingStar;
         seconds = b.seconds;
         weather = b.weather;
+        daylight = b.daylight;
         lightningFlash = b.lightningFlash;
         lightningStrike = b.lightningStrike;
     }
@@ -44,14 +46,16 @@ public final class ShowFrame {
     public float seconds() { return seconds; }
     /** The weather the sky shows. */
     public Weather weather() { return weather; }
+    /** Whether the sky is the day's or the night's. */
+    public Daylight daylight() { return daylight; }
     /** How brightly lightning lights the sky in this frame, 0 (none) to 1. */
     public float lightningFlash() { return lightningFlash; }
     /** Which strike of lightning the flash belongs to, so each strike can be drawn a bolt of its own. */
     public int lightningStrike() { return lightningStrike; }
 
     /**
-     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, at 0 seconds and with no weather; the
-     * pose is required. {@link #build()} refuses values out of range.
+     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, at 0 seconds and with no weather at
+     * night; the pose is required. {@link #build()} refuses values out of range.
      */
     public static final class Builder {
         private Trick trick;
@@ -60,6 +64,7 @@ public final class ShowFrame {
         private float shootingStar = NO_SHOOTING_STAR;
         private float seconds;
         private Weather weather = Weather.UNKNOWN;
+        private Daylight daylight = Daylight.NIGHT;
         private float lightningFlash;
         private int lightningStrike;
 
@@ -73,12 +78,14 @@ public final class ShowFrame {
         /** Seconds since the animation started, 0 or more. */
         public Builder seconds(float seconds) { this.seconds = seconds; return this; }
         public Builder weather(Weather weather) { this.weather = weather; return this; }
+        public Builder daylight(Daylight daylight) { this.daylight = daylight; return this; }
         /** A flash of lightning, 0 (none) to 1, and the strike it belongs to. */
         public Builder lightning(float flash, int strike) { this.lightningFlash = flash; this.lightningStrike = strike; return this; }
 
         public ShowFrame build() {
             if (pose == null) throw new IllegalArgumentException("pose is required");
             if (weather == null) throw new IllegalArgumentException("weather is required");
+            if (daylight == null) throw new IllegalArgumentException("daylight is required");
             if (!(sway >= -1 && sway <= 1)) throw new IllegalArgumentException("sway must be -1 to 1, was " + sway);
             if (shootingStar != NO_SHOOTING_STAR && !(shootingStar >= 0 && shootingStar <= 1)) {
                 throw new IllegalArgumentException("shootingStar must be 0 to 1 or NO_SHOOTING_STAR, was " + shootingStar);

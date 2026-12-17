@@ -44,7 +44,7 @@ public enum Trick {
     /** The key of the act's switch in the plugin's settings, as the manifest declares it. */
     public String settingsKey() { return settingsKey; }
 
-    /** Whether the act needs the night sky, so the show leaves it out under a daytime sky ({@link Weather#daytime()}). */
+    /** Whether the act needs the night sky, so the show leaves it out by day ({@link Daylight#DAY}). */
     public boolean needsNightSky() { return act.needsNightSky(); }
 
     /**

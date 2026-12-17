@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.nabucasa.render;
 
+import io.github.thomasschulze.nabucasa.animation.Daylight;
 import io.github.thomasschulze.nabucasa.animation.Pose;
 import io.github.thomasschulze.nabucasa.animation.ShowFrame;
 import io.github.thomasschulze.nabucasa.animation.Weather;
@@ -42,6 +43,8 @@ public final class ShowSceneTest {
         sunAndMoonStayPut();
         sunAndMoonClearTheRoofAndTheShootingStar();
         sunshineIsADaySkyWithTheSun();
+        theSkyFollowsTheTimeOfDayWhateverTheWeather();
+        cloudsGreyTheDayAndHideTheSun();
         rainFallsBehindAndInFrontOfTheHouse();
         snowFalls();
         cloudsDriftAcross();
@@ -121,7 +124,7 @@ public final class ShowSceneTest {
             Recorder first = draw(weather(weather, 0, 0));
             for (float seconds : new float[] {1.5f, 45, 300, 3000, 60000}) {
                 Recorder later = draw(weather(weather, 0, seconds));
-                int body = weather.daytime() ? WeatherPalette.SUN : NightPalette.MOON;
+                int body = weather == Weather.SUNNY ? WeatherPalette.SUN : NightPalette.MOON;
                 assert circle(first, body) != null && java.util.Arrays.equals(circle(first, body), circle(later, body)) : weather + " at " + seconds;
                 assert first.calls.stream().filter(c -> c.startsWith("line")).collect(java.util.stream.Collectors.toList())
                         .equals(later.calls.stream().filter(c -> c.startsWith("line")).collect(java.util.stream.Collectors.toList()))
@@ -180,8 +183,13 @@ public final class ShowSceneTest {
         return null;
     }
 
+    /** {@code weather} in the sky it tells, sunny by day, and at night otherwise. */
     static ShowFrame weather(Weather weather, float lightning, float seconds) {
-        return new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(seconds).weather(weather).lightning(lightning, 3).build();
+        return weather(weather, weather.daylight().orElse(Daylight.NIGHT), lightning, seconds);
+    }
+
+    static ShowFrame weather(Weather weather, Daylight daylight, float lightning, float seconds) {
+        return new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(seconds).weather(weather).daylight(daylight).lightning(lightning, 3).build();
     }
 
     static Recorder draw(ShowFrame frame) {
@@ -209,15 +217,52 @@ public final class ShowSceneTest {
         assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "line", WeatherPalette.SUN_RAY) == DaySky.RAYS : "the sun and its rays";
         assert inColor(day, "circle", NightPalette.STAR) == 0 && inColor(day, "circle", NightPalette.MOON) == 0 : "no stars, no moon";
         assert day.count("outline FF112233") == 1 : "the house";
-        Recorder star = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).seconds(10).weather(Weather.SUNNY).build());
+        Recorder star = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).seconds(10).weather(Weather.SUNNY).daylight(Daylight.DAY).build());
         assert inColor(star, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star by day";
+    }
+
+    /** Every weather comes by day and at night: the sky is the day's or the night's as the frame says, not as the weather does. */
+    static void theSkyFollowsTheTimeOfDayWhateverTheWeather() {
+        for (Weather w : Weather.values()) {
+            Recorder day = draw(weather(w, Daylight.DAY, 0, 10)), night = draw(weather(w, Daylight.NIGHT, 0, 10));
+            assert day.calls.get(0).startsWith("gradient ") && inColor(day, "circle", NightPalette.STAR) == 0 : w + " by day: a day sky, no stars";
+            assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "circle", NightPalette.MOON) == 0 : w + " by day: the sun, no moon";
+            assert night.count("gradient") == 0 && inColor(night, "circle", NightPalette.STAR) == StarField.STAR_COUNT : w + " at night: the stars";
+            assert inColor(night, "circle", WeatherPalette.SUN) == 0 : w + " at night: no sun";
+            WeatherLook byDay = WeatherLook.of(w, Daylight.DAY), atNight = WeatherLook.of(w, Daylight.NIGHT);
+            assert byDay.day && !atNight.day && byDay.rainStreaks == atNight.rainStreaks && byDay.snowflakes == atNight.snowflakes
+                    && byDay.hailstones == atNight.hailstones && byDay.fog == atNight.fog && byDay.wind == atNight.wind && byDay.clouds == atNight.clouds
+                    : w + " falls and drifts the same by day";
+        }
+        Recorder rainyDay = draw(weather(Weather.RAIN, Daylight.DAY, 0, 3));
+        assert inColor(rainyDay, "line", WeatherPalette.DAY_RAIN) == WeatherLook.RAIN_STREAKS : "rain falls by day too, darker to show";
+        assert inColor(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), "circle", WeatherPalette.DAY_HAIL) == WeatherLook.HAILSTONES : "hail by day";
+        assert inColor(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), "circle", WeatherPalette.DAY_SNOW) == WeatherLook.SNOWFLAKES : "snow by day";
+        assert inColor(draw(weather(Weather.FOG, Daylight.DAY, 0, 3)), "roundRect", WeatherPalette.DAY_FOG) == FogBands.BANDS * FogBands.PILLS : "fog by day";
+        assert inColor(draw(weather(Weather.WINDY, Daylight.DAY, 0, 30)), "line", WeatherPalette.DAY_WIND) == WindStreaks.STREAKS * WindStreaks.PIECES : "wind by day";
+        Recorder stormyDay = draw(weather(Weather.STORM, Daylight.DAY, 1, 12));
+        assert inColor(stormyDay, "line", WeatherPalette.BOLT) == 2 * LightningBolt.PIECES : "and lightning strikes";
+        Recorder clearNight = draw(weather(Weather.SUNNY, Daylight.NIGHT, 0, 3));
+        assert inColor(clearNight, "circle", NightPalette.MOON) == 1 : "a sunny report after sunset shows the clear night";
+    }
+
+    static void cloudsGreyTheDayAndHideTheSun() {
+        Recorder clear = draw(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)), rain = draw(weather(Weather.POURING, Daylight.DAY, 0, 20));
+        assert clear.calls.get(0).equals(draw(weather(Weather.SUNNY, 0, 20)).calls.get(0)) : "a clear day is the sunny blue";
+        assert !rain.calls.get(0).equals(clear.calls.get(0)) : "pouring rain greys the sky: " + rain.calls.get(0);
+        assert brightness(rain, WeatherPalette.SUN) < brightness(clear, WeatherPalette.SUN) : "and hides the sun";
+        Recorder cloudy = draw(weather(Weather.CLOUDY, Daylight.DAY, 0, 20)), partly = draw(weather(Weather.PARTLY_CLOUDY, Daylight.DAY, 0, 20));
+        assert inColor(cloudy, "circle", WeatherPalette.DAY_HEAVY_CLOUD) > 0 && inColor(cloudy, "circle", WeatherPalette.HEAVY_CLOUD) == 0 : "grey day clouds";
+        assert inColor(partly, "circle", WeatherPalette.DAY_LIGHT_CLOUD) > 0 : "white ones when partly cloudy";
+        Recorder storm = draw(weather(Weather.STORM, Daylight.DAY, 0, 20));
+        assert inColor(storm, "circle", WeatherPalette.DAY_STORM_CLOUD) > 0 : "dark thunderclouds";
     }
 
     static void rainFallsBehindAndInFrontOfTheHouse() {
         for (Weather rainy : new Weather[] {Weather.RAIN, Weather.POURING, Weather.STORM, Weather.SLEET}) {
             Recorder rain = draw(weather(rainy, 0, 3));
             long streaks = inColor(rain, "line", WeatherPalette.RAIN);
-            int expected = WeatherLook.of(rainy).rainStreaks;
+            int expected = WeatherLook.of(rainy, Daylight.NIGHT).rainStreaks;
             assert streaks == expected : rainy + ": " + streaks;
             int house = rain.calls.indexOf("outline FF112233");
             long behind = rain.calls.subList(0, house).stream().filter(c -> c.startsWith("line") && c.endsWith("A9C8F0")).count();
