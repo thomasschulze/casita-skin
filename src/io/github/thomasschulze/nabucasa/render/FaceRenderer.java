@@ -67,8 +67,11 @@ final class FaceRenderer {
             case HMM: {
                 float line = MOUTH_Y + 0.0925f;
                 painter.fillRoundRect(-0.16f, line - STROKE / 2, 0.16f, line + STROKE / 2, STROKE / 2, color);
-                float bump = 0.094f;
-                painter.fillArc(0.069f - bump, line - STROKE / 2 - bump, 0.069f + bump, line - STROKE / 2 + bump, 180, 180, color);
+                // The bump ends where the line ends, so its side runs straight down into the line's round end, and
+                // its foot reaches into the middle of the line, so no seam shows where the two meet.
+                float bump = 0.094f, bumpX = 0.16f - bump, foot = line - STROKE / 2;
+                painter.fillArc(bumpX - bump, foot - bump, bumpX + bump, foot + bump, 180, 180, color);
+                painter.fillRoundRect(bumpX - bump, foot - 0.005f, bumpX + bump, line, 0, color);
                 break;
             }
             case FROWN: {
