@@ -32,7 +32,7 @@ default).
 ![Casita-Show, winking](docs/screensaver.webp)
 
 Choose **Casita-Show (Casita)** under **Screensaver > Screensaver mode**. After each pause Casita performs a random act,
-never the same one twice in a row as long as more than one is switched on (the shooting star only in the night sky): chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow,
+never the same one twice in a row as long as there is more than one to choose from (the shooting star only in the night sky): chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow,
 ponder, kickflip and ollie. Each one has its own switch.
 
 - **Day and night:** the sky follows Home Assistant's `sun.sun`, or the weather, or else the device clock.
