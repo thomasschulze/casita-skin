@@ -1,4 +1,4 @@
-# Nabu Casa – Kiosk Satellite plugin
+# Casita – Kiosk Satellite plugin
 
 A voice skin and screensaver for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite): an animated house drawn
 entirely in code. README.md (German) is the user-facing spec; read the relevant section before changing behaviour.
@@ -12,7 +12,7 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
   mkdir -p ~/android-sdk/platforms && cd "$(mktemp -d)" && curl -sSfLO https://dl.google.com/android/repository/platform-35_r01.zip \
   && unzip -q platform-35_r01.zip && mv android-35 ~/android-sdk/platforms/
   ```
-- `python3 tools/build.py --android-platform 35` – packages `dist/nabu-casa-voice-skin-<version>.zip`. It also needs
+- `python3 tools/build.py --android-platform 35` – packages `dist/casita-voice-skin-<version>.zip`. It also needs
   build-tools (`d8`); in a cloud session (the zip unpacks to `android-15`):
   ```bash
   mkdir -p ~/android-sdk/build-tools && cd "$(mktemp -d)" && curl -sSfLO https://dl.google.com/android/repository/build-tools_r35_linux.zip \
@@ -35,12 +35,18 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
   blocks it.
 - **Only `android/` imports `android.*`.** `animation/` and `render/` are plain Java (that is what lets the preview
   and the hook compile them alone); `skin/` and `screensaver/` reach the app only through the SDK interfaces in
-  `me.jxl.kiosk.plugins`. Drawing goes through the `Painter` interface. `NabuCasaPlugin` only wires parts together.
-- **Manifest and code must agree.** `tools/test_nabu_casa_manifest.py` checks that every settings key in
+  `me.jxl.kiosk.plugins`. Drawing goes through the `Painter` interface. `CasitaPlugin` only wires parts together.
+- **Manifest and code must agree.** `tools/test_casita_manifest.py` checks that every settings key in
   `kiosk-satellite-plugin.json` matches a Java constant (`*_KEY`), and it hard-codes the number of acts.
 - Generated images (`assets/*.webp`, `assets/icon.png`, `docs/screensaver.webp`) come from `render_preview.py`;
   regenerate rather than hand-edit. `docs/` stays out of the package, `assets/` goes in.
 
+- **README.en.md is the English summary** of README.md for the international Community Plugins audience. It keeps
+  few numbers on purpose; when an act, weather, setting or the install steps change, update it too.
+- **Community Plugins listing rules** (kiosksatellite.com/plugins, *Browse plugins* in the app): the plugin ID
+  `casita-voice-skin` must never change again (a new ID needs a new submission and a reinstall for every user); no
+  trademark as the name; README.md keeps the Installation section with the **Install in Kiosk Satellite** button;
+  releases only from the Actions workflow (KS rejects hand-attached files); `minAppVersion` names a published KS release.
 - **Docs describe behaviour in numbers.** README and manifest texts state durations, defaults and lists of acts and
   weathers. After a behaviour change, update them; the `docs-sync-reviewer` agent (`.claude/agents/`) checks them
   against the code.
@@ -50,7 +56,7 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
 - README, manifest titles/descriptions and **commit messages are German**; code, comments and identifiers English.
 - Every source file starts with `// SPDX-License-Identifier: Apache-2.0`.
 - Commit title: short German summary, with the new version in parentheses when it changes, e.g.
-  `Nabu-Casa-Show: Ollie auf dem Skateboard (2.3.0)`. Body explains the behaviour in German prose.
+  `Casita-Show: Ollie auf dem Skateboard (2.3.0)`. Body explains the behaviour in German prose.
 - Small, single-purpose classes named for what they are (`StepAside`, `SunFeed`, `WeatherTint`).
 
 ## Versioning
@@ -63,5 +69,5 @@ minor for a new feature or act, patch for a fix. Publishing a GitHub release on 
 
 Use the project skill `/new-act <Name> – <what the house does>` (`.claude/skills/new-act/SKILL.md`). It walks through
 every place an act touches: the act class, `Trick`, the manifest switch and description, the act count in
-`tools/test_nabu_casa_manifest.py`, `ShowAnimatorTest`, `RenderPreview`, the README tables and GIF sentence, and the
+`tools/test_casita_manifest.py`, `ShowAnimatorTest`, `RenderPreview`, the README tables and GIF sentence, and the
 version bump.

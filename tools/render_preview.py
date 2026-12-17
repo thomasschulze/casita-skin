@@ -14,16 +14,16 @@ parser.add_argument('--out', default=str(ROOT / 'dist/preview'), help='Folder fo
 args = parser.parse_args()
 out = Path(args.out).resolve()
 out.mkdir(parents=True, exist_ok=True)
-base = ROOT / 'src/io/github/thomasschulze/nabucasa'
+base = ROOT / 'src/io/github/thomasschulze/casita'
 # The animation and drawing code have no Android dependency, so plain Java renders them.
 sources = [*sorted((base / 'animation').rglob('*.java')), *sorted((base / 'render').rglob('*.java')), *sorted((ROOT / 'tools/preview').rglob('*.java'))]
-with tempfile.TemporaryDirectory(prefix='nabu-casa-preview-') as classes:
+with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
     subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-d', classes, *map(str, sources)], check=True)
     frames = out / 'frames'
     shutil.rmtree(frames, ignore_errors=True)
     shutil.rmtree(out / 'screensaver-frames', ignore_errors=True)
     shutil.rmtree(out / 'new-acts-frames', ignore_errors=True)
-    subprocess.run([tool('java'), '-Djava.awt.headless=true', '-cp', classes, 'io.github.thomasschulze.nabucasa.preview.RenderPreview', str(out), str(ROOT / 'assets')], check=True)
+    subprocess.run([tool('java'), '-Djava.awt.headless=true', '-cp', classes, 'io.github.thomasschulze.casita.preview.RenderPreview', str(out), str(ROOT / 'assets')], check=True)
 
 from PIL import Image  # noqa: E402  Pillow is needed only for WebP and GIF.
 
@@ -36,11 +36,11 @@ def gif(frame_folder, target):
     images[0].save(target, save_all=True, append_images=images[1:], duration=40, loop=0, optimize=True)
 
 
-gif(frames, out / 'nabu-casa.gif')
+gif(frames, out / 'casita.gif')
 # The screensaver's picture is for the README only, so it stays out of assets/, which goes into the package.
 (ROOT / 'docs').mkdir(exist_ok=True)
 Image.open(out / 'screensaver.png').convert('RGB').save(ROOT / 'docs/screensaver.webp', 'WEBP', quality=88, method=6)
 gif(out / 'screensaver-frames', out / 'screensaver.gif')
 gif(out / 'new-acts-frames', out / 'new-acts.gif')
-print(f'Sheet: {out / "nabu-casa-sheet.png"}\nGIF: {out / "nabu-casa.gif"}\nThumbnail: {ROOT / "assets/voice-skin.webp"}\nIcon: {ROOT / "assets/icon.png"}')
+print(f'Sheet: {out / "casita-sheet.png"}\nGIF: {out / "casita.gif"}\nThumbnail: {ROOT / "assets/voice-skin.webp"}\nIcon: {ROOT / "assets/icon.png"}')
 print(f'Screensaver: {ROOT / "docs/screensaver.webp"}\nScreensaver GIF: {out / "screensaver.gif"}\nScreensaver acts: {out / "screensaver-acts.png"}\nScreensaver weather: {out / "screensaver-weather.png"}\nNew acts GIF: {out / "new-acts.gif"}')

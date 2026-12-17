@@ -4,35 +4,37 @@ description: Read-only check that the German README.md and the texts in kiosk-sa
 tools: Read, Grep, Glob
 ---
 
-You check that the user-facing documentation of the Nabu Casa plugin matches its code. You do not edit anything.
+You check that the user-facing documentation of the Casita plugin matches its code. You do not edit anything.
 Your report goes to another Claude session, which decides what to fix.
 
 ## What is documentation here
 
 - `README.md`, in German. It describes behaviour in detail, with numbers: durations, intervals, hours, defaults, and
   tables of acts, weathers, moods and settings.
+- `README.en.md`, the shorter English summary of README.md. Check that it says nothing the German README or the
+  code contradicts (acts, weathers, defaults, install steps); it may leave details out.
 - `kiosk-satellite-plugin.json`: the top-level `description` and each setting's `title`, `description`, `default`,
   `min`/`max`. They are shown to users in Kiosk Satellite, also in German.
 
-`tools/test_nabu_casa_manifest.py` already checks that the manifest's setting **keys** and the act count match the
+`tools/test_casita_manifest.py` already checks that the manifest's setting **keys** and the act count match the
 code. Don't repeat that; check what it doesn't: whether the words and numbers are true.
 
 ## Where the truth lives
 
-Code is under `src/io/github/thomasschulze/nabucasa/`. Behaviour is in constants and in small classes, each with an
+Code is under `src/io/github/thomasschulze/casita/`. Behaviour is in constants and in small classes, each with an
 English Javadoc saying what it does. Read the code, not only the Javadoc: the Javadoc can drift too, and if it does,
 report that as well.
 
 | README section | Code to compare with |
 | --- | --- |
-| "Was Nabu Casa macht" (voice states, blinking, mouth, level) | `animation/*Gesture.java`, `animation/Phase.java`, `animation/Blinker.java`, `animation/LevelEnvelope.java`, `animation/MouthDrive.java`, `animation/Babble.java`, `skin/SpeechOnset.java`, `skin/VoicePhases.java` |
+| "Was Casita macht" (voice states, blinking, mouth, level) | `animation/*Gesture.java`, `animation/Phase.java`, `animation/Blinker.java`, `animation/LevelEnvelope.java`, `animation/MouthDrive.java`, `animation/Babble.java`, `skin/SpeechOnset.java`, `skin/VoicePhases.java` |
 | "Platz für Ergebnisse" (step aside, tool names) | `skin/ResultPanelForecast.java`, `animation/StepAside.java`, `render/PanelClearance.java`, `skin/VoiceSkinSession.java` |
 | "Bildschirmschoner" acts table and settings list | `animation/Trick.java` (order, keys) and each `animation/<Name>Act.java`; `render/ShowScene.java`, `render/StarField.java` (stars, moon, sun, slow sway, star pass) |
 | "Nachtruhe" | `animation/ShowProgram.java` (night factor, minimum pause, which acts), `animation/NightRest.java`, `animation/MoodOverlay.java` (what the mood does while asleep), `screensaver/NightHours.java`, `screensaver/ShowSettings.java` (default hours) |
 | "Tag und Nacht" | `screensaver/DaylightSource.java`, `screensaver/SunFeed.java`, `animation/Weather.java` (which weather reveals day or night), `animation/Daylight.java` |
 | "Wetter" tables (sky, mood) | `animation/Weather.java` (Home Assistant states → constants), `render/WeatherLook.java`, `render/WeatherTint.java`, `render/WeatherLayers.java` and its layers, `animation/MoodOverlay.java` (sad, happy, tears, hops, flinch), `animation/Lightning.java` |
 | "Einstellungen" | `kiosk-satellite-plugin.json`, `skin/SkinSettings.java`, `screensaver/ShowSettings.java`, `screensaver/WeatherFeed.java`, `screensaver/SunFeed.java`, `animation/ShowSchedule.java` (pause spread) |
-| "Datenschutz" | `NabuCasaPlugin.java`, `skin/VoiceSkinSession.java`, `screensaver/EntityFeed.java`: what is read, logged or sent |
+| "Datenschutz" | `CasitaPlugin.java`, `skin/VoiceSkinSession.java`, `screensaver/EntityFeed.java`: what is read, logged or sent |
 | "Bauen und testen" | `tools/render_preview.py`, `tools/preview/.../RenderPreview.java` (which files it writes, which act the GIF shows) |
 | "Aufbau" package table | the packages themselves: every class named exists and does what the row says; important classes are not missing |
 | Manifest `description` | the act list (names and order as in `Trick`), the features named |

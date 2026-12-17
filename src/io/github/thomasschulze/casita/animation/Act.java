@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.animation;
+
+/**
+ * One of the screensaver's little performances. Over its length it tells the house's own animator which phase to
+ * play, then shapes the resulting pose on top. The shaping eases in and out, so the act starts and ends with the
+ * house at rest. Stateless: everything follows from how far into the act a frame is.
+ */
+interface Act {
+    long durationMillis();
+
+    /** The phase the house's animator plays {@code ms} into the act. Awake and content unless the act says more. */
+    default Phase phaseAt(long ms) { return Phase.IDLE; }
+
+    /** The pretend voice level {@code ms} into the act, for listening and speaking. */
+    default float levelAt(long ms) { return 0; }
+
+    /** Shapes the animator's pose {@code ms} into the act. */
+    default void shape(long ms, Pose.Builder pose) {}
+
+    /** How far a shooting star has crossed the sky {@code ms} into the act, 0 to 1, or {@link ShowFrame#NO_SHOOTING_STAR}. */
+    default float shootingStarAt(long ms) { return ShowFrame.NO_SHOOTING_STAR; }
+
+    /** Whether the act needs the night sky, as one about a shooting star does; by day ({@link Daylight#DAY}) it is not played. */
+    default boolean needsNightSky() { return false; }
+
+    /** Whether the act plays during the night rest, when the house mostly sleeps and wakes only for such quiet acts. */
+    default boolean playsDuringNightRest() { return false; }
+}

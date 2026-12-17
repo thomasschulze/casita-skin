@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise Nabu Casa against the SDK without a device."""
+"""Exercise Casita against the SDK without a device."""
 import os
 import sys
 from pathlib import Path
@@ -21,27 +21,27 @@ except ValueError as error:
 sources = [*sorted((root / 'sdk/src').rglob('*.java')), *sorted((root / 'src').rglob('*.java')), *sorted((root / 'tests').rglob('*.java')),
            *sorted((root / 'tools/preview').rglob('*.java'))]
 tests = [
-    'io.github.thomasschulze.nabucasa.animation.PoseTest',
-    'io.github.thomasschulze.nabucasa.animation.NabuCasaAnimatorTest',
-    'io.github.thomasschulze.nabucasa.animation.ShowAnimatorTest',
-    'io.github.thomasschulze.nabucasa.animation.WeatherMoodTest',
-    'io.github.thomasschulze.nabucasa.animation.NightRestTest',
-    'io.github.thomasschulze.nabucasa.animation.StepAsideTest',
-    'io.github.thomasschulze.nabucasa.animation.SkyBodyMotionTest',
-    'io.github.thomasschulze.nabucasa.render.NabuCasaRendererTest',
-    'io.github.thomasschulze.nabucasa.render.ShowSceneTest',
-    'io.github.thomasschulze.nabucasa.render.PanelClearanceTest',
-    'io.github.thomasschulze.nabucasa.screensaver.ShowScreensaverTest',
-    'io.github.thomasschulze.nabucasa.screensaver.ShowSettingsTest',
-    'io.github.thomasschulze.nabucasa.screensaver.ShowFrameSourceTest',
-    'io.github.thomasschulze.nabucasa.screensaver.WeatherFeedTest',
-    'io.github.thomasschulze.nabucasa.screensaver.SunFeedTest',
-    'io.github.thomasschulze.nabucasa.screensaver.DaylightSourceTest',
-    'io.github.thomasschulze.nabucasa.skin.VoiceSkinSessionTest',
-    'io.github.thomasschulze.nabucasa.skin.SkinSettingsTest',
-    'io.github.thomasschulze.nabucasa.skin.SpeechOnsetTest',
-    'io.github.thomasschulze.nabucasa.skin.ResultPanelForecastTest',
-    'io.github.thomasschulze.nabucasa.skin.ResultPanelExpectationTest',
+    'io.github.thomasschulze.casita.animation.PoseTest',
+    'io.github.thomasschulze.casita.animation.CasitaAnimatorTest',
+    'io.github.thomasschulze.casita.animation.ShowAnimatorTest',
+    'io.github.thomasschulze.casita.animation.WeatherMoodTest',
+    'io.github.thomasschulze.casita.animation.NightRestTest',
+    'io.github.thomasschulze.casita.animation.StepAsideTest',
+    'io.github.thomasschulze.casita.animation.SkyBodyMotionTest',
+    'io.github.thomasschulze.casita.render.CasitaRendererTest',
+    'io.github.thomasschulze.casita.render.ShowSceneTest',
+    'io.github.thomasschulze.casita.render.PanelClearanceTest',
+    'io.github.thomasschulze.casita.screensaver.ShowScreensaverTest',
+    'io.github.thomasschulze.casita.screensaver.ShowSettingsTest',
+    'io.github.thomasschulze.casita.screensaver.ShowFrameSourceTest',
+    'io.github.thomasschulze.casita.screensaver.WeatherFeedTest',
+    'io.github.thomasschulze.casita.screensaver.SunFeedTest',
+    'io.github.thomasschulze.casita.screensaver.DaylightSourceTest',
+    'io.github.thomasschulze.casita.skin.VoiceSkinSessionTest',
+    'io.github.thomasschulze.casita.skin.SkinSettingsTest',
+    'io.github.thomasschulze.casita.skin.SpeechOnsetTest',
+    'io.github.thomasschulze.casita.skin.ResultPanelForecastTest',
+    'io.github.thomasschulze.casita.skin.ResultPanelExpectationTest',
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', platform, '-d', directory, *map(str, sources)], check=True)
@@ -65,5 +65,5 @@ with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     if failed:
         raise SystemExit(f'{len(failed)} of {len(tests)} test classes failed.')
 
-for script in ('test_android_sdk.py', 'test_plugin_manifest.py', 'test_plugin_assets.py', 'test_nabu_casa_manifest.py'):
+for script in ('test_android_sdk.py', 'test_plugin_manifest.py', 'test_plugin_assets.py', 'test_casita_manifest.py'):
     subprocess.run([sys.executable, str(root / 'tools' / script)], check=True)

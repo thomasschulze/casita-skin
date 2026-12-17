@@ -1,0 +1,104 @@
+"""Check that the manifest's settings match the keys and default color the Java code uses."""
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CODE = ROOT / 'src/io/github/thomasschulze/casita'
+
+
+def java_constant(path, name):
+    match = re.search(rf'\b{name}\s*=\s*("[^"]*"|0x[0-9A-Fa-f]+|[0-9]+)\s*;', (CODE / path).read_text(encoding='utf-8'))
+    if not match:
+        raise AssertionError(f'{name} not found in {path}')
+    value = match.group(1)
+    if value.startswith('"'):
+        return json.loads(value)
+    return int(value, 16) if value.startswith('0x') else int(value)
+
+
+SHOW = 'screensaver/ShowSettings.java'
+WEATHER = 'screensaver/WeatherFeed.java'
+SUN = 'screensaver/SunFeed.java'
+DAYLIGHT = 'screensaver/DaylightSource.java'
+
+
+def act_keys():
+    """The settings keys of the screensaver's acts, as each Trick declares it: NAME("key", new SomeAct())."""
+    keys = re.findall(r'^\s*[A-Z_]+\("(\w+)", new \w+Act\(\)\)', (CODE / 'animation/Trick.java').read_text(encoding='utf-8'), re.M)
+    if not keys:
+        raise AssertionError('no act keys found in Trick.java')
+    return keys
+
+
+class ManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.manifest = json.loads((ROOT / 'kiosk-satellite-plugin.json').read_text(encoding='utf-8'))
+        self.settings = {setting['key']: setting for setting in self.manifest['settings']}
+
+    def test_declares_exactly_the_keys_the_code_reads(self):
+        keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
+                java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY'), java_constant(SUN, 'ENTITY_KEY'),
+                java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY')}
+        self.assertEqual(set(self.settings), keys)
+
+    def test_every_act_is_a_switch_that_starts_on(self):
+        keys = act_keys()
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(len(keys), 13)
+        for key in keys:
+            setting = self.settings[key]
+            self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, 'Bildschirmschoner'), key)
+
+    def test_pause_range_and_default_match_the_code(self):
+        pause = self.settings[java_constant(SHOW, 'PAUSE_KEY')]
+        self.assertEqual(pause['type'], 'number')
+        self.assertEqual(pause['default'], java_constant(SHOW, 'DEFAULT_PAUSE_SECONDS'))
+        self.assertEqual(pause['min'], java_constant(SHOW, 'MIN_PAUSE_SECONDS'))
+        self.assertEqual(pause['max'], java_constant(SHOW, 'MAX_PAUSE_SECONDS'))
+        self.assertEqual((pause['default'] - pause['min']) % pause['step'], 0)
+
+    def test_night_rest_is_on_from_22_until_7_by_default(self):
+        rest = self.settings[java_constant(SHOW, 'NIGHT_REST_KEY')]
+        self.assertEqual((rest['type'], rest['default'], rest['group']), ('boolean', True, 'Bildschirmschoner'))
+        for key, default in (('NIGHT_FROM_KEY', 'DEFAULT_NIGHT_FROM_HOUR'), ('NIGHT_UNTIL_KEY', 'DEFAULT_NIGHT_UNTIL_HOUR')):
+            hour = self.settings[java_constant(SHOW, key)]
+            self.assertEqual((hour['type'], hour['min'], hour['max'], hour['step'], hour['group']), ('number', 0, 23, 1, 'Bildschirmschoner'), key)
+            self.assertEqual(hour['default'], java_constant(SHOW, default), key)
+        self.assertEqual((self.settings['nightFrom']['default'], self.settings['nightUntil']['default']), (22, 7))
+
+    def test_weather_entity_picks_only_weather_entities(self):
+        setting = self.settings[java_constant(WEATHER, 'ENTITY_KEY')]
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', 'Bildschirmschoner'))
+        self.assertEqual(setting['domains'], ['weather'])
+        self.assertIn('host.read', self.manifest['capabilities'], 'reading an entity needs host.read')
+
+    def test_sun_entity_picks_sun_entities_and_starts_on_sun_sun(self):
+        setting = self.settings[java_constant(SUN, 'ENTITY_KEY')]
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', java_constant(SUN, 'DEFAULT_ENTITY_ID'), 'Bildschirmschoner'))
+        self.assertEqual(setting['default'], 'sun.sun')
+        self.assertEqual(setting['domains'], ['sun'])
+        hours = re.search(r'Tag von (\d+) bis (\d+) Uhr', setting['description'])
+        self.assertIsNotNone(hours, 'the description names the clock fallback')
+        self.assertEqual((int(hours.group(1)), int(hours.group(2))), (java_constant(DAYLIGHT, 'DAWN_HOUR'), java_constant(DAYLIGHT, 'DUSK_HOUR')))
+
+    def test_house_color_default_is_the_drawings_default(self):
+        key = java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY')
+        default = int(self.settings[key]['default'].lstrip('#'), 16) | 0xFF000000
+        self.assertEqual(default, java_constant('render/CasitaStyle.java', 'DEFAULT_BODY_COLOR'))
+
+    def test_declares_the_screensaver(self):
+        self.assertIn('screensaver', self.manifest['capabilities'])
+
+    def test_reads_the_tool_lines_for_the_result_panel(self):
+        self.assertIn('voice.text', self.manifest['capabilities'], 'the tool lines of a turn come with voice.text')
+        self.assertIn('host.read', self.manifest['capabilities'], 'voice.text needs host.read')
+
+    def test_entry_class_exists(self):
+        entry = self.manifest['entryClass'].replace('.', '/') + '.java'
+        self.assertTrue((ROOT / 'src' / entry).is_file(), entry)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -5,10 +5,10 @@
 # compiler errors to Claude.
 file=$(python3 -c 'import json, sys; print(json.load(sys.stdin).get("tool_input", {}).get("file_path", ""))')
 case "$file" in
-  */src/io/github/thomasschulze/nabucasa/animation/*.java|*/src/io/github/thomasschulze/nabucasa/render/*.java) ;;
+  */src/io/github/thomasschulze/casita/animation/*.java|*/src/io/github/thomasschulze/casita/render/*.java) ;;
   *) exit 0 ;;
 esac
-base="${CLAUDE_PROJECT_DIR:-$(pwd)}/src/io/github/thomasschulze/nabucasa"
+base="${CLAUDE_PROJECT_DIR:-$(pwd)}/src/io/github/thomasschulze/casita"
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 if ! errors=$(find "$base/animation" "$base/render" -name '*.java' -print0 \
