@@ -26,6 +26,7 @@ public final class ShowAnimatorTest {
         wowGaspsWithBigEyesAndSparkles();
         ponderStrainsUntilTheBulbLights();
         kickflipRidesAndFlipsTheBoard();
+        ollieLeapsWithTheBoardUnderItsFeet();
         atNightItMostlySleeps();
         nightFallsAndDayBreaksSmoothly();
         swaysSlowlyWithinItsRange();
@@ -312,6 +313,45 @@ public final class ShowAnimatorTest {
         assert watched : "watches the board flip with big eyes";
         assert mostSparkles > 0.9f : "and glints when it lands";
         assert Trick.KICKFLIP.settingsKey().equals("actKickflip") && !Trick.KICKFLIP.playsDuringNightRest() && !Trick.KICKFLIP.needsNightSky();
+    }
+
+    static void ollieLeapsWithTheBoardUnderItsFeet() {
+        Act ollie = Trick.OLLIE.act();
+        float mostNoseUp = 0, mostLeap = 0, mostRide = 0, mostWink = 0;
+        boolean stood = false, lookedUp = false;
+        for (long ms = 0; ms <= ollie.durationMillis(); ms += 10) {
+            Pose.Builder builder = Pose.NEUTRAL.toBuilder();
+            ollie.shape(ms, builder);
+            Pose pose = builder.build();
+            Skateboard board = pose.skateboard();
+            assert board.roll() == 0 : "an ollie never turns the board over at " + ms;
+            mostRide = Math.max(mostRide, -pose.offsetX());
+            mostWink = Math.max(mostWink, pose.wink());
+            if (!board.showing()) continue;
+            float floor = -pose.offsetY(), deckTop = Skateboard.STANDING_HEIGHT - board.offsetY();
+            assert floor > deckTop - 0.005f : "the house never sinks into the board at " + ms + ": " + floor + " < " + deckTop;
+            boolean flying = ms > OllieAct.POP_AT_MS && ms < OllieAct.LANDED_AT_MS;
+            if (flying) {
+                // Board and house leap together: the deck stays right under its floor, tipped as far as the house.
+                assert Math.abs(floor - deckTop) < 0.002f : "the board sticks to its floor at " + ms + ": " + (floor - deckTop);
+                assert Math.abs(pose.tilt() - board.tilt()) < 0.5f : "its feet flat on the deck at " + ms + ": " + pose.tilt() + " vs " + board.tilt();
+                assert Math.abs(pose.offsetX() - board.offsetX()) < 1e-4f : "right above the board at " + ms;
+                mostNoseUp = Math.max(mostNoseUp, -board.tilt());
+                mostLeap = Math.max(mostLeap, -board.offsetY());
+                lookedUp |= pose.lookY() < -0.3f && pose.eyeSize() > 1.1f;
+            }
+            if (ms > OllieAct.RIDE_AT_MS && ms < OllieAct.CROUCH_AT_MS) {
+                stood |= Math.abs(floor - deckTop) < 0.002f;
+                assert Math.abs(pose.offsetX() - board.offsetX()) < 1e-4f : "the board rides along at " + ms;
+            }
+        }
+        assert mostNoseUp > 15 : "the pop tips the nose up: " + mostNoseUp;
+        assert mostLeap > 0.14f && mostLeap > KickflipAct.BOARD_POP : "board and house leap high together: " + mostLeap;
+        assert stood : "the house stands on the deck while it rides";
+        assert mostRide > 0.13f : "rolls to the left and back: " + mostRide;
+        assert lookedUp : "looks up with big eyes while it leaps";
+        assert mostWink > 0.95f : "and winks when it has landed";
+        assert Trick.OLLIE.settingsKey().equals("actOllie") && !Trick.OLLIE.playsDuringNightRest() && !Trick.OLLIE.needsNightSky();
     }
 
     static void ponderStrainsUntilTheBulbLights() {

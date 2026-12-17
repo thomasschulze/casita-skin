@@ -29,7 +29,9 @@ public enum Trick {
     /** Thinks very hard, sweating and steaming, until a light bulb pops up: "Aha!". */
     PONDER("actPonder", new PonderAct()),
     /** Hops on a skateboard, rolls about and lands a kickflip. */
-    KICKFLIP("actKickflip", new KickflipAct());
+    KICKFLIP("actKickflip", new KickflipAct()),
+    /** Hops on a skateboard, rolls about and leaps an ollie, the board stuck to its floor. */
+    OLLIE("actOllie", new OllieAct());
 
     private final String settingsKey;
     private final Act act;

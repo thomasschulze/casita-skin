@@ -18,6 +18,13 @@ final class KickflipAct implements Act {
     static final long CROUCH_AT_MS = 2600, POP_AT_MS = 2950, AIR_MS = 650;
     /** How high the house and the board rise above where they ride; the house goes higher so the turning board fits under it. */
     static final float HOUSE_POP = 0.12f, BOARD_POP = 0.01f;
+    /** The pop tips the board's nose up by up to this many degrees. */
+    static final float NOSE_UP = 12;
+    /**
+     * How much higher the board rises while its nose is all the way up, so its tail and wheels stay in the figure's
+     * room; never more than the house has risen above it, so it does not push into the house's floor.
+     */
+    static final float TAIL_LIFT = 0.03f;
     /** The house draws itself a little smaller in the air, so its roof stays inside the figure's room. */
     static final float AIR_SHRINK = 0.1f;
     /** The flip turns the board while the house is in the air, from this share of the jump for that share. */
@@ -79,8 +86,9 @@ final class KickflipAct implements Act {
         float rollAway = ROLL_AWAY_X * Easing.smooth((ms - HOP_OFF_AT_MS) / 300f);
         float flip = flying ? Easing.smooth((air - FLIP_FROM) / FLIP_SHARE) : 0;
         // The pop snaps the tail down, so the nose (on the right) comes up first.
-        float nose = -12 * Easing.bump((ms - POP_AT_MS + 30) / 350f);
-        pose.skateboard(Skateboard.of(boardIn * (1 - boardOut), x + rollAway, -BOARD_POP * pop, nose, flip));
+        float noseUp = Easing.bump((ms - POP_AT_MS + 30) / 350f);
+        float tailLift = Math.min(TAIL_LIFT * noseUp, (HOUSE_POP - BOARD_POP) * pop);
+        pose.skateboard(Skateboard.of(boardIn * (1 - boardOut), x + rollAway, -BOARD_POP * pop - tailLift, -NOSE_UP * noseUp, flip));
     }
 
     /** The extra height of a hop over its progress 0 to 1; nothing before or after it. */
