@@ -14,10 +14,11 @@ public enum Phase {
     /** Voice Satellite is off: grey house, closed eyes, snoring. */
     SLEEPING(new SleepingGesture()),
     /**
-     * Half awake at the end of a nap, as the screensaver shows it: eyes a slit, it looks slowly around. Voice
-     * Satellite's states never lead here.
+     * Half awake, as the screensaver shows it: eyes a slit, it looks slowly around. At the end of a nap, and during the
+     * night rest while it falls asleep, peeks around or wakes. Voice Satellite's states never lead here.
      *
      * @see Trick#NAP
+     * @see NightRest
      */
     DOZING(new DozingGesture());
 

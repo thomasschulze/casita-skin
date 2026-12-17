@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "casita-voice-skin",
   "name": "Casita",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
@@ -52,7 +52,7 @@
       "title": "Nachtruhe",
       "group": "Bildschirmschoner",
       "default": true,
-      "description": "Nachts schläft Casita meistens und wacht nur selten kurz auf: zum Gähnen, für eine Sternschnuppe oder um sich verschlafen umzuschauen. Die Pausen sind dann viermal so lang, mindestens aber eine Minute. Morgens wacht es mit einem Hüpfer auf."
+      "description": "Nachts schläft Casita meistens und wacht nur selten kurz auf: zum Gähnen, für eine Sternschnuppe oder um sich verschlafen umzuschauen. Die Pausen sind dann viermal so lang, im Schnitt aber mindestens eine Minute. Morgens wacht es mit einem Hüpfer auf."
     },
     {
       "key": "nightFrom",
