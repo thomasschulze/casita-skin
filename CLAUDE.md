@@ -15,8 +15,9 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
 - `python3 tools/build.py --android-platform 35` – packages `dist/nabu-casa-voice-skin-<version>.zip`.
 - `python3 tools/render_preview.py` – draws the figure with Java2D, **no Android SDK needed** (needs Pillow). Writes
   contact sheets and GIFs to `dist/preview/` and regenerates `assets/voice-skin.webp`, `assets/icon.png` and
-  `docs/screensaver.webp`. Use it to check visual changes: read `dist/preview/nabu-casa-sheet.png`,
-  `screensaver-acts.png` and `screensaver-weather.png`.
+  `docs/screensaver.webp`. Rendering is deterministic. The project skill `/preview` says which sheet shows what,
+  and `/preview compare` diffs every picture against `origin/main`: use it for any visual change, and to prove a
+  refactor changed no pixels.
 - Without Android: `animation/` and `render/` compile on their own. A PostToolUse hook does exactly that after each
   edit there and reports errors.
 
@@ -34,6 +35,10 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
   `kiosk-satellite-plugin.json` matches a Java constant (`*_KEY`), and it hard-codes the number of acts.
 - Generated images (`assets/*.webp`, `assets/icon.png`, `docs/screensaver.webp`) come from `render_preview.py`;
   regenerate rather than hand-edit. `docs/` stays out of the package, `assets/` goes in.
+
+- **Docs describe behaviour in numbers.** README and manifest texts state durations, defaults and lists of acts and
+  weathers. After a behaviour change, update them; the `docs-sync-reviewer` agent (`.claude/agents/`) checks them
+  against the code.
 
 ## Language and style
 
