@@ -12,7 +12,12 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
   mkdir -p ~/android-sdk/platforms && cd "$(mktemp -d)" && curl -sSfLO https://dl.google.com/android/repository/platform-35_r01.zip \
   && unzip -q platform-35_r01.zip && mv android-35 ~/android-sdk/platforms/
   ```
-- `python3 tools/build.py --android-platform 35` – packages `dist/nabu-casa-voice-skin-<version>.zip`.
+- `python3 tools/build.py --android-platform 35` – packages `dist/nabu-casa-voice-skin-<version>.zip`. It also needs
+  build-tools (`d8`); in a cloud session (the zip unpacks to `android-15`):
+  ```bash
+  mkdir -p ~/android-sdk/build-tools && cd "$(mktemp -d)" && curl -sSfLO https://dl.google.com/android/repository/build-tools_r35_linux.zip \
+  && unzip -q build-tools_r35_linux.zip && mv android-15 ~/android-sdk/build-tools/35.0.0
+  ```
 - `python3 tools/render_preview.py` – draws the figure with Java2D, **no Android SDK needed** (needs Pillow). Writes
   contact sheets and GIFs to `dist/preview/` and regenerates `assets/voice-skin.webp`, `assets/icon.png` and
   `docs/screensaver.webp`. Rendering is deterministic. The project skill `/preview` says which sheet shows what,
@@ -51,8 +56,8 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
 ## Versioning
 
 The version lives only in `kiosk-satellite-plugin.json` (`major.minor.patch`). Bump it with each user-visible change:
-minor for a new feature or act, patch for a fix. The release workflow (`.github/workflows/build.yml`) builds from a
-`v<version>` tag.
+minor for a new feature or act, patch for a fix. Publishing a GitHub release on tag `v<version>` runs
+`.github/workflows/build.yml`; the tag's version overrides the manifest's in the package, so they must match.
 
 ## Adding a screensaver act
 
