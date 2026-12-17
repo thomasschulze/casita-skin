@@ -21,6 +21,12 @@ public final class NabuCasaStyle {
     public static final int BULB_COLOR = 0xFFFFE45C;
     public static final int BULB_GLOW = 0xFFFFF2A8;
     public static final int BULB_BASE = 0xFFB9C2CF;
+    /** The skateboard: the maple edge of its deck, the grip tape on top, the bright bottom, its trucks and its wheels. */
+    public static final int BOARD_EDGE = 0xFFE8B878;
+    public static final int BOARD_GRIP = 0xFF3B4150;
+    public static final int BOARD_BOTTOM = 0xFFFF7A3D;
+    public static final int BOARD_TRUCK = 0xFFB9C2CF;
+    public static final int BOARD_WHEEL = 0xFFF7E6C4;
 
     private final int bodyColor;
 

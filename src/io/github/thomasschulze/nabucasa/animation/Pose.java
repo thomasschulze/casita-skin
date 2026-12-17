@@ -40,6 +40,7 @@ public final class Pose {
     private final Accent steam;
     private final Accent sweat;
     private final Accent bulb;
+    private final Skateboard skateboard;
 
     private Pose(Builder b) {
         tilt = b.tilt;
@@ -68,6 +69,7 @@ public final class Pose {
         steam = b.steam;
         sweat = b.sweat;
         bulb = b.bulb;
+        skateboard = b.skateboard;
     }
 
     /** Lean around the bottom center, in degrees. Positive leans right. */
@@ -124,6 +126,8 @@ public final class Pose {
     public Accent sweat() { return sweat; }
     /** The light bulb of an idea over the roof, its cycle how far it has popped up and lit, 0 to 1. Screensaver only. */
     public Accent bulb() { return bulb; }
+    /** The skateboard under the house, drawn on its own and not with the house's lean, squash or stretch. Screensaver only. */
+    public Skateboard skateboard() { return skateboard; }
 
     public Builder toBuilder() { return new Builder(this); }
 
@@ -163,6 +167,7 @@ public final class Pose {
         private Accent steam = Accent.NONE;
         private Accent sweat = Accent.NONE;
         private Accent bulb = Accent.NONE;
+        private Skateboard skateboard = Skateboard.NONE;
 
         public Builder() {}
 
@@ -193,6 +198,7 @@ public final class Pose {
             steam = p.steam;
             sweat = p.sweat;
             bulb = p.bulb;
+            skateboard = p.skateboard;
         }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
@@ -226,6 +232,11 @@ public final class Pose {
         public Builder sweat(Accent accent) { sweat = required(accent); return this; }
         public Builder bulb(float visibility, float cycle) { return bulb(Accent.of(visibility, cycle)); }
         public Builder bulb(Accent accent) { bulb = required(accent); return this; }
+        public Builder skateboard(Skateboard board) {
+            if (board == null) throw new IllegalArgumentException("skateboard is required; use Skateboard.NONE for none");
+            skateboard = board;
+            return this;
+        }
 
         private static Accent required(Accent accent) {
             if (accent == null) throw new IllegalArgumentException("accent is required; use Accent.NONE for none");

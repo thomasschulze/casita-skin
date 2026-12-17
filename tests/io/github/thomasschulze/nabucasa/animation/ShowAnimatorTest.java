@@ -25,6 +25,7 @@ public final class ShowAnimatorTest {
         danceSendsNotes();
         wowGaspsWithBigEyesAndSparkles();
         ponderStrainsUntilTheBulbLights();
+        kickflipRidesAndFlipsTheBoard();
         atNightItMostlySleeps();
         nightFallsAndDayBreaksSmoothly();
         swaysSlowlyWithinItsRange();
@@ -173,6 +174,7 @@ public final class ShowAnimatorTest {
                 assert Math.abs(shaped.scaleX() - 1) < 0.005f && Math.abs(shaped.scaleY() - 1) < 0.005f : trick;
                 assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f : trick;
                 for (Accent accent : accents(shaped)) assert !accent.showing() : trick + " " + accent;
+                assert !shaped.skateboard().showing() : trick + " " + shaped.skateboard();
             }
             assert act.phaseAt(act.durationMillis() - 1) == Phase.IDLE : trick + " ends awake";
             for (ShowFrame frame : play(trick)) assert finite(frame.pose()) : trick;
@@ -275,6 +277,41 @@ public final class ShowAnimatorTest {
         assert hop < -0.08f : "a little hop: " + hop;
         assert smiled : "and a happy smile after";
         assert Trick.WOW.settingsKey().equals("actWow") && !Trick.WOW.playsDuringNightRest();
+    }
+
+    static void kickflipRidesAndFlipsTheBoard() {
+        Act kickflip = Trick.KICKFLIP.act();
+        float mostRoll = 0, mostRide = 0, mostSparkles = 0;
+        boolean stood = false, watched = false;
+        for (long ms = 0; ms <= kickflip.durationMillis(); ms += 10) {
+            Pose.Builder builder = Pose.NEUTRAL.toBuilder();
+            kickflip.shape(ms, builder);
+            Pose pose = builder.build();
+            Skateboard board = pose.skateboard();
+            mostRoll = Math.max(mostRoll, board.roll());
+            mostRide = Math.max(mostRide, Math.abs(pose.offsetX()));
+            mostSparkles = Math.max(mostSparkles, pose.sparkles().visibility());
+            if (!board.showing()) continue;
+            float floor = -pose.offsetY(), deckTop = Skateboard.STANDING_HEIGHT - board.offsetY();
+            assert floor > deckTop - 0.005f : "the house never sinks into the board at " + ms + ": " + floor + " < " + deckTop;
+            boolean flipping = board.roll() > 0 && board.roll() < 1;
+            if (flipping) {
+                // Turning, the board reaches up by up to half its width or its wheels; the house stays clear above it.
+                float reach = 0.09f * (float) Math.sin(Math.PI * board.roll());
+                assert floor - deckTop > reach : "room for the turning board at " + ms + ": " + (floor - deckTop) + " < " + reach;
+                watched |= pose.lookY() > 0.5f && pose.eyeSize() > 1.1f;
+            }
+            if (ms > KickflipAct.RIDE_AT_MS && ms < KickflipAct.CROUCH_AT_MS) {
+                stood |= Math.abs(floor - deckTop) < 0.002f;
+                assert Math.abs(pose.offsetX() - board.offsetX()) < 1e-4f : "the board rides along at " + ms;
+            }
+        }
+        assert mostRoll > 0.99f : "a full turn of the board: " + mostRoll;
+        assert stood : "the house stands on the deck while it rides";
+        assert mostRide > 0.15f : "rolls to the side and back: " + mostRide;
+        assert watched : "watches the board flip with big eyes";
+        assert mostSparkles > 0.9f : "and glints when it lands";
+        assert Trick.KICKFLIP.settingsKey().equals("actKickflip") && !Trick.KICKFLIP.playsDuringNightRest() && !Trick.KICKFLIP.needsNightSky();
     }
 
     static void ponderStrainsUntilTheBulbLights() {

@@ -65,6 +65,7 @@ Augen wandern. Nach jeder Pause kommt ein zufälliger Auftritt, nie zweimal ders
 | Schluckauf | hüpft ein paar Mal plötzlich hoch, mit großen Augen und kleinem „o“ |
 | Staunen | „Wow!“: zuckt mit einem kleinen Hüpfer zurück, reckt sich, macht riesige Augen und einen runden Mund, um das Dach funkeln goldene Sternchen, dann lächelt es glücklich |
 | Grübeln | denkt ganz angestrengt nach: schaut mit „hmm“ nach oben, kneift die Augen zusammen, wiegt sich schwer, presst sich zusammen, ein Schweißtropfen läuft die Wand hinunter, Dampf steigt aus dem Dach, die Denkblasen wippen immer schneller, bis eine Glühbirne über dem Dach aufleuchtet: „Aha!“ mit großen Augen, Grinsen und Hüpfer |
+| Kickflip | springt auf ein Skateboard, das unter ihm auftaucht, rollt fröhlich nach rechts und zurück, geht in die Knie und springt: Das Brett dreht sich unter ihm einmal um sich selbst, Nabu Casa schaut ihm mit großen Augen zu, landet gestaucht darauf und strahlt mit goldenen Sternchen; dann hüpft es ab, und das Brett rollt davon |
 
 ![Nabu-Casa-Show beim Zwinkern](docs/screensaver.webp)
 
@@ -141,7 +142,7 @@ In der Gruppe **Bildschirmschoner**:
 | Pause zwischen den Auftritten | 5 bis 120 Sekunden, Standard 15. Jede Pause ist zufällig bis zu 30 % kürzer oder länger. |
 | Nachtruhe | Standard an. Nachts schläft Nabu Casa meistens und wacht nur selten kurz auf (siehe [Nachtruhe](#nachtruhe)). |
 | Nachtruhe ab, Nachtruhe bis | volle Stunden von 0 bis 23 Uhr nach der Uhr des Geräts, Standard 22 und 7 Uhr. Die Nacht darf über Mitternacht gehen; gleiche Stunden heißen keine Nachtruhe. |
-| Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf, Staunen, Grübeln | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht Nabu Casa nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
+| Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf, Staunen, Grübeln, Kickflip | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht Nabu Casa nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
 | Wetter-Entität | optional, Standard leer. Eine `weather`-Entität aus Home Assistant, deren Wetter der Bildschirmschoner zeigt (siehe [Wetter](#wetter)). Die Auswahl zeigt nur Wetter-Entitäten (ältere Kiosk-Satellite-Versionen zeigen alle; andere als `weather.*` werden ignoriert). |
 
 Nabu Casa folgt außerdem **Voice Satellite > Darstellung**: *Theme* (Auto, Hell, Dunkel), *Hintergrund*
@@ -195,15 +196,15 @@ einer ganzen Sprachrunde nach `dist/preview/`, dazu das Vorschaubild `assets/voi
 `assets/icon.png`. Für den Bildschirmschoner kommen ein Kontaktbogen aller Auftritte mit einer letzten Reihe für die
 Nachtruhe (`dist/preview/screensaver-acts.png`), einer aller Wetter mit der Stimmung von Nabu Casa
 (`dist/preview/screensaver-weather.png`), ein GIF mehrerer Auftritte mit gekürzten Pausen (`dist/preview/screensaver.gif`),
-ein GIF nur von Staunen und Grübeln (`dist/preview/new-acts.gif`) und das Bild `docs/screensaver.webp` für diese Seite dazu; es liegt nicht unter `assets/`, damit es nicht ins Paket
+ein GIF nur vom Kickflip (`dist/preview/new-acts.gif`) und das Bild `docs/screensaver.webp` für diese Seite dazu; es liegt nicht unter `assets/`, damit es nicht ins Paket
 wandert (braucht Pillow).
 
 ## Aufbau
 
 | Paket | Aufgabe |
 | --- | --- |
-| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt; `StepAside` lässt den Voice-Skin weich zur Seite gleiten und zurück |
-| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` setzt Nabu Casa in einen Rahmen, `PanelClearance` kennt den Platz neben dem Ergebnis von Kiosk Satellite |
+| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind und das Skateboard ein `Skateboard`. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt; `StepAside` lässt den Voice-Skin weich zur Seite gleiten und zurück |
+| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner, `SkateboardRenderer` zeichnet das Brett von der Seite, auch mitten im Kickflip; `ShowScene` zeichnet ihn mit Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter aussieht, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` setzt Nabu Casa in einen Rahmen, `PanelClearance` kennt den Platz neben dem Ergebnis von Kiosk Satellite |
 | `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SpeechOnset` erkennt am Pegel, wann die Antwort zu hören ist; `ResultPanelForecast` sagt an den Werkzeugen einer Runde voraus, ob Kiosk Satellite ein Ergebnis zeigt; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
 | `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` folgt der gewählten Wetter-Entität, `ShowFrameSource` reicht alles an seine Animation weiter |
 | `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |

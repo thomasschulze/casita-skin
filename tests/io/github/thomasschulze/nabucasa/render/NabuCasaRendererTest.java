@@ -4,6 +4,7 @@ package io.github.thomasschulze.nabucasa.render;
 import io.github.thomasschulze.nabucasa.animation.Accent;
 import io.github.thomasschulze.nabucasa.animation.MouthShape;
 import io.github.thomasschulze.nabucasa.animation.Pose;
+import io.github.thomasschulze.nabucasa.animation.Skateboard;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,6 +37,8 @@ public final class NabuCasaRendererTest {
         drawsTheWeathersMoods();
         drawsAmazementStrainAndIdeas();
         newAccentsStayInsideTheFigure();
+        drawsTheSkateboard();
+        skateboardStaysInsideTheFigure();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
         mixesColors();
@@ -188,6 +191,47 @@ public final class NabuCasaRendererTest {
                 renderer.draw(extent, pose, style, 0, 0, 1);
                 assert extent.left >= -halfWidth && extent.right <= halfWidth : "inside sideways at " + cycle + ": " + extent.left + ", " + extent.right;
                 assert extent.top >= middle - halfHeight - 1e-4f && extent.bottom <= middle + halfHeight : "inside up and down at " + cycle + ": " + extent.top;
+            }
+        }
+    }
+
+    /** The board shows its maple edge upright, its bright bottom and its grip tape on its sides, and four wheels; none without one. */
+    static void drawsTheSkateboard() {
+        NabuCasaRenderer renderer = new NabuCasaRenderer();
+        NabuCasaStyle style = NabuCasaStyle.withBodyColor(0xFF112233);
+        Recorder upright = new Recorder();
+        renderer.draw(upright, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0)).build(), style, 0, 0, 10);
+        assert inColor(upright, "line", NabuCasaStyle.BOARD_EDGE) == 3 && inColor(upright, "oval", NabuCasaStyle.BOARD_WHEEL) == 4 : upright.calls;
+        assert inColor(upright, "line", NabuCasaStyle.BOARD_GRIP) == 0 && inColor(upright, "line", NabuCasaStyle.BOARD_BOTTOM) == 0 : "only the edge upright";
+        assert upright.calls.indexOf("outline FF112233") > upright.calls.lastIndexOf("line " + Recorder.hex(NabuCasaStyle.BOARD_EDGE)) : "the house stands in front of it";
+        assert upright.depth == 0;
+        Recorder bottom = new Recorder(), grip = new Recorder();
+        renderer.draw(bottom, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0.25f)).build(), style, 0, 0, 10);
+        renderer.draw(grip, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0.75f)).build(), style, 0, 0, 10);
+        assert inColor(bottom, "line", NabuCasaStyle.BOARD_BOTTOM) == 3 && inColor(bottom, "line", NabuCasaStyle.BOARD_GRIP) == 0 : bottom.calls;
+        assert inColor(grip, "line", NabuCasaStyle.BOARD_GRIP) == 3 && inColor(grip, "line", NabuCasaStyle.BOARD_BOTTOM) == 0 : grip.calls;
+        // Showing its bottom, the wheels point at the viewer and are drawn over the deck; showing its grip, they hide behind it.
+        assert bottom.calls.lastIndexOf("oval " + Recorder.hex(NabuCasaStyle.BOARD_WHEEL)) > bottom.calls.indexOf("line " + Recorder.hex(NabuCasaStyle.BOARD_BOTTOM));
+        assert grip.calls.indexOf("oval " + Recorder.hex(NabuCasaStyle.BOARD_WHEEL)) < grip.calls.indexOf("line " + Recorder.hex(NabuCasaStyle.BOARD_EDGE));
+        Recorder none = new Recorder();
+        renderer.draw(none, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(0.005f, 0, 0, 0, 0)).build(), style, 0, 0, 10);
+        assert none.calls.size() == 4 : "nothing for a board that is not showing: " + none.calls;
+    }
+
+    /** Upright the wheels stand on the floor; turning through a kickflip and rolled aside, the board stays in the figure's room. */
+    static void skateboardStaysInsideTheFigure() {
+        NabuCasaRenderer renderer = new NabuCasaRenderer();
+        NabuCasaStyle style = NabuCasaStyle.withBodyColor(0xFF112233);
+        Extent resting = new Extent();
+        renderer.draw(resting, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0)).build(), style, 0, 0, 1);
+        assert Math.abs(resting.bottom - NabuCasaGeometry.FLOOR_Y) < 1e-4f : "on its wheels on the floor: " + resting.bottom;
+        float halfWidth = NabuCasaGeometry.FIGURE_WIDTH / 2, middle = -NabuCasaGeometry.FIGURE_DROP, halfHeight = NabuCasaGeometry.FIGURE_HEIGHT / 2;
+        for (float x : new float[] {-0.2f, 0, 0.2f}) {
+            for (int step = 0; step <= 100; step++) {
+                Extent extent = new Extent();
+                renderer.draw(extent, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, x, -0.03f, 0, step / 100f)).build(), style, 0, 0, 1);
+                assert extent.left >= -halfWidth && extent.right <= halfWidth : "inside sideways: " + extent.left + ", " + extent.right;
+                assert extent.bottom <= middle + halfHeight : "inside below: " + extent.bottom;
             }
         }
     }
