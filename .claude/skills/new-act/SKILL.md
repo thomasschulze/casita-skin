@@ -35,8 +35,11 @@ Before writing code, pin down with the user (or from the request) and state in o
   Other helpers in `Easing`: `smooth`, `bump`, `settle`, `mix`, `wave`, `clamp01`, `fraction`, `noise`.
 - Shape on top of the incoming pose, don't overwrite it blindly: `pose.tilt(pose.tilt() + 5 * on)`,
   `pose.look(Easing.mix(pose.lookX(), 0, on), …)`.
-- Pose levers (`Pose.Builder`): `tilt`, `offset`, `scale`, `eyeSize`, `eyeOpenness`, `eyeSmile`, `wink`, `look`,
-  `mouth(MouthShape…)`, `mouthOpenness`, `mouthWidth`, `sleepiness`, and accents `thoughts`, `snore`, `notes`,
+- To squash or stretch the house, use `pose.stretch(fx, fy)`: it multiplies the scale so far, so it composes with
+  what the phase gesture already did (breathing, for instance), e.g. `pose.stretch(1 + 0.045f * press, 1 - 0.07f * press)`
+  in `PonderAct`. `scale(x, y)` sets the size outright and wipes that out.
+- Pose levers (`Pose.Builder`): `tilt`, `offset`, `scale`, `stretch`, `eyeSize`, `eyeOpenness`, `eyeSmile`, `wink`,
+  `look`, `mouth(MouthShape…)`, `mouthOpenness`, `mouthWidth`, `sleepiness`, and accents `thoughts`, `snore`, `notes`,
   `hearts`, `tear`, `sparkles`, `steam`, `sweat`, `bulb` (visibility, cycle), plus `skateboard(Skateboard)`.
 - Reuse building blocks: `Hop` for hops, `SkateRide` for skateboard acts, `WinkAct` as the smallest complete example,
   `PonderAct` and `WowAct` for accent-heavy acts, `OllieAct` for a multi-beat act with a prop.
