@@ -4,9 +4,15 @@ package io.github.thomasschulze.nabucasa.render;
 import io.github.thomasschulze.nabucasa.animation.Accent;
 import io.github.thomasschulze.nabucasa.animation.MouthShape;
 import io.github.thomasschulze.nabucasa.animation.Pose;
+import io.github.thomasschulze.nabucasa.animation.ShowAnimator;
+import io.github.thomasschulze.nabucasa.animation.ShowFrame;
+import io.github.thomasschulze.nabucasa.animation.ShowProgram;
 import io.github.thomasschulze.nabucasa.animation.Skateboard;
+import io.github.thomasschulze.nabucasa.animation.Trick;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Random;
 
 public final class NabuCasaRendererTest {
     /** Records what is drawn, by operation and color, and the first translation. */
@@ -39,6 +45,7 @@ public final class NabuCasaRendererTest {
         newAccentsStayInsideTheFigure();
         drawsTheSkateboard();
         skateboardStaysInsideTheFigure();
+        ollieStaysInsideTheFigure();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
         mixesColors();
@@ -232,6 +239,67 @@ public final class NabuCasaRendererTest {
                 renderer.draw(extent, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, x, -0.03f, 0, step / 100f)).build(), style, 0, 0, 1);
                 assert extent.left >= -halfWidth && extent.right <= halfWidth : "inside sideways: " + extent.left + ", " + extent.right;
                 assert extent.bottom <= middle + halfHeight : "inside below: " + extent.bottom;
+            }
+        }
+    }
+
+    /**
+     * The extent of the board and the house, turned, leaning and tipped as they are drawn; the face and the accents
+     * drawn after the house are left out, as they stay on it or are measured on their own.
+     */
+    static final class TurnedExtent implements Painter, PathSink {
+        float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
+        private final java.util.ArrayDeque<float[]> saved = new java.util.ArrayDeque<>();
+        // The transform maps x, y to a * x + c * y + tx, b * x + d * y + ty.
+        private float a = 1, b, c, d = 1, tx, ty;
+        private boolean houseDrawn;
+        public void save() { saved.push(new float[] {a, b, c, d, tx, ty}); }
+        public void restore() { float[] t = saved.pop(); a = t[0]; b = t[1]; c = t[2]; d = t[3]; tx = t[4]; ty = t[5]; }
+        public void translate(float dx, float dy) { tx += a * dx + c * dy; ty += b * dx + d * dy; }
+        public void rotate(float degrees) {
+            float cos = (float) Math.cos(Math.toRadians(degrees)), sin = (float) Math.sin(Math.toRadians(degrees));
+            float na = a * cos + c * sin, nb = b * cos + d * sin, nc = -a * sin + c * cos, nd = -b * sin + d * cos;
+            a = na; b = nb; c = nc; d = nd;
+        }
+        public void scale(float sx, float sy) { a *= sx; b *= sx; c *= sy; d *= sy; }
+        void point(float x, float y) {
+            if (houseDrawn) return;
+            float px = a * x + c * y + tx, py = b * x + d * y + ty;
+            left = Math.min(left, px); right = Math.max(right, px); top = Math.min(top, py); bottom = Math.max(bottom, py);
+        }
+        void box(float l, float t, float r, float bt) { point(l, t); point(r, t); point(l, bt); point(r, bt); }
+        public void fillOutline(Outline outline, int argb) { if (!houseDrawn) outline.trace(this); houseDrawn = true; }
+        public void moveTo(float x, float y) { point(x, y); }
+        public void lineTo(float x, float y) { point(x, y); }
+        public void quadTo(float controlX, float controlY, float x, float y) { point(controlX, controlY); point(x, y); }
+        public void close() {}
+        public void fillCircle(float cx, float cy, float r, int argb) { box(cx - r, cy - r, cx + r, cy + r); }
+        public void fillOval(float l, float t, float r, float bt, int argb) { box(l, t, r, bt); }
+        public void fillRoundRect(float l, float t, float r, float bt, float radius, int argb) { box(l, t, r, bt); }
+        public void fillArc(float l, float t, float r, float bt, float start, float sweep, int argb) { box(l, t, r, bt); }
+        public void strokeArc(float l, float t, float r, float bt, float start, float sweep, float w, int argb) { box(l - w, t - w, r + w, bt + w); }
+        public void strokeLine(float x1, float y1, float x2, float y2, float w, int argb) {
+            box(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.max(x1, x2) + w / 2, Math.max(y1, y2) + w / 2);
+        }
+        public void fillVerticalGradient(float l, float t, float r, float bt, int topArgb, int bottomArgb) {}
+    }
+
+    /** Riding and tipped nose up in the ollie, house and board stay in the figure's room in every frame. */
+    static void ollieStaysInsideTheFigure() {
+        NabuCasaRenderer renderer = new NabuCasaRenderer();
+        NabuCasaStyle style = NabuCasaStyle.withBodyColor(0xFF112233);
+        float halfWidth = NabuCasaGeometry.FIGURE_WIDTH / 2, middle = -NabuCasaGeometry.FIGURE_DROP, halfHeight = NabuCasaGeometry.FIGURE_HEIGHT / 2;
+        for (Trick trick : new Trick[] {Trick.OLLIE}) {
+            ShowAnimator animator = new ShowAnimator(new Random(4));
+            animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
+            long ms = 0;
+            while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
+            for (ShowFrame frame; (frame = animator.frameAt(ms)).trick().isPresent(); ms += 16) {
+                TurnedExtent extent = new TurnedExtent();
+                renderer.draw(extent, frame.pose(), style, 0, 0, 1);
+                assert extent.left >= -halfWidth && extent.right <= halfWidth : trick + " inside sideways: " + extent.left + ", " + extent.right;
+                assert extent.top >= middle - halfHeight && extent.bottom <= middle + halfHeight
+                        : trick + " inside up and down: " + extent.top + ", " + extent.bottom;
             }
         }
     }
