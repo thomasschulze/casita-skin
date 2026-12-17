@@ -6,7 +6,12 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
 ## Build and test
 
 - `python3 tools/test.py` – compiles everything with `--release 8` against `android.jar`, runs every Java test, then
-  the Python manifest/asset tests. Needs `ANDROID_HOME` with a platform installed; cloud sessions usually lack it.
+  the Python manifest/asset tests (about 5 s). It finds the platform under `ANDROID_HOME`, else `~/android-sdk`. Cloud
+  sessions have none, but only `platforms/android-35/android.jar` is needed, and dl.google.com is reachable:
+  ```bash
+  mkdir -p ~/android-sdk/platforms && cd "$(mktemp -d)" && curl -sSfLO https://dl.google.com/android/repository/platform-35_r01.zip \
+  && unzip -q platform-35_r01.zip && mv android-35 ~/android-sdk/platforms/
+  ```
 - `python3 tools/build.py --android-platform 35` – packages `dist/nabu-casa-voice-skin-<version>.zip`.
 - `python3 tools/render_preview.py` – draws the figure with Java2D, **no Android SDK needed** (needs Pillow). Writes
   contact sheets and GIFs to `dist/preview/` and regenerates `assets/voice-skin.webp`, `assets/icon.png` and
@@ -14,7 +19,6 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
   `screensaver-acts.png` and `screensaver-weather.png`.
 - Without Android: `animation/` and `render/` compile on their own. A PostToolUse hook does exactly that after each
   edit there and reports errors.
-- Python tools only: `python3 tools/test_nabu_casa_manifest.py` etc. run without the SDK.
 
 ## Rules that are easy to miss
 
@@ -47,15 +51,7 @@ minor for a new feature or act, patch for a fix. The release workflow (`.github/
 
 ## Adding a screensaver act
 
-Recent acts (Kickflip, Ollie) each touched the same places:
-
-1. `animation/<Name>Act.java` implementing `Act` (reuse `SkateRide`, `Hop`, `Easing` and friends where they fit).
-2. An entry `NAME("act<Name>", new <Name>Act())` in `animation/Trick.java`.
-3. A boolean setting `act<Name>` (default `true`) in `kiosk-satellite-plugin.json`, and the act named in its
-   `description`.
-4. The act count in `tools/test_nabu_casa_manifest.py`.
-5. Tests in `ShowAnimatorTest` (and `NabuCasaRendererTest` if it draws something new).
-6. `RenderPreview.java` (under `tools/preview/`): point `writeNewActsFrames(…, Trick.<NAME>)` at the new act so
-   `dist/preview/new-acts.gif` shows it; the acts sheet picks it up from `Trick` by itself.
-7. README: a row in the acts table, its name in the settings table, and the night rules if it may play at night.
-8. Version bump (minor).
+Use the project skill `/new-act <Name> – <what the house does>` (`.claude/skills/new-act/SKILL.md`). It walks through
+every place an act touches: the act class, `Trick`, the manifest switch and description, the act count in
+`tools/test_nabu_casa_manifest.py`, `ShowAnimatorTest`, `RenderPreview`, the README tables and GIF sentence, and the
+version bump.
