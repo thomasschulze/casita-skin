@@ -51,7 +51,7 @@ Die **Nabu-Casa-Show** zeigt Nabu Casa genauso groß und so, wie der Voice-Skin 
 Farbe schwebend wie dort: tagsüber vor einem hellblauen [Taghimmel](#tag-und-nacht) mit der Sonne, nachts vor
 einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel; beide stehen still oben rechts. Zwischen den
 Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die Augen wandern. Nach jeder
-Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
+Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander, solange mehr als einer zur Wahl steht:
 
 | Auftritt | Was passiert |
 | --- | --- |
@@ -65,7 +65,7 @@ Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander:
 | Sternschnuppe | eine Sternschnuppe zieht über den Himmel, Nabu Casa schaut ihr mit großen Augen nach und wünscht sich mit geschlossenen Augen etwas |
 | Schluckauf | hüpft ein paar Mal plötzlich hoch, mit großen Augen und kleinem „o“ |
 | Staunen | „Wow!“: zuckt mit einem kleinen Hüpfer zurück, reckt sich, macht riesige Augen und einen runden Mund, um das Dach funkeln goldene Sternchen, dann lächelt es glücklich |
-| Grübeln | denkt ganz angestrengt nach: schaut mit „hmm“ nach oben, kneift die Augen zusammen, wiegt sich schwer, presst sich zusammen, ein Schweißtropfen läuft die Wand hinunter, Dampf steigt aus dem Dach, die Denkblasen wippen immer schneller, bis eine Glühbirne über dem Dach aufleuchtet: „Aha!“ mit großen Augen, Grinsen und Hüpfer |
+| Grübeln | denkt ganz angestrengt nach: schaut mit „hmm“ nach oben, kneift die Augen zusammen, wiegt sich schwer, presst sich zusammen, ein Schweißtropfen läuft die Wand hinunter, Dampf steigt aus dem Dach, die Denkblasen wippen doppelt so schnell, bis eine Glühbirne über dem Dach aufleuchtet: „Aha!“ mit großen Augen, Grinsen und Hüpfer |
 | Kickflip | springt auf ein Skateboard, das unter ihm auftaucht, rollt fröhlich nach rechts und zurück, geht in die Knie und springt: Das Brett dreht sich unter ihm einmal um sich selbst, Nabu Casa schaut ihm mit großen Augen zu, landet gestaucht darauf und strahlt mit goldenen Sternchen; dann hüpft es ab, und das Brett rollt davon |
 | Ollie | springt auf ein Skateboard, rollt fröhlich nach links und zurück, geht in die Knie und schlägt das Brett hinten an: Brett und Haus kippen mit der Nase nach oben und springen zusammen hoch in die Luft, das Brett wie an ihm festgeklebt, oben richtet es sich wieder gerade aus; Nabu Casa landet gestaucht, zwinkert mit einem Grinsen, hüpft ab, und das Brett rollt nach links davon |
 
@@ -128,7 +128,8 @@ Wetter kommt am Tag- wie am Nachthimmel:
 | `windy`, `windy-variant` | Windlinien wehen über den Himmel, Wolken ziehen schnell | wie immer |
 | `clear-night` | klarer Himmel: nachts mit Sternen und Mond | wie immer |
 
-Bei Wolken, Nebel, Regen und Schnee scheinen Sonne, Sterne und Mond nur schwach durch, und der Taghimmel wird grau.
+Bei dichten Wolken, Nebel, Regen, Hagel und Schnee scheinen Sonne, Sterne und Mond nur schwach durch, und der Taghimmel
+wird grau; bei leichter Bewölkung (`partlycloudy`) nur wenig, bei Wind gar nicht.
 Tags sind die Wolken weiß bis grau und Regen, Hagel und Wind dunkler, damit sie sich vom hellen Himmel abheben. So zeigt sich die Stimmung:
 
 | Stimmung | Wie |
@@ -146,7 +147,7 @@ Unter **Einstellungen > Plugin Manager > Nabu Casa**:
 | Einstellung | Bedeutung |
 | --- | --- |
 | Farbe von Nabu Casa | Standard ist das Blau der S3-Box (`#18BCF2`). Schlafend wird es grau. Gilt für Voice-Skin und Bildschirmschoner. |
-| Gesten | Nur im Voice-Skin: Hüpfen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen und Schallwellen. |
+| Gesten | Nur im Voice-Skin: Hüpfen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen, Schallwellen und „z“. |
 
 In der Gruppe **Bildschirmschoner**:
 
@@ -218,7 +219,7 @@ wandert (braucht Pillow).
 
 | Paket | Aufgabe |
 | --- | --- |
-| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind und das Skateboard ein `Skateboard`. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Daylight` für Tag oder Nacht, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts das Programm der Nachtruhe (`ShowProgram.atNight`) spielt; `StepAside` lässt den Voice-Skin weich zur Seite gleiten und zurück |
+| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren schwebende Beigaben (Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind und das Skateboard ein `Skateboard`. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Daylight` für Tag oder Nacht, `Lightning` für die Blitze und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts mit `NightRest` die Nachtruhe spielt (Programm aus `ShowProgram.forNightRest`); `StepAside` lässt den Voice-Skin weich zur Seite gleiten und zurück |
 | `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner, `SkateboardRenderer` zeichnet das Brett von der Seite, auch mitten im Kickflip oder schräg im Ollie; `ShowScene` zeichnet ihn mit Tag- oder Sternenhimmel und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter tags und nachts aussieht, `WeatherTint` gibt seine Farben, und `WeatherLayers` zeichnet es (`DaySky`, `Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` setzt Nabu Casa in einen Rahmen, `PanelClearance` kennt den Platz neben dem Ergebnis von Kiosk Satellite |
 | `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SpeechOnset` erkennt am Pegel, wann die Antwort zu hören ist; `ResultPanelForecast` sagt an den Werkzeugen einer Runde voraus, ob Kiosk Satellite ein Ergebnis zeigt; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
 | `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` und `SunFeed` folgen der gewählten Wetter- und Sonnen-Entität (beide über `EntityFeed`), `DaylightSource` entscheidet zwischen Tag und Nacht, `ShowFrameSource` reicht alles an seine Animation weiter |
