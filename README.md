@@ -169,15 +169,15 @@ nach den eingebauten Skins. **Vorschau** zeigt ihn fünf Sekunden lang.
 
 ## Datenschutz
 
-Das Plugin liest nur den Zustand von Voice Satellite, den Sprachpegel und die Darstellungseinstellungen. Es bekommt
-kein Audio. Für [Platz für Ergebnisse](#platz-für-ergebnisse) verlangt es `voice.text`: Damit schickt Kiosk Satellite
-ihm auch, was gesagt und geantwortet wurde, soweit **Voice Satellite > Unterhaltung** diese Zeilen zeigt. Das Plugin
-schaut davon nur auf die Namen der aufgerufenen Werkzeuge; Befehl und Antwort liest es nicht, behält nichts und
-schreibt nichts in den Log. Es sendet nichts und braucht kein Netz. Für den
-Bildschirmschoner verlangt es nur `screensaver`: Es zeichnet ihn, mehr nicht. Über Kiosk Satellites Verbindung zu
-Home Assistant liest es den Zustand genau der gewählten Sonnen-Entität (etwa `above_horizon`) und, falls gewählt, der
-Wetter-Entität (etwa `rainy`), sonst nichts aus Home Assistant; es ruft keine Dienste auf und schreibt keine
-Wetterdaten in den Log.
+Das Plugin liest mit `host.read` nur den Zustand von Voice Satellite, den Sprachpegel und die Darstellungseinstellungen;
+mit `voice.skin` und `overlay` zeichnet es den Voice-Skin. Es bekommt kein Audio. Für
+[Platz für Ergebnisse](#platz-für-ergebnisse) verlangt es `voice.text`: Damit schickt Kiosk Satellite ihm auch, was
+gesagt und geantwortet wurde, soweit **Voice Satellite > Unterhaltung** diese Zeilen zeigt. Das Plugin schaut davon nur
+auf die Namen der aufgerufenen Werkzeuge; Befehl und Antwort liest es nicht, behält nichts und schreibt nichts in den
+Log. Es sendet nichts und braucht kein Netz. Für den Bildschirmschoner verlangt es `screensaver`: Es zeichnet ihn, mehr
+nicht. Ebenfalls mit `host.read` liest es über Kiosk Satellites Verbindung zu Home Assistant den Zustand genau der
+gewählten Sonnen-Entität (etwa `above_horizon`) und, falls gewählt, der Wetter-Entität (etwa `rainy`), sonst nichts aus
+Home Assistant; es ruft keine Dienste auf und schreibt keine Wetterdaten in den Log.
 
 ## Installation
 
