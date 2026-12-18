@@ -37,6 +37,7 @@ tests = [
     'io.github.thomasschulze.casita.screensaver.ShowFrameSourceTest',
     'io.github.thomasschulze.casita.screensaver.WeatherFeedTest',
     'io.github.thomasschulze.casita.screensaver.SunFeedTest',
+    'io.github.thomasschulze.casita.screensaver.MusicFeedTest',
     'io.github.thomasschulze.casita.screensaver.SunPositionSourceTest',
     'io.github.thomasschulze.casita.screensaver.SunReadingTest',
     'io.github.thomasschulze.casita.screensaver.SolarCurveTest',
