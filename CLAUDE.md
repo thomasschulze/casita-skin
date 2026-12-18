@@ -1,7 +1,7 @@
 # Casita – Kiosk Satellite plugin
 
 A voice skin and screensaver for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite): an animated house drawn
-entirely in code. README.md (German) is the user-facing spec; read the relevant section before changing behaviour.
+entirely in code. README.md is the user-facing spec; read the relevant section before changing behaviour.
 
 ## Build and test
 
@@ -41,8 +41,6 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
 - Generated images (`assets/*.webp`, `assets/icon.png`, `docs/screensaver.webp`) come from `render_preview.py`;
   regenerate rather than hand-edit. `docs/` stays out of the package, `assets/` goes in.
 
-- **README.en.md is the English summary** of README.md for the international Community Plugins audience. It keeps
-  few numbers on purpose; when an act, weather, setting or the install steps change, update it too.
 - **Community Plugins listing rules** (kiosksatellite.com/plugins, *Browse plugins* in the app): the plugin ID
   `casita-voice-skin` must never change again (a new ID needs a new submission and a reinstall for every user); no
   trademark as the name; README.md keeps the Installation section with the **Install in Kiosk Satellite** button;
@@ -53,10 +51,14 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
 
 ## Language and style
 
-- README, manifest titles/descriptions and **commit messages are German**; code, comments and identifiers English.
+- Everything is English: README, manifest titles/descriptions, commit messages, code, comments and identifiers.
+- **User-facing text lives in the manifest.** `kiosk-satellite-plugin.json` is the plugin's string resource: KS shows
+  its titles, descriptions, groups and units, and offers plugins no localization and no Android resources (the
+  package carries only dex). The only on-screen string in Java is `ShowScreensaver.TITLE`, the mode's name in KS's
+  screensaver list; log notes stay next to the code that writes them.
 - Every source file starts with `// SPDX-License-Identifier: Apache-2.0`.
-- Commit title: short German summary, with the new version in parentheses when it changes, e.g.
-  `Casita-Show: Ollie auf dem Skateboard (2.3.0)`. Body explains the behaviour in German prose.
+- Commit title: short summary, with the new version in parentheses when it changes, e.g.
+  `Casita Show: Ollie on a skateboard (2.3.0)`. Body explains the behaviour in prose.
 - Small, single-purpose classes named for what they are (`StepAside`, `SunFeed`, `WeatherTint`).
 
 ## Versioning

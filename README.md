@@ -1,255 +1,249 @@
-# Casita – Voice-Skin für Kiosk Satellite
+# Casita – voice skin for Kiosk Satellite
 
-*English: [README.en.md](README.en.md)*
+A plugin for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) that shows the voice assistant as an
+animated house called Casita. It looks like the house on the ESP32-S3-Box, which also gave it its name, and like the
+built-in **Voice Only** skin it shows no text, only the figure: as large as the screen allows in full screen, or as a
+small card at the bottom edge when docked.
 
-Ein Plugin für [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite), das den Sprachassistenten als
-animiertes Haus namens Casita zeigt. Es sieht aus wie das Haus der ESP32-S3-Box, dem es auch seinen Namen
-verdankt, und zeigt wie der eingebaute Skin
-**Nur Stimme** (*Voice Only*) keinen Text, nur die Figur: im Vollbild so groß, wie der Bildschirm erlaubt, angedockt
-als kleine Karte am unteren Rand.
+Casita moves its mouth with the answer and makes a fitting gesture at every step. The plugin also brings
+a [screensaver](#screensaver) where Casita floats under the sun by day and under the stars by night, performs little
+acts now and then and, if you like, shows the [weather](#weather) and reacts to it.
 
-Casita bewegt beim Sprechen den Mund zur Antwort und macht zu jedem Schritt eine passende Geste. Dazu bringt
-das Plugin einen [Bildschirmschoner](#bildschirmschoner) mit, in dem Casita tagsüber unter der Sonne und nachts
-unter Sternen schwebt, zwischendurch kleine Auftritte hat und auf Wunsch das [Wetter](#wetter) zeigt und mitfühlt.
+![Casita speaking](assets/voice-skin.webp)
 
-![Casita beim Sprechen](assets/voice-skin.webp)
+## What Casita does
 
-## Was Casita macht
-
-| Zustand von Voice Satellite | Casita |
+| Voice Satellite state | Casita |
 | --- | --- |
-| Aufwachen (Wake Word) | hüpft hoch: duckt sich, streckt sich im Sprung, landet gestaucht |
-| Zuhören (`listening`) | große Augen, Lächeln, neigt ein „Ohr“ zur Seite; Schallwellen links und rechts und Casita als Ganzes pulsieren mit deiner Stimme. Bei einer Rückfrage des Assistenten (etwa „Soll ich dir mehr dazu erzählen?“) horcht es sichtbar auf, sobald Voice Satellite wieder zuhört: ein kleiner Hüpfer, das „Ohr“ zuckt zur Seite, die Augen werden kurz größer, und die Schallwellen sind sofort da. Erst dann hört das Mikrofon deine Antwort |
-| Nachdenken (`processing`) | schaut nach oben rechts, macht „hmm“, wiegt sich langsam; drei Denkblasen steigen nacheinander aus dem Dach |
-| Sprechen (`responding`) | der Mund öffnet sich mit jeder Silbe der Antwort und wechselt zwischen breit und rund; nickt bei Betonungen, wiegt sich und federt mit. Beginnt, sobald die Antwort am Pegel zu hören ist, auch wenn Kiosk Satellite noch `processing` meldet |
-| Ruhig, Overlay sichtbar (`idle`, z. B. Vorschau oder nachklingende Antwort) | atmet, lächelt, lässt die Augen wandern |
-| Voice Satellite ist aus (z. B. Vorschau bei ausgeschaltetem Voice Satellite) | schläft: grau, Augen zu („-  -“), sanftes Lächeln, tiefe Atemzüge, „z“ steigen auf |
+| Wake word | hops up: crouches, stretches in the jump, lands squashed |
+| Listening (`listening`) | big eyes, a smile, tilts an "ear" to the side; sound waves left and right and Casita as a whole pulse with your voice. When the assistant asks you something back (say "Shall I tell you more about it?"), it visibly perks up the moment Voice Satellite listens again: a small hop, the "ear" twitches to the side, the eyes grow briefly, and the sound waves are there at once. Only then does the microphone pick up your answer |
+| Thinking (`processing`) | looks up to the right, goes "hmm", sways slowly; three thought bubbles rise from the roof one after another |
+| Speaking (`responding`) | the mouth opens with every syllable of the answer and switches between wide and round; nods on stresses, sways and bounces along. It starts as soon as the voice level shows the answer is audible, even while Kiosk Satellite still reports `processing` |
+| Calm, overlay visible (`idle`, e.g. preview or an answer still fading out) | breathes, smiles, lets its eyes wander |
+| Voice Satellite is off (e.g. preview with Voice Satellite turned off) | sleeps: gray, eyes closed ("-  -"), a gentle smile, deep breaths, rising "z" |
 
-In allen wachen Zuständen blinzelt es alle 2,5 bis 6 Sekunden. Zustandswechsel werden weich überblendet.
+In every awake state it blinks every 2.5 to 6 seconds. State changes blend smoothly.
 
-Der Mund folgt dem Pegel, den Kiosk Satellite auch für seinen reaktiven Balken liefert (`voice.level`, etwa 30-mal
-pro Sekunde), mit schnellem Öffnen und etwas weicherem Schließen. Ist **Reaktiver Aktivitätsbalken** ausgeschaltet,
-liefert Kiosk Satellite keinen Pegel; dann spricht Casita mit künstlichen Silben weiter und wechselt erst mit
-`responding` vom Nachdenken zum Sprechen.
+The mouth follows the voice level that Kiosk Satellite also sends for its reactive bar (`voice.level`, about 30 times
+a second), opening quickly and closing a little more softly. If **Reactive activity bar** is turned off, Kiosk
+Satellite sends no level; Casita then keeps speaking with artificial syllables and switches from thinking to speaking only
+with `responding`.
 
-### Platz für Ergebnisse
+### Room for results
 
-Mit den [Voice Satellite LLM Tools](https://github.com/jxlarrea/voice-satellite-card-llm-tools) zeigt Kiosk Satellite
-im Vollbild auch über Casita ein Ergebnis: Bilder, Videos, die Wettervorhersage, einen Aktien- oder Kryptokurs,
-das Bild zu einem Wikipedia-Artikel oder ein Vorschaubild aus der Websuche. Damit das Ergebnis Casita nicht
-verdeckt, gleitet Casita zur Seite und wird kleiner: im Querformat nach links neben das Ergebnis, im Hochformat in die
-untere Hälfte. Casita bleibt dort, solange Kiosk Satellite das Ergebnis zeigt, also auch durch Folgefragen hindurch, und
-kehrt zurück, wenn das Overlay verschwindet oder eine neue Unterhaltung beginnt, etwa mit dem Wake Word: Dann
-nimmt Kiosk Satellite das Ergebnis weg. Angedockt zeigt Kiosk Satellite kein Ergebnis; die Karte bleibt, wie sie ist.
+With the [Voice Satellite LLM Tools](https://github.com/jxlarrea/voice-satellite-card-llm-tools), Kiosk Satellite also
+shows a result over Casita in full screen: images, videos, the weather forecast, a stock or crypto price, the picture
+of a Wikipedia article or a thumbnail from a web search. So that the result does not cover Casita, Casita slides aside
+and shrinks: in landscape to the left of the result, in portrait into the lower half. Casita stays there as long as
+Kiosk Satellite shows the result, including during follow-up questions, and comes back when the overlay disappears or a new
+conversation begins, for instance with the wake word: Kiosk Satellite then removes the result. When docked, Kiosk
+Satellite shows no result; the card stays as it is.
 
-Die Ergebnisse selbst bekommt ein Plugin nicht. Casita erkennt sie an den Werkzeugen, die der Assistent aufruft
+A plugin does not receive the results themselves. Casita recognizes them by the tools the assistant calls
 (`search_images`, `search_videos`, `get_weather_forecast`, `get_financial_data`, `search_wikipedia`, `search_web`),
-und braucht dafür unter **Voice Satellite > Unterhaltung** den Schalter **Werkzeugnutzung anzeigen** (Standard an).
-Schlägt ein Werkzeug fehl, rückt Casita trotzdem zur Seite, obwohl kein Ergebnis erscheint. Ebenso bei der
-Websuche, wenn keiner ihrer Treffer ein Vorschaubild hat: Kiosk Satellite zeigt dann kein Bild.
+and for that needs the switch **Show tool usage** under **Voice Satellite > Conversation** (on by default). If a tool
+fails, Casita still moves aside although no result appears. The same goes for a web search where none of the hits
+has a thumbnail: Kiosk Satellite then shows no picture.
 
-## Bildschirmschoner
+## Screensaver
 
-Die **Casita-Show** zeigt Casita genauso groß und so, wie der Voice-Skin es im Vollbild zeigt, in seiner
-Farbe schwebend wie dort: tagsüber vor einem hellblauen [Taghimmel](#tag-und-nacht) mit der Sonne, nachts vor
-einem dunklen Nachthimmel mit funkelnden Sternen und einer Mondsichel. Sonne und Mond sind gleich groß und stehen an
-derselben Stelle oben rechts, gleich weit vom oberen wie vom rechten Rand. Zwischen den
-Auftritten schwebt es ruhig wie im Voice-Skin: Es atmet, lächelt, blinzelt und lässt die Augen wandern. Nach jeder
-Pause kommt ein zufälliger Auftritt, nie zweimal derselbe hintereinander, solange mehr als einer zur Wahl steht:
+The **Casita Show** shows Casita at the same size and in the same way as the voice skin in full screen, floating in
+its color as it does there: by day in front of a light blue [day sky](#day-and-night) with the sun, by night in front of a
+dark night sky with twinkling stars and a crescent moon. Sun and moon are the same size and stand at the same spot in
+the top right, as far from the top edge as from the right one. Between acts it floats calmly as in the voice skin: it
+breathes, smiles, blinks and lets its eyes wander. After each pause, a random act follows, never the same one twice in
+a row as long as there is more than one to choose from:
 
-| Auftritt | Was passiert |
+| Act | What happens |
 | --- | --- |
-| Plaudern | hüpft wie beim Wake Word, hört mit Schallwellen zu, denkt mit Denkblasen nach und plaudert mit nickendem Mund, wie eine Sprachrunde im Voice-Skin |
-| Nickerchen | schläft grau mit „z“ ein, döst kurz mit halb offenen Augen und wacht mit einem Hüpfer auf |
-| Niesen | lehnt sich zurück und holt Luft, „hatschi“ nach vorn mit zugekniffenen Augen, schüttelt sich |
-| Tanzen | wippt und wiegt sich im Takt, Augen glücklich zu, Musiknoten steigen auf |
-| Gähnen | streckt sich lang mit großem, rundem Mund und geschlossenen Augen, schüttelt die Müdigkeit ab |
-| Salto | geht in die Knie, springt einen Salto um seine Mitte und landet gestaucht |
-| Zwinkern | schaut dich an, zwinkert mit einem Auge und schickt Herzchen |
-| Sternschnuppe | eine Sternschnuppe zieht über den Himmel, Casita schaut ihr mit großen Augen nach und wünscht sich mit geschlossenen Augen etwas |
-| Schluckauf | hüpft ein paar Mal plötzlich hoch, mit großen Augen und kleinem „o“ |
-| Staunen | „Wow!“: zuckt mit einem kleinen Hüpfer zurück, reckt sich, macht riesige Augen und einen runden Mund, um das Dach funkeln goldene Sternchen, dann lächelt es glücklich |
-| Grübeln | denkt ganz angestrengt nach: schaut mit „hmm“ nach oben, kneift die Augen zusammen, wiegt sich schwer, presst sich zusammen, ein Schweißtropfen läuft die Wand hinunter, Dampf steigt aus dem Dach, die Denkblasen wippen doppelt so schnell, bis eine Glühbirne über dem Dach aufleuchtet: „Aha!“ mit großen Augen, Grinsen und Hüpfer |
-| Kickflip | springt auf ein Skateboard, das unter ihm auftaucht, rollt fröhlich nach rechts und zurück, geht in die Knie und springt: Das Brett dreht sich unter ihm einmal um sich selbst, Casita schaut ihm mit großen Augen zu, landet gestaucht darauf und strahlt mit goldenen Sternchen; dann hüpft es ab, und das Brett rollt davon |
-| Ollie | springt auf ein Skateboard, rollt fröhlich nach links und zurück, geht in die Knie und schlägt das Brett hinten an: Brett und Haus kippen mit der Nase nach oben und springen zusammen hoch in die Luft, das Brett wie an ihm festgeklebt, oben richtet es sich wieder gerade aus; Casita landet gestaucht, zwinkert mit einem Grinsen, hüpft ab, und das Brett rollt nach links davon |
+| Chat | hops as for the wake word, listens with sound waves, thinks with thought bubbles and chats with a nodding mouth, like a voice turn in the voice skin |
+| Nap | falls asleep gray with "z", dozes briefly with half-open eyes and wakes up with a hop |
+| Sneeze | leans back and draws a breath, sneezes forward with an "achoo!" and eyes squeezed shut, shakes itself off |
+| Dance | bobs and sways to the beat, eyes happily closed, music notes rise |
+| Yawn | stretches long with a big, round mouth and closed eyes, shakes off the tiredness |
+| Somersault | crouches, does a somersault around its middle and lands squashed |
+| Wink | looks at you, winks with one eye and sends little hearts |
+| Shooting star | a shooting star crosses the sky, Casita follows it with big eyes and makes a wish with its eyes closed |
+| Hiccups | hops up suddenly a few times, with big eyes and a small "o" |
+| Wow | "Wow!": jerks back with a small hop, stretches up, makes huge eyes and a round mouth, golden sparkles twinkle around the roof, then it smiles happily |
+| Ponder | thinks really hard: looks up with "hmm", squints, sways heavily, scrunches up, a drop of sweat runs down the wall, steam rises from the roof, the thought bubbles bob twice as fast, until a light bulb lights up above the roof: "Aha!" with big eyes, a grin and a hop |
+| Kickflip | jumps onto a skateboard that appears beneath it, rolls happily to the right and back, crouches and does a kickflip: the board spins a full turn beneath it, Casita watches it with big eyes, lands squashed on it and beams with golden sparkles; then it hops off and the board rolls away |
+| Ollie | jumps onto a skateboard, rolls happily to the left and back, crouches and pops an ollie: board and house tip nose up and jump high into the air together, the board as if glued to it, and level out again at the top; Casita lands squashed, winks with a grin, hops off, and the board rolls away to the left |
 
-![Casita-Show beim Zwinkern](docs/screensaver.webp)
+![Casita Show, winking](docs/screensaver.webp)
 
-Gegen Einbrennen wiegt sich Casita als Ganzes sehr langsam ein Stück nach links und rechts, und die Sterne ziehen in
-zehn Minuten einmal vorbei. Sonne und Mond bleiben an ihrem Platz, wiegen sich aber kaum merklich und bewegen sich
-zu zufälligen Zeiten, alle 12 bis 48 Sekunden, im Schnitt alle 30, für 4 Sekunden deutlicher: Die Sonne dreht ihre
-Strahlen ein Stück hin und her, streckt sie und lässt ihren Schein anschwellen; die Mondsichel wiegt sich hin und
-her und wird etwas größer. Wer mehr Schutz will, schaltet in Kiosk Satellite zusätzlich
-die Pixelverschiebung des Bildschirmschoners ein.
+Against burn-in, the whole of Casita sways very slowly a little to the left and right, and the stars drift across once
+every ten minutes. Sun and moon stay in place but sway barely noticeably, and at random times, every 12 to 48 seconds
+and every 30 on average, they move more visibly for 4 seconds: the sun turns its rays a little back and forth, stretches them and lets
+its glow swell; the crescent moon rocks back and forth and grows a little. For more protection, also turn on the
+screensaver's pixel shift in Kiosk Satellite.
 
-Ausgewählt wird er unter **Bildschirmschoner > Bildschirmschoner-Modus** als **Casita-Show (Casita)**,
-auch in einem Zeitplan-Eintrag. Wann er startet, wie hell er ist und wodurch er endet, bestimmt wie immer Kiosk
-Satellite; Widgets und At a Glance liegen wie gewohnt darüber. Ob Tag- oder Nachthimmel, richtet sich nach der
-Tageszeit, nicht nach dem Theme.
+Select it under **Screensaver > Screensaver mode** as **Casita Show (Casita)**, also in a schedule entry. As always,
+Kiosk Satellite decides when it starts, how bright it is and what ends it; widgets and At a Glance sit on top
+of it as usual. Whether the sky is day or night depends on the time of day, not on the theme.
 
-### Nachtruhe
+### Night rest
 
-Nachts schläft Casita meistens: grau, mit geschlossenen Augen und „z“, die aufsteigen. Ab und zu schaut es sich
-mitten in der Pause verschlafen mit halb offenen Augen um und schläft wieder ein. Die Pausen sind viermal so lang
-(im Schnitt mindestens eine Minute), und es kommen nur die leisen Auftritte **Gähnen** und **Sternschnuppe** (die nur am
-Nachthimmel); für sie wacht es dösend auf, spielt sie und schläft wieder ein. Alle anderen Auftritte warten auf den
-Morgen. Bricht die Nacht an, döst Casita langsam ein; morgens wacht es mit einem Hüpfer auf. Ein laufender
-Auftritt spielt noch zu Ende: abends döst es schon zu seinem Schluss ein, morgens hüpft es erst danach. Das Wetter
-bleibt am Himmel wie immer; im Schlaf zeigt Casita seine Stimmung nur leise: im Regen ein trauriger Mund, aber
-keine Tränen, keine Freudenhüpfer, und bei Blitzen zuckt es nur kurz.
+At night Casita mostly sleeps: gray, with closed eyes and rising "z". Now and then, in the middle of a pause, it looks
+around sleepily with half-open eyes and falls asleep again. The pauses are four times as long (at least one minute on
+average), and only the quiet acts **Yawn** and **Shooting star** (the latter only in the night sky) play; for them it
+wakes up drowsily, plays them and falls asleep again. All other acts wait for the morning. When night falls, Casita
+slowly dozes off; in the morning it wakes up with a hop. An act in progress still plays to the end: in the evening it
+already dozes off at its close, in the morning it hops only once the act is over. The weather stays in the sky as always; while
+asleep, Casita shows its mood only quietly: a sad mouth in the rain but no tears, no happy hops, and at lightning it
+only twitches briefly.
 
-Die Nacht richtet sich nach der Uhr und der Zeitzone des Geräts: Standard ist von 22 bis 7 Uhr, auch über Mitternacht
-hinweg. Sind Beginn und Ende gleich oder ist **Nachtruhe** aus, ist Casita rund um die Uhr wach.
+Night rest follows the device's clock and time zone: by default from 22:00 to 7:00, spanning midnight. If start and end
+are the same or **Night rest** is off, Casita is awake around the clock.
 
-Der Bildschirmschoner braucht eine Version von Kiosk Satellite mit nativen Bildschirmschonern. Ältere Versionen bieten
-ihn nicht an und vermerken das im Log des Plugins; der Voice-Skin funktioniert dort trotzdem.
+The screensaver needs a version of Kiosk Satellite with native screensavers. Older versions do not offer it and note
+that in the plugin's log; the voice skin works there all the same.
 
-### Tag und Nacht
+### Day and night
 
-Steht die Sonne über dem Horizont, zeigt der Bildschirmschoner den Taghimmel, sonst den Nachthimmel, bei jedem
-Wetter. Das sagt ihm die **Sonnen-Entität** aus Home Assistant, Standard `sun.sun`, die Home Assistant von sich aus
-anlegt (`above_horizon` oder `below_horizon`). Ist sie leer, nicht erreichbar oder ohne Zustand, nimmt er das Wetter,
-sofern es die Tageszeit verrät (`sunny` nur tags, `clear-night` nur nachts), und sonst die Uhr des Geräts: Tag von 7
-bis 19 Uhr. Die Sternschnuppe kommt nur am Nachthimmel. Mit der [Nachtruhe](#nachtruhe) hat das nichts zu tun: Sie
-bestimmt, wann Casita schläft, nicht, wie der Himmel aussieht.
+When the sun is above the horizon, the screensaver shows the day sky, otherwise the night sky, in any weather. It
+learns this from the Home Assistant **Sun entity**, `sun.sun` by default, which Home Assistant creates by itself
+(`above_horizon` or `below_horizon`). If it is empty, unreachable or has no state, the screensaver goes by the weather
+as far as that gives away the time of day (`sunny` only by day, `clear-night` only by night), and otherwise by the
+device's clock: day from 7:00 to 19:00. The shooting star comes only in the night sky. This has nothing to do with
+[night rest](#night-rest): that decides when Casita sleeps, not what the sky looks like.
 
-### Wetter
+### Weather
 
-Wer in den Einstellungen eine **Wetter-Entität** aus Home Assistant wählt (etwa `weather.forecast_home`), bekommt das
-aktuelle Wetter in den Himmel des Bildschirmschoners, und Casita fühlt mit. Ohne Entität, solange Home Assistant
-nicht erreichbar ist oder die Entität keinen Zustand hat, bleibt es beim Tag- oder Nachthimmel ohne Wetter. Jedes
-Wetter kommt am Tag- wie am Nachthimmel:
+If you pick a Home Assistant **Weather entity** in the settings (say `weather.forecast_home`), the current weather
+appears in the screensaver's sky, and Casita reacts to it. Without an entity, while Home Assistant is unreachable or the
+entity has no state, the day or night sky stays without weather. Every weather appears in both the day and the night sky:
 
-| Wetter in Home Assistant | Himmel | Casita |
+| Weather in Home Assistant | Sky | Casita |
 | --- | --- | --- |
-| `sunny` | klarer Himmel: tags hellblau mit Sonne | fröhlich |
-| `snowy` | Schneeflocken tanzen herab, ein paar helle Wolken | fröhlich, schaut den Flocken nach |
-| `rainy`, `pouring` | dunkle Wolken und Regen, bei `pouring` dichter und kräftiger | traurig |
-| `lightning`, `lightning-rainy` | Gewitter: viele Wolken, Regen, Blitze erhellen den Himmel | traurig, zuckt bei jedem Blitz zusammen |
-| `hail` | Hagelkörner prasseln schnell herab | traurig |
-| `snowy-rainy` | Regen und Schnee gemischt | traurig |
-| `partlycloudy`, `cloudy` | ziehende Wolken, bei `cloudy` mehr und dunklere | wie immer |
-| `fog` | Nebelschwaden ziehen über den unteren Himmel | wie immer |
-| `windy`, `windy-variant` | Windlinien wehen über den Himmel, Wolken ziehen schnell | wie immer |
-| `clear-night` | klarer Himmel: nachts mit Sternen und Mond | wie immer |
+| `sunny` | clear sky: light blue with the sun by day | happy |
+| `snowy` | snowflakes dance down, a few light clouds | happy, watches the flakes |
+| `rainy`, `pouring` | dark clouds and rain, denser and heavier with `pouring` | sad |
+| `lightning`, `lightning-rainy` | thunderstorm: many clouds, rain, lightning lights up the sky | sad, flinches at every flash |
+| `hail` | hailstones pelt down fast | sad |
+| `snowy-rainy` | rain and snow mixed | sad |
+| `partlycloudy`, `cloudy` | drifting clouds, more and darker with `cloudy` | as always |
+| `fog` | banks of fog drift across the lower sky | as always |
+| `windy`, `windy-variant` | wind lines blow across the sky, clouds drift fast | as always |
+| `clear-night` | clear sky: stars and moon by night | as always |
 
-Bei dichten Wolken, Nebel, Regen, Hagel und Schnee scheinen Sonne, Sterne und Mond nur schwach durch, und der Taghimmel
-wird grau; bei leichter Bewölkung (`partlycloudy`) nur wenig, bei Wind gar nicht.
-Tags sind die Wolken weiß bis grau und Regen, Hagel und Wind dunkler, damit sie sich vom hellen Himmel abheben. So zeigt sich die Stimmung:
+With dense clouds, fog, rain, hail and snow, sun, stars and moon shine through only faintly, and the day sky turns
+gray; with light clouds (`partlycloudy`) only a little, with wind not at all.
+By day the clouds are white to gray, and rain, hail and wind are darker so they stand out against the bright sky. This
+is how the mood shows:
 
-| Stimmung | Wie |
+| Mood | How |
 | --- | --- |
-| traurig | ein trauriger Bogen statt des Lächelns, kleinere, müde Augen, die nach unten schauen, Casita sackt etwas zusammen, und alle 8 bis 15 Sekunden kullert eine Träne die Wand hinunter |
-| fröhlich | ein breites, offenes Grinsen, vor Freude zugekniffene Augen („^ ^“) und zwischen den Auftritten alle paar Sekunden ein kleiner Freudenhüpfer |
+| sad | a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags a little, and every 8 to 15 seconds a tear rolls down the wall |
+| happy | a wide, open grin, eyes squeezed shut with joy ("^ ^") and a small happy hop every few seconds between acts |
 
-Die Stimmung blendet weich über, wenn das Wetter wechselt. Die Auftritte spielen bei jedem Wetter weiter; mitten im
-Auftritt bestimmt er, wohin die Augen schauen, und Tränen fließen erst danach wieder.
+The mood blends smoothly when the weather changes. The acts keep playing in any weather; in the middle of an act, the
+act decides where the eyes look, and tears flow again only afterwards.
 
-## Einstellungen
+## Settings
 
-Unter **Einstellungen > Plugin Manager > Casita**:
+Under **Settings > Plugin Manager > Casita**:
 
-| Einstellung | Bedeutung |
+| Setting | Meaning |
 | --- | --- |
-| Farbe von Casita | Standard ist das Blau der S3-Box (`#18BCF2`). Schlafend wird es grau. Gilt für Voice-Skin und Bildschirmschoner. |
-| Gesten | Nur im Voice-Skin: Hüpfen, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen, Schallwellen und „z“. |
+| Casita's color | Default is the ESP32-S3-Box blue (`#18BCF2`). Casita turns gray while asleep. Applies to the voice skin and the screensaver. |
+| Gestures | Voice skin only: hopping, tilting, swaying, nodding and breathing. When off, only eyes, mouth, thought bubbles, sound waves and "z" move. |
 
-In der Gruppe **Bildschirmschoner**:
+In the **Screensaver** group:
 
-| Einstellung | Bedeutung |
+| Setting | Meaning |
 | --- | --- |
-| Pause zwischen den Auftritten | 5 bis 120 Sekunden, Standard 15. Jede Pause ist zufällig bis zu 30 % kürzer oder länger. |
-| Nachtruhe | Standard an. Nachts schläft Casita meistens und wacht nur selten kurz auf (siehe [Nachtruhe](#nachtruhe)). |
-| Nachtruhe ab, Nachtruhe bis | volle Stunden von 0 bis 23 Uhr nach der Uhr des Geräts, Standard 22 und 7 Uhr. Die Nacht darf über Mitternacht gehen; gleiche Stunden heißen keine Nachtruhe. |
-| Plaudern, Nickerchen, Niesen, Tanzen, Gähnen, Salto, Zwinkern, Sternschnuppe, Schluckauf, Staunen, Grübeln, Kickflip, Ollie | je ein Schalter, alle an. Der Bildschirmschoner wählt zufällig unter denen, die an sind; sind alle aus, steht Casita nur ruhig da. Änderungen gelten sofort, ein laufender Auftritt spielt noch zu Ende. |
-| Wetter-Entität | optional, Standard leer. Eine `weather`-Entität aus Home Assistant, deren Wetter der Bildschirmschoner zeigt (siehe [Wetter](#wetter)). Die Auswahl zeigt nur Wetter-Entitäten (ältere Kiosk-Satellite-Versionen zeigen alle; andere als `weather.*` werden ignoriert). |
-| Sonnen-Entität | Standard `sun.sun`. Eine `sun`-Entität aus Home Assistant, nach der der Bildschirmschoner Tag- und Nachthimmel wählt (siehe [Tag und Nacht](#tag-und-nacht)). Leer: nach dem Wetter und der Uhr des Geräts. |
+| Pause between acts | 5 to 120 seconds, default 15. Each pause is randomly up to 30% shorter or longer. |
+| Night rest | On by default. At night Casita mostly sleeps and wakes only rarely and briefly (see [Night rest](#night-rest)). |
+| Night rest starts at, Night rest ends at | an hour of the day from 0 to 23 on the device's clock, by default 22 (22:00) and 7 (7:00). Night rest may span midnight; equal hours mean no night rest. |
+| Chat, Nap, Sneeze, Dance, Yawn, Somersault, Wink, Shooting star, Hiccups, Wow, Ponder, Kickflip, Ollie | one switch each, all on. The screensaver picks at random among those that are on; if all are off, Casita just stands calmly. Changes apply at once; an act in progress still plays to the end. |
+| Weather entity | Optional, empty by default. A Home Assistant `weather` entity whose weather the screensaver shows (see [Weather](#weather)). The picker shows only weather entities (older Kiosk Satellite versions show all; anything other than `weather.*` is ignored). |
+| Sun entity | `sun.sun` by default. A Home Assistant `sun` entity that decides whether the screensaver shows the day or night sky (see [Day and night](#day-and-night)). Empty: by the weather and the device's clock. |
 
-Casita folgt außerdem **Voice Satellite > Darstellung**: *Theme* (Auto, Hell, Dunkel), *Hintergrund*
-(Deckkraft des Vollbild-Hintergrunds, Skin-Standard ist deckend wie bei Nur Stimme), *Overlay-Modus* (Vollbild oder
-angedockt) und *Reaktiver Aktivitätsbalken*. *Textgröße* spielt keine Rolle, weil der Skin keinen Text zeigt.
+Casita also follows **Voice Satellite > Appearance**: *Theme* (Auto, Light, Dark), *Background* (opacity of the
+full-screen background; the skin's default is opaque, as with Voice Only), *Overlay mode* (full screen or docked) and
+*Reactive activity bar*. *Text size* plays no part because the skin shows no text.
 
-Ausgewählt wird der Skin unter **Voice Satellite > Darstellung > Skin für Assistent 1** (oder 2): Casita steht dort
-nach den eingebauten Skins. **Vorschau** zeigt ihn fünf Sekunden lang.
+Select the skin under **Voice Satellite > Appearance > Skin for assistant 1** (or 2): Casita is listed there after the
+built-in skins. **Preview** shows it for five seconds.
 
-## Datenschutz
+## Privacy
 
-Das Plugin liest mit `host.read` nur den Zustand von Voice Satellite, den Sprachpegel und die Darstellungseinstellungen;
-mit `voice.skin` und `overlay` zeichnet es den Voice-Skin. Es bekommt kein Audio. Für
-[Platz für Ergebnisse](#platz-für-ergebnisse) verlangt es `voice.text`: Damit schickt Kiosk Satellite ihm auch, was
-gesagt und geantwortet wurde, soweit **Voice Satellite > Unterhaltung** diese Zeilen zeigt. Das Plugin schaut davon nur
-auf die Namen der aufgerufenen Werkzeuge; Befehl und Antwort liest es nicht, behält nichts und schreibt nichts in den
-Log. Es sendet nichts und braucht kein Netz. Für den Bildschirmschoner verlangt es `screensaver`: Es zeichnet ihn, mehr
-nicht. Ebenfalls mit `host.read` liest es über Kiosk Satellites Verbindung zu Home Assistant den Zustand genau der
-gewählten Sonnen-Entität (etwa `above_horizon`) und, falls gewählt, der Wetter-Entität (etwa `rainy`), sonst nichts aus
-Home Assistant; es ruft keine Dienste auf und schreibt keine Wetterdaten in den Log.
+With `host.read` the plugin reads only Voice Satellite's state, the voice level and the appearance settings; with
+`voice.skin` and `overlay` it draws the voice skin. It gets no audio. For [room for results](#room-for-results) it asks
+for `voice.text`: with it, Kiosk Satellite also sends it what was said and answered, as far as **Voice Satellite >
+Conversation** shows those lines. Of that, the plugin looks only at the names of the tools called; it does not read
+the command or the answer, keeps nothing and writes nothing to the log. It sends nothing and needs no network. For the
+screensaver it asks for `screensaver`: it draws it, nothing more. Also with `host.read`, through Kiosk Satellite's
+connection to Home Assistant, it reads the state of exactly the chosen sun entity (such as `above_horizon`) and, if
+chosen, the weather entity (such as `rainy`), and nothing else from Home Assistant; it calls no services and writes no
+weather data to the log.
 
 ## Installation
 
-### Community Plugins (empfohlen)
+### Community Plugins (recommended)
 
-Casita steht in den [Community Plugins](https://kiosksatellite.com/plugins/). Der Knopf öffnet es in deinem Kiosk
-Satellite zum Installieren:
+Casita is listed in [Community Plugins](https://kiosksatellite.com/plugins/). The button opens it in your Kiosk
+Satellite for installation:
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=thomasschulze/casita-skin)
 
-Oder in Kiosk Satellite unter **Einstellungen > Plugin Manager > Plugins durchsuchen** (*Browse plugins*) nach `Casita` suchen.
+Or search for `Casita` in Kiosk Satellite under **Settings > Plugin Manager > Browse plugins**.
 
-### Manuell
+### Manual
 
-1. In Kiosk Satellite **Einstellungen > Plugin Manager** öffnen und **Plugins aktivieren** einschalten.
-2. **Plugin hinzufügen** wählen, `https://github.com/thomasschulze/casita-skin` einfügen und **Vorschau** (*Preview*) wählen.
-3. Das Plugin prüfen, **Vertrauen und installieren** (*Trust and install*) wählen und es einschalten.
+1. Open **Settings > Plugin Manager** in Kiosk Satellite and turn on **Enable Plugins**.
+2. Choose **Add plugin**, paste `https://github.com/thomasschulze/casita-skin` and choose **Preview**.
+3. Review the plugin, choose **Trust and install** and turn it on.
 
-Danach unter **Voice Satellite > Darstellung > Skin für Assistent 1** (oder 2) den Skin **Casita** wählen und unter
-**Bildschirmschoner > Bildschirmschoner-Modus** die **Casita-Show (Casita)**. Kiosk Satellite aktualisiert Plugins
-nicht von selbst: Für eine neue Version das Repository noch einmal in der Vorschau öffnen und das neue Release
-installieren; die Einstellungen bleiben dabei erhalten.
+Then choose the skin **Casita** under **Voice Satellite > Appearance > Skin for assistant 1** (or 2) and the
+**Casita Show (Casita)** under **Screensaver > Screensaver mode**. Kiosk Satellite does not update plugins on its own:
+for a new version, open the repository in the preview again and install the new release; your settings are kept.
 
-### Als ZIP (zum Testen)
+### As a ZIP (for testing)
 
-Unter **Plugin Manager > Entwicklerwerkzeuge > Aus ZIP installieren** lässt sich eine selbst gebaute ZIP
-(`dist/casita-voice-skin-<version>.zip`, siehe unten) direkt installieren. Ein aus GitHub installiertes Casita kann
-sie nicht ersetzen; das muss vorher deinstalliert werden, wobei seine Einstellungen verloren gehen.
+Under **Plugin Manager > Developer tools > Install from ZIP** you can install a self-built ZIP
+(`dist/casita-voice-skin-<version>.zip`, see below) directly. It cannot replace a Casita installed from GitHub; that
+one has to be uninstalled first, and its settings are lost.
 
-Benötigt Kiosk Satellite 2026.11.14 oder neuer und Android 7.0 (API 24) oder neuer.
+Needs Kiosk Satellite 2026.11.14 or newer and Android 7.0 (API 24) or newer.
 
-## Bauen und testen
+## Build and test
 
-Python 3, JDK 17 oder neuer und ein Android SDK mit Plattform und Build-Tools (`ANDROID_HOME` setzen):
+Python 3, JDK 17 or newer and an Android SDK with a platform and build-tools (set `ANDROID_HOME`):
 
 ```sh
 python3 tools/test.py
 python3 tools/build.py --android-platform 35
 ```
 
-`tools/render_preview.py` zeichnet Casita ohne Gerät mit Java2D: einen Kontaktbogen aller Zustände und ein GIF
-einer ganzen Sprachrunde nach `dist/preview/`, dazu das Vorschaubild `assets/voice-skin.webp` und das Icon
-`assets/icon.png`. Für den Bildschirmschoner kommen ein Kontaktbogen aller Auftritte mit einer letzten Reihe für die
-Nachtruhe (`dist/preview/screensaver-acts.png`), einer aller Wetter mit der Stimmung von Casita
-(`dist/preview/screensaver-weather.png`), einer von Sonne und Mond in Bewegung im Quer- und Hochformat
-(`dist/preview/screensaver-sky.png`), ein GIF mehrerer Auftritte mit gekürzten Pausen (`dist/preview/screensaver.gif`),
-ein GIF nur vom Ollie (`dist/preview/new-acts.gif`) und das Bild `docs/screensaver.webp` für diese Seite dazu; es liegt nicht unter `assets/`, damit es nicht ins Paket
-wandert (braucht Pillow).
+`tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states and a GIF of a
+whole voice turn to `dist/preview/`, plus the thumbnail `assets/voice-skin.webp` and the icon `assets/icon.png`. For
+the screensaver it adds a contact sheet of all acts with a last row for night rest (`dist/preview/screensaver-acts.png`),
+one of all weathers with Casita's mood (`dist/preview/screensaver-weather.png`), one of the sun and moon in motion in
+landscape and portrait (`dist/preview/screensaver-sky.png`), a GIF of several acts with shortened pauses
+(`dist/preview/screensaver.gif`), a GIF of the ollie alone (`dist/preview/new-acts.gif`) and the picture
+`docs/screensaver.webp` for this page; it does not live under `assets/` so that it stays out of the package (needs
+Pillow).
 
-## Aufbau
+## Structure
 
-| Paket | Aufgabe |
+| Package | Job |
 | --- | --- |
-| `animation` | reines Java, ohne Android: Zustände, Gesten je Zustand, Blinzeln, Hüpfer, Aufhorchen bei einer Rückfrage (`PerkUp`), Nicken, Pegelhülle, künstliche Silben; ergibt je Bild eine `Pose`, deren Beigaben (Schallwellen, Denkblasen, „z“, Noten, Herzchen, Träne, Sternchen, Dampf, Schweiß, Glühbirne) je ein `Accent` sind und das Skateboard ein `Skateboard`. Für den Bildschirmschoner die Auftritte (`Trick` mit dem Schlüssel ihres Schalters, je eine `Act`), `ShowSchedule` für Pausen und Zufall, `MoodOverlay` für die Stimmung je `Weather`, `Daylight` für Tag oder Nacht, `Lightning` für die Blitze, `SkyBodyMotion` für die Bewegung von Sonne und Mond und `ShowAnimator`, der je Bild einen `ShowFrame` ergibt und nachts mit `NightRest` die Nachtruhe spielt (Programm aus `ShowProgram.forNightRest`); `StepAside` lässt den Voice-Skin weich zur Seite gleiten und zurück |
-| `render` | zeichnet eine `Pose` über die Schnittstelle `Painter`, unabhängig von der Zeichenbibliothek, mit Herzchen, Noten, Sternchen, Dampf, Schweiß und Glühbirne für den Bildschirmschoner, `SkateboardRenderer` zeichnet das Brett von der Seite, auch mitten im Kickflip oder schräg im Ollie; `ShowScene` zeichnet ihn mit Tag- (`DaySky`) oder Sternenhimmel, Sonne (`Sun`) oder Mond (`Moon`) an ihrem gemeinsamen Platz (`SkyBodyPlace`) und Sternschnuppe, `WeatherLook` sagt in einer Tabelle, wie jedes Wetter tags und nachts aussieht, `WeatherTint` gibt seine Farben, und `WeatherLayers` zeichnet es (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` setzt Casita in einen Rahmen, `PanelClearance` kennt den Platz neben dem Ergebnis von Kiosk Satellite |
-| `skin` | folgt Voice Satellite über das Plugin-SDK, hält den aktuellen Zustand und zeigt oder versteckt das Overlay; `SpeechOnset` erkennt am Pegel, wann die Antwort zu hören ist; `ResultPanelForecast` sagt an den Werkzeugen einer Runde voraus, ob Kiosk Satellite ein Ergebnis zeigt; `SkinSettings` hält Farbe und Gesten, die Farbe gilt auch für den Bildschirmschoner |
-| `screensaver` | ohne Android: bietet den Bildschirmschoner Kiosk Satellite an, auch auf älteren Versionen ohne Absturz; `ShowSettings` liest seine Einstellungen, `NightHours` hält die Stunden der Nachtruhe, `DeviceClock` liest die Uhrzeit des Geräts, `WeatherFeed` und `SunFeed` folgen der gewählten Wetter- und Sonnen-Entität (beide über `EntityFeed`), `DaylightSource` entscheidet zwischen Tag und Nacht, `ShowFrameSource` reicht alles an seine Animation weiter |
-| `android` | `Painter` auf einem Android-`Canvas`, die Views und die beiden Overlay-Looks, die View des Bildschirmschoners |
+| `animation` | plain Java, without Android: states, gestures per state, blinking, hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables; yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent` and the skateboard a `Skateboard`. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`), `ShowSchedule` for pauses and randomness, `MoodOverlay` for the mood per `Weather`, `Daylight` for day or night, `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame and plays night rest with `NightRest` at night (program from `ShowProgram.forNightRest`); `StepAside` lets the voice skin glide smoothly aside and back |
+| `render` | draws a `Pose` through the `Painter` interface, independent of the drawing library, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `ShowScene` draws the screensaver with the day (`DaySky`) or starry sky, sun (`Sun`) or moon (`Moon`) at their shared spot (`SkyBodyPlace`) and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
+| `skin` | follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color and gestures, and the color applies to the screensaver too |
+| `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `WeatherFeed` and `SunFeed` follow the chosen weather and sun entity (both through `EntityFeed`), `DaylightSource` decides between day and night, `ShowFrameSource` passes everything on to its animation |
+| `android` | `Painter` on an Android `Canvas`, the views and the two overlay looks, the screensaver's view |
 
-`CasitaPlugin` setzt die Teile nur zusammen. Die Tests unter `tests/` laufen ohne Gerät.
+`CasitaPlugin` only wires the parts together. The tests under `tests/` run without a device.
 
-## Herkunft und Lizenz
+## Origin and license
 
-Name und Stil von Casita sind dem Haus „Casita“ der ESPHome-Firmware
-[wake-word-voice-assistants](https://github.com/esphome/wake-word-voice-assistants) für die ESP32-S3-Box nachempfunden
-(Apache-2.0). Die Figur wird vollständig im Code gezeichnet, es werden keine Bilder daraus verwendet. Dieses Plugin
-steht in keiner Verbindung zu Home Assistant, ESPHome, Espressif oder Kiosk Satellite.
+Casita's name and style follow the house "Casita" of the ESPHome firmware
+[wake-word-voice-assistants](https://github.com/esphome/wake-word-voice-assistants) for the ESP32-S3-Box
+(Apache-2.0). The figure is drawn entirely in code; no images from it are used. This plugin is not affiliated with
+Home Assistant, ESPHome, Espressif or Kiosk Satellite.
 
-Das Plugin, das SDK unter `sdk/` und die Werkzeuge unter `tools/` (aus der
-[Plugin-Vorlage](https://github.com/jxlarrea/kiosk-satellite-plugins)) stehen unter der [Apache-2.0](LICENSE).
+The plugin, the SDK under `sdk/` and the tools under `tools/` (from the
+[plugin template](https://github.com/jxlarrea/kiosk-satellite-plugins)) are licensed under [Apache-2.0](LICENSE).

@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "casita-voice-skin",
   "name": "Casita",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.casita.CasitaPlugin",
-  "description": "Ein Voice-Skin mit Casita, einem animierten Haus im Stil der ESP32-S3-Box: ohne Text wie Nur Stimme. Es hört mit großen Augen zu, horcht bei einer Rückfrage sichtbar auf, denkt mit Denkblasen nach, bewegt beim Sprechen den Mund zur Antwort, nickt, blinzelt und schläft, solange Voice Satellite aus ist. Zeigt Kiosk Satellite ein Ergebnis wie Bilder, Videos, Wetter oder Kurse, rückt es zur Seite. Dazu ein Bildschirmschoner, die Casita-Show, in dem Casita genauso groß wie im Voice-Skin tagsüber unter der Sonne und nachts unter Sternen schwebt und zwischendurch zufällig einstellbare Auftritte hat: plaudern, Nickerchen, niesen, tanzen, gähnen, Salto, zwinkern, Sternschnuppe, Schluckauf, staunen, grübeln, Kickflip und Ollie. Mit einer Wetter-Entität zeigt der Himmel das Wetter, und Casita fühlt mit: traurig im Regen, fröhlich bei Sonne und Schnee. Nachts schläft es meistens.",
+  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, visibly perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver, the Casita Show: Casita floats at the same size as in the voice skin, under the sun by day and under the stars by night, and now and then performs a random act. Each act can be turned on or off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip and ollie. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy with sun and snow. At night it mostly sleeps.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -23,186 +23,184 @@
     {
       "key": "houseColor",
       "type": "color",
-      "title": "Farbe von Casita",
+      "title": "Casita's color",
       "default": "#18BCF2",
-      "description": "Die Farbe von Casita im Voice-Skin und im Bildschirmschoner. Das Blau der ESP32-S3-Box ist voreingestellt. Schläft es, wird es grau."
+      "description": "Casita's color in the voice skin and the screensaver. The ESP32-S3-Box blue is the default. Casita turns gray while asleep."
     },
     {
       "key": "gestures",
       "type": "boolean",
-      "title": "Gesten",
+      "title": "Gestures",
       "default": true,
-      "description": "Im Voice-Skin: Hüpfen beim Aufwachen und bei einer Rückfrage, Neigen, Wiegen, Nicken und Atmen. Aus bewegen sich nur Augen, Mund, Denkblasen, Schallwellen und „z“. Der Bildschirmschoner hat eigene Schalter."
+      "description": "In the voice skin: hopping on wake-up and at a follow-up question, tilting, swaying, nodding and breathing. When off, only the eyes, mouth, thought bubbles, sound waves and \"z\" move. The screensaver has its own switches."
     },
     {
       "key": "saverPause",
       "type": "number",
-      "title": "Pause zwischen den Auftritten",
-      "group": "Bildschirmschoner",
+      "title": "Pause between acts",
+      "group": "Screensaver",
       "default": 15,
       "min": 5,
       "max": 120,
       "step": 5,
       "unit": "s",
-      "description": "So lange steht Casita ungefähr ruhig da, atmet, blinzelt und schaut sich um, bevor der nächste Auftritt kommt. Jede Pause ist zufällig etwas kürzer oder länger."
+      "description": "Roughly how long Casita stands calmly, breathing, blinking and looking around, before the next act. Each pause is randomly a little shorter or longer."
     },
     {
       "key": "nightRest",
       "type": "boolean",
-      "title": "Nachtruhe",
-      "group": "Bildschirmschoner",
+      "title": "Night rest",
+      "group": "Screensaver",
       "default": true,
-      "description": "Nachts schläft Casita meistens und wacht nur selten kurz auf: zum Gähnen, für eine Sternschnuppe oder um sich verschlafen umzuschauen. Die Pausen sind dann viermal so lang, im Schnitt aber mindestens eine Minute. Morgens wacht es mit einem Hüpfer auf."
+      "description": "At night Casita mostly sleeps and wakes only rarely and briefly: to yawn, for a shooting star or to look around sleepily. The pauses are then four times as long, but at least one minute on average. In the morning it wakes up with a hop."
     },
     {
       "key": "nightFrom",
       "type": "number",
-      "title": "Nachtruhe ab",
-      "group": "Bildschirmschoner",
+      "title": "Night rest starts at",
+      "group": "Screensaver",
       "default": 22,
       "min": 0,
       "max": 23,
       "step": 1,
-      "unit": "Uhr",
-      "description": "Ab dieser vollen Stunde nach der Uhr des Geräts beginnt die Nachtruhe."
+      "description": "The hour of the day, on the device's clock, at which night rest begins, e.g. 22 for 22:00."
     },
     {
       "key": "nightUntil",
       "type": "number",
-      "title": "Nachtruhe bis",
-      "group": "Bildschirmschoner",
+      "title": "Night rest ends at",
+      "group": "Screensaver",
       "default": 7,
       "min": 0,
       "max": 23,
       "step": 1,
-      "unit": "Uhr",
-      "description": "Bis zu dieser vollen Stunde dauert die Nachtruhe, auch über Mitternacht hinweg. Sind beide Stunden gleich, gibt es keine Nachtruhe."
+      "description": "The hour of the day, on the device's clock, at which night rest ends, e.g. 7 for 7:00. Night rest may span midnight. If both hours are the same, there is no night rest."
     },
     {
       "key": "actChat",
       "type": "boolean",
-      "title": "Plaudern",
-      "group": "Bildschirmschoner",
+      "title": "Chat",
+      "group": "Screensaver",
       "default": true,
-      "description": "Hört zu, denkt mit Denkblasen nach und plaudert, so wie im Voice-Skin."
+      "description": "Listens, thinks with thought bubbles and chats, just like in the voice skin."
     },
     {
       "key": "actNap",
       "type": "boolean",
-      "title": "Nickerchen",
-      "group": "Bildschirmschoner",
+      "title": "Nap",
+      "group": "Screensaver",
       "default": true,
-      "description": "Schläft grau mit „z“ ein, döst kurz und wacht mit einem Hüpfer auf."
+      "description": "Falls asleep gray with \"z\", dozes briefly and wakes up with a hop."
     },
     {
       "key": "actSneeze",
       "type": "boolean",
-      "title": "Niesen",
-      "group": "Bildschirmschoner",
+      "title": "Sneeze",
+      "group": "Screensaver",
       "default": true,
-      "description": "Holt Luft, „hatschi“ nach vorn, und schüttelt sich."
+      "description": "Draws a breath, sneezes forward with an \"achoo!\" and shakes itself off."
     },
     {
       "key": "actDance",
       "type": "boolean",
-      "title": "Tanzen",
-      "group": "Bildschirmschoner",
+      "title": "Dance",
+      "group": "Screensaver",
       "default": true,
-      "description": "Wippt und wiegt sich im Takt, Musiknoten steigen auf."
+      "description": "Bobs and sways to the beat while music notes rise."
     },
     {
       "key": "actYawn",
       "type": "boolean",
-      "title": "Gähnen",
-      "group": "Bildschirmschoner",
+      "title": "Yawn",
+      "group": "Screensaver",
       "default": true,
-      "description": "Streckt sich mit großem, rundem Mund und geschlossenen Augen."
+      "description": "Stretches with a big, round mouth and closed eyes."
     },
     {
       "key": "actFlip",
       "type": "boolean",
-      "title": "Salto",
-      "group": "Bildschirmschoner",
+      "title": "Somersault",
+      "group": "Screensaver",
       "default": true,
-      "description": "Geht in die Knie, springt einen Salto und landet gestaucht."
+      "description": "Crouches, does a somersault and lands squashed."
     },
     {
       "key": "actWink",
       "type": "boolean",
-      "title": "Zwinkern",
-      "group": "Bildschirmschoner",
+      "title": "Wink",
+      "group": "Screensaver",
       "default": true,
-      "description": "Schaut dich an, zwinkert und schickt Herzchen."
+      "description": "Looks at you, winks and sends little hearts."
     },
     {
       "key": "actShootingStar",
       "type": "boolean",
-      "title": "Sternschnuppe",
-      "group": "Bildschirmschoner",
+      "title": "Shooting star",
+      "group": "Screensaver",
       "default": true,
-      "description": "Eine Sternschnuppe fliegt vorbei, Casita schaut ihr nach und wünscht sich was."
+      "description": "A shooting star flies by; Casita watches it and makes a wish."
     },
     {
       "key": "actHiccup",
       "type": "boolean",
-      "title": "Schluckauf",
-      "group": "Bildschirmschoner",
+      "title": "Hiccups",
+      "group": "Screensaver",
       "default": true,
-      "description": "Hüpft ein paar Mal plötzlich hoch, mit großen Augen."
+      "description": "Hops up suddenly a few times, with big eyes."
     },
     {
       "key": "actWow",
       "type": "boolean",
-      "title": "Staunen",
-      "group": "Bildschirmschoner",
+      "title": "Wow",
+      "group": "Screensaver",
       "default": true,
-      "description": "„Wow!“: Hüpft vor Staunen, macht riesige Augen und einen runden Mund, und um das Dach funkeln kleine Sterne."
+      "description": "\"Wow!\": hops in amazement, makes huge eyes and a round mouth, and golden sparkles twinkle around the roof."
     },
     {
       "key": "actPonder",
       "type": "boolean",
-      "title": "Grübeln",
-      "group": "Bildschirmschoner",
+      "title": "Ponder",
+      "group": "Screensaver",
       "default": true,
-      "description": "Denkt ganz angestrengt nach, schwitzt, presst und dampft aus dem Dach, bis eine Glühbirne aufleuchtet: Aha!"
+      "description": "Thinks really hard, sweats, scrunches up and steams from the roof until a light bulb lights up: aha!"
     },
     {
       "key": "actKickflip",
       "type": "boolean",
       "title": "Kickflip",
-      "group": "Bildschirmschoner",
+      "group": "Screensaver",
       "default": true,
-      "description": "Springt auf ein Skateboard, rollt hin und her und springt einen Kickflip: Das Brett dreht sich unter ihm einmal um sich selbst."
+      "description": "Jumps onto a skateboard, rolls back and forth and does a kickflip: the board spins a full turn beneath it."
     },
     {
       "key": "actOllie",
       "type": "boolean",
       "title": "Ollie",
-      "group": "Bildschirmschoner",
+      "group": "Screensaver",
       "default": true,
-      "description": "Springt auf ein Skateboard, rollt hin und her und springt einen Ollie: Das Brett kippt mit der Nase nach oben und fliegt, wie an ihm festgeklebt, mit in die Höhe."
+      "description": "Jumps onto a skateboard, rolls back and forth and pops an ollie: the board tips nose up and flies up with Casita, as if glued to it."
     },
     {
       "key": "weatherEntity",
       "type": "entity",
-      "title": "Wetter-Entität",
-      "group": "Bildschirmschoner",
+      "title": "Weather entity",
+      "group": "Screensaver",
       "default": "",
       "domains": [
         "weather"
       ],
-      "description": "Optional eine Wetter-Entität aus Home Assistant, etwa weather.forecast_home. Dann zeigt der Bildschirmschoner das aktuelle Wetter am Tag- wie am Nachthimmel: Sonne, Wolken, Nebel, Wind, Regen, Gewitter, Hagel oder Schnee. Casita fühlt mit, ist bei Regen traurig und freut sich über Sonne und Schnee. Leer lassen für den Himmel ohne Wetter."
+      "description": "Optional. A Home Assistant weather entity, such as weather.forecast_home. The screensaver then shows the current weather in both the day and the night sky: sun, clouds, fog, wind, rain, thunderstorms, hail or snow. Casita feels it: sad in the rain, happy about sun and snow. Leave empty for a sky without weather."
     },
     {
       "key": "sunEntity",
       "type": "entity",
-      "title": "Sonnen-Entität",
-      "group": "Bildschirmschoner",
+      "title": "Sun entity",
+      "group": "Screensaver",
       "default": "sun.sun",
       "domains": [
         "sun"
       ],
-      "description": "Die Sonne aus Home Assistant, Standard sun.sun. Steht sie über dem Horizont, zeigt der Bildschirmschoner den Taghimmel, sonst den Nachthimmel, bei jedem Wetter. Ohne sie richtet sich der Himmel nach dem Wetter (sunny oder clear-night) und sonst nach der Uhr des Geräts: Tag von 7 bis 19 Uhr."
+      "description": "The Home Assistant sun entity, sun.sun by default. While the sun is above the horizon, the screensaver shows the day sky, otherwise the night sky, in any weather. Without it, the sky follows the weather (sunny or clear-night), and otherwise the device's clock: day from 7:00 to 19:00."
     }
   ]
 }
