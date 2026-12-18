@@ -161,6 +161,14 @@ public final class ShowScheduleTest {
             previous = cue.trick();
         }
         assert starsSeen : "then the shooting star comes";
+
+        ShowSchedule twilight = schedule(8, program(5000, Trick.SHOOTING_STAR));
+        twilight.setSun(SunPosition.setting(-1.5f));
+        for (ms = 0; ms < 60_000; ms += 50) assert twilight.cueAt(ms).isRest() : "after sunset, but no stars yet: only rests";
+        twilight.setSun(SunPosition.setting(-8));
+        boolean wished = false;
+        for (long end = ms + 30_000; ms < end; ms += 50) wished |= !twilight.cueAt(ms).isRest();
+        assert wished : "once the stars are out the shooting star comes";
     }
 
     static void theUsualShowLeavesOutWhatNeedsMusic() {

@@ -11,11 +11,9 @@ import java.util.Set;
 
 public final class ShowAnimatorTest {
     public static void main(String[] args) {
-        restsAllAlongWithoutActs();
-        startsOverAfterALongGap();
-        byDayNoShootingStar();
-        theSunStandsAtOnceAtFirstThenGlides();
-        noShootingStarBeforeTheStarsAreOut();
+        theFrameCarriesTheCuesActSunAndClock();
+        refusesMissingSettings();
+        byDayTheFrameShowsTheDaysSky();
         everyActStartsAndEndsAtRest();
         theStagePlaysAnyActOnItsOwn();
         flipTurnsAFullCircleAboutTheMiddle();
@@ -32,9 +30,6 @@ public final class ShowAnimatorTest {
         moonwalkGlidesBackAndForthOnItsToes();
         dancePartysMoonwalkStepsOnLegs();
         danceMovesLeaveThePoseAloneAtNoStrength();
-        withMusicItPlaysOnlyTheDances();
-        musicStartingDuringARestCutsTheRestShort();
-        aDanceUnderWayEndsWhenTheMusicStops();
         withoutDancesMusicChangesNothing();
         theNightRestSleepsThroughTheMusic();
         bopsToTheMusicBetweenTheActsWithoutJumps();
@@ -48,94 +43,53 @@ public final class ShowAnimatorTest {
         System.out.println("ShowAnimatorTest passed");
     }
 
-    static void restsAllAlongWithoutActs() {
-        ShowAnimator animator = new ShowAnimator(new Random(3));
-        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 5000));
-        for (long ms = 0; ms < 120_000; ms += 50) assert !animator.frameAt(ms).trick().isPresent();
-    }
-
-    static void startsOverAfterALongGap() {
-        ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK), 5000);
+    static void theFrameCarriesTheCuesActSunAndClock() {
+        assert new ShowAnimator(new Random(5)).frameAt(0).sun() == SunPosition.TYPICAL_NIGHT : "the night's sun at first";
         ShowAnimator animator = new ShowAnimator(new Random(5));
-        animator.setProgram(program);
+        animator.setProgram(new ShowProgram(EnumSet.of(Trick.WINK), 5000));
+        SunPosition dawn = SunPosition.rising(-6), noon = SunPosition.setting(40);
+        animator.setSun(dawn);
         long at = 0;
-        while (!animator.frameAt(at).trick().isPresent()) at += 16;
+        ShowFrame frame;
+        while (!(frame = animator.frameAt(at)).trick().isPresent()) at += 16;
+        assert frame.trick().get() == Trick.WINK && Math.abs(frame.seconds() - at / 1000f) < 1e-3f : "the act and the show's clock: " + frame.seconds();
+        assert frame.sun().equals(dawn) && frame.daylight() == Daylight.NIGHT : "the sun as shown: " + frame.sun();
+        animator.setSun(noon);
+        ShowFrame soon = animator.frameAt(at + 500);
+        assert soon.sun().elevation() > dawn.elevation() && soon.sun().elevation() < noon.elevation() : "the sun on its way: " + soon.sun();
         ShowFrame later = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1000);
         assert !later.trick().isPresent() && later.seconds() == 0 : "after a long gap the show and its clock start over with a rest";
+        assert later.sun().equals(noon) && later.daylight() == Daylight.DAY : "the sun stands where it should: " + later.sun();
         ShowFrame next = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1016);
-        assert !next.trick().isPresent() && Math.abs(next.seconds() - 0.016f) < 1e-4f : "0 ms into that rest, then on";
+        assert Math.abs(next.seconds() - 0.016f) < 1e-4f : "then the clock runs on";
     }
 
-    static void byDayNoShootingStar() {
+    static void refusesMissingSettings() {
+        ShowAnimator animator = new ShowAnimator(new Random(1));
+        for (Runnable bad : Arrays.<Runnable>asList(() -> animator.setProgram(null), () -> animator.setWeather(null),
+                () -> animator.setSun(null), () -> animator.setDaylight(null))) {
+            try {
+                bad.run();
+                assert false : "refused";
+            } catch (IllegalArgumentException expected) {
+                // as it should
+            }
+        }
+    }
+
+    static void byDayTheFrameShowsTheDaysSky() {
         ShowAnimator rainyDay = new ShowAnimator(new Random(8));
-        rainyDay.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 5000));
         rainyDay.setWeather(Weather.RAIN);
         rainyDay.setDaylight(Daylight.DAY);
-        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
-        for (long ms = 0; ms < 30 * 60_000L; ms += 50) {
+        for (long ms = 0; ms < 60_000L; ms += 50) {
             ShowFrame frame = rainyDay.frameAt(ms);
             assert frame.daylight() == Daylight.DAY && frame.weather() == Weather.RAIN : "the day's sky, whatever the weather";
-            frame.trick().ifPresent(played::add);
+            assert frame.sun().equals(SunPosition.TYPICAL_DAY) : "the typical day's sun: " + frame.sun();
         }
-        assert !played.contains(Trick.SHOOTING_STAR) : "no wishing on a star the day sky does not show";
-        assert !played.contains(Trick.DANCE_PARTY) : "no dance party without music";
-        assert played.size() == Trick.values().length - 2 : "every other act plays by day: " + played;
-
-        ShowAnimator onlyStars = new ShowAnimator(new Random(8));
-        onlyStars.setProgram(new ShowProgram(EnumSet.of(Trick.SHOOTING_STAR), 5000));
-        onlyStars.setDaylight(Daylight.DAY);
-        long ms = 0;
-        for (; ms < 60_000; ms += 50) assert !onlyStars.frameAt(ms).trick().isPresent() : "by day it only rests";
-        onlyStars.setDaylight(Daylight.NIGHT);
-        boolean wished = false;
-        for (long end = ms + 30_000; ms < end; ms += 50) wished |= onlyStars.frameAt(ms).trick().isPresent();
-        assert wished : "at night the shooting star comes";
-        assert Trick.SHOOTING_STAR.needsNightSky() && !Trick.DANCE.needsNightSky();
         assert new ShowAnimator(new Random(1)).frameAt(0).daylight() == Daylight.NIGHT : "night at first";
-        try {
-            onlyStars.setDaylight(null);
-            assert false : "daylight is required";
-        } catch (IllegalArgumentException expected) {
-            // as it should
-        }
     }
 
     /** Just after sunset, at -1.5 degrees, the sky is still light: the shooting star waits until the stars are out at dusk. */
-    static void noShootingStarBeforeTheStarsAreOut() {
-        ShowAnimator onlyStars = new ShowAnimator(new Random(8));
-        onlyStars.setProgram(new ShowProgram(EnumSet.of(Trick.SHOOTING_STAR), 5000));
-        onlyStars.setSun(SunPosition.setting(-1.5f));
-        long ms = 0;
-        for (; ms < 60_000; ms += 50) {
-            ShowFrame frame = onlyStars.frameAt(ms);
-            assert frame.daylight() == Daylight.NIGHT && !frame.trick().isPresent() : "after sunset, but no stars yet: it only rests";
-        }
-        onlyStars.setSun(SunPosition.setting(-8));
-        boolean wished = false;
-        for (long end = ms + 30_000; ms < end; ms += 50) wished |= onlyStars.frameAt(ms).trick().isPresent();
-        assert wished : "once the stars are out the shooting star comes";
-    }
-
-    static void theSunStandsAtOnceAtFirstThenGlides() {
-        ShowAnimator animator = new ShowAnimator(new Random(4));
-        assert animator.frameAt(0).sun() == SunPosition.TYPICAL_NIGHT : "the night's sun at first";
-        SunPosition dawn = SunPosition.rising(-6), noon = SunPosition.setting(40);
-        animator = new ShowAnimator(new Random(4));
-        animator.setSun(dawn);
-        assert animator.frameAt(0).sun().equals(dawn) : "where the show starts, the sun stands at once";
-        animator.setSun(noon);
-        ShowFrame soon = animator.frameAt(500);
-        assert soon.sun().elevation() > dawn.elevation() && soon.sun().elevation() < noon.elevation() : "on its way: " + soon.sun();
-        ShowFrame later = animator.frameAt(10_000);
-        assert Math.abs(later.sun().elevation() - noon.elevation()) < 0.01f && later.daylight() == Daylight.DAY : "there: " + later.sun();
-        try {
-            animator.setSun(null);
-            assert false : "the sun is required";
-        } catch (IllegalArgumentException expected) {
-            // as it should
-        }
-    }
-
     static void theStagePlaysAnyActOnItsOwn() {
         for (Trick trick : Trick.values()) {
             ActStage stage = new ActStage(trick, new Random(2), 16);
@@ -519,77 +473,18 @@ public final class ShowAnimatorTest {
         }
     }
 
-    static void withMusicItPlaysOnlyTheDances() {
-        ShowAnimator animator = new ShowAnimator(new Random(11));
-        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
-        animator.setMusicPlaying(true);
-        List<Trick> played = new ArrayList<>();
-        List<Long> rests = new ArrayList<>();
-        Trick previous = null;
-        long restFrom = 0;
-        for (long ms = 0; ms < 10 * 60_000L; ms += 50) {
-            Trick now = animator.frameAt(ms).trick().orElse(null);
-            if (now != null && now != previous) {
-                played.add(now);
-                if (previous == null && restFrom > 0) rests.add(ms - restFrom);
-            }
-            if (now == null && previous != null) restFrom = ms;
-            previous = now;
-        }
-        assert EnumSet.copyOf(played).equals(dances()) : "only the dances, all of them: " + played;
-        for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "they take turns: " + played;
-        // A quarter of 15 seconds, give or take 30%.
-        for (long rest : rests) assert rest >= 2600 && rest <= 4950 : "short rests: " + rests;
-    }
-
-    static void musicStartingDuringARestCutsTheRestShort() {
-        ShowAnimator animator = new ShowAnimator(new Random(12));
-        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 60_000));
-        long ms = 0;
-        for (; ms < 10_000; ms += 16) assert !animator.frameAt(ms).trick().isPresent() : "the first rest lasts 42 seconds or more";
-        animator.setMusicPlaying(true);
-        long musicFrom = ms;
-        Trick first = null;
-        for (; first == null && ms < musicFrom + 60_000; ms += 16) first = animator.frameAt(ms).trick().orElse(null);
-        assert first != null && first.musicRole().dances() : "a dance follows: " + first;
-        assert ms - musicFrom <= 15_000 * 13 / 10 + 50 : "after a rest a quarter as long: " + (ms - musicFrom);
-    }
-
-    static void aDanceUnderWayEndsWhenTheMusicStops() {
-        ShowAnimator animator = new ShowAnimator(new Random(13));
-        animator.setProgram(new ShowProgram(EnumSet.of(Trick.DANCE_PARTY, Trick.WINK), 5000));
-        animator.setMusicPlaying(true);
-        long ms = 0;
-        while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
-        long started = ms;
-        for (long end = ms + Trick.DANCE_PARTY.durationMillis() / 2; ms < end; ms += 16) animator.frameAt(ms);
-        animator.setMusicPlaying(false);
-        for (; ms < started + Trick.DANCE_PARTY.durationMillis() - 16; ms += 16) {
-            assert animator.frameAt(ms).trick().equals(java.util.Optional.of(Trick.DANCE_PARTY)) : "the dance plays to its end";
-        }
-        while (animator.frameAt(ms).trick().isPresent()) ms += 16;
-        assert ms - started <= Trick.DANCE_PARTY.durationMillis() + 16 : "and ends on time";
-        java.util.Set<Trick> after = EnumSet.noneOf(Trick.class);
-        for (long end = ms + 5 * 60_000L; ms < end; ms += 50) animator.frameAt(ms).trick().ifPresent(after::add);
-        assert after.equals(EnumSet.of(Trick.WINK)) : "then no dance party without music: " + after;
-    }
-
     static void withoutDancesMusicChangesNothing() {
         ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK, Trick.FLIP), 5000);
         // The same show with and without music, frame for frame: the same acts at the same times, and no bopping.
         ShowAnimator music = new ShowAnimator(new Random(14)), silence = new ShowAnimator(new Random(14));
         music.setProgram(program);
         silence.setProgram(program);
-        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
         for (long ms = 0; ms < 5 * 60_000L; ms += 16) {
             // The music starts and stops now and then, which restarts no rest here.
             music.setMusicPlaying(ms / 7000 % 2 == 0);
             ShowFrame a = music.frameAt(ms), b = silence.frameAt(ms);
-            assert a.trick().equals(b.trick()) && a.pose().tilt() == b.pose().tilt() && a.pose().offsetY() == b.pose().offsetY()
-                    : "music changes nothing without a dance: " + ms;
-            a.trick().ifPresent(played::add);
+            assert a.pose().tilt() == b.pose().tilt() && a.pose().offsetY() == b.pose().offsetY() : "no bopping without a dance: " + ms;
         }
-        assert played.equals(program.tricks()) : "its acts play on: " + played;
     }
 
     static void theNightRestSleepsThroughTheMusic() {
@@ -600,17 +495,13 @@ public final class ShowAnimatorTest {
         ShowAnimator silence = new ShowAnimator(new Random(15));
         silence.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
         silence.setNightRest(true);
-        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
         int sleeping = 0, frames = 0;
         for (long ms = 0; ms < 30 * 60_000L; ms += 50, frames++) {
             ShowFrame frame = animator.frameAt(ms), quiet = silence.frameAt(ms);
-            assert frame.trick().equals(quiet.trick()) && frame.pose().tilt() == quiet.pose().tilt() && frame.pose().offsetY() == quiet.pose().offsetY()
-                    : "the music changes nothing at night, no bopping either: " + ms;
-            frame.trick().ifPresent(played::add);
+            assert frame.pose().tilt() == quiet.pose().tilt() && frame.pose().offsetY() == quiet.pose().offsetY() : "no bopping at night: " + ms;
             if (asleep(frame.pose())) sleeping++;
         }
         assert sleeping > frames * 0.8f : "mostly asleep: " + sleeping / (float) frames;
-        assert played.equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts: " + played;
     }
 
     static void bopsToTheMusicBetweenTheActsWithoutJumps() {
@@ -683,19 +574,16 @@ public final class ShowAnimatorTest {
         animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
         animator.setWeather(Weather.CLEAR_NIGHT);
         animator.setNightRest(true);
-        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
         int sleeping = 0, frames = 0, peeks = 0;
         boolean wasPeeking = false;
         for (long ms = 0; ms < 30 * 60_000L; ms += 50, frames++) {
             ShowFrame frame = animator.frameAt(ms);
-            frame.trick().ifPresent(played::add);
             if (asleep(frame.pose())) sleeping++;
             boolean peeking = !frame.trick().isPresent() && frame.pose().eyeOpenness() > 0.3f && frame.pose().sleepiness() > 0.3f;
             if (peeking && !wasPeeking) peeks++;
             wasPeeking = peeking;
         }
         assert sleeping > frames * 0.8f : "mostly asleep: " + sleeping / (float) frames;
-        assert played.equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts: " + played;
         assert peeks >= 5 : "it peeks around now and then: " + peeks;
         for (Trick trick : Trick.values()) assert trick.playsDuringNightRest() == (trick == Trick.YAWN || trick == Trick.SHOOTING_STAR) : trick;
 
