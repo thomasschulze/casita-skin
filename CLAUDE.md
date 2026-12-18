@@ -80,3 +80,18 @@ Use the project skill `/new-act <Name> – <what the house does>` (`.claude/skil
 every place an act touches: the act class, `Trick`, the manifest switch and description, the act count in
 `tools/test_casita_manifest.py`, `ShowAnimatorTest`, `RenderPreview`, the README tables and GIF sentence, and the
 version bump.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `thomasschulze/casita-skin`, driven through `gh api` (REST) only. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See
+`docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
