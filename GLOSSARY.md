@@ -19,6 +19,11 @@ The time between two **acts**, when the house floats calmly, breathing and looki
 around the **program**'s rest length.
 _Avoid_: pause, idle
 
+**Cue**:
+What the **show** plays at one moment: a **rest** or an **act**, how far into it and how long it lasts, and whether
+the house is awake, **dozes**, sleeps or **peeks**.
+_Avoid_: state, frame
+
 **Program**:
 The **acts** switched on in the settings, together with the usual length of a **rest**.
 _Avoid_: playlist, repertoire
