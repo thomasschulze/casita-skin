@@ -236,10 +236,10 @@ public final class CasitaRendererTest {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
         Pose standing = Pose.NEUTRAL.toBuilder().offset(0, -Legs.STANDING_HEIGHT)
-                .legs(Legs.of(1, 1, Foot.at(-Legs.HIP_X, 0), Foot.at(Legs.HIP_X, 0))).build();
+                .legs(Legs.of(1, 1, Foot.of(-Legs.HIP_X, 0), Foot.of(Legs.HIP_X, 0))).build();
         Recorder recorder = new Recorder();
         renderer.draw(recorder, standing, style, 0, 0, 10);
-        assert inColor(recorder, "line", CasitaStyle.legColorFor(0xFF112233)) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;
+        assert inColor(recorder, "line", style.legColorAt(0)) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;
         assert inColor(recorder, "roundRect", CasitaStyle.SHOE_COLOR) == 2 : recorder.calls;
         assert recorder.calls.indexOf("outline FF112233") > recorder.calls.lastIndexOf("roundRect " + Recorder.hex(CasitaStyle.SHOE_COLOR)) : "behind the house";
         assert recorder.depth == 0;
@@ -249,6 +249,10 @@ public final class CasitaRendererTest {
         Recorder none = new Recorder();
         renderer.draw(none, Pose.NEUTRAL.toBuilder().legs(Legs.of(0.005f, 1, Foot.AT_REST, Foot.AT_REST)).build(), style, 0, 0, 10);
         assert none.calls.size() == 4 : "nothing for legs that are not showing: " + none.calls;
+        assert style.legColorAt(0) != style.bodyColorAt(0) && style.legColorAt(1) != style.legColorAt(0) : "a shade of the house, grey as it sleeps";
+        // The toe stand lifts the house a little less than the drawn ankles rise, so the legs reach with soft knees.
+        float rise = LegsRenderer.ankleRiseOnToes();
+        assert rise >= Legs.TOE_STAND_RISE && rise < Legs.TOE_STAND_RISE + 0.01f : "the shoes lift the house on its toes: " + rise;
     }
 
     /** Upright the wheels stand on the floor; turning through a kickflip and rolled aside, the board stays in the figure's room. */

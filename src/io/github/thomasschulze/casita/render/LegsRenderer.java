@@ -4,7 +4,6 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Foot;
 import io.github.thomasschulze.casita.animation.Legs;
-import io.github.thomasschulze.casita.animation.Pose;
 
 /**
  * Draws the little legs the house dances on, seen from the side below its front: each leg runs from its hip under the
@@ -25,11 +24,10 @@ final class LegsRenderer {
     static final float LEG_LENGTH = Legs.STANDING_HEIGHT + HIP_INSET - ANKLE_UP * SHOE_HEIGHT;
 
     /**
-     * Draws the legs of {@code pose}, in {@code legColor}, under the house drawn with its middle at {@code centerX},
-     * {@code centerY} and {@code houseWidth} wide.
+     * Draws {@code legs} in {@code legColor}, reaching up to their hips in {@code body}, under the house drawn with its
+     * middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide.
      */
-    void draw(Painter painter, Pose pose, int legColor, float centerX, float centerY, float houseWidth) {
-        Legs legs = pose.legs();
+    void draw(Painter painter, Legs legs, BodyFrame body, int legColor, float centerX, float centerY, float houseWidth) {
         float seen = Easing.clamp01(legs.visibility());
         float ahead = legs.facing() < 0 ? -1 : 1;
         float shoeLength = SHOE_LENGTH * Math.max(Math.abs(legs.facing()), SHOE_FRONT_SHARE) * (0.6f + 0.4f * seen);
@@ -37,41 +35,59 @@ final class LegsRenderer {
         painter.translate(centerX, centerY);
         painter.scale(houseWidth, houseWidth);
         Shoe left = new Shoe(legs.left(), ahead, shoeLength), right = new Shoe(legs.right(), ahead, shoeLength);
-        int leg = Colors.fade(legColor, seen);
-        drawLeg(painter, pose, -1, left, ahead, leg, seen);
-        drawLeg(painter, pose, 1, right, ahead, leg, seen);
+        int color = Colors.fade(legColor, seen);
+        new Leg(body, -1, left, ahead, seen).draw(painter, color, seen);
+        new Leg(body, 1, right, ahead, seen).draw(painter, color, seen);
         left.draw(painter, seen);
         right.draw(painter, seen);
         painter.restore();
     }
 
-    /** The leg on {@code side} (-1 left, 1 right) from its hip under the house's floor to the ankle of {@code shoe}. */
-    private static void drawLeg(Painter painter, Pose pose, int side, Shoe shoe, float ahead, int leg, float seen) {
-        double tilt = Math.toRadians(pose.tilt());
-        float cos = (float) Math.cos(tilt), sin = (float) Math.sin(tilt);
-        float hipX = side * Legs.HIP_X * pose.scaleX(), hipY = -HIP_INSET * pose.scaleY();
-        float fromX = pose.offsetX() + hipX * cos - hipY * sin;
-        float fromY = pose.offsetY() + CasitaGeometry.FLOOR_Y + hipX * sin + hipY * cos;
-        float dx = shoe.ankleX - fromX, dy = shoe.ankleY - fromY;
-        float reach = (float) Math.hypot(dx, dy);
-        float kneeX = (fromX + shoe.ankleX) / 2, kneeY = (fromY + shoe.ankleY) / 2;
-        // The legs grow out of the floor as they appear, just as far as the house rises on them.
-        float length = LEG_LENGTH - (1 - seen) * Legs.STANDING_HEIGHT;
-        if (reach < length && reach > 1e-6f) {
-            // The knee bends out ahead, to the side of the leg the shoe points to.
-            float bend = (float) Math.sqrt(length * length - reach * reach) / 2;
-            float normalX = -dy / reach, normalY = dx / reach;
-            if (normalX * ahead < 0) { normalX = -normalX; normalY = -normalY; }
-            kneeX += bend * normalX;
-            kneeY += bend * normalY;
+    /** How far the ankle of a full-length shoe rises as its heel comes all the way up onto its toe. */
+    static float ankleRiseOnToes() {
+        return new Shoe(Foot.of(0, 0), 1, SHOE_LENGTH).ankleY - new Shoe(Foot.of(0, 1), 1, SHOE_LENGTH).ankleY;
+    }
+
+    /**
+     * The leg on {@code side} (-1 left, 1 right) from its hip, up under the floor of the house's body, to the ankle of
+     * its shoe, the knee bending out ahead where the leg is longer than the way down.
+     */
+    private static final class Leg {
+        final float hipX, hipY, kneeX, kneeY, ankleX, ankleY;
+
+        Leg(BodyFrame body, int side, Shoe shoe, float ahead, float seen) {
+            float across = Legs.hipX(side, body.scaleX()), down = -HIP_INSET * body.scaleY();
+            hipX = body.x(across, down);
+            hipY = body.y(across, down);
+            ankleX = shoe.ankleX;
+            ankleY = shoe.ankleY;
+            float dx = ankleX - hipX, dy = ankleY - hipY;
+            float reach = (float) Math.hypot(dx, dy);
+            float midX = (hipX + ankleX) / 2, midY = (hipY + ankleY) / 2;
+            // The legs grow out of the floor as they appear, just as far as the house rises on them.
+            float length = LEG_LENGTH - (1 - seen) * Legs.STANDING_HEIGHT;
+            if (reach < length && reach > 1e-6f) {
+                // The knee bends out ahead, to the side of the leg the shoe points to.
+                float bend = (float) Math.sqrt(length * length - reach * reach) / 2;
+                float normalX = -dy / reach, normalY = dx / reach;
+                if (normalX * ahead < 0) { normalX = -normalX; normalY = -normalY; }
+                midX += bend * normalX;
+                midY += bend * normalY;
+            }
+            kneeX = midX;
+            kneeY = midY;
         }
-        painter.strokeLine(fromX, fromY, kneeX, kneeY, LEG_WIDTH, leg);
-        painter.strokeLine(kneeX, kneeY, shoe.ankleX, shoe.ankleY, LEG_WIDTH, leg);
-        float shin = (float) Math.hypot(shoe.ankleX - kneeX, shoe.ankleY - kneeY);
-        if (shin > 1e-6f) {
-            float sock = Math.min(SOCK_LENGTH, shin) / shin;
-            painter.strokeLine(shoe.ankleX + (kneeX - shoe.ankleX) * sock, shoe.ankleY + (kneeY - shoe.ankleY) * sock,
-                    shoe.ankleX, shoe.ankleY, LEG_WIDTH * 1.1f, Colors.fade(CasitaStyle.SOCK_COLOR, seen));
+
+        /** Thigh and shin in {@code color}, a white sock at the ankle. */
+        void draw(Painter painter, int color, float seen) {
+            painter.strokeLine(hipX, hipY, kneeX, kneeY, LEG_WIDTH, color);
+            painter.strokeLine(kneeX, kneeY, ankleX, ankleY, LEG_WIDTH, color);
+            float shin = (float) Math.hypot(ankleX - kneeX, ankleY - kneeY);
+            if (shin > 1e-6f) {
+                float sock = Math.min(SOCK_LENGTH, shin) / shin;
+                painter.strokeLine(ankleX + (kneeX - ankleX) * sock, ankleY + (kneeY - ankleY) * sock,
+                        ankleX, ankleY, LEG_WIDTH * 1.1f, Colors.fade(CasitaStyle.SOCK_COLOR, seen));
+            }
         }
     }
 

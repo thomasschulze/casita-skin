@@ -522,6 +522,7 @@ public final class ShowAnimatorTest {
 
     /** The dance party's moonwalk stands on the same legs and steps, and no other move grows legs. */
     static void dancePartysMoonwalkStepsOnLegs() {
+        assert Math.abs(DanceMove.MOONWALK_ROUTE.beats() - DanceMove.BEATS_PER_MOVE) < 1e-4f : "the moonwalk lasts the whole move";
         boolean onToe = false, flat = false;
         for (DanceMove move : DanceMove.values()) {
             for (float beat = 0; beat <= DanceMove.BEATS_PER_MOVE; beat += 0.05f) {

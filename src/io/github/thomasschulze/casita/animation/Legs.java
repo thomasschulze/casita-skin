@@ -3,8 +3,10 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * The little legs the house grows to dance on in the screensaver, in white socks and black shoes: how visible they
- * are, which way the shoes point and where each {@link Foot} stands. The legs join the house's floor and follow its
- * lean, squash and stretch; the feet stay on the resting floor. Immutable.
+ * are, which way the shoes point and where each {@link Foot} stands. The legs join the house's floor at its hips
+ * ({@link #hipX}) and follow its lean, squash and stretch; the feet stay on the resting floor, in the scene, sideways
+ * from the house's resting middle. So set the legs after any body motion that should carry the feet along: motion
+ * shaped on top afterwards moves the hips only, and the legs stretch or bend to reach their feet. Immutable.
  */
 public final class Legs {
     /** No legs at all: the house rests on its floor. */
@@ -13,6 +15,11 @@ public final class Legs {
     public static final float STANDING_HEIGHT = 0.22f;
     /** Where the legs join the floor, sideways from its middle, in house widths at the resting width. */
     public static final float HIP_X = 0.17f;
+    /**
+     * How far the house rises as it stands on the tips of both shoes, in house widths: a little less than its ankles
+     * rise, so its knees stay soft. The drawn shoes are made to match.
+     */
+    public static final float TOE_STAND_RISE = 0.06f;
 
     private final float visibility;
     private final float facing;
@@ -47,10 +54,11 @@ public final class Legs {
     /** Whether they are visible enough to draw. */
     public boolean showing() { return visibility > Accent.SHOWING_FROM; }
 
-    /** These legs with both heels at least {@code amount} up, 0 to 1, as when it stands on its toes. */
-    Legs onToes(float amount) {
-        return this == NONE ? NONE : new Legs(visibility, facing, left.withHeelUp(amount), right.withHeelUp(amount));
-    }
+    /**
+     * Where the leg on {@code side} (-1 left, 1 right, as seen on screen) joins the floor, sideways from the floor's
+     * middle, for a house squashed or stretched to {@code scaleX} of its width and before it leans.
+     */
+    public static float hipX(int side, float scaleX) { return side * HIP_X * scaleX; }
 
     @Override public boolean equals(Object other) {
         if (!(other instanceof Legs)) return false;

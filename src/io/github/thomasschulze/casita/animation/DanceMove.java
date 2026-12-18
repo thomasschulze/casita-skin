@@ -39,18 +39,18 @@ enum DanceMove {
     SPIN {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
             float progress = (intoBeats - SPIN_FROM_BEAT) / SPIN_BEATS;
-            double turn = 2 * Math.PI * Easing.smooth(progress);
-            float width = SpinTurn.widthAt(turn);
+            float width = SpinTurn.widthAt(progress);
             float lift = Easing.bump(progress);
             pose.stretch(Easing.mix(1, width, strength), 1 + 0.04f * strength * lift);
             pose.offset(pose.offsetX(), pose.offsetY() - 0.04f * strength * lift);
-            pose.look(Easing.mix(pose.lookX(), 0.8f * (float) Math.sin(turn), strength), pose.lookY());
+            pose.look(Easing.mix(pose.lookX(), 0.8f * SpinTurn.sidewaysAt(progress), strength), pose.lookY());
             if (showsFace(strength)) pose.eyeOpenness(0).mouth(MouthShape.SMILE);
         }
     },
     /**
      * Moonwalks on little legs: glides backwards to the left facing right, one shoe planted on its toe while the other
-     * slides flat past it, spins round on its toes and glides back to the middle facing left.
+     * slides flat past it, spins round on its toes and glides back to the middle facing left. Its spin is too quick to
+     * shut its eyes for, as the moonwalk act does, so it smiles throughout.
      */
     MOONWALK {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
@@ -128,8 +128,8 @@ enum DanceMove {
     static final float FACE_FROM_STRENGTH = 0.5f;
     /** The spin turns from this beat on, for this many beats. */
     static final float SPIN_FROM_BEAT = 1, SPIN_BEATS = 2.5f;
-    /** The moonwalk's way: out to the left and back, a step a beat, with a spin between. */
-    static final MoonwalkRoute MOONWALK_ROUTE = MoonwalkRoute.facingRight(0.1f).glide(1.6f).spin(0.8f).glide(1.6f).build();
+    /** The moonwalk's way: out to the left and back, a step a beat, with a spin between; it lasts the whole move. */
+    static final MoonwalkRoute MOONWALK_ROUTE = MoonwalkRoute.facingRight().glide(1.6f).spin(0.8f).glide(1.6f).build();
     /** The finale's sparkles burst out just after the leap and twinkle until the move ends. */
     static final float FINALE_SPARKLES_AT_BEAT = 1.2f;
     static final long FINALE_SPARKLES_MS = MOVE_MS - (long) (FINALE_SPARKLES_AT_BEAT * DanceBeat.BEAT_MS);
