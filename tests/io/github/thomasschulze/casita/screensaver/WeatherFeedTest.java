@@ -10,6 +10,7 @@ public final class WeatherFeedTest {
         mapsHomeAssistantsConditions();
         unknownUnlessAvailable();
         takesOnlyWeatherEntities();
+        followsTheChosenWeatherEntity();
         olderHostsShowNoWeather();
         System.out.println("WeatherFeedTest passed");
     }
@@ -53,6 +54,19 @@ public final class WeatherFeedTest {
         feed.configure(settings("sensor.outside"));
         feed.start(host);
         assert host.calls.isEmpty() : "an entity of another domain, picked on an older Kiosk Satellite, is not followed";
+    }
+
+    /** The feed reads its entity's states as weather and forgets them on stop; with the setting missing it follows none. */
+    static void followsTheChosenWeatherEntity() {
+        assert WeatherFeed.entityIdFrom(new HashMap<>()).isEmpty() && WeatherFeed.entityIdFrom(null).isEmpty() : "no weather entity by default";
+        EntityFeedTest.Host host = new EntityFeedTest.Host();
+        WeatherFeed feed = new WeatherFeed();
+        feed.configure(settings("weather.home"));
+        feed.start(host);
+        feed.onEvent("ks.ha.entity.weather.home", EntityFeedTest.state("available", "rainy"));
+        assert feed.current() == Weather.RAIN : feed.current();
+        feed.stop();
+        assert feed.current() == Weather.UNKNOWN : "stop forgets the weather";
     }
 
     static void olderHostsShowNoWeather() {

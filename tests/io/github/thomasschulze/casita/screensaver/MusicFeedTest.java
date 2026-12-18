@@ -8,7 +8,7 @@ public final class MusicFeedTest {
     public static void main(String[] args) {
         playsOnlyWhilePlaying();
         silentUnlessAvailable();
-        followsNothingWithoutAnEntity();
+        followsTheChosenMediaPlayer();
         takesOnlyMediaPlayers();
         olderHostsDoNotDance();
         System.out.println("MusicFeedTest passed");
@@ -36,14 +36,18 @@ public final class MusicFeedTest {
         }
     }
 
-    static void followsNothingWithoutAnEntity() {
+    /** The feed reads its media player's states as music and forgets them on stop; with the setting missing it follows none. */
+    static void followsTheChosenMediaPlayer() {
         EntityFeedTest.Host host = new EntityFeedTest.Host();
         MusicFeed feed = new MusicFeed();
         feed.configure(new HashMap<>());
         feed.start(host);
         assert host.calls.isEmpty() && !feed.isPlaying() : "no media player by default";
-        feed.configure(settings(""));
-        assert host.calls.isEmpty();
+        feed.configure(settings("media_player.kitchen"));
+        feed.onEvent("ks.ha.entity.media_player.kitchen", EntityFeedTest.state("available", "playing"));
+        assert feed.isPlaying() : "plays";
+        feed.stop();
+        assert !feed.isPlaying() : "stop forgets the music";
     }
 
     static void takesOnlyMediaPlayers() {
@@ -62,5 +66,4 @@ public final class MusicFeedTest {
         feed.start(host);
         assert host.logs.size() == 1 && host.logs.get(0).contains("media player") && !feed.isPlaying() : host.logs;
     }
-
 }

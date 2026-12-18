@@ -32,13 +32,13 @@ public final class EntityFeedTest {
         public void log(String message) { logs.add(message); }
     }
 
-    private static final String KEY = "thingEntity", UNKNOWN = "unknown", REFUSED = "cannot follow the thing";
+    private static final String KEY = "thingEntity", UNKNOWN = "(no state yet)", REFUSED = "cannot follow the thing";
 
     public static void main(String[] args) {
         subscribesToTheChosenEntity();
         switchesEntitiesAndIgnoresTheOldOne();
         followsNothingWithoutAnEntity();
-        olderHostsFollowNothing();
+        refusedSubscriptionsFollowNothing();
         triesAFailedSubscriptionAgain();
         stopLeavesTheSubscriptionToKioskSatellite();
         System.out.println("EntityFeedTest passed");
@@ -112,7 +112,7 @@ public final class EntityFeedTest {
         assert host.calls.size() == 2 : "a missing setting is the default, here none";
     }
 
-    static void olderHostsFollowNothing() {
+    static void refusedSubscriptionsFollowNothing() {
         for (RuntimeException refusal : new RuntimeException[] {new UnsupportedOperationException("SDK 1 required"), new IllegalArgumentException("Unknown event"), new IllegalStateException("Too many entities")}) {
             Host host = new Host();
             host.refusal = refusal;
