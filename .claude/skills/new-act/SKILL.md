@@ -68,10 +68,17 @@ Raise the count in `self.assertEqual(len(keys), N)` by one.
   next to the other act tests.
 - Two patterns exist: drive `Trick.<NAME>.act().shape(ms, builder)` over the whole duration (see `ollieLeaps…`), or
   play it through the animator with `play(Trick.<NAME>)` and inspect the `ShowFrame`s (see `ponderStrains…`).
+  `play` puts the act on an `ActStage` (`animation/ActStage.java`), the one way the tests and the preview play a
+  single act: it switches the music on for an act that needs it and fails rather than hangs if the act cannot start.
+  Never step a one-act `ShowProgram` by hand.
 - Assert each beat the design promises (with messages that say what should happen), and finish with
   `Trick.<NAME>.settingsKey().equals("act<Name>")` and the night flags.
 - If the act draws something new, add a test in `tests/.../render/CasitaRendererTest.java` that the drawing stays
-  inside the figure's frame (see the loop over `Trick.KICKFLIP, Trick.OLLIE`).
+  inside the figure's frame (see the loop over `Trick.KICKFLIP, Trick.OLLIE`, which plays each on an `ActStage`).
+- `tests/.../screensaver/ShowFrameSourceTest.java` plays the whole default program through the screensaver's frame
+  source, by day, at night and to music. It derives the dances from `MusicRole.dances()`, so a new dance needs no
+  edit there, but a new act can shift what its long runs see (how much the house sleeps at night, which acts played):
+  if it fails, check the act's night and music flags before you touch its numbers.
 - No new test class is needed. If you do add one, register it in the `tests` list in `tools/test.py`.
 
 ## 6. Preview – `tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java`

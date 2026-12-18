@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 public final class ShowAnimatorTest {
     public static void main(String[] args) {
@@ -16,6 +17,7 @@ public final class ShowAnimatorTest {
         theSunStandsAtOnceAtFirstThenGlides();
         noShootingStarBeforeTheStarsAreOut();
         everyActStartsAndEndsAtRest();
+        theStagePlaysAnyActOnItsOwn();
         flipTurnsAFullCircleAboutTheMiddle();
         chatListensThinksAndTalks();
         napSleepsDozesAndWakesWithAHop();
@@ -134,23 +136,41 @@ public final class ShowAnimatorTest {
         }
     }
 
-    /** Drives one act from start to end and returns its frames; an act that needs music plays to music, which stops at its end. */
-    static List<ShowFrame> play(Trick trick) {
-        ShowAnimator animator = new ShowAnimator(new Random(6));
-        animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
-        animator.setMusicPlaying(trick.musicRole().needsMusic());
-        List<ShowFrame> frames = new ArrayList<>();
-        long ms = 0;
-        while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
-        ShowFrame frame;
-        while ((frame = animator.frameAt(ms)).trick().isPresent()) {
-            frames.add(frame);
-            ms += 16;
+    static void theStagePlaysAnyActOnItsOwn() {
+        for (Trick trick : Trick.values()) {
+            ActStage stage = new ActStage(trick, new Random(2), 16);
+            List<ShowFrame> act = stage.act();
+            for (ShowFrame frame : act) assert frame.trick().get() == trick : trick + " alone: " + frame.trick();
+            assert Math.abs(act.size() * 16 - trick.durationMillis()) <= 16 : trick + " all of it: " + act.size() + " frames";
+            assert stage.act() == act : "asked again, the same act";
+            List<ShowFrame> rest = stage.restAfter(1000);
+            assert !rest.isEmpty() : trick + " then a rest";
+            for (ShowFrame frame : rest) assert !frame.trick().isPresent() : trick + " the rest is a rest: " + frame.trick();
         }
-        animator.setMusicPlaying(false);
-        // One more second of rest, to see it settle.
-        for (long end = ms + 1000; ms < end; ms += 16) frames.add(animator.frameAt(ms));
+        ActStage byDay = new ActStage(Trick.SHOOTING_STAR, new Random(2), 16);
+        byDay.animator().setSun(SunPosition.TYPICAL_DAY);
+        boolean failed = false;
+        try {
+            byDay.act();
+        } catch (IllegalStateException expected) {
+            failed = true;
+        }
+        assert failed : "an act that cannot play fails rather than hangs";
+    }
+
+    /** Plays one act on its own and returns its frames and one second of rest after it, the music stopped (see {@link ActStage}). */
+    static List<ShowFrame> play(Trick trick) {
+        ActStage stage = new ActStage(trick, new Random(6), 16);
+        List<ShowFrame> frames = new ArrayList<>(stage.act());
+        frames.addAll(stage.restAfter(1000));
         return frames;
+    }
+
+    /** The acts that are dances, which the show plays while music plays. */
+    static Set<Trick> dances() {
+        Set<Trick> dances = EnumSet.noneOf(Trick.class);
+        for (Trick trick : Trick.values()) if (trick.musicRole().dances()) dances.add(trick);
+        return dances;
     }
 
     static boolean finite(Pose p) {
@@ -516,7 +536,7 @@ public final class ShowAnimatorTest {
             if (now == null && previous != null) restFrom = ms;
             previous = now;
         }
-        assert EnumSet.copyOf(played).equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY, Trick.MOONWALK)) : "only the dances, all of them: " + played;
+        assert EnumSet.copyOf(played).equals(dances()) : "only the dances, all of them: " + played;
         for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "they take turns: " + played;
         // A quarter of 15 seconds, give or take 30%.
         for (long rest : rests) assert rest >= 2600 && rest <= 4950 : "short rests: " + rests;

@@ -82,7 +82,9 @@ public final class ShowFrameSourceTest {
         for (long end = ms + 20_000; ms < end; ms += 50) frames.frameAt(ms);
         played.clear();
         for (long end = ms + 5 * 60_000L; ms < end; ms += 50) frames.frameAt(ms).trick().ifPresent(played::add);
-        assert played.equals(java.util.EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY, Trick.MOONWALK)) : "with music only the dances: " + played;
+        java.util.Set<Trick> dances = java.util.EnumSet.noneOf(Trick.class);
+        for (Trick trick : Trick.values()) if (trick.musicRole().dances()) dances.add(trick);
+        assert played.equals(dances) : "with music only the dances: " + played;
     }
 
     /** The share of frames in which the house sleeps, over {@code minutes} from {@code fromMs}, and the acts played. */

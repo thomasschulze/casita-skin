@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.Foot;
 import io.github.thomasschulze.casita.animation.Legs;
 import io.github.thomasschulze.casita.animation.MouthShape;
 import io.github.thomasschulze.casita.animation.Pose;
-import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
-import io.github.thomasschulze.casita.animation.ShowProgram;
 import io.github.thomasschulze.casita.animation.Skateboard;
 import io.github.thomasschulze.casita.animation.Trick;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 
@@ -342,11 +340,7 @@ public final class CasitaRendererTest {
         CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
         for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK}) {
-            ShowAnimator animator = new ShowAnimator(new Random(4));
-            animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
-            long ms = 0;
-            while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
-            for (ShowFrame frame; (frame = animator.frameAt(ms)).trick().isPresent(); ms += 16) {
+            for (ShowFrame frame : new ActStage(trick, new Random(4), 16).act()) {
                 TurnedExtent extent = new TurnedExtent();
                 renderer.draw(extent, frame.pose(), style, 0, 0, 1);
                 assert extent.left >= -halfWidth && extent.right <= halfWidth : trick + " inside sideways: " + extent.left + ", " + extent.right;

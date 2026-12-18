@@ -174,7 +174,7 @@ public final class ShowScheduleTest {
         schedule.setMusicPlaying(true);
         assert schedule.cueAt(0).dancesToMusic() : "the dances to music";
         List<Trick> played = acts(schedule, 0, 10);
-        assert EnumSet.copyOf(played).equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY, Trick.MOONWALK)) : "only the dances, all of them: " + played;
+        assert EnumSet.copyOf(played).equals(ShowAnimatorTest.dances()) : "only the dances, all of them: " + played;
         for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "they take turns: " + played;
     }
 
