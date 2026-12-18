@@ -107,7 +107,7 @@ public final class PoseTest {
     }
 
     /** Every float field of {@code pose}, by name in declaration order; not those inside its skateboard or legs. */
-    static Map<String, Float> floatsOf(Pose pose) {
+    public static Map<String, Float> floatsOf(Pose pose) {
         Map<String, Float> floats = new LinkedHashMap<>();
         for (Map.Entry<String, Object> entry : valuesOf(pose).entrySet()) {
             if (entry.getValue() instanceof Float) floats.put(entry.getKey(), (Float) entry.getValue());
