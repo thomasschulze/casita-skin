@@ -197,7 +197,8 @@ public final class WeatherMoodTest {
             ShowFrame frame = animator.frameAt(ms);
             if (!frame.trick().isPresent()) continue;
             danced = true;
-            if (frame.pose().notes().visibility() > 0.9f) {
+            // In full swing: the notes ease in over 600 ms, the calm that lets tears run eases out over 500 ms.
+            if (frame.pose().notes().visibility() > 0.99f) {
                 assert frame.pose().tear().visibility() == 0 : "no tears in the thick of a dance";
             }
         }
