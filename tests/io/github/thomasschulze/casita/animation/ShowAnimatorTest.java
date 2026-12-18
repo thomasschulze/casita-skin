@@ -10,10 +10,7 @@ import java.util.Random;
 
 public final class ShowAnimatorTest {
     public static void main(String[] args) {
-        restsFirstThenPlaysWithinThePause();
-        playsOnlyTheProgramsActsWithoutRepeats();
         restsAllAlongWithoutActs();
-        followsAProgramChangeAfterTheCurrentAct();
         startsOverAfterALongGap();
         byDayNoShootingStar();
         theSunStandsAtOnceAtFirstThenGlides();
@@ -49,68 +46,14 @@ public final class ShowAnimatorTest {
         System.out.println("ShowAnimatorTest passed");
     }
 
-    /** The acts that start in {@code minutes} of the show, in order. */
-    static List<Trick> acts(ShowSchedule schedule, ShowProgram program, long fromMs, int minutes) {
-        List<Trick> played = new ArrayList<>();
-        Trick previous = null;
-        for (long ms = fromMs; ms < fromMs + minutes * 60_000L; ms += 100) {
-            Trick now = schedule.cueAt(ms, program, false).trick;
-            if (now != null && now != previous) played.add(now);
-            previous = now;
-        }
-        return played;
-    }
-
-    static void restsFirstThenPlaysWithinThePause() {
-        for (int seed = 0; seed < 20; seed++) {
-            ShowSchedule schedule = new ShowSchedule(new Random(seed));
-            ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK), 10_000);
-            long first = -1;
-            for (long ms = 0; first < 0; ms += 10) if (schedule.cueAt(ms, program, false).trick != null) first = ms;
-            assert first >= 7000 && first <= 13_010 : "the first act comes after one rest: " + first;
-        }
-    }
-
-    static void playsOnlyTheProgramsActsWithoutRepeats() {
-        ShowProgram program = new ShowProgram(EnumSet.of(Trick.DANCE, Trick.FLIP, Trick.HICCUP), 5000);
-        List<Trick> played = acts(new ShowSchedule(new Random(2)), program, 0, 30);
-        assert played.size() > 50 : played.size();
-        assert program.tricks().containsAll(played) : played;
-        for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "never twice in a row: " + played;
-        assert EnumSet.copyOf(played).equals(program.tricks()) : "each comes up: " + played;
-        // With one act, it is the only choice, so it may come again.
-        assert new java.util.HashSet<>(acts(new ShowSchedule(new Random(2)), new ShowProgram(EnumSet.of(Trick.YAWN), 5000), 0, 5))
-                .equals(Collections.singleton(Trick.YAWN));
-    }
-
     static void restsAllAlongWithoutActs() {
         ShowAnimator animator = new ShowAnimator(new Random(3));
         animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 5000));
         for (long ms = 0; ms < 120_000; ms += 50) assert !animator.frameAt(ms).trick().isPresent();
     }
 
-    static void followsAProgramChangeAfterTheCurrentAct() {
-        ShowSchedule schedule = new ShowSchedule(new Random(4));
-        ShowProgram all = ShowProgram.DEFAULT, winkOnly = new ShowProgram(EnumSet.of(Trick.WINK), 5000);
-        long ms = 0;
-        Trick playing = null;
-        while (playing == null) playing = schedule.cueAt(ms += 50, all, false).trick;
-        Trick before = playing;
-        // The act that began plays to its end, then only winks follow.
-        while (schedule.cueAt(ms, winkOnly, false).trick == before && before != Trick.WINK) ms += 50;
-        List<Trick> after = acts(schedule, winkOnly, ms, 3);
-        assert !after.isEmpty() && new java.util.HashSet<>(after).equals(Collections.singleton(Trick.WINK)) : after;
-    }
-
     static void startsOverAfterALongGap() {
-        ShowSchedule schedule = new ShowSchedule(new Random(5));
         ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK), 5000);
-        long ms = 0;
-        while (schedule.cueAt(ms, program, false).trick == null) ms += 50;
-        schedule.restart(ms + 10, program);
-        ShowSchedule.Cue cue = schedule.cueAt(ms + 10, program, false);
-        assert cue.trick == null && cue.intoMillis == 0 : "a restart begins with a rest";
-
         ShowAnimator animator = new ShowAnimator(new Random(5));
         animator.setProgram(program);
         long at = 0;
@@ -577,13 +520,6 @@ public final class ShowAnimatorTest {
         for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "they take turns: " + played;
         // A quarter of 15 seconds, give or take 30%.
         for (long rest : rests) assert rest >= 2600 && rest <= 4950 : "short rests: " + rests;
-
-        ShowProgram program = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
-        assert program.forMusic().tricks().equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY, Trick.MOONWALK)) && program.forMusic().pauseMillis() == 3750;
-        assert new ShowProgram(EnumSet.allOf(Trick.class), 5000).forMusic().pauseMillis() == 2000 : "at least two seconds";
-        assert new ShowProgram(EnumSet.allOf(Trick.class), 120_000).forMusic().pauseMillis() == 30_000;
-        assert !program.forUsualShow().tricks().contains(Trick.DANCE_PARTY) && program.forUsualShow().tricks().size() == Trick.values().length - 1;
-        assert !program.forNightRest().tricks().contains(Trick.DANCE_PARTY);
     }
 
     static void musicStartingDuringARestCutsTheRestShort() {
@@ -620,12 +556,6 @@ public final class ShowAnimatorTest {
 
     static void withoutDancesMusicChangesNothing() {
         ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK, Trick.FLIP), 5000);
-        assert program.forMusic().tricks().isEmpty() && program.forUsualShow() == program;
-        ShowRepertoire repertoire = new ShowRepertoire(program);
-        boolean nightRest = true, noNightRest = false, musicPlaying = true;
-        assert repertoire.modeFor(noNightRest, musicPlaying) == ShowMode.USUAL && repertoire.modeFor(nightRest, musicPlaying) == ShowMode.NIGHT_REST;
-        assert new ShowRepertoire(ShowProgram.DEFAULT).modeFor(noNightRest, musicPlaying) == ShowMode.MUSIC;
-        for (ShowMode mode : ShowMode.values()) assert repertoire.programFor(mode) != null : mode;
         // The same show with and without music, frame for frame: the same acts at the same times, and no bopping.
         ShowAnimator music = new ShowAnimator(new Random(14)), silence = new ShowAnimator(new Random(14));
         music.setProgram(program);
@@ -748,10 +678,6 @@ public final class ShowAnimatorTest {
         assert played.equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts: " + played;
         assert peeks >= 5 : "it peeks around now and then: " + peeks;
         for (Trick trick : Trick.values()) assert trick.playsDuringNightRest() == (trick == Trick.YAWN || trick == Trick.SHOOTING_STAR) : trick;
-
-        ShowProgram program = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
-        assert program.forNightRest().tricks().equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) && program.forNightRest().pauseMillis() == 60_000;
-        assert new ShowProgram(EnumSet.allOf(Trick.class), 30_000).forNightRest().pauseMillis() == 120_000;
 
         // An act at night starts dozing: half grey, waking gently.
         ShowAnimator yawning = new ShowAnimator(new Random(9));

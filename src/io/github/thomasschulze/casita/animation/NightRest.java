@@ -7,7 +7,8 @@ package io.github.thomasschulze.casita.animation;
  * awake and ends with it dozing off over its last moments. After the night rest begins or ends the house dozes for a
  * moment, and in the morning it then wakes with a hop. That doze, and the hop after it, count from the change's doze
  * start: the change itself when the house rests, the end of the act when one plays on. {@link #restPhase} and {@link
- * #morningHop} are asked only from then on, as rests begin there. Ask it in time order. Not thread safe.
+ * #intoMorningHopMillis} are asked only from then on, as rests begin there. Only {@link ShowSchedule} keeps one. Ask it in
+ * time order. Not thread safe.
  */
 final class NightRest {
     /** How long the house dozes between sleeping and being awake: falling asleep, waking for an act or in the morning. */
@@ -25,20 +26,20 @@ final class NightRest {
     /** The doze start before the latest change, back in force when that change is undone before its doze starts. */
     private long dozeFromBefore = Long.MIN_VALUE;
 
-    /** Starts over, such as when the show does: on or off as {@code nightRest} says, with no dozing or hop to come. */
-    void reset(boolean nightRest) {
-        on = nightRest;
+    /** Starts over, such as when the show does: on or off as {@code on} says, with no dozing or hop to come. */
+    void reset(boolean on) {
+        this.on = on;
         dozeFrom = dozeFromBefore = Long.MIN_VALUE;
     }
 
     /**
-     * Follows {@code nightRest} at {@code nowMillis}, at once; true if that switched it on or off. The doze, and in the
-     * morning the hop, count from {@code dozeFromMillis}, which may lie ahead. A change undone before its doze
-     * starts is dropped, doze and hop included, as if it had never come.
+     * Turns the night rest {@code on} or off at {@code nowMillis}, at once. The doze, and in the morning the hop, count
+     * from {@code dozeFromMillis}, which may lie ahead. A change undone before its doze starts is dropped, doze and hop
+     * included, as if it had never come.
      */
-    boolean update(boolean nightRest, long nowMillis, long dozeFromMillis) {
-        if (nightRest == on) return false;
-        on = nightRest;
+    void update(boolean on, long nowMillis, long dozeFromMillis) {
+        if (on == this.on) return;
+        this.on = on;
         if (dozeFrom != Long.MIN_VALUE && dozeFrom > nowMillis) {
             dozeFrom = dozeFromBefore;
             dozeFromBefore = Long.MIN_VALUE;
@@ -46,11 +47,7 @@ final class NightRest {
             dozeFromBefore = dozeFrom;
             dozeFrom = dozeFromMillis;
         }
-        return true;
     }
-
-    /** Whether the night rest is on. */
-    boolean on() { return on; }
 
     /**
      * What the house does {@code intoRestMillis} into a rest of {@code restMillis}: awake without the night rest,
@@ -73,9 +70,16 @@ final class NightRest {
         return on && edge ? Phase.DOZING : phase;
     }
 
-    /** The morning's hop as the house wakes after dozing, at {@code nowMillis}; nothing during the night rest. */
-    void morningHop(Pose.Builder pose, long nowMillis) {
-        if (!on) Hop.shape(sinceDozeFrom(nowMillis) - DOZE_MS, pose);
+    /**
+     * How far into the morning's hop the house is at {@code nowMillis}, as it wakes after dozing; negative before and
+     * after the hop, and during the night rest.
+     */
+    long intoMorningHopMillis(long nowMillis) {
+        if (on) return -1;
+        long since = sinceDozeFrom(nowMillis);
+        if (since == Long.MAX_VALUE) return -1;
+        long into = since - DOZE_MS;
+        return into < Hop.DURATION_MS ? into : -1;
     }
 
     private long sinceDozeFrom(long nowMillis) {
