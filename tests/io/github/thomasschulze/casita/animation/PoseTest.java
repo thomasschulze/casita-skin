@@ -23,6 +23,8 @@ public final class PoseTest {
         aBuilderTakesEveryFieldOfAnotherBuilder();
         aResetBuilderIsNeutral();
         everyAccentHasAGetterAndASetter();
+        aTurnNarrowsTheHouseAsSeenFromInFront();
+        aBodyAtRestHasNoTurn();
         System.out.println("PoseTest passed");
     }
 
@@ -68,6 +70,20 @@ public final class PoseTest {
                     : entry.getKey() + " has a setter that takes an Accent";
         }
     }
+
+    /** Seen from in front, a turned house is as wide as the cosine of its turn, never quite vanishing edge-on. */
+    static void aTurnNarrowsTheHouseAsSeenFromInFront() {
+        assert Pose.NEUTRAL.turn() == 0 && Pose.NEUTRAL.turnedWidth() == 1 : "at rest it faces you at full width";
+        assert Math.abs(width(60) - 0.5f) < 1e-6f && Math.abs(width(-60) - 0.5f) < 1e-6f : "a sixth of a turn halves it";
+        assert width(180) == -1 && width(360) == 1 : "its mirror side halfway round, its front again once round";
+        assert width(90) == SpinTurn.MIN_WIDTH && width(270) == -SpinTurn.MIN_WIDTH : "edge-on, a sliver: " + width(90);
+    }
+
+    static void aBodyAtRestHasNoTurn() {
+        assert new Pose.Builder().turn(120).build().withoutBodyMotion().turn() == 0 : "the turn is body motion";
+    }
+
+    private static float width(float turn) { return new Pose.Builder().turn(turn).build().turnedWidth(); }
 
     /**
      * Every accent of {@code pose}, by name in declaration order, read through its public getter. Fails if it finds

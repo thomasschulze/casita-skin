@@ -97,7 +97,10 @@ What the code review during the decision added:
 
 ### Delivery
 
-1. `Pose.turn` refactor, proven pixel-identical with `/preview compare`. No version bump.
+1. `Pose.turn` refactor, proven pixel-identical with `/preview compare`. No version bump. *(Done. Accepted
+   exception: float rounding in the new order of operations changes 1 to 5 pixels by one colour level in 21 of 2136
+   preview frames, all during the moonwalk spins; every sheet and checked-in image is byte-identical.
+   `SpinTurn.widthAt`, cited above, became `SpinTurn.degreesAt` plus `Pose.turnedWidth()`.)*
 2. `fillPolygon`, the mesh layer, the solid renderer and new preview sheets (skin full screen, docked card, every act
    in the screensaver), not yet wired to a setting.
 3. The `solid` setting with its `SOLID_KEY` constant, the wiring, README and manifest texts, and a `docs-sync-reviewer`

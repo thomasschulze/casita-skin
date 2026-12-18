@@ -42,16 +42,18 @@ final class MoonwalkRoute {
 
     /**
      * Carries the house {@code intoBeats} into the route, as strongly as {@code strength}, on top of the pose: up on its
-     * legs, along the route, leaning and looking the way it faces, narrowing as it spins and rising in a toe stand.
-     * Before the route it stands at the start, after it at the end; at a strength of 0 it leaves the pose as it is.
+     * legs, along the route, leaning and looking the way it faces, turning about its upright axis as it spins and
+     * rising in a toe stand. Before the route it stands at the start, after it at the end; at a strength of 0 it leaves
+     * the pose as it is.
      */
     void carry(float intoBeats, float strength, Pose.Builder pose) {
         if (!(strength > 0)) return;
         Passage passage = passageAt(intoBeats);
         Placement at = passage.placeAt(Math.max(0, Math.min(passage.beats, intoBeats - passage.fromBeat)));
-        pose.tilt(pose.tilt() + LEAN * strength * at.facing * Math.abs(at.width));
+        pose.tilt(pose.tilt() + LEAN * strength * at.facing * Math.abs(SpinTurn.widthTurned(at.turn)));
         pose.offset(pose.offsetX() + strength * at.x, pose.offsetY() - (Legs.liftAt(strength) - strength * DIP * at.dip));
-        pose.stretch(Easing.mix(1, SIZE_ON_LEGS * at.width, strength), Easing.mix(1, SIZE_ON_LEGS, strength));
+        pose.turn(pose.turn() + strength * at.turn);
+        pose.stretch(Easing.mix(1, SIZE_ON_LEGS, strength), Easing.mix(1, SIZE_ON_LEGS, strength));
         pose.look(Easing.mix(pose.lookX(), LOOK * at.facing, strength), pose.lookY());
         pose.legs(Legs.of(strength, at.facing, onFloor(at.left, -1, strength, pose), onFloor(at.right, 1, strength, pose)));
         // Its ankles lift it as it rises onto its toes, the feet staying on the floor.
@@ -78,31 +80,36 @@ final class MoonwalkRoute {
      * Legs#hipX}); motion laid on afterwards moves the hips, not the planted feet.
      */
     private static Foot onFloor(Stride stride, int side, float strength, Pose.Builder pose) {
-        return Foot.of(pose.offsetX() + Legs.hipX(side, pose.scaleX()) + strength * stride.fromHip, strength * stride.heelLift);
+        return Foot.of(pose.offsetX() + Legs.hipX(side, pose.scaleX() * pose.turnedWidth()) + strength * stride.fromHip,
+                strength * stride.heelLift);
     }
 
     /**
-     * Where a passage puts the house at one moment: how far sideways, which way it faces, -1 to 1, how wide it looks as
-     * it spins, how far it dips and rises, and where each foot steps from its hip.
+     * Where a passage puts the house at one moment: how far sideways, which way it faces, -1 to 1, how far it has
+     * turned about its upright axis as it spins, in degrees, how far it dips and rises, and where each foot steps from
+     * its hip.
      */
     private static final class Placement {
-        final float x, facing, width, dip, rise;
+        final float x, facing, turn, dip, rise;
         final Stride left, right;
 
-        Placement(float x, float facing, float width, float dip, float rise, Stride left, Stride right) {
+        Placement(float x, float facing, float turn, float dip, float rise, Stride left, Stride right) {
             this.x = x;
             this.facing = facing;
-            this.width = width;
+            this.turn = turn;
             this.dip = dip;
             this.rise = rise;
             this.left = left;
             this.right = right;
         }
 
-        /** Standing still at {@code x}, facing {@code facing}, feet under the hips with heels {@code heelLift} up. */
-        static Placement standing(float x, float facing, float width, float heelLift, float rise) {
+        /**
+         * Standing still at {@code x}, facing {@code facing}, turned {@code turn} degrees, feet under the hips with
+         * heels {@code heelLift} up.
+         */
+        static Placement standing(float x, float facing, float turn, float heelLift, float rise) {
             Stride stride = Stride.underHip(heelLift);
-            return new Placement(x, facing, width, 0, rise, stride, stride);
+            return new Placement(x, facing, turn, 0, rise, stride, stride);
         }
     }
 
@@ -141,21 +148,21 @@ final class MoonwalkRoute {
         }
 
         @Override Placement placeAt(float intoBeats) {
-            return new Placement(fromX + step.glidedAt(intoBeats), facing, 1, step.dipAt(intoBeats), 0,
+            return new Placement(fromX + step.glidedAt(intoBeats), facing, 0, step.dipAt(intoBeats), 0,
                     step.strideAt(-1, intoBeats), step.strideAt(1, intoBeats));
         }
 
         @Override float toX() { return fromX + step.glideDistance(); }
     }
 
-    /** Spins once round on its toes, narrowing to a sliver and showing its mirror side, to face the other way. */
+    /** Spins once round on its toes, its body a whole turn, its shoes half of one, to face the other way. */
     private static final class Spin extends Passage {
         Spin(float fromBeat, float beats, float fromX, float facing) { super(fromBeat, beats, fromX, facing); }
 
         @Override Placement placeAt(float intoBeats) {
             float progress = intoBeats / beats;
             // Its shoes swing round with it, from the one way through the front to the other.
-            return Placement.standing(fromX, facing * SpinTurn.pointingAt(progress), SpinTurn.widthAt(progress),
+            return Placement.standing(fromX, facing * SpinTurn.pointingAt(progress), SpinTurn.degreesAt(progress),
                     SPIN_HEEL_LIFT * Easing.bump(progress), 0);
         }
 
@@ -168,7 +175,7 @@ final class MoonwalkRoute {
     private static final class Hold extends Passage {
         Hold(float fromBeat, float beats, float fromX, float facing) { super(fromBeat, beats, fromX, facing); }
 
-        @Override Placement placeAt(float intoBeats) { return Placement.standing(fromX, facing, 1, 0, 0); }
+        @Override Placement placeAt(float intoBeats) { return Placement.standing(fromX, facing, 0, 0, 0); }
     }
 
     /** Rises onto the tips of both shoes, the house lifted by its ankles, and comes down again. */
@@ -177,7 +184,7 @@ final class MoonwalkRoute {
 
         @Override Placement placeAt(float intoBeats) {
             float toes = toes(intoBeats);
-            return Placement.standing(fromX, facing, 1, toes, Legs.TOE_STAND_RISE * toes);
+            return Placement.standing(fromX, facing, 0, toes, Legs.TOE_STAND_RISE * toes);
         }
 
         /** The face follows the feet up onto the toes and down again. */

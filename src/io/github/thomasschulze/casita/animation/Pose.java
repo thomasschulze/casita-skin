@@ -19,6 +19,7 @@ public final class Pose {
     private final float offsetY;
     private final float scaleX;
     private final float scaleY;
+    private final float turn;
     private final float sleepiness;
     private final float eyeOpenness;
     private final float eyeSize;
@@ -49,6 +50,7 @@ public final class Pose {
         offsetY = b.offsetY;
         scaleX = b.scaleX;
         scaleY = b.scaleY;
+        turn = b.turn;
         sleepiness = b.sleepiness;
         eyeOpenness = b.eyeOpenness;
         eyeSize = b.eyeSize;
@@ -84,6 +86,17 @@ public final class Pose {
     public float scaleX() { return scaleX; }
     /** Vertical stretch around the bottom center; 1 is the resting height. */
     public float scaleY() { return scaleY; }
+    /**
+     * How far the house has turned about its upright axis, in degrees: 0 facing you, 90 with its front swung to the
+     * right (as seen on screen), 180 showing its back. Only the spins turn it, a whole turn being 360.
+     */
+    public float turn() { return turn; }
+    /**
+     * How wide the house looks from in front while it is {@link #turn() turned}, as a share of its width before the
+     * squash or stretch ({@link #scaleX()}): 1 facing you, negative while its mirror side faces you, and never thinner
+     * than a sliver, so it does not vanish edge-on. The flat drawing shows the house this wide.
+     */
+    public float turnedWidth() { return SpinTurn.widthTurned(turn); }
     /** 0 draws the house in its own color, 1 in sleepy grey. */
     public float sleepiness() { return sleepiness; }
     /** 1 for open eyes, 0 for closed lines. */
@@ -136,8 +149,9 @@ public final class Pose {
     public Builder toBuilder() { return new Builder(this); }
 
     /**
-     * This pose with the body at rest: no lean ({@link #tilt()}), no shift ({@link #offsetX()}, {@link #offsetY()})
-     * and no squash or stretch ({@link #scaleX()}, {@link #scaleY()}). The face and the accents stay as they are.
+     * This pose with the body at rest: no lean ({@link #tilt()}), no shift ({@link #offsetX()}, {@link #offsetY()}),
+     * no squash or stretch ({@link #scaleX()}, {@link #scaleY()}) and no {@link #turn()}. The face and the accents stay
+     * as they are.
      */
     public Pose withoutBodyMotion() {
         return toBuilder().withoutBodyMotion().build();
@@ -150,6 +164,7 @@ public final class Pose {
         private float offsetY;
         private float scaleX;
         private float scaleY;
+        private float turn;
         private float sleepiness;
         private float eyeOpenness;
         private float eyeSize;
@@ -185,6 +200,7 @@ public final class Pose {
             offsetY = 0;
             scaleX = 1;
             scaleY = 1;
+            turn = 0;
             sleepiness = 0;
             eyeOpenness = 1;
             eyeSize = 1;
@@ -218,6 +234,7 @@ public final class Pose {
             offsetY = p.offsetY;
             scaleX = p.scaleX;
             scaleY = p.scaleY;
+            turn = p.turn;
             sleepiness = p.sleepiness;
             eyeOpenness = p.eyeOpenness;
             eyeSize = p.eyeSize;
@@ -251,6 +268,7 @@ public final class Pose {
             offsetY = other.offsetY;
             scaleX = other.scaleX;
             scaleY = other.scaleY;
+            turn = other.turn;
             sleepiness = other.sleepiness;
             eyeOpenness = other.eyeOpenness;
             eyeSize = other.eyeSize;
@@ -278,13 +296,14 @@ public final class Pose {
         }
 
         /** Puts the body at rest, as {@link Pose#withoutBodyMotion()} says; the face and the accents stay. */
-        Builder withoutBodyMotion() { return tilt(0).offset(0, 0).scale(1, 1); }
+        Builder withoutBodyMotion() { return tilt(0).offset(0, 0).scale(1, 1).turn(0); }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
         public Builder offset(float x, float y) { offsetX = x; offsetY = y; return this; }
         public Builder scale(float x, float y) { scaleX = x; scaleY = y; return this; }
         /** Squashes or stretches the house further: multiplies the scale it has so far by {@code x} and {@code y}. */
         Builder stretch(float x, float y) { scaleX *= x; scaleY *= y; return this; }
+        public Builder turn(float degrees) { turn = degrees; return this; }
         public Builder sleepiness(float amount) { sleepiness = amount; return this; }
         public Builder eyeOpenness(float amount) { eyeOpenness = amount; return this; }
         public Builder eyeSize(float factor) { eyeSize = factor; return this; }
@@ -334,6 +353,9 @@ public final class Pose {
         float offsetY() { return offsetY; }
         float scaleX() { return scaleX; }
         float scaleY() { return scaleY; }
+        float turn() { return turn; }
+        /** As {@link Pose#turnedWidth()}. */
+        float turnedWidth() { return SpinTurn.widthTurned(turn); }
         float sleepiness() { return sleepiness; }
         float eyeOpenness() { return eyeOpenness; }
         float eyeSize() { return eyeSize; }
