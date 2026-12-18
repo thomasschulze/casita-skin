@@ -144,6 +144,14 @@ public final class CasitaAnimatorTest {
         float deepest = 0;
         for (long ms = 516; ms < 900; ms += 16) deepest = Math.max(deepest, animator.poseAt(ms, Phase.SPEAKING, 1, MouthDrive.VOICE_LEVEL).offsetY());
         assert deepest > 0.01f : "nods down: " + deepest;
+
+        Nod nod = new Nod();
+        nod.listen(1, 1000);
+        float highest = 0;
+        for (long ms = 1000; ms < 1000 + Nod.LIFT_MS; ms += 5) highest = Math.min(highest, nod.depth(ms));
+        assert highest < -0.25f && highest >= -Nod.LIFT : "lifts a hair before the dip: " + highest;
+        assert nod.depth(1000 + Nod.LIFT_MS) == 0 && nod.depth(1000 + (Nod.LIFT_MS + Nod.DURATION_MS) / 2) > 0.99f : "then dips";
+        assert nod.depth(1000 + Nod.DURATION_MS) == 0 : "and is done in " + Nod.DURATION_MS + " ms";
     }
 
     static void blinksWithinTheGap() {

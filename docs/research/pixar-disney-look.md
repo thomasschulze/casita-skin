@@ -469,7 +469,42 @@ number or a description changes.
 
 ---
 
-## 7. Claims I could not check against a primary source
+## 7. Decisions (December 2026)
+
+Settled with the maintainer after this note was written.
+
+**Shipped in 3.4.2 (motion only):** items 1 to 3: squash and stretch that keep the area and stretch on speed;
+overlapping action through per-part easing rates; a resting, darting gaze (`Glance`) and a blink that shuts in 55 ms
+and opens in 105 ms, sometimes twice. **Added afterwards (item 8, in part):** a forward dip before Wow's gasp and a
+small lift before each speaking nod.
+
+**Not doing:**
+- Face asymmetries (§2.7): the matching dot eyes are part of the identity.
+- Darting eyes while listening, and blinks tied to gaze jumps (§2.8): steady eyes while listening read as attentive.
+- The contact shadow and bounce (§3.3): Casita floats, and a shadow implies a floor.
+- Checking the claims listed in §8: changes are judged by the preview pictures, not by quotations.
+
+**The lit look, 3.5.0, built in three steps, each approved from before/after previews before the next:**
+1. **Rim light** (§3.2, §3.4): thin, starting at about 0.02 house widths, on the lit side, drawn with the existing
+   cut trick so the silhouette stays exact.
+   - Direction: in the screensaver it follows the sun or moon (top right when high, from the right when the sun is
+     low). The voice skin has a fixed, neutral top-right light.
+   - Colour: warm white by day, the sky's warm low colour at golden hour and sunset, cool and faint at night, soft
+     and neutral in overcast, fog or rain, bright during a lightning flash, and lit the same way while asleep.
+   - The house's own colour is never tinted.
+   - A "Soft light" setting, on by default, turns all lighting off in the voice skin and the screensaver.
+2. **Body gradient** (§3.1): at most ±8 %, derived from the body colour, lighter toward the light; one new `Painter`
+   method.
+3. **Roof drag** (§2.3):
+   - The roof tip lags sideways behind fast leans and dips for a moment after landings.
+   - It is capped at 0.03 house widths and returns to the exact rest shape. The eaves, walls and face never move.
+   - Steam and the light bulb follow the tip.
+   - It moves only the roof-tip point, in small fixed steps, so Android's path cache keeps working.
+   - It is motion, so the Gestures switch turns it off in the voice skin.
+
+The app icon stays flat; the skin's thumbnail shows the lit look.
+
+## 8. Claims I could not check against a primary source
 
 - The exact sentences quoted or paraphrased from Lasseter 1987 on slow in/out, arcs, timing, exaggeration, staging
   ("completely and unmistakably clear"), secondary action and appeal ("charm, pleasing design, simplicity,
