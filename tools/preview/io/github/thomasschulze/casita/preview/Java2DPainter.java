@@ -42,6 +42,15 @@ final class Java2DPainter implements Painter {
         fill(path, argb);
     }
 
+    @Override public void fillPolygon(float[] xy, int pointCount, int argb) {
+        if (pointCount < 3) return;
+        Path2D.Float path = new Path2D.Float();
+        path.moveTo(xy[0], xy[1]);
+        for (int i = 1; i < pointCount; i++) path.lineTo(xy[2 * i], xy[2 * i + 1]);
+        path.closePath();
+        fill(path, argb);
+    }
+
     @Override public void fillCircle(float cx, float cy, float radius, int argb) {
         fill(new Ellipse2D.Float(cx - radius, cy - radius, 2 * radius, 2 * radius), argb);
     }

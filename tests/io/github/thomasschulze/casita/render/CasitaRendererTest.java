@@ -27,6 +27,7 @@ public final class CasitaRendererTest {
         public void rotate(float degrees) {}
         public void scale(float sx, float sy) {}
         public void fillOutline(Outline outline, int argb) { calls.add("outline " + hex(argb)); }
+        public void fillPolygon(float[] xy, int pointCount, int argb) { calls.add("polygon " + hex(argb)); }
         public void fillCircle(float cx, float cy, float radius, int argb) { calls.add("circle " + hex(argb)); }
         public void fillOval(float left, float top, float right, float bottom, int argb) { calls.add("oval " + hex(argb)); }
         public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) { calls.add("roundRect " + hex(argb)); }
@@ -177,6 +178,9 @@ public final class CasitaRendererTest {
         }
         // A stamped shape reaches at most 1.25 units from its middle; the house itself is not an accent.
         public void fillOutline(Outline outline, int argb) { if (house) house = false; else cover(-1, -1.25f, 1, 1.25f); }
+        public void fillPolygon(float[] xy, int pointCount, int argb) {
+            for (int i = 0; i < pointCount; i++) cover(xy[2 * i], xy[2 * i + 1], xy[2 * i], xy[2 * i + 1]);
+        }
         public void fillCircle(float cx, float cy, float r, int argb) { cover(cx - r, cy - r, cx + r, cy + r); }
         public void fillOval(float l, float t, float r, float b, int argb) { cover(l, t, r, b); }
         public void fillRoundRect(float l, float t, float r, float b, float radius, int argb) { cover(l, t, r, b); }
@@ -337,6 +341,8 @@ public final class CasitaRendererTest {
             a = na; b = nb; c = nc; d = nd;
         }
         public void scale(float sx, float sy) { a *= sx; b *= sx; c *= sy; d *= sy; }
+        /** Where the current transform carries x, y: its x and y. */
+        float[] map(float x, float y) { return new float[] {a * x + c * y + tx, b * x + d * y + ty}; }
         void point(float x, float y) {
             if (houseDrawn) return;
             float px = a * x + c * y + tx, py = b * x + d * y + ty;
@@ -344,6 +350,7 @@ public final class CasitaRendererTest {
         }
         void box(float l, float t, float r, float bt) { point(l, t); point(r, t); point(l, bt); point(r, bt); }
         public void fillOutline(Outline outline, int argb) { if (!houseDrawn) outline.trace(this); houseDrawn = true; }
+        public void fillPolygon(float[] xy, int pointCount, int argb) { for (int i = 0; i < pointCount; i++) point(xy[2 * i], xy[2 * i + 1]); }
         public void moveTo(float x, float y) { point(x, y); }
         public void lineTo(float x, float y) { point(x, y); }
         public void quadTo(float controlX, float controlY, float x, float y) { point(controlX, controlY); point(x, y); }

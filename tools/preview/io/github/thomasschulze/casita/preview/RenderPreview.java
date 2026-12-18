@@ -16,7 +16,9 @@ import io.github.thomasschulze.casita.animation.Weather;
 import io.github.thomasschulze.casita.render.CasitaRenderer;
 import io.github.thomasschulze.casita.render.CasitaStyle;
 import io.github.thomasschulze.casita.render.FigureFit;
+import io.github.thomasschulze.casita.render.FigureRenderer;
 import io.github.thomasschulze.casita.render.ShowScene;
+import io.github.thomasschulze.casita.render.SolidCasitaRenderer;
 import io.github.thomasschulze.casita.render.SkinPalette;
 import java.awt.Color;
 import java.awt.GradientPaint;
@@ -40,7 +42,9 @@ import javax.imageio.ImageIO;
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of the
  * sun and the moon moving, a sheet of the sky through the sun's states from night to noon and back, the frames of a
  * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Trick},
- * alone, and the frames of the moonwalk by day for the README. Not part of the plugin package.
+ * alone, and the frames of the moonwalk by day for the README. The solid look, not yet offered on the kiosk, gets a
+ * contact sheet of every phase full screen and on the docked card, a sheet of every act and the frames of the
+ * moonwalk with its spins. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -48,6 +52,8 @@ public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
     private static final CasitaStyle STYLE = CasitaStyle.withBodyColor(CasitaStyle.DEFAULT_BODY_COLOR);
     private static final ShowScene SHOW = new ShowScene();
+    private static final SolidCasitaRenderer SOLID = new SolidCasitaRenderer();
+    private static final ShowScene SOLID_SHOW = new ShowScene(SOLID);
     /** The screensaver's seed for the GIF, its rests and the acts it plays, and how many acts the GIF shows. */
     private static final long SHOW_SEED = 7;
     private static final long SHOW_STEP_MS = 20;
@@ -100,6 +106,26 @@ public final class RenderPreview {
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
         new File(previews, "readme-show-frames").mkdirs();
         writeReadmeShowFrames(new File(previews, "readme-show-frames"));
+        writeSheet(new File(previews, "solid-casita-sheet.png"), 200, (pose, dark) -> screen(200, 200, pose, dark, SOLID));
+        writeSheet(new File(previews, "solid-docked.png"), DOCKED_CELL, (pose, dark) -> card(DOCKED_CELL, pose, dark, SOLID));
+        writeActsSheet(new File(previews, "solid-screensaver-acts.png"), SOLID_SHOW);
+        new File(previews, "solid-spin-frames").mkdirs();
+        writeSolidSpinFrames(new File(previews, "solid-spin-frames"));
+    }
+
+    /** The docked card's side in the preview, its size in dp on the kiosk. */
+    private static final int DOCKED_CELL = 112;
+
+    /** Draws one cell of a contact sheet: the house in {@code pose} on a light or a {@code dark} backdrop. */
+    private interface Cell {
+        BufferedImage draw(Pose pose, boolean dark);
+    }
+
+    /** Every 40 ms of the moonwalk, its spins and its legs, by day at 480 by 300, the house solid. */
+    private static void writeSolidSpinFrames(File dir) throws IOException {
+        ActStage stage = stage(Trick.MOONWALK, 3);
+        stage.animator().setSun(SunPosition.TYPICAL_DAY);
+        writeActFrames(dir, stage, 480, 300, 0, SOLID_SHOW);
     }
 
     /** {@code trick} alone on a stage, stepped as the preview steps. */
@@ -109,11 +135,16 @@ public final class RenderPreview {
 
     /** Every 40 ms of the act on {@code stage} and the short rest after it, at {@code width} by {@code height}; returns the next index. */
     private static int writeActFrames(File dir, ActStage stage, int width, int height, int index) throws IOException {
+        return writeActFrames(dir, stage, width, height, index, SHOW);
+    }
+
+    /** As {@link #writeActFrames(File, ActStage, int, int, int)}, drawn in {@code scene}. */
+    private static int writeActFrames(File dir, ActStage stage, int width, int height, int index, ShowScene scene) throws IOException {
         List<ShowFrame> frames = new ArrayList<>(stage.act());
         frames.addAll(stage.restAfter(GIF_REST_MS));
         long ms = stage.actStartMillis();
         for (ShowFrame frame : frames) {
-            if (ms % 40 == 0) ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+            if (ms % 40 == 0) ImageIO.write(show(width, height, frame, scene), "png", new File(dir, String.format("f%04d.png", index++)));
             ms += SHOW_STEP_MS;
         }
         return index;
@@ -125,7 +156,10 @@ public final class RenderPreview {
     }
 
     /** A row for every act: eight moments spread over it, on a phone-like 16:10 screen; and a last row for the night. */
-    private static void writeActsSheet(File file) throws IOException {
+    private static void writeActsSheet(File file) throws IOException { writeActsSheet(file, SHOW); }
+
+    /** As {@link #writeActsSheet(File)}, drawn in {@code scene}. */
+    private static void writeActsSheet(File file, ShowScene scene) throws IOException {
         int width = 240, height = 150, columns = 8;
         Trick[] tricks = Trick.values();
         BufferedImage sheet = new BufferedImage(width * columns, height * (tricks.length + 1), BufferedImage.TYPE_INT_ARGB);
@@ -135,12 +169,12 @@ public final class RenderPreview {
             long length = tricks[row].durationMillis();
             for (int column = 0; column < columns; column++) {
                 ShowFrame frame = stage.frameInto(length * (2 * column + 1) / (2 * columns));
-                g.drawImage(show(width, height, frame), column * width, row * height, null);
+                g.drawImage(show(width, height, frame, scene), column * width, row * height, null);
             }
         }
         ShowFrame[] night = nightMoments();
         for (int column = 0; column < columns; column++) {
-            g.drawImage(show(width, height, night[column]), column * width, tricks.length * height, null);
+            g.drawImage(show(width, height, night[column], scene), column * width, tricks.length * height, null);
         }
         g.dispose();
         ImageIO.write(sheet, "png", file);
@@ -364,10 +398,12 @@ public final class RenderPreview {
         }
     }
 
-    private static BufferedImage show(int width, int height, ShowFrame frame) {
+    private static BufferedImage show(int width, int height, ShowFrame frame) { return show(width, height, frame, SHOW); }
+
+    private static BufferedImage show(int width, int height, ShowFrame frame, ShowScene scene) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
-        SHOW.draw(new Java2DPainter(g), frame, STYLE, width, height);
+        scene.draw(new Java2DPainter(g), frame, STYLE, width, height);
         g.dispose();
         return image;
     }
@@ -386,8 +422,13 @@ public final class RenderPreview {
 
     /** Rows: the phases, on light and dark backdrops in turn. Columns: moments 150 ms apart. */
     private static void writeSheet(File file) throws IOException {
+        writeSheet(file, 200, (pose, dark) -> screen(200, 200, pose, dark));
+    }
+
+    /** As {@link #writeSheet(File)}, with {@code cell} pixel cells drawn by {@code drawCell}. */
+    private static void writeSheet(File file, int cell, Cell drawCell) throws IOException {
         Phase[] phases = {Phase.IDLE, Phase.LISTENING, Phase.THINKING, Phase.SPEAKING, Phase.SLEEPING};
-        int cell = 200, columns = 8;
+        int columns = 8;
         BufferedImage sheet = new BufferedImage(cell * columns, cell * phases.length, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < phases.length; row++) {
@@ -398,7 +439,7 @@ public final class RenderPreview {
                 float level = phases[row] == Phase.SPEAKING || phases[row] == Phase.LISTENING ? (float) Math.abs(Math.sin(ms / 120.0)) : 0;
                 Pose pose = animator.poseAt(ms, phases[row], level, MouthDrive.VOICE_LEVEL);
                 if (ms >= 60 && ms % 150 == 0) {
-                    g.drawImage(screen(cell, cell, pose, row % 2 == 1), column * cell, row * cell, null);
+                    g.drawImage(drawCell.draw(pose, row % 2 == 1), column * cell, row * cell, null);
                     column++;
                 }
                 ms += 10;
@@ -427,6 +468,11 @@ public final class RenderPreview {
 
     /** The full screen look: the backdrop and the figure with Voice Only's padding, as the kiosk draws it. */
     private static BufferedImage screen(int width, int height, Pose pose, boolean dark) {
+        return screen(width, height, pose, dark, RENDERER);
+    }
+
+    /** As {@link #screen(int, int, Pose, boolean)}, the figure drawn by {@code figure}. */
+    private static BufferedImage screen(int width, int height, Pose pose, boolean dark, FigureRenderer figure) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
         if (dark) {
@@ -435,7 +481,22 @@ public final class RenderPreview {
             g.setPaint(new GradientPaint(0, 0, new Color(SkinPalette.LIGHT_BACKDROP_TOP, true), 0, height, new Color(SkinPalette.LIGHT_BACKDROP_BOTTOM, true)));
         }
         g.fillRect(0, 0, width, height);
-        RENDERER.draw(new Java2DPainter(g), pose, STYLE, FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING));
+        figure.draw(new Java2DPainter(g), pose, STYLE, FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING));
+        g.dispose();
+        return image;
+    }
+
+    /** The docked card, {@code side} pixels square: the card, its edge and the figure with the card's padding, as the kiosk draws it. */
+    private static BufferedImage card(int side, Pose pose, boolean dark, FigureRenderer figure) {
+        BufferedImage image = new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = graphics(image);
+        // The kiosk rounds its 112 dp card by 28 dp.
+        float radius = side * 28f / 112;
+        g.setColor(new Color(dark ? SkinPalette.DARK_CARD : SkinPalette.LIGHT_CARD, true));
+        g.fill(new java.awt.geom.RoundRectangle2D.Float(0.5f, 0.5f, side - 1, side - 1, 2 * radius, 2 * radius));
+        g.setColor(new Color(dark ? SkinPalette.DARK_CARD_EDGE : SkinPalette.LIGHT_CARD_EDGE, true));
+        g.draw(new java.awt.geom.RoundRectangle2D.Float(0.5f, 0.5f, side - 1, side - 1, 2 * radius, 2 * radius));
+        figure.draw(new Java2DPainter(g), pose, STYLE, FigureFit.within(0, 0, side, side, FigureFit.DOCKED_PADDING));
         g.dispose();
         return image;
     }

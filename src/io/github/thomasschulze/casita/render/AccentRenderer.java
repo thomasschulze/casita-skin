@@ -49,17 +49,37 @@ final class AccentRenderer {
             new float[] {0, -1.25f, 0.8f, 0.2f, 0, 1, -0.8f, 0.2f},
             new float[] {0.08f, 0.6f, 0.75f, 0.6f});
 
-    void draw(Painter painter, Pose pose, int color) {
-        if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color);
-        if (pose.thoughts().showing()) drawThoughts(painter, pose.thoughts(), color);
-        if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
-        if (pose.notes().showing()) drawNotes(painter, pose.notes(), color);
-        if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
-        if (pose.tear().showing()) drawTear(painter, pose);
-        if (pose.steam().showing()) drawSteam(painter, pose.steam());
-        if (pose.sweat().showing()) drawSweat(painter, pose.sweat());
-        if (pose.sparkles().showing()) drawSparkles(painter, pose.sparkles());
-        if (pose.bulb().showing()) drawBulb(painter, pose.bulb());
+    /** Which accents a call draws: those laid on the front wall, those around the house, or both. */
+    private enum Where {
+        ON_FRONT_WALL, AROUND_HOUSE, EVERYWHERE;
+
+        boolean onFrontWall() { return this != AROUND_HOUSE; }
+
+        boolean aroundHouse() { return this != ON_FRONT_WALL; }
+    }
+
+    /** Draws every accent that shows in {@code pose}, in the house's body, {@code color} being the house's color. */
+    void draw(Painter painter, Pose pose, int color) { draw(painter, pose, color, Where.EVERYWHERE); }
+
+    /** Draws only what runs down the front wall, as the face does: the tear. The solid look lays it on its wall. */
+    void drawOnFrontWall(Painter painter, Pose pose) { draw(painter, pose, 0, Where.ON_FRONT_WALL); }
+
+    /** Draws every accent but those on the front wall ({@link #drawOnFrontWall}), {@code color} being the house's color. */
+    void drawAroundHouse(Painter painter, Pose pose, int color) { draw(painter, pose, color, Where.AROUND_HOUSE); }
+
+    /** Draws in one fixed order, so the flat look keeps the tear between the hearts and the steam. */
+    private void draw(Painter painter, Pose pose, int color, Where where) {
+        boolean around = where.aroundHouse();
+        if (around && pose.soundWaves().showing()) drawSoundWaves(painter, pose, color);
+        if (around && pose.thoughts().showing()) drawThoughts(painter, pose.thoughts(), color);
+        if (around && pose.snore().showing()) drawSnore(painter, pose.snore(), color);
+        if (around && pose.notes().showing()) drawNotes(painter, pose.notes(), color);
+        if (around && pose.hearts().showing()) drawHearts(painter, pose.hearts());
+        if (where.onFrontWall() && pose.tear().showing()) drawTear(painter, pose);
+        if (around && pose.steam().showing()) drawSteam(painter, pose.steam());
+        if (around && pose.sweat().showing()) drawSweat(painter, pose.sweat());
+        if (around && pose.sparkles().showing()) drawSparkles(painter, pose.sparkles());
+        if (around && pose.bulb().showing()) drawBulb(painter, pose.bulb());
     }
 
     /** Ripples leave both walls and fade as they spread; a louder voice makes them stronger. */

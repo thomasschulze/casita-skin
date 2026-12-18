@@ -30,7 +30,7 @@ Then read only what the change touches. All under `dist/preview/`:
 | File | What it shows |
 | --- | --- |
 | `casita-sheet.png` (1600×1000) | Voice skin. Rows: IDLE, LISTENING, THINKING, SPEAKING, SLEEPING, on light and dark backdrops in turn; 8 moments 150 ms apart. 200 px cells. |
-| `screensaver-acts.png` (1920×2100) | One row per act in `Trick` order, then a last row for the night rest; 8 moments spread over each act. 240×150 px cells, so row *n* (from 0) is y = 150·n to 150·n+150. |
+| `screensaver-acts.png` (1920×2400) | One row per act in `Trick` order, then a last row for the night rest; 8 moments spread over each act. 240×150 px cells, so row *n* (from 0) is y = 150·n to 150·n+150. |
 | `screensaver-weather.png` (960×1800) | Rows: SUNNY, SNOW, RAIN, STORM, CLOUDY, FOG, PARTLY_CLOUDY, POURING, HAIL, SLEET, WINDY, CLEAR_NIGHT. Columns: day resting, day at its best moment, night resting, night at its best. 240×150 px cells. |
 | `screensaver-sky.png` (1920×780) | Sun and moon through one of their random moments, 8 frames 0.5 s apart. Rows: day and night at 240×150, then day and night at 150×240 (portrait, left part of each 240 px column). |
 | `screensaver-sun.png` (2400×540) | The sky through the sun's states, the house resting. Columns: −20° rising (night), −9° (nautical dawn), −4° (civil dawn), 0° (sunrise), 6°, 20°, 55° (noon), 1° setting (sunset), −4° (dusk), −14° (night). Rows: clear at 240×150, clear at 150×240 (portrait, left part of each 240 px column), partly cloudy at 240×150. |
@@ -38,6 +38,10 @@ Then read only what the change touches. All under `dist/preview/`:
 | `screensaver.png`, `skin.png` | 640×400 stills: the wink under the stars; the full-screen look while it answers. |
 | `new-acts-frames/` | Every frame of the one act `RenderPreview.writeNewActsFrames` names (the latest act). |
 | `screensaver-frames/`, `frames/` | 900 frames of several acts with short rests; a whole voice turn. |
+| `solid-casita-sheet.png` (1600×1000) | The solid look (ADR 0001, not yet on the kiosk): the voice skin's rows as in `casita-sheet.png`. |
+| `solid-docked.png` (896×560) | The solid look on the docked skin's card, same rows at 112 px, the size where a face must still read. |
+| `solid-screensaver-acts.png` (1920×2400) | The solid look through every act, laid out as `screensaver-acts.png`. |
+| `solid-spin-frames/` → `solid-spin.gif` | The moonwalk by day, solid, every 40 ms at 480×300: its spins show the side and back walls. |
 
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 

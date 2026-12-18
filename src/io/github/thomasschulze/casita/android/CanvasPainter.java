@@ -24,6 +24,8 @@ final class CanvasPainter implements Painter {
     private final RectF box = new RectF();
     /** Outlines are immutable and few, so each becomes an Android path once. */
     private final Map<Outline, Path> paths = new WeakHashMap<>();
+    /** Polygons change every frame, so one path is rewound and refilled for each. */
+    private final Path polygon = new Path();
     private Canvas canvas;
 
     CanvasPainter() {
@@ -51,6 +53,15 @@ final class CanvasPainter implements Painter {
             paths.put(outline, path);
         }
         canvas.drawPath(path, fill(argb));
+    }
+
+    @Override public void fillPolygon(float[] xy, int pointCount, int argb) {
+        if (pointCount < 3) return;
+        polygon.rewind();
+        polygon.moveTo(xy[0], xy[1]);
+        for (int i = 1; i < pointCount; i++) polygon.lineTo(xy[2 * i], xy[2 * i + 1]);
+        polygon.close();
+        canvas.drawPath(polygon, fill(argb));
     }
 
     @Override public void fillCircle(float cx, float cy, float radius, int argb) { canvas.drawCircle(cx, cy, radius, fill(argb)); }

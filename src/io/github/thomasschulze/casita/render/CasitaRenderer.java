@@ -3,23 +3,14 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Pose;
 
-/** Draws the little house in a {@link Pose} with any {@link Painter}. Stateless. */
-public final class CasitaRenderer {
+/** Draws the little house flat, in a {@link Pose} with any {@link Painter}: the look Casita has always had. Stateless. */
+public final class CasitaRenderer implements FigureRenderer {
     private final FaceRenderer face = new FaceRenderer();
     private final AccentRenderer accents = new AccentRenderer();
     private final SkateboardRenderer skateboard = new SkateboardRenderer();
     private final LegsRenderer legs = new LegsRenderer();
 
-    /** Draws the house where {@code fit} places it, such as {@code FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING)}. */
-    public void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit) {
-        draw(painter, pose, style, fit.centerX(), fit.centerY(), fit.houseWidth());
-    }
-
-    /**
-     * Draws the house with its middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide, leaving out
-     * the room the figure's accents need. The pose's lean, squash and stretch turn around the middle of the floor,
-     * so the house stays planted while it moves.
-     */
+    @Override
     public void draw(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth) {
         int body = style.bodyColorAt(pose.sleepiness());
         // The board goes under the house and keeps level while the house leans, squashes and stretches on it.

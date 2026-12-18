@@ -57,7 +57,8 @@ What the code review during the decision added:
 
 - **Low-poly, flat-shaded on purpose.** One colour per face; the rounded corners show as a few facets. A test caps the
   whole figure at roughly 100 to 150 faces per frame.
-- **One fixed key light from the upper left**, in the skin and the screensaver alike. A face's colour is
+- **One fixed key light aimed straight at the resting front wall**, in the skin and the screensaver alike, so the
+  front shows the picked colour exactly and every side facet seen at rest gets the ambient shade. A facet's colour is
   `CasitaStyle.bodyColorAt(sleepiness)` shaded by `ambient + diffuse * max(0, n·l)` with ambient 0.6 and diffuse 0.4;
   darker faces mix toward a deeper shade of the body colour, not black. Both numbers are constants pinned by a test.
   No outline strokes between faces.
@@ -88,8 +89,8 @@ What the code review during the decision added:
 - **`Painter.fillPolygon(float[] xy, int pointCount, int argb)`**, implemented in `CanvasPainter` (one reused `Path`)
   and `Java2DPainter`. The solid renderer reuses its own arrays and allocates nothing per frame.
 - **Everything plain-Java goes in `render/`**, package-private where possible, nothing made public only for 3D, in
-  small classes named for what they are (for example `Mesh`, `HouseMesh`, `Extruder`, `OrthoCamera`, `FaceShader`,
-  `WallMap`, `SolidCasitaRenderer`). No new package, so the PostToolUse hook, `render_preview.py` and `test.py` need
+  small classes named for what they are (`Mesh`, `Extrusion`, `PartPlacement`, `OrthoCamera`, `ProjectedMesh`,
+  `FacetShade`, `WallMap`, `SolidCasitaRenderer`). No new package, so the PostToolUse hook, `render_preview.py` and `test.py` need
   no new paths.
 - **A `FigureRenderer` interface** with the existing `draw(Painter, Pose, CasitaStyle, centerX, centerY, houseWidth)`,
   implemented by `CasitaRenderer` and `SolidCasitaRenderer`. `ShowScene` receives one; the `android/` wiring picks it

@@ -7,8 +7,8 @@ import io.github.thomasschulze.casita.animation.Pose;
  * Where the house's body is in a pose, for the house drawn with its middle at a given place and size: its floor's
  * middle shifted by the pose's offset, leaning by its tilt about that point and squashed or stretched by its scale,
  * its width narrowed, and mirrored past a quarter turn, as far as the pose has turned it ({@link Pose#flatWidth()}).
- * The house, its face and accents are drawn inside it, and the legs reach up to their hips in it. Body lengths are in house widths at the resting
- * size, before the squash or stretch. Immutable.
+ * The house, its face and accents are drawn inside it, and the legs reach up to their hips in it. Body lengths are
+ * in house widths at the resting size, before the squash, stretch and turn. Immutable.
  */
 final class BodyFrame {
     private final Pose pose;
@@ -23,13 +23,28 @@ final class BodyFrame {
     private final float cos;
     private final float sin;
 
-    /** The body of the house in {@code pose}, drawn with its middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide. */
+    /**
+     * The body of the house in {@code pose} as the flat look draws it, narrowed by its turn, with its middle at
+     * {@code centerX}, {@code centerY} and {@code houseWidth} wide.
+     */
     BodyFrame(Pose pose, float centerX, float centerY, float houseWidth) {
+        this(pose, centerX, centerY, houseWidth, pose.flatWidth());
+    }
+
+    /**
+     * The body of the house in {@code pose} leaning, squashed and stretched but never narrowed by its turn, for what the
+     * solid look keeps flat in front of the turning house: the accents around it and its legs.
+     */
+    static BodyFrame withoutTurn(Pose pose, float centerX, float centerY, float houseWidth) {
+        return new BodyFrame(pose, centerX, centerY, houseWidth, pose.scaleX());
+    }
+
+    private BodyFrame(Pose pose, float centerX, float centerY, float houseWidth, float width) {
         this.pose = pose;
         this.centerX = centerX;
         this.centerY = centerY;
         this.houseWidth = houseWidth;
-        width = pose.flatWidth();
+        this.width = width;
         double tilt = Math.toRadians(pose.tilt());
         cos = (float) Math.cos(tilt);
         sin = (float) Math.sin(tilt);
@@ -37,10 +52,19 @@ final class BodyFrame {
 
     /** Moves {@code painter} into the body: afterwards it draws in body lengths, the house's middle at 0, 0. */
     void enter(Painter painter) {
-        painter.translate(centerX + pose.offsetX() * houseWidth, centerY + (pose.offsetY() + CasitaGeometry.FLOOR_Y) * houseWidth);
-        painter.rotate(pose.tilt());
+        enterFloor(painter);
         painter.scale(width * houseWidth, pose.scaleY() * houseWidth);
         painter.translate(0, -CasitaGeometry.FLOOR_Y);
+    }
+
+    /**
+     * Moves {@code painter} onto the middle of the body's floor, shifted and leaning as the pose says, still at the
+     * page's size: the point both looks turn the house about, so the solid house and its flat legs and accents stay
+     * together. {@link #enter} goes on from here.
+     */
+    void enterFloor(Painter painter) {
+        painter.translate(centerX + pose.offsetX() * houseWidth, centerY + (pose.offsetY() + CasitaGeometry.FLOOR_Y) * houseWidth);
+        painter.rotate(pose.tilt());
     }
 
     /**

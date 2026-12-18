@@ -12,6 +12,8 @@ final class CasitaGeometry {
     static final float ROOF_TIP_Y = -FLOOR_Y;
     static final float EAVE_Y = 0.0125f;
     static final float HALF_WIDTH = 0.5f;
+    /** How deep the solid look makes the house, front wall to back wall, in house widths. */
+    static final float DEPTH = 0.5f;
 
     static final float EYE_X = 0.219f;
     static final float EYE_Y = 0.056f;

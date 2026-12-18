@@ -23,8 +23,17 @@ public final class ShowScene {
     private final Sun sun = new Sun();
     private final Moon moon = new Moon();
     private final WeatherLayers weather = new WeatherLayers();
-    private final CasitaRenderer casita = new CasitaRenderer();
+    private final FigureRenderer casita;
     private ShowLayout layout;
+
+    /** The show with the flat house in it. */
+    public ShowScene() { this(new CasitaRenderer()); }
+
+    /** The show with the house drawn by {@code casita}, flat or solid. */
+    public ShowScene(FigureRenderer casita) {
+        if (casita == null) throw new IllegalArgumentException("casita is required");
+        this.casita = casita;
+    }
 
     /** Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver. */
     public void draw(Painter painter, ShowFrame frame, CasitaStyle style, float width, float height) {

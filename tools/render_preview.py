@@ -25,6 +25,7 @@ with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
     shutil.rmtree(out / 'new-acts-frames', ignore_errors=True)
     shutil.rmtree(out / 'sun-day-frames', ignore_errors=True)
     shutil.rmtree(out / 'readme-show-frames', ignore_errors=True)
+    shutil.rmtree(out / 'solid-spin-frames', ignore_errors=True)
     subprocess.run([tool('java'), '-Djava.awt.headless=true', '-cp', classes, 'io.github.thomasschulze.casita.preview.RenderPreview', str(out), str(ROOT / 'assets')], check=True)
 
 from PIL import Image  # noqa: E402  Pillow is needed only for WebP and GIF.
@@ -46,5 +47,7 @@ gif(out / 'readme-show-frames', ROOT / 'docs/screensaver.gif')
 gif(out / 'screensaver-frames', out / 'screensaver.gif')
 gif(out / 'new-acts-frames', out / 'new-acts.gif')
 gif(out / 'sun-day-frames', out / 'sun-day.gif')
+gif(out / 'solid-spin-frames', out / 'solid-spin.gif')
 print(f'Sheet: {out / "casita-sheet.png"}\nGIF: {out / "casita.gif"}\nThumbnail: {ROOT / "assets/skin.webp"}\nIcon: {ROOT / "assets/icon.png"}')
 print(f'README GIFs: {ROOT / "docs/casita.gif"}, {ROOT / "docs/screensaver.gif"}\nScreensaver GIF: {out / "screensaver.gif"}\nScreensaver acts: {out / "screensaver-acts.png"}\nScreensaver weather: {out / "screensaver-weather.png"}\nNew acts GIF: {out / "new-acts.gif"}\nSun states: {out / "screensaver-sun.png"}\nA day of the sun: {out / "sun-day.gif"}')
+print(f'Solid look: {out / "solid-casita-sheet.png"}, {out / "solid-docked.png"}, {out / "solid-screensaver-acts.png"}, {out / "solid-spin.gif"}')

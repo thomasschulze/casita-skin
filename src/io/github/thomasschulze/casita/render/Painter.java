@@ -13,6 +13,12 @@ public interface Painter {
     void rotate(float degrees);
     void scale(float sx, float sy);
     void fillOutline(Outline outline, int argb);
+    /**
+     * Fills the polygon through the first {@code pointCount} x, y pairs of {@code xy}, closed back to its first point.
+     * {@code xy} holds at least {@code 2 * pointCount} numbers; fewer than 3 points fill nothing. The array is the
+     * caller's to reuse: a painter reads it only during the call.
+     */
+    void fillPolygon(float[] xy, int pointCount, int argb);
     void fillCircle(float cx, float cy, float radius, int argb);
     void fillOval(float left, float top, float right, float bottom, int argb);
     void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb);
