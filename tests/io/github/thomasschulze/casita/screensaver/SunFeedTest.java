@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.screensaver;
 
-import io.github.thomasschulze.casita.animation.Daylight;
+import io.github.thomasschulze.casita.animation.SunPosition;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -24,36 +24,38 @@ public final class SunFeedTest {
         return settings;
     }
 
+    /** Where the feed's sun stands now, if it knows. */
+    static Optional<SunPosition> sun(SunFeed feed) { return feed.current().positionAt(0); }
+
     static void readsTheSunsStates() {
-        assert SunFeed.daylightOf("available", "above_horizon").equals(Optional.of(Daylight.DAY));
-        assert SunFeed.daylightOf("available", "below_horizon").equals(Optional.of(Daylight.NIGHT));
-        for (Object state : new Object[] {"unknown", "unavailable", "Above_Horizon", "", null, 1}) {
-            assert !SunFeed.daylightOf("available", state).isPresent() : state;
-        }
-        for (String status : new String[] {"unknown", "unavailable", "missing", "disconnected", null}) {
-            assert !SunFeed.daylightOf(status, "above_horizon").isPresent() : status;
-        }
+        SunFeed feed = new SunFeed();
+        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
+        feed.start(host);
+        feed.onEvent("ks.ha.entity.sun.sun", SunReadingTest.payload(SunReadingTest.SNAPSHOT_MILLIS));
+        Optional<SunPosition> sun = feed.current().positionAt(SunReadingTest.SNAPSHOT_MILLIS);
+        assert sun.isPresent() && Math.abs(sun.get().elevation() - SunReadingTest.SNAPSHOT_ELEVATION) < 0.01 && sun.get().isRising()
+                : "the attributes' elevation: " + sun;
     }
 
     static void followsSunSunUnlessChosenOtherwise() {
         WeatherFeedTest.Host host = new WeatherFeedTest.Host();
         SunFeed feed = new SunFeed();
         feed.configure(new HashMap<>());
-        assert !feed.current().isPresent() : "nothing before start";
+        assert !sun(feed).isPresent() : "nothing before start";
         feed.start(host);
         assert host.calls.equals(Collections.singletonList("+ha.entity.sun.sun")) : "sun.sun while the setting is missing: " + host.calls;
         feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "above_horizon"));
-        assert feed.current().equals(Optional.of(Daylight.DAY));
+        assert sun(feed).equals(Optional.of(SunPosition.TYPICAL_DAY)) : "without attributes the typical day";
         feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "below_horizon"));
-        assert feed.current().equals(Optional.of(Daylight.NIGHT));
+        assert sun(feed).equals(Optional.of(SunPosition.TYPICAL_NIGHT));
         feed.onEvent("ks.ha.entity.weather.home", WeatherFeedTest.state("available", "above_horizon"));
-        assert feed.current().equals(Optional.of(Daylight.NIGHT)) : "other entities are ignored";
+        assert sun(feed).equals(Optional.of(SunPosition.TYPICAL_NIGHT)) : "other entities are ignored";
         feed.configure(settings(SunFeed.DEFAULT_ENTITY_ID));
         assert host.calls.size() == 1 : "the same entity again changes nothing";
         feed.configure(settings(""));
-        assert host.calls.equals(Arrays.asList("+ha.entity.sun.sun", "-ha.entity.sun.sun")) && !feed.current().isPresent() : "none chosen: " + host.calls;
+        assert host.calls.equals(Arrays.asList("+ha.entity.sun.sun", "-ha.entity.sun.sun")) && !sun(feed).isPresent() : "none chosen: " + host.calls;
         feed.stop();
-        assert !feed.current().isPresent();
+        assert !sun(feed).isPresent();
     }
 
     static void switchesEntitiesAndForgetsTheOldState() {
@@ -64,9 +66,9 @@ public final class SunFeedTest {
         feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "above_horizon"));
         feed.configure(settings("sun.cabin"));
         assert host.calls.equals(Arrays.asList("+ha.entity.sun.sun", "-ha.entity.sun.sun", "+ha.entity.sun.cabin")) : host.calls;
-        assert !feed.current().isPresent() : "the old entity's state is gone";
+        assert !sun(feed).isPresent() : "the old entity's state is gone";
         feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "above_horizon"));
-        assert !feed.current().isPresent() : "a late event for the old entity is ignored";
+        assert !sun(feed).isPresent() : "a late event for the old entity is ignored";
     }
 
     static void takesOnlySunEntities() {
@@ -83,8 +85,8 @@ public final class SunFeedTest {
         host.refusal = new UnsupportedOperationException("SDK 1 required");
         SunFeed feed = new SunFeed();
         feed.start(host);
-        assert host.logs.size() == 1 && !feed.current().isPresent() : host.logs;
+        assert host.logs.size() == 1 && !sun(feed).isPresent() : host.logs;
         feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "above_horizon"));
-        assert !feed.current().isPresent() : "nothing was subscribed";
+        assert !sun(feed).isPresent() : "nothing was subscribed";
     }
 }

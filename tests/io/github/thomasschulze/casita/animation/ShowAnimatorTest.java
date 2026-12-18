@@ -16,6 +16,8 @@ public final class ShowAnimatorTest {
         followsAProgramChangeAfterTheCurrentAct();
         startsOverAfterALongGap();
         byDayNoShootingStar();
+        theSunStandsAtOnceAtFirstThenGlides();
+        noShootingStarBeforeTheStarsAreOut();
         everyActStartsAndEndsAtRest();
         flipTurnsAFullCircleAboutTheMiddle();
         chatListensThinksAndTalks();
@@ -146,6 +148,42 @@ public final class ShowAnimatorTest {
         try {
             onlyStars.setDaylight(null);
             assert false : "daylight is required";
+        } catch (IllegalArgumentException expected) {
+            // as it should
+        }
+    }
+
+    /** Just after sunset, at -1.5 degrees, the sky is still light: the shooting star waits until the stars are out at dusk. */
+    static void noShootingStarBeforeTheStarsAreOut() {
+        ShowAnimator onlyStars = new ShowAnimator(new Random(8));
+        onlyStars.setProgram(new ShowProgram(EnumSet.of(Trick.SHOOTING_STAR), 5000));
+        onlyStars.setSun(SunPosition.setting(-1.5f));
+        long ms = 0;
+        for (; ms < 60_000; ms += 50) {
+            ShowFrame frame = onlyStars.frameAt(ms);
+            assert frame.daylight() == Daylight.NIGHT && !frame.trick().isPresent() : "after sunset, but no stars yet: it only rests";
+        }
+        onlyStars.setSun(SunPosition.setting(-8));
+        boolean wished = false;
+        for (long end = ms + 30_000; ms < end; ms += 50) wished |= onlyStars.frameAt(ms).trick().isPresent();
+        assert wished : "once the stars are out the shooting star comes";
+    }
+
+    static void theSunStandsAtOnceAtFirstThenGlides() {
+        ShowAnimator animator = new ShowAnimator(new Random(4));
+        assert animator.frameAt(0).sun() == SunPosition.TYPICAL_NIGHT : "the night's sun at first";
+        SunPosition dawn = SunPosition.rising(-6), noon = SunPosition.setting(40);
+        animator = new ShowAnimator(new Random(4));
+        animator.setSun(dawn);
+        assert animator.frameAt(0).sun().equals(dawn) : "where the show starts, the sun stands at once";
+        animator.setSun(noon);
+        ShowFrame soon = animator.frameAt(500);
+        assert soon.sun().elevation() > dawn.elevation() && soon.sun().elevation() < noon.elevation() : "on its way: " + soon.sun();
+        ShowFrame later = animator.frameAt(10_000);
+        assert Math.abs(later.sun().elevation() - noon.elevation()) < 0.01f && later.daylight() == Daylight.DAY : "there: " + later.sun();
+        try {
+            animator.setSun(null);
+            assert false : "the sun is required";
         } catch (IllegalArgumentException expected) {
             // as it should
         }

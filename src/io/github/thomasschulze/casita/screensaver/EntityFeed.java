@@ -2,12 +2,12 @@
 package io.github.thomasschulze.casita.screensaver;
 
 import java.util.Map;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
  * Follows the entity the user chose in one {@link EntityChoice} through Kiosk Satellite's entity events and keeps
- * what its latest state says, such as the weather. It reads that one entity's state and nothing else. Its calls come
+ * what its latest state says, such as the weather. It reads that one entity's state and attributes and nothing else. Its calls come
  * on the plugin's worker; {@link #current()} may be read from any thread.
  *
  * @param <T> what a state says
@@ -16,7 +16,7 @@ final class EntityFeed<T> {
     private static final String EVENT_PREFIX = "ha.entity.";
 
     private final EntityChoice choice;
-    private final BiFunction<Object, Object, T> reading;
+    private final Function<EntityState, T> reading;
     private final T unknown;
     private final String refusedNote;
     private PluginHost host;
@@ -30,11 +30,11 @@ final class EntityFeed<T> {
     private volatile T current;
 
     /**
-     * @param reading what an entity event's status and state say
+     * @param reading what an entity's state says, as an entity event brings it
      * @param unknown what to say with no entity, before its first state or when it has none
      * @param refusedNote what the plugin's log says when Kiosk Satellite cannot follow the entity
      */
-    EntityFeed(EntityChoice choice, BiFunction<Object, Object, T> reading, T unknown, String refusedNote) {
+    EntityFeed(EntityChoice choice, Function<EntityState, T> reading, T unknown, String refusedNote) {
         this.choice = choice;
         this.reading = reading;
         this.unknown = unknown;
@@ -67,7 +67,7 @@ final class EntityFeed<T> {
 
     synchronized void onEvent(String event, Map<String, Object> payload) {
         if (subscribedEvent == null || payload == null || !event.equals(subscribedEvent)) return;
-        current = reading.apply(payload.get("status"), payload.get("state"));
+        current = reading.apply(EntityState.of(payload));
     }
 
     synchronized void stop() {

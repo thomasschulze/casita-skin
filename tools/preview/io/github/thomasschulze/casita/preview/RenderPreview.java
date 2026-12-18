@@ -9,6 +9,7 @@ import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.ShowProgram;
+import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Trick;
 import io.github.thomasschulze.casita.animation.Weather;
 import io.github.thomasschulze.casita.render.CasitaRenderer;
@@ -34,7 +35,9 @@ import javax.imageio.ImageIO;
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, an animation's frames, the skin picker thumbnail
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of the
- * sun and the moon moving, the frames of several acts, and the frames of the newest act, the last {@link Trick}, alone. Not part of the plugin package.
+ * sun and the moon moving, a sheet of the sky through the sun's states from night to noon and back, the frames of a
+ * whole day in a few seconds, the frames of several acts, and the frames of the newest act, the last {@link Trick},
+ * alone. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -88,6 +91,9 @@ public final class RenderPreview {
         writeActsSheet(new File(previews, "screensaver-acts.png"));
         writeWeatherSheet(new File(previews, "screensaver-weather.png"));
         writeSkySheet(new File(previews, "screensaver-sky.png"));
+        writeSunSheet(new File(previews, "screensaver-sun.png"));
+        new File(previews, "sun-day-frames").mkdirs();
+        writeSunDayFrames(new File(previews, "sun-day-frames"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
     }
 
@@ -243,6 +249,60 @@ public final class RenderPreview {
         }
         g.dispose();
         ImageIO.write(sheet, "png", file);
+    }
+
+    /** The sun's states the sun sheet shows, from the night through dawn, sunrise, day and noon to sunset, dusk and night. */
+    private static final SunPosition[] SUN_STATES = {SunPosition.rising(-20), SunPosition.rising(-9), SunPosition.rising(-4),
+            SunPosition.rising(0), SunPosition.rising(6), SunPosition.rising(20), SunPosition.setting(55), SunPosition.setting(1),
+            SunPosition.setting(-4), SunPosition.setting(-14)};
+
+    /**
+     * A column for each of {@link #SUN_STATES}, the house resting: rows a clear landscape screen at 240 by 150, a clear
+     * portrait one at 150 by 240 (left part of each 240 px column), and a partly cloudy landscape one.
+     */
+    private static void writeSunSheet(File file) throws IOException {
+        int[][] rows = {{240, 150}, {150, 240}, {240, 150}};
+        Weather[] weathers = {Weather.UNKNOWN, Weather.UNKNOWN, Weather.PARTLY_CLOUDY};
+        BufferedImage sheet = new BufferedImage(240 * SUN_STATES.length, 150 + 240 + 150, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = sheet.createGraphics();
+        int y = 0;
+        for (int row = 0; row < rows.length; row++) {
+            for (int column = 0; column < SUN_STATES.length; column++) {
+                ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
+                animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+                animator.setWeather(weathers[row]);
+                animator.setSun(SUN_STATES[column]);
+                ShowFrame frame = null;
+                for (long ms = 0; ms <= 6000; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
+                g.drawImage(show(rows[row][0], rows[row][1], frame), column * 240, y, null);
+            }
+            y += rows[row][1];
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", file);
+    }
+
+    /** How long the GIF of a whole day lasts, and the sun's highest and lowest elevation in it, in degrees. */
+    private static final long SUN_DAY_MS = 10_000;
+    private static final double SUN_DAY_NOON = 55, SUN_DAY_MIDNIGHT = -25;
+
+    /**
+     * A whole day in {@link #SUN_DAY_MS}, every 40 ms, from midnight through sunrise, noon and sunset back to midnight:
+     * the house resting while the sun climbs and sinks as the sine of its elevation follows the time of day.
+     */
+    private static void writeSunDayFrames(File dir) throws IOException {
+        ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+        double high = Math.sin(Math.toRadians(SUN_DAY_NOON)), low = Math.sin(Math.toRadians(SUN_DAY_MIDNIGHT));
+        int index = 0;
+        for (long ms = 0; ms < SUN_DAY_MS; ms += 40) {
+            double hourAngle = 2 * Math.PI * ms / SUN_DAY_MS - Math.PI;
+            float elevation = (float) Math.toDegrees(Math.asin((high + low) / 2 + (high - low) / 2 * Math.cos(hourAngle)));
+            ShowFrame rest = animator.frameAt(ms);
+            ShowFrame frame = new ShowFrame.Builder().pose(rest.pose()).sway(rest.sway()).seconds(rest.seconds()).skyBodyMotion(rest.skyBodyMotion())
+                    .sun(SunPosition.of(elevation, hourAngle < 0)).build();
+            ImageIO.write(show(320, 200, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+        }
     }
 
     /** What to wait for to show a weather at its best, or null for none. */

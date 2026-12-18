@@ -22,7 +22,7 @@ SHOW = 'screensaver/ShowSettings.java'
 WEATHER = 'screensaver/WeatherFeed.java'
 SUN = 'screensaver/SunFeed.java'
 MUSIC = 'screensaver/MusicFeed.java'
-DAYLIGHT = 'screensaver/DaylightSource.java'
+SUN_POSITION = 'screensaver/SunPositionSource.java'
 # The settings group that holds everything of the screensaver, as Kiosk Satellite shows it.
 SCREENSAVER_GROUP = 'Screensaver'
 
@@ -85,7 +85,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(setting['domains'], ['sun'])
         hours = re.search(r'day from (\d+):00 to (\d+):00', setting['description'])
         self.assertIsNotNone(hours, 'the description names the clock fallback')
-        self.assertEqual((int(hours.group(1)), int(hours.group(2))), (java_constant(DAYLIGHT, 'DAWN_HOUR'), java_constant(DAYLIGHT, 'DUSK_HOUR')))
+        self.assertEqual((int(hours.group(1)), int(hours.group(2))), (java_constant(SUN_POSITION, 'DAWN_HOUR'), java_constant(SUN_POSITION, 'DUSK_HOUR')))
 
     def test_music_entity_picks_only_media_players(self):
         setting = self.settings[java_constant(MUSIC, 'ENTITY_KEY')]

@@ -39,9 +39,10 @@ public final class WeatherFeed {
     /** The weather entity the settings name, or empty when they name none or something that is no weather entity. */
     static String entityIdFrom(Map<String, Object> settings) { return CHOICE.entityIdFrom(settings); }
 
-    /** The weather of an entity event's status and state, as Home Assistant's weather entities name their conditions. */
-    static Weather weatherOf(Object status, Object state) {
-        if (!"available".equals(status) || !(state instanceof String)) return Weather.UNKNOWN;
+    /** The weather an entity's state names, as Home Assistant's weather entities name their conditions. */
+    static Weather weatherOf(EntityState entity) {
+        Object state = entity.state();
+        if (!entity.isAvailable() || !(state instanceof String)) return Weather.UNKNOWN;
         switch ((String) state) {
             case "clear-night": return Weather.CLEAR_NIGHT;
             case "sunny": return Weather.SUNNY;

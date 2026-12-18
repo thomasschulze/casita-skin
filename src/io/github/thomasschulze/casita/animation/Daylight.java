@@ -2,8 +2,9 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * Whether the screensaver's sky is the day's or the night's, whatever the weather: by day a blue sky with the sun,
- * at night a dark one with stars, the moon and now and then a shooting star.
+ * Whether the sun is above the horizon ({@link SunPosition#SUNRISE_DEGREES}): day or night, whatever the weather.
+ * The sky's colors, the stars, the moon and the shooting star follow the sun's elevation instead (see
+ * {@link SunPosition}).
  */
 public enum Daylight {
     DAY,

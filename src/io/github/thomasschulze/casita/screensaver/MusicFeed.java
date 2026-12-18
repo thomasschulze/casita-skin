@@ -39,10 +39,10 @@ public final class MusicFeed {
     static String entityIdFrom(Map<String, Object> settings) { return CHOICE.entityIdFrom(settings); }
 
     /**
-     * Whether an entity event's status and state say the media player plays: only Home Assistant's "playing" does;
-     * paused, idle, buffering, off and every other state do not.
+     * Whether an entity event says the media player plays: only an available entity in Home Assistant's "playing" state
+     * does; paused, idle, buffering, off and every other state do not.
      */
-    static Boolean playingOf(Object status, Object state) {
-        return "available".equals(status) && "playing".equals(state);
+    static Boolean playingOf(EntityState entity) {
+        return entity.isAvailable() && "playing".equals(entity.state());
     }
 }

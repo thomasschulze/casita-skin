@@ -4,6 +4,7 @@ package io.github.thomasschulze.casita.screensaver;
 import io.github.thomasschulze.casita.animation.Daylight;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Trick;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.HashMap;
@@ -32,7 +33,7 @@ public final class ShowFrameSourceTest {
         none.put(Trick.FLIP.settingsKey(), false);
 
         ShowSettings[] settings = {ShowSettings.from(onlyFlips)};
-        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], () -> Weather.UNKNOWN, () -> Daylight.DAY, () -> false, () -> NOON, new ShowAnimator(new Random(3)));
+        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], () -> Weather.UNKNOWN, () -> SunPosition.TYPICAL_DAY, () -> false, () -> NOON, new ShowAnimator(new Random(3)));
         int flips = 0;
         long ms = 0;
         for (; ms < 60_000; ms += 16) {
@@ -49,24 +50,28 @@ public final class ShowFrameSourceTest {
 
     static void showsTheWeatherAsItChanges() {
         Weather[] weather = {Weather.UNKNOWN};
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> weather[0], () -> Daylight.NIGHT, () -> false, () -> NOON, new ShowAnimator(new Random(4)));
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> weather[0], () -> SunPosition.TYPICAL_NIGHT, () -> false, () -> NOON, new ShowAnimator(new Random(4)));
         assert frames.frameAt(0).weather() == Weather.UNKNOWN;
         weather[0] = Weather.SNOW;
         assert frames.frameAt(16).weather() == Weather.SNOW : "the next frame shows it";
     }
 
     static void showsTheDaysOrTheNightsSky() {
-        Daylight[] daylight = {Daylight.DAY};
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.CLOUDY, () -> daylight[0], () -> false, () -> NOON,
+        SunPosition[] sun = {SunPosition.TYPICAL_DAY};
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.CLOUDY, () -> sun[0], () -> false, () -> NOON,
                 new ShowAnimator(new Random(4)));
         assert frames.frameAt(0).daylight() == Daylight.DAY : "a cloudy morning is still day";
-        daylight[0] = Daylight.NIGHT;
-        assert frames.frameAt(16).daylight() == Daylight.NIGHT : "the next frame shows the night";
+        sun[0] = SunPosition.TYPICAL_NIGHT;
+        assert frames.frameAt(16).sun().elevation() < SunPosition.TYPICAL_DAY.elevation() : "from the next frame on the sun sets";
+        ShowFrame frame = null;
+        for (long ms = 32; ms <= 8000; ms += 16) frame = frames.frameAt(ms);
+        assert frame.daylight() == Daylight.NIGHT && Math.abs(frame.sun().elevation() - SunPosition.TYPICAL_NIGHT.elevation()) < 0.1f
+                : "and within seconds it is night: " + frame.sun();
     }
 
     static void dancesWhileTheMusicPlays() {
         boolean[] music = {false};
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.UNKNOWN, () -> Daylight.DAY, () -> music[0], () -> NOON,
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.UNKNOWN, () -> SunPosition.TYPICAL_DAY, () -> music[0], () -> NOON,
                 new ShowAnimator(new Random(6)));
         java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
         long ms = 0;
@@ -94,7 +99,7 @@ public final class ShowFrameSourceTest {
     static void sleepsInTheNightHours() {
         int[] minute = {23 * 60};
         Map<String, Object> settings = new HashMap<>();
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), () -> Weather.CLEAR_NIGHT, () -> Daylight.NIGHT, () -> false, () -> minute[0], new ShowAnimator(new Random(5)));
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), () -> Weather.CLEAR_NIGHT, () -> SunPosition.TYPICAL_NIGHT, () -> false, () -> minute[0], new ShowAnimator(new Random(5)));
         java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
         float night = sleeping(frames, 0, 30, played);
         assert night > 0.8f : "at 23 o'clock it mostly sleeps: " + night;

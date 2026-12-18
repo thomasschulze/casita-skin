@@ -25,16 +25,19 @@ public final class MusicFeedTest {
         return settings;
     }
 
+    /** What the feed reads from an entity event with this status and state. */
+    static boolean playingOf(String status, Object state) { return MusicFeed.playingOf(EntityState.of(WeatherFeedTest.state(status, state))); }
+
     static void playsOnlyWhilePlaying() {
-        assert MusicFeed.playingOf("available", "playing");
+        assert playingOf("available", "playing");
         for (Object state : new Object[] {"paused", "idle", "buffering", "on", "off", "standby", "unknown", "unavailable", "Playing", "", null, 1}) {
-            assert !MusicFeed.playingOf("available", state) : state;
+            assert !playingOf("available", state) : state;
         }
     }
 
     static void silentUnlessAvailable() {
         for (String status : new String[] {"unknown", "unavailable", "missing", "not_configured", "connecting", "disconnected", "too_large", null}) {
-            assert !MusicFeed.playingOf(status, "playing") : status;
+            assert !playingOf(status, "playing") : status;
         }
     }
 
