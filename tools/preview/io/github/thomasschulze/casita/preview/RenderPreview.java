@@ -36,8 +36,8 @@ import javax.imageio.ImageIO;
  * Renders the skin off the kiosk: a contact sheet of every phase, an animation's frames, the skin picker thumbnail
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of the
  * sun and the moon moving, a sheet of the sky through the sun's states from night to noon and back, the frames of a
- * whole day in a few seconds, the frames of several acts, and the frames of the newest act, the last {@link Trick},
- * alone. Not part of the plugin package.
+ * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Trick},
+ * alone, and the frames of the moonwalk by day for the README. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -95,6 +95,8 @@ public final class RenderPreview {
         new File(previews, "sun-day-frames").mkdirs();
         writeSunDayFrames(new File(previews, "sun-day-frames"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
+        new File(previews, "readme-show-frames").mkdirs();
+        writeReadmeShowFrames(new File(previews, "readme-show-frames"));
     }
 
     /** A program of one act with short rests, to find that act quickly; with music playing if the act needs it. */
@@ -184,6 +186,21 @@ public final class RenderPreview {
         }
         for (int i = 0; i < moments.length; i++) if (moments[i] == null) throw new IllegalStateException("The night misses moment " + i);
         return moments;
+    }
+
+    /**
+     * Every 40 ms of the moonwalk under the day's sky at 400 by 250, for the README's GIF of the screensaver. It names
+     * its act rather than taking the newest, so the README keeps its picture when an act is added.
+     */
+    private static void writeReadmeShowFrames(File dir) throws IOException {
+        ShowAnimator animator = onlyThis(Trick.MOONWALK, 3);
+        animator.setSun(SunPosition.TYPICAL_DAY);
+        int index = 0;
+        long ms = firstActAt(animator);
+        for (long end = ms + Trick.MOONWALK.durationMillis() + GIF_REST_MS; ms < end; ms += SHOW_STEP_MS) {
+            ShowFrame frame = animator.frameAt(ms);
+            if (ms % 40 == 0) ImageIO.write(show(400, 250, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+        }
     }
 
     /** Every 40 ms of {@code tricks}, one after another with a short rest between them, at 480 by 300. */

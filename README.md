@@ -10,7 +10,7 @@ a [screensaver](#screensaver) where Casita floats in a sky that follows the sun 
 the night through dawn, sunrise, noon and sunset to dusk, performs little acts now and then and, if you like, shows the [weather](#weather) and reacts to it, and
 [dances](#music) while your music plays.
 
-![Casita speaking](assets/skin.webp)
+![Casita listening, thinking, answering and falling asleep](docs/casita.gif)
 
 ## What Casita does
 
@@ -74,7 +74,7 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | Dance party | only while music plays: 16 seconds of eight different moves, two seconds each at 120 beats a minute, while music notes rise: a step touch to both sides, a low twist with a round "ooh", a spin about its own axis until it is only a sliver, a moonwalk on little legs, gliding backwards to the left, spinning on its toes and gliding back, two jumps with big eyes, rocking out with a squash on every beat, a slow lean far to the right and left, and as the finale a crouch and a high leap with golden sparkles, landing in a pose with a wink and a grin |
 | Moonwalk | grows little legs in white socks and black shoes and stands up on them, the house a little smaller, and moonwalks to the beat while music notes rise: facing right, it glides backwards to the left, one shoe planted on its toe while the other slides flat past it, the two swapping on every beat (120 a minute); it spins round on its toes, glides all the way across to the right facing left, spins again and glides back to the middle, where it rises onto the tips of both shoes with eyes shut and a round "ooh", then settles back down as the legs tuck away; 9.5 seconds, and a dance, so it also plays while music plays |
 
-![Casita screensaver, winking](docs/screensaver.webp)
+![Casita moonwalking in the screensaver](docs/screensaver.gif)
 
 Against burn-in, the whole of Casita sways very slowly a little to the left and right, and the stars drift across once
 every ten minutes. Sun and moon stay in place, the sun apart from its slow climb and descent, but sway barely noticeably, and at random times, every 12 to 48 seconds
@@ -283,9 +283,9 @@ the screensaver it adds a contact sheet of all acts with a last row for night re
 one of all weathers with Casita's mood (`dist/preview/screensaver-weather.png`), one of the sun and moon in motion in
 landscape and portrait (`dist/preview/screensaver-sky.png`), one of the sky through the sun's states from night to noon
 and back (`dist/preview/screensaver-sun.png`), a GIF of a whole day in ten seconds (`dist/preview/sun-day.gif`), a GIF of several acts with shortened pauses
-(`dist/preview/screensaver.gif`), a GIF of the moonwalk alone (`dist/preview/new-acts.gif`) and the picture
-`docs/screensaver.webp` for this page; it does not live under `assets/` so that it stays out of the package (needs
-Pillow).
+(`dist/preview/screensaver.gif`), a GIF of the moonwalk alone (`dist/preview/new-acts.gif`) and the two GIFs on this page, the voice turn
+(`docs/casita.gif`) and the moonwalk under the day's sky (`docs/screensaver.gif`); they do not live under `assets/` so
+that they stay out of the package (needs Pillow).
 
 ## Structure
 

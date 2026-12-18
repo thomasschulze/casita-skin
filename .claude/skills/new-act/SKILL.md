@@ -97,7 +97,7 @@ up from `Trick.values()` by itself.
    `/preview compare` too. Expected: the acts sheet is one row taller (reported as "size changed"), the new-acts
    frames show the new act, and the screensaver frames may change because the random choice of acts now includes it.
    The skin sheet (`casita-sheet.png`), the weather sheet and the two stills must not differ.
-3. Rendering rewrites `assets/skin.webp`, `assets/icon.png` and `docs/screensaver.webp`; for a new act they
+3. Rendering rewrites `assets/skin.webp`, `assets/icon.png`, `docs/casita.gif` and `docs/screensaver.gif`; for a new act they
    should come out unchanged. If one changed, find out why before committing it.
 4. Search for the previous last act's title in `README.md` and the manifest to catch any list you missed.
 
