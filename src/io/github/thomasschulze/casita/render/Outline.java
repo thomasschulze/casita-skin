@@ -47,6 +47,57 @@ public final class Outline {
         return new Outline(steps);
     }
 
+    /** A polygon with straight edges through {@code points}, x, y pairs, closed back to the first. */
+    static Outline polygon(float[] points) {
+        if (points.length % 2 != 0 || points.length < 6) {
+            throw new IllegalArgumentException("Need at least 3 x, y pairs, got " + points.length + " coordinates");
+        }
+        List<Step> steps = new ArrayList<>();
+        for (int i = 0; i < points.length; i += 2) {
+            float x = points[i], y = points[i + 1];
+            boolean first = i == 0;
+            steps.add(sink -> {
+                if (first) sink.moveTo(x, y);
+                else sink.lineTo(x, y);
+            });
+        }
+        return new Outline(steps);
+    }
+
+    /**
+     * Points along the shape, in order, as x, y pairs: {@code perCurve} along each curve, and along each straight edge
+     * as many as keep them at most {@code maxStep} apart.
+     */
+    float[] points(int perCurve, float maxStep) {
+        List<Float> points = new ArrayList<>();
+        trace(new PathSink() {
+            private float x, y;
+            @Override public void moveTo(float toX, float toY) { add(toX, toY); }
+            @Override public void lineTo(float toX, float toY) {
+                float fromX = x, fromY = y;
+                int steps = Math.max(1, (int) Math.ceil(Math.hypot(toX - fromX, toY - fromY) / maxStep));
+                for (int i = 1; i <= steps; i++) add(fromX + (toX - fromX) * i / steps, fromY + (toY - fromY) * i / steps);
+            }
+            @Override public void quadTo(float controlX, float controlY, float toX, float toY) {
+                float fromX = x, fromY = y;
+                for (int i = 1; i <= perCurve; i++) {
+                    float t = i / (float) perCurve, u = 1 - t;
+                    add(u * u * fromX + 2 * u * t * controlX + t * t * toX, u * u * fromY + 2 * u * t * controlY + t * t * toY);
+                }
+            }
+            @Override public void close() {}
+            private void add(float toX, float toY) {
+                points.add(toX);
+                points.add(toY);
+                x = toX;
+                y = toY;
+            }
+        });
+        float[] array = new float[points.size()];
+        for (int i = 0; i < array.length; i++) array[i] = points.get(i);
+        return array;
+    }
+
     private static float[] toward(float fromX, float fromY, float toX, float toY, float distance) {
         float dx = toX - fromX, dy = toY - fromY;
         float length = (float) Math.sqrt(dx * dx + dy * dy);

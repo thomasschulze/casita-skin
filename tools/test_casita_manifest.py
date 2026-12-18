@@ -42,6 +42,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_declares_exactly_the_keys_the_code_reads(self):
         keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
+                java_constant('skin/SkinSettings.java', 'SOFT_LIGHT_KEY'),
                 java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY'), java_constant(SUN, 'ENTITY_KEY'),
                 java_constant(MUSIC, 'ENTITY_KEY'),
                 java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY')}
@@ -96,6 +97,11 @@ class ManifestTests(unittest.TestCase):
         schedule = (CODE / 'animation/ShowSchedule.java').read_text(encoding='utf-8')
         self.assertIn('MUSIC_REST_DIVISOR = 4;', schedule)
         self.assertEqual(int(rest.group(1)) * 1000, int(re.search(r'MIN_MUSIC_REST_MS = ([\d_]+);', schedule).group(1).replace('_', '')))
+
+    def test_soft_light_is_a_switch_that_starts_on(self):
+        setting = self.settings[java_constant('skin/SkinSettings.java', 'SOFT_LIGHT_KEY')]
+        self.assertEqual((setting['type'], setting['default']), ('boolean', True))
+        self.assertNotIn('group', setting, 'it lights the voice skin and the screensaver alike')
 
     def test_house_color_default_is_the_drawings_default(self):
         key = java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY')

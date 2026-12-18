@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "casita-skin",
   "name": "Casita",
-  "version": "3.4.2",
+  "version": "3.5.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
@@ -33,6 +33,13 @@
       "title": "Gestures",
       "default": true,
       "description": "In the voice skin: hopping on wake-up and at a follow-up question, tilting, swaying, nodding and breathing. When off, only the eyes, mouth, thought bubbles, sound waves and \"z\" move. The screensaver has its own switches."
+    },
+    {
+      "key": "softLight",
+      "type": "boolean",
+      "title": "Soft light",
+      "default": true,
+      "description": "A soft light gives Casita a thin rim on the side it comes from: in the voice skin a warm white from the top right; in the screensaver from the sun or moon, in the sky's colors: warm by day, warmer at sunrise and sunset, pale and fainter at night, softer under clouds, bright at lightning. Casita's own color stays as it is. Off keeps the flat look."
     },
     {
       "key": "saverPause",

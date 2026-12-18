@@ -47,6 +47,18 @@ final class BodyFrame {
     }
 
     /**
+     * The direction in the body, in radians (0 is right, pi / 2 down), in which its farthest point is the one that
+     * reaches farthest along {@code screenDx}, {@code screenDy} on screen, or NaN if the body is squeezed flat. It is
+     * that direction turned back by the lean, then through the squash or stretch: the transpose of the body's own turn
+     * and scale.
+     */
+    double angleInBody(float screenDx, float screenDy) {
+        double dx = (screenDx * cos + screenDy * sin) * pose.scaleX();
+        double dy = (-screenDx * sin + screenDy * cos) * pose.scaleY();
+        return Math.hypot(dx, dy) > 0 ? Math.atan2(dy, dx) : Double.NaN;
+    }
+
+    /**
      * Where the body's point {@code bodyX} to the right of its floor's middle and {@code aboveFloor} up from the floor
      * lies in the scene ({@link #enterScene}), sideways from the house's resting middle, as the body leans, squashes and
      * stretches.

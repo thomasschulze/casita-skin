@@ -19,6 +19,9 @@ public final class SkinSettingsTest {
         assert SkinSettings.from(Collections.<String, Object>emptyMap()).isBodyMotionEnabled();
         assert !SkinSettings.DEFAULT.houseColor().isPresent();
         assert SkinSettings.from(null) == SkinSettings.DEFAULT : "no map, the defaults";
+        assert SkinSettings.DEFAULT.isSoftLightEnabled() && SkinSettings.from(values).isSoftLightEnabled() : "the soft light is on by default";
+        values.put(SkinSettings.SOFT_LIGHT_KEY, false);
+        assert !SkinSettings.from(values).isSoftLightEnabled() : "off keeps the flat look";
 
         Map<String, Object> appearance = new HashMap<>();
         appearance.put("theme", "light");

@@ -34,7 +34,7 @@ public final class ShowSceneTest {
         }
     }
 
-    static final CasitaStyle STYLE = CasitaStyle.withBodyColor(0xFF112233);
+    static final CasitaStyle STYLE = CasitaStyle.of(0xFF112233);
 
     public static void main(String[] args) {
         drawsSkyStarsMoonAndHouse();
@@ -66,7 +66,30 @@ public final class ShowSceneTest {
         twilightCloudsGreyTheSkyDarker();
         theTypicalSunIsTheOldDayAndNight();
         theWeathersColorsBlendThroughTwilight();
+        theHouseIsLitByTheSkyWithASoftLight();
         System.out.println("ShowSceneTest passed");
+    }
+
+    /** With a soft light, the rim over the house's body takes the sky's light: the moon's by night, the sun's by day. */
+    static void theHouseIsLitByTheSkyWithASoftLight() {
+        CasitaStyle lit = STYLE.withSoftLight(true);
+        ShowFrame night = frame(Pose.NEUTRAL, 0.5f, -1, 1);
+        ShowFrame day = new ShowFrame.Builder().pose(Pose.NEUTRAL).sway(-0.5f).weather(Weather.SUNNY).daylight(Daylight.DAY).build();
+        String[] rims = new String[2];
+        int k = 0;
+        for (ShowFrame frame : new ShowFrame[] {night, day}) {
+            Recorder recorder = new Recorder();
+            new ShowScene().draw(recorder, frame, lit, 800, 480);
+            int body = recorder.calls.indexOf("outline FF112233");
+            assert body >= 0 : "the house's body";
+            ShowLayout layout = ShowLayout.of(800, 480);
+            WeatherLook look = WeatherLook.of(frame.weather(), frame.sun());
+            HouseLight expected = SkyLight.at(frame.sun(), layout, layout.houseAt(frame.sway()), SkyGradient.at(frame.sun(), look.skyLight),
+                    look.skyLight, frame.lightningFlash());
+            rims[k++] = recorder.calls.get(body + 1);
+            assert rims[k - 1].equals("outline " + Recorder.hex(expected.rimColor(0xFF112233))) : "the sky's light on the rim: " + rims[k - 1];
+        }
+        assert !rims[0].equals(rims[1]) : "moonlight is not daylight";
     }
 
     static ShowFrame frame(Pose pose, float sway, float shootingStar, float seconds) {
