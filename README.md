@@ -20,10 +20,10 @@ the night through dawn, sunrise, noon and sunset to dusk, performs little acts n
 | Listening (`listening`) | big eyes, a smile, tilts an "ear" to the side; sound waves left and right and Casita as a whole pulse with your voice. When the assistant asks you something back (say "Shall I tell you more about it?"), it visibly perks up the moment Voice Satellite listens again: a small hop, the "ear" twitches to the side, the eyes grow briefly, and the sound waves are there at once. Only then does the microphone pick up your answer |
 | Thinking (`processing`) | looks up to the right, goes "hmm", sways slowly; three thought bubbles rise from the roof one after another |
 | Speaking (`responding`) | the mouth opens with every syllable of the answer and switches between wide and round; nods on stresses, sways and bounces along. It starts as soon as the voice level shows the answer is audible, even while Kiosk Satellite still reports `processing` |
-| Calm, overlay visible (`idle`, e.g. preview or an answer still fading out) | breathes, smiles, lets its eyes wander |
+| Calm, overlay visible (`idle`, e.g. preview or an answer still fading out) | breathes, smiles, lets its eyes wander: they rest on one spot for 0.6 to 3 seconds, then dart to the next, now and then back to nearly straight ahead |
 | Voice Satellite is off (e.g. preview with Voice Satellite turned off) | sleeps: gray, eyes closed ("-  -"), a gentle smile, deep breaths, rising "z" |
 
-In every awake state it blinks every 2.5 to 6 seconds. State changes blend smoothly.
+In every awake state it blinks every 2.5 to 6 seconds, about one blink in seven twice in a row; like a real eyelid, it shuts in 55 ms and opens in 105 ms. State changes blend smoothly and overlap: the eyes lead (90 % of the way in about 0.1 s), the face follows (0.13 s), then the body (0.2 s), and the sleepy gray settles last (0.4 s).
 
 The mouth follows the voice level that Kiosk Satellite also sends for its reactive bar (`voice.level`, about 30 times
 a second), opening quickly and closing a little more softly. If **Reactive activity bar** is turned off, Kiosk

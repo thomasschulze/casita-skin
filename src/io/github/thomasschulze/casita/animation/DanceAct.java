@@ -17,7 +17,7 @@ final class DanceAct implements Act {
         float bounce = Math.abs(sway);
         pose.tilt(pose.tilt() + 11 * on * sway);
         pose.offset(pose.offsetX() + 0.05f * on * sway, pose.offsetY() - 0.06f * on * bounce);
-        pose.stretch(1 + 0.03f * on * (1 - bounce), 1 - 0.04f * on * (1 - bounce));
+        pose.squashOrStretch(-0.04f * on * (1 - bounce));
         pose.look(Easing.mix(pose.lookX(), 0.5f * sway, on), pose.lookY());
         if (on > DanceMove.FACE_FROM_STRENGTH) pose.eyeOpenness(0).mouth(MouthShape.SMILE);
         pose.notes(on, ms / (float) DanceBeat.NOTES_CYCLE_MS);

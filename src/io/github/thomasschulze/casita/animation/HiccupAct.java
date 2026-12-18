@@ -14,7 +14,7 @@ final class HiccupAct implements Act {
         float hic = 0;
         for (long at : HICCUPS_AT_MS) hic = Math.max(hic, Easing.bump((ms - at) / (float) HICCUP_MS));
         pose.offset(pose.offsetX(), pose.offsetY() - 0.08f * hic);
-        pose.stretch(1 - 0.03f * hic, 1 + 0.07f * hic);
+        pose.squashOrStretch(0.07f * hic);
         pose.tilt(pose.tilt() + 3 * hic);
         pose.eyeSize(pose.eyeSize() * (1 + 0.3f * hic));
         if (hic > 0.1f) pose.eyeOpenness(1);

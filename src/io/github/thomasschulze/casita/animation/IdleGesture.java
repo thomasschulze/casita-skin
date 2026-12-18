@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
-/** Awake and content: breathes, smiles and lets its eyes wander a little. */
+/** Awake and content: breathes, smiles and lets its eyes wander a little, resting on one spot and darting to the next. */
 final class IdleGesture implements Gesture {
+    private static final Glance GLANCE = new Glance(0.22f, 0.08f, 0x1D1E);
+
     @Override public void shape(Moment m, Pose.Builder out) {
         float breath = Easing.wave(m.seconds, 3.2f);
         out.scale(1 - 0.006f * breath, 1 + 0.015f * breath)
-                .look(0.18f * Easing.wave(m.seconds, 7f), 0)
+                .look(GLANCE.x(m.seconds), GLANCE.y(m.seconds))
                 .mouth(MouthShape.SMILE);
     }
 }
