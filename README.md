@@ -183,12 +183,13 @@ weather data to the log.
 
 ### Community Plugins (recommended)
 
-Casita is listed in [Community Plugins](https://kiosksatellite.com/plugins/). The button opens it in your Kiosk
-Satellite for installation:
+Casita is submitted to [Community Plugins](https://kiosksatellite.com/plugins/) and awaits review. Once it is listed,
+the button opens it in your Kiosk Satellite for installation:
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=thomasschulze/casita-skin)
 
-Or search for `Casita` in Kiosk Satellite under **Settings > Plugin Manager > Browse plugins**.
+Or search for `Casita` in Kiosk Satellite under **Settings > Plugin Manager > Browse plugins**. Until then, install it
+manually as described below.
 
 ### Manual
 
