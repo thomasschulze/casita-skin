@@ -34,12 +34,12 @@ final class SolidPart implements SeenPart {
     /** Places the part by {@code place} and lays it flat as {@code camera} sees it, for {@link #draw} and {@link #depth}. */
     void see(OrthoCamera camera, PartPlacement place) { camera.project(place, seen); }
 
-    /** Whether the viewer sees the outside of {@code facet}, as last seen. */
+    /** Whether the camera sees the outside of {@code facet}, as last seen. */
     boolean isFacing(int facet) { return seen.isFacing(facet); }
 
     @Override public float depth() { return seen.depth(); }
 
-    /** Fills each facet the viewer sees in its color, lit as it is turned, {@code opacity} visible. */
+    /** Fills each facet the camera sees in its color, lit as it is turned, {@code opacity} visible. */
     @Override public void draw(Painter painter, float opacity) {
         for (int f = 0; f < facetColors.length; f++) {
             if (!seen.isFacing(f)) continue;

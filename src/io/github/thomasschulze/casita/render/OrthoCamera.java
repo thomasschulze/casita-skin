@@ -4,11 +4,13 @@ package io.github.thomasschulze.casita.render;
 /**
  * How the solid look sees its figure: straight on, without perspective, turned {@link #REST_YAW} degrees about the
  * upright axis and looking {@link #PITCH} degrees from above, so depth shows while the house stands still. Each part
- * comes with its own {@link PartPlacement} into the figure's frame; the camera turns and tips the whole figure and lays
- * it flat onto the drawing. The drawing is in house widths with the figure's origin, the house's resting floor's
- * middle, at 0, 0, scaled by {@link #restingScale} so the resting house fits the flat house's box and lifted so the
- * house's lowest point at rest sits on the flat house's floor line, y = 0. Lean, shift and size on the page are the
- * caller's, as for the flat house. Its matrices are reused, so a frame allocates nothing. Main thread only.
+ * comes with its own {@link PartPlacement} into the figure's frame (its class doc sets that frame out); the camera
+ * turns and tips the whole figure into its own frame, x right, y down and z toward the camera, and
+ * lays it flat onto the drawing. The drawing is in house widths with the figure's origin, the house's resting floor's
+ * middle, at 0, 0, scaled by {@link #restingScale()} so the resting house fits the flat house's box and lifted so the
+ * house's lowest point at rest sits on the flat house's floor line, y = 0. Depth, how near a point is, is its
+ * distance along the camera's line of sight from the figure's origin, positive toward the camera, in unscaled house
+ * widths. Lean, shift and size on the page are the caller's, as for the flat house. Its matrices are reused, so a frame allocates nothing. Main thread only.
  */
 final class OrthoCamera {
     /** How far the figure is turned at rest, its front swung to the right so its left wall shows, in degrees. */
@@ -16,13 +18,11 @@ final class OrthoCamera {
     /** How far from above the camera looks, in degrees. */
     static final float PITCH = 10;
 
-    /** How much smaller than the flat house the solid one is drawn, so the resting house fits the flat one's box. */
-    final float restingScale;
+    private final float restingScale;
     /** How far below the figure's origin the framed part's lowest point lands at rest, before it is lifted onto the floor line. */
     private final float restingDrop;
-    private final float pitch;
     // Each matrix is 3 by 3, row after row, acting on x, y, z column vectors.
-    // The camera's own turn and tip: the figure's frame to as seen, x right, y down, z toward the viewer.
+    // The camera's own turn and tip: the figure's frame to the camera's, x right, y down, z toward the camera.
     private final float[] view = new float[9];
     // The part's placement and the camera together, for points and for normals (the inverse squash instead of the squash).
     private final float[] points = new float[9], normals = new float[9];
@@ -38,9 +38,11 @@ final class OrthoCamera {
      */
     OrthoCamera(Mesh framed, float pivotX, float pivotY, float pivotZ) { this(framed, pivotX, pivotY, pivotZ, REST_YAW, PITCH); }
 
-    /** As {@link #OrthoCamera(Mesh, float, float, float)}, turned {@code restYaw} and looking {@code pitch} degrees from above. */
+    /**
+     * As {@link #OrthoCamera(Mesh, float, float, float)}, turned {@code restYaw} and looking {@code pitch} degrees from
+     * above. For tests: {@link FacetShade}'s light is aimed for the default {@link #REST_YAW} and {@link #PITCH}.
+     */
     OrthoCamera(Mesh framed, float pivotX, float pivotY, float pivotZ, float restYaw, float pitch) {
-        this.pitch = pitch;
         view(restYaw, pitch, view, spin, step);
         float left = Float.MAX_VALUE, right = -Float.MAX_VALUE, top = Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
         for (int v = 0; v < framed.vertexCount(); v++) {
@@ -59,7 +61,7 @@ final class OrthoCamera {
     /**
      * Sets {@code into} to the direction {@code x}, {@code y}, {@code z} of an unturned part, such as the front wall's
      * normal, as a camera at the default {@link #REST_YAW} and {@link #PITCH} sees it: x right, y down, z toward the
-     * viewer. Allocates; for setting constants up.
+     * camera. Allocates; for setting constants up.
      */
     static void restingDirection(float x, float y, float z, float[] into) {
         float[] seen = new float[9];
@@ -69,13 +71,16 @@ final class OrthoCamera {
         into[2] = seen[6] * x + seen[7] * y + seen[8] * z;
     }
 
+    /** How much smaller than the flat house the solid one is drawn, so the resting house fits the flat one's box. */
+    float restingScale() { return restingScale; }
+
     /** How long a length of one house width standing upright in the figure is drawn: the resting scale, a little foreshortened by the pitch. */
     float uprightScale() { return upright; }
 
     /**
      * Lays the mesh of {@code into}, placed by {@code place}, flat as the camera sees it into {@code into}: where its
-     * corners land, which way its facets point and how near its middle is, measured in the figure's frame so parts
-     * placed apart compare.
+     * corners land on the drawing, which way its facets point in the camera's frame, and its middle's depth (see the
+     * class doc), measured from the figure's origin so parts placed apart compare.
      */
     void project(PartPlacement place, ProjectedMesh into) {
         aim(place);
@@ -96,9 +101,10 @@ final class OrthoCamera {
     }
 
     /**
-     * Sets {@code into} to where the point {@code x}, {@code y}, {@code z} of a part placed by {@code place}, in its own
-     * mesh's coordinates, lands on the drawing, and how near it is: drawn x, drawn y, depth, as {@link #project} has
-     * them for a mesh's corners and middle.
+     * Sets {@code into}, at least 3 long, to where the point {@code x}, {@code y}, {@code z} of a part placed by {@code
+     * place}, in its own mesh's coordinates, lands, as {@link #project} has it for a mesh's corners and middle: {@code
+     * into[0]} and {@code into[1]} its x and y on the drawing (house widths at the {@link #restingScale()}, lifted onto
+     * the floor line), {@code into[2]} its depth (see the class doc, in unscaled house widths).
      */
     void pointInto(PartPlacement place, float x, float y, float z, float[] into) {
         aim(place);
@@ -109,8 +115,8 @@ final class OrthoCamera {
     }
 
     /**
-     * Sets {@code map} to carry the plane at depth {@code z} of the part placed by {@code place}, such as the house's
-     * front wall, from the part's own x, y onto the drawing, so what is drawn flat on that wall lands on it.
+     * Sets {@code map} to carry the plane z = {@code z} of the part's own mesh, placed by {@code place}, such as
+     * the house's front wall, from the part's own x, y onto the drawing, so what is drawn flat on that wall lands on it.
      */
     void mapWall(PartPlacement place, float z, WallMap map) {
         aim(place);
@@ -127,7 +133,7 @@ final class OrthoCamera {
         return restingScale * (points[3] * x + points[4] * y + points[5] * z + pivotSeen[1]) - restingDrop;
     }
 
-    /** How far toward the viewer a point of the part lies, measured from the figure's origin in house widths, not scaled. */
+    /** A point of the part's depth: along the camera's line of sight from the figure's origin, toward the camera positive, in unscaled house widths. */
     private float depth(float x, float y, float z) {
         return points[6] * x + points[7] * y + points[8] * z + pivotSeen[2];
     }
@@ -157,7 +163,7 @@ final class OrthoCamera {
 
     /**
      * Sets {@code into} to the camera's own turn and tip: {@code yaw} degrees about the upright axis, the front swinging
-     * toward +x, then {@code pitch} degrees about the x axis, the top toward the viewer. The one place both are built.
+     * toward +x, then {@code pitch} degrees about the x axis, the top toward the camera. The one place both are built.
      */
     private static void view(float yaw, float pitch, float[] into, float[] scratchA, float[] scratchB) {
         aboutX(-pitch, scratchA);
@@ -165,7 +171,7 @@ final class OrthoCamera {
         multiply(scratchA, scratchB, into);
     }
 
-    /** About the x axis by {@code degrees}, the top (negative y) swinging away from the viewer. */
+    /** About the x axis by {@code degrees}, the top (negative y) swinging toward negative z. */
     private static void aboutX(float degrees, float[] into) {
         double a = Math.toRadians(degrees);
         float c = (float) Math.cos(a), s = (float) Math.sin(a);

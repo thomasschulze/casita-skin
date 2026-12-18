@@ -44,15 +44,16 @@ final class SolidShoe implements SeenPart {
     /**
      * Places the shoe of {@code foot}, {@code size} of its full size, pointing {@code facing} as {@link
      * io.github.thomasschulze.casita.animation.Legs#facing()} says, and sees it through {@code camera}. Its foot's place
-     * is told sideways from the house's resting middle; the shoe stands {@code houseX} less than that from the figure's
-     * origin, and {@link #draw} and {@link #ankleX} add it back on the drawing, so the house and its feet keep the flat
-     * look's sideways places.
+     * is told sideways from the house's resting middle; the shoe stands {@code houseX}, the house's sideways shift
+     * ({@link io.github.thomasschulze.casita.animation.Pose#offsetX()}, in house widths), less than that from the
+     * figure's origin, and {@link #draw} and {@link #ankleX} add it back on the drawing, so the house and its feet keep
+     * the flat look's sideways places.
      */
     void see(OrthoCamera camera, Foot foot, float facing, float size, float houseX) {
         float ahead = Math.max(-1, Math.min(1, facing));
         float across = (float) Math.sqrt(1 - ahead * ahead);
         float half = size * SHOE_LENGTH / 2;
-        // The toe swings from the right (facing 1) through the viewer (0) to the left (-1).
+        // The toe swings from the right (facing 1) through the front (0, toward +z) to the left (-1).
         place.at(foot.x() - houseX + ahead * half, 0, across * half)
                 .scale(size, size, size)
                 .tip(TOE_ANGLE * Easing.clamp01(foot.heelLift()))

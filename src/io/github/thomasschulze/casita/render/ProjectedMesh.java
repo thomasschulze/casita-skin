@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 /**
  * A {@link Mesh} as one frame sees it through an {@link OrthoCamera}: where each vertex lands on the drawing, which way
- * each facet points as seen, so which facets the viewer sees, and how near the mesh's middle is, so parts can be drawn
+ * each facet points as seen, so which facets the camera sees, and how near the mesh's middle is, so parts can be drawn
  * far to near. Made once per mesh and filled anew every frame, so a frame allocates nothing. Main thread only.
  */
 final class ProjectedMesh {
@@ -31,19 +31,22 @@ final class ProjectedMesh {
         normals[3 * facet + 2] = z;
     }
 
-    void setDepth(float towardViewer) { depth = towardViewer; }
+    void setDepth(float towardCamera) { depth = towardCamera; }
 
     float x(int vertex) { return xy[2 * vertex]; }
 
     float y(int vertex) { return xy[2 * vertex + 1]; }
 
-    /** How far toward the viewer the mesh's middle lies, in house widths: of two parts, the one with more is nearer. */
+    /**
+     * How near the mesh's middle lies: its distance along the camera's line of sight from the figure's origin, positive
+     * toward the camera, in unscaled house widths. Of two parts, the one with more is nearer.
+     */
     float depth() { return depth; }
 
-    /** The x, y or z ({@code axis} 0, 1 or 2) of {@code facet}'s unit normal as seen: x right, y down, z toward the viewer. */
+    /** The x, y or z ({@code axis} 0, 1 or 2) of {@code facet}'s unit normal in the camera's frame: x right, y down, z toward the camera. */
     float normal(int facet, int axis) { return normals[3 * facet + axis]; }
 
-    /** Whether the viewer sees {@code facet}'s outside. In a convex solid the facets seen never overlap one another. */
+    /** Whether the camera sees {@code facet}'s outside. In a convex solid the facets seen never overlap one another. */
     boolean isFacing(int facet) { return normals[3 * facet + 2] > FACING_FROM; }
 
     /** Wraps {@code hull} round the whole mesh as seen, which for a convex solid is its silhouette. */

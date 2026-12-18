@@ -14,7 +14,7 @@ final class BentLeg {
 
     /**
      * Runs the leg from {@code hipX}, {@code hipY} to {@code ankleX}, {@code ankleY}, {@code length} long: where the way
-     * is shorter, the knee bends out to the side {@code ahead} points to, -1 left or 1 right.
+     * is shorter, the knee bends out to the side {@code ahead} points to, -1 left or 1 right; only its sign counts.
      */
     void reach(float hipX, float hipY, float ankleX, float ankleY, float length, float ahead) {
         this.hipX = hipX;

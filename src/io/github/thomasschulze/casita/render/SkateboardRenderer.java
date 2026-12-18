@@ -12,7 +12,7 @@ import io.github.thomasschulze.casita.animation.Skateboard;
 final class SkateboardRenderer {
     /** The deck, in house widths: half its length, half its flat middle, how far the tails turn up, its thickness and its width. */
     static final float HALF_LENGTH = 0.5f, HALF_FLAT = 0.38f, KICK = 0.045f, DECK_THICKNESS = 0.03f, DECK_WIDTH = 0.18f;
-    /** The wheels: their radius and thickness, and how far out along the deck and how far apart across it. */
+    /** The wheels: their radius and thickness, how far out along the deck each sits and how far from its middle across. */
     static final float WHEEL_RADIUS = 0.035f, WHEEL_THICKNESS = 0.04f, WHEEL_X = 0.32f, WHEEL_SPREAD = 0.055f;
     /** The trucks' height: what is left of the deck's height above the floor, so the wheels stand on the floor. */
     static final float TRUCK_HEIGHT = Skateboard.STANDING_HEIGHT - DECK_THICKNESS - 2 * WHEEL_RADIUS;
@@ -23,6 +23,11 @@ final class SkateboardRenderer {
     /** How far below the middle of the deck the wheels' axles sit. */
     static final float WHEEL_DROP = DECK_THICKNESS / 2 + TRUCK_HEIGHT + WHEEL_RADIUS;
 
+    /** How large the board is, a share of its full size, while it is {@code seen} visible: it pops into being from a little smaller. */
+    static float sizeAt(float seen) {
+        return 0.7f + 0.3f * seen;
+    }
+
     /** Draws {@code board} under the house drawn with its middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide. */
     void draw(Painter painter, Skateboard board, float centerX, float centerY, float houseWidth) {
         float seen = Easing.clamp01(board.visibility());
@@ -32,8 +37,7 @@ final class SkateboardRenderer {
         painter.translate(centerX + board.offsetX() * houseWidth,
                 centerY + (CasitaGeometry.FLOOR_Y + board.offsetY() - DECK_MIDDLE) * houseWidth);
         painter.rotate(board.tilt());
-        // It pops into being from a little smaller as it appears.
-        float size = houseWidth * (0.7f + 0.3f * seen);
+        float size = houseWidth * sizeAt(seen);
         painter.scale(size, size);
         drawWheels(painter, cos, sin, seen, true);
         drawDeck(painter, cos, sin, seen);
@@ -69,9 +73,9 @@ final class SkateboardRenderer {
         int truck = Colors.fade(CasitaStyle.BOARD_TRUCK, seen), wheel = Colors.fade(CasitaStyle.BOARD_WHEEL, seen);
         for (int side = -1; side <= 1; side += 2) {
             float across = side * WHEEL_SPREAD;
-            // Positive depth is away from the viewer.
-            float depth = -WHEEL_DROP * sin + across * cos;
-            if ((depth > 0) != far) continue;
+            // Positive is away from the viewer.
+            float away = -WHEEL_DROP * sin + across * cos;
+            if ((away > 0) != far) continue;
             float y = WHEEL_DROP * cos + across * sin;
             float rootY = DECK_THICKNESS / 2 * cos + across * sin;
             for (int end = -1; end <= 1; end += 2) {

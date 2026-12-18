@@ -2,12 +2,12 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * A flat shape pushed out into a solid of even depth: a front wall facing the viewer, a back wall and a strip of side
+ * A flat shape pushed out into a solid of even depth: a front wall facing +z, a back wall and a strip of side
  * walls between their rims, as the solid house is made from {@link CasitaGeometry#HOUSE} and the board's deck, its
  * wheels and the shoes from their side views. The shape must be convex, so each wall is one flat, convex facet.
  */
 final class Extrusion {
-    /** The facet of every extrusion that faces the viewer at rest, and the one opposite it. */
+    /** The facet of every extrusion that faces +z, its front, and the one opposite it. */
     static final int FRONT = 0, BACK = 1;
 
     private Extrusion() {}
@@ -24,13 +24,15 @@ final class Extrusion {
 
     /**
      * The polygon through the x, y pairs of {@code rim}, in either direction, pushed out from {@code backZ} to {@code
-     * frontZ}, the nearer: facets as {@link #of(Outline, float, int)} has them. Refuses a rim that is not convex.
+     * frontZ}, {@code frontZ} the greater: facets as {@link #of(Outline, float, int)} has them. Refuses a rim of an odd
+     * count of numbers, or one that is not convex.
      */
     static Mesh between(float[] rim, float backZ, float frontZ) {
         if (!(frontZ > backZ)) throw new IllegalArgumentException("the front must lie nearer than the back, was " + backZ + " to " + frontZ);
+        if (rim.length % 2 != 0) throw new IllegalArgumentException("the rim must hold x, y pairs, was " + rim.length + " numbers");
         int n = rim.length / 2;
         if (!convex(rim)) throw new IllegalArgumentException("the outline must be convex");
-        // Clockwise on screen (positive signed area) makes the front wall face the viewer.
+        // Clockwise on screen (positive signed area) makes the front wall face +z.
         boolean clockwise = signedArea(rim) > 0;
         float[] vertices = new float[6 * n];
         for (int i = 0; i < n; i++) {

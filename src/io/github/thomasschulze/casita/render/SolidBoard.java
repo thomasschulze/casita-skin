@@ -22,15 +22,23 @@ import static io.github.thomasschulze.casita.render.SkateboardRenderer.WHEEL_X;
  * eight-sided wheels. It stands where the flat board stands, as large on the page, so the house still lands on its
  * deck and its wheels on the floor, and it does not lean with the house. A kickflip rolls it about its long axis and
  * its tilt tips it, both about the deck's middle. The wheels and trucks hang on the deck's bottom side, so they are
- * drawn before the deck while the viewer sees its grip tape and after it while the bottom shows. Main thread only.
+ * drawn before the deck while the camera sees its grip tape and after it while the bottom shows. Main thread only.
  */
 final class SolidBoard {
-    /** The deck's flat middle, its tail on the left and its nose on the right, in the board's own lengths, its middle at 0, 0, 0. */
+    /**
+     * The deck's flat middle, in house widths at the board's full size, its tail toward -x and its nose toward +x, the
+     * deck's middle at 0, 0, 0.
+     */
     static final Mesh MIDDLE = Extrusion.between(new float[] {-HALF_FLAT, -DECK_THICKNESS / 2, HALF_FLAT, -DECK_THICKNESS / 2,
             HALF_FLAT, DECK_THICKNESS / 2, -HALF_FLAT, DECK_THICKNESS / 2}, -DECK_WIDTH / 2, DECK_WIDTH / 2);
-    static final Mesh TAIL = kick(-1), NOSE = kick(1);
+    /** The tail, kicked up from the left end of {@link #MIDDLE}, in the same coordinates. */
+    static final Mesh TAIL = kick(-1);
+    /** The nose, kicked up from the right end of {@link #MIDDLE}, in the same coordinates. */
+    static final Mesh NOSE = kick(1);
     /** How many straight sides a wheel has. */
     static final int WHEEL_SIDES = 8;
+    /** The trucks' color, lit as round parts are. */
+    private static final int TRUCK = FacetShade.facingCamera(CasitaStyle.BOARD_TRUCK);
 
     private final SolidPart middle = new SolidPart(MIDDLE, deckColors(MIDDLE));
     private final SolidPart[] deckParts = {middle, new SolidPart(TAIL, deckColors(TAIL)), new SolidPart(NOSE, deckColors(NOSE))};
@@ -58,9 +66,9 @@ final class SolidBoard {
      */
     void draw(Painter painter, Skateboard board, OrthoCamera camera) {
         float seen = Easing.clamp01(board.visibility());
-        // It pops into being from a little smaller as it appears, and is as large on the page as the flat board.
-        size = 0.7f + 0.3f * seen;
-        float scale = size / camera.restingScale;
+        // It pops into being as the flat board does, and is as large on the page.
+        size = SkateboardRenderer.sizeAt(seen);
+        float scale = size / camera.restingScale();
         place.scale(scale, scale, scale).roll(360 * board.roll()).tip(board.tilt());
         for (SolidPart part : deckParts) part.see(camera, place);
         for (SolidPart wheel : wheels) wheel.see(camera, place);
@@ -140,7 +148,7 @@ final class SolidBoard {
         @Override public float depth() { return depth; }
 
         @Override public void draw(Painter painter, float opacity) {
-            int color = Colors.fade(FacetShade.of(CasitaStyle.BOARD_TRUCK, 0, 0, 1), opacity);
+            int color = Colors.fade(TRUCK, opacity);
             float width = SkateboardRenderer.TRUCK_WIDTH * size;
             painter.strokeLine(rootX, rootY, axleX, axleY, width, color);
             painter.strokeLine(farX, farY, nearX, nearY, width, color);

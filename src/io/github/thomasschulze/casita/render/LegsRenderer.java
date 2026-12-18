@@ -23,11 +23,21 @@ final class LegsRenderer {
     /** Hip to ankle with the house standing on flat feet: a shorter reach bends the knee. */
     static final float LEG_LENGTH = Legs.liftAt(1) + Legs.HIP_UP - ANKLE_UP * SHOE_HEIGHT;
 
+    /** Which way the shoes point and the knees bend for legs {@link Legs#facing() facing} {@code facing}: -1 left or 1 right. */
+    static float aheadOf(float facing) {
+        return facing < 0 ? -1 : 1;
+    }
+
+    /** How large the shoes are, a share of their full size, while the legs are {@code seen} visible: they grow as they appear. */
+    static float shoeSizeAt(float seen) {
+        return 0.6f + 0.4f * seen;
+    }
+
     /** Draws {@code legs} in {@code legColor} under the house's {@code body}, reaching up to their hips in it. */
     void draw(Painter painter, Legs legs, BodyFrame body, int legColor) {
         float seen = Easing.clamp01(legs.visibility());
-        float ahead = legs.facing() < 0 ? -1 : 1;
-        float shoeLength = SHOE_LENGTH * Math.max(Math.abs(legs.facing()), SHOE_FRONT_SHARE) * (0.6f + 0.4f * seen);
+        float ahead = aheadOf(legs.facing());
+        float shoeLength = SHOE_LENGTH * Math.max(Math.abs(legs.facing()), SHOE_FRONT_SHARE) * shoeSizeAt(seen);
         painter.save();
         body.enterScene(painter);
         Shoe left = new Shoe(legs.left(), ahead, shoeLength), right = new Shoe(legs.right(), ahead, shoeLength);

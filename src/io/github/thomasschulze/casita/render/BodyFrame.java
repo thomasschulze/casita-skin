@@ -33,7 +33,8 @@ final class BodyFrame {
 
     /**
      * The body of the house in {@code pose} leaning, squashed and stretched but never narrowed by its turn, for what the
-     * solid look keeps flat in front of the turning house: the accents around it and its legs.
+     * solid look lays on in 2D: the accents around the house, which stay flat, and the lean and sideways shift its
+     * solid legs' hips take on ({@link #restingFloorX}, {@link #restingFloorY}).
      */
     static BodyFrame withoutTurn(Pose pose, float centerX, float centerY, float houseWidth) {
         return new BodyFrame(pose, centerX, centerY, houseWidth, pose.scaleX());
@@ -88,16 +89,16 @@ final class BodyFrame {
     }
 
     /**
-     * Where the point {@code x}, {@code y} drawn on the body's floor ({@link #enterFloor}, scaled to house widths) lies
-     * on the resting floor ({@link #enterRestingFloor}), sideways from its middle, as the body is shifted and leans.
+     * Where the point {@code floorX}, {@code floorY} on the body's floor ({@link #enterFloor}, in house widths, y down)
+     * lies on the resting floor ({@link #enterRestingFloor}), sideways from its middle, as the body is shifted and leans.
      */
-    float restingFloorX(float x, float y) {
-        return pose.offsetX() + x * cos - y * sin;
+    float restingFloorX(float floorX, float floorY) {
+        return pose.offsetX() + floorX * cos - floorY * sin;
     }
 
-    /** Where that point lies on the resting floor below its middle; negative is up. */
-    float restingFloorY(float x, float y) {
-        return pose.offsetY() + x * sin + y * cos;
+    /** Where that point lies on the resting floor below its middle, y down: negative is up. */
+    float restingFloorY(float floorX, float floorY) {
+        return pose.offsetY() + floorX * sin + floorY * cos;
     }
 
     /**

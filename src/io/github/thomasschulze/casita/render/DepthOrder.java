@@ -14,7 +14,7 @@ final class DepthOrder {
         this.parts = parts.clone();
     }
 
-    /** Draws every part, {@code opacity} visible, the farthest first; parts at the same depth keep their order. */
+    /** Draws every part, {@code opacity} visible, the farthest first; parts at the same depth keep the order they were last drawn in. */
     void drawFarToNear(Painter painter, float opacity) {
         // Insertion sort: a handful of parts, mostly in last frame's order already.
         for (int i = 1; i < parts.length; i++) {

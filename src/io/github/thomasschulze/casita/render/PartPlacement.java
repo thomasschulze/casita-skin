@@ -2,10 +2,12 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * Where one part of the solid figure sits before the {@link OrthoCamera} sees it, in the figure's frame: the house's
- * resting floor's middle at 0, 0, 0, x to the right, y down and z toward the viewer, in house widths. A point of the
+ * Where one part of the solid figure sits before the {@link OrthoCamera} sees it, in the figure's frame: in house
+ * widths, the house's resting floor's middle at 0, 0, 0, x to the right, y down and +z out of the house's resting
+ * front wall. That frame is not the camera's: the camera sees it turned {@link OrthoCamera#REST_YAW} and tipped
+ * {@link OrthoCamera#PITCH}, so "toward the viewer" for a part means +z of the figure's frame. A point of the
  * part's own mesh is moved from its {@link #pivotAt pivot}, squashed or stretched along the part's own axes, rolled
- * about its own x axis, tipped about its own z axis, turned about the upright axis and set down {@link #at} a point
+ * about its own x axis, tipped about its z axis as it was before the roll, turned about the upright axis and set down {@link #at} a point
  * of the figure:
  *
  * <pre>figure point = at + turn(tip(roll(scale(mesh point - pivot))))</pre>
@@ -35,7 +37,7 @@ final class PartPlacement {
         return this;
     }
 
-    /** Squashes or stretches the part by {@code x} across, {@code y} up and down and {@code z} in depth; 1 leaves it as built. */
+    /** Squashes or stretches the part by {@code x} across, {@code y} up and down and {@code z} front to back, none 0; 1 leaves it as built. */
     PartPlacement scale(float x, float y, float z) {
         scaleX = x;
         scaleY = y;
@@ -43,19 +45,22 @@ final class PartPlacement {
         return this;
     }
 
-    /** Rolls the part {@code degrees} about its own x axis, its top swinging away from the viewer, as a kickflip turns a board. */
+    /** Rolls the part {@code degrees} about its own x axis, its top (-y) swinging toward its back (-z), as a kickflip turns a board. */
     PartPlacement roll(float degrees) {
         roll = degrees;
         return this;
     }
 
-    /** Tips the part {@code degrees} about its own z axis, clockwise as the viewer sees it, as {@link Painter#rotate} turns. */
+    /**
+     * Tips the part {@code degrees} about its z axis as it was before the roll, its +x swinging toward +y: clockwise seen from the part's
+     * front, as {@link Painter#rotate} turns.
+     */
     PartPlacement tip(float degrees) {
         tip = degrees;
         return this;
     }
 
-    /** Turns the part {@code degrees} about the upright axis, its front swinging toward +x; 0 faces the camera's resting way. */
+    /** Turns the part {@code degrees} about the upright axis, its front (+z) swinging toward +x; 0 leaves its front facing +z of the figure. */
     PartPlacement turn(float degrees) {
         turn = degrees;
         return this;

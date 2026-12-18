@@ -92,8 +92,9 @@ What the code review during the decision added:
   reads `Pose.flatWidth()` (its `scaleX` narrowed by the turn); the solid renderer rotates by `turn` and stretches
   by `scaleX`.
 - **`Painter.fillPolygon(float[] xy, int pointCount, int argb)`**, implemented in `CanvasPainter` (one reused `Path`)
-  and `Java2DPainter`. The solid parts reuse their own arrays and allocate nothing per frame; the face and the
-  accents, drawn as in the flat look, allocate what they allocate there.
+  and `Java2DPainter`. The solid parts reuse their own arrays and placements and allocate nothing per frame; a frame
+  allocates only the one small `BodyFrame` the flat look allocates too, and the face and the accents, drawn as in the
+  flat look, allocate what they allocate there.
 - **Everything plain-Java goes in `render/`**, package-private where possible, nothing made public only for 3D, in
   small classes named for what they are (`Mesh`, `Extrusion`, `PartPlacement`, `OrthoCamera`, `ProjectedMesh`,
   `FacetShade`, `WallMap`, `SolidPart`, `SeenPart`, `DepthOrder`, `SolidBoard`, `SolidShoe`, `SolidLegs`, `BentLeg`,

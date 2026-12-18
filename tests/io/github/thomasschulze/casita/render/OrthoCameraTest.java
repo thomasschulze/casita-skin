@@ -21,7 +21,7 @@ public final class OrthoCameraTest {
     static void seenStraightOnItIsTheFlatHouse() {
         PartPlacement place = onItsFloor();
         OrthoCamera camera = new OrthoCamera(HOUSE, 0, CasitaGeometry.FLOOR_Y, 0, 0, 0);
-        assert near(camera.restingScale, 1) : "fits as it is: " + camera.restingScale;
+        assert near(camera.restingScale(), 1) : "fits as it is: " + camera.restingScale();
         ProjectedMesh seen = project(camera, place);
         float[] flat = OutlinePoints.of(CasitaGeometry.HOUSE, SolidCasitaRenderer.PIECES_PER_CORNER);
         assert HOUSE.cornerCount(Extrusion.FRONT) == flat.length / 2;
@@ -62,7 +62,7 @@ public final class OrthoCameraTest {
         assert width <= 1 + 1e-4f && height <= flatHeight + 1e-4f : width + " by " + height;
         assert near(width, 1) || near(height, flatHeight) : "as large as the flat house's box allows: " + width + " by " + height;
         assert near(bottom, 0) : "its lowest point on the floor line: " + bottom;
-        assert camera.restingScale < 1 : "turned and seen from above, the house needs more room: " + camera.restingScale;
+        assert camera.restingScale() < 1 : "turned and seen from above, the house needs more room: " + camera.restingScale();
     }
 
     static void turnedRoundItShowsItsBack() {
@@ -169,7 +169,7 @@ public final class OrthoCameraTest {
         OrthoCamera.restingDirection(0.3f, -0.2f, 0.1f, gap);
         float[] point = new float[3];
         for (int v = 0; v < HOUSE.vertexCount(); v++) {
-            assert near(there.x(v) - here.x(v), camera.restingScale * gap[0]) && near(there.y(v) - here.y(v), camera.restingScale * gap[1])
+            assert near(there.x(v) - here.x(v), camera.restingScale() * gap[0]) && near(there.y(v) - here.y(v), camera.restingScale() * gap[1])
                     : "vertex " + v + " moved with its part";
             camera.pointInto(place, HOUSE.x(v), HOUSE.y(v), HOUSE.z(v), point);
             assert near(point[0], here.x(v)) && near(point[1], here.y(v)) : "a point lands where its vertex does: " + v;
@@ -177,7 +177,7 @@ public final class OrthoCameraTest {
         assert near(there.depth() - here.depth(), gap[2]) : "the part set nearer is that much nearer";
         camera.pointInto(onItsFloor(), 0, CasitaGeometry.FLOOR_Y, 0, point);
         assert near(point[0], 0) && near(point[2], 0) : "the pivot lands on the figure's origin, sideways and in depth";
-        assert near(camera.uprightScale(), camera.restingScale * (float) Math.cos(Math.toRadians(OrthoCamera.PITCH)));
+        assert near(camera.uprightScale(), camera.restingScale() * (float) Math.cos(Math.toRadians(OrthoCamera.PITCH)));
     }
 
     /**

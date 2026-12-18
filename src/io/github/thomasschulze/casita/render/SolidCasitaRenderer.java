@@ -7,12 +7,13 @@ import io.github.thomasschulze.casita.animation.Pose;
  * Draws the little house solid, in a {@link Pose} with any {@link Painter}: the house pushed out {@link
  * CasitaGeometry#DEPTH} deep and seen through an {@link OrthoCamera}, each facet one color lit as {@link FacetShade}
  * says, low-poly on purpose, with its skateboard ({@link SolidBoard}), its legs and shoes ({@link SolidLegs}) seen
- * through the same camera. Its face, and a tear, are drawn flat onto its front wall while the viewer sees that wall;
+ * through the same camera. Its face, and a tear, are drawn flat onto its front wall while the camera sees that wall;
  * its back wall is plain. The accents around it stay flat, leaning, squashing and stretching with it but not turning.
  * The parts are drawn in fixed groups, back to front as they stand: the board, the legs, the shoes, the house, the
  * face, the accents; within a group, far to near. Where things stand sideways, the house, the board and the feet, is
- * the flat look's, so the acts line up as they do there. It reuses its own arrays, so a frame allocates nothing for
- * the solids. Main thread only.
+ * the flat look's, so the acts line up as they do there. It reuses its own arrays and placements; a frame allocates
+ * only the one small {@link BodyFrame} the flat look allocates too, and what the face and accents allocate there.
+ * Main thread only.
  */
 public final class SolidCasitaRenderer implements FigureRenderer {
     /** The most polygons the whole figure may fill in a frame, the house's silhouette included: the cost the slowest kiosks are held to. */
@@ -21,7 +22,7 @@ public final class SolidCasitaRenderer implements FigureRenderer {
     static final int PIECES_PER_CORNER = 3;
     /** The solid house, built once. */
     static final Mesh HOUSE_MESH = Extrusion.of(CasitaGeometry.HOUSE, CasitaGeometry.DEPTH, PIECES_PER_CORNER);
-    /** The depth of the house's front wall, read off the mesh, where its face is drawn. */
+    /** The z of the house's front wall in its mesh, where its face is drawn. */
     static final float FRONT_Z = HOUSE_MESH.z(HOUSE_MESH.corner(Extrusion.FRONT, 0));
 
     private final FaceRenderer face = new FaceRenderer();
@@ -38,9 +39,10 @@ public final class SolidCasitaRenderer implements FigureRenderer {
 
     @Override
     public void draw(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth) {
-        // Sees the house for this frame, so which walls show is known below.
-        drawSolids(painter, pose, style, centerX, centerY, houseWidth);
+        // The legs and the accents do not turn with the house.
         BodyFrame around = BodyFrame.withoutTurn(pose, centerX, centerY, houseWidth);
+        // Sees the house for this frame, so which walls show is known below.
+        drawSolids(painter, pose, style, around, houseWidth);
         if (house.isFacing(Extrusion.FRONT)) {
             painter.save();
             around.enterFloor(painter);
@@ -62,8 +64,12 @@ public final class SolidCasitaRenderer implements FigureRenderer {
      * nothing flat on or around them, and keeps the house as this frame sees it. {@link #draw} goes on from here.
      */
     void drawSolids(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth) {
-        // The legs and the accents do not turn with the house; the house's depth squashes and stretches with its width.
-        BodyFrame around = BodyFrame.withoutTurn(pose, centerX, centerY, houseWidth);
+        drawSolids(painter, pose, style, BodyFrame.withoutTurn(pose, centerX, centerY, houseWidth), houseWidth);
+    }
+
+    /** As {@link #drawSolids(Painter, Pose, CasitaStyle, float, float, float)}, around the body {@code around}, {@code houseWidth} wide. */
+    private void drawSolids(Painter painter, Pose pose, CasitaStyle style, BodyFrame around, float houseWidth) {
+        // The house's depth squashes and stretches with its width.
         houseAt.scale(pose.scaleX(), pose.scaleY(), pose.scaleX()).turn(pose.turn());
         camera.project(houseAt, house);
         painter.save();
