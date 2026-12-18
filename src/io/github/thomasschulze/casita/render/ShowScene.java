@@ -36,9 +36,9 @@ public final class ShowScene {
         sky.draw(painter, width, height);
         float starlight = look.skyLight * sunPosition.starlight();
         if (starlight > 0) {
-            SkyBodyPlace corner = layout.moon();
+            SkyBodyPlace moonPlace = layout.moon();
             stars.draw(painter, width, height, seconds, starlight);
-            moon.draw(painter, corner, frame.skyBodyMotion(), starlight, sky.colorAt(corner.centerY() / height));
+            moon.draw(painter, moonPlace, frame.skyBodyMotion(), starlight, sky.colorAt(moonPlace.centerY() / height));
             if (frame.hasShootingStar()) drawShootingStar(painter, layout, frame.shootingStarProgress(), starlight, width, height);
         }
         sun.draw(painter, layout.sunAt(sunPosition), sunPosition, frame.skyBodyMotion(), width, height, look.skyLight);

@@ -6,9 +6,10 @@ import io.github.thomasschulze.casita.animation.SunPosition;
 /**
  * Where the screensaver's show sits on one screen: the house, just as large and in the same place as the voice skin
  * draws it full screen and swaying to either side by half the padding; the sun and the moon (see {@link
- * SkyBodyPlace}); and the shooting star's path, from the top left of the moon down to the left over the roof. These
- * are placed against each other, so that the sun's rays, the moon and the shooting star keep off the roof; how each
- * looks is left to its drawing. Immutable; one per screen size.
+ * SkyBodyPlace}); and the shooting star's path, from the top left of the moon down to the left over the roof. Each
+ * comes from fixed shares of the screen, chosen so that on every usual screen shape the sun's rays, the moon and the
+ * shooting star keep off the roof and the shooting star off the moon, as ShowSceneTest checks with their sizes. How
+ * each looks is left to its drawing. Immutable; one per screen size.
  */
 final class ShowLayout {
     /** How far the house sways to either side, as a share of the screen padding around it. */
@@ -18,17 +19,17 @@ final class ShowLayout {
 
     private final float width;
     private final float height;
-    private final FigureFit house;
+    private final FigureFit centered;
     private final float side;
-    private final SkyBodyPlace corner;
+    private final SkyBodyPlace moon;
     private final float starFromX, starFromY, starRunX, starRunY;
 
     private ShowLayout(float width, float height) {
         this.width = width;
         this.height = height;
         side = Math.min(width, height);
-        house = FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING);
-        corner = SkyBodyPlace.inCorner(width, height);
+        centered = FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING);
+        moon = SkyBodyPlace.inCorner(width, height);
         starFromX = STAR_FROM_X * width;
         starFromY = STAR_FROM_Y * height;
         starRunX = (STAR_TO_X - STAR_FROM_X) * width;
@@ -47,11 +48,11 @@ final class ShowLayout {
 
     /** Where the house goes as it sways to {@code sway}, -1 (left) to 1 (right). */
     FigureFit houseAt(float sway) {
-        return house.shiftedBy(sway * side * FigureFit.FULL_SCREEN_PADDING * SWAY_SHARE);
+        return centered.shiftedBy(sway * side * FigureFit.FULL_SCREEN_PADDING * SWAY_SHARE);
     }
 
     /** The moon's place, in the top right corner. */
-    SkyBodyPlace moon() { return corner; }
+    SkyBodyPlace moon() { return moon; }
 
     /** The sun's place where {@code sun} stands: in the moon's corner when high, straight below it when lower. */
     SkyBodyPlace sunAt(SunPosition sun) {

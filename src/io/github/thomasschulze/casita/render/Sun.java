@@ -7,7 +7,7 @@ import io.github.thomasschulze.casita.animation.SunPosition;
 
 /**
  * The sun: a glow, twelve rays of two lengths and the disc, in the place its elevation gives it (see {@link
- * ShowLayout#sunAt}). As it moves, the rays turn a little to and fro while they reach out and the glow swells. Near
+ * SkyBodyPlace#ofSun}), which {@link ShowLayout#sunAt} hands it. As it moves, the rays turn a little to and fro while they reach out and the glow swells. Near
  * the horizon it turns orange, and below it, it sinks off the bottom edge of the screen. Clouds, fog or rain fade all
  * of it. Immutable.
  */

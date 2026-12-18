@@ -114,8 +114,18 @@ public final class ShowSceneTest {
                 ShowLayout.Spot spot = layout.shootingStarAt(0.5f);
                 assert head[0] == spot.x() && head[1] == spot.y() : "the shooting star's head on its path";
                 Recorder day = drawAt(new ShowFrame.Builder().pose(Pose.NEUTRAL).sway(sway).weather(Weather.SUNNY).daylight(Daylight.DAY).build(), w, h);
-                assert java.util.Arrays.equals(circle(day, WeatherPalette.SUN), place(layout.sunAt(SunPosition.TYPICAL_DAY))) : "the sun in its place";
+                assert java.util.Arrays.equals(circle(day, WeatherPalette.SUN), place(layout.sunAt(SunPosition.TYPICAL_DAY))) : "the sun in its corner";
+                // Below its corner, so a sun drawn in the moon's place shows.
+                SunPosition low = SunPosition.rising(Sun.YELLOW_DEGREES);
+                float[] lowDisc = circle(drawAt(atSun(low, Weather.UNKNOWN), w, h), WeatherPalette.SUN);
+                assert lowDisc[1] > layout.moon().centerY() && java.util.Arrays.equals(lowDisc, place(layout.sunAt(low))) : "the low sun in its place";
             }
+        }
+        ShowScene scene = new ShowScene();
+        for (float[] size : new float[][] {{1280, 800}, {800, 1280}, {1280, 800}}) {
+            Recorder recorder = new Recorder();
+            scene.draw(recorder, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, size[0], size[1]);
+            assert near(recorder.firstX, ShowLayout.of(size[0], size[1]).houseAt(0).centerX()) : "one scene follows the screen's size: " + recorder.firstX;
         }
     }
 
@@ -249,7 +259,7 @@ public final class ShowSceneTest {
         return recorder.calls.stream().filter(c -> c.startsWith("line")).collect(java.util.stream.Collectors.toList());
     }
 
-    /** At every usual screen shape, the sun with its rays and the moon keep off the roof, also as the house sways, and off the shooting star's path. */
+    /** At every usual screen shape, the sun with its rays, the moon and the shooting star keep off the roof, also as the house sways, and the shooting star off the moon. */
     static void sunAndMoonClearTheRoofAndTheShootingStar() {
         int[][] screens = {{1280, 800}, {800, 480}, {1920, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280}, {1080, 1920}, {600, 1024}};
         for (int[] screen : screens) {
@@ -264,6 +274,9 @@ public final class ShowSceneTest {
             float headRadius = ShowScene.STAR_HEAD * Math.min(w, h);
             for (int step = 0; step <= 50; step++) {
                 ShowLayout.Spot head = layout.shootingStarAt(step / 50f);
+                for (float sway : new float[] {-1, 0, 1}) {
+                    assert offTheRoof(layout.houseAt(sway), head.x(), head.y()) > headRadius : "the shooting star passes over the roof at " + w + "x" + h;
+                }
                 // 1.4 radii: the crescent's cut reaches that far toward the path.
                 assert Math.hypot(head.x() - moon[0], head.y() - moon[1]) > moon[2] * 1.4f + headRadius : "the shooting star passes the moon at " + w + "x" + h;
             }
