@@ -51,9 +51,10 @@ public final class CasitaAnimator {
     public void setBodyMotionEnabled(boolean enabled) { bodyMotionEnabled = enabled; }
 
     /**
-     * Where the whole figure stands on screen, {@code x} to the right and {@code y} down from its usual place, in house
-     * widths, as while the voice skin steps aside for a result panel: moving it drags the roof as the house's own slide
-     * does. It stays as set for every following frame until set again. 0, 0 at first.
+     * Where the whole figure stands on screen, {@code x} to the right and {@code y} down, in house widths, as while the
+     * voice skin steps aside for a result panel: moving it drags the roof as the house's own slide does. Only how it
+     * moves from frame to frame counts, not where it is. It stays as set for every following frame until set again.
+     * 0, 0 at first.
      */
     public void setFigureShift(float x, float y) {
         figureShiftX = x;

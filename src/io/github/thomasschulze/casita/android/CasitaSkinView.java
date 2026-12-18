@@ -30,8 +30,10 @@ final class CasitaSkinView extends View {
     private final SkinBackground background = new SkinBackground();
     private final HouseStyle houseStyle = new HouseStyle();
     private KsTheme theme;
-    /** How far the house's middle moves once fully aside, in house widths, for the size it was last worked out for. */
+    /** The size and density the step aside below was last worked out for. */
     private int asideForWidth = -1, asideForHeight = -1;
+    private float asideForDensity = Float.NaN;
+    /** How far the full screen house's middle moves once fully aside, in house widths (see PanelClearance). */
     private float asideX, asideY;
 
     CasitaSkinView(Context context, KsTheme theme, Look look, LiveSkinState state, SkinFrameSource frames, CasitaRenderer renderer) {
@@ -50,14 +52,16 @@ final class CasitaSkinView extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         long now = SystemClock.uptimeMillis();
+        FigureFit fit;
         SkinFrame frame;
         if (look == Look.DOCKED) {
             frame = frames.frameAt(now);
+            fit = drawCard(canvas);
         } else {
             measureAside();
             frame = frames.frameAt(now, asideX, asideY);
+            fit = drawBackdrop(canvas, frame.amountAside());
         }
-        FigureFit fit = look == Look.DOCKED ? drawCard(canvas) : drawBackdrop(canvas, frame.amountAside());
         renderer.draw(painter.on(canvas), frame.pose(), houseStyle.of(state.settings()), fit);
         // Draws again next frame while it is attached; KS removes the view when the overlay hides.
         if (isAttachedToWindow()) postInvalidateOnAnimation();
@@ -79,17 +83,16 @@ final class CasitaSkinView extends View {
         return PanelClearance.fullScreenFit(width, height, pixelsPerDp, amountAside);
     }
 
-    /** Works out how far the full screen house steps aside, once for each size of the view. */
+    /** Works out how far the full screen house steps aside, once for each size and density of the view. */
     private void measureAside() {
         int width = getWidth(), height = getHeight();
-        if (width == asideForWidth && height == asideForHeight) return;
         float pixelsPerDp = getResources().getDisplayMetrics().density;
-        FigureFit centered = PanelClearance.fullScreenFit(width, height, pixelsPerDp, 0);
-        FigureFit aside = PanelClearance.fullScreenFit(width, height, pixelsPerDp, 1);
-        asideX = centered.housesAcrossTo(aside);
-        asideY = centered.housesDownTo(aside);
+        if (width == asideForWidth && height == asideForHeight && pixelsPerDp == asideForDensity) return;
+        asideX = PanelClearance.asideAcross(width, height, pixelsPerDp);
+        asideY = PanelClearance.asideDown(width, height, pixelsPerDp);
         asideForWidth = width;
         asideForHeight = height;
+        asideForDensity = pixelsPerDp;
     }
 
     private boolean isDark() { return state.appearance().isDark(theme.isDark()); }

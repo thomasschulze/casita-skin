@@ -27,13 +27,13 @@ public final class PanelClearanceTest {
     /** Left in landscape, down in portrait, in the resting house's widths, for the roof drag to feel the glide. */
     static void measuresTheStepInHouseWidths() {
         FigureFit centered = PanelClearance.fullScreenFit(1280, 800, 2, 0), aside = PanelClearance.fullScreenFit(1280, 800, 2, 1);
-        float across = centered.housesAcrossTo(aside);
-        assert across < -0.2f && across > -2 && Math.abs(centered.housesDownTo(aside)) < 0.1f
-                : "landscape: left by " + across + ", down by " + centered.housesDownTo(aside);
+        float across = PanelClearance.asideAcross(1280, 800, 2), down = PanelClearance.asideDown(1280, 800, 2);
+        assert across < -0.2f && across > -2 && Math.abs(down) < 0.1f : "landscape: left by " + across + ", down by " + down;
         assert Math.abs(centered.centerX() + across * centered.houseWidth() - aside.centerX()) < 0.01f;
         centered = PanelClearance.fullScreenFit(800, 1280, 2, 0);
-        aside = PanelClearance.fullScreenFit(800, 1280, 2, 1);
-        assert Math.abs(centered.housesAcrossTo(aside)) < 0.01f && centered.housesDownTo(aside) > 0.2f : "portrait: down by " + centered.housesDownTo(aside);
+        across = PanelClearance.asideAcross(800, 1280, 2);
+        down = PanelClearance.asideDown(800, 1280, 2);
+        assert Math.abs(across) < 0.01f && down > 0.2f : "portrait: across by " + across + ", down by " + down;
         assert FigureFit.within(0, 0, 10, 10, 0.5f).housesAcrossTo(centered) == 0 : "a house too small to see does not move";
     }
 

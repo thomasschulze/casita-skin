@@ -25,8 +25,8 @@ the night through dawn, sunrise, noon and sunset to dusk, performs little acts n
 
 In every awake state it blinks every 2.5 to 6 seconds, about one blink in seven twice in a row; like a real eyelid, it shuts in 55 ms and opens in 105 ms. State changes blend smoothly and overlap: the eyes lead (90 % of the way in about 0.1 s), the face follows (0.13 s), then the body (0.2 s), and the sleepy gray settles last (0.4 s).
 
-When the house leans or slides fast, or glides aside for a result panel, the tip of its roof lags a little behind, up to
-3 % of the house's width, and it dips for a moment when the roof stops sharply on its way down, as after the wake-up
+When the house leans or slides fast, or glides to the left for a result panel on a landscape screen, the tip of its roof
+lags a little behind, up to 3 % of the house's width, and it dips for a moment when the roof stops sharply on its way down, as after the wake-up
 hop; then it settles back to its exact shape in about 150 ms. The eaves, walls and face never move with it; the thought
 bubbles go with the tip. With **Gestures** off the roof keeps its shape.
 

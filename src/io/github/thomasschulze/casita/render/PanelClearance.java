@@ -29,6 +29,19 @@ public final class PanelClearance {
         return centered.towards(besidePanel(width, height, pixelsPerDp), amountAside);
     }
 
+    /**
+     * How far the house's middle moves to the right as it steps fully aside, in widths of the house in place (it
+     * shrinks on the way): left, so below 0, in landscape, about 0 in portrait.
+     */
+    public static float asideAcross(float width, float height, float pixelsPerDp) {
+        return fullScreenFit(width, height, pixelsPerDp, 0).housesAcrossTo(fullScreenFit(width, height, pixelsPerDp, 1));
+    }
+
+    /** How far the house's middle moves down as it steps fully aside, as {@link #asideAcross} measures it. */
+    public static float asideDown(float width, float height, float pixelsPerDp) {
+        return fullScreenFit(width, height, pixelsPerDp, 0).housesDownTo(fullScreenFit(width, height, pixelsPerDp, 1));
+    }
+
     /** The fit beside the panel: left of it in landscape, below it in portrait, where the gap does not apply. */
     static FigureFit besidePanel(float width, float height, float pixelsPerDp) {
         if (height > width) {

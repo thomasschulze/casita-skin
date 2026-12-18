@@ -13,6 +13,7 @@ public final class SkinFrameSourceTest {
         poseAndPlaceComeFromTheSameMoment();
         aLaterViewCarriesOnMidGlide();
         theGlideAsideDragsTheRoof();
+        switchingLooksMidAsideMovesNothing();
         System.out.println("SkinFrameSourceTest passed");
     }
 
@@ -63,6 +64,25 @@ public final class SkinFrameSourceTest {
             assert docked.frameAt(t).pose().roofDragX() == 0 : "docked at " + t;
         }
         assert most > 0.01f : "the roof trails the glide: " + most;
+    }
+
+    /**
+     * Once aside, the house stands at a different place in each look and each size of screen; switching between them
+     * is no glide, so the roof keeps still.
+     */
+    static void switchingLooksMidAsideMovesNothing() {
+        LiveSkinState state = new LiveSkinState();
+        state.setResultPanelExpected(true);
+        SkinFrameSource source = new SkinFrameSource(state, new CasitaAnimator(new Random(5)));
+        long t = 0;
+        for (; t <= StepAside.DURATION_MS + 500; t += 16) source.frameAt(t, -0.6f, 0);
+        assert source.frameAt(t, -0.6f, 0).pose().roofDragX() == 0 : "settled aside";
+        for (int i = 0; i < 30; i++) {
+            t += 16;
+            SkinFrame frame = i % 3 == 0 ? source.frameAt(t) : i % 3 == 1 ? source.frameAt(t, 0.01f, 0.3f)
+                    : source.frameAt(t, -0.6f, 0);
+            assert frame.pose().roofDragX() == 0 && frame.pose().roofDragY() == 0 : "no kick at " + t;
+        }
     }
 
     /**
