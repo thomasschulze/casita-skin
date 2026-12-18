@@ -27,6 +27,7 @@ public final class CasitaAnimator {
     private final Nod nod = new Nod();
     private final RoofDrag roofDrag = new RoofDrag();
     private boolean bodyMotionEnabled = true;
+    private float figureShiftX, figureShiftY;
     private Phase phase;
     private long startedAt;
     private long lastFrameAt = Long.MIN_VALUE;
@@ -50,6 +51,16 @@ public final class CasitaAnimator {
     public void setBodyMotionEnabled(boolean enabled) { bodyMotionEnabled = enabled; }
 
     /**
+     * Where the whole figure stands on screen, {@code x} to the right and {@code y} down from its usual place, in house
+     * widths, as while the voice skin steps aside for a result panel: moving it drags the roof as the house's own slide
+     * does. It stays as set for every following frame until set again. 0, 0 at first.
+     */
+    public void setFigureShift(float x, float y) {
+        figureShiftX = x;
+        figureShiftY = y;
+    }
+
+    /**
      * The pose at {@code nowMillis}. Advances the animation to that moment; asking twice for the same moment and
      * phase returns the same pose.
      *
@@ -61,7 +72,7 @@ public final class CasitaAnimator {
         if (lastPose == null) {
             // The roof drag goes on last, so it sees every motion; the screensaver lays its own over its acts.
             if (bodyMotionEnabled) {
-                roofDrag.apply(nowMillis, work);
+                roofDrag.apply(nowMillis, work, figureShiftX, figureShiftY);
                 last.set(work);
             } else {
                 roofDrag.reset();

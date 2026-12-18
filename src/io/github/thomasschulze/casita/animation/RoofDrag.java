@@ -38,6 +38,7 @@ final class RoofDrag {
 
     private long lastFrameAt = Long.MIN_VALUE;
     private float lastTilt, lastOffsetX, lastOffsetY, lastScaleY, lastDownSpeed;
+    private float lastShiftX, lastShiftY;
     /** Whether the last frame's body was turned to its mirror side. */
     private boolean lastMirrored;
     /** The tip's place and speed in the body, x toward the house's right, y down. */
@@ -48,18 +49,25 @@ final class RoofDrag {
     void reset() { lastFrameAt = Long.MIN_VALUE; }
 
     /** Sets the roof drag of {@code pose} at {@code nowMillis}, from how its lean and offset moved since the last frame. */
-    void apply(long nowMillis, Pose.Builder pose) {
-        if (nowMillis != lastFrameAt) advance(nowMillis, pose);
+    void apply(long nowMillis, Pose.Builder pose) { apply(nowMillis, pose, 0, 0); }
+
+    /**
+     * Sets the roof drag of {@code pose} at {@code nowMillis}, with the whole figure shifted {@code shiftX} to the
+     * right and {@code shiftY} down on screen, in house widths, as while the voice skin steps aside: that motion drags
+     * the roof as the pose's own offset does.
+     */
+    void apply(long nowMillis, Pose.Builder pose, float shiftX, float shiftY) {
+        if (nowMillis != lastFrameAt) advance(nowMillis, pose, shiftX, shiftY);
         pose.roofDrag(dragX, dragY);
     }
 
-    private void advance(long nowMillis, Pose.Builder pose) {
+    private void advance(long nowMillis, Pose.Builder pose, float shiftX, float shiftY) {
         boolean fresh = lastFrameAt == Long.MIN_VALUE || nowMillis < lastFrameAt
                 || nowMillis - lastFrameAt > CasitaAnimator.FRESH_START_AFTER_MS;
         if (fresh) {
             x = xSpeed = y = ySpeed = lastDownSpeed = 0;
         } else {
-            follow(pose, (nowMillis - lastFrameAt) / 1000f);
+            follow(pose, shiftX - lastShiftX, shiftY - lastShiftY, (nowMillis - lastFrameAt) / 1000f);
         }
         lastFrameAt = nowMillis;
         lastTilt = pose.tilt();
@@ -67,14 +75,19 @@ final class RoofDrag {
         lastOffsetY = pose.offsetY();
         lastScaleY = pose.scaleY();
         lastMirrored = pose.scaleX() < 0;
+        lastShiftX = shiftX;
+        lastShiftY = shiftY;
         dragX = capped(x);
         dragY = capped(y);
     }
 
-    /** Moves the spring on by the motion since the last frame, {@code gap} seconds ago. */
-    private void follow(Pose.Builder pose, float gap) {
+    /**
+     * Moves the spring on by the motion since the last frame, {@code gap} seconds ago, while the whole figure moved
+     * {@code shiftedX}, {@code shiftedY} on screen.
+     */
+    private void follow(Pose.Builder pose, float shiftedX, float shiftedY, float gap) {
         float turn = (float) Math.toRadians(wrapped(pose.tilt() - lastTilt)) / gap;
-        float moveX = (pose.offsetX() - lastOffsetX) / gap, moveY = (pose.offsetY() - lastOffsetY) / gap;
+        float moveX = (pose.offsetX() - lastOffsetX + shiftedX) / gap, moveY = (pose.offsetY() - lastOffsetY + shiftedY) / gap;
         double tilt = Math.toRadians(pose.tilt());
         float cos = (float) Math.cos(tilt), sin = (float) Math.sin(tilt);
         // The tip's speed in the body: the slide along the body's own x, plus the lean swinging the tip around the floor;

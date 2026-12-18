@@ -12,6 +12,7 @@ public final class SkinFrameSourceTest {
         anExpectedPanelGlidesTheHouseAside();
         poseAndPlaceComeFromTheSameMoment();
         aLaterViewCarriesOnMidGlide();
+        theGlideAsideDragsTheRoof();
         System.out.println("SkinFrameSourceTest passed");
     }
 
@@ -46,6 +47,22 @@ public final class SkinFrameSourceTest {
                     animator.poseAt(t, state.phase(), state.level(), state.appearance().mouthDrive()))) : "pose at " + t;
             assert frame.amountAside() == stepAside.amountAt(t, true) : "amount aside at " + t;
         }
+    }
+
+    /** Gliding left full screen, the roof trails to the right; docked, where the house stays put, it does not drag. */
+    static void theGlideAsideDragsTheRoof() {
+        LiveSkinState state = new LiveSkinState();
+        SkinFrameSource full = new SkinFrameSource(state, new CasitaAnimator(new Random(4)));
+        SkinFrameSource docked = new SkinFrameSource(state, new CasitaAnimator(new Random(4)));
+        full.frameAt(0, -0.6f, 0);
+        docked.frameAt(0);
+        state.setResultPanelExpected(true);
+        float most = 0;
+        for (long t = 16; t <= StepAside.DURATION_MS; t += 16) {
+            most = Math.max(most, full.frameAt(t, -0.6f, 0).pose().roofDragX());
+            assert docked.frameAt(t).pose().roofDragX() == 0 : "docked at " + t;
+        }
+        assert most > 0.01f : "the roof trails the glide: " + most;
     }
 
     /**

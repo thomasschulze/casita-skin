@@ -22,9 +22,18 @@ public final class SkinFrameSource {
         this.animator = animator;
     }
 
-    public SkinFrame frameAt(long nowMillis) {
+    /** The frame at {@code nowMillis} for a look in which the house does not step aside, such as the docked card. */
+    public SkinFrame frameAt(long nowMillis) { return frameAt(nowMillis, 0, 0); }
+
+    /**
+     * The frame at {@code nowMillis} for a look in which the house's middle moves {@code asideX} to the right and
+     * {@code asideY} down, in house widths, once fully aside: the glide drags the roof (see {@link
+     * CasitaAnimator#setFigureShift}).
+     */
+    public SkinFrame frameAt(long nowMillis, float asideX, float asideY) {
+        float amountAside = stepAside.amountAt(nowMillis, state.isResultPanelExpected());
         animator.setBodyMotionEnabled(state.settings().isBodyMotionEnabled());
-        return new SkinFrame(animator.poseAt(nowMillis, state.phase(), state.level(), state.appearance().mouthDrive()),
-                stepAside.amountAt(nowMillis, state.isResultPanelExpected()));
+        animator.setFigureShift(amountAside * asideX, amountAside * asideY);
+        return new SkinFrame(animator.poseAt(nowMillis, state.phase(), state.level(), state.appearance().mouthDrive()), amountAside);
     }
 }

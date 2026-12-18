@@ -43,6 +43,9 @@ public class RoofDragTest {
         Pose.Builder pose = new Pose.Builder();
         for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(ms, pose.reset().offset(0.002f * ms, 0));
         assert pose.roofDragX() < -0.01f : "sliding right it lags left: " + pose.roofDragX();
+        // The whole figure moving across the screen, as it steps aside, drags it the same way.
+        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(5_000 + ms, pose.reset(), 0.002f * ms, 0);
+        assert pose.roofDragX() < -0.01f : "the figure moving right lags left: " + pose.roofDragX();
         // Turned to its mirror side the body's x runs the other way on screen, so the same lag is a positive x.
         for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(10_000 + ms, pose.reset().offset(0.002f * ms, 0).scale(-1, 1));
         assert pose.roofDragX() > 0.01f : "mirrored: " + pose.roofDragX();

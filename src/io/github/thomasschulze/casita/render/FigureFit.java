@@ -51,6 +51,12 @@ public final class FigureFit {
                 Easing.mix(houseWidth, target.houseWidth, amount));
     }
 
+    /** How far {@code target}'s middle lies to the right of this one's, in this fit's house widths. */
+    public float housesAcrossTo(FigureFit target) { return houseWidth > 0 ? (target.centerX - centerX) / houseWidth : 0; }
+
+    /** How far {@code target}'s middle lies below this one's, in this fit's house widths. */
+    public float housesDownTo(FigureFit target) { return houseWidth > 0 ? (target.centerY - centerY) / houseWidth : 0; }
+
     public float centerX() { return centerX; }
     public float centerY() { return centerY; }
     public float houseWidth() { return houseWidth; }

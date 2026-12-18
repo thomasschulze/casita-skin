@@ -30,6 +30,9 @@ final class CasitaSkinView extends View {
     private final SkinBackground background = new SkinBackground();
     private final HouseStyle houseStyle = new HouseStyle();
     private KsTheme theme;
+    /** How far the house's middle moves once fully aside, in house widths, for the size it was last worked out for. */
+    private int asideForWidth = -1, asideForHeight = -1;
+    private float asideX, asideY;
 
     CasitaSkinView(Context context, KsTheme theme, Look look, LiveSkinState state, SkinFrameSource frames, CasitaRenderer renderer) {
         super(context);
@@ -46,7 +49,14 @@ final class CasitaSkinView extends View {
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        SkinFrame frame = frames.frameAt(SystemClock.uptimeMillis());
+        long now = SystemClock.uptimeMillis();
+        SkinFrame frame;
+        if (look == Look.DOCKED) {
+            frame = frames.frameAt(now);
+        } else {
+            measureAside();
+            frame = frames.frameAt(now, asideX, asideY);
+        }
         FigureFit fit = look == Look.DOCKED ? drawCard(canvas) : drawBackdrop(canvas, frame.amountAside());
         renderer.draw(painter.on(canvas), frame.pose(), houseStyle.of(state.settings()), fit);
         // Draws again next frame while it is attached; KS removes the view when the overlay hides.
@@ -67,6 +77,19 @@ final class CasitaSkinView extends View {
         // The context's density includes the kiosk's UI scale, as KS's own panel does.
         float pixelsPerDp = getResources().getDisplayMetrics().density;
         return PanelClearance.fullScreenFit(width, height, pixelsPerDp, amountAside);
+    }
+
+    /** Works out how far the full screen house steps aside, once for each size of the view. */
+    private void measureAside() {
+        int width = getWidth(), height = getHeight();
+        if (width == asideForWidth && height == asideForHeight) return;
+        float pixelsPerDp = getResources().getDisplayMetrics().density;
+        FigureFit centered = PanelClearance.fullScreenFit(width, height, pixelsPerDp, 0);
+        FigureFit aside = PanelClearance.fullScreenFit(width, height, pixelsPerDp, 1);
+        asideX = centered.housesAcrossTo(aside);
+        asideY = centered.housesDownTo(aside);
+        asideForWidth = width;
+        asideForHeight = height;
     }
 
     private boolean isDark() { return state.appearance().isDark(theme.isDark()); }
