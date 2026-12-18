@@ -41,6 +41,7 @@ public final class Pose {
     private final Accent sweat;
     private final Accent bulb;
     private final Skateboard skateboard;
+    private final Legs legs;
 
     private Pose(Builder b) {
         tilt = b.tilt;
@@ -70,6 +71,7 @@ public final class Pose {
         sweat = b.sweat;
         bulb = b.bulb;
         skateboard = b.skateboard;
+        legs = b.legs;
     }
 
     /** Lean around the bottom center, in degrees. Positive leans right. */
@@ -128,6 +130,8 @@ public final class Pose {
     public Accent bulb() { return bulb; }
     /** The skateboard under the house, drawn on its own and not with the house's lean, squash or stretch. Screensaver only. */
     public Skateboard skateboard() { return skateboard; }
+    /** The legs the house dances on, joined to its floor while their feet stay on the resting floor. Screensaver only. */
+    public Legs legs() { return legs; }
 
     public Builder toBuilder() { return new Builder(this); }
 
@@ -168,6 +172,7 @@ public final class Pose {
         private Accent sweat;
         private Accent bulb;
         private Skateboard skateboard;
+        private Legs legs;
 
         public Builder() { reset(); }
 
@@ -202,6 +207,7 @@ public final class Pose {
             sweat = Accent.NONE;
             bulb = Accent.NONE;
             skateboard = Skateboard.NONE;
+            legs = Legs.NONE;
             return this;
         }
 
@@ -234,6 +240,7 @@ public final class Pose {
             sweat = p.sweat;
             bulb = p.bulb;
             skateboard = p.skateboard;
+            legs = p.legs;
             return this;
         }
 
@@ -266,6 +273,7 @@ public final class Pose {
             sweat = other.sweat;
             bulb = other.bulb;
             skateboard = other.skateboard;
+            legs = other.legs;
             return this;
         }
 
@@ -310,6 +318,11 @@ public final class Pose {
             skateboard = board;
             return this;
         }
+        public Builder legs(Legs dancingLegs) {
+            if (dancingLegs == null) throw new IllegalArgumentException("legs are required; use Legs.NONE for none");
+            legs = dancingLegs;
+            return this;
+        }
 
         private static Accent required(Accent accent) {
             if (accent == null) throw new IllegalArgumentException("accent is required; use Accent.NONE for none");
@@ -335,6 +348,7 @@ public final class Pose {
         Accent soundWaves() { return soundWaves; }
         float soundLevel() { return soundLevel; }
         Accent snore() { return snore; }
+        Legs legs() { return legs; }
 
         public Pose build() { return new Pose(this); }
     }

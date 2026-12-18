@@ -33,7 +33,9 @@ public enum Trick {
     /** Hops on a skateboard, rolls about and leaps an ollie, the board stuck to its floor. */
     OLLIE("actOllie", new OllieAct()),
     /** Only while music plays: dances a whole routine of different moves, from a step touch and a spin to a jump finale. */
-    DANCE_PARTY("actDanceParty", new DancePartyAct());
+    DANCE_PARTY("actDanceParty", new DancePartyAct()),
+    /** Grows little legs and moonwalks back and forth across the scene, spinning on its toes at either end. */
+    MOONWALK("actMoonwalk", new MoonwalkAct());
 
     private final String settingsKey;
     private final Act act;

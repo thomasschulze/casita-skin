@@ -8,6 +8,7 @@ public final class CasitaRenderer {
     private final FaceRenderer face = new FaceRenderer();
     private final AccentRenderer accents = new AccentRenderer();
     private final SkateboardRenderer skateboard = new SkateboardRenderer();
+    private final LegsRenderer legs = new LegsRenderer();
 
     /** Draws the house where {@code fit} places it, such as {@code FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING)}. */
     public void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit) {
@@ -23,6 +24,8 @@ public final class CasitaRenderer {
         int body = style.bodyColorAt(pose.sleepiness());
         // The board goes under the house and keeps level while the house leans, squashes and stretches on it.
         if (pose.skateboard().showing()) skateboard.draw(painter, pose.skateboard(), centerX, centerY, houseWidth);
+        // The legs go behind the house, their tops hidden under its floor.
+        if (pose.legs().showing()) legs.draw(painter, pose, CasitaStyle.legColorFor(body), centerX, centerY, houseWidth);
         painter.save();
         painter.translate(centerX + pose.offsetX() * houseWidth, centerY + (pose.offsetY() + CasitaGeometry.FLOOR_Y) * houseWidth);
         painter.rotate(pose.tilt());

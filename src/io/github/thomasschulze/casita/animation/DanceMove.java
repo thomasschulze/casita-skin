@@ -40,9 +40,7 @@ enum DanceMove {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
             float progress = (intoBeats - SPIN_FROM_BEAT) / SPIN_BEATS;
             double turn = 2 * Math.PI * Easing.smooth(progress);
-            float width = (float) Math.cos(turn);
-            // Edge-on the house would vanish; a sliver keeps it there.
-            if (Math.abs(width) < SPIN_MIN_WIDTH) width = Math.copySign(SPIN_MIN_WIDTH, width);
+            float width = SpinTurn.widthAt(turn);
             float lift = Easing.bump(progress);
             pose.stretch(Easing.mix(1, width, strength), 1 + 0.04f * strength * lift);
             pose.offset(pose.offsetX(), pose.offsetY() - 0.04f * strength * lift);
@@ -50,14 +48,13 @@ enum DanceMove {
             if (showsFace(strength)) pose.eyeOpenness(0).mouth(MouthShape.SMILE);
         }
     },
-    /** Moonwalks: glides backwards to the left and back again, its feet stepping every half beat, looking ahead. */
+    /**
+     * Moonwalks on little legs: glides backwards to the left facing right, one shoe planted on its toe while the other
+     * slides flat past it, spins round on its toes and glides back to the middle facing left.
+     */
     MOONWALK {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
-            float glide = Easing.bump(intoBeats / BEATS_PER_MOVE);
-            float step = Math.abs((float) Math.sin(2 * Math.PI * intoBeats));
-            pose.tilt(pose.tilt() + 6 * strength * glide);
-            pose.offset(pose.offsetX() - 0.09f * strength * glide, pose.offsetY() - 0.015f * strength * step);
-            pose.look(Easing.mix(pose.lookX(), 0.7f, strength), pose.lookY());
+            MOONWALK_ROUTE.carry(intoBeats, strength, pose);
             if (showsFace(strength)) pose.mouth(MouthShape.SMILE);
         }
     },
@@ -131,8 +128,8 @@ enum DanceMove {
     static final float FACE_FROM_STRENGTH = 0.5f;
     /** The spin turns from this beat on, for this many beats. */
     static final float SPIN_FROM_BEAT = 1, SPIN_BEATS = 2.5f;
-    /** How narrow the house gets, as a share of its width, while it is edge-on in the spin. */
-    static final float SPIN_MIN_WIDTH = 0.06f;
+    /** The moonwalk's way: out to the left and back, a step a beat, with a spin between. */
+    static final MoonwalkRoute MOONWALK_ROUTE = MoonwalkRoute.facingRight(0.1f).glide(1.6f).spin(0.8f).glide(1.6f).build();
     /** The finale's sparkles burst out just after the leap and twinkle until the move ends. */
     static final float FINALE_SPARKLES_AT_BEAT = 1.2f;
     static final long FINALE_SPARKLES_MS = MOVE_MS - (long) (FINALE_SPARKLES_AT_BEAT * DanceBeat.BEAT_MS);

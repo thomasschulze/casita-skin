@@ -2,6 +2,8 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Accent;
+import io.github.thomasschulze.casita.animation.Foot;
+import io.github.thomasschulze.casita.animation.Legs;
 import io.github.thomasschulze.casita.animation.MouthShape;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
@@ -46,6 +48,7 @@ public final class CasitaRendererTest {
         drawsTheSkateboard();
         skateboardStaysInsideTheFigure();
         skateboardActsStayInsideTheFigure();
+        drawsTheLegs();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
         mixesColors();
@@ -225,6 +228,29 @@ public final class CasitaRendererTest {
         assert none.calls.size() == 4 : "nothing for a board that is not showing: " + none.calls;
     }
 
+    /**
+     * The legs: two legs with white socks behind the house, two black shoes on the resting floor while the house stands
+     * on them, and a shoe up on its toe reaches above the floor; nothing without legs.
+     */
+    static void drawsTheLegs() {
+        CasitaRenderer renderer = new CasitaRenderer();
+        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        Pose standing = Pose.NEUTRAL.toBuilder().offset(0, -Legs.STANDING_HEIGHT)
+                .legs(Legs.of(1, 1, Foot.at(-Legs.HIP_X, 0), Foot.at(Legs.HIP_X, 0))).build();
+        Recorder recorder = new Recorder();
+        renderer.draw(recorder, standing, style, 0, 0, 10);
+        assert inColor(recorder, "line", CasitaStyle.legColorFor(0xFF112233)) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;
+        assert inColor(recorder, "roundRect", CasitaStyle.SHOE_COLOR) == 2 : recorder.calls;
+        assert recorder.calls.indexOf("outline FF112233") > recorder.calls.lastIndexOf("roundRect " + Recorder.hex(CasitaStyle.SHOE_COLOR)) : "behind the house";
+        assert recorder.depth == 0;
+        Extent flat = new Extent();
+        renderer.draw(flat, standing, style, 0, 0, 1);
+        assert Math.abs(flat.bottom - CasitaGeometry.FLOOR_Y) < 1e-3f : "the shoes stand on the floor: " + flat.bottom;
+        Recorder none = new Recorder();
+        renderer.draw(none, Pose.NEUTRAL.toBuilder().legs(Legs.of(0.005f, 1, Foot.AT_REST, Foot.AT_REST)).build(), style, 0, 0, 10);
+        assert none.calls.size() == 4 : "nothing for legs that are not showing: " + none.calls;
+    }
+
     /** Upright the wheels stand on the floor; turning through a kickflip and rolled aside, the board stays in the figure's room. */
     static void skateboardStaysInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
@@ -284,12 +310,12 @@ public final class CasitaRendererTest {
         public void fillVerticalGradient(float l, float t, float r, float bt, int topArgb, int bottomArgb) {}
     }
 
-    /** Riding, flipping or tipped nose up in the ollie, house and board stay in the figure's room in every frame. */
+    /** Riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
     static void skateboardActsStayInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
-        for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE}) {
+        for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK}) {
             ShowAnimator animator = new ShowAnimator(new Random(4));
             animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
             long ms = 0;
