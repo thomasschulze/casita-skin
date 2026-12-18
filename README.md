@@ -89,7 +89,7 @@ around sleepily with half-open eyes and falls asleep again. The pauses are four 
 average), and only the quiet acts **Yawn** and **Shooting star** (the latter only in the night sky) play; for them it
 wakes up drowsily, plays them and falls asleep again. All other acts wait for the morning. When night falls, Casita
 slowly dozes off; in the morning it wakes up with a hop. An act in progress still plays to the end: in the evening it
-already dozes off at its close, in the morning it hops only once the act is over. The weather stays in the sky as always; while
+dozes off as soon as the act ends, in the morning it hops only once the act is over. The weather stays in the sky as always; while
 asleep, Casita shows its mood only quietly: a sad mouth in the rain but no tears, no happy hops, and at lightning it
 only twitches briefly.
 
@@ -127,7 +127,7 @@ entity has no state, the day or night sky stays without weather. Every weather a
 | `windy`, `windy-variant` | wind lines blow across the sky, clouds drift fast | as always |
 | `clear-night` | clear sky: stars and moon by night | as always |
 
-With dense clouds, fog, rain, hail and snow, sun, stars and moon shine through only faintly, and the day sky turns
+Through dense clouds, fog, rain, hail and snow, the sun, stars and moon shine only faintly, and the day sky turns
 gray; with light clouds (`partlycloudy`) only a little, with wind not at all.
 By day the clouds are white to gray, and rain, hail and wind are darker so they stand out against the bright sky. This
 is how the mood shows:
