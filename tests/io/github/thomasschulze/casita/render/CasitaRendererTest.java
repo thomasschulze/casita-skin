@@ -190,24 +190,33 @@ public final class CasitaRendererTest {
 
     /**
      * How far the music notes may rise above the figure's room, in house widths: they play only in the screensaver's
-     * dances, where the scene has room around the figure, and reach 0.008 higher at the top of their loop.
+     * dances, where the scene has room around the figure, and reach about 0.0092 higher just before each third of
+     * their cycle, as a note starts over.
      */
-    static final float NOTES_ABOVE_THE_FIGURE = 0.0085f;
+    static final float NOTES_ABOVE_THE_FIGURE = 0.0095f;
 
     /**
-     * Every accent stays in the figure's room at every moment of its loop, so nothing is cut off at the voice skin's size;
-     * the music notes alone may rise {@link #NOTES_ABOVE_THE_FIGURE} above it. The accents come from the pose itself
-     * (PoseTest.accentsOf), so a new one is checked here without touching the test.
+     * Every accent draws something and stays in the figure's room at every moment of its cycle, so nothing is cut off at
+     * the voice skin's size; the music notes alone may rise {@link #NOTES_ABOVE_THE_FIGURE} above it. The accents come
+     * from the pose itself (PoseTest.accentsOf), so a new one is checked here without touching the test.
      */
     static void everyAccentStaysInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
+        Recorder neutral = new Recorder();
+        renderer.draw(neutral, Pose.NEUTRAL, style, 0, 0, 1);
         for (String accent : PoseTest.accentsOf(Pose.NEUTRAL).keySet()) {
+            Recorder drawn = new Recorder();
+            renderer.draw(drawn, PoseTest.setAccent(Pose.NEUTRAL.toBuilder(), accent, Accent.of(1, 0.5f)).build(), style, 0, 0, 1);
+            assert drawn.calls.size() > neutral.calls.size() : accent + " draws something";
             float above = accent.equals("notes") ? NOTES_ABOVE_THE_FIGURE : 1e-4f;
-            for (int step = 0; step <= 100; step++) {
-                float cycle = step / 100f;
-                Pose pose = PoseTest.withAccent(Pose.NEUTRAL.toBuilder(), accent, Accent.of(1, cycle)).build();
+            // A cycle in hundredths, and just before each third besides, where a note peaks before it starts over.
+            float[] cycles = new float[104];
+            for (int step = 0; step <= 100; step++) cycles[step] = step / 100f;
+            for (int third = 1; third <= 3; third++) cycles[100 + third] = third / 3f - 1e-5f;
+            for (float cycle : cycles) {
+                Pose pose = PoseTest.setAccent(Pose.NEUTRAL.toBuilder(), accent, Accent.of(1, cycle)).build();
                 Extent extent = new Extent();
                 renderer.draw(extent, pose, style, 0, 0, 1);
                 assert extent.left >= -halfWidth && extent.right <= halfWidth

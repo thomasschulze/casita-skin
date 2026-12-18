@@ -16,6 +16,7 @@ public final class ShowAnimatorTest {
         theFrameCarriesTheCuesActSunAndClock();
         settersRefuseNull();
         byDayTheFrameShowsTheDaysSky();
+        thePhasesShowJustThePhaseAccents();
         everyActStartsAndEndsAtRest();
         theStagePlaysAnyActOnItsOwn();
         flipTurnsAFullCircleAboutTheMiddle();
@@ -121,7 +122,7 @@ public final class ShowAnimatorTest {
         return frames;
     }
 
-    /** Whether every number of the pose, each float and each accent's visibility and cycle, is finite. */
+    /** Whether every float field of the pose and each accent's visibility and cycle are finite. */
     static boolean finite(Pose p) {
         for (float value : PoseTest.floatsOf(p).values()) {
             if (Float.isNaN(value) || Float.isInfinite(value)) return false;
@@ -142,7 +143,6 @@ public final class ShowAnimatorTest {
 
     /** The accents an act may bring: all but those the house's own phases show. */
     static List<Accent> accents(Pose p) {
-        assert PoseTest.accentsOf(p).keySet().containsAll(PHASE_ACCENTS) : "the phases' accents are accents: " + PHASE_ACCENTS;
         List<Accent> accents = new ArrayList<>();
         for (Map.Entry<String, Accent> entry : PoseTest.accentsOf(p).entrySet()) {
             if (!PHASE_ACCENTS.contains(entry.getKey())) accents.add(entry.getValue());
@@ -150,6 +150,26 @@ public final class ShowAnimatorTest {
         return accents;
     }
 
+    /** PHASE_ACCENTS names just the accents the house's own phases show, so a new one cannot be left out of it. */
+    static void thePhasesShowJustThePhaseAccents() {
+        Set<String> shown = new HashSet<>();
+        for (Phase phase : Phase.values()) {
+            CasitaAnimator casita = new CasitaAnimator(new Random(1));
+            Pose.Builder pose = new Pose.Builder();
+            for (long ms = 0; ms < 10_000; ms += 16) {
+                casita.poseInto(ms, phase, 0.5f, MouthDrive.VOICE_LEVEL, pose);
+                for (Map.Entry<String, Accent> entry : PoseTest.accentsOf(pose.build()).entrySet()) {
+                    if (entry.getValue().showing()) shown.add(entry.getKey());
+                }
+            }
+        }
+        assert shown.equals(PHASE_ACCENTS) : "the phases show " + shown + ", PHASE_ACCENTS names " + PHASE_ACCENTS;
+    }
+
+    /**
+     * Each act starts and ends at rest: no tilt, offset or squash, and none of the accents it may bring showing (all
+     * but PHASE_ACCENTS, which the house's own phases show and the smoother eases).
+     */
     static void everyActStartsAndEndsAtRest() {
         for (Trick trick : Trick.values()) {
             Act act = trick.act();

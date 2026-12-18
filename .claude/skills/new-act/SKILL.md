@@ -122,6 +122,7 @@ model: a field and builder method in `animation/Pose.java` (an `Accent` for floa
 `Skateboard` for props), drawing in `render/AccentRenderer.java` or an own renderer called from
 `render/CasitaRenderer.java`, colours in `render/CasitaStyle.java`, and a renderer test. The tests find a new accent by
 themselves through `PoseTest.accentsOf`: it must have a public getter and a builder setter taking an `Accent`, it is
-checked to stay inside the figure's room, and as an act's accent to be hidden as the act starts and ends. Only an accent
-the house's own phases show (as `ListeningGesture` shows the sound waves) belongs in `ShowAnimatorTest.PHASE_ACCENTS`.
+checked to draw something and stay inside the figure's room, and as an act's accent to be hidden as the act starts and
+ends. Only an accent the house's own phases show (as `ListeningGesture` shows the sound waves) belongs in
+`ShowAnimatorTest.PHASE_ACCENTS`, and a test fails until it is there.
 Propose this to the user before building it, and consider running the `arxitect:architect` review loop for it.
