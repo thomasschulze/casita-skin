@@ -102,9 +102,25 @@ class ManifestTests(unittest.TestCase):
         default = int(self.settings[key]['default'].lstrip('#'), 16) | 0xFF000000
         self.assertEqual(default, java_constant('render/CasitaStyle.java', 'DEFAULT_BODY_COLOR'))
 
-    def test_description_fits_kiosk_satellites_limit(self):
-        """KS refuses the update ("description is invalid") once the plugin description passes 1000 characters."""
-        self.assertLessEqual(len(self.manifest['description']), 1000)
+    def test_texts_fit_kiosk_satellites_limits(self):
+        """KS refuses to install or update a plugin ("Invalid <field>") whose texts are blank or too long.
+
+        The limits are those of Kiosk Satellite's PluginManifest.kt (validate and validateFields).
+        """
+        def check(where, obj, field, limit):
+            value = obj[field]
+            self.assertTrue(isinstance(value, str) and value.strip(), f'{where}.{field} is blank')
+            self.assertLessEqual(len(value), limit, f'{where}.{field} has {len(value)} characters, KS allows {limit}')
+
+        for field, limit in (('id', 64), ('name', 80), ('version', 40), ('entryClass', 200),
+                             ('description', 1000), ('author', 120), ('license', 120)):
+            check('manifest', self.manifest, field, limit)
+        for key, setting in self.settings.items():
+            check(key, setting, 'key', 64)
+            check(key, setting, 'title', 80)
+            for field, limit in (('description', 400), ('group', 80)):
+                if field in setting:
+                    check(key, setting, field, limit)
 
     def test_declares_the_screensaver(self):
         self.assertIn('screensaver', self.manifest['capabilities'])
