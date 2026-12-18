@@ -37,6 +37,7 @@ tests = [
     'io.github.thomasschulze.casita.render.WallMapTest',
     'io.github.thomasschulze.casita.render.FacetShadeTest',
     'io.github.thomasschulze.casita.render.SolidCasitaRendererTest',
+    'io.github.thomasschulze.casita.render.SolidFigureTest',
     'io.github.thomasschulze.casita.screensaver.ShowScreensaverTest',
     'io.github.thomasschulze.casita.screensaver.ShowSettingsTest',
     'io.github.thomasschulze.casita.screensaver.ShowFrameSourceTest',

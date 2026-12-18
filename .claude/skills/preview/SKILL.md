@@ -41,7 +41,7 @@ Then read only what the change touches. All under `dist/preview/`:
 | `solid-casita-sheet.png` (1600×1000) | The solid look (ADR 0001, not yet on the kiosk): the voice skin's rows as in `casita-sheet.png`. |
 | `solid-docked.png` (896×560) | The solid look on the docked skin's card, same rows at 112 px, the size where a face must still read. |
 | `solid-screensaver-acts.png` (1920×2400) | The solid look through every act, laid out as `screensaver-acts.png`. |
-| `solid-spin-frames/` → `solid-spin.gif` | The moonwalk by day, solid, every 40 ms at 480×300: its spins show the side and back walls. |
+| `solid-spin-frames/` → `solid-spin.gif` | The moonwalk, then the kickflip, by day, solid, every 40 ms at 480×300: the spins show the side and back walls, the legs and shoes turn and tip, the board rolls over. |
 
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 

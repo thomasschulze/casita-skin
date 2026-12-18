@@ -3,8 +3,8 @@ package io.github.thomasschulze.casita.render;
 
 /**
  * A flat shape pushed out into a solid of even depth: a front wall facing the viewer, a back wall and a strip of side
- * walls between their rims, as the solid house is made from {@link CasitaGeometry#HOUSE}. The shape must be convex, so
- * each wall is one flat, convex facet.
+ * walls between their rims, as the solid house is made from {@link CasitaGeometry#HOUSE} and the board's deck, its
+ * wheels and the shoes from their side views. The shape must be convex, so each wall is one flat, convex facet.
  */
 final class Extrusion {
     /** The facet of every extrusion that faces the viewer at rest, and the one opposite it. */
@@ -19,7 +19,15 @@ final class Extrusion {
      */
     static Mesh of(Outline outline, float depth, int piecesPerCurve) {
         if (!(depth > 0)) throw new IllegalArgumentException("depth must be positive, was " + depth);
-        float[] rim = OutlinePoints.of(outline, piecesPerCurve);
+        return between(OutlinePoints.of(outline, piecesPerCurve), -depth / 2, depth / 2);
+    }
+
+    /**
+     * The polygon through the x, y pairs of {@code rim}, in either direction, pushed out from {@code backZ} to {@code
+     * frontZ}, the nearer: facets as {@link #of(Outline, float, int)} has them. Refuses a rim that is not convex.
+     */
+    static Mesh between(float[] rim, float backZ, float frontZ) {
+        if (!(frontZ > backZ)) throw new IllegalArgumentException("the front must lie nearer than the back, was " + backZ + " to " + frontZ);
         int n = rim.length / 2;
         if (!convex(rim)) throw new IllegalArgumentException("the outline must be convex");
         // Clockwise on screen (positive signed area) makes the front wall face the viewer.
@@ -31,7 +39,7 @@ final class Extrusion {
                 int v = 3 * (i + side * n);
                 vertices[v] = rim[2 * at];
                 vertices[v + 1] = rim[2 * at + 1];
-                vertices[v + 2] = side == 0 ? depth / 2 : -depth / 2;
+                vertices[v + 2] = side == 0 ? frontZ : backZ;
             }
         }
         int[][] facets = new int[n + 2][];

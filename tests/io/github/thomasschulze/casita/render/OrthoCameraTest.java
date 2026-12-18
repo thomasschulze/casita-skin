@@ -12,13 +12,15 @@ public final class OrthoCameraTest {
         mapsTheFrontWallOntoTheFrontFacet();
         itsSilhouetteHoldsEveryCorner();
         tellsHowNearAPartIs();
+        setsEachPartDownAtItsPlace();
+        rollsAndTipsAPartAboutItsPivot();
         System.out.println("OrthoCameraTest passed");
     }
 
     /** Not turned and not looked at from above, the front wall lands exactly where the flat house is drawn, floor at 0. */
     static void seenStraightOnItIsTheFlatHouse() {
         PartPlacement place = onItsFloor();
-        OrthoCamera camera = new OrthoCamera(HOUSE, place, 0, 0);
+        OrthoCamera camera = new OrthoCamera(HOUSE, 0, CasitaGeometry.FLOOR_Y, 0, 0, 0);
         assert near(camera.restingScale, 1) : "fits as it is: " + camera.restingScale;
         ProjectedMesh seen = project(camera, place);
         float[] flat = OutlinePoints.of(CasitaGeometry.HOUSE, SolidCasitaRenderer.PIECES_PER_CORNER);
@@ -37,7 +39,7 @@ public final class OrthoCameraTest {
 
     static void atRestItShowsItsFrontLeftWallAndRoof() {
         PartPlacement place = onItsFloor();
-        OrthoCamera camera = new OrthoCamera(HOUSE, place);
+        OrthoCamera camera = new OrthoCamera(HOUSE, 0, CasitaGeometry.FLOOR_Y, 0);
         ProjectedMesh seen = project(camera, place);
         assert seen.isFacing(Extrusion.FRONT) && !seen.isFacing(Extrusion.BACK);
         boolean leftWall = false, roof = false;
@@ -65,7 +67,7 @@ public final class OrthoCameraTest {
 
     static void turnedRoundItShowsItsBack() {
         PartPlacement place = onItsFloor();
-        OrthoCamera camera = new OrthoCamera(HOUSE, place);
+        OrthoCamera camera = new OrthoCamera(HOUSE, 0, CasitaGeometry.FLOOR_Y, 0);
         ProjectedMesh seen = project(camera, place.turn(180));
         assert !seen.isFacing(Extrusion.FRONT) && seen.isFacing(Extrusion.BACK);
         ProjectedMesh sideways = project(camera, place.turn(90 - OrthoCamera.REST_YAW));
@@ -78,7 +80,7 @@ public final class OrthoCameraTest {
      */
     static void seesTheFacetsItsCornersSay() {
         PartPlacement place = onItsFloor();
-        OrthoCamera camera = new OrthoCamera(HOUSE, place);
+        OrthoCamera camera = new OrthoCamera(HOUSE, 0, CasitaGeometry.FLOOR_Y, 0);
         float[] corners = new float[2 * HOUSE.mostCorners()];
         for (float scaleX : new float[] {0.6f, 1, 1.4f}) {
             for (float scaleY : new float[] {0.7f, 1, 1.5f}) {
@@ -100,7 +102,7 @@ public final class OrthoCameraTest {
     /** What the face draws on the front wall, in body lengths, lands on the front wall's corners as seen. */
     static void mapsTheFrontWallOntoTheFrontFacet() {
         PartPlacement place = onItsFloor();
-        OrthoCamera camera = new OrthoCamera(HOUSE, place);
+        OrthoCamera camera = new OrthoCamera(HOUSE, 0, CasitaGeometry.FLOOR_Y, 0);
         WallMap map = new WallMap();
         for (float[] at : new float[][] {{1, 1, 0}, {1.3f, 0.8f, -35}}) {
             ProjectedMesh seen = project(camera, place.scale(at[0], at[1], at[0]).turn(at[2]));
@@ -118,7 +120,7 @@ public final class OrthoCameraTest {
 
     static void itsSilhouetteHoldsEveryCorner() {
         PartPlacement place = onItsFloor();
-        OrthoCamera camera = new OrthoCamera(HOUSE, place);
+        OrthoCamera camera = new OrthoCamera(HOUSE, 0, CasitaGeometry.FLOOR_Y, 0);
         ConvexHull hull = new ConvexHull(HOUSE.vertexCount());
         for (float turn = -180; turn < 180; turn += 20) {
             ProjectedMesh seen = project(camera, place.scale(1.2f, 0.9f, 1.2f).turn(turn));
@@ -143,13 +145,62 @@ public final class OrthoCameraTest {
     /** A part's depth is how far toward the viewer its middle lies: none at its pivot, more as it comes forward. */
     static void tellsHowNearAPartIs() {
         PartPlacement place = new PartPlacement().pivotAt(HOUSE.middle(0), HOUSE.middle(1), HOUSE.middle(2));
-        OrthoCamera camera = new OrthoCamera(HOUSE, place);
+        OrthoCamera camera = new OrthoCamera(HOUSE, HOUSE.middle(0), HOUSE.middle(1), HOUSE.middle(2));
         assert near(project(camera, place).depth(), 0) : "the pivot on the middle: no depth";
         float behind = project(camera, place.pivotAt(HOUSE.middle(0), HOUSE.middle(1), HOUSE.middle(2) + 1)).depth();
         float before = project(camera, place.pivotAt(HOUSE.middle(0), HOUSE.middle(1), HOUSE.middle(2) - 1)).depth();
         assert behind < 0 && before > 0 : "a part in front of the pivot is nearer: " + behind + ", " + before;
         float lower = project(camera, place.pivotAt(HOUSE.middle(0), HOUSE.middle(1) - 1, HOUSE.middle(2))).depth();
         assert lower < 0 : "looked at from above, a lower part lies farther away: " + lower;
+        float setForward = project(camera, new PartPlacement().pivotAt(HOUSE.middle(0), HOUSE.middle(1), HOUSE.middle(2)).at(0, 0, 1)).depth();
+        assert near(setForward, before) : "set down nearer in the figure, a part is as near as its pivot moved back: " + setForward + ", " + before;
+    }
+
+    /**
+     * Each part is set down at its point of the figure: two parts placed apart land as far apart on the drawing as the
+     * camera sees the gap between them, and one point of a part lands where {@link OrthoCamera#project} puts it.
+     */
+    static void setsEachPartDownAtItsPlace() {
+        OrthoCamera camera = new OrthoCamera(HOUSE, 0, CasitaGeometry.FLOOR_Y, 0);
+        PartPlacement place = onItsFloor().scale(1.1f, 0.9f, 1.1f).turn(30).tip(12).roll(25);
+        ProjectedMesh here = project(camera, place);
+        ProjectedMesh there = project(camera, onItsFloor().scale(1.1f, 0.9f, 1.1f).turn(30).tip(12).roll(25).at(0.3f, -0.2f, 0.1f));
+        float[] gap = new float[3];
+        OrthoCamera.restingDirection(0.3f, -0.2f, 0.1f, gap);
+        float[] point = new float[3];
+        for (int v = 0; v < HOUSE.vertexCount(); v++) {
+            assert near(there.x(v) - here.x(v), camera.restingScale * gap[0]) && near(there.y(v) - here.y(v), camera.restingScale * gap[1])
+                    : "vertex " + v + " moved with its part";
+            camera.pointInto(place, HOUSE.x(v), HOUSE.y(v), HOUSE.z(v), point);
+            assert near(point[0], here.x(v)) && near(point[1], here.y(v)) : "a point lands where its vertex does: " + v;
+        }
+        assert near(there.depth() - here.depth(), gap[2]) : "the part set nearer is that much nearer";
+        camera.pointInto(onItsFloor(), 0, CasitaGeometry.FLOOR_Y, 0, point);
+        assert near(point[0], 0) && near(point[2], 0) : "the pivot lands on the figure's origin, sideways and in depth";
+        assert near(camera.uprightScale(), camera.restingScale * (float) Math.cos(Math.toRadians(OrthoCamera.PITCH)));
+    }
+
+    /**
+     * A part rolls about its own long axis, its top swinging away from the viewer, and tips clockwise as the viewer sees
+     * it; both turn it about its pivot and the normals follow.
+     */
+    static void rollsAndTipsAPartAboutItsPivot() {
+        OrthoCamera camera = new OrthoCamera(HOUSE, 0, CasitaGeometry.FLOOR_Y, 0, 0, 0);
+        int roof = -1, floor = -1;
+        for (int f = 2; f < HOUSE.facetCount(); f++) {
+            if (HOUSE.normal(f, 1) > 0.99f) floor = f;
+            if (roof < 0 && HOUSE.normal(f, 1) < -0.5f) roof = f;
+        }
+        ProjectedMesh rolled = project(camera, onItsFloor().roll(90));
+        assert rolled.isFacing(floor) && !rolled.isFacing(roof) : "rolled a quarter turn, the floor faces the viewer";
+        assert !rolled.isFacing(Extrusion.FRONT) : "and the front faces up";
+        ProjectedMesh upsideDown = project(camera, onItsFloor().roll(180));
+        assert upsideDown.isFacing(Extrusion.BACK) : "rolled half round, the back faces the viewer";
+        ProjectedMesh tipped = project(camera, onItsFloor().tip(90));
+        float[] tip = new float[3];
+        camera.pointInto(onItsFloor().tip(90), 0, CasitaGeometry.ROOF_TIP_Y, 0, tip);
+        assert tip[0] > 0.5f && near(tip[1], 0) : "tipped clockwise a quarter turn, the roof points right: " + tip[0] + ", " + tip[1];
+        assert tipped.isFacing(Extrusion.FRONT) : "tipping keeps the front to the viewer";
     }
 
     private static PartPlacement onItsFloor() { return new PartPlacement().pivotAt(0, CasitaGeometry.FLOOR_Y, 0); }

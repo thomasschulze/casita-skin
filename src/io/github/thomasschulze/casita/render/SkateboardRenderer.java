@@ -18,7 +18,10 @@ final class SkateboardRenderer {
     static final float TRUCK_HEIGHT = Skateboard.STANDING_HEIGHT - DECK_THICKNESS - 2 * WHEEL_RADIUS;
     /** How far the middle of the deck sits above the floor when the board stands on its wheels. */
     static final float DECK_MIDDLE = Skateboard.STANDING_HEIGHT - DECK_THICKNESS / 2;
-    private static final float WHEEL_DROP = DECK_THICKNESS / 2 + TRUCK_HEIGHT + WHEEL_RADIUS;
+    /** How thick a truck is drawn. */
+    static final float TRUCK_WIDTH = 0.026f;
+    /** How far below the middle of the deck the wheels' axles sit. */
+    static final float WHEEL_DROP = DECK_THICKNESS / 2 + TRUCK_HEIGHT + WHEEL_RADIUS;
 
     /** Draws {@code board} under the house drawn with its middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide. */
     void draw(Painter painter, Skateboard board, float centerX, float centerY, float houseWidth) {
@@ -73,7 +76,7 @@ final class SkateboardRenderer {
             float rootY = DECK_THICKNESS / 2 * cos + across * sin;
             for (int end = -1; end <= 1; end += 2) {
                 float x = end * WHEEL_X;
-                painter.strokeLine(x, rootY, x, y, 0.026f, truck);
+                painter.strokeLine(x, rootY, x, y, TRUCK_WIDTH, truck);
                 painter.fillOval(x - WHEEL_RADIUS, y - halfHeight, x + WHEEL_RADIUS, y + halfHeight, wheel);
             }
         }

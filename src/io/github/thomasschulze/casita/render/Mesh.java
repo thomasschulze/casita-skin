@@ -4,8 +4,8 @@ package io.github.thomasschulze.casita.render;
 import java.util.Arrays;
 
 /**
- * A solid made of flat, convex facets, in body coordinates: x to the right, y down and z toward the viewer, in house
- * widths with the house's middle at 0, 0, 0. Each facet's corners run clockwise as seen from outside the solid on a
+ * A solid made of flat, convex facets, in its part's own coordinates: x to the right, y down and z toward the viewer,
+ * in house widths, such as the house's body lengths with its middle at 0, 0, 0. Each facet's corners run clockwise as seen from outside the solid on a
  * screen with y down; its normal, Newell's algebraic cross product of those corners, then points out of the solid.
  * Immutable.
  */

@@ -26,7 +26,7 @@ public final class FacetShadeTest {
         PartPlacement place = new PartPlacement().pivotAt(0, CasitaGeometry.FLOOR_Y, 0);
         Mesh house = SolidCasitaRenderer.HOUSE_MESH;
         ProjectedMesh seen = new ProjectedMesh(house);
-        new OrthoCamera(house, place).project(place, seen);
+        new OrthoCamera(house, 0, CasitaGeometry.FLOOR_Y, 0).project(place, seen);
         CasitaStyle style = CasitaStyle.withBodyColor(CasitaStyle.DEFAULT_BODY_COLOR);
         for (float sleepiness : new float[] {0, 0.5f, 1}) {
             int body = style.bodyColorAt(sleepiness);

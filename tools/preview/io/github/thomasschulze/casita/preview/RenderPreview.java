@@ -44,7 +44,7 @@ import javax.imageio.ImageIO;
  * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Trick},
  * alone, and the frames of the moonwalk by day for the README. The solid look, not yet offered on the kiosk, gets a
  * contact sheet of every phase full screen and on the docked card, a sheet of every act and the frames of the
- * moonwalk with its spins. Not part of the plugin package.
+ * moonwalk with its spins and of the kickflip. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -121,11 +121,14 @@ public final class RenderPreview {
         BufferedImage draw(Pose pose, boolean dark);
     }
 
-    /** Every 40 ms of the moonwalk, its spins and its legs, by day at 480 by 300, the house solid. */
+    /** Every 40 ms of the moonwalk, its spins and its legs, then of the kickflip, by day at 480 by 300, the house solid. */
     private static void writeSolidSpinFrames(File dir) throws IOException {
-        ActStage stage = stage(Trick.MOONWALK, 3);
-        stage.animator().setSun(SunPosition.TYPICAL_DAY);
-        writeActFrames(dir, stage, 480, 300, 0, SOLID_SHOW);
+        int index = 0;
+        for (Trick trick : new Trick[] {Trick.MOONWALK, Trick.KICKFLIP}) {
+            ActStage stage = stage(trick, 3);
+            stage.animator().setSun(SunPosition.TYPICAL_DAY);
+            index = writeActFrames(dir, stage, 480, 300, index, SOLID_SHOW);
+        }
     }
 
     /** {@code trick} alone on a stage, stepped as the preview steps. */

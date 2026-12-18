@@ -78,6 +78,29 @@ final class BodyFrame {
     }
 
     /**
+     * Moves {@code painter} onto the middle of the resting floor: afterwards it draws in house widths, upright and at the
+     * resting size, where the solid look stands its board and its shoes. {@link #restingFloorX} and {@link
+     * #restingFloorY} say where the body's leaning floor lies on it.
+     */
+    void enterRestingFloor(Painter painter) {
+        enterScene(painter);
+        painter.translate(0, CasitaGeometry.FLOOR_Y);
+    }
+
+    /**
+     * Where the point {@code x}, {@code y} drawn on the body's floor ({@link #enterFloor}, scaled to house widths) lies
+     * on the resting floor ({@link #enterRestingFloor}), sideways from its middle, as the body is shifted and leans.
+     */
+    float restingFloorX(float x, float y) {
+        return pose.offsetX() + x * cos - y * sin;
+    }
+
+    /** Where that point lies on the resting floor below its middle; negative is up. */
+    float restingFloorY(float x, float y) {
+        return pose.offsetY() + x * sin + y * cos;
+    }
+
+    /**
      * Where the body's point {@code bodyX} to the right of its floor's middle and {@code aboveFloor} up from the floor
      * lies in the scene ({@link #enterScene}), sideways from the house's resting middle, as the body leans, squashes and
      * stretches.

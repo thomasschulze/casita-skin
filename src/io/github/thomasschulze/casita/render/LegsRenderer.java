@@ -49,42 +49,19 @@ final class LegsRenderer {
      * its shoe, the knee bending out ahead where the leg is longer than the way down.
      */
     private static final class Leg {
-        final float hipX, hipY, kneeX, kneeY, ankleX, ankleY;
+        final BentLeg shape = new BentLeg();
 
         Leg(BodyFrame body, int side, Shoe shoe, float ahead, float seen) {
             // The hip's point on the body, carried with it as it moves, leans, squashes and stretches.
             float bodyX = Legs.hipBodyX(side);
-            hipX = body.sceneX(bodyX, Legs.HIP_UP);
-            hipY = body.sceneY(bodyX, Legs.HIP_UP);
-            ankleX = shoe.ankleX;
-            ankleY = shoe.ankleY;
-            float dx = ankleX - hipX, dy = ankleY - hipY;
-            float reach = (float) Math.hypot(dx, dy);
-            float midX = (hipX + ankleX) / 2, midY = (hipY + ankleY) / 2;
             // The legs grow out of the floor as they appear, just as far as the house rises on them.
             float length = LEG_LENGTH - (Legs.liftAt(1) - Legs.liftAt(seen));
-            if (reach < length && reach > 1e-6f) {
-                // The knee bends out ahead, to the side of the leg the shoe points to.
-                float bend = (float) Math.sqrt(length * length - reach * reach) / 2;
-                float normalX = -dy / reach, normalY = dx / reach;
-                if (normalX * ahead < 0) { normalX = -normalX; normalY = -normalY; }
-                midX += bend * normalX;
-                midY += bend * normalY;
-            }
-            kneeX = midX;
-            kneeY = midY;
+            shape.reach(body.sceneX(bodyX, Legs.HIP_UP), body.sceneY(bodyX, Legs.HIP_UP), shoe.ankleX, shoe.ankleY, length, ahead);
         }
 
         /** Thigh and shin in {@code color}, a white sock at the ankle. */
         void draw(Painter painter, int color, float seen) {
-            painter.strokeLine(hipX, hipY, kneeX, kneeY, LEG_WIDTH, color);
-            painter.strokeLine(kneeX, kneeY, ankleX, ankleY, LEG_WIDTH, color);
-            float shin = (float) Math.hypot(ankleX - kneeX, ankleY - kneeY);
-            if (shin > 1e-6f) {
-                float sock = Math.min(SOCK_LENGTH, shin) / shin;
-                painter.strokeLine(ankleX + (kneeX - ankleX) * sock, ankleY + (kneeY - ankleY) * sock,
-                        ankleX, ankleY, LEG_WIDTH * 1.1f, Colors.fade(CasitaStyle.SOCK_COLOR, seen));
-            }
+            shape.draw(painter, LEG_WIDTH, SOCK_LENGTH, color, Colors.fade(CasitaStyle.SOCK_COLOR, seen));
         }
     }
 

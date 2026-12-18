@@ -1,6 +1,6 @@
 # ADR 0001: A solid (3D) look, drawn through Painter
 
-- Status: accepted, 2026-12-18. Not implemented yet.
+- Status: accepted, 2026-12-18. In progress: steps 1, 2a and 2b done, step 3 open.
 - Evidence: [0001-solid-look-research.md](0001-solid-look-research.md), the research note that compares GLES30,
   Filament and a software projection through `Painter`, with sources.
 
@@ -55,27 +55,32 @@ What the code review during the decision added:
 
 ### Look
 
-- **Low-poly, flat-shaded on purpose.** One colour per face; the rounded corners show as a few facets. A test caps the
-  whole figure at roughly 100 to 150 faces per frame.
+- **Low-poly, flat-shaded on purpose.** One colour per facet; the rounded corners show as a few facets. A test caps the
+  whole figure, house, board, legs and shoes, at 150 filled polygons per frame (`POLYGON_CAP`, the house's silhouette
+  included); the acts today reach at most 40.
 - **One fixed key light aimed straight at the resting front wall**, in the skin and the screensaver alike, so the
   front shows the picked colour exactly and every side facet seen at rest gets the ambient shade. A facet's colour is
   `CasitaStyle.bodyColorAt(sleepiness)` shaded by `ambient + diffuse * max(0, n·l)` with ambient 0.6 and diffuse 0.4;
-  darker faces mix toward a deeper shade of the body colour, not black. Both numbers are constants pinned by a test.
-  No outline strokes between faces.
+  darker facets mix toward a deeper shade of the body colour, not black. Both numbers are constants pinned by a test.
+  No outline strokes between facets. The board, the shoes and the legs are lit by the same light in their own colours.
 - **Orthographic camera**, turned about 20 degrees (yaw) and looking about 10 degrees from above (pitch) at rest, both
   constants. The resting yaw is fixed whichever way the house walks; `Pose.turn` adds to it.
 - **The face** is drawn by the unchanged `FaceRenderer` through an affine map onto the front wall (under orthographic
   projection a plane maps affinely, which `Painter`'s rotate, scale, rotate can express). The tear goes with it.
-- **The back wall is plain** body colour, shaded like any other face. Halfway through a spin the face is gone.
+- **The back wall is plain** body colour, shaded like any other facet. Halfway through a spin the face is gone.
 - **Depth is 0.5 house widths.** The Solid figure is scaled so its resting silhouette fits the existing
   `FIGURE_WIDTH` × `FIGURE_HEIGHT` box: `FigureFit`, `PanelClearance`, the docked card and the screensaver layout stay
   as they are.
-- **3D parts:** the body (extruded `HOUSE`), the legs (cylinders from the hip and foot points), the shoes (rounded
-  boxes) and the skateboard (an extruded rounded rectangle whose `roll()` becomes a real rotation about its long axis).
-  The shoes point the way `Legs` says, independent of the body's turn, so the moonwalk keeps working unchanged.
-  *Open for step 2:* the animation plants each foot under the flat drawing's hip (`Legs.hipX` with
-  `Pose.flatWidth()`), so in Solid the feet do not sit under the mesh's own hips, during a spin or at rest. Proposed:
-  Solid draws each leg from its mesh hip to the foot the animation planted, and a test bounds how far a leg slants.
+- **3D parts:** the body (extruded `HOUSE`), the shoes (a black upper on a slightly larger grey sole, each an
+  extruded side view) and the skateboard (a flat middle and two kicked tails, `DECK_WIDTH` wide, on two trucks with
+  eight-sided wheels; `roll()` is a real roll about its long axis and its tilt a tip about the deck's middle). The legs
+  are stroked from the mesh's hip, carried with the house as it turns, leans, squashes and stretches, to the shoe's
+  ankle, the knee bending as in the flat look; round, they need no mesh. The shoes point the way `Legs` says,
+  independent of the body's turn, and tip onto their toes about the toe's tip, so the moonwalk keeps working
+  unchanged. Where things stand sideways stays the flat look's: the house's and the board's offsets are laid on in 2D,
+  and each foot stands as far from the house as the animation planted it, seen through the camera, so a foot under
+  its flat hip stands under its mesh hip. The board is drawn as large on the page as the flat board, so the house
+  still lands on its deck and its wheels on the floor; it does not lean with the house.
   `Pose.flatWidth()` is the flat look only; Solid rotates by `Pose.turn()` and stretches by `scaleX()`.
 - **Flat parts:** every accent, the sky and the weather. Accents keep their places under the house's 2D lean, squash
   and offset but not its yaw or pitch; sound waves and sweat stay at ±`HALF_WIDTH`. Revisit those anchors only if the
@@ -87,18 +92,23 @@ What the code review during the decision added:
   reads `Pose.flatWidth()` (its `scaleX` narrowed by the turn); the solid renderer rotates by `turn` and stretches
   by `scaleX`.
 - **`Painter.fillPolygon(float[] xy, int pointCount, int argb)`**, implemented in `CanvasPainter` (one reused `Path`)
-  and `Java2DPainter`. The solid renderer reuses its own arrays and allocates nothing per frame.
+  and `Java2DPainter`. The solid parts reuse their own arrays and allocate nothing per frame; the face and the
+  accents, drawn as in the flat look, allocate what they allocate there.
 - **Everything plain-Java goes in `render/`**, package-private where possible, nothing made public only for 3D, in
   small classes named for what they are (`Mesh`, `Extrusion`, `PartPlacement`, `OrthoCamera`, `ProjectedMesh`,
-  `FacetShade`, `WallMap`, `SolidCasitaRenderer`). No new package, so the PostToolUse hook, `render_preview.py` and `test.py` need
+  `FacetShade`, `WallMap`, `SolidPart`, `SeenPart`, `DepthOrder`, `SolidBoard`, `SolidShoe`, `SolidLegs`, `BentLeg`,
+  `SolidCasitaRenderer`). `PartPlacement` sets each part down in the figure's frame (the house's resting floor's
+  middle at the origin): `at + turn(tip(roll(scale(point - pivot))))`. No new package, so the PostToolUse hook, `render_preview.py` and `test.py` need
   no new paths.
 - **A `FigureRenderer` interface** with the existing `draw(Painter, Pose, CasitaStyle, centerX, centerY, houseWidth)`,
   implemented by `CasitaRenderer` and `SolidCasitaRenderer`. `ShowScene` receives one; the `android/` wiring picks it
   from the setting. Render code never reads settings.
-- **Hidden surfaces:** every part is convex, so back faces are culled per part, and the parts are drawn far to near by
-  the depth of their centres (a leg can pass in front of the body mid-spin). No global per-face sort.
+- **Hidden surfaces:** every part is convex, so the facets turned away are culled per part. The parts are drawn in
+  fixed groups, back to front as they stand: board, legs, shoes, house, the face on the front wall, accents; within a
+  group far to near by the depth of their middles. The wheels and trucks hang on the deck's bottom side, so they go
+  before the deck while its grip tape shows and after it while its bottom shows. No global per-facet sort.
 - **Tests** (plain `main` with `assert`, added to `tools/test.py`): every mesh is closed; normals point outward and
-  have unit length; at turn 0, yaw 0 and pitch 0 the silhouette equals `HOUSE`; the face count stays under the cap;
+  have unit length; at turn 0, yaw 0 and pitch 0 the silhouette equals `HOUSE`; the polygon count stays under the cap in every frame of every act;
   the shading constants are pinned.
 
 ### Delivery
@@ -110,7 +120,8 @@ What the code review during the decision added:
    look's narrowing; `Pose.flatWidth()` is the body's width in the flat drawing, and `SpinTurn.faded` fades a spin
    toward the nearest front.)*
 2. `fillPolygon`, the mesh layer, the solid renderer and new preview sheets (skin full screen, docked card, every act
-   in the screensaver), not yet wired to a setting.
+   in the screensaver), not yet wired to a setting. *(Done in two parts: 2a the solid house, 2b its board, legs and
+   shoes. The flat look stays pixel-identical.)*
 3. The `solid` setting with its `SOLID_KEY` constant, the wiring, README and manifest texts, and a `docs-sync-reviewer`
    pass: release **3.5.0**. `assets/skin.webp` and `assets/icon.png` stay flat; the README gets one Solid GIF.
 
@@ -126,5 +137,5 @@ interaction.
   style, not a stopgap.
 - Two renderers live side by side for good, behind `FigureRenderer`; changes to the figure must be made in both.
 - The house no longer shows its face from behind in Solid; flat keeps its mirror side.
-- Canvas cost on slow GPUs is bounded only by the face cap, the allocation-free renderer and the default-off setting,
+- Canvas cost on slow GPUs is bounded only by the polygon cap, the allocation-free renderer and the default-off setting,
   plus the one manual device run before release.
