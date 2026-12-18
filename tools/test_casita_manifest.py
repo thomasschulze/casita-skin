@@ -102,6 +102,10 @@ class ManifestTests(unittest.TestCase):
         default = int(self.settings[key]['default'].lstrip('#'), 16) | 0xFF000000
         self.assertEqual(default, java_constant('render/CasitaStyle.java', 'DEFAULT_BODY_COLOR'))
 
+    def test_description_fits_kiosk_satellites_limit(self):
+        """KS refuses the update ("description is invalid") once the plugin description passes 1000 characters."""
+        self.assertLessEqual(len(self.manifest['description']), 1000)
+
     def test_declares_the_screensaver(self):
         self.assertIn('screensaver', self.manifest['capabilities'])
 
