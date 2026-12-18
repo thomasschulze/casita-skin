@@ -26,6 +26,7 @@ public final class ShowScheduleTest {
         restsLastAsLongAsTheKindOfShowSays();
         aRestStartsOverWhenTheKindOfShowChanges();
         anActPlaysToItsEndWhenTheKindOfShowChanges();
+        aShowModeChangeAsAnActEndsDrawsOneRest();
         startsAsleepAtNightAndAwakeByDay();
         sleepsAndPeeksInLongRests();
         dozesAtTheEdgesOfAnActAtNight();
@@ -42,11 +43,18 @@ public final class ShowScheduleTest {
         return schedule;
     }
 
-    static ShowProgram program(long pauseMillis, Trick... tricks) {
-        return new ShowProgram(tricks.length == 0 ? EnumSet.noneOf(Trick.class) : EnumSet.of(tricks[0], tricks), pauseMillis);
+    static ShowProgram program(long restMillis, Trick... tricks) {
+        return new ShowProgram(tricks.length == 0 ? EnumSet.noneOf(Trick.class) : EnumSet.of(tricks[0], tricks), restMillis);
     }
 
     /** The acts that start in {@code minutes} from {@code fromMs}, in order. */
+    /** The acts that are dances, which the show plays while music plays. */
+    static Set<Trick> dances() {
+        Set<Trick> dances = EnumSet.noneOf(Trick.class);
+        for (Trick trick : Trick.values()) if (trick.musicRole().dances()) dances.add(trick);
+        return dances;
+    }
+
     static List<Trick> acts(ShowSchedule schedule, long fromMs, int minutes) {
         List<Trick> played = new ArrayList<>();
         Trick previous = null;
@@ -145,6 +153,11 @@ public final class ShowScheduleTest {
         ShowSchedule byDay = schedule(8, program(5000, Trick.SHOOTING_STAR, Trick.WINK, Trick.FLIP));
         byDay.setSun(SunPosition.TYPICAL_DAY);
         assert new HashSet<>(acts(byDay, 0, 30)).equals(EnumSet.of(Trick.WINK, Trick.FLIP)) : "no shooting star by day";
+        ShowSchedule everything = schedule(8, ShowProgram.DEFAULT);
+        everything.setSun(SunPosition.TYPICAL_DAY);
+        Set<Trick> byDayAll = EnumSet.noneOf(Trick.class);
+        for (Trick trick : Trick.values()) if (!trick.needsNightSky() && !trick.musicRole().needsMusic()) byDayAll.add(trick);
+        assert new HashSet<>(acts(everything, 0, 30)).equals(byDayAll) : "every other act plays by day";
 
         ShowSchedule dusk = schedule(9, program(5000, Trick.SHOOTING_STAR, Trick.WINK));
         dusk.setSun(SunPosition.TYPICAL_DAY);
@@ -161,6 +174,14 @@ public final class ShowScheduleTest {
             previous = cue.trick();
         }
         assert starsSeen : "then the shooting star comes";
+
+        ShowSchedule twilight = schedule(8, program(5000, Trick.SHOOTING_STAR));
+        twilight.setSun(SunPosition.setting(-1.5f));
+        for (ms = 0; ms < 60_000; ms += 50) assert twilight.cueAt(ms).isRest() : "after sunset, but no stars yet: only rests";
+        twilight.setSun(SunPosition.setting(-8));
+        boolean wished = false;
+        for (long end = ms + 30_000; ms < end; ms += 50) wished |= !twilight.cueAt(ms).isRest();
+        assert wished : "once the stars are out the shooting star comes";
     }
 
     static void theUsualShowLeavesOutWhatNeedsMusic() {
@@ -174,7 +195,7 @@ public final class ShowScheduleTest {
         schedule.setMusicPlaying(true);
         assert schedule.cueAt(0).dancesToMusic() : "the dances to music";
         List<Trick> played = acts(schedule, 0, 10);
-        assert EnumSet.copyOf(played).equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY, Trick.MOONWALK)) : "only the dances, all of them: " + played;
+        assert EnumSet.copyOf(played).equals(dances()) : "only the dances, all of them: " + played;
         for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "they take turns: " + played;
     }
 
@@ -198,6 +219,7 @@ public final class ShowScheduleTest {
         assert !schedule.cueAt(0).dancesToMusic() : "the night rest goes before music";
         Set<Trick> played = new HashSet<>(acts(schedule, 0, 4 * 60));
         assert played.equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts: " + played;
+        for (Trick trick : Trick.values()) assert trick.playsDuringNightRest() == (trick == Trick.YAWN || trick == Trick.SHOOTING_STAR) : trick;
     }
 
     static void restsLastAsLongAsTheKindOfShowSays() {
@@ -210,8 +232,8 @@ public final class ShowScheduleTest {
     }
 
     /** The rests of a show of every act are {@code expected} milliseconds, give or take 30%, and not all alike. */
-    static void assertRests(long pauseMillis, boolean music, boolean nightRest, long expected, String what) {
-        ShowSchedule schedule = schedule(16, program(pauseMillis, Trick.values()));
+    static void assertRests(long restMillis, boolean music, boolean nightRest, long expected, String what) {
+        ShowSchedule schedule = schedule(16, program(restMillis, Trick.values()));
         schedule.setMusicPlaying(music);
         schedule.setNightRest(nightRest);
         List<Long> rests = rests(schedule, 0, (int) Math.max(10, expected * 20 / 60_000));
@@ -228,6 +250,37 @@ public final class ShowScheduleTest {
         assert cue.isRest() && cue.intoMillis() == 0 && cue.lengthMillis() <= 15_000 * 13 / 10 : "a new rest a quarter as long: " + cue.lengthMillis();
         long first = nextActAt(schedule, 10_010);
         assert schedule.cueAt(first).trick().musicRole().dances() : "a dance follows";
+    }
+
+    /**
+     * The show mode changes in the very cue an act or a rest ends: the rest that follows is drawn once, from that end.
+     */
+    static void aShowModeChangeAsAnActEndsDrawsOneRest() {
+        ShowSchedule schedule = schedule(16, program(5000, Trick.WINK));
+        long found = nextActAt(schedule, 0);
+        long end = found - schedule.cueAt(found).intoMillis() + Trick.WINK.durationMillis();
+        assert schedule.cueAt(end - 10).trick() == Trick.WINK;
+        schedule.setNightRest(true);
+        ShowSchedule.Cue cue = schedule.cueAt(end + 5);
+        assert cue.isRest() && cue.intoMillis() == 5 : "the rest starts as the act ends: " + cue.intoMillis() + " ms into it";
+        long nightRest = Math.max(ShowSchedule.MIN_NIGHT_REST_MS, 5000 * ShowSchedule.NIGHT_REST_FACTOR);
+        assert cue.lengthMillis() >= nightRest * (1 - ShowSchedule.REST_SPREAD) : "a rest of the night: " + cue.lengthMillis();
+
+        // The same show with the change made a cue later: the rest, drawn once in either, lasts just as long.
+        ShowSchedule later = schedule(16, program(5000, Trick.WINK));
+        nextActAt(later, 0);
+        later.cueAt(end - 10);
+        later.setNightRest(true);
+        later.cueAt(end - 5);
+        assert later.cueAt(end + 5).lengthMillis() == cue.lengthMillis() : "one draw, the same rest";
+
+        // A rest ends as the night rest begins, and the wink may not play at night: the next rest, drawn once, follows on.
+        ShowSchedule resting = schedule(16, program(5000, Trick.WINK));
+        long restEnds = resting.cueAt(0).lengthMillis();
+        assert resting.cueAt(restEnds - 10).isRest();
+        resting.setNightRest(true);
+        ShowSchedule.Cue next = resting.cueAt(restEnds + 5);
+        assert next.isRest() && next.intoMillis() == 5 : "the next rest starts as the last ends: " + next.intoMillis() + " ms into it";
     }
 
     static void anActPlaysToItsEndWhenTheKindOfShowChanges() {
@@ -330,7 +383,12 @@ public final class ShowScheduleTest {
         assertMorningHop(schedule, end + NightRest.DOZE_MS, end + NightRest.DOZE_MS);
     }
 
+    /** A change undone while an act plays on drops its doze and hop: after the act the house simply rests on. */
     static void dropsAChangeUndoneDuringAnAct() {
+        // NightRest drops an earlier change's doze with it, which only holds while every act outlasts a doze and a hop.
+        for (Trick trick : Trick.values()) {
+            assert trick.durationMillis() > NightRest.DOZE_MS + Hop.DURATION_MS : trick + " outlasts a doze and a hop";
+        }
         ShowSchedule schedule = schedule(25, program(5000, Trick.WINK));
         long start = nextActAt(schedule, 0), end = start + Trick.WINK.durationMillis();
         schedule.setNightRest(true);
@@ -343,6 +401,10 @@ public final class ShowScheduleTest {
         }
     }
 
+    /**
+     * The night began in a rest, long before the act; a morning undone during the act leaves the house asleep after it,
+     * that earlier doze long over.
+     */
     static void keepsTheNightWhenAMorningIsUndoneDuringAnAct() {
         ShowSchedule schedule = schedule(26, program(15_000, Trick.YAWN));
         schedule.cueAt(0);

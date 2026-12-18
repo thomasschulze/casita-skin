@@ -2,13 +2,17 @@
 package io.github.thomasschulze.casita.animation;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * Pose and its builder copy their fields by hand in several places. These tests find the fields by reflection, so a
- * field added to the pose is checked in every copy without touching the tests.
+ * field added to the pose is checked in every copy without touching the tests. The same reflection hands the other
+ * tests every accent and every float field of a pose ({@link #accentsOf}, {@link #setAccent}, {@link #floatsOf}), so a
+ * new accent is checked there too.
  */
 public final class PoseTest {
     public static void main(String[] args) {
@@ -18,6 +22,7 @@ public final class PoseTest {
         aBuilderTakesEveryFieldOfAPose();
         aBuilderTakesEveryFieldOfAnotherBuilder();
         aResetBuilderIsNeutral();
+        everyAccentHasAGetterAndASetter();
         System.out.println("PoseTest passed");
     }
 
@@ -51,6 +56,63 @@ public final class PoseTest {
         assertSameFields(new Pose.Builder(), everyFieldSet().reset(), "reset");
         assertSameFields(Pose.NEUTRAL, everyFieldSet().reset().build(), "reset, built");
         assertSameFields(Pose.NEUTRAL, new Pose.Builder().build(), "new builder");
+    }
+
+    /** The helpers below reach every accent through its public getter and builder setter, so each must have both. */
+    static void everyAccentHasAGetterAndASetter() {
+        Pose busy = everyFieldSet().build();
+        for (Map.Entry<String, Accent> entry : accentsOf(busy).entrySet()) {
+            assert entry.getValue().equals(valuesOf(busy).get(entry.getKey())) : entry.getKey() + "() reads its field";
+            Accent set = Accent.of(0.7f, 0.3f);
+            assert accentsOf(setAccent(new Pose.Builder(), entry.getKey(), set).build()).get(entry.getKey()).equals(set)
+                    : entry.getKey() + " has a setter that takes an Accent";
+        }
+    }
+
+    /**
+     * Every accent of {@code pose}, by name in declaration order, read through its public getter. Fails if it finds
+     * none, so a test looping over them cannot pass by looping over nothing.
+     */
+    public static Map<String, Accent> accentsOf(Pose pose) {
+        Map<String, Accent> accents = new LinkedHashMap<>();
+        for (Field field : fieldsOf(Pose.class).values()) {
+            if (field.getType() != Accent.class) continue;
+            try {
+                accents.put(field.getName(), (Accent) Pose.class.getMethod(field.getName()).invoke(pose));
+            } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
+                throw new AssertionError("Pose has no public getter " + field.getName() + "()", e);
+            }
+        }
+        if (accents.isEmpty()) throw new AssertionError("Pose has no field of type Accent");
+        return accents;
+    }
+
+    /**
+     * Sets the accent {@code name} of {@code builder}, in place, to {@code accent} through its public builder setter,
+     * the one that takes an {@link Accent}, and returns the builder. A setter that also takes a level, as the sound
+     * waves' does, gets the fullest, 1.
+     */
+    public static Pose.Builder setAccent(Pose.Builder builder, String name, Accent accent) {
+        try {
+            for (Method method : Pose.Builder.class.getMethods()) {
+                Class<?>[] parameters = method.getParameterTypes();
+                if (!method.getName().equals(name) || parameters.length == 0 || parameters[0] != Accent.class) continue;
+                if (parameters.length == 1) return (Pose.Builder) method.invoke(builder, accent);
+                if (parameters.length == 2 && parameters[1] == float.class) return (Pose.Builder) method.invoke(builder, accent, 1f);
+            }
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            throw new AssertionError(e);
+        }
+        throw new AssertionError("Pose.Builder has no public setter " + name + "(Accent)");
+    }
+
+    /** Every float field of {@code pose}, by name in declaration order; not those inside its skateboard or legs. */
+    public static Map<String, Float> floatsOf(Pose pose) {
+        Map<String, Float> floats = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> entry : valuesOf(pose).entrySet()) {
+            if (entry.getValue() instanceof Float) floats.put(entry.getKey(), (Float) entry.getValue());
+        }
+        return floats;
     }
 
     /** A builder with every field away from the neutral pose, each float a different number. */

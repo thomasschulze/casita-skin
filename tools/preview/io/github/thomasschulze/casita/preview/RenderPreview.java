@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.preview;
 
+import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.CasitaAnimator;
 import io.github.thomasschulze.casita.animation.Daylight;
 import io.github.thomasschulze.casita.animation.MouthDrive;
@@ -24,9 +25,11 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.Predicate;
@@ -48,7 +51,7 @@ public final class RenderPreview {
     /** The screensaver's seed for the GIF, its rests and the acts it plays, and how many acts the GIF shows. */
     private static final long SHOW_SEED = 7;
     private static final long SHOW_STEP_MS = 20;
-    private static final long SHOW_PAUSE_MS = 5000;
+    private static final long SHOW_REST_MS = 5000;
     private static final int GIF_ACTS = 6;
     /** How much of each rest the GIF keeps. */
     private static final long GIF_REST_MS = 600;
@@ -99,32 +102,26 @@ public final class RenderPreview {
         writeReadmeShowFrames(new File(previews, "readme-show-frames"));
     }
 
-    /** A program of one act with short rests, to find that act quickly; with music playing if the act needs it. */
-    private static ShowAnimator onlyThis(Trick trick, long seed) {
-        ShowAnimator animator = new ShowAnimator(new Random(seed));
-        animator.setProgram(new ShowProgram(EnumSet.of(trick), SHOW_PAUSE_MS));
-        animator.setMusicPlaying(trick.musicRole().needsMusic());
-        return animator;
+    /** {@code trick} alone on a stage, stepped as the preview steps. */
+    private static ActStage stage(Trick trick, long seed) {
+        return new ActStage(trick, new Random(seed), SHOW_STEP_MS);
     }
 
-    /** Runs the animator from the start to the first frame of its first act and returns when that is. */
-    private static long firstActAt(ShowAnimator animator) {
-        long ms = 0;
-        while (!animator.frameAt(ms).trick().isPresent()) ms += SHOW_STEP_MS;
-        return ms;
-    }
-
-    /** Runs the animator to {@code into} milliseconds into its first act and returns that frame. */
-    private static ShowFrame intoFirstAct(ShowAnimator animator, long into) {
-        long ms = firstActAt(animator);
-        ShowFrame frame = null;
-        for (long end = ms + into; ms <= end; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
-        return frame;
+    /** Every 40 ms of the act on {@code stage} and the short rest after it, at {@code width} by {@code height}; returns the next index. */
+    private static int writeActFrames(File dir, ActStage stage, int width, int height, int index) throws IOException {
+        List<ShowFrame> frames = new ArrayList<>(stage.act());
+        frames.addAll(stage.restAfter(GIF_REST_MS));
+        long ms = stage.actStartMillis();
+        for (ShowFrame frame : frames) {
+            if (ms % 40 == 0) ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+            ms += SHOW_STEP_MS;
+        }
+        return index;
     }
 
     /** 640 by 400: the house winking with hearts rising, under the stars. */
     private static BufferedImage screensaverStill() {
-        return show(640, 400, intoFirstAct(onlyThis(Trick.WINK, 5), 1500));
+        return show(640, 400, stage(Trick.WINK, 5).frameInto(1500));
     }
 
     /** A row for every act: eight moments spread over it, on a phone-like 16:10 screen; and a last row for the night. */
@@ -134,13 +131,10 @@ public final class RenderPreview {
         BufferedImage sheet = new BufferedImage(width * columns, height * (tricks.length + 1), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < tricks.length; row++) {
-            ShowAnimator animator = onlyThis(tricks[row], 3);
-            long ms = firstActAt(animator);
-            long start = ms, length = tricks[row].durationMillis();
+            ActStage stage = stage(tricks[row], 3);
+            long length = tricks[row].durationMillis();
             for (int column = 0; column < columns; column++) {
-                long at = start + length * (2 * column + 1) / (2 * columns);
-                ShowFrame frame = null;
-                for (; ms <= at; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
+                ShowFrame frame = stage.frameInto(length * (2 * column + 1) / (2 * columns));
                 g.drawImage(show(width, height, frame), column * width, row * height, null);
             }
         }
@@ -158,7 +152,7 @@ public final class RenderPreview {
      */
     private static ShowFrame[] nightMoments() {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR), SHOW_PAUSE_MS));
+        animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR), SHOW_REST_MS));
         animator.setNightRest(true);
         ShowFrame[] moments = new ShowFrame[8];
         Map<Trick, Long> started = new EnumMap<>(Trick.class);
@@ -193,27 +187,15 @@ public final class RenderPreview {
      * its act rather than taking the newest, so the README keeps its picture when an act is added.
      */
     private static void writeReadmeShowFrames(File dir) throws IOException {
-        ShowAnimator animator = onlyThis(Trick.MOONWALK, 3);
-        animator.setSun(SunPosition.TYPICAL_DAY);
-        int index = 0;
-        long ms = firstActAt(animator);
-        for (long end = ms + Trick.MOONWALK.durationMillis() + GIF_REST_MS; ms < end; ms += SHOW_STEP_MS) {
-            ShowFrame frame = animator.frameAt(ms);
-            if (ms % 40 == 0) ImageIO.write(show(400, 250, frame), "png", new File(dir, String.format("f%04d.png", index++)));
-        }
+        ActStage stage = stage(Trick.MOONWALK, 3);
+        stage.animator().setSun(SunPosition.TYPICAL_DAY);
+        writeActFrames(dir, stage, 400, 250, 0);
     }
 
     /** Every 40 ms of {@code tricks}, one after another with a short rest between them, at 480 by 300. */
     private static void writeNewActsFrames(File dir, Trick... tricks) throws IOException {
         int index = 0;
-        for (Trick trick : tricks) {
-            ShowAnimator animator = onlyThis(trick, 3);
-            long ms = firstActAt(animator);
-            for (long end = ms + trick.durationMillis() + GIF_REST_MS; ms < end; ms += SHOW_STEP_MS) {
-                ShowFrame frame = animator.frameAt(ms);
-                if (ms % 40 == 0) ImageIO.write(show(480, 300, frame), "png", new File(dir, String.format("f%04d.png", index++)));
-            }
-        }
+        for (Trick trick : tricks) index = writeActFrames(dir, stage(trick, 3), 480, 300, index);
     }
 
     /**
@@ -356,16 +338,16 @@ public final class RenderPreview {
 
     /** The house dancing in {@code weather}: the acts go on whatever the weather. */
     private static ShowFrame dancingIn(Weather weather, Daylight daylight) {
-        ShowAnimator animator = onlyThis(Trick.DANCE, 3);
-        animator.setWeather(weather);
-        animator.setDaylight(daylight);
-        return intoFirstAct(animator, 2600);
+        ActStage stage = stage(Trick.DANCE, 3);
+        stage.animator().setWeather(weather);
+        stage.animator().setDaylight(daylight);
+        return stage.frameInto(2600);
     }
 
     /** Every 40 ms of several acts in a row, the rests between them cut to a moment, at the kiosk's own pace. */
     private static void writeScreensaverFrames(File dir) throws IOException {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), SHOW_PAUSE_MS));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), SHOW_REST_MS));
         int index = 0, acts = 0;
         long restingSince = 0;
         boolean playing = false;

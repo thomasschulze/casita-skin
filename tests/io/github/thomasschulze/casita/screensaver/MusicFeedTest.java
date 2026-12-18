@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.screensaver;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,11 +9,8 @@ public final class MusicFeedTest {
         playsOnlyWhilePlaying();
         silentUnlessAvailable();
         followsTheChosenMediaPlayer();
-        switchesMediaPlayersAndIgnoresTheOldOne();
-        followsNothingWithoutAnEntity();
         takesOnlyMediaPlayers();
         olderHostsDoNotDance();
-        stopForgetsTheMusic();
         System.out.println("MusicFeedTest passed");
     }
 
@@ -26,7 +21,7 @@ public final class MusicFeedTest {
     }
 
     /** What the feed reads from an entity event with this status and state. */
-    static boolean playingOf(String status, Object state) { return MusicFeed.playingOf(EntityState.of(WeatherFeedTest.state(status, state))); }
+    static boolean playingOf(String status, Object state) { return MusicFeed.playingOf(EntityState.of(EntityFeedTest.state(status, state))); }
 
     static void playsOnlyWhilePlaying() {
         assert playingOf("available", "playing");
@@ -41,48 +36,18 @@ public final class MusicFeedTest {
         }
     }
 
+    /** The feed reads its media player's states as music and forgets them on stop; with the setting missing it follows none. */
     static void followsTheChosenMediaPlayer() {
-        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
-        MusicFeed feed = new MusicFeed();
-        feed.configure(settings("media_player.living_room"));
-        assert host.calls.isEmpty() && !feed.isPlaying() : "nothing before start";
-        feed.start(host);
-        assert host.calls.equals(Collections.singletonList("+ha.entity.media_player.living_room")) : host.calls;
-        feed.onEvent("ks.ha.entity.media_player.living_room", WeatherFeedTest.state("available", "playing"));
-        assert feed.isPlaying() : "plays";
-        feed.onEvent("ks.ha.entity.media_player.living_room", WeatherFeedTest.state("available", "paused"));
-        assert !feed.isPlaying() : "paused is no music";
-        feed.onEvent("ks.ha.entity.media_player.living_room", WeatherFeedTest.state("available", "playing"));
-        feed.onEvent("ks.ha.entity.media_player.living_room", WeatherFeedTest.state("disconnected", null));
-        assert !feed.isPlaying() : "no music while HA is away";
-        feed.onEvent("ks.voice.state", WeatherFeedTest.state("available", "playing"));
-        assert !feed.isPlaying() : "other events say nothing about the music";
-    }
-
-    static void switchesMediaPlayersAndIgnoresTheOldOne() {
-        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
-        MusicFeed feed = new MusicFeed();
-        feed.configure(settings("media_player.kitchen"));
-        feed.start(host);
-        feed.onEvent("ks.ha.entity.media_player.kitchen", WeatherFeedTest.state("available", "playing"));
-        feed.configure(settings(" media_player.office "));
-        assert host.calls.equals(Arrays.asList("+ha.entity.media_player.kitchen", "-ha.entity.media_player.kitchen",
-                "+ha.entity.media_player.office")) : host.calls;
-        assert !feed.isPlaying() : "the old player's music is gone";
-        feed.onEvent("ks.ha.entity.media_player.kitchen", WeatherFeedTest.state("available", "playing"));
-        assert !feed.isPlaying() : "a late event for the old player is ignored";
-        feed.onEvent("ks.ha.entity.media_player.office", WeatherFeedTest.state("available", "playing"));
-        assert feed.isPlaying();
-    }
-
-    static void followsNothingWithoutAnEntity() {
-        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
+        EntityFeedTest.Host host = new EntityFeedTest.Host();
         MusicFeed feed = new MusicFeed();
         feed.configure(new HashMap<>());
         feed.start(host);
         assert host.calls.isEmpty() && !feed.isPlaying() : "no media player by default";
-        feed.configure(settings(""));
-        assert host.calls.isEmpty();
+        feed.configure(settings("media_player.kitchen"));
+        feed.onEvent("ks.ha.entity.media_player.kitchen", EntityFeedTest.state("available", "playing"));
+        assert feed.isPlaying() : "plays";
+        feed.stop();
+        assert !feed.isPlaying() : "stop forgets the music";
     }
 
     static void takesOnlyMediaPlayers() {
@@ -94,23 +59,11 @@ public final class MusicFeedTest {
     }
 
     static void olderHostsDoNotDance() {
-        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
+        EntityFeedTest.Host host = new EntityFeedTest.Host();
         host.refusal = new UnsupportedOperationException("SDK 1 required");
         MusicFeed feed = new MusicFeed();
         feed.configure(settings("media_player.kitchen"));
         feed.start(host);
-        assert host.logs.size() == 1 && host.logs.get(0).contains("media player") : host.logs;
-        feed.onEvent("ks.ha.entity.media_player.kitchen", WeatherFeedTest.state("available", "playing"));
-        assert !feed.isPlaying() : "nothing was subscribed";
-    }
-
-    static void stopForgetsTheMusic() {
-        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
-        MusicFeed feed = new MusicFeed();
-        feed.configure(settings("media_player.kitchen"));
-        feed.start(host);
-        feed.onEvent("ks.ha.entity.media_player.kitchen", WeatherFeedTest.state("available", "playing"));
-        feed.stop();
-        assert !feed.isPlaying() && host.calls.size() == 1 : "KS has already revoked the host: " + host.calls;
+        assert host.logs.size() == 1 && host.logs.get(0).contains("media player") && !feed.isPlaying() : host.logs;
     }
 }

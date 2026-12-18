@@ -6,9 +6,10 @@ package io.github.thomasschulze.casita.animation;
  * sleeps and peeks around half way through a long rest; during the night rest an act starts with the house dozing
  * awake and ends with it dozing off over its last moments. After the night rest begins or ends the house dozes for a
  * moment, and in the morning it then wakes with a hop. That doze, and the hop after it, count from the change's doze
- * start: the change itself when the house rests, the end of the act when one plays on. {@link #restPhase} and {@link
- * #intoMorningHopMillis} are asked only from then on, as rests begin there. Only {@link ShowSchedule} keeps one. Ask it in
- * time order. Not thread safe.
+ * start: the change itself when the house rests, the end of the act when one plays on. A change undone while that act
+ * plays brings neither doze nor hop. {@link #restPhase} and {@link #intoMorningHopMillis} are asked only from the doze
+ * start on, as rests begin there; by then an earlier change's doze and hop are over, as even the shortest act outlasts
+ * them. Only {@link ShowSchedule} keeps one. Ask it in time order. Not thread safe.
  */
 final class NightRest {
     /** How long the house dozes between sleeping and being awake: falling asleep, waking for an act or in the morning. */
@@ -20,33 +21,26 @@ final class NightRest {
     private boolean on;
     /**
      * When the doze after the latest change starts, which lies ahead while an act plays on; {@link Long#MIN_VALUE}
-     * for no change since the show started.
+     * for none since the show started or since a change was undone.
      */
     private long dozeFrom = Long.MIN_VALUE;
-    /** The doze start before the latest change, back in force when that change is undone before its doze starts. */
-    private long dozeFromBefore = Long.MIN_VALUE;
 
     /** Starts over, such as when the show does: on or off as {@code on} says, with no dozing or hop to come. */
     void reset(boolean on) {
         this.on = on;
-        dozeFrom = dozeFromBefore = Long.MIN_VALUE;
+        dozeFrom = Long.MIN_VALUE;
     }
 
     /**
      * Turns the night rest {@code on} or off at {@code nowMillis}, at once. The doze, and in the morning the hop, count
      * from {@code dozeFromMillis}, which may lie ahead. A change undone before its doze starts is dropped, doze and hop
-     * included, as if it had never come.
+     * included: the house neither dozes nor hops after the act.
      */
     void update(boolean on, long nowMillis, long dozeFromMillis) {
         if (on == this.on) return;
         this.on = on;
-        if (dozeFrom != Long.MIN_VALUE && dozeFrom > nowMillis) {
-            dozeFrom = dozeFromBefore;
-            dozeFromBefore = Long.MIN_VALUE;
-        } else {
-            dozeFromBefore = dozeFrom;
-            dozeFrom = dozeFromMillis;
-        }
+        boolean undone = dozeFrom != Long.MIN_VALUE && dozeFrom > nowMillis;
+        dozeFrom = undone ? Long.MIN_VALUE : dozeFromMillis;
     }
 
     /**

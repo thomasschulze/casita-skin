@@ -5,13 +5,13 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.os.SystemClock;
 import android.view.View;
-import io.github.thomasschulze.casita.animation.StepAside;
 import io.github.thomasschulze.casita.render.CasitaRenderer;
 import io.github.thomasschulze.casita.render.FigureFit;
 import io.github.thomasschulze.casita.render.PanelClearance;
 import io.github.thomasschulze.casita.skin.LiveSkinState;
 import io.github.thomasschulze.casita.skin.Look;
-import io.github.thomasschulze.casita.skin.PoseSource;
+import io.github.thomasschulze.casita.skin.SkinFrame;
+import io.github.thomasschulze.casita.skin.SkinFrameSource;
 import me.jxl.kiosk.plugins.KsTheme;
 
 /**
@@ -24,21 +24,19 @@ final class CasitaSkinView extends View {
 
     private final Look look;
     private final LiveSkinState state;
-    private final PoseSource poses;
+    private final SkinFrameSource frames;
     private final CasitaRenderer renderer;
     private final CanvasPainter painter = new CanvasPainter();
     private final SkinBackground background = new SkinBackground();
     private final HouseStyle houseStyle = new HouseStyle();
-    /** Only the full screen look steps aside; the docked card keeps one unused, which costs a few bytes. */
-    private final StepAside stepAside = new StepAside();
     private KsTheme theme;
 
-    CasitaSkinView(Context context, KsTheme theme, Look look, LiveSkinState state, PoseSource poses, CasitaRenderer renderer) {
+    CasitaSkinView(Context context, KsTheme theme, Look look, LiveSkinState state, SkinFrameSource frames, CasitaRenderer renderer) {
         super(context);
         this.theme = theme;
         this.look = look;
         this.state = state;
-        this.poses = poses;
+        this.frames = frames;
         this.renderer = renderer;
     }
 
@@ -48,9 +46,9 @@ final class CasitaSkinView extends View {
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        long now = SystemClock.uptimeMillis();
-        FigureFit fit = look == Look.DOCKED ? drawCard(canvas) : drawBackdrop(canvas, now);
-        renderer.draw(painter.on(canvas), poses.poseAt(now), houseStyle.of(state.settings()), fit);
+        SkinFrame frame = frames.frameAt(SystemClock.uptimeMillis());
+        FigureFit fit = look == Look.DOCKED ? drawCard(canvas) : drawBackdrop(canvas, frame.amountAside());
+        renderer.draw(painter.on(canvas), frame.pose(), houseStyle.of(state.settings()), fit);
         // Draws again next frame while it is attached; KS removes the view when the overlay hides.
         if (isAttachedToWindow()) postInvalidateOnAnimation();
     }
@@ -62,13 +60,13 @@ final class CasitaSkinView extends View {
         return FigureFit.within(0, 0, width, height, FigureFit.DOCKED_PADDING);
     }
 
-    /** The full screen backdrop and where the house sits, stepped aside as far as KS's result panel asks. */
-    private FigureFit drawBackdrop(Canvas canvas, long now) {
+    /** The full screen backdrop and where the house sits, stepped aside as far as the frame says. */
+    private FigureFit drawBackdrop(Canvas canvas, float amountAside) {
         int width = getWidth(), height = getHeight();
         background.drawBackdrop(canvas, width, height, isDark(), state.appearance().backdropOpacity());
         // The context's density includes the kiosk's UI scale, as KS's own panel does.
         float pixelsPerDp = getResources().getDisplayMetrics().density;
-        return PanelClearance.fullScreenFit(width, height, pixelsPerDp, stepAside.amountAt(now, state.isResultPanelExpected()));
+        return PanelClearance.fullScreenFit(width, height, pixelsPerDp, amountAside);
     }
 
     private boolean isDark() { return state.appearance().isDark(theme.isDark()); }

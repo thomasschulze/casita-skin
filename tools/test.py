@@ -35,6 +35,7 @@ tests = [
     'io.github.thomasschulze.casita.screensaver.ShowScreensaverTest',
     'io.github.thomasschulze.casita.screensaver.ShowSettingsTest',
     'io.github.thomasschulze.casita.screensaver.ShowFrameSourceTest',
+    'io.github.thomasschulze.casita.screensaver.EntityFeedTest',
     'io.github.thomasschulze.casita.screensaver.WeatherFeedTest',
     'io.github.thomasschulze.casita.screensaver.SunFeedTest',
     'io.github.thomasschulze.casita.screensaver.MusicFeedTest',
@@ -47,6 +48,7 @@ tests = [
     'io.github.thomasschulze.casita.skin.SpeechOnsetTest',
     'io.github.thomasschulze.casita.skin.ResultPanelForecastTest',
     'io.github.thomasschulze.casita.skin.ResultPanelExpectationTest',
+    'io.github.thomasschulze.casita.skin.SkinFrameSourceTest',
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', platform, '-d', directory, *map(str, sources)], check=True)

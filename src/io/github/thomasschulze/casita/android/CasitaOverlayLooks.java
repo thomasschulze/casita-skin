@@ -7,7 +7,7 @@ import io.github.thomasschulze.casita.render.CasitaRenderer;
 import io.github.thomasschulze.casita.skin.LiveSkinState;
 import io.github.thomasschulze.casita.skin.Look;
 import io.github.thomasschulze.casita.skin.OverlayLooks;
-import io.github.thomasschulze.casita.skin.PoseSource;
+import io.github.thomasschulze.casita.skin.SkinFrameSource;
 import me.jxl.kiosk.plugins.KsTheme;
 import me.jxl.kiosk.plugins.OverlayFactory;
 import me.jxl.kiosk.plugins.OverlaySpec;
@@ -23,12 +23,12 @@ public final class CasitaOverlayLooks implements OverlayLooks {
     static final int DOCKED_INSET = 24;
 
     private final LiveSkinState state;
-    private final PoseSource poses;
+    private final SkinFrameSource frames;
     private final CasitaRenderer renderer = new CasitaRenderer();
 
-    public CasitaOverlayLooks(LiveSkinState state, PoseSource poses) {
+    public CasitaOverlayLooks(LiveSkinState state, SkinFrameSource frames) {
         this.state = state;
-        this.poses = poses;
+        this.frames = frames;
     }
 
     @Override public OverlaySpec spec(Look look) {
@@ -43,7 +43,7 @@ public final class CasitaOverlayLooks implements OverlayLooks {
     @Override public OverlayFactory factory(Look look) {
         return new OverlayFactory() {
             @Override public View create(Context context, KsTheme theme) {
-                return new CasitaSkinView(context, theme, look, state, poses, renderer);
+                return new CasitaSkinView(context, theme, look, state, frames, renderer);
             }
 
             @Override public void onThemeChanged(View view, KsTheme theme) {

@@ -19,7 +19,10 @@ final class CasitaGeometry {
     static final float MOUTH_Y = 0.1875f;
     static final float STROKE = 0.05f;
 
-    /** Everything the figure draws, sound waves, bubbles and z's included, fits this box around the house. */
+    /**
+     * Everything the figure draws, sound waves, bubbles and z's included, fits this box around the house; only the
+     * screensaver's music notes rise a hair above it (see AccentRenderer).
+     */
     static final float FIGURE_WIDTH = 1.7f;
     static final float FIGURE_HEIGHT = 1.22f;
     /** How far the house sits below the middle of that box, in house widths, as the bubbles and z's need room above it. */

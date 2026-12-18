@@ -11,7 +11,8 @@ import java.util.Random;
  * last, follows the show mode: the usual show, the dances while music plays, or the night rest. An act that has begun
  * plays to its end even if the program or the show mode changes meanwhile; a rest starts over in the new show mode.
  * During the night rest the house sleeps through its rests, peeks around now and then and dozes awake for the quiet
- * acts; when the night rest begins or ends it dozes, and in the morning it then wakes with a hop (see {@link
+ * acts; when the night rest begins or ends it dozes, and in the morning it then wakes with a hop, both counted from
+ * the end of an act that plays on, and neither when the change is undone before that act ends (see {@link
  * NightRest}). Acts that need the night sky wait until its stars are out, by the sun as shown, which glides to where
  * it should stand (see {@link SunGlide}). After a long gap, such as with the screen off, the show starts over, its
  * clock included. Pure Java and deterministic for a given {@link Random}. Ask it in time order. Not thread safe.
@@ -23,19 +24,19 @@ final class ShowSchedule {
      */
     static final long RESTART_AFTER_MS = 60_000;
     /** Each rest is the show mode's rest length times 0.7 to 1.3. */
-    static final float PAUSE_SPREAD = 0.3f;
+    static final float REST_SPREAD = 0.3f;
     /**
      * During the night rest the rests are this many times as long as the program's, and at least {@link
-     * #MIN_NIGHT_PAUSE_MS}.
+     * #MIN_NIGHT_REST_MS}.
      */
-    static final int NIGHT_PAUSE_FACTOR = 4;
-    static final long MIN_NIGHT_PAUSE_MS = 60_000;
+    static final int NIGHT_REST_FACTOR = 4;
+    static final long MIN_NIGHT_REST_MS = 60_000;
     /**
      * While music plays the rests are this many times as short as the program's, and at least {@link
-     * #MIN_MUSIC_PAUSE_MS}.
+     * #MIN_MUSIC_REST_MS}.
      */
-    static final int MUSIC_PAUSE_DIVISOR = 4;
-    static final long MIN_MUSIC_PAUSE_MS = 2_000;
+    static final int MUSIC_REST_DIVISOR = 4;
+    static final long MIN_MUSIC_REST_MS = 2_000;
 
     /**
      * What the show plays at one moment: a rest when {@link #trick} is null, or an act; how far into it and how long it
@@ -112,25 +113,25 @@ final class ShowSchedule {
             @Override long restMillis(long programRestMillis) { return programRestMillis; }
         },
         /**
-         * Music plays and a dance is on: only the dances, with rests {@link ShowSchedule#MUSIC_PAUSE_DIVISOR} times
-         * as short as the program's, but at least {@link ShowSchedule#MIN_MUSIC_PAUSE_MS}.
+         * Music plays and a dance is on: only the dances, with rests {@link ShowSchedule#MUSIC_REST_DIVISOR} times
+         * as short as the program's, but at least {@link ShowSchedule#MIN_MUSIC_REST_MS}.
          */
         MUSIC {
             @Override boolean allows(Trick trick) { return trick.musicRole().dances(); }
             @Override long restMillis(long programRestMillis) {
-                return Math.max(MIN_MUSIC_PAUSE_MS, programRestMillis / MUSIC_PAUSE_DIVISOR);
+                return Math.max(MIN_MUSIC_REST_MS, programRestMillis / MUSIC_REST_DIVISOR);
             }
         },
         /**
-         * The night rest, through music too: only the quiet acts, with rests {@link ShowSchedule#NIGHT_PAUSE_FACTOR}
-         * times as long as the program's, but at least {@link ShowSchedule#MIN_NIGHT_PAUSE_MS}.
+         * The night rest, through music too: only the quiet acts, with rests {@link ShowSchedule#NIGHT_REST_FACTOR}
+         * times as long as the program's, but at least {@link ShowSchedule#MIN_NIGHT_REST_MS}.
          */
         NIGHT_REST {
             @Override boolean allows(Trick trick) {
                 return !trick.musicRole().needsMusic() && trick.playsDuringNightRest();
             }
             @Override long restMillis(long programRestMillis) {
-                return Math.max(MIN_NIGHT_PAUSE_MS, programRestMillis * NIGHT_PAUSE_FACTOR);
+                return Math.max(MIN_NIGHT_REST_MS, programRestMillis * NIGHT_REST_FACTOR);
             }
         };
 
@@ -154,8 +155,6 @@ final class ShowSchedule {
     private boolean started;
     private long showStartedAt;
     private long lastMillis;
-    /** The show mode of the cue asked before. */
-    private ShowMode lastShowMode;
 
     /** The act that plays, or null while resting, and the act before it. */
     private Trick playing;
@@ -163,6 +162,8 @@ final class ShowSchedule {
     /** When the current rest or act began and when it ends. */
     private long cueFrom;
     private long cueEndsAt;
+    /** The show mode the current rest was drawn for. */
+    private ShowMode restShowMode;
 
     ShowSchedule(Random random) { this.random = random; }
 
@@ -200,11 +201,9 @@ final class ShowSchedule {
         advanceTo(uptimeMillis, showMode, withoutNightSky);
         // A change of the night rest counts from now when the house rests, from the act's end when one plays on.
         nightRest.update(nightRestOn, uptimeMillis, playing == null ? uptimeMillis : cueEndsAt);
-        boolean showModeChanged = showMode != lastShowMode;
-        lastShowMode = showMode;
         // When the show mode changes during a rest, the rest starts over in the new one; an act plays to its end first.
-        // When the act ended in this same cue, its rest is drawn a second time, as before; kept so a seed's show stays.
-        if (showModeChanged && playing == null) rest(uptimeMillis, showMode);
+        // A rest that began in this cue, after an act or after a rest when no act may play, is already drawn for it.
+        if (playing == null && restShowMode != showMode) rest(uptimeMillis, showMode);
         long intoMillis = uptimeMillis - cueFrom, lengthMillis = cueEndsAt - cueFrom;
         Phase phase = playing == null
                 ? nightRest.restPhase(uptimeMillis, intoMillis, lengthMillis)
@@ -230,7 +229,6 @@ final class ShowSchedule {
         nightRest.reset(nightRestOn);
         sunGlide.reset(sun);
         rest(uptimeMillis, showMode);
-        lastShowMode = showMode;
     }
 
     /** Moves on through the rests and acts that ended by {@code uptimeMillis}. */
@@ -254,9 +252,10 @@ final class ShowSchedule {
 
     private void rest(long fromMillis, ShowMode showMode) {
         playing = null;
+        restShowMode = showMode;
         cueFrom = fromMillis;
-        float spread = 1 + PAUSE_SPREAD * (2 * random.nextFloat() - 1);
-        cueEndsAt = fromMillis + Math.max(1, (long) (showMode.restMillis(program.pauseMillis()) * spread));
+        float spread = 1 + REST_SPREAD * (2 * random.nextFloat() - 1);
+        cueEndsAt = fromMillis + Math.max(1, (long) (showMode.restMillis(program.restMillis()) * spread));
     }
 
     /**

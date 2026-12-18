@@ -12,7 +12,6 @@ public final class SunFeedTest {
     public static void main(String[] args) {
         readsTheSunsStates();
         followsSunSunUnlessChosenOtherwise();
-        switchesEntitiesAndForgetsTheOldState();
         takesOnlySunEntities();
         olderHostsTellByTheClock();
         System.out.println("SunFeedTest passed");
@@ -29,7 +28,7 @@ public final class SunFeedTest {
 
     static void readsTheSunsStates() {
         SunFeed feed = new SunFeed();
-        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
+        EntityFeedTest.Host host = new EntityFeedTest.Host();
         feed.start(host);
         feed.onEvent("ks.ha.entity.sun.sun", SunReadingTest.payload(SunReadingTest.SNAPSHOT_MILLIS));
         Optional<SunPosition> sun = feed.current().positionAt(SunReadingTest.SNAPSHOT_MILLIS);
@@ -38,37 +37,18 @@ public final class SunFeedTest {
     }
 
     static void followsSunSunUnlessChosenOtherwise() {
-        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
+        EntityFeedTest.Host host = new EntityFeedTest.Host();
         SunFeed feed = new SunFeed();
         feed.configure(new HashMap<>());
         assert !sun(feed).isPresent() : "nothing before start";
         feed.start(host);
         assert host.calls.equals(Collections.singletonList("+ha.entity.sun.sun")) : "sun.sun while the setting is missing: " + host.calls;
-        feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "above_horizon"));
+        feed.onEvent("ks.ha.entity.sun.sun", EntityFeedTest.state("available", "above_horizon"));
         assert sun(feed).equals(Optional.of(SunPosition.TYPICAL_DAY)) : "without attributes the typical day";
-        feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "below_horizon"));
+        feed.onEvent("ks.ha.entity.sun.sun", EntityFeedTest.state("available", "below_horizon"));
         assert sun(feed).equals(Optional.of(SunPosition.TYPICAL_NIGHT));
-        feed.onEvent("ks.ha.entity.weather.home", WeatherFeedTest.state("available", "above_horizon"));
-        assert sun(feed).equals(Optional.of(SunPosition.TYPICAL_NIGHT)) : "other entities are ignored";
-        feed.configure(settings(SunFeed.DEFAULT_ENTITY_ID));
-        assert host.calls.size() == 1 : "the same entity again changes nothing";
         feed.configure(settings(""));
         assert host.calls.equals(Arrays.asList("+ha.entity.sun.sun", "-ha.entity.sun.sun")) && !sun(feed).isPresent() : "none chosen: " + host.calls;
-        feed.stop();
-        assert !sun(feed).isPresent();
-    }
-
-    static void switchesEntitiesAndForgetsTheOldState() {
-        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
-        SunFeed feed = new SunFeed();
-        feed.configure(settings("sun.sun"));
-        feed.start(host);
-        feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "above_horizon"));
-        feed.configure(settings("sun.cabin"));
-        assert host.calls.equals(Arrays.asList("+ha.entity.sun.sun", "-ha.entity.sun.sun", "+ha.entity.sun.cabin")) : host.calls;
-        assert !sun(feed).isPresent() : "the old entity's state is gone";
-        feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "above_horizon"));
-        assert !sun(feed).isPresent() : "a late event for the old entity is ignored";
     }
 
     static void takesOnlySunEntities() {
@@ -81,12 +61,10 @@ public final class SunFeedTest {
     }
 
     static void olderHostsTellByTheClock() {
-        WeatherFeedTest.Host host = new WeatherFeedTest.Host();
+        EntityFeedTest.Host host = new EntityFeedTest.Host();
         host.refusal = new UnsupportedOperationException("SDK 1 required");
         SunFeed feed = new SunFeed();
         feed.start(host);
-        assert host.logs.size() == 1 && !sun(feed).isPresent() : host.logs;
-        feed.onEvent("ks.ha.entity.sun.sun", WeatherFeedTest.state("available", "above_horizon"));
-        assert !sun(feed).isPresent() : "nothing was subscribed";
+        assert host.logs.size() == 1 && host.logs.get(0).contains("sun entity") && !sun(feed).isPresent() : host.logs;
     }
 }

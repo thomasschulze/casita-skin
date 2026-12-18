@@ -14,7 +14,7 @@ import io.github.thomasschulze.casita.screensaver.SunFeed;
 import io.github.thomasschulze.casita.screensaver.SunPositionSource;
 import io.github.thomasschulze.casita.screensaver.WeatherFeed;
 import io.github.thomasschulze.casita.skin.LiveSkinState;
-import io.github.thomasschulze.casita.skin.PoseSource;
+import io.github.thomasschulze.casita.skin.SkinFrameSource;
 import io.github.thomasschulze.casita.skin.SkinSettings;
 import io.github.thomasschulze.casita.skin.VoiceSkinSession;
 import java.util.Map;
@@ -32,7 +32,7 @@ import me.jxl.kiosk.plugins.PluginHost;
 public final class CasitaPlugin implements KioskPlugin {
     private final LiveSkinState state = new LiveSkinState();
     private final VoiceSkinSession session = new VoiceSkinSession(
-            state, new CasitaOverlayLooks(state, new PoseSource(state, new CasitaAnimator(new Random()))));
+            state, new CasitaOverlayLooks(state, new SkinFrameSource(state, new CasitaAnimator(new Random()))));
     /** Written by configure on the plugin's worker, read by the screensaver on the main thread. */
     private volatile ShowSettings showSettings = ShowSettings.DEFAULT;
     private final WeatherFeed weatherFeed = new WeatherFeed();

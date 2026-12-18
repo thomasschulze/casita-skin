@@ -26,8 +26,8 @@ report that as well.
 | README section | Code to compare with |
 | --- | --- |
 | "What Casita does" (voice states, blinking, mouth, level) | `animation/*Gesture.java`, `animation/Phase.java`, `animation/Blinker.java`, `animation/LevelEnvelope.java`, `animation/MouthDrive.java`, `animation/Babble.java`, `skin/SpeechOnset.java`, `skin/VoicePhases.java` |
-| "Room for results" (step aside, tool names) | `skin/ResultPanelForecast.java`, `animation/StepAside.java`, `render/PanelClearance.java`, `skin/VoiceSkinSession.java` |
-| "Screensaver" acts table and settings list | `animation/Trick.java` (order, keys) and each `animation/<Name>Act.java`; `render/ShowScene.java`, `render/StarField.java` (stars, moon, sun, slow sway, star pass) |
+| "Room for results" (step aside, tool names) | `skin/ResultPanelForecast.java`, `skin/SkinFrameSource.java`, `animation/StepAside.java`, `render/PanelClearance.java`, `skin/VoiceSkinSession.java` |
+| "Screensaver" acts table and settings list | `animation/Trick.java` (order, keys) and each `animation/<Name>Act.java`; `render/ShowScene.java`, `render/ShowLayout.java`, `render/StarField.java` (stars, moon, sun, slow sway, star pass) |
 | "Night rest" | `animation/ShowSchedule.java` (night factor, minimum pause, which acts), `animation/NightRest.java`, `animation/MoodOverlay.java` (what the mood does while asleep), `screensaver/NightHours.java`, `screensaver/ShowSettings.java` (default hours) |
 | "Day and night" | `screensaver/SunPositionSource.java`, `screensaver/SunReading.java`, `screensaver/SolarCurve.java`, `screensaver/SunFeed.java`, `animation/SunPosition.java`, `animation/SunGlide.java`, `render/SkyGradient.java`, `render/SkyBodyPlace.java`, `render/Sun.java`, `render/WeatherTint.java` (twilight blend), `animation/Weather.java` (which weather reveals day or night), `animation/Daylight.java` |
 | "Weather" tables (sky, mood) | `animation/Weather.java` (Home Assistant states → constants), `render/WeatherLook.java`, `render/WeatherTint.java`, `render/WeatherLayers.java` and its layers, `animation/MoodOverlay.java` (sad, happy, tears, hops, flinch), `animation/Lightning.java` |

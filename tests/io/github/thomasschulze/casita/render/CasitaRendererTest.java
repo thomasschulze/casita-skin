@@ -1,18 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.Foot;
 import io.github.thomasschulze.casita.animation.Legs;
 import io.github.thomasschulze.casita.animation.MouthShape;
 import io.github.thomasschulze.casita.animation.Pose;
-import io.github.thomasschulze.casita.animation.ShowAnimator;
+import io.github.thomasschulze.casita.animation.PoseTest;
 import io.github.thomasschulze.casita.animation.ShowFrame;
-import io.github.thomasschulze.casita.animation.ShowProgram;
 import io.github.thomasschulze.casita.animation.Skateboard;
 import io.github.thomasschulze.casita.animation.Trick;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 
@@ -44,7 +43,7 @@ public final class CasitaRendererTest {
         drawsTheScreensaversExtras();
         drawsTheWeathersMoods();
         drawsAmazementStrainAndIdeas();
-        newAccentsStayInsideTheFigure();
+        everyAccentStaysInsideTheFigure();
         drawsTheSkateboard();
         skateboardStaysInsideTheFigure();
         skateboardActsStayInsideTheFigure();
@@ -189,19 +188,41 @@ public final class CasitaRendererTest {
         public void fillVerticalGradient(float l, float t, float r, float b, int top, int bottom) { cover(l, t, r, b); }
     }
 
-    /** The glints, the steam, the sweat and the bulb stay in the figure's room at every moment, so nothing is cut off at the voice skin's size. */
-    static void newAccentsStayInsideTheFigure() {
+    /**
+     * How far the music notes may rise above the figure's room, in house widths: they play only in the screensaver's
+     * dances, where the scene has room around the figure, and reach about 0.0092 higher just before each third of
+     * their cycle, as a note starts over.
+     */
+    static final float NOTES_ABOVE_THE_FIGURE = 0.0095f;
+
+    /**
+     * Every accent draws something and stays in the figure's room at every moment of its cycle, so nothing is cut off at
+     * the voice skin's size; the music notes alone may rise {@link #NOTES_ABOVE_THE_FIGURE} above it. The accents come
+     * from the pose itself (PoseTest.accentsOf), so a new one is checked here without touching the test.
+     */
+    static void everyAccentStaysInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
-        for (int step = 0; step <= 100; step++) {
-            float cycle = step / 100f;
-            for (Pose pose : new Pose[] {Pose.NEUTRAL.toBuilder().sparkles(1, cycle).build(), Pose.NEUTRAL.toBuilder().steam(1, cycle).build(),
-                    Pose.NEUTRAL.toBuilder().sweat(1, cycle).build(), Pose.NEUTRAL.toBuilder().bulb(1, cycle).build()}) {
+        Recorder neutral = new Recorder();
+        renderer.draw(neutral, Pose.NEUTRAL, style, 0, 0, 1);
+        for (String accent : PoseTest.accentsOf(Pose.NEUTRAL).keySet()) {
+            Recorder drawn = new Recorder();
+            renderer.draw(drawn, PoseTest.setAccent(Pose.NEUTRAL.toBuilder(), accent, Accent.of(1, 0.5f)).build(), style, 0, 0, 1);
+            assert drawn.calls.size() > neutral.calls.size() : accent + " draws something";
+            float above = accent.equals("notes") ? NOTES_ABOVE_THE_FIGURE : 1e-4f;
+            // A cycle in hundredths, and just before each third besides, where a note peaks before it starts over.
+            float[] cycles = new float[104];
+            for (int step = 0; step <= 100; step++) cycles[step] = step / 100f;
+            for (int third = 1; third <= 3; third++) cycles[100 + third] = third / 3f - 1e-5f;
+            for (float cycle : cycles) {
+                Pose pose = PoseTest.setAccent(Pose.NEUTRAL.toBuilder(), accent, Accent.of(1, cycle)).build();
                 Extent extent = new Extent();
                 renderer.draw(extent, pose, style, 0, 0, 1);
-                assert extent.left >= -halfWidth && extent.right <= halfWidth : "inside sideways at " + cycle + ": " + extent.left + ", " + extent.right;
-                assert extent.top >= middle - halfHeight - 1e-4f && extent.bottom <= middle + halfHeight : "inside up and down at " + cycle + ": " + extent.top;
+                assert extent.left >= -halfWidth && extent.right <= halfWidth
+                        : accent + " inside sideways at " + cycle + ": " + extent.left + ", " + extent.right;
+                assert extent.top >= middle - halfHeight - above && extent.bottom <= middle + halfHeight
+                        : accent + " inside up and down at " + cycle + ": " + extent.top + ", " + extent.bottom;
             }
         }
     }
@@ -236,8 +257,8 @@ public final class CasitaRendererTest {
     static void drawsTheLegs() {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
-        Pose standing = Pose.NEUTRAL.toBuilder().offset(0, -Legs.STANDING_HEIGHT)
-                .legs(Legs.of(1, 1, Foot.of(-Legs.HIP_X, 0), Foot.of(Legs.HIP_X, 0))).build();
+        Pose standing = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1))
+                .legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build();
         Recorder recorder = new Recorder();
         renderer.draw(recorder, standing, style, 0, 0, 10);
         assert inColor(recorder, "line", style.legColorAt(0)) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;
@@ -253,14 +274,15 @@ public final class CasitaRendererTest {
         assert style.legColorAt(0) != style.bodyColorAt(0) && style.legColorAt(1) != style.legColorAt(0) : "a shade of the house, grey as it sleeps";
         // The toe stand lifts the house a little less than the drawn ankles rise, so the legs reach with soft knees.
         float rise = LegsRenderer.ankleRiseOnToes();
-        assert rise >= Legs.TOE_STAND_RISE && rise < Legs.TOE_STAND_RISE + 0.01f : "the shoes lift the house on its toes: " + rise;
+        assert rise >= Legs.TOE_STAND_RISE && rise < Legs.TOE_STAND_RISE + 0.01f
+                : "the drawn ankle rises a little more than the house on its toes, so the knees stay soft: " + rise + " against " + Legs.TOE_STAND_RISE;
     }
 
     /** A point of the body lies in the scene just where the body draws it: the hips stay on the leaning, stretched floor. */
     static void bodyFramePlacesPointsWhereItDrawsThem() {
         Pose pose = Pose.NEUTRAL.toBuilder().tilt(12).offset(0.1f, -0.2f).scale(0.7f, 1.1f).build();
         BodyFrame frame = new BodyFrame(pose, 3, 4, 2);
-        for (float[] point : new float[][] {{-Legs.HIP_X, 0.03f}, {Legs.HIP_X, 0.03f}, {0.4f, 0.5f}, {0, 0}}) {
+        for (float[] point : new float[][] {{-Legs.HIP_X, Legs.HIP_UP}, {Legs.HIP_X, Legs.HIP_UP}, {0.4f, 0.5f}, {0, 0}}) {
             float bodyX = point[0], aboveFloor = point[1];
             TurnedExtent drawn = new TurnedExtent(), placed = new TurnedExtent();
             frame.enter(drawn);
@@ -271,7 +293,8 @@ public final class CasitaRendererTest {
                     : "same place: " + drawn.left + ", " + drawn.top + " and " + placed.left + ", " + placed.top;
         }
         // The route puts the feet under the hips the drawing reaches up to.
-        assert Legs.hipX(1, 0.7f) == Legs.HIP_X * 0.7f && Legs.hipX(-1, 1) == -Legs.HIP_X;
+        assert Legs.hipX(1, 0.7f) == Legs.hipBodyX(1) * 0.7f && Legs.hipX(-1, 1) == Legs.hipBodyX(-1) && Legs.hipBodyX(-1) == -Legs.HIP_X;
+        assert Legs.liftAt(0) == 0 && Legs.liftAt(1) == Legs.STANDING_HEIGHT : "full legs lift the house to its standing height";
         boolean refused = false;
         try { Legs.hipX(0, 1); } catch (IllegalArgumentException expected) { refused = true; }
         assert refused : "a side is -1 or 1";
@@ -342,11 +365,7 @@ public final class CasitaRendererTest {
         CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
         for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK}) {
-            ShowAnimator animator = new ShowAnimator(new Random(4));
-            animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
-            long ms = 0;
-            while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
-            for (ShowFrame frame; (frame = animator.frameAt(ms)).trick().isPresent(); ms += 16) {
+            for (ShowFrame frame : new ActStage(trick, new Random(4), 16).act()) {
                 TurnedExtent extent = new TurnedExtent();
                 renderer.draw(extent, frame.pose(), style, 0, 0, 1);
                 assert extent.left >= -halfWidth && extent.right <= halfWidth : trick + " inside sideways: " + extent.left + ", " + extent.right;

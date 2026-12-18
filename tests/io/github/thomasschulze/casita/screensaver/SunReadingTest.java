@@ -40,7 +40,7 @@ public final class SunReadingTest {
         attributes.put("azimuth", 124.17);
         attributes.put("rising", true);
         attributes.put("friendly_name", "Sun");
-        Map<String, Object> payload = WeatherFeedTest.state("available", "below_horizon");
+        Map<String, Object> payload = EntityFeedTest.state("available", "below_horizon");
         payload.put("attributes", attributes);
         payload.put("lastUpdated", Instant.ofEpochMilli(updatedMillis).toString());
         payload.put("time", Instant.ofEpochMilli(updatedMillis + 40).toString());
@@ -106,9 +106,9 @@ public final class SunReadingTest {
     }
 
     static void theStateAloneIsATypicalDayOrNight() {
-        assert position(read(WeatherFeedTest.state("available", "above_horizon")), 0) == SunPosition.TYPICAL_DAY;
-        assert position(read(WeatherFeedTest.state("available", "below_horizon")), 0) == SunPosition.TYPICAL_NIGHT;
-        assert !read(WeatherFeedTest.state("available", "Above_Horizon")).positionAt(0).isPresent();
+        assert position(read(EntityFeedTest.state("available", "above_horizon")), 0) == SunPosition.TYPICAL_DAY;
+        assert position(read(EntityFeedTest.state("available", "below_horizon")), 0) == SunPosition.TYPICAL_NIGHT;
+        assert !read(EntityFeedTest.state("available", "Above_Horizon")).positionAt(0).isPresent();
     }
 
     static void nothingWhenUnavailable() {

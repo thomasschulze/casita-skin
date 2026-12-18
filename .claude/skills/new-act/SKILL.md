@@ -68,10 +68,18 @@ Raise the count in `self.assertEqual(len(keys), N)` by one.
   next to the other act tests.
 - Two patterns exist: drive `Trick.<NAME>.act().shape(ms, builder)` over the whole duration (see `ollieLeaps…`), or
   play it through the animator with `play(Trick.<NAME>)` and inspect the `ShowFrame`s (see `ponderStrains…`).
+  `play` puts the act on an `ActStage` (`animation/ActStage.java`), the one way the tests and the preview play a
+  single act: it switches the music on for an act that needs it and fails rather than hangs if the act cannot start.
+  To play an act from the start, use a stage rather than stepping a one-act `ShowProgram` by hand; only a test that
+  changes the night rest or the music while the act plays drives the animator itself.
 - Assert each beat the design promises (with messages that say what should happen), and finish with
   `Trick.<NAME>.settingsKey().equals("act<Name>")` and the night flags.
 - If the act draws something new, add a test in `tests/.../render/CasitaRendererTest.java` that the drawing stays
-  inside the figure's frame (see the loop over `Trick.KICKFLIP, Trick.OLLIE`).
+  inside the figure's frame (see the loop over `Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK`, which plays each on an `ActStage`).
+- `tests/.../screensaver/ShowFrameSourceTest.java` plays the whole default program through the screensaver's frame
+  source, by day, at night and to music. It derives the dances from `MusicRole.dances()`, so a new dance needs no
+  edit there, but a new act can shift what its long runs see (how much the house sleeps at night, which acts played):
+  if it fails, check the act's night and music flags before you touch its numbers.
 - No new test class is needed. If you do add one, register it in the `tests` list in `tools/test.py`.
 
 ## 6. Preview – `tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java`
@@ -112,5 +120,9 @@ attribution rules for trailers.
 A new accent or prop touches more than the steps above. Follow the Kickflip commit (`git show 98fc432 --stat`) as the
 model: a field and builder method in `animation/Pose.java` (an `Accent` for floating things, an own value class like
 `Skateboard` for props), drawing in `render/AccentRenderer.java` or an own renderer called from
-`render/CasitaRenderer.java`, colours in `render/CasitaStyle.java`, and a renderer test. Propose this to the user
-before building it, and consider running the `arxitect:architect` review loop for it.
+`render/CasitaRenderer.java`, colours in `render/CasitaStyle.java`, and a renderer test. The tests find a new accent by
+themselves through `PoseTest.accentsOf`: it must have a public getter and a builder setter taking an `Accent`, it is
+checked to draw something and stay inside the figure's room, and as an act's accent to be hidden as the act starts and
+ends. Only an accent the house's own phases show (as `ListeningGesture` shows the sound waves) belongs in
+`ShowAnimatorTest.PHASE_ACCENTS`, and a test fails until it is there.
+Propose this to the user before building it, and consider running the `arxitect:architect` review loop for it.

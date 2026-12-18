@@ -19,7 +19,7 @@ public final class SunPositionSourceTest {
 
     /** What the sun entity says with only its state. */
     static SunReading reading(String state) {
-        return SunReading.of(EntityState.of(WeatherFeedTest.state("available", state)));
+        return SunReading.of(EntityState.of(EntityFeedTest.state("available", state)));
     }
 
     static Daylight daylight(SunReading sun, Weather weather, int hour, int minute) {
