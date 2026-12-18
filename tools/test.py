@@ -22,6 +22,7 @@ sources = [*sorted((root / 'sdk/src').rglob('*.java')), *sorted((root / 'src').r
            *sorted((root / 'tools/preview').rglob('*.java'))]
 tests = [
     'io.github.thomasschulze.casita.animation.PoseTest',
+    'io.github.thomasschulze.casita.animation.RoofDragTest',
     'io.github.thomasschulze.casita.animation.HopTest',
     'io.github.thomasschulze.casita.animation.PoseSmootherTest',
     'io.github.thomasschulze.casita.animation.GlanceTest',
@@ -35,6 +36,9 @@ tests = [
     'io.github.thomasschulze.casita.animation.SunPositionTest',
     'io.github.thomasschulze.casita.render.CasitaRendererTest',
     'io.github.thomasschulze.casita.render.RimLightTest',
+    'io.github.thomasschulze.casita.render.ShadingTest',
+    'io.github.thomasschulze.casita.render.HouseShapeTest',
+    'io.github.thomasschulze.casita.render.SoftLightTest',
     'io.github.thomasschulze.casita.render.SkyLightTest',
     'io.github.thomasschulze.casita.render.ShowSceneTest',
     'io.github.thomasschulze.casita.render.PanelClearanceTest',

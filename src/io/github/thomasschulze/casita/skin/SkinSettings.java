@@ -14,7 +14,7 @@ public final class SkinSettings {
      * published under that key, so the key stays.
      */
     public static final String BODY_MOTION_KEY = "gestures";
-    /** The manifest key of the soft light switch: a rim of light on the house in the voice skin and the screensaver. */
+    /** The manifest key of the soft light switch: a rim of light and shading on the house in the voice skin and the screensaver. */
     public static final String SOFT_LIGHT_KEY = "softLight";
     /** No house color, so the drawing's own, body motion and the soft light on: what an empty settings map gives. */
     public static final SkinSettings DEFAULT = from(Collections.<String, Object>emptyMap());
@@ -42,10 +42,10 @@ public final class SkinSettings {
     /** The house's color as opaque ARGB, or empty when none is set and the drawing's default applies. */
     public OptionalInt houseColor() { return houseColor; }
 
-    /** Whether the house moves its body: hop, lean, sway, nod and breathing. The face always moves. */
+    /** Whether the house moves its body: hop, lean, sway, nod, breathing and the roof's drag. The face always moves. */
     public boolean isBodyMotionEnabled() { return bodyMotionEnabled; }
 
-    /** Whether a soft light gives the house a rim of light, in the voice skin and the screensaver; off is the flat look. */
+    /** Whether a soft light gives the house a rim of light and shading, in the voice skin and the screensaver; off is the flat look. */
     public boolean isSoftLightEnabled() { return softLightEnabled; }
 
     private static OptionalInt color(Object value) {

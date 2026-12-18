@@ -30,6 +30,11 @@ final class CasitaSkinView extends View {
     private final SkinBackground background = new SkinBackground();
     private final HouseStyle houseStyle = new HouseStyle();
     private KsTheme theme;
+    /** The size and density the step aside below was last worked out for. */
+    private int asideForWidth = -1, asideForHeight = -1;
+    private float asideForDensity = Float.NaN;
+    /** How far the full screen house's middle moves once fully aside, in house widths (see PanelClearance). */
+    private float asideX, asideY;
 
     CasitaSkinView(Context context, KsTheme theme, Look look, LiveSkinState state, SkinFrameSource frames, CasitaRenderer renderer) {
         super(context);
@@ -46,8 +51,17 @@ final class CasitaSkinView extends View {
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        SkinFrame frame = frames.frameAt(SystemClock.uptimeMillis());
-        FigureFit fit = look == Look.DOCKED ? drawCard(canvas) : drawBackdrop(canvas, frame.amountAside());
+        long now = SystemClock.uptimeMillis();
+        FigureFit fit;
+        SkinFrame frame;
+        if (look == Look.DOCKED) {
+            frame = frames.frameAt(now);
+            fit = drawCard(canvas);
+        } else {
+            measureAside();
+            frame = frames.frameAt(now, asideX, asideY);
+            fit = drawBackdrop(canvas, frame.amountAside());
+        }
         renderer.draw(painter.on(canvas), frame.pose(), houseStyle.of(state.settings()), fit);
         // Draws again next frame while it is attached; KS removes the view when the overlay hides.
         if (isAttachedToWindow()) postInvalidateOnAnimation();
@@ -67,6 +81,18 @@ final class CasitaSkinView extends View {
         // The context's density includes the kiosk's UI scale, as KS's own panel does.
         float pixelsPerDp = getResources().getDisplayMetrics().density;
         return PanelClearance.fullScreenFit(width, height, pixelsPerDp, amountAside);
+    }
+
+    /** Works out how far the full screen house steps aside, once for each size and density of the view. */
+    private void measureAside() {
+        int width = getWidth(), height = getHeight();
+        float pixelsPerDp = getResources().getDisplayMetrics().density;
+        if (width == asideForWidth && height == asideForHeight && pixelsPerDp == asideForDensity) return;
+        asideX = PanelClearance.asideAcross(width, height, pixelsPerDp);
+        asideY = PanelClearance.asideDown(width, height, pixelsPerDp);
+        asideForWidth = width;
+        asideForHeight = height;
+        asideForDensity = pixelsPerDp;
     }
 
     private boolean isDark() { return state.appearance().isDark(theme.isDark()); }

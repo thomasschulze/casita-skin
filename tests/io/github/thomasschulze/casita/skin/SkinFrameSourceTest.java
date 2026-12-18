@@ -12,6 +12,8 @@ public final class SkinFrameSourceTest {
         anExpectedPanelGlidesTheHouseAside();
         poseAndPlaceComeFromTheSameMoment();
         aLaterViewCarriesOnMidGlide();
+        theGlideAsideDragsTheRoof();
+        switchingLooksMidAsideMovesNothing();
         System.out.println("SkinFrameSourceTest passed");
     }
 
@@ -45,6 +47,41 @@ public final class SkinFrameSourceTest {
             assert PoseTest.floatsOf(frame.pose()).equals(PoseTest.floatsOf(
                     animator.poseAt(t, state.phase(), state.level(), state.appearance().mouthDrive()))) : "pose at " + t;
             assert frame.amountAside() == stepAside.amountAt(t, true) : "amount aside at " + t;
+        }
+    }
+
+    /** Gliding left full screen, the roof trails to the right; docked, where the house stays put, it does not drag. */
+    static void theGlideAsideDragsTheRoof() {
+        LiveSkinState state = new LiveSkinState();
+        SkinFrameSource full = new SkinFrameSource(state, new CasitaAnimator(new Random(4)));
+        SkinFrameSource docked = new SkinFrameSource(state, new CasitaAnimator(new Random(4)));
+        full.frameAt(0, -0.6f, 0);
+        docked.frameAt(0);
+        state.setResultPanelExpected(true);
+        float most = 0;
+        for (long t = 16; t <= StepAside.DURATION_MS; t += 16) {
+            most = Math.max(most, full.frameAt(t, -0.6f, 0).pose().roofDragX());
+            assert docked.frameAt(t).pose().roofDragX() == 0 : "docked at " + t;
+        }
+        assert most > 0.01f : "the roof trails the glide: " + most;
+    }
+
+    /**
+     * Once aside, the house stands at a different place in each look and each size of screen; switching between them
+     * is no glide, so the roof keeps still.
+     */
+    static void switchingLooksMidAsideMovesNothing() {
+        LiveSkinState state = new LiveSkinState();
+        state.setResultPanelExpected(true);
+        SkinFrameSource source = new SkinFrameSource(state, new CasitaAnimator(new Random(5)));
+        long t = 0;
+        for (; t <= StepAside.DURATION_MS + 500; t += 16) source.frameAt(t, -0.6f, 0);
+        assert source.frameAt(t, -0.6f, 0).pose().roofDragX() == 0 : "settled aside";
+        for (int i = 0; i < 30; i++) {
+            t += 16;
+            SkinFrame frame = i % 3 == 0 ? source.frameAt(t) : i % 3 == 1 ? source.frameAt(t, 0.01f, 0.3f)
+                    : source.frameAt(t, -0.6f, 0);
+            assert frame.pose().roofDragX() == 0 && frame.pose().roofDragY() == 0 : "no kick at " + t;
         }
     }
 

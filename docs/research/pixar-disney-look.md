@@ -509,7 +509,7 @@ small lift before each speaking nod.
 3. **Roof drag** (§2.3):
    - The roof tip follows the body's motion through a spring, with no per-act keyframes: it lags sideways by how
      fast the house leans or moves sideways (so the moonwalk slide, the skate ride and step-aside get it too) and dips
-     when the house stops sharply on the way down, settling in about 150 ms.
+     when the roof stops sharply on its way down (a landing, or the end of a squash), settling in about 150 ms.
    - It is capped at 0.03 house widths and returns to the exact rest shape. The eaves, walls and face never move.
    - What hangs on the roof moves with the tip: steam, the light bulb, the thought bubbles and the glints. The music
      notes, hearts and the sweat drop stay put; they float off or run down the wall.

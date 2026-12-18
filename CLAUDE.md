@@ -47,6 +47,11 @@ entirely in code. README.md is the user-facing spec; read the relevant section b
 - **Docs describe behaviour in numbers.** README and manifest texts state durations, defaults and lists of acts and
   weathers. After a behaviour change, update them; the `docs-sync-reviewer` agent (`.claude/agents/`) checks them
   against the code.
+- **Workflow skills: only `mattpocock-skills:*`.** Build features the `mattpocock-skills:implement` way: `:tdd` at
+  agreed seams, the full suite at the end, commit, then `:code-review` on the session's commits and commit the fixes on
+  top (the skill itself runs only when typed as `/mattpocock-skills:implement`; otherwise follow these steps). Design
+  goes through `:codebase-design`, PR bodies through `:pr`. The project's own skills (`/preview`, `/new-act`) and
+  agents (`docs-sync-reviewer`) stay.
 
 ## Language and style
 

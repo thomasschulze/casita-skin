@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.android;
 
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -21,6 +22,15 @@ final class CanvasPainter implements Painter {
     /** The last gradient's shader and what it was made for, so a sky that stays the same is not made anew each frame. */
     private float gradientTop = Float.NaN, gradientBottom = Float.NaN;
     private int gradientTopArgb, gradientBottomArgb;
+    /**
+     * Fills an outline with a blend, dithered so a faint one shows no bands. The blend runs from x 0 to x 1 and is turned
+     * and stretched onto each fill's ends by a matrix, so a new one is made only when its colors change, not each time
+     * the house leans.
+     */
+    private final Paint shaded = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+    private final Matrix shadedEnds = new Matrix();
+    private Shader shadedBlend;
+    private int shadedFromArgb, shadedToArgb;
     private final RectF box = new RectF();
     /** Outlines are immutable and few, so each becomes an Android path once. */
     private final Map<Outline, Path> paths = new WeakHashMap<>();
@@ -31,6 +41,7 @@ final class CanvasPainter implements Painter {
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeCap(Paint.Cap.ROUND);
         stroke.setStrokeJoin(Paint.Join.ROUND);
+        shaded.setStyle(Paint.Style.FILL);
     }
 
     CanvasPainter on(Canvas canvas) {
@@ -44,13 +55,25 @@ final class CanvasPainter implements Painter {
     @Override public void rotate(float degrees) { canvas.rotate(degrees); }
     @Override public void scale(float sx, float sy) { canvas.scale(sx, sy); }
 
-    @Override public void fillOutline(Outline outline, int argb) {
-        Path path = paths.get(outline);
-        if (path == null) {
-            path = toPath(outline);
-            paths.put(outline, path);
+    @Override public void fillOutline(Outline outline, int argb) { canvas.drawPath(path(outline), fill(argb)); }
+
+    @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+        float dx = toX - fromX, dy = toY - fromY;
+        if (dx == 0 && dy == 0) {
+            fillOutline(outline, fromArgb);
+            return;
         }
-        canvas.drawPath(path, fill(argb));
+        if (shadedBlend == null || fromArgb != shadedFromArgb || toArgb != shadedToArgb) {
+            shadedBlend = new LinearGradient(0, 0, 1, 0, fromArgb, toArgb, Shader.TileMode.CLAMP);
+            shaded.setShader(shadedBlend);
+            shadedFromArgb = fromArgb;
+            shadedToArgb = toArgb;
+        }
+        // Turns x 1 onto the blend's length and direction: the rotation's sine and cosine, scaled by that length.
+        shadedEnds.setSinCos(dy, dx);
+        shadedEnds.postTranslate(fromX, fromY);
+        shadedBlend.setLocalMatrix(shadedEnds);
+        canvas.drawPath(path(outline), shaded);
     }
 
     @Override public void fillCircle(float cx, float cy, float radius, int argb) { canvas.drawCircle(cx, cy, radius, fill(argb)); }
@@ -99,6 +122,15 @@ final class CanvasPainter implements Painter {
         stroke.setStrokeWidth(width);
         stroke.setColor(argb);
         return stroke;
+    }
+
+    private Path path(Outline outline) {
+        Path path = paths.get(outline);
+        if (path == null) {
+            path = toPath(outline);
+            paths.put(outline, path);
+        }
+        return path;
     }
 
     private static Path toPath(Outline outline) {

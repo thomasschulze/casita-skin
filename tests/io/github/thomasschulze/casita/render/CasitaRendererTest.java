@@ -27,6 +27,9 @@ public final class CasitaRendererTest {
         public void rotate(float degrees) {}
         public void scale(float sx, float sy) {}
         public void fillOutline(Outline outline, int argb) { calls.add("outline " + hex(argb)); }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+            calls.add("shaded " + hex(fromArgb) + " " + hex(toArgb));
+        }
         public void fillCircle(float cx, float cy, float radius, int argb) { calls.add("circle " + hex(argb)); }
         public void fillOval(float left, float top, float right, float bottom, int argb) { calls.add("oval " + hex(argb)); }
         public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) { calls.add("roundRect " + hex(argb)); }
@@ -56,7 +59,7 @@ public final class CasitaRendererTest {
         System.out.println("CasitaRendererTest passed");
     }
 
-    /** Without a soft light the body is one fill, as it always was; with one, the rim goes over it in the light's color. */
+    /** Without a soft light the body is one fill, as it always was; with one, it is shaded and the rim goes over it in the light's color. */
     static void aFlatHouseIsFilledOnceAndALitOneGetsItsRim() {
         CasitaStyle flat = CasitaStyle.of(0xFF112233);
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
@@ -66,7 +69,8 @@ public final class CasitaRendererTest {
         assert recorder.calls.get(0).equals("outline FF112233") && !recorder.calls.get(1).startsWith("outline") : "the flat look is untouched";
         recorder = new Recorder();
         new CasitaRenderer().draw(recorder, Pose.NEUTRAL, flat.withSoftLight(true), fit, light);
-        assert recorder.calls.get(0).equals("outline FF112233") : "the body first";
+        assert recorder.calls.get(0).equals("shaded " + Recorder.hex(Colors.mix(0xFF112233, 0xFFFFFFFF, Shading.depth(light))) + " "
+                + Recorder.hex(Colors.mix(0xFF112233, Shading.SHADOW, Shading.depth(light)))) : "the shaded body first: " + recorder.calls.get(0);
         assert recorder.calls.get(1).equals("outline " + Recorder.hex(light.rimColor(0xFF112233))) : "then the rim: " + recorder.calls.get(1);
         assert !flat.withSoftLight(true).withSoftLight(false).hasSoftLight() && flat.withSoftLight(false) == flat;
     }
@@ -193,6 +197,7 @@ public final class CasitaRendererTest {
         }
         // A stamped shape reaches at most 1.25 units from its middle; the house itself is not an accent.
         public void fillOutline(Outline outline, int argb) { if (house) house = false; else cover(-1, -1.25f, 1, 1.25f); }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { fillOutline(outline, fromArgb); }
         public void fillCircle(float cx, float cy, float r, int argb) { cover(cx - r, cy - r, cx + r, cy + r); }
         public void fillOval(float l, float t, float r, float b, int argb) { cover(l, t, r, b); }
         public void fillRoundRect(float l, float t, float r, float b, float radius, int argb) { cover(l, t, r, b); }
@@ -360,6 +365,7 @@ public final class CasitaRendererTest {
         }
         void box(float l, float t, float r, float bt) { point(l, t); point(r, t); point(l, bt); point(r, bt); }
         public void fillOutline(Outline outline, int argb) { if (!houseDrawn) outline.trace(this); houseDrawn = true; }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { fillOutline(outline, fromArgb); }
         public void moveTo(float x, float y) { point(x, y); }
         public void lineTo(float x, float y) { point(x, y); }
         public void quadTo(float controlX, float controlY, float x, float y) { point(controlX, controlY); point(x, y); }

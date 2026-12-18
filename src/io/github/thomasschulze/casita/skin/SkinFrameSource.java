@@ -16,15 +16,32 @@ public final class SkinFrameSource {
     private final LiveSkinState state;
     private final CasitaAnimator animator;
     private final StepAside stepAside = new StepAside();
+    /**
+     * How far the glide has carried the figure so far, in house widths, and the amount aside it had reached: only the
+     * glide's motion adds to it, so switching looks or turning the screen mid-glide moves nothing.
+     */
+    private float glideX, glideY, lastAmountAside;
 
     public SkinFrameSource(LiveSkinState state, CasitaAnimator animator) {
         this.state = state;
         this.animator = animator;
     }
 
-    public SkinFrame frameAt(long nowMillis) {
+    /** The frame at {@code nowMillis} for a look in which the house does not step aside, such as the docked card. */
+    public SkinFrame frameAt(long nowMillis) { return frameAt(nowMillis, 0, 0); }
+
+    /**
+     * The frame at {@code nowMillis} for a look in which the house's middle moves {@code asideX} to the right and
+     * {@code asideY} down, in house widths, once fully aside: the glide drags the roof (see {@link
+     * CasitaAnimator#setFigureShift}). Only the glide since the last frame counts, in the look that draws now.
+     */
+    public SkinFrame frameAt(long nowMillis, float asideX, float asideY) {
+        float amountAside = stepAside.amountAt(nowMillis, state.isResultPanelExpected());
+        glideX += (amountAside - lastAmountAside) * asideX;
+        glideY += (amountAside - lastAmountAside) * asideY;
+        lastAmountAside = amountAside;
         animator.setBodyMotionEnabled(state.settings().isBodyMotionEnabled());
-        return new SkinFrame(animator.poseAt(nowMillis, state.phase(), state.level(), state.appearance().mouthDrive()),
-                stepAside.amountAt(nowMillis, state.isResultPanelExpected()));
+        animator.setFigureShift(glideX, glideY);
+        return new SkinFrame(animator.poseAt(nowMillis, state.phase(), state.level(), state.appearance().mouthDrive()), amountAside);
     }
 }

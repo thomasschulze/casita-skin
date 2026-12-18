@@ -31,15 +31,11 @@ final class Java2DPainter implements Painter {
     @Override public void rotate(float degrees) { graphics.rotate(Math.toRadians(degrees)); }
     @Override public void scale(float sx, float sy) { graphics.scale(sx, sy); }
 
-    @Override public void fillOutline(Outline outline, int argb) {
-        Path2D.Float path = new Path2D.Float();
-        outline.trace(new PathSink() {
-            @Override public void moveTo(float x, float y) { path.moveTo(x, y); }
-            @Override public void lineTo(float x, float y) { path.lineTo(x, y); }
-            @Override public void quadTo(float controlX, float controlY, float x, float y) { path.quadTo(controlX, controlY, x, y); }
-            @Override public void close() { path.closePath(); }
-        });
-        fill(path, argb);
+    @Override public void fillOutline(Outline outline, int argb) { fill(path(outline), argb); }
+
+    @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+        graphics.setPaint(new GradientPaint(fromX, fromY, new Color(fromArgb, true), toX, toY, new Color(toArgb, true)));
+        graphics.fill(path(outline));
     }
 
     @Override public void fillCircle(float cx, float cy, float radius, int argb) {
@@ -64,6 +60,17 @@ final class Java2DPainter implements Painter {
     @Override public void fillVerticalGradient(float left, float top, float right, float bottom, int topArgb, int bottomArgb) {
         graphics.setPaint(new GradientPaint(0, top, new Color(topArgb, true), 0, bottom, new Color(bottomArgb, true)));
         graphics.fill(new Rectangle2D.Float(left, top, right - left, bottom - top));
+    }
+
+    private static Path2D.Float path(Outline outline) {
+        Path2D.Float path = new Path2D.Float();
+        outline.trace(new PathSink() {
+            @Override public void moveTo(float x, float y) { path.moveTo(x, y); }
+            @Override public void lineTo(float x, float y) { path.lineTo(x, y); }
+            @Override public void quadTo(float controlX, float controlY, float x, float y) { path.quadTo(controlX, controlY, x, y); }
+            @Override public void close() { path.closePath(); }
+        });
+        return path;
     }
 
     private void fill(java.awt.Shape shape, int argb) {

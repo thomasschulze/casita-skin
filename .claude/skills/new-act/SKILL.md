@@ -125,4 +125,5 @@ themselves through `PoseTest.accentsOf`: it must have a public getter and a buil
 checked to draw something and stay inside the figure's room, and as an act's accent to be hidden as the act starts and
 ends. Only an accent the house's own phases show (as `ListeningGesture` shows the sound waves) belongs in
 `ShowAnimatorTest.PHASE_ACCENTS`, and a test fails until it is there.
-Propose this to the user before building it, and consider running the `arxitect:architect` review loop for it.
+Propose this to the user before building it, and build it the `mattpocock-skills:implement` way (`:tdd`, commit, then `:code-review`), with
+`mattpocock-skills:codebase-design` for its interface.
