@@ -78,8 +78,7 @@ minor for a new feature or act, patch for a fix. Publishing a GitHub release on 
 
 Use the project skill `/new-act <Name> – <what the house does>` (`.claude/skills/new-act/SKILL.md`). It walks through
 every place an act touches: the act class, `Trick`, the manifest switch and description, the act count in
-`tools/test_casita_manifest.py`, `ShowAnimatorTest`, `RenderPreview`, the README tables and GIF sentence, and the
-version bump.
+`tools/test_casita_manifest.py`, `ShowAnimatorTest`, the README tables and GIF sentence, and the version bump.
 
 ## Agent skills
 
