@@ -38,8 +38,8 @@ of a Wikipedia article or a thumbnail from a web search. So that the result does
 and shrinks: in landscape to the left of the result, in portrait into the lower half. Casita stays there as long as
 Kiosk Satellite shows the result, including during follow-up questions, and comes back when the overlay disappears or a new
 conversation begins, for instance with the wake word: Kiosk Satellite then removes the result. When docked, Kiosk
-Satellite shows no result; the card stays as it is. Switching between docked and full screen keeps Casita where it is:
-if it was aside, it is still aside.
+Satellite shows no result; the card stays as it is. Switching between docked and full screen while the result is
+still shown keeps Casita aside.
 
 A plugin does not receive the results themselves. Casita recognizes them by the tools the assistant calls
 (`search_images`, `search_videos`, `get_weather_forecast`, `get_financial_data`, `search_wikipedia`, `search_web`),

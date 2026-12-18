@@ -11,7 +11,7 @@ public final class SkinFrameSourceTest {
     public static void main(String[] args) {
         anExpectedPanelGlidesTheHouseAside();
         poseAndPlaceComeFromTheSameMoment();
-        aSecondViewFindsTheHouseWhereItWas();
+        aLaterViewCarriesOnMidGlide();
         System.out.println("SkinFrameSourceTest passed");
     }
 
@@ -38,6 +38,7 @@ public final class SkinFrameSourceTest {
         state.setResultPanelExpected(true);
         SkinFrameSource source = new SkinFrameSource(state, new CasitaAnimator(new Random(2)));
         CasitaAnimator animator = new CasitaAnimator(new Random(2));
+        animator.setBodyMotionEnabled(state.settings().isBodyMotionEnabled());
         StepAside stepAside = new StepAside();
         for (long t = 0; t < 2000; t += 37) {
             SkinFrame frame = source.frameAt(t);
@@ -47,16 +48,20 @@ public final class SkinFrameSourceTest {
         }
     }
 
-    /** Both looks and every new view draw from one source, so a view that comes later picks up the glide mid-way. */
-    static void aSecondViewFindsTheHouseWhereItWas() {
+    /**
+     * The source keeps the glide between calls, so whichever view draws next carries on from where the last one left
+     * the house rather than starting in place. That every view gets the same source is the wiring's job, in
+     * CasitaPlugin and CasitaOverlayLooks, which no test here reaches.
+     */
+    static void aLaterViewCarriesOnMidGlide() {
         LiveSkinState state = new LiveSkinState();
         state.setResultPanelExpected(true);
         SkinFrameSource source = new SkinFrameSource(state, new CasitaAnimator(new Random(3)));
-        for (long t = 0; t <= StepAside.DURATION_MS; t += 16) source.frameAt(t);
-        float aside = source.frameAt(StepAside.DURATION_MS + 16).amountAside();
-        assert aside == 1 : "the first view saw the house glide aside: " + aside;
-        // The docked card draws the next frames, then a new full screen view takes over.
-        source.frameAt(StepAside.DURATION_MS + 32);
-        assert source.frameAt(StepAside.DURATION_MS + 48).amountAside() == 1 : "the new view finds the house aside";
+        source.frameAt(0);
+        float halfway = source.frameAt(StepAside.DURATION_MS / 2).amountAside();
+        assert halfway == 0.5f : "the first view saw the house glide halfway: " + halfway;
+        // The next frame comes from another view, docked or a new full screen one, a frame later.
+        float next = source.frameAt(StepAside.DURATION_MS / 2 + 16).amountAside();
+        assert next > halfway && next < 0.6f : "it carries on from halfway: " + next;
     }
 }
