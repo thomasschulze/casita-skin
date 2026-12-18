@@ -15,7 +15,7 @@ import java.util.Random;
  */
 public final class ActStage {
     /** The program's rest: short, so the act comes soon. */
-    public static final long REST_MILLIS = 5_000;
+    private static final long REST_MS = 5_000;
     /**
      * How long the stage waits for its act before it gives up: longer than two of the longest rests, those of the night
      * rest. An act that cannot play, such as one that needs the night sky under the day's, fails rather than hangs.
@@ -27,9 +27,9 @@ public final class ActStage {
     private final long stepMillis;
     private List<ShowFrame> act;
     private long actStartMillis;
-    /** The first frame after the act, which ending the act's frames took. */
+    /** The first frame after the act, which ending the act's frames took, and when it plays. */
     private ShowFrame firstRestFrame;
-    private long nextMillis;
+    private long firstRestMillis;
     private boolean rested;
 
     /**
@@ -43,7 +43,7 @@ public final class ActStage {
         this.trick = trick;
         this.stepMillis = stepMillis;
         animator = new ShowAnimator(random);
-        animator.setProgram(new ShowProgram(EnumSet.of(trick), REST_MILLIS));
+        animator.setProgram(new ShowProgram(EnumSet.of(trick), REST_MS));
         animator.setMusicPlaying(trick.musicRole().needsMusic());
     }
 
@@ -61,7 +61,9 @@ public final class ActStage {
         ShowFrame frame;
         while (!(frame = animator.frameAt(ms)).trick().isPresent()) {
             ms += stepMillis;
-            if (ms > GIVE_UP_AFTER_MS) throw new IllegalStateException(trick + " did not start within " + GIVE_UP_AFTER_MS + " ms");
+            if (ms > GIVE_UP_AFTER_MS) {
+                throw new IllegalStateException(trick + " did not start within " + GIVE_UP_AFTER_MS + " ms");
+            }
         }
         actStartMillis = ms;
         List<ShowFrame> frames = new ArrayList<>();
@@ -70,7 +72,7 @@ public final class ActStage {
             ms += stepMillis;
         }
         firstRestFrame = frame;
-        nextMillis = ms + stepMillis;
+        firstRestMillis = ms;
         act = Collections.unmodifiableList(frames);
         return act;
     }
@@ -81,9 +83,20 @@ public final class ActStage {
         return actStartMillis;
     }
 
+    /** The act's frame {@code millis} into it, to the step before. */
+    public ShowFrame frameInto(long millis) {
+        List<ShowFrame> frames = act();
+        int index = (int) (millis / stepMillis);
+        if (millis < 0 || index >= frames.size()) {
+            throw new IllegalArgumentException(millis + " ms is not within " + trick + ", " + frames.size() * stepMillis + " ms");
+        }
+        return frames.get(index);
+    }
+
     /**
      * The rest after the act, one step apart, until {@code millis} past the act's length from its first frame. The
-     * music stops as the act ends, so the house settles. Ask once.
+     * music stops as the act ends, so the house settles: for an act that needs music the rest's first frame, found
+     * with the music still on, is drawn again without it. Ask once.
      */
     public List<ShowFrame> restAfter(long millis) {
         act();
@@ -92,9 +105,10 @@ public final class ActStage {
         animator.setMusicPlaying(false);
         long end = actStartMillis + trick.durationMillis() + millis;
         List<ShowFrame> frames = new ArrayList<>();
-        long firstRestMillis = nextMillis - stepMillis;
-        if (firstRestMillis < end) frames.add(firstRestFrame);
-        for (long ms = nextMillis; ms < end; ms += stepMillis) frames.add(animator.frameAt(ms));
+        if (firstRestMillis < end) {
+            frames.add(trick.musicRole().needsMusic() ? animator.frameAt(firstRestMillis) : firstRestFrame);
+        }
+        for (long ms = firstRestMillis + stepMillis; ms < end; ms += stepMillis) frames.add(animator.frameAt(ms));
         return Collections.unmodifiableList(frames);
     }
 }

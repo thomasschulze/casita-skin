@@ -102,9 +102,9 @@ public final class RenderPreview {
         writeReadmeShowFrames(new File(previews, "readme-show-frames"));
     }
 
-    /** The frame {@code into} milliseconds into the act on {@code stage}. */
-    private static ShowFrame intoAct(ActStage stage, long into) {
-        return stage.act().get((int) (into / SHOW_STEP_MS));
+    /** {@code trick} alone on a stage, stepped as the preview steps. */
+    private static ActStage stage(Trick trick, long seed) {
+        return new ActStage(trick, new Random(seed), SHOW_STEP_MS);
     }
 
     /** Every 40 ms of the act on {@code stage} and the short rest after it, at {@code width} by {@code height}; returns the next index. */
@@ -121,7 +121,7 @@ public final class RenderPreview {
 
     /** 640 by 400: the house winking with hearts rising, under the stars. */
     private static BufferedImage screensaverStill() {
-        return show(640, 400, intoAct(new ActStage(Trick.WINK, new Random(5), SHOW_STEP_MS), 1500));
+        return show(640, 400, stage(Trick.WINK, 5).frameInto(1500));
     }
 
     /** A row for every act: eight moments spread over it, on a phone-like 16:10 screen; and a last row for the night. */
@@ -131,10 +131,10 @@ public final class RenderPreview {
         BufferedImage sheet = new BufferedImage(width * columns, height * (tricks.length + 1), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < tricks.length; row++) {
-            ActStage stage = new ActStage(tricks[row], new Random(3), SHOW_STEP_MS);
+            ActStage stage = stage(tricks[row], 3);
             long length = tricks[row].durationMillis();
             for (int column = 0; column < columns; column++) {
-                ShowFrame frame = intoAct(stage, length * (2 * column + 1) / (2 * columns));
+                ShowFrame frame = stage.frameInto(length * (2 * column + 1) / (2 * columns));
                 g.drawImage(show(width, height, frame), column * width, row * height, null);
             }
         }
@@ -187,7 +187,7 @@ public final class RenderPreview {
      * its act rather than taking the newest, so the README keeps its picture when an act is added.
      */
     private static void writeReadmeShowFrames(File dir) throws IOException {
-        ActStage stage = new ActStage(Trick.MOONWALK, new Random(3), SHOW_STEP_MS);
+        ActStage stage = stage(Trick.MOONWALK, 3);
         stage.animator().setSun(SunPosition.TYPICAL_DAY);
         writeActFrames(dir, stage, 400, 250, 0);
     }
@@ -195,7 +195,7 @@ public final class RenderPreview {
     /** Every 40 ms of {@code tricks}, one after another with a short rest between them, at 480 by 300. */
     private static void writeNewActsFrames(File dir, Trick... tricks) throws IOException {
         int index = 0;
-        for (Trick trick : tricks) index = writeActFrames(dir, new ActStage(trick, new Random(3), SHOW_STEP_MS), 480, 300, index);
+        for (Trick trick : tricks) index = writeActFrames(dir, stage(trick, 3), 480, 300, index);
     }
 
     /**
@@ -338,10 +338,10 @@ public final class RenderPreview {
 
     /** The house dancing in {@code weather}: the acts go on whatever the weather. */
     private static ShowFrame dancingIn(Weather weather, Daylight daylight) {
-        ActStage stage = new ActStage(Trick.DANCE, new Random(3), SHOW_STEP_MS);
+        ActStage stage = stage(Trick.DANCE, 3);
         stage.animator().setWeather(weather);
         stage.animator().setDaylight(daylight);
-        return intoAct(stage, 2600);
+        return stage.frameInto(2600);
     }
 
     /** Every 40 ms of several acts in a row, the rests between them cut to a moment, at the kiosk's own pace. */

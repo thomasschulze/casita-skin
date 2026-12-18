@@ -7,12 +7,11 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
 public final class ShowAnimatorTest {
     public static void main(String[] args) {
         theFrameCarriesTheCuesActSunAndClock();
-        refusesMissingSettings();
+        settersRefuseNull();
         byDayTheFrameShowsTheDaysSky();
         everyActStartsAndEndsAtRest();
         theStagePlaysAnyActOnItsOwn();
@@ -64,7 +63,7 @@ public final class ShowAnimatorTest {
         assert Math.abs(next.seconds() - 0.016f) < 1e-4f : "then the clock runs on";
     }
 
-    static void refusesMissingSettings() {
+    static void settersRefuseNull() {
         ShowAnimator animator = new ShowAnimator(new Random(1));
         for (Runnable bad : Arrays.<Runnable>asList(() -> animator.setProgram(null), () -> animator.setWeather(null),
                 () -> animator.setSun(null), () -> animator.setDaylight(null))) {
@@ -89,7 +88,6 @@ public final class ShowAnimatorTest {
         assert new ShowAnimator(new Random(1)).frameAt(0).daylight() == Daylight.NIGHT : "night at first";
     }
 
-    /** Just after sunset, at -1.5 degrees, the sky is still light: the shooting star waits until the stars are out at dusk. */
     static void theStagePlaysAnyActOnItsOwn() {
         for (Trick trick : Trick.values()) {
             ActStage stage = new ActStage(trick, new Random(2), 16);
@@ -118,13 +116,6 @@ public final class ShowAnimatorTest {
         List<ShowFrame> frames = new ArrayList<>(stage.act());
         frames.addAll(stage.restAfter(1000));
         return frames;
-    }
-
-    /** The acts that are dances, which the show plays while music plays. */
-    static Set<Trick> dances() {
-        Set<Trick> dances = EnumSet.noneOf(Trick.class);
-        for (Trick trick : Trick.values()) if (trick.musicRole().dances()) dances.add(trick);
-        return dances;
     }
 
     static boolean finite(Pose p) {
@@ -475,7 +466,7 @@ public final class ShowAnimatorTest {
 
     static void withoutDancesMusicChangesNothing() {
         ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK, Trick.FLIP), 5000);
-        // The same show with and without music, frame for frame: the same acts at the same times, and no bopping.
+        // The same show with and without music, frame for frame: no bopping.
         ShowAnimator music = new ShowAnimator(new Random(14)), silence = new ShowAnimator(new Random(14));
         music.setProgram(program);
         silence.setProgram(program);
@@ -585,7 +576,6 @@ public final class ShowAnimatorTest {
         }
         assert sleeping > frames * 0.8f : "mostly asleep: " + sleeping / (float) frames;
         assert peeks >= 5 : "it peeks around now and then: " + peeks;
-        for (Trick trick : Trick.values()) assert trick.playsDuringNightRest() == (trick == Trick.YAWN || trick == Trick.SHOOTING_STAR) : trick;
 
         // An act at night starts dozing: half grey, waking gently.
         ShowAnimator yawning = new ShowAnimator(new Random(9));

@@ -70,11 +70,12 @@ Raise the count in `self.assertEqual(len(keys), N)` by one.
   play it through the animator with `play(Trick.<NAME>)` and inspect the `ShowFrame`s (see `ponderStrains…`).
   `play` puts the act on an `ActStage` (`animation/ActStage.java`), the one way the tests and the preview play a
   single act: it switches the music on for an act that needs it and fails rather than hangs if the act cannot start.
-  Never step a one-act `ShowProgram` by hand.
+  To play an act from the start, use a stage rather than stepping a one-act `ShowProgram` by hand; only a test that
+  changes the night rest or the music while the act plays drives the animator itself.
 - Assert each beat the design promises (with messages that say what should happen), and finish with
   `Trick.<NAME>.settingsKey().equals("act<Name>")` and the night flags.
 - If the act draws something new, add a test in `tests/.../render/CasitaRendererTest.java` that the drawing stays
-  inside the figure's frame (see the loop over `Trick.KICKFLIP, Trick.OLLIE`, which plays each on an `ActStage`).
+  inside the figure's frame (see the loop over `Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK`, which plays each on an `ActStage`).
 - `tests/.../screensaver/ShowFrameSourceTest.java` plays the whole default program through the screensaver's frame
   source, by day, at night and to music. It derives the dances from `MusicRole.dances()`, so a new dance needs no
   edit there, but a new act can shift what its long runs see (how much the house sleeps at night, which acts played):

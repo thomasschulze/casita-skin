@@ -11,8 +11,9 @@ import java.util.Random;
  * last, follows the show mode: the usual show, the dances while music plays, or the night rest. An act that has begun
  * plays to its end even if the program or the show mode changes meanwhile; a rest starts over in the new show mode.
  * During the night rest the house sleeps through its rests, peeks around now and then and dozes awake for the quiet
- * acts; when the night rest begins or ends it dozes, and in the morning it then wakes with a hop, both counted from the
- * end of an act that plays on, and neither when the change is undone before that act ends (see {@link NightRest}). Acts that need the night sky wait until its stars are out, by the sun as shown, which glides to where
+ * acts; when the night rest begins or ends it dozes, and in the morning it then wakes with a hop, both counted from
+ * the end of an act that plays on, and neither when the change is undone before that act ends (see {@link
+ * NightRest}). Acts that need the night sky wait until its stars are out, by the sun as shown, which glides to where
  * it should stand (see {@link SunGlide}). After a long gap, such as with the screen off, the show starts over, its
  * clock included. Pure Java and deterministic for a given {@link Random}. Ask it in time order. Not thread safe.
  */
