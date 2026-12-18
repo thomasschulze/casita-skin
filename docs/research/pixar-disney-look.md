@@ -508,13 +508,18 @@ small lift before each speaking nod.
      light's: the full 8 % on a clear day, about two thirds at night, flatter under clouds, never more than 8 %.
 3. **Roof drag** (§2.3):
    - The roof tip follows the body's motion through a spring, with no per-act keyframes: it lags sideways by how
-     fast the house leans and dips when the house stops sharply on the way down, settling in about 150 ms.
+     fast the house leans or moves sideways (so the moonwalk slide, the skate ride and step-aside get it too) and dips
+     when the house stops sharply on the way down, settling in about 150 ms.
    - It is capped at 0.03 house widths and returns to the exact rest shape. The eaves, walls and face never move.
-   - Steam and the light bulb follow the tip.
+   - What hangs on the roof moves with the tip: steam, the light bulb, the thought bubbles and the glints. The music
+     notes, hearts and the sweat drop stay put; they float off or run down the wall.
    - Only the roof-tip point moves, in steps of 0.0025 house widths (about 1.5 px on a large screen), so Android's
      path cache keeps working; the rim's crescent is rebuilt from the dragged outline, one per light direction and
      roof step, built the first time it is needed.
-   - It is motion, so the Gestures switch turns it off in the voice skin; the screensaver always has it.
+   - It is motion, so the Gestures switch turns it off in the voice skin; the screensaver always has it, with no new
+     setting. Soft light does not affect it.
+   - Approved from before/after frame strips of a fast lean in a dance and a flip landing (about 8 frames each at
+     30 fps) and the regenerated README GIFs.
    - All three steps go in one branch and one pull request for 3.5.0.
 
 The app icon stays flat; the skin's thumbnail shows the lit look.
