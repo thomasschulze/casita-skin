@@ -28,16 +28,30 @@ final class CasitaGeometry {
     /** How far the house sits below the middle of that box, in house widths, as the bubbles and z's need room above it. */
     static final float FIGURE_DROP = 0.06f;
 
+    /** The most two points along a straight edge of the house lie apart, in house widths. */
+    static final float POINT_STEP = 0.02f;
+    /** How far along each edge the rounding of each corner starts, from the roof's tip around clockwise. */
+    private static final float[] CORNER_CUTS = {0.075f, 0.09f, 0.075f, 0.075f, 0.09f};
     /** The house's outline: a pentagon with Casita's rounded corners. */
-    static final Outline HOUSE = Outline.roundedPolygon(
-            new float[] {0, ROOF_TIP_Y, HALF_WIDTH, EAVE_Y, HALF_WIDTH, FLOOR_Y, -HALF_WIDTH, FLOOR_Y, -HALF_WIDTH, EAVE_Y},
-            new float[] {0.075f, 0.09f, 0.075f, 0.075f, 0.09f});
+    static final Outline HOUSE = house(0, 0);
 
     /**
      * Points along the house's outline, in order around it, as x, y pairs: eight along each rounded corner and at most
-     * 0.02 house widths apart along the edges, close enough that the rim ends near where an edge turns away.
+     * {@link #POINT_STEP} apart along the edges, close enough that the rim ends near where an edge turns away.
      */
-    static final float[] HOUSE_POINTS = HOUSE.points(8, 0.02f);
+    static final float[] HOUSE_POINTS = points(HOUSE);
+
+    /**
+     * The house's outline with only its roof's tip moved {@code tipX} to the right and {@code tipY} down, in house
+     * widths; the eaves, walls and floor stay where they are.
+     */
+    static Outline house(float tipX, float tipY) {
+        return Outline.roundedPolygon(new float[] {tipX, ROOF_TIP_Y + tipY, HALF_WIDTH, EAVE_Y, HALF_WIDTH, FLOOR_Y,
+                -HALF_WIDTH, FLOOR_Y, -HALF_WIDTH, EAVE_Y}, CORNER_CUTS);
+    }
+
+    /** Points along {@code outline}, a house's, as {@link #HOUSE_POINTS} are along the resting one. */
+    static float[] points(Outline outline) { return outline.points(8, POINT_STEP); }
 
     private CasitaGeometry() {}
 

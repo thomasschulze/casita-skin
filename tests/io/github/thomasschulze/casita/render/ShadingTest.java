@@ -39,7 +39,7 @@ public final class ShadingTest {
     static void theLitSideIsLighterAndTheFarSideDarker() {
         for (int body : new int[] {0xFF336699, CasitaStyle.SLEEPING_BODY_COLOR, 0xFFF0F0F0}) {
             CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
-            new Shading().fill(recorder, 315, body, light(SkyLight.DAY_STRENGTH));
+            new Shading().fill(recorder, 315, body, light(SkyLight.DAY_STRENGTH), HouseShape.REST);
             String[] call = recorder.calls.get(0).split(" ");
             int lit = (int) Long.parseLong(call[1], 16), far = (int) Long.parseLong(call[2], 16);
             assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == Colors.mix(body, CasitaStyle.LEG_SHADOW, 0.08f) : recorder.calls;

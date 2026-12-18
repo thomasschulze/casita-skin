@@ -14,7 +14,8 @@ import io.github.thomasschulze.casita.animation.Pose;
  * music notes, hearts, a tear, glints of amazement, steam, a drop of sweat and the light bulb of an idea. Everything
  * stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
  * music notes, which rise about 0.009 house widths above it just before each third of their cycle: they play only in
- * the screensaver, which has room around the figure.
+ * the screensaver, which has room around the figure. What hangs on the roof, the thought bubbles, steam, glints and
+ * the bulb, moves with its tip as the roof drags (see {@link HouseShape}); the rest stays put.
  */
 final class AccentRenderer {
     /** Thought bubbles from the roof up and to the right: x, y and radius, as on the ESP32-S3-Box casita. */
@@ -49,17 +50,24 @@ final class AccentRenderer {
             new float[] {0, -1.25f, 0.8f, 0.2f, 0, 1, -0.8f, 0.2f},
             new float[] {0.08f, 0.6f, 0.75f, 0.6f});
 
-    void draw(Painter painter, Pose pose, int color) {
+    /** Draws the accents of {@code pose} in the body, already entered, around the house in {@code shape}. */
+    void draw(Painter painter, Pose pose, int color, HouseShape shape) {
         if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color);
-        if (pose.thoughts().showing()) drawThoughts(painter, pose.thoughts(), color);
         if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
         if (pose.notes().showing()) drawNotes(painter, pose.notes(), color);
         if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
         if (pose.tear().showing()) drawTear(painter, pose);
-        if (pose.steam().showing()) drawSteam(painter, pose.steam());
         if (pose.sweat().showing()) drawSweat(painter, pose.sweat());
+        boolean dragged = shape.tipX() != 0 || shape.tipY() != 0;
+        if (dragged) {
+            painter.save();
+            painter.translate(shape.tipX(), shape.tipY());
+        }
+        if (pose.thoughts().showing()) drawThoughts(painter, pose.thoughts(), color);
+        if (pose.steam().showing()) drawSteam(painter, pose.steam());
         if (pose.sparkles().showing()) drawSparkles(painter, pose.sparkles());
         if (pose.bulb().showing()) drawBulb(painter, pose.bulb());
+        if (dragged) painter.restore();
     }
 
     /** Ripples leave both walls and fade as they spread; a louder voice makes them stronger. */

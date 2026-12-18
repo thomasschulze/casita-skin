@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Pose;
 
 public final class RimLightTest {
-    private static final float[] OUTLINE = RimLight.OUTLINE;
+    private static final float[] OUTLINE = CasitaGeometry.HOUSE_POINTS;
 
     public static void main(String[] args) {
         theCrescentStaysInsideTheHouse();

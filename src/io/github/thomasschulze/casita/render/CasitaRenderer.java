@@ -42,10 +42,11 @@ public final class CasitaRenderer {
         if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, style.legColorAt(pose.sleepiness()));
         painter.save();
         frame.enter(painter);
-        if (style.hasSoftLight()) softLight.fill(painter, frame, body, light);
-        else painter.fillOutline(CasitaGeometry.HOUSE, body);
+        HouseShape shape = HouseShape.of(pose);
+        if (style.hasSoftLight()) softLight.fill(painter, frame, shape, body, light);
+        else painter.fillOutline(shape.outline(), body);
         face.draw(painter, pose, style.featureColor());
-        accents.draw(painter, pose, body);
+        accents.draw(painter, pose, body, shape);
         painter.restore();
     }
 }

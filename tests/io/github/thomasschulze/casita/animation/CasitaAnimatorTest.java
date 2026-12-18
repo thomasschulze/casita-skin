@@ -27,6 +27,7 @@ public final class CasitaAnimatorTest {
         gesturesOffStillsTheBody();
         sameSeedSamePoses();
         askingTwiceAdvancesNothing();
+        theRoofDragsOnlyWithGestures();
         System.out.println("CasitaAnimatorTest passed");
     }
 
@@ -214,6 +215,20 @@ public final class CasitaAnimatorTest {
             PoseTest.assertSamePose(expected, first, "in step at " + ms);
             PoseTest.assertSamePose(first, filled.build(), "filled in at " + ms);
         }
+    }
+
+    /** The wake-up hop and the speaking nods drag the roof; with Gestures off the roof keeps its exact shape. */
+    static void theRoofDragsOnlyWithGestures() {
+        CasitaAnimator moving = new CasitaAnimator(new Random(5)), still = new CasitaAnimator(new Random(5));
+        still.setBodyMotionEnabled(false);
+        float most = 0;
+        for (long ms = 0; ms < 6000; ms += 16) {
+            Phase phase = ms < 1000 ? Phase.IDLE : ms < 3000 ? Phase.LISTENING : Phase.SPEAKING;
+            Pose pose = moving.poseAt(ms, phase, 0.8f, MouthDrive.BABBLE), flat = still.poseAt(ms, phase, 0.8f, MouthDrive.BABBLE);
+            most = Math.max(most, Math.max(Math.abs(pose.roofDragX()), Math.abs(pose.roofDragY())));
+            assert flat.roofDragX() == 0 && flat.roofDragY() == 0 : "no roof drag without gestures at " + ms;
+        }
+        assert most > 0.005f : "the roof drags as the house moves: " + most;
     }
 
     static void breathesSmoothlyAfterWeeks() {

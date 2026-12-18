@@ -24,7 +24,7 @@ public final class SoftLightTest {
 
     static void shadesTheBodyThenLaysTheRim() {
         CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
-        new SoftLight().fill(recorder, body(Pose.NEUTRAL), 0xFF336699, HouseLight.TOP_RIGHT);
+        new SoftLight().fill(recorder, body(Pose.NEUTRAL), HouseShape.REST, 0xFF336699, HouseLight.TOP_RIGHT);
         assert recorder.calls.size() == 2 : recorder.calls;
         assert recorder.calls.get(0).startsWith("shaded ") : "the shading first: " + recorder.calls;
         assert recorder.calls.get(1).equals("outline " + CasitaRendererTest.Recorder.hex(HouseLight.TOP_RIGHT.rimColor(0xFF336699))) : "then the rim";
@@ -33,7 +33,7 @@ public final class SoftLightTest {
     /** Squeezed flat, the body has no direction to be lit from: one plain fill, as without a soft light. */
     static void aFlatBodyIsFilledPlain() {
         CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
-        new SoftLight().fill(recorder, body(Pose.NEUTRAL.toBuilder().scale(0, 0).build()), 0xFF336699, HouseLight.TOP_RIGHT);
+        new SoftLight().fill(recorder, body(Pose.NEUTRAL.toBuilder().scale(0, 0).build()), HouseShape.REST, 0xFF336699, HouseLight.TOP_RIGHT);
         assert recorder.calls.size() == 1 && recorder.calls.get(0).equals("outline FF336699") : recorder.calls;
     }
 

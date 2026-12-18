@@ -19,11 +19,15 @@ final class Shading {
     /** For each whole degree of light direction in the body, where the blend starts and ends: from x, y, to x, y. */
     private static final float[] ENDS = ends(CasitaGeometry.HOUSE_POINTS);
 
-    /** Fills the house, already entered (see {@link BodyFrame#enter}), painted {@code body}, lit by {@code light} from {@code degrees} in the body. */
-    void fill(Painter painter, int degrees, int body, HouseLight light) {
+    /**
+     * Fills the house in {@code shape}, already entered (see {@link BodyFrame#enter}), painted {@code body}, lit by
+     * {@code light} from {@code degrees} in the body. The blend's ends are the resting house's: the roof drag moves the
+     * tip too little to matter.
+     */
+    void fill(Painter painter, int degrees, int body, HouseLight light, HouseShape shape) {
         float depth = depth(light);
         int i = 4 * degrees;
-        painter.fillOutlineGradient(CasitaGeometry.HOUSE, ENDS[i], ENDS[i + 1], Colors.mix(body, LIGHT, depth),
+        painter.fillOutlineGradient(shape.outline(), ENDS[i], ENDS[i + 1], Colors.mix(body, LIGHT, depth),
                 ENDS[i + 2], ENDS[i + 3], Colors.mix(body, SHADOW, depth));
     }
 

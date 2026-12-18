@@ -21,6 +21,7 @@ public final class ShowAnimator {
     private final ShowSchedule schedule;
     private final MoodOverlay mood = new MoodOverlay();
     private final MusicBop bop = new MusicBop();
+    private final RoofDrag roofDrag = new RoofDrag();
     /** The frame's pose, refilled every frame, so each frame builds only the one pose it shows. */
     private final Pose.Builder pose = new Pose.Builder();
     private Weather weather = Weather.UNKNOWN;
@@ -100,6 +101,7 @@ public final class ShowAnimator {
                 mood.hopDuringRest(pose, cue.intoMillis(), cue.lengthMillis());
                 Hop.shape(cue.intoMorningHopMillis(), pose);
             }
+            roofDrag.apply(uptimeMillis, pose);
             return frame.pose(pose.build()).build();
         }
         Act act = cue.trick().act();
@@ -108,6 +110,7 @@ public final class ShowAnimator {
         act.shape(into, pose);
         float calm = 1 - Easing.window(into, cue.lengthMillis(), CALM_EASE_MS, CALM_EASE_MS);
         shapeOverlays(seconds, calm, asleep(phase));
+        roofDrag.apply(uptimeMillis, pose);
         return frame.trick(cue.trick()).pose(pose.build()).shootingStar(act.shootingStarAt(into)).build();
     }
 
