@@ -9,7 +9,8 @@ package io.github.thomasschulze.casita.animation;
  * follow its lean, squash and stretch; the feet stay on the resting floor, in the scene, sideways from the house's
  * resting middle, where the act put them. That is by design: body motion laid on afterwards, such as a bop to the
  * music or the weather's mood, moves the hips only, and the legs stretch or bend to reach their planted feet rather
- * than slide across the floor. So set the legs after any body motion that should carry the feet along. Immutable.
+ * than slide across the floor. An act whose own body motion should carry the feet along sets the legs after it.
+ * Immutable.
  */
 public final class Legs {
     /** No legs at all: the house rests on its floor. */
@@ -73,8 +74,8 @@ public final class Legs {
     /**
      * Where the leg on {@code side} joins the floor, sideways from the floor's middle, for a house squashed or
      * stretched to {@code scaleX} of its width: {@link #hipBodyX} without the lean, on purpose. An act places each foot
-     * from here, and a small lean, which tips the drawn hip by a hundredth of the house's width, leaves the feet where
-     * they stand.
+     * from here, and a small lean leaves the feet where they stand: the moonwalk's 4 degrees move the drawn hip about
+     * a five-hundredth of the house's width sideways, and the leg slants that little.
      */
     public static float hipX(int side, float scaleX) {
         return hipBodyX(side) * scaleX;

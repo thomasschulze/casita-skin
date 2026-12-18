@@ -234,8 +234,8 @@ public final class CasitaRendererTest {
     static void drawsTheLegs() {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
-        Pose standing = Pose.NEUTRAL.toBuilder().offset(0, -Legs.STANDING_HEIGHT)
-                .legs(Legs.of(1, 1, Foot.of(-Legs.HIP_X, 0), Foot.of(Legs.HIP_X, 0))).build();
+        Pose standing = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1))
+                .legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build();
         Recorder recorder = new Recorder();
         renderer.draw(recorder, standing, style, 0, 0, 10);
         assert inColor(recorder, "line", style.legColorAt(0)) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;

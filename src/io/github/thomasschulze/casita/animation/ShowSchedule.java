@@ -201,8 +201,8 @@ final class ShowSchedule {
         advanceTo(uptimeMillis, showMode, withoutNightSky);
         // A change of the night rest counts from now when the house rests, from the act's end when one plays on.
         nightRest.update(nightRestOn, uptimeMillis, playing == null ? uptimeMillis : cueEndsAt);
-        // When the show mode changes during a rest, the rest starts over in the new one; an act plays to its end first,
-        // and the rest after it is drawn for the show mode of the moment it ends.
+        // When the show mode changes during a rest, the rest starts over in the new one; an act plays to its end first.
+        // A rest that began in this cue, after an act or after a rest when no act may play, is already drawn for it.
         if (playing == null && restShowMode != showMode) rest(uptimeMillis, showMode);
         long intoMillis = uptimeMillis - cueFrom, lengthMillis = cueEndsAt - cueFrom;
         Phase phase = playing == null

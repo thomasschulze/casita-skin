@@ -21,7 +21,7 @@ final class LegsRenderer {
     /** The leg's thickness, the sock's length up the leg, and the shoe's rim. */
     static final float LEG_WIDTH = 0.045f, SOCK_LENGTH = 0.045f, RIM = 0.008f;
     /** Hip to ankle with the house standing on flat feet: a shorter reach bends the knee. */
-    static final float LEG_LENGTH = Legs.STANDING_HEIGHT + Legs.HIP_UP - ANKLE_UP * SHOE_HEIGHT;
+    static final float LEG_LENGTH = Legs.liftAt(1) + Legs.HIP_UP - ANKLE_UP * SHOE_HEIGHT;
 
     /** Draws {@code legs} in {@code legColor} under the house's {@code body}, reaching up to their hips in it. */
     void draw(Painter painter, Legs legs, BodyFrame body, int legColor) {

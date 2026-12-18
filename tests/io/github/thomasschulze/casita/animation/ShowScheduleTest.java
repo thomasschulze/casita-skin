@@ -252,7 +252,9 @@ public final class ShowScheduleTest {
         assert schedule.cueAt(first).trick().musicRole().dances() : "a dance follows";
     }
 
-    /** The show mode changes in the very cue an act ends: the rest after it is drawn once, from the act's end. */
+    /**
+     * The show mode changes in the very cue an act or a rest ends: the rest that follows is drawn once, from that end.
+     */
     static void aShowModeChangeAsAnActEndsDrawsOneRest() {
         ShowSchedule schedule = schedule(16, program(5000, Trick.WINK));
         long found = nextActAt(schedule, 0);
@@ -271,6 +273,14 @@ public final class ShowScheduleTest {
         later.setNightRest(true);
         later.cueAt(end - 5);
         assert later.cueAt(end + 5).lengthMillis() == cue.lengthMillis() : "one draw, the same rest";
+
+        // A rest ends as the night rest begins, and the wink may not play at night: the next rest, drawn once, follows on.
+        ShowSchedule resting = schedule(16, program(5000, Trick.WINK));
+        long restEnds = resting.cueAt(0).lengthMillis();
+        assert resting.cueAt(restEnds - 10).isRest();
+        resting.setNightRest(true);
+        ShowSchedule.Cue next = resting.cueAt(restEnds + 5);
+        assert next.isRest() && next.intoMillis() == 5 : "the next rest starts as the last ends: " + next.intoMillis() + " ms into it";
     }
 
     static void anActPlaysToItsEndWhenTheKindOfShowChanges() {
