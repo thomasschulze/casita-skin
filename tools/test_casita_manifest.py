@@ -129,7 +129,7 @@ class ManifestTests(unittest.TestCase):
         """The mode's title is the one on-screen string in Java; the manifest and the install steps must use it."""
         title = java_constant('screensaver/ShowScreensaver.java', 'TITLE')
         self.assertIn(title, self.manifest['description'])
-        listed = f"**{title} ({self.manifest['name']})**"
+        listed = f"**{title}** under **Screensaver > Screensaver mode**"
         self.assertIn(listed, (ROOT / 'README.md').read_text(encoding='utf-8'), 'the README names the mode as KS lists it')
 
     def test_reads_the_tool_lines_for_the_result_panel(self):

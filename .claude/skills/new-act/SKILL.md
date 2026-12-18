@@ -1,6 +1,6 @@
 ---
 name: new-act
-description: Add a new act to the Casita screensaver show (Casita Show), wired through Trick, the manifest switch, README and manifest text, tests, the preview and a minor version bump. Use when asked for a new act, trick or performance of the house in the screensaver.
+description: Add a new act to the Casita screensaver, wired through Trick, the manifest switch, README and manifest text, tests, the preview and a minor version bump. Use when asked for a new act, trick or performance of the house in the screensaver.
 argument-hint: "<Name> – <what the house does>"
 ---
 
@@ -103,7 +103,7 @@ up from `Trick.values()` by itself.
 
 ## 9. Commit
 
-Title with the new version: `Casita Show: <Title> (<version>)`. Body: a short paragraph describing
+Title with the new version: `Screensaver: <Title> (<version>)`. Body: a short paragraph describing
 what the house does, the new switch `act<Name>` (on by default) and what the tests measure. Follow the session's
 attribution rules for trailers.
 

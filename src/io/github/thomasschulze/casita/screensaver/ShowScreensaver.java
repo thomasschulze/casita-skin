@@ -5,7 +5,7 @@ import me.jxl.kiosk.plugins.OverlayFactory;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
- * Offers the house's show as a screensaver mode. KS lists it as "Casita Show (Casita)", owns when it shows and
+ * Offers the house's show as a screensaver mode. KS lists it as "Casita", owns when it shows and
  * removes it when the plugin stops. Throughout, Show names the screensaver: what the house does (ShowAnimator,
  * ShowFrame) and the picture of it (ShowScene).
  */
@@ -13,7 +13,7 @@ public final class ShowScreensaver {
     /** The renderer's key. KS stores the mode as plugin:casita-skin:casita. */
     static final String KEY = "casita";
     /** The mode's name in KS's screensaver list: the only text the plugin's code shows; all other texts live in the manifest. */
-    static final String TITLE = "Casita Show";
+    static final String TITLE = "Casita";
 
     private ShowScreensaver() {}
 

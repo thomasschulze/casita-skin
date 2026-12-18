@@ -57,7 +57,7 @@ entirely in code. README.md is the user-facing spec; read the relevant section b
   screensaver list; log notes stay next to the code that writes them.
 - Every source file starts with `// SPDX-License-Identifier: Apache-2.0`.
 - Commit title: short summary, with the new version in parentheses when it changes, e.g.
-  `Casita Show: Ollie on a skateboard (2.3.0)`. Body explains the behaviour in prose.
+  `Screensaver: Ollie on a skateboard (2.3.0)`. Body explains the behaviour in prose.
 - Small, single-purpose classes named for what they are (`StepAside`, `SunFeed`, `WeatherTint`).
 
 ## Versioning

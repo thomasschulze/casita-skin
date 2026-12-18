@@ -48,7 +48,7 @@ has a thumbnail: Kiosk Satellite then shows no picture.
 
 ## Screensaver
 
-The **Casita Show** shows Casita at the same size and in the same way as the voice skin in full screen, floating in
+The **Casita** screensaver shows the house at the same size and in the same way as the voice skin in full screen, floating in
 its color as it does there, in front of a sky that follows the sun (see [Day and night](#day-and-night)): by day light
 blue with the sun, by night dark with twinkling stars and a crescent moon, and in between the colors of dawn, sunrise,
 sunset and dusk. Sun and moon are the same size; the moon and the high sun stand at the same spot in the top right, as
@@ -73,7 +73,7 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | Ollie | jumps onto a skateboard, rolls happily to the left and back, crouches and pops an ollie: board and house tip nose up and jump high into the air together, the board as if glued to it, and level out again at the top; Casita lands squashed, winks with a grin, hops off, and the board rolls away to the left |
 | Dance party | only while music plays: 16 seconds of eight different moves, two seconds each at 120 beats a minute, while music notes rise: a step touch to both sides, a low twist with a round "ooh", a spin about its own axis until it is only a sliver, a moonwalk gliding backwards to the left, two jumps with big eyes, rocking out with a squash on every beat, a slow lean far to the right and left, and as the finale a crouch and a high leap with golden sparkles, landing in a pose with a wink and a grin |
 
-![Casita Show, winking](docs/screensaver.webp)
+![Casita screensaver, winking](docs/screensaver.webp)
 
 Against burn-in, the whole of Casita sways very slowly a little to the left and right, and the stars drift across once
 every ten minutes. Sun and moon stay in place, the sun apart from its slow climb and descent, but sway barely noticeably, and at random times, every 12 to 48 seconds
@@ -81,7 +81,7 @@ and every 30 on average, they move more visibly for 4 seconds: the sun turns its
 its glow swell; the crescent moon rocks back and forth and grows a little. For more protection, also turn on the
 screensaver's pixel shift in Kiosk Satellite.
 
-Select it under **Screensaver > Screensaver mode** as **Casita Show (Casita)**, also in a schedule entry. As always,
+Select **Casita** under **Screensaver > Screensaver mode**, also in a schedule entry. As always,
 Kiosk Satellite decides when it starts, how bright it is and what ends it; widgets and At a Glance sit on top
 of it as usual. Whether the sky is day or night depends on the time of day, not on the theme.
 
@@ -256,7 +256,7 @@ manually as described below.
 3. Review the plugin, choose **Trust and install** and turn it on.
 
 Then choose the skin **Casita** under **Voice Satellite > Appearance > Skin for assistant 1** (or 2) and the
-**Casita Show (Casita)** under **Screensaver > Screensaver mode**. Kiosk Satellite does not update plugins on its own:
+screensaver **Casita** under **Screensaver > Screensaver mode**. Kiosk Satellite does not update plugins on its own:
 for a new version, open the repository in the preview again and install the new release; your settings are kept.
 
 ### As a ZIP (for testing)
