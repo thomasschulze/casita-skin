@@ -51,13 +51,29 @@ public final class CasitaRendererTest {
         bodyFramePlacesPointsWhereItDrawsThem();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
+        aFlatHouseIsFilledOnceAndALitOneGetsItsRim();
         mixesColors();
         System.out.println("CasitaRendererTest passed");
     }
 
+    /** Without a soft light the body is one fill, as it always was; with one, the rim goes over it in the light's color. */
+    static void aFlatHouseIsFilledOnceAndALitOneGetsItsRim() {
+        CasitaStyle flat = CasitaStyle.of(0xFF112233);
+        FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
+        HouseLight light = HouseLight.toward(1, -1, 0xFFFFEEDD, 0.5f);
+        Recorder recorder = new Recorder();
+        new CasitaRenderer().draw(recorder, Pose.NEUTRAL, flat, fit, light);
+        assert recorder.calls.get(0).equals("outline FF112233") && !recorder.calls.get(1).startsWith("outline") : "the flat look is untouched";
+        recorder = new Recorder();
+        new CasitaRenderer().draw(recorder, Pose.NEUTRAL, flat.withSoftLight(true), fit, light);
+        assert recorder.calls.get(0).equals("outline FF112233") : "the body first";
+        assert recorder.calls.get(1).equals("outline " + Recorder.hex(light.rimColor(0xFF112233))) : "then the rim: " + recorder.calls.get(1);
+        assert !flat.withSoftLight(true).withSoftLight(false).hasSoftLight() && flat.withSoftLight(false) == flat;
+    }
+
     static void drawsEachPart() {
         CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
 
         Recorder neutral = new Recorder();
         renderer.draw(neutral, Pose.NEUTRAL, style, 100, 100, 50);
@@ -82,7 +98,7 @@ public final class CasitaRendererTest {
 
     static void drawsTheScreensaversExtras() {
         CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
 
         Recorder winking = new Recorder();
         renderer.draw(winking, Pose.NEUTRAL.toBuilder().wink(1).build(), style, 0, 0, 10);
@@ -101,7 +117,7 @@ public final class CasitaRendererTest {
 
     static void drawsTheWeathersMoods() {
         CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
         String feature = Recorder.hex(CasitaStyle.FEATURE_COLOR);
 
         Recorder sad = new Recorder();
@@ -130,7 +146,7 @@ public final class CasitaRendererTest {
 
     static void drawsAmazementStrainAndIdeas() {
         CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
 
         Recorder wow = new Recorder();
         renderer.draw(wow, Pose.NEUTRAL.toBuilder().sparkles(1, 0.5f).build(), style, 0, 0, 10);
@@ -202,7 +218,7 @@ public final class CasitaRendererTest {
      */
     static void everyAccentStaysInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
         Recorder neutral = new Recorder();
         renderer.draw(neutral, Pose.NEUTRAL, style, 0, 0, 1);
@@ -230,7 +246,7 @@ public final class CasitaRendererTest {
     /** The board shows its maple edge upright, its bright bottom and its grip tape on its sides, and four wheels; none without one. */
     static void drawsTheSkateboard() {
         CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
         Recorder upright = new Recorder();
         renderer.draw(upright, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0)).build(), style, 0, 0, 10);
         assert inColor(upright, "line", CasitaStyle.BOARD_EDGE) == 3 && inColor(upright, "oval", CasitaStyle.BOARD_WHEEL) == 4 : upright.calls;
@@ -256,7 +272,7 @@ public final class CasitaRendererTest {
      */
     static void drawsTheLegs() {
         CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
         Pose standing = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1))
                 .legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build();
         Recorder recorder = new Recorder();
@@ -303,7 +319,7 @@ public final class CasitaRendererTest {
     /** Upright the wheels stand on the floor; turning through a kickflip and rolled aside, the board stays in the figure's room. */
     static void skateboardStaysInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
         Extent resting = new Extent();
         renderer.draw(resting, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0)).build(), style, 0, 0, 1);
         assert Math.abs(resting.bottom - CasitaGeometry.FLOOR_Y) < 1e-4f : "on its wheels on the floor: " + resting.bottom;
@@ -362,7 +378,7 @@ public final class CasitaRendererTest {
     /** Riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
     static void skateboardActsStayInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
         for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK}) {
             for (ShowFrame frame : new ActStage(trick, new Random(4), 16).act()) {
@@ -396,7 +412,7 @@ public final class CasitaRendererTest {
         }
 
         Recorder fitted = new Recorder();
-        new CasitaRenderer().draw(fitted, Pose.NEUTRAL, CasitaStyle.withBodyColor(0xFF000000), wide);
+        new CasitaRenderer().draw(fitted, Pose.NEUTRAL, CasitaStyle.of(0xFF000000), wide);
         assert near(fitted.firstX, wide.centerX()) && near(fitted.firstY, wide.centerY() + CasitaGeometry.FLOOR_Y * wide.houseWidth());
     }
 
@@ -421,7 +437,7 @@ public final class CasitaRendererTest {
         assert Colors.mix(0xFF000000, 0xFFFFFFFF, 0.5f) == 0xFF808080;
         assert Colors.mix(0x00102030, 0xFF102030, 1) == 0xFF102030;
         assert Colors.fade(0xFF123456, 0) == 0x00123456;
-        assert CasitaStyle.withBodyColor(0xFF112233).bodyColorAt(1) == CasitaStyle.SLEEPING_BODY_COLOR;
+        assert CasitaStyle.of(0xFF112233).bodyColorAt(1) == CasitaStyle.SLEEPING_BODY_COLOR;
     }
 
     static boolean near(float a, float b) { return Math.abs(a - b) < 1e-3f; }

@@ -9,18 +9,31 @@ public final class CasitaRenderer {
     private final AccentRenderer accents = new AccentRenderer();
     private final SkateboardRenderer skateboard = new SkateboardRenderer();
     private final LegsRenderer legs = new LegsRenderer();
+    private final RimLight rim = new RimLight();
 
-    /** Draws the house where {@code fit} places it, such as {@code FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING)}. */
+    /**
+     * Draws the house where {@code fit} places it, such as {@code FigureFit.within(0, 0, width, height,
+     * FigureFit.FULL_SCREEN_PADDING)}. If the style has a soft light, it comes from the top right.
+     */
     public void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit) {
-        draw(painter, pose, style, fit.centerX(), fit.centerY(), fit.houseWidth());
+        draw(painter, pose, style, fit, HouseLight.TOP_RIGHT);
+    }
+
+    /** Draws the house where {@code fit} places it. If the style has a soft light, it is {@code light}. */
+    void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, HouseLight light) {
+        paint(painter, pose, style, fit.centerX(), fit.centerY(), fit.houseWidth(), light);
     }
 
     /**
      * Draws the house with its middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide, leaving out
      * the room the figure's accents need. The pose's lean, squash and stretch turn around the middle of the floor,
-     * so the house stays planted while it moves.
+     * so the house stays planted while it moves. If the style has a soft light, it comes from the top right.
      */
     public void draw(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth) {
+        paint(painter, pose, style, centerX, centerY, houseWidth, HouseLight.TOP_RIGHT);
+    }
+
+    private void paint(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth, HouseLight light) {
         int body = style.bodyColorAt(pose.sleepiness());
         // The board goes under the house and keeps level while the house leans, squashes and stretches on it.
         if (pose.skateboard().showing()) skateboard.draw(painter, pose.skateboard(), centerX, centerY, houseWidth);
@@ -29,7 +42,8 @@ public final class CasitaRenderer {
         if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, style.legColorAt(pose.sleepiness()));
         painter.save();
         frame.enter(painter);
-        painter.fillOutline(CasitaGeometry.HOUSE, body);
+        if (style.hasSoftLight()) rim.fill(painter, frame, body, light);
+        else painter.fillOutline(CasitaGeometry.HOUSE, body);
         face.draw(painter, pose, style.featureColor());
         accents.draw(painter, pose, body);
         painter.restore();

@@ -34,6 +34,8 @@ tests = [
     'io.github.thomasschulze.casita.animation.SkyBodyMotionTest',
     'io.github.thomasschulze.casita.animation.SunPositionTest',
     'io.github.thomasschulze.casita.render.CasitaRendererTest',
+    'io.github.thomasschulze.casita.render.RimLightTest',
+    'io.github.thomasschulze.casita.render.SkyLightTest',
     'io.github.thomasschulze.casita.render.ShowSceneTest',
     'io.github.thomasschulze.casita.render.PanelClearanceTest',
     'io.github.thomasschulze.casita.screensaver.ShowScreensaverTest',

@@ -14,15 +14,19 @@ public final class SkinSettings {
      * published under that key, so the key stays.
      */
     public static final String BODY_MOTION_KEY = "gestures";
-    /** No house color, so the drawing's own, and body motion on: what an empty settings map gives. */
+    /** The manifest key of the soft light switch: a rim of light on the house in the voice skin and the screensaver. */
+    public static final String SOFT_LIGHT_KEY = "softLight";
+    /** No house color, so the drawing's own, body motion and the soft light on: what an empty settings map gives. */
     public static final SkinSettings DEFAULT = from(Collections.<String, Object>emptyMap());
 
     private final OptionalInt houseColor;
     private final boolean bodyMotionEnabled;
+    private final boolean softLightEnabled;
 
-    private SkinSettings(OptionalInt houseColor, boolean bodyMotionEnabled) {
+    private SkinSettings(OptionalInt houseColor, boolean bodyMotionEnabled, boolean softLightEnabled) {
         this.houseColor = houseColor;
         this.bodyMotionEnabled = bodyMotionEnabled;
+        this.softLightEnabled = softLightEnabled;
     }
 
     /**
@@ -31,7 +35,8 @@ public final class SkinSettings {
      */
     public static SkinSettings from(Map<String, Object> settings) {
         if (settings == null) return DEFAULT;
-        return new SkinSettings(color(settings.get(HOUSE_COLOR_KEY)), !Boolean.FALSE.equals(settings.get(BODY_MOTION_KEY)));
+        return new SkinSettings(color(settings.get(HOUSE_COLOR_KEY)), !Boolean.FALSE.equals(settings.get(BODY_MOTION_KEY)),
+                !Boolean.FALSE.equals(settings.get(SOFT_LIGHT_KEY)));
     }
 
     /** The house's color as opaque ARGB, or empty when none is set and the drawing's default applies. */
@@ -39,6 +44,9 @@ public final class SkinSettings {
 
     /** Whether the house moves its body: hop, lean, sway, nod and breathing. The face always moves. */
     public boolean isBodyMotionEnabled() { return bodyMotionEnabled; }
+
+    /** Whether a soft light gives the house a rim of light, in the voice skin and the screensaver; off is the flat look. */
+    public boolean isSoftLightEnabled() { return softLightEnabled; }
 
     private static OptionalInt color(Object value) {
         if (!(value instanceof String) || !((String) value).matches("#[0-9A-Fa-f]{6}")) return OptionalInt.empty();

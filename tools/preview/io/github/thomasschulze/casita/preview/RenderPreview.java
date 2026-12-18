@@ -46,7 +46,10 @@ import javax.imageio.ImageIO;
  */
 public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
-    private static final CasitaStyle STYLE = CasitaStyle.withBodyColor(CasitaStyle.DEFAULT_BODY_COLOR);
+    /** The house as users see it by default: its own blue, with the soft light on. */
+    private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
+    /** The flat house, the original look, for the plugin icon. */
+    private static final CasitaStyle FLAT_STYLE = STYLE.withSoftLight(false);
     private static final ShowScene SHOW = new ShowScene();
     /** The screensaver's seed for the GIF, its rests and the acts it plays, and how many acts the GIF shows. */
     private static final long SHOW_SEED = 7;
@@ -416,11 +419,11 @@ public final class RenderPreview {
         return screen(640, 400, pose.withoutBodyMotion(), false);
     }
 
-    /** 256 by 256, the smiling house on a transparent background. */
+    /** 256 by 256, the smiling house on a transparent background, flat, as the plugin's mark. */
     private static BufferedImage icon() {
         BufferedImage image = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
-        RENDERER.draw(new Java2DPainter(g), Pose.NEUTRAL, STYLE, 128, 128, 210);
+        RENDERER.draw(new Java2DPainter(g), Pose.NEUTRAL, FLAT_STYLE, 128, 128, 210);
         g.dispose();
         return image;
     }
