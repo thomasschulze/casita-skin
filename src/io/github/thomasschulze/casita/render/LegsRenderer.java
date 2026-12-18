@@ -23,17 +23,13 @@ final class LegsRenderer {
     /** Hip to ankle with the house standing on flat feet: a shorter reach bends the knee. */
     static final float LEG_LENGTH = Legs.STANDING_HEIGHT + HIP_INSET - ANKLE_UP * SHOE_HEIGHT;
 
-    /**
-     * Draws {@code legs} in {@code legColor}, reaching up to their hips in {@code body}, under the house drawn with its
-     * middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide.
-     */
-    void draw(Painter painter, Legs legs, BodyFrame body, int legColor, float centerX, float centerY, float houseWidth) {
+    /** Draws {@code legs} in {@code legColor} under the house's {@code body}, reaching up to their hips in it. */
+    void draw(Painter painter, Legs legs, BodyFrame body, int legColor) {
         float seen = Easing.clamp01(legs.visibility());
         float ahead = legs.facing() < 0 ? -1 : 1;
         float shoeLength = SHOE_LENGTH * Math.max(Math.abs(legs.facing()), SHOE_FRONT_SHARE) * (0.6f + 0.4f * seen);
         painter.save();
-        painter.translate(centerX, centerY);
-        painter.scale(houseWidth, houseWidth);
+        body.enterScene(painter);
         Shoe left = new Shoe(legs.left(), ahead, shoeLength), right = new Shoe(legs.right(), ahead, shoeLength);
         int color = Colors.fade(legColor, seen);
         new Leg(body, -1, left, ahead, seen).draw(painter, color, seen);
@@ -56,9 +52,10 @@ final class LegsRenderer {
         final float hipX, hipY, kneeX, kneeY, ankleX, ankleY;
 
         Leg(BodyFrame body, int side, Shoe shoe, float ahead, float seen) {
-            float across = Legs.hipX(side, body.scaleX()), down = -HIP_INSET * body.scaleY();
-            hipX = body.x(across, down);
-            hipY = body.y(across, down);
+            // Where Legs.hipX puts the hip, on the body as it squashes and stretches, a little up under the floor.
+            float bodyX = side * Legs.HIP_X;
+            hipX = body.sceneX(bodyX, HIP_INSET);
+            hipY = body.sceneY(bodyX, HIP_INSET);
             ankleX = shoe.ankleX;
             ankleY = shoe.ankleY;
             float dx = ankleX - hipX, dy = ankleY - hipY;

@@ -3,8 +3,7 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * One of the two feet the house stands on while it dances on its legs (see {@link Legs}): where its shoe stands on the
- * floor, sideways in house widths, and how far its heel is up. On {@link Legs} the place counts from the house's
- * resting middle; while a step works it out (see {@link MoonwalkStep}) it counts from the foot's own hip. Immutable.
+ * floor, sideways in house widths from the house's resting middle, and how far its heel is up. Immutable.
  */
 public final class Foot {
     /** A flat foot right under the house's resting middle. */

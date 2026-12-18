@@ -25,10 +25,10 @@ public final class CasitaRenderer {
         // The board goes under the house and keeps level while the house leans, squashes and stretches on it.
         if (pose.skateboard().showing()) skateboard.draw(painter, pose.skateboard(), centerX, centerY, houseWidth);
         // The legs go behind the house, their tops hidden under its floor.
-        BodyFrame frame = new BodyFrame(pose);
-        if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, style.legColorAt(pose.sleepiness()), centerX, centerY, houseWidth);
+        BodyFrame frame = new BodyFrame(pose, centerX, centerY, houseWidth);
+        if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, style.legColorAt(pose.sleepiness()));
         painter.save();
-        frame.enter(painter, centerX, centerY, houseWidth);
+        frame.enter(painter);
         painter.fillOutline(CasitaGeometry.HOUSE, body);
         face.draw(painter, pose, style.featureColor());
         accents.draw(painter, pose, body);

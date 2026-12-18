@@ -28,38 +28,38 @@ final class MoonwalkStep {
         this.facing = facing;
     }
 
-    /** How far the house has glided {@code into} beats into the glide: backwards, against the way it faces. */
-    float glided(float into) { return -facing * LENGTH * into; }
+    /** How far the house has glided {@code intoBeats} into the glide, signed: backwards, against the way it faces. */
+    float glidedAt(float intoBeats) { return -facing * LENGTH * intoBeats; }
 
-    /** How far the house has glided by the end of the glide. */
-    float glidedAll() { return glided(beats); }
+    /** How far the house glides over the whole glide, signed as {@link #glidedAt}. */
+    float glideDistance() { return glidedAt(beats); }
 
     /**
-     * The foot on {@code side} (-1 left, 1 right) {@code into} beats into the glide, its place counted from its own
-     * hip: the planted foot, up on its toe, moves forward from half a step behind to half a step ahead as the house
-     * glides back over it, while the sliding foot goes flat the other way.
+     * Where the foot on {@code side} (-1 left, 1 right) steps {@code intoBeats} into the glide, from its own hip: the
+     * planted foot, up on its toe, moves forward from half a step behind to half a step ahead as the house glides back
+     * over it, while the sliding foot goes flat the other way.
      */
-    Foot foot(int side, float into) {
-        boolean planted = planted(side, into);
-        float intoBeat = Easing.fraction(into);
+    Stride strideAt(int side, float intoBeats) {
+        boolean planted = planted(side, intoBeats);
+        float intoBeat = Easing.fraction(intoBeats);
         float along = planted ? intoBeat - 0.5f : 0.5f - intoBeat;
         float swap = Easing.smooth(intoBeat / SWAP_BEATS);
-        float lift = planted ? swap : into < 1 ? 0 : 1 - swap;
-        return Foot.of(facing * LENGTH * along * settled(into), lift * Easing.smooth((beats - into) / SWAP_BEATS));
+        float lift = planted ? swap : intoBeats < 1 ? 0 : 1 - swap;
+        return new Stride(facing * LENGTH * along * settled(intoBeats), lift * Easing.smooth((beats - intoBeats) / SWAP_BEATS));
     }
 
     /** How far the house dips, 0 to 1, as the heels swap at the start of each beat. */
-    float dip(float into) { return Easing.bump(Easing.fraction(into) / SWAP_BEATS); }
+    float dipAt(float intoBeats) { return Easing.bump(Easing.fraction(intoBeats) / SWAP_BEATS); }
 
     /** Whether the foot on {@code side} is the planted one: the foot behind on the first beat, then every other beat. */
-    private boolean planted(int side, float into) {
+    private boolean planted(int side, float intoBeats) {
         boolean behind = side == (facing < 0 ? 1 : -1);
-        boolean evenBeat = ((int) Math.floor(into) & 1) == 0;
+        boolean evenBeat = ((int) Math.floor(intoBeats) & 1) == 0;
         return behind == evenBeat;
     }
 
     /** 1 through the glide, falling in and out over {@link #SWAP_BEATS} at either end, so the feet start and end under their hips. */
-    private float settled(float into) {
-        return Math.min(Easing.smooth(into / SWAP_BEATS), Easing.smooth((beats - into) / SWAP_BEATS));
+    private float settled(float intoBeats) {
+        return Math.min(Easing.smooth(intoBeats / SWAP_BEATS), Easing.smooth((beats - intoBeats) / SWAP_BEATS));
     }
 }

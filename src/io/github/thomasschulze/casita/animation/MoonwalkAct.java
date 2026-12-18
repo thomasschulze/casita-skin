@@ -32,10 +32,10 @@ final class MoonwalkAct implements Act {
 
     @Override public void shape(long ms, Pose.Builder pose) {
         float on = Easing.window(ms, DURATION_MS, LEGS_OUT_MS, LEGS_IN_MS);
-        float beats = (ms - ROUTE_AT_MS) / (float) DanceBeat.BEAT_MS;
-        ROUTE.carry(beats, on, pose);
+        float intoBeats = (ms - ROUTE_AT_MS) / (float) DanceBeat.BEAT_MS;
+        ROUTE.carry(intoBeats, on, pose);
         // Eyes shut with a round "ooh" as it spins and stands on its toes.
-        float eyesShut = ROUTE.flourish(beats);
+        float eyesShut = ROUTE.flourish(intoBeats);
         pose.eyeSmile(Math.max(pose.eyeSmile(), 0.5f * on * (1 - eyesShut)));
         pose.eyeOpenness(Easing.mix(pose.eyeOpenness(), 0, eyesShut));
         if (eyesShut > 0.5f) pose.mouth(MouthShape.OPEN).mouthOpenness(0.45f).mouthWidth(0.5f);

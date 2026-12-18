@@ -56,9 +56,13 @@ public final class Legs {
 
     /**
      * Where the leg on {@code side} (-1 left, 1 right, as seen on screen) joins the floor, sideways from the floor's
-     * middle, for a house squashed or stretched to {@code scaleX} of its width and before it leans.
+     * middle, for a house squashed or stretched to {@code scaleX} of its width and before it leans. The drawing puts the
+     * tops of the legs at {@code side * HIP_X} in the body, which comes to the same place.
      */
-    public static float hipX(int side, float scaleX) { return side * HIP_X * scaleX; }
+    public static float hipX(int side, float scaleX) {
+        if (side != -1 && side != 1) throw new IllegalArgumentException("side must be -1 or 1, was " + side);
+        return side * HIP_X * scaleX;
+    }
 
     @Override public boolean equals(Object other) {
         if (!(other instanceof Legs)) return false;
