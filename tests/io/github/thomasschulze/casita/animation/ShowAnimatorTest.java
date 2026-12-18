@@ -27,6 +27,14 @@ public final class ShowAnimatorTest {
         ponderStrainsUntilTheBulbLights();
         kickflipRidesAndFlipsTheBoard();
         ollieLeapsWithTheBoardUnderItsFeet();
+        dancePartyDancesEveryMoveOfItsRoutine();
+        danceMovesLeaveThePoseAloneAtNoStrength();
+        withMusicItPlaysOnlyTheDances();
+        musicStartingDuringARestCutsTheRestShort();
+        aDanceUnderWayEndsWhenTheMusicStops();
+        withoutDancesMusicChangesNothing();
+        theNightRestSleepsThroughTheMusic();
+        bopsToTheMusicBetweenTheActsWithoutJumps();
         atNightItMostlySleeps();
         nightFallsAndDayBreaksSmoothly();
         nightFallingOrEndingDuringAnActCountsFromItsEnd();
@@ -121,7 +129,8 @@ public final class ShowAnimatorTest {
             frame.trick().ifPresent(played::add);
         }
         assert !played.contains(Trick.SHOOTING_STAR) : "no wishing on a star the day sky does not show";
-        assert played.size() == Trick.values().length - 1 : "every other act plays by day: " + played;
+        assert !played.contains(Trick.DANCE_PARTY) : "no dance party without music";
+        assert played.size() == Trick.values().length - 2 : "every other act plays by day: " + played;
 
         ShowAnimator onlyStars = new ShowAnimator(new Random(8));
         onlyStars.setProgram(new ShowProgram(EnumSet.of(Trick.SHOOTING_STAR), 5000));
@@ -142,10 +151,11 @@ public final class ShowAnimatorTest {
         }
     }
 
-    /** Drives one act from start to end and returns its frames. */
+    /** Drives one act from start to end and returns its frames; an act that needs music plays to music, which stops at its end. */
     static List<ShowFrame> play(Trick trick) {
         ShowAnimator animator = new ShowAnimator(new Random(6));
         animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
+        animator.setMusicPlaying(trick.musicRole().needsMusic());
         List<ShowFrame> frames = new ArrayList<>();
         long ms = 0;
         while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
@@ -154,6 +164,7 @@ public final class ShowAnimatorTest {
             frames.add(frame);
             ms += 16;
         }
+        animator.setMusicPlaying(false);
         // One more second of rest, to see it settle.
         for (long end = ms + 1000; ms < end; ms += 16) frames.add(animator.frameAt(ms));
         return frames;
@@ -365,6 +376,212 @@ public final class ShowAnimatorTest {
         assert lookedUp : "looks up with big eyes while it leaps";
         assert mostWink > 0.95f : "and winks when it has landed";
         assert Trick.OLLIE.settingsKey().equals("actOllie") && !Trick.OLLIE.playsDuringNightRest() && !Trick.OLLIE.needsNightSky();
+    }
+
+    static void dancePartyDancesEveryMoveOfItsRoutine() {
+        Act party = Trick.DANCE_PARTY.act();
+        assert party.durationMillis() == 8 * 2000 && DancePartyAct.ROUTINE.size() == 8 : "eight moves of four beats at 120 a minute";
+        assert EnumSet.copyOf(DancePartyAct.ROUTINE).equals(EnumSet.allOf(DanceMove.class)) : "every move once";
+        assert DancePartyAct.ROUTINE.get(DancePartyAct.ROUTINE.size() - 1) == DanceMove.FINALE : "the finale comes last";
+        java.util.Map<DanceMove, float[]> seen = new java.util.EnumMap<>(DanceMove.class);
+        for (DanceMove move : DanceMove.values()) {
+            // lowest offset x, highest offset x, highest lift, largest lean, narrowest width, lowest height, sparkles, wink, notes
+            seen.put(move, new float[] {0, 0, 0, 0, 1, 1, 0, 0, 0});
+        }
+        for (long ms = 0; ms <= party.durationMillis(); ms += 10) {
+            Pose.Builder builder = Pose.NEUTRAL.toBuilder();
+            party.shape(ms, builder);
+            Pose p = builder.build();
+            float[] s = seen.get(DancePartyAct.ROUTINE.get(DancePartyAct.moveIndexAt(ms)));
+            s[0] = Math.min(s[0], p.offsetX());
+            s[1] = Math.max(s[1], p.offsetX());
+            s[2] = Math.max(s[2], -p.offsetY());
+            s[3] = Math.max(s[3], Math.abs(p.tilt()));
+            s[4] = Math.min(s[4], p.scaleX());
+            s[5] = Math.min(s[5], p.scaleY());
+            s[6] = Math.max(s[6], p.sparkles().visibility());
+            s[7] = Math.max(s[7], p.wink());
+            s[8] = Math.max(s[8], p.notes().visibility());
+            assert Math.abs(p.scaleX()) >= DanceMove.SPIN_MIN_WIDTH - 1e-4f : "never quite edge-on: " + p.scaleX() + " at " + ms;
+            assert Math.abs(p.offsetX()) < 0.1f && p.offsetY() > -0.17f && Math.abs(p.tilt()) < 20 : "stays in its frame at " + ms;
+        }
+        assert seen.get(DanceMove.STEP_TOUCH)[0] < -0.06f && seen.get(DanceMove.STEP_TOUCH)[1] > 0.06f : "steps to both sides";
+        assert seen.get(DanceMove.TWIST)[3] > 12 && seen.get(DanceMove.TWIST)[5] < 0.96f : "twists low";
+        assert seen.get(DanceMove.SPIN)[4] < 0 : "turns all the way round, mirror side to the front";
+        assert seen.get(DanceMove.MOONWALK)[0] < -0.08f && seen.get(DanceMove.MOONWALK)[1] < 0.01f : "glides back to the left";
+        assert seen.get(DanceMove.JUMP)[2] > 0.1f : "jumps: " + seen.get(DanceMove.JUMP)[2];
+        assert seen.get(DanceMove.ROCK_OUT)[5] < 0.93f : "squashes hard on the beat";
+        assert seen.get(DanceMove.LEAN)[3] > 16 : "leans far over";
+        float[] finale = seen.get(DanceMove.FINALE);
+        assert finale[2] > 0.14f && finale[6] > 0.8f && finale[7] > 0.9f : "leaps with sparkles and winks: " + Arrays.toString(finale);
+        for (DanceMove move : DanceMove.values()) {
+            assert seen.get(move)[8] > 0.99f : "notes rise all along: " + move;
+            if (move != DanceMove.FINALE) assert seen.get(move)[6] < 0.01f && seen.get(move)[7] < 0.01f : "only the finale sparkles and winks: " + move;
+        }
+        assert Trick.DANCE_PARTY.settingsKey().equals("actDanceParty") && Trick.DANCE_PARTY.musicRole() == MusicRole.DANCE_ONLY_TO_MUSIC;
+        assert !Trick.DANCE_PARTY.playsDuringNightRest() && !Trick.DANCE_PARTY.needsNightSky();
+        for (Trick trick : Trick.values()) {
+            assert trick.musicRole().needsMusic() == (trick == Trick.DANCE_PARTY) : trick;
+            assert trick.musicRole().dances() == (trick == Trick.DANCE || trick == Trick.DANCE_PARTY) : trick;
+        }
+    }
+
+    static void danceMovesLeaveThePoseAloneAtNoStrength() {
+        Pose resting = Pose.NEUTRAL.toBuilder().tilt(2).offset(0.01f, -0.02f).look(0.3f, 0.1f).wink(0.4f).sparkles(0.5f, 0.3f).build();
+        for (DanceMove move : DanceMove.values()) {
+            for (float beat = 0; beat <= DanceMove.BEATS_PER_MOVE; beat += 0.05f) {
+                Pose.Builder builder = resting.toBuilder();
+                move.shape(beat, 0, builder);
+                Pose p = builder.build();
+                assert p.tilt() == resting.tilt() && p.offsetX() == resting.offsetX() && p.offsetY() == resting.offsetY() : move + " at " + beat;
+                assert p.scaleX() == 1 && p.scaleY() == 1 && p.lookX() == resting.lookX() && p.eyeSize() == resting.eyeSize() : move + " at " + beat;
+                assert p.mouth() == resting.mouth() && p.eyeOpenness() == resting.eyeOpenness() && p.wink() == resting.wink() : move + " at " + beat;
+                assert p.eyeSmile() == resting.eyeSmile() && p.sparkles().equals(resting.sparkles()) : move + " at " + beat;
+            }
+        }
+    }
+
+    static void withMusicItPlaysOnlyTheDances() {
+        ShowAnimator animator = new ShowAnimator(new Random(11));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
+        animator.setMusicPlaying(true);
+        List<Trick> played = new ArrayList<>();
+        List<Long> rests = new ArrayList<>();
+        Trick previous = null;
+        long restFrom = 0;
+        for (long ms = 0; ms < 10 * 60_000L; ms += 50) {
+            Trick now = animator.frameAt(ms).trick().orElse(null);
+            if (now != null && now != previous) {
+                played.add(now);
+                if (previous == null && restFrom > 0) rests.add(ms - restFrom);
+            }
+            if (now == null && previous != null) restFrom = ms;
+            previous = now;
+        }
+        assert EnumSet.copyOf(played).equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY)) : "only the dances, both: " + played;
+        for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "they take turns: " + played;
+        // A quarter of 15 seconds, give or take 30%.
+        for (long rest : rests) assert rest >= 2600 && rest <= 4950 : "short rests: " + rests;
+
+        ShowProgram program = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
+        assert program.forMusic().tricks().equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY)) && program.forMusic().pauseMillis() == 3750;
+        assert new ShowProgram(EnumSet.allOf(Trick.class), 5000).forMusic().pauseMillis() == 2000 : "at least two seconds";
+        assert new ShowProgram(EnumSet.allOf(Trick.class), 120_000).forMusic().pauseMillis() == 30_000;
+        assert !program.forUsualShow().tricks().contains(Trick.DANCE_PARTY) && program.forUsualShow().tricks().size() == Trick.values().length - 1;
+        assert !program.forNightRest().tricks().contains(Trick.DANCE_PARTY);
+    }
+
+    static void musicStartingDuringARestCutsTheRestShort() {
+        ShowAnimator animator = new ShowAnimator(new Random(12));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 60_000));
+        long ms = 0;
+        for (; ms < 10_000; ms += 16) assert !animator.frameAt(ms).trick().isPresent() : "the first rest lasts 42 seconds or more";
+        animator.setMusicPlaying(true);
+        long musicFrom = ms;
+        Trick first = null;
+        for (; first == null && ms < musicFrom + 60_000; ms += 16) first = animator.frameAt(ms).trick().orElse(null);
+        assert first != null && first.musicRole().dances() : "a dance follows: " + first;
+        assert ms - musicFrom <= 15_000 * 13 / 10 + 50 : "after a rest a quarter as long: " + (ms - musicFrom);
+    }
+
+    static void aDanceUnderWayEndsWhenTheMusicStops() {
+        ShowAnimator animator = new ShowAnimator(new Random(13));
+        animator.setProgram(new ShowProgram(EnumSet.of(Trick.DANCE_PARTY, Trick.WINK), 5000));
+        animator.setMusicPlaying(true);
+        long ms = 0;
+        while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
+        long started = ms;
+        for (long end = ms + Trick.DANCE_PARTY.durationMillis() / 2; ms < end; ms += 16) animator.frameAt(ms);
+        animator.setMusicPlaying(false);
+        for (; ms < started + Trick.DANCE_PARTY.durationMillis() - 16; ms += 16) {
+            assert animator.frameAt(ms).trick().equals(java.util.Optional.of(Trick.DANCE_PARTY)) : "the dance plays to its end";
+        }
+        while (animator.frameAt(ms).trick().isPresent()) ms += 16;
+        assert ms - started <= Trick.DANCE_PARTY.durationMillis() + 16 : "and ends on time";
+        java.util.Set<Trick> after = EnumSet.noneOf(Trick.class);
+        for (long end = ms + 5 * 60_000L; ms < end; ms += 50) animator.frameAt(ms).trick().ifPresent(after::add);
+        assert after.equals(EnumSet.of(Trick.WINK)) : "then no dance party without music: " + after;
+    }
+
+    static void withoutDancesMusicChangesNothing() {
+        ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK, Trick.FLIP), 5000);
+        assert program.forMusic().tricks().isEmpty() && program.forUsualShow() == program;
+        ShowRepertoire repertoire = new ShowRepertoire(program);
+        boolean nightRest = true, noNightRest = false, musicPlaying = true;
+        assert repertoire.modeFor(noNightRest, musicPlaying) == ShowMode.USUAL && repertoire.modeFor(nightRest, musicPlaying) == ShowMode.NIGHT_REST;
+        assert new ShowRepertoire(ShowProgram.DEFAULT).modeFor(noNightRest, musicPlaying) == ShowMode.MUSIC;
+        for (ShowMode mode : ShowMode.values()) assert repertoire.programFor(mode) != null : mode;
+        // The same show with and without music, frame for frame: the same acts at the same times, and no bopping.
+        ShowAnimator music = new ShowAnimator(new Random(14)), silence = new ShowAnimator(new Random(14));
+        music.setProgram(program);
+        silence.setProgram(program);
+        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
+        for (long ms = 0; ms < 5 * 60_000L; ms += 16) {
+            // The music starts and stops now and then, which restarts no rest here.
+            music.setMusicPlaying(ms / 7000 % 2 == 0);
+            ShowFrame a = music.frameAt(ms), b = silence.frameAt(ms);
+            assert a.trick().equals(b.trick()) && a.pose().tilt() == b.pose().tilt() && a.pose().offsetY() == b.pose().offsetY()
+                    : "music changes nothing without a dance: " + ms;
+            a.trick().ifPresent(played::add);
+        }
+        assert played.equals(program.tricks()) : "its acts play on: " + played;
+    }
+
+    static void theNightRestSleepsThroughTheMusic() {
+        ShowAnimator animator = new ShowAnimator(new Random(15));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
+        animator.setNightRest(true);
+        animator.setMusicPlaying(true);
+        ShowAnimator silence = new ShowAnimator(new Random(15));
+        silence.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
+        silence.setNightRest(true);
+        java.util.Set<Trick> played = EnumSet.noneOf(Trick.class);
+        int sleeping = 0, frames = 0;
+        for (long ms = 0; ms < 30 * 60_000L; ms += 50, frames++) {
+            ShowFrame frame = animator.frameAt(ms), quiet = silence.frameAt(ms);
+            assert frame.trick().equals(quiet.trick()) && frame.pose().tilt() == quiet.pose().tilt() && frame.pose().offsetY() == quiet.pose().offsetY()
+                    : "the music changes nothing at night, no bopping either: " + ms;
+            frame.trick().ifPresent(played::add);
+            if (asleep(frame.pose())) sleeping++;
+        }
+        assert sleeping > frames * 0.8f : "mostly asleep: " + sleeping / (float) frames;
+        assert played.equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts: " + played;
+    }
+
+    static void bopsToTheMusicBetweenTheActsWithoutJumps() {
+        MusicBop bop = new MusicBop();
+        for (int i = 0; i < 120; i++) bop.follow(true, 1 / 60f);
+        assert bop.groove() > 0.95f : "in after two seconds: " + bop.groove();
+        Pose.Builder rocked = Pose.NEUTRAL.toBuilder();
+        bop.shape(rocked, DanceBeat.BEAT_MS / 2000f, 1, false);
+        assert rocked.build().tilt() > 0.9f * MusicBop.ROCK_DEGREES && rocked.build().offsetY() < -0.9f * MusicBop.BOUNCE_HOUSE_WIDTHS : "rocks and bounces on the beat";
+        for (boolean asleep : new boolean[] {true, false}) {
+            Pose.Builder still = Pose.NEUTRAL.toBuilder();
+            bop.shape(still, DanceBeat.BEAT_MS / 2000f, asleep ? 1 : 0, asleep);
+            assert still.build().tilt() == 0 && still.build().offsetY() == 0 : "not asleep, and not while an act is in full swing";
+        }
+        for (int i = 0; i < 120; i++) bop.follow(false, 1 / 60f);
+        assert bop.groove() < 0.05f : "out after two seconds: " + bop.groove();
+
+        ShowAnimator animator = new ShowAnimator(new Random(16));
+        animator.setProgram(new ShowProgram(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY), 5000));
+        animator.setMusicPlaying(true);
+        ShowFrame previous = animator.frameAt(0);
+        float steepest = 0, restTilt = 0;
+        int edges = 0;
+        for (long ms = 16; ms < 3 * 60_000L; ms += 16) {
+            ShowFrame frame = animator.frameAt(ms);
+            boolean edge = frame.trick().isPresent() != previous.trick().isPresent();
+            if (edge) edges++;
+            if (edge || !frame.trick().isPresent() && !previous.trick().isPresent()) {
+                steepest = Math.max(steepest, Math.abs(frame.pose().tilt() - previous.pose().tilt()));
+            }
+            if (!frame.trick().isPresent() && ms > 2000) restTilt = Math.max(restTilt, Math.abs(frame.pose().tilt()));
+            previous = frame;
+        }
+        assert edges > 10 : "acts come and go: " + edges;
+        assert steepest < 2 : "no jump between rest and act: " + steepest;
+        assert restTilt > 2.5f : "bops while it rests: " + restTilt;
     }
 
     static void ponderStrainsUntilTheBulbLights() {

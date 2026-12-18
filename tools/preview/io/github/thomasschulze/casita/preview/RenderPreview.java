@@ -91,10 +91,11 @@ public final class RenderPreview {
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
     }
 
-    /** A program of one act with short rests, to find that act quickly. */
+    /** A program of one act with short rests, to find that act quickly; with music playing if the act needs it. */
     private static ShowAnimator onlyThis(Trick trick, long seed) {
         ShowAnimator animator = new ShowAnimator(new Random(seed));
         animator.setProgram(new ShowProgram(EnumSet.of(trick), SHOW_PAUSE_MS));
+        animator.setMusicPlaying(trick.musicRole().needsMusic());
         return animator;
     }
 

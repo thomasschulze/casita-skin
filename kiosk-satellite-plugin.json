@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "casita-skin",
   "name": "Casita",
-  "version": "3.1.1",
+  "version": "3.3.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.casita.CasitaPlugin",
-  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, visibly perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver, the Casita Show: Casita floats at the same size as in the voice skin, under the sun by day and under the stars by night, and now and then performs a random act. Each act can be turned on or off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip and ollie. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy about sun and snow. At night it mostly sleeps.",
+  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, visibly perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver, the Casita Show: Casita floats at the same size as in the voice skin, under the sun by day and under the stars by night, and now and then performs a random act. Each act can be turned on or off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie and dance party. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy about sun and snow. With a media player, Casita dances while it plays music. At night it mostly sleeps.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -181,6 +181,14 @@
       "description": "Jumps onto a skateboard, rolls back and forth and pops an ollie: the board tips nose up and flies up with Casita, as if glued to it."
     },
     {
+      "key": "actDanceParty",
+      "type": "boolean",
+      "title": "Dance party",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Only while the media player plays music: dances eight different moves in 16 seconds, from a step touch, a twist and a spin to a moonwalk, jumps and a leap with sparkles as the finale."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather entity",
@@ -201,6 +209,17 @@
         "sun"
       ],
       "description": "The Home Assistant sun entity, sun.sun by default. While the sun is above the horizon, the screensaver shows the day sky, otherwise the night sky, in any weather. Without it, the sky follows the weather (sunny or clear-night), and otherwise the device's clock: day from 7:00 to 19:00."
+    },
+    {
+      "key": "musicEntity",
+      "type": "entity",
+      "title": "Music player",
+      "group": "Screensaver",
+      "default": "",
+      "domains": [
+        "media_player"
+      ],
+      "description": "Optional. A Home Assistant media player, such as media_player.living_room. While it is playing, Casita dances: the dance party and the dance take turns, the pauses are a quarter as long (at least 2 seconds on average), and in between Casita bops to the beat. During night rest it sleeps through the music. Leave empty for no dance party."
     }
   ]
 }

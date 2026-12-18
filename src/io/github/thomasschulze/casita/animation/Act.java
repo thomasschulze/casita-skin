@@ -26,4 +26,7 @@ interface Act {
 
     /** Whether the act plays during the night rest, when the house mostly sleeps and wakes only for such quiet acts. */
     default boolean playsDuringNightRest() { return false; }
+
+    /** How the act goes with music: whether it is a dance, and whether it plays only while music plays. */
+    default MusicRole musicRole() { return MusicRole.NOT_A_DANCE; }
 }

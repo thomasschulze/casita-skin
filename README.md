@@ -7,7 +7,8 @@ small card at the bottom edge when docked.
 
 Casita moves its mouth with the answer and makes a fitting gesture at every step. The plugin also brings
 a [screensaver](#screensaver) where Casita floats under the sun by day and under the stars by night, performs little
-acts now and then and, if you like, shows the [weather](#weather) and reacts to it.
+acts now and then and, if you like, shows the [weather](#weather) and reacts to it, and [dances](#music) while your music
+plays.
 
 ![Casita speaking](assets/skin.webp)
 
@@ -52,7 +53,7 @@ its color as it does there: by day in front of a light blue [day sky](#day-and-n
 dark night sky with twinkling stars and a crescent moon. Sun and moon are the same size and stand at the same spot in
 the top right, as far from the top edge as from the right one. Between acts it floats calmly as in the voice skin: it
 breathes, smiles, blinks and lets its eyes wander. After each pause, a random act follows, never the same one twice in
-a row as long as there is more than one to choose from:
+a row as long as there is more than one to choose from. The **Dance party** plays only while [music](#music) plays:
 
 | Act | What happens |
 | --- | --- |
@@ -69,6 +70,7 @@ a row as long as there is more than one to choose from:
 | Ponder | thinks really hard: looks up with "hmm", squints, sways heavily, scrunches up, a drop of sweat runs down the wall, steam rises from the roof, the thought bubbles bob twice as fast, until a light bulb lights up above the roof: "Aha!" with big eyes, a grin and a hop |
 | Kickflip | jumps onto a skateboard that appears beneath it, rolls happily to the right and back, crouches and does a kickflip: the board spins a full turn beneath it, Casita watches it with big eyes, lands squashed on it and beams with golden sparkles; then it hops off and the board rolls away |
 | Ollie | jumps onto a skateboard, rolls happily to the left and back, crouches and pops an ollie: board and house tip nose up and jump high into the air together, the board as if glued to it, and level out again at the top; Casita lands squashed, winks with a grin, hops off, and the board rolls away to the left |
+| Dance party | only while music plays: 16 seconds of eight different moves, two seconds each at 120 beats a minute, while music notes rise: a step touch to both sides, a low twist with a round "ooh", a spin about its own axis until it is only a sliver, a moonwalk gliding backwards to the left, two jumps with big eyes, rocking out with a squash on every beat, a slow lean far to the right and left, and as the finale a crouch and a high leap with golden sparkles, landing in a pose with a wink and a grin |
 
 ![Casita Show, winking](docs/screensaver.webp)
 
@@ -87,7 +89,8 @@ of it as usual. Whether the sky is day or night depends on the time of day, not 
 At night Casita mostly sleeps: gray, with closed eyes and rising "z". Now and then, in the middle of a pause, it looks
 around sleepily with half-open eyes and falls asleep again. The pauses are four times as long (at least one minute on
 average), and only the quiet acts **Yawn** and **Shooting star** (the latter only in the night sky) play; for them it
-wakes up drowsily, plays them and falls asleep again. All other acts wait for the morning. When night falls, Casita
+wakes up drowsily, plays them and falls asleep again. All other acts wait for the morning, and Casita sleeps through
+[music](#music) too. When night falls, Casita
 slowly dozes off; in the morning it wakes up with a hop. An act in progress still plays to the end: in the evening it
 dozes off as soon as the act ends, in the morning it hops only once the act is over. The weather stays in the sky as always; while
 asleep, Casita shows its mood only quietly: a sad mouth in the rain but no tears, no happy hops, and at lightning it
@@ -140,6 +143,22 @@ is how the mood shows:
 The mood blends smoothly when the weather changes. The acts keep playing in any weather; in the middle of an act, the
 act decides where the eyes look, and tears flow again only afterwards.
 
+### Music
+
+If you pick a Home Assistant **Music player** in the settings (a `media_player` entity, say
+`media_player.living_room`), Casita dances while it plays: as long as its state is `playing`, the screensaver plays only
+the two dances, **Dance party** and **Dance**, taking turns, and the pauses between them are a quarter as long as
+usual, but at least 2 seconds on average (with the default 15 seconds, 3.75 seconds, again randomly up to 30% shorter
+or longer).
+In those pauses Casita bops to the beat: it rocks 3 degrees to either side and bounces at 120 beats a minute. When the
+music starts during a pause, the pause starts over at the short length, so with the default pause the dancing begins
+within 5 seconds; the bop
+fades in and out over about a second. When the music stops (`paused`, `idle`, `off` or anything else), the act in
+progress still plays to the end, then the usual acts and pauses return, and the dance party waits for the next song.
+
+If both dances are switched off, music changes nothing. Without a music player, while Home Assistant is unreachable or
+the entity has no state, the dance party never plays. During [night rest](#night-rest), Casita sleeps through the music.
+
 ## Settings
 
 Under **Settings > Plugin Manager > Casita**:
@@ -156,9 +175,10 @@ In the **Screensaver** group:
 | Pause between acts | 5 to 120 seconds, default 15. Each pause is randomly up to 30% shorter or longer. |
 | Night rest | On by default. At night Casita mostly sleeps and wakes only rarely and briefly (see [Night rest](#night-rest)). |
 | Night rest starts at, Night rest ends at | an hour of the day from 0 to 23 on the device's clock, by default 22 (22:00) and 7 (7:00). Night rest may span midnight; equal hours mean no night rest. |
-| Chat, Nap, Sneeze, Dance, Yawn, Somersault, Wink, Shooting star, Hiccups, Wow, Ponder, Kickflip, Ollie | one switch each, all on. The screensaver picks at random among those that are on; if all are off, Casita just stands calmly. Changes apply at once; an act in progress still plays to the end. |
+| Chat, Nap, Sneeze, Dance, Yawn, Somersault, Wink, Shooting star, Hiccups, Wow, Ponder, Kickflip, Ollie, Dance party | one switch each, all on. The screensaver picks at random among those that are on; if all are off, Casita just stands calmly. Changes apply at once; an act in progress still plays to the end. |
 | Weather entity | Optional, empty by default. A Home Assistant `weather` entity whose weather the screensaver shows (see [Weather](#weather)). The picker shows only weather entities (older Kiosk Satellite versions show all; anything other than `weather.*` is ignored). |
 | Sun entity | `sun.sun` by default. A Home Assistant `sun` entity that decides whether the screensaver shows the day or night sky (see [Day and night](#day-and-night)). Empty: by the weather and the device's clock. |
+| Music player | Optional, empty by default. A Home Assistant `media_player` entity; while it plays, Casita dances (see [Music](#music)). The picker shows only media players (older Kiosk Satellite versions show all; anything other than `media_player.*` is ignored). |
 
 Casita also follows **Voice Satellite > Appearance**: *Theme* (Auto, Light, Dark), *Background* (opacity of the
 full-screen background; the skin's default is opaque, as with Voice Only), *Overlay mode* (full screen or docked) and
@@ -176,8 +196,8 @@ Conversation** shows those lines. Of that, the plugin looks only at the names of
 the command or the answer, keeps nothing and writes nothing to the log. It sends nothing and needs no network. For the
 screensaver it asks for `screensaver`: it draws it, nothing more. Also with `host.read`, through Kiosk Satellite's
 connection to Home Assistant, it reads the state of exactly the chosen sun entity (such as `above_horizon`) and, if
-chosen, the weather entity (such as `rainy`), and nothing else from Home Assistant; it calls no services and writes no
-weather data to the log.
+chosen, the weather entity (such as `rainy`) and the music player (such as `playing`), and nothing else from Home
+Assistant; it calls no services and writes no weather or media data to the log.
 
 ## Installation
 
@@ -223,7 +243,7 @@ whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and t
 the screensaver it adds a contact sheet of all acts with a last row for night rest (`dist/preview/screensaver-acts.png`),
 one of all weathers with Casita's mood (`dist/preview/screensaver-weather.png`), one of the sun and moon in motion in
 landscape and portrait (`dist/preview/screensaver-sky.png`), a GIF of several acts with shortened pauses
-(`dist/preview/screensaver.gif`), a GIF of the ollie alone (`dist/preview/new-acts.gif`) and the picture
+(`dist/preview/screensaver.gif`), a GIF of the dance party alone (`dist/preview/new-acts.gif`) and the picture
 `docs/screensaver.webp` for this page; it does not live under `assets/` so that it stays out of the package (needs
 Pillow).
 
@@ -231,10 +251,10 @@ Pillow).
 
 | Package | Job |
 | --- | --- |
-| `animation` | plain Java, without Android: states, gestures per state, blinking, hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables; yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent` and the skateboard a `Skateboard`. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`), `ShowSchedule` for pauses and randomness, `MoodOverlay` for the mood per `Weather`, `Daylight` for day or night, `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame and plays night rest with `NightRest` at night (program from `ShowProgram.forNightRest`); `StepAside` lets the voice skin glide smoothly aside and back |
+| `animation` | plain Java, without Android: states, gestures per state, blinking, hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables; yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent` and the skateboard a `Skateboard`. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`), `ShowSchedule` for pauses and randomness, `ShowRepertoire` for the kind of show (`ShowMode`: `USUAL`, `MUSIC` or `NIGHT_REST`) and its acts, `MusicRole` for whether an act is a dance or needs music, the dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`) and `MusicBop` for bopping to the music between them, `MoodOverlay` for the mood per `Weather`, `Daylight` for day or night, `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame and plays night rest with `NightRest` at night (program from `ShowProgram.forNightRest`); `StepAside` lets the voice skin glide smoothly aside and back |
 | `render` | draws a `Pose` through the `Painter` interface, independent of the drawing library, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `ShowScene` draws the screensaver with the day (`DaySky`) or starry sky, sun (`Sun`) or moon (`Moon`) at their shared spot (`SkyBodyPlace`) and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
 | `skin` | follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color and gestures, and the color applies to the screensaver too |
-| `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `WeatherFeed` and `SunFeed` follow the chosen weather and sun entity (both through `EntityFeed`), `DaylightSource` decides between day and night, `ShowFrameSource` passes everything on to its animation |
+| `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `WeatherFeed`, `SunFeed` and `MusicFeed` follow the chosen weather entity, sun entity and media player (all through `EntityFeed`), `DaylightSource` decides between day and night, `ShowFrameSource` passes everything on to its animation |
 | `android` | `Painter` on an Android `Canvas`, the views and the two overlay looks, the screensaver's view |
 
 `CasitaPlugin` only wires the parts together. The tests under `tests/` run without a device.

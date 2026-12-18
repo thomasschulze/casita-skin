@@ -330,6 +330,7 @@ public final class Pose {
         float mouthOpenness() { return mouthOpenness; }
         float mouthWidth() { return mouthWidth; }
         float eyeSmile() { return eyeSmile; }
+        float wink() { return wink; }
         Accent thoughts() { return thoughts; }
         Accent soundWaves() { return soundWaves; }
         float soundLevel() { return soundLevel; }

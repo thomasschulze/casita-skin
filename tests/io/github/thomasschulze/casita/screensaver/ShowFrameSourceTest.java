@@ -17,6 +17,7 @@ public final class ShowFrameSourceTest {
         appliesChangedSettingsAtOnce();
         showsTheWeatherAsItChanges();
         showsTheDaysOrTheNightsSky();
+        dancesWhileTheMusicPlays();
         sleepsInTheNightHours();
         readsTheDevicesTimeOfDay();
         System.out.println("ShowFrameSourceTest passed");
@@ -31,7 +32,7 @@ public final class ShowFrameSourceTest {
         none.put(Trick.FLIP.settingsKey(), false);
 
         ShowSettings[] settings = {ShowSettings.from(onlyFlips)};
-        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], () -> Weather.UNKNOWN, () -> Daylight.DAY, () -> NOON, new ShowAnimator(new Random(3)));
+        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], () -> Weather.UNKNOWN, () -> Daylight.DAY, () -> false, () -> NOON, new ShowAnimator(new Random(3)));
         int flips = 0;
         long ms = 0;
         for (; ms < 60_000; ms += 16) {
@@ -48,7 +49,7 @@ public final class ShowFrameSourceTest {
 
     static void showsTheWeatherAsItChanges() {
         Weather[] weather = {Weather.UNKNOWN};
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> weather[0], () -> Daylight.NIGHT, () -> NOON, new ShowAnimator(new Random(4)));
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> weather[0], () -> Daylight.NIGHT, () -> false, () -> NOON, new ShowAnimator(new Random(4)));
         assert frames.frameAt(0).weather() == Weather.UNKNOWN;
         weather[0] = Weather.SNOW;
         assert frames.frameAt(16).weather() == Weather.SNOW : "the next frame shows it";
@@ -56,11 +57,27 @@ public final class ShowFrameSourceTest {
 
     static void showsTheDaysOrTheNightsSky() {
         Daylight[] daylight = {Daylight.DAY};
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.CLOUDY, () -> daylight[0], () -> NOON,
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.CLOUDY, () -> daylight[0], () -> false, () -> NOON,
                 new ShowAnimator(new Random(4)));
         assert frames.frameAt(0).daylight() == Daylight.DAY : "a cloudy morning is still day";
         daylight[0] = Daylight.NIGHT;
         assert frames.frameAt(16).daylight() == Daylight.NIGHT : "the next frame shows the night";
+    }
+
+    static void dancesWhileTheMusicPlays() {
+        boolean[] music = {false};
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.UNKNOWN, () -> Daylight.DAY, () -> music[0], () -> NOON,
+                new ShowAnimator(new Random(6)));
+        java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
+        long ms = 0;
+        for (; ms < 20 * 60_000L; ms += 50) frames.frameAt(ms).trick().ifPresent(played::add);
+        assert !played.contains(Trick.DANCE_PARTY) && played.size() > 5 : "no dance party without music: " + played;
+        music[0] = true;
+        // Whatever act was under way ends first.
+        for (long end = ms + 20_000; ms < end; ms += 50) frames.frameAt(ms);
+        played.clear();
+        for (long end = ms + 5 * 60_000L; ms < end; ms += 50) frames.frameAt(ms).trick().ifPresent(played::add);
+        assert played.equals(java.util.EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY)) : "with music only the dances: " + played;
     }
 
     /** The share of frames in which the house sleeps, over {@code minutes} from {@code fromMs}, and the acts played. */
@@ -77,7 +94,7 @@ public final class ShowFrameSourceTest {
     static void sleepsInTheNightHours() {
         int[] minute = {23 * 60};
         Map<String, Object> settings = new HashMap<>();
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), () -> Weather.CLEAR_NIGHT, () -> Daylight.NIGHT, () -> minute[0], new ShowAnimator(new Random(5)));
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), () -> Weather.CLEAR_NIGHT, () -> Daylight.NIGHT, () -> false, () -> minute[0], new ShowAnimator(new Random(5)));
         java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
         float night = sleeping(frames, 0, 30, played);
         assert night > 0.8f : "at 23 o'clock it mostly sleeps: " + night;

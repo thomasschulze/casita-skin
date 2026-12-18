@@ -31,7 +31,9 @@ public enum Trick {
     /** Hops on a skateboard, rolls about and lands a kickflip. */
     KICKFLIP("actKickflip", new KickflipAct()),
     /** Hops on a skateboard, rolls about and leaps an ollie, the board stuck to its floor. */
-    OLLIE("actOllie", new OllieAct());
+    OLLIE("actOllie", new OllieAct()),
+    /** Only while music plays: dances a whole routine of different moves, from a step touch and a spin to a jump finale. */
+    DANCE_PARTY("actDanceParty", new DancePartyAct());
 
     private final String settingsKey;
     private final Act act;
@@ -52,6 +54,12 @@ public enum Trick {
      * Every other act waits for the morning.
      */
     public boolean playsDuringNightRest() { return act.playsDuringNightRest(); }
+
+    /**
+     * How the act goes with music: while music plays the show plays only the dances, if any are on, and an act that
+     * {@link MusicRole#needsMusic() needs music} it leaves out without.
+     */
+    public MusicRole musicRole() { return act.musicRole(); }
 
     /** How long the act takes. */
     public long durationMillis() { return act.durationMillis(); }

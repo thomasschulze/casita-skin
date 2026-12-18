@@ -21,6 +21,7 @@ def java_constant(path, name):
 SHOW = 'screensaver/ShowSettings.java'
 WEATHER = 'screensaver/WeatherFeed.java'
 SUN = 'screensaver/SunFeed.java'
+MUSIC = 'screensaver/MusicFeed.java'
 DAYLIGHT = 'screensaver/DaylightSource.java'
 # The settings group that holds everything of the screensaver, as Kiosk Satellite shows it.
 SCREENSAVER_GROUP = 'Screensaver'
@@ -42,13 +43,14 @@ class ManifestTests(unittest.TestCase):
     def test_declares_exactly_the_keys_the_code_reads(self):
         keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
                 java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY'), java_constant(SUN, 'ENTITY_KEY'),
+                java_constant(MUSIC, 'ENTITY_KEY'),
                 java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY')}
         self.assertEqual(set(self.settings), keys)
 
     def test_every_act_is_a_switch_that_starts_on(self):
         keys = act_keys()
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(len(keys), 13)
+        self.assertEqual(len(keys), 14)
         for key in keys:
             setting = self.settings[key]
             self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, SCREENSAVER_GROUP), key)
@@ -84,6 +86,16 @@ class ManifestTests(unittest.TestCase):
         hours = re.search(r'day from (\d+):00 to (\d+):00', setting['description'])
         self.assertIsNotNone(hours, 'the description names the clock fallback')
         self.assertEqual((int(hours.group(1)), int(hours.group(2))), (java_constant(DAYLIGHT, 'DAWN_HOUR'), java_constant(DAYLIGHT, 'DUSK_HOUR')))
+
+    def test_music_entity_picks_only_media_players(self):
+        setting = self.settings[java_constant(MUSIC, 'ENTITY_KEY')]
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', SCREENSAVER_GROUP))
+        self.assertEqual(setting['domains'], ['media_player'])
+        pause = re.search(r'a quarter as long \(at least (\d+) seconds on average\)', setting['description'])
+        self.assertIsNotNone(pause, 'the description names the pause while music plays')
+        program = (CODE / 'animation/ShowProgram.java').read_text(encoding='utf-8')
+        self.assertIn('MUSIC_PAUSE_DIVISOR = 4;', program)
+        self.assertEqual(int(pause.group(1)) * 1000, int(re.search(r'MIN_MUSIC_PAUSE_MS = ([\d_]+);', program).group(1).replace('_', '')))
 
     def test_house_color_default_is_the_drawings_default(self):
         key = java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY')
