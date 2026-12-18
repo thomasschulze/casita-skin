@@ -66,6 +66,9 @@ The version lives only in `kiosk-satellite-plugin.json` (`major.minor.patch`). B
 minor for a new feature or act, patch for a fix. Publishing a GitHub release on tag `v<version>` runs
 `.github/workflows/build.yml`; the tag's version overrides the manifest's in the package, so they must match.
 
+**Whenever something is merged into `main`, ask the user whether to publish a release** on tag `v<version>` from
+`main`, and show the draft release notes (English) with the question. Never publish one without that yes.
+
 ## Adding a screensaver act
 
 Use the project skill `/new-act <Name> – <what the house does>` (`.claude/skills/new-act/SKILL.md`). It walks through
