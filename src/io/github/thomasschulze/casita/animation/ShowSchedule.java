@@ -155,8 +155,6 @@ final class ShowSchedule {
     private boolean started;
     private long showStartedAt;
     private long lastMillis;
-    /** The show mode of the cue asked before. */
-    private ShowMode lastShowMode;
 
     /** The act that plays, or null while resting, and the act before it. */
     private Trick playing;
@@ -164,6 +162,8 @@ final class ShowSchedule {
     /** When the current rest or act began and when it ends. */
     private long cueFrom;
     private long cueEndsAt;
+    /** The show mode the current rest was drawn for. */
+    private ShowMode restShowMode;
 
     ShowSchedule(Random random) { this.random = random; }
 
@@ -201,11 +201,9 @@ final class ShowSchedule {
         advanceTo(uptimeMillis, showMode, withoutNightSky);
         // A change of the night rest counts from now when the house rests, from the act's end when one plays on.
         nightRest.update(nightRestOn, uptimeMillis, playing == null ? uptimeMillis : cueEndsAt);
-        boolean showModeChanged = showMode != lastShowMode;
-        lastShowMode = showMode;
-        // When the show mode changes during a rest, the rest starts over in the new one; an act plays to its end first.
-        // When the act ended in this same cue, its rest is drawn a second time, as before; kept so a seed's show stays.
-        if (showModeChanged && playing == null) rest(uptimeMillis, showMode);
+        // When the show mode changes during a rest, the rest starts over in the new one; an act plays to its end first,
+        // and the rest after it is drawn for the show mode of the moment it ends.
+        if (playing == null && restShowMode != showMode) rest(uptimeMillis, showMode);
         long intoMillis = uptimeMillis - cueFrom, lengthMillis = cueEndsAt - cueFrom;
         Phase phase = playing == null
                 ? nightRest.restPhase(uptimeMillis, intoMillis, lengthMillis)
@@ -231,7 +229,6 @@ final class ShowSchedule {
         nightRest.reset(nightRestOn);
         sunGlide.reset(sun);
         rest(uptimeMillis, showMode);
-        lastShowMode = showMode;
     }
 
     /** Moves on through the rests and acts that ended by {@code uptimeMillis}. */
@@ -255,6 +252,7 @@ final class ShowSchedule {
 
     private void rest(long fromMillis, ShowMode showMode) {
         playing = null;
+        restShowMode = showMode;
         cueFrom = fromMillis;
         float spread = 1 + REST_SPREAD * (2 * random.nextFloat() - 1);
         cueEndsAt = fromMillis + Math.max(1, (long) (showMode.restMillis(program.restMillis()) * spread));

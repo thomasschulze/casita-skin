@@ -26,6 +26,7 @@ public final class ShowScheduleTest {
         restsLastAsLongAsTheKindOfShowSays();
         aRestStartsOverWhenTheKindOfShowChanges();
         anActPlaysToItsEndWhenTheKindOfShowChanges();
+        aShowModeChangeAsAnActEndsDrawsOneRest();
         startsAsleepAtNightAndAwakeByDay();
         sleepsAndPeeksInLongRests();
         dozesAtTheEdgesOfAnActAtNight();
@@ -249,6 +250,27 @@ public final class ShowScheduleTest {
         assert cue.isRest() && cue.intoMillis() == 0 && cue.lengthMillis() <= 15_000 * 13 / 10 : "a new rest a quarter as long: " + cue.lengthMillis();
         long first = nextActAt(schedule, 10_010);
         assert schedule.cueAt(first).trick().musicRole().dances() : "a dance follows";
+    }
+
+    /** The show mode changes in the very cue an act ends: the rest after it is drawn once, from the act's end. */
+    static void aShowModeChangeAsAnActEndsDrawsOneRest() {
+        ShowSchedule schedule = schedule(16, program(5000, Trick.WINK));
+        long found = nextActAt(schedule, 0);
+        long end = found - schedule.cueAt(found).intoMillis() + Trick.WINK.durationMillis();
+        assert schedule.cueAt(end - 10).trick() == Trick.WINK;
+        schedule.setNightRest(true);
+        ShowSchedule.Cue cue = schedule.cueAt(end + 5);
+        assert cue.isRest() && cue.intoMillis() == 5 : "the rest starts as the act ends: " + cue.intoMillis() + " ms into it";
+        long nightRest = Math.max(ShowSchedule.MIN_NIGHT_REST_MS, 5000 * ShowSchedule.NIGHT_REST_FACTOR);
+        assert cue.lengthMillis() >= nightRest * (1 - ShowSchedule.REST_SPREAD) : "a rest of the night: " + cue.lengthMillis();
+
+        // The same show with the change made a cue later: the rest, drawn once in either, lasts just as long.
+        ShowSchedule later = schedule(16, program(5000, Trick.WINK));
+        nextActAt(later, 0);
+        later.cueAt(end - 10);
+        later.setNightRest(true);
+        later.cueAt(end - 5);
+        assert later.cueAt(end + 5).lengthMillis() == cue.lengthMillis() : "one draw, the same rest";
     }
 
     static void anActPlaysToItsEndWhenTheKindOfShowChanges() {
