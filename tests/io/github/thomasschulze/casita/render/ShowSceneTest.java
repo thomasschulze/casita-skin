@@ -70,7 +70,7 @@ public final class ShowSceneTest {
         System.out.println("ShowSceneTest passed");
     }
 
-    /** With a soft light, the rim over the house's body takes the sky's light: the moon's by night, the sun's by day. */
+    /** With a soft light, the rim over the house's shaded body takes the sky's light: the moon's by night, the sun's by day. */
     static void theHouseIsLitByTheSkyWithASoftLight() {
         CasitaStyle lit = STYLE.withSoftLight(true);
         ShowFrame night = frame(Pose.NEUTRAL, 0.5f, -1, 1);
@@ -80,8 +80,9 @@ public final class ShowSceneTest {
         for (ShowFrame frame : new ShowFrame[] {night, day}) {
             Recorder recorder = new Recorder();
             new ShowScene().draw(recorder, frame, lit, 800, 480);
-            int body = recorder.calls.indexOf("outline FF112233");
-            assert body >= 0 : "the house's body";
+            int body = -1;
+            for (int i = 0; i < recorder.calls.size() && body < 0; i++) if (recorder.calls.get(i).startsWith("shaded ")) body = i;
+            assert body >= 0 : "the house's shaded body";
             ShowLayout layout = ShowLayout.of(800, 480);
             WeatherLook look = WeatherLook.of(frame.weather(), frame.sun());
             HouseLight expected = SkyLight.at(frame.sun(), layout, layout.houseAt(frame.sway()), SkyGradient.at(frame.sun(), look.skyLight),

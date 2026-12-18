@@ -2,8 +2,9 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * The soft light on the house: where it comes from and its color. It gives the house a thin rim of light on that side
- * (see {@link RimLight}); the house's own color stays as it is. Immutable.
+ * The soft light on the house: where it comes from, its color and how strong it is. It gives the house a thin rim of
+ * light on that side (see {@link RimLight}) and shades its body lighter toward it and darker away from it (see
+ * {@link Shading}); the house's own color stays as it is. Immutable.
  */
 final class HouseLight {
     /** A warm white, the light of a clear day. */
@@ -39,7 +40,9 @@ final class HouseLight {
     /** The color of the rim on a house painted {@code body}. */
     int rimColor(int body) { return Colors.mix(body, color, strength); }
 
-    /** The light's own color and how far it lights the rim toward it, for the tests. */
+    /** The light's own color, for the tests. */
     int color() { return color; }
+
+    /** How strong the light is, 0 to 1: how far it lights the rim toward its color, and how far it shades the body. */
     float strength() { return strength; }
 }

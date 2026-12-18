@@ -33,6 +33,12 @@ final class CasitaGeometry {
             new float[] {0, ROOF_TIP_Y, HALF_WIDTH, EAVE_Y, HALF_WIDTH, FLOOR_Y, -HALF_WIDTH, FLOOR_Y, -HALF_WIDTH, EAVE_Y},
             new float[] {0.075f, 0.09f, 0.075f, 0.075f, 0.09f});
 
+    /**
+     * Points along the house's outline, in order around it, as x, y pairs: eight along each rounded corner and at most
+     * 0.02 house widths apart along the edges, close enough that the rim ends near where an edge turns away.
+     */
+    static final float[] HOUSE_POINTS = HOUSE.points(8, 0.02f);
+
     private CasitaGeometry() {}
 
 }

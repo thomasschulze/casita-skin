@@ -9,7 +9,7 @@ public final class CasitaRenderer {
     private final AccentRenderer accents = new AccentRenderer();
     private final SkateboardRenderer skateboard = new SkateboardRenderer();
     private final LegsRenderer legs = new LegsRenderer();
-    private final RimLight rim = new RimLight();
+    private final SoftLight softLight = new SoftLight();
 
     /**
      * Draws the house where {@code fit} places it, such as {@code FigureFit.within(0, 0, width, height,
@@ -42,7 +42,7 @@ public final class CasitaRenderer {
         if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, style.legColorAt(pose.sleepiness()));
         painter.save();
         frame.enter(painter);
-        if (style.hasSoftLight()) rim.fill(painter, frame, body, light);
+        if (style.hasSoftLight()) softLight.fill(painter, frame, body, light);
         else painter.fillOutline(CasitaGeometry.HOUSE, body);
         face.draw(painter, pose, style.featureColor());
         accents.draw(painter, pose, body);

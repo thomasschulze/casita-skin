@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
-/** The colors of the little house, and whether a soft light gives it a rim (see {@link HouseLight}). Immutable. */
+/** The colors of the little house, and whether a soft light gives it a rim and shading (see {@link HouseLight}). Immutable. */
 public final class CasitaStyle {
     /** The blue of the ESP32-S3-Box casita, the house's color unless the user picks another. */
     public static final int DEFAULT_BODY_COLOR = 0xFF18BCF2;
@@ -55,7 +55,7 @@ public final class CasitaStyle {
 
     public int bodyColor() { return bodyColor; }
 
-    /** Whether a soft light gives the house a rim on the side it comes from. */
+    /** Whether a soft light gives the house a rim on the side it comes from and shades its body. */
     public boolean hasSoftLight() { return softLight; }
     public int featureColor() { return FEATURE_COLOR; }
 

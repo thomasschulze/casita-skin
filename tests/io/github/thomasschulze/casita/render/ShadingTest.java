@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+public final class ShadingTest {
+    public static void main(String[] args) {
+        theBlendRunsAcrossTheWholeHouseTowardTheLight();
+        aClearDayShadesFullyAndNothingShadesMore();
+        theLitSideIsLighterAndTheFarSideDarker();
+        System.out.println("ShadingTest passed");
+    }
+
+    /** It starts at the body's farthest point toward the light and ends at its farthest point away, along the light. */
+    static void theBlendRunsAcrossTheWholeHouseTowardTheLight() {
+        float[] outline = CasitaGeometry.HOUSE_POINTS;
+        for (int degrees = 0; degrees < 360; degrees++) {
+            double r = Math.toRadians(degrees);
+            float dx = (float) Math.cos(r), dy = (float) Math.sin(r);
+            float[] ends = Shading.endsFor(degrees);
+            float from = ends[0] * dx + ends[1] * dy, to = ends[2] * dx + ends[3] * dy;
+            assert Math.abs(ends[0] * dy - ends[1] * dx) < 1e-5f && Math.abs(ends[2] * dy - ends[3] * dx) < 1e-5f : "along the light through the middle, for " + degrees;
+            for (int i = 0; i < outline.length; i += 2) {
+                float along = outline[i] * dx + outline[i + 1] * dy;
+                assert along <= from + 1e-5f && along >= to - 1e-5f : "the whole house lies between the ends, for " + degrees;
+            }
+            assert from - to > 0.9f : "across the whole house, for " + degrees + ": " + (from - to);
+        }
+        float[] fromTopRight = Shading.endsFor(315);
+        assert fromTopRight[0] > 0 && fromTopRight[1] < 0 && fromTopRight[2] < 0 && fromTopRight[3] > 0 : "lit at the top right, dark at the bottom left";
+    }
+
+    static void aClearDayShadesFullyAndNothingShadesMore() {
+        assert Shading.depth(light(SkyLight.DAY_STRENGTH)) == Shading.DEPTH : "a clear day shades fully";
+        assert Shading.depth(light(0.9f)) == Shading.DEPTH : "a lightning flash shades no more";
+        float night = Shading.depth(light(SkyLight.NIGHT_STRENGTH));
+        assert night > 0.6f * Shading.DEPTH && night < 0.7f * Shading.DEPTH : "about two thirds by night: " + night;
+        assert Shading.depth(light(0)) == 0;
+    }
+
+    static void theLitSideIsLighterAndTheFarSideDarker() {
+        for (int body : new int[] {0xFF336699, CasitaStyle.SLEEPING_BODY_COLOR, 0xFFF0F0F0}) {
+            CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
+            new Shading().fill(recorder, 315, body, light(SkyLight.DAY_STRENGTH));
+            String[] call = recorder.calls.get(0).split(" ");
+            int lit = (int) Long.parseLong(call[1], 16), far = (int) Long.parseLong(call[2], 16);
+            assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == Colors.mix(body, CasitaStyle.LEG_SHADOW, 0.08f) : recorder.calls;
+            assert brightness(lit) > brightness(body) && brightness(far) < brightness(body) : "lighter toward the light, darker away: " + recorder.calls;
+        }
+    }
+
+    private static HouseLight light(float strength) { return HouseLight.toward(1, -1, HouseLight.WARM_WHITE, strength); }
+
+    private static int brightness(int argb) { return ((argb >> 16) & 0xFF) + ((argb >> 8) & 0xFF) + (argb & 0xFF); }
+}

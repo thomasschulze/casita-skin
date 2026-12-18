@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Fills the house's body with a thin rim of light on the side a {@link HouseLight} comes from. Over the body it lays
- * a crescent: the stretch of the outline that faces the light, and inside it the same stretch moved straight in, by
+ * The thin rim of light on the side of the house's body a {@link HouseLight} comes from. Over the body it lays a
+ * crescent: the stretch of the outline that faces the light, and inside it the same stretch moved straight in, by
  * more the more squarely each point faces the light, up to the rim's width. So the rim is widest where the edge faces
  * the light straight on, thins out where the edge turns away and is gone on the far side, and it never reaches past
  * the silhouette. The crescent depends only on the light's direction in the body, so one is made for each whole
@@ -15,10 +15,8 @@ import java.util.List;
 final class RimLight {
     /** How wide the rim is at its widest, in house widths. */
     static final float WIDTH = 0.02f;
-    /** How far apart the points along a straight edge are, so a crescent ends close to where its edge turns away. */
-    static final float STEP = 0.02f;
     /** Points along the house's outline, in house widths, in order around it. */
-    static final float[] OUTLINE = CasitaGeometry.HOUSE.points(8, STEP);
+    static final float[] OUTLINE = CasitaGeometry.HOUSE_POINTS;
     /**
      * How squarely an edge must face the light to carry a rim at all. The rim tapers to nothing toward it, so where it
      * ends shows no step, and an edge that barely faces the light, such as the roof's far slope under a light from the
@@ -27,23 +25,13 @@ final class RimLight {
     static final float LIT_FROM = 0.15f;
     private final Outline[] crescents = new Outline[360];
 
-    /** Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), painted {@code body} and lit by {@code light}. */
-    void fill(Painter painter, BodyFrame frame, int body, HouseLight light) {
-        painter.fillOutline(CasitaGeometry.HOUSE, body);
-        int degrees = degreesInBody(frame, light);
-        if (degrees < 0) return;
+    /**
+     * Lays the rim over the house's body, already filled and entered (see {@link BodyFrame#enter}), painted
+     * {@code body} and lit by {@code light} from {@code degrees} in the body (see {@link SoftLight#degreesInBody}).
+     */
+    void lay(Painter painter, int degrees, int body, HouseLight light) {
         if (crescents[degrees] == null) crescents[degrees] = Outline.polygon(crescent(degrees));
         painter.fillOutline(crescents[degrees], light.rimColor(body));
-    }
-
-    /**
-     * The light's direction in the body {@code frame}, in whole degrees from 0 to 359 (0 is right, 90 down), or -1 if
-     * the body is squeezed flat (see {@link BodyFrame#angleInBody}).
-     */
-    static int degreesInBody(BodyFrame frame, HouseLight light) {
-        double radians = frame.angleInBody(light.towardX(), light.towardY());
-        if (Double.isNaN(radians)) return -1;
-        return (int) Math.floorMod(Math.round(Math.toDegrees(radians)), 360L);
     }
 
     /** The crescent for a light from {@code degrees} in the body, as x, y pairs. */
