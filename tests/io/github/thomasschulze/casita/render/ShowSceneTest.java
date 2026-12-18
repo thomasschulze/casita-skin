@@ -39,6 +39,7 @@ public final class ShowSceneTest {
     public static void main(String[] args) {
         drawsSkyStarsMoonAndHouse();
         theHouseIsAsLargeAsTheVoiceSkinsAndSways();
+        theSceneDrawsWhereTheLayoutSays();
         theHouseFloatsWithoutGround();
         drawsAShootingStarOnlyWhileOneCrosses();
         starsTwinkleAndScroll();
@@ -87,16 +88,40 @@ public final class ShowSceneTest {
 
     static void theHouseIsAsLargeAsTheVoiceSkinsAndSways() {
         for (float[] size : new float[][] {{1280, 800}, {800, 1280}, {600, 600}}) {
-            FigureFit voiceSkin = FigureFit.within(0, 0, size[0], size[1], FigureFit.FULL_SCREEN_PADDING);
-            float floor = voiceSkin.centerY() + CasitaGeometry.FLOOR_Y * voiceSkin.houseWidth();
-            float swayRoom = Math.min(size[0], size[1]) * FigureFit.FULL_SCREEN_PADDING * ShowScene.SWAY_SHARE;
+            ShowLayout layout = ShowLayout.of(size[0], size[1]);
+            FigureFit voiceSkin = PanelClearance.fullScreenFit(size[0], size[1], 1, 0);
+            float swayRoom = Math.min(size[0], size[1]) * FigureFit.FULL_SCREEN_PADDING * ShowLayout.SWAY_SHARE;
             for (float sway : new float[] {-1, 0, 1}) {
-                Recorder recorder = new Recorder();
-                new ShowScene().draw(recorder, frame(Pose.NEUTRAL, sway, -1, 0), STYLE, size[0], size[1]);
-                assert near(recorder.firstX, voiceSkin.centerX() + sway * swayRoom) : recorder.firstX;
-                assert near(recorder.firstY, floor) : "same place and size as the voice skin: " + recorder.firstY + " vs " + floor;
+                FigureFit house = layout.houseAt(sway);
+                assert near(house.centerX(), voiceSkin.centerX() + sway * swayRoom) : "sways by half the padding: " + house.centerX();
+                assert house.centerY() == voiceSkin.centerY() && house.houseWidth() == voiceSkin.houseWidth() : "same place and size as the voice skin";
             }
         }
+    }
+
+    /** The house, the sun's disc, the moon and the shooting star's head are drawn where the layout puts them. */
+    static void theSceneDrawsWhereTheLayoutSays() {
+        for (float[] size : new float[][] {{1280, 800}, {800, 1280}}) {
+            float w = size[0], h = size[1];
+            ShowLayout layout = ShowLayout.of(w, h);
+            for (float sway : new float[] {-1, 0.4f}) {
+                Recorder night = drawAt(frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h);
+                FigureFit house = layout.houseAt(sway);
+                assert near(night.firstX, house.centerX()) && near(night.firstY, house.centerY() + CasitaGeometry.FLOOR_Y * house.houseWidth())
+                        : "the house where the layout puts it: " + night.firstX + ", " + night.firstY;
+                assert java.util.Arrays.equals(circle(night, NightPalette.MOON), place(layout.moon())) : "the moon in its place";
+                float[] head = circle(night, NightPalette.SHOOTING_STAR);
+                ShowLayout.Spot spot = layout.shootingStarAt(0.5f);
+                assert head[0] == spot.x() && head[1] == spot.y() : "the shooting star's head on its path";
+                Recorder day = drawAt(new ShowFrame.Builder().pose(Pose.NEUTRAL).sway(sway).weather(Weather.SUNNY).daylight(Daylight.DAY).build(), w, h);
+                assert java.util.Arrays.equals(circle(day, WeatherPalette.SUN), place(layout.sunAt(SunPosition.TYPICAL_DAY))) : "the sun in its place";
+            }
+        }
+    }
+
+    /** A place as {@link #circle} gives a circle: its middle and its radius. */
+    static float[] place(SkyBodyPlace place) {
+        return new float[] {place.centerX(), place.centerY(), place.radius()};
     }
 
     static void theHouseFloatsWithoutGround() {
@@ -155,8 +180,8 @@ public final class ShowSceneTest {
     static void sunAndMoonShareOnePlace() {
         for (float[] screen : new float[][] {{1280, 800}, {800, 1280}, {1920, 1080}}) {
             float w = screen[0], h = screen[1];
-            float[] sun = circle(drawAt(weather(Weather.SUNNY, 0, 3), w, h), WeatherPalette.SUN);
-            float[] moon = circle(drawAt(weather(Weather.CLEAR_NIGHT, 0, 3), w, h), NightPalette.MOON);
+            ShowLayout layout = ShowLayout.of(w, h);
+            float[] sun = place(layout.sunAt(SunPosition.TYPICAL_DAY)), moon = place(layout.moon());
             assert java.util.Arrays.equals(sun, moon) : "one place and size: " + java.util.Arrays.toString(sun) + " " + java.util.Arrays.toString(moon);
             assert near(w - sun[0], sun[1]) : "as far from the right as from the top at " + w + "x" + h;
             assert near(sun[2], SkyBodyPlace.RADIUS * Math.min(w, h)) : "the radius follows the shorter side";
@@ -228,21 +253,19 @@ public final class ShowSceneTest {
     static void sunAndMoonClearTheRoofAndTheShootingStar() {
         int[][] screens = {{1280, 800}, {800, 480}, {1920, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280}, {1080, 1920}, {600, 1024}};
         for (int[] screen : screens) {
-            float w = screen[0], h = screen[1], side = Math.min(w, h);
-            float[] sun = circle(drawAt(weather(Weather.SUNNY, 0, 3), w, h), WeatherPalette.SUN);
-            float[] moon = circle(drawAt(weather(Weather.CLEAR_NIGHT, 0, 3), w, h), NightPalette.MOON);
+            float w = screen[0], h = screen[1];
+            ShowLayout layout = ShowLayout.of(w, h);
+            float[] sun = place(layout.sunAt(SunPosition.TYPICAL_DAY)), moon = place(layout.moon());
             for (float sway : new float[] {-1, 0, 1}) {
-                FigureFit fit = FigureFit.within(0, 0, w, h, FigureFit.FULL_SCREEN_PADDING)
-                        .shiftedBy(sway * side * FigureFit.FULL_SCREEN_PADDING * ShowScene.SWAY_SHARE);
+                FigureFit fit = layout.houseAt(sway);
                 assert offTheRoof(fit, sun[0], sun[1]) > sun[2] * Sun.farthestReach() : "the sun's rays clear the roof at " + w + "x" + h;
                 assert offTheRoof(fit, moon[0], moon[1]) > moon[2] : "the moon clears the roof at " + w + "x" + h;
             }
+            float headRadius = ShowScene.STAR_HEAD * Math.min(w, h);
             for (int step = 0; step <= 50; step++) {
-                Recorder star = drawAt(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(step / 50f).weather(Weather.CLEAR_NIGHT).build(), w, h);
-                float[] head = circle(star, NightPalette.SHOOTING_STAR);
-                if (head == null) continue;
+                ShowLayout.Spot head = layout.shootingStarAt(step / 50f);
                 // 1.4 radii: the crescent's cut reaches that far toward the path.
-                assert Math.hypot(head[0] - moon[0], head[1] - moon[1]) > moon[2] * 1.4f + head[2] : "the shooting star passes the moon at " + w + "x" + h;
+                assert Math.hypot(head.x() - moon[0], head.y() - moon[1]) > moon[2] * 1.4f + headRadius : "the shooting star passes the moon at " + w + "x" + h;
             }
         }
     }

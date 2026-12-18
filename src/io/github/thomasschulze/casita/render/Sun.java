@@ -6,8 +6,8 @@ import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.animation.SunPosition;
 
 /**
- * The sun: a glow, twelve rays of two lengths and the disc, in its place by its elevation (see {@link
- * SkyBodyPlace#ofSun}). As it moves, the rays turn a little to and fro while they reach out and the glow swells. Near
+ * The sun: a glow, twelve rays of two lengths and the disc, in the place its elevation gives it (see {@link
+ * ShowLayout#sunAt}). As it moves, the rays turn a little to and fro while they reach out and the glow swells. Near
  * the horizon it turns orange, and below it, it sinks off the bottom edge of the screen. Clouds, fog or rain fade all
  * of it. Immutable.
  */
@@ -40,13 +40,12 @@ final class Sun {
     }
 
     /**
-     * Draws the sun where {@code sun} stands on a screen from 0, 0 to {@code width}, {@code height}, if any of it
-     * shows there.
+     * Draws the sun in {@code place} on a screen from 0, 0 to {@code width}, {@code height}, if any of it shows
+     * there, as orange as {@code sun}'s elevation makes it.
      *
      * @param sunlight how much of the sun shows through the weather, 0 to 1
      */
-    void draw(Painter painter, SunPosition sun, SkyBodyMotion motion, float width, float height, float sunlight) {
-        SkyBodyPlace place = SkyBodyPlace.ofSun(width, height, sun);
+    void draw(Painter painter, SkyBodyPlace place, SunPosition sun, SkyBodyMotion motion, float width, float height, float sunlight) {
         if (!reachesScreen(place, height)) return;
         float lowness = lowness(sun.elevation()), side = Math.min(width, height);
         float r = place.radius(), cx = place.centerX(), cy = place.centerY();
