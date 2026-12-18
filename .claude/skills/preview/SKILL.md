@@ -38,10 +38,11 @@ Then read only what the change touches. All under `dist/preview/`:
 | `screensaver.png`, `skin.png` | 640×400 stills: the wink under the stars; the full-screen look while it answers. |
 | `new-acts-frames/` | Every frame of the one act `RenderPreview.writeNewActsFrames` names (the latest act). |
 | `screensaver-frames/`, `frames/` | 900 frames of several acts with short rests; a whole voice turn. |
-| `solid-casita-sheet.png` (1600×1000) | The solid look (ADR 0001, not yet on the kiosk): the voice skin's rows as in `casita-sheet.png`. |
+| `solid-casita-sheet.png` (1600×1000) | The solid look (ADR 0001, the **3D look** setting): the voice skin's rows as in `casita-sheet.png`. |
 | `solid-docked.png` (896×560) | The solid look on the docked skin's card, same rows at 112 px, the size where a face must still read. |
 | `solid-screensaver-acts.png` (1920×2400) | The solid look through every act, laid out as `screensaver-acts.png`. |
 | `solid-spin-frames/` → `solid-spin.gif` | The moonwalk, then the kickflip, by day, solid, every 40 ms at 480×300: the spins show the side and back walls, the legs and shoes turn and tip, the board rolls over. |
+| `readme-solid-frames/` → `docs/solid.gif` | The README's GIF of the 3D look: the kickflip by day, solid, every 40 ms at 400×250. |
 
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 
@@ -74,13 +75,13 @@ Default base is `origin/main`, not `main`: in cloud sessions the local `main` br
 
 ## Afterwards
 
-Rendering rewrites four checked-in files: `assets/skin.webp`, `assets/icon.png`, `docs/casita.gif`, `docs/screensaver.gif`.
+Rendering rewrites five checked-in files: `assets/skin.webp`, `assets/icon.png`, `docs/casita.gif`, `docs/screensaver.gif`, `docs/solid.gif`.
 Check `git status`:
 
 - They stay unchanged when the pictures they show did not change. Nothing to do.
 - If one changed and the change was meant to alter that picture (a new look for the voice turn, the moonwalk, the thumbnail
   or the icon), commit it with the change.
-- Otherwise restore it: `git checkout -- assets/skin.webp assets/icon.png docs/casita.gif docs/screensaver.gif`.
+- Otherwise restore it: `git checkout -- assets/skin.webp assets/icon.png docs/casita.gif docs/screensaver.gif docs/solid.gif`.
 
 `dist/` is ignored by git; leave it.
 

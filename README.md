@@ -8,7 +8,8 @@ small card at the bottom edge when docked.
 Casita moves its mouth with the answer and makes a fitting gesture at every step. The plugin also brings
 a [screensaver](#screensaver) where Casita floats in a sky that follows the sun through the day, from the stars of
 the night through dawn, sunrise, noon and sunset to dusk, performs little acts now and then and, if you like, shows the [weather](#weather) and reacts to it, and
-[dances](#music) while your music plays.
+[dances](#music) while your music plays. If you like, Casita can also stand there as a solid house in a
+[3D look](#3d-look).
 
 ![Casita listening, thinking, answering and falling asleep](docs/casita.gif)
 
@@ -138,8 +139,8 @@ values the sensors `sensor.sun_next_dawn` to `sensor.sun_next_midnight`, `sensor
 `binary_sensor.sun_solar_rising` show, so they need not be enabled or chosen. From solar noon (or midnight), sunrise
 and dawn (or sunset and dusk) the screensaver works out the sun's course through the day, so the sun rises and sets
 smoothly between Home Assistant's updates, minutes apart; the elevation Home Assistant last reported corrects that
-course. If the reported elevation strays more than 5° from the course, the screensaver uses that elevation alone,
-and so it does without the times. With only the state, the sky is the plain day sky (the sun at 30°) or the deep night (−30°).
+course. If the reported elevation strays more than 5° from the course, the screensaver uses that elevation instead of the
+course, though the day's noon from the times still sets how high the sun climbs on screen. With only the state, the sky is the plain day sky (the sun at 30°) or the deep night (−30°).
 Without the times the noon is unknown, and the sun's way always ends at 30°.
 
 If the sun entity is empty, unreachable or has no state, the screensaver goes by the weather as far as that gives away
@@ -198,6 +199,22 @@ progress still plays to the end, then the usual acts and pauses return, and the 
 If all three dances are switched off, music changes nothing. Without a music player, while Home Assistant is unreachable or
 the entity has no state, the dance party never plays. During [night rest](#night-rest), Casita sleeps through the music.
 
+## 3D look
+
+With the **3D look** setting on (it is off by default), Casita is drawn as a solid house, in the voice skin full
+screen and docked and in the screensaver, in the same space and place as the flat house. It is half as
+deep as it is wide, turned 20° to the right so a side wall shows on the left and seen 10° from above, so the depth shows while it stands
+still. Its walls are flat-shaded and lit from the front: the front wall shows Casita's color, the sides and the roof
+a darker shade of it, and like the flat house it turns gray while asleep. The shoes and the skateboard are solid
+too, and the legs reach from hips that turn with the house. The spins of the dance party and the moonwalk turn the house for real, showing its plain
+back wall halfway round, and in the kickflip the board rolls a full turn about its long axis. The face, the tear, the
+thought bubbles, sound waves and the other extras, the sky and the weather stay flat. A frame draws at most 150
+polygons; the acts need about 40.
+
+![Casita doing a kickflip in the 3D look](docs/solid.gif)
+
+The setting takes effect at once, also while the voice skin or the screensaver is showing.
+
 ## Settings
 
 Under **Settings > Plugin Manager > Casita**:
@@ -206,6 +223,7 @@ Under **Settings > Plugin Manager > Casita**:
 | --- | --- |
 | Casita's color | Default is the ESP32-S3-Box blue (`#18BCF2`). Casita turns gray while asleep. Applies to the voice skin and the screensaver. |
 | Gestures | Voice skin only: hopping, tilting, swaying, nodding and breathing. When off, only eyes, mouth, thought bubbles, sound waves and "z" move. |
+| 3D look | Off by default. Draws Casita as a solid house, turned 20° and seen 10° from above, in the voice skin and the screensaver (see [3D look](#3d-look)). May run less smoothly on slow devices. |
 
 In the **Screensaver** group:
 
@@ -284,19 +302,22 @@ the screensaver it adds a contact sheet of all acts with a last row for night re
 one of all weathers with Casita's mood (`dist/preview/screensaver-weather.png`), one of the sun and moon in motion in
 landscape and portrait (`dist/preview/screensaver-sky.png`), one of the sky through the sun's states from night to noon
 and back (`dist/preview/screensaver-sun.png`), a GIF of a whole day in ten seconds (`dist/preview/sun-day.gif`), a GIF of several acts with shortened pauses
-(`dist/preview/screensaver.gif`), a GIF of the moonwalk alone (`dist/preview/new-acts.gif`) and the two GIFs on this page, the voice turn
-(`docs/casita.gif`) and the moonwalk under the day's sky (`docs/screensaver.gif`); they do not live under `assets/` so
-that they stay out of the package (needs Pillow).
+(`dist/preview/screensaver.gif`), a GIF of the moonwalk alone (`dist/preview/new-acts.gif`) and the three GIFs on this page, the voice turn
+(`docs/casita.gif`), the moonwalk under the day's sky (`docs/screensaver.gif`) and the kickflip in the 3D look
+(`docs/solid.gif`); they do not live under `assets/` so that they stay out of the package. For the 3D look it also
+draws a contact sheet of all states full screen (`dist/preview/solid-casita-sheet.png`) and docked
+(`dist/preview/solid-docked.png`), one of all acts (`dist/preview/solid-screensaver-acts.png`) and a GIF of the
+moonwalk's spins and the kickflip (`dist/preview/solid-spin.gif`) (needs Pillow).
 
 ## Structure
 
 | Package | Job |
 | --- | --- |
 | `animation` | plain Java, without Android: states, gestures per state, blinking, hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables; yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent`, the skateboard a `Skateboard` and the legs it dances on `Legs` with a `Foot` each. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`), `ShowSchedule` for what plays when (rests and random acts, which acts the kind of show allows, the usual show, the dances to music or the night rest, and how long its rests last, the night rest's dozing, peeking and morning hop with `NightRest`, the sun's glide with `SunGlide` and the show's clock), `MusicRole` for whether an act is a dance or needs music, the dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`), the moonwalk's way (`MoonwalkRoute`: glides with `MoonwalkStep`, which says where each foot steps from its hip (`Stride`), spins with `SpinTurn`, a hold and a toe stand, shared by the moonwalk and the dance party) and `MusicBop` for bopping to the music between them, `MoodOverlay` for the mood per `Weather`, `SunPosition` for the sun's elevation and course and what follows from it (`Daylight` for day or night, the day's light, the starlight and whether the night sky is out for the shooting star), `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame from the schedule's cue, and `ActStage`, which plays one act on its own for the tests and the preview; `StepAside` lets the voice skin glide smoothly aside and back |
-| `render` | draws a `Pose` through the `Painter` interface, independent of the drawing library, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `LegsRenderer` draws the legs, socks and shoes under the house, a shoe up on its toe with the knee bent, the legs reaching up to their hips in the house's leaning, stretching body (`BodyFrame`, in which the house is drawn too); `ShowScene` draws the screensaver from its `ShowLayout` (where the house, the sun, the moon and the shooting star sit on the screen, clear of each other) with the sky by the sun's elevation (`SkyGradient`, colors in `TwilightPalette`), the stars (`StarField`), the sun (`Sun`) on its way up and down and the moon (`Moon`), both placed by `SkyBodyPlace`, and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
-| `skin` | follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SkinFrameSource` hands both looks the same house, its pose and how far it has stepped aside, so switching between them keeps it where it is; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color and gestures, and the color applies to the screensaver too |
+| `render` | draws a `Pose` through the `Painter` interface, independent of the drawing library, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `LegsRenderer` draws the legs, socks and shoes under the house, a shoe up on its toe with the knee bent, the legs reaching up to their hips in the house's leaning, stretching body (`BodyFrame`, in which the house is drawn too); `ShowScene` draws the screensaver from its `ShowLayout` (where the house, the sun, the moon and the shooting star sit on the screen, clear of each other) with the sky by the sun's elevation (`SkyGradient`, colors in `TwilightPalette`), the stars (`StarField`), the sun (`Sun`) on its way up and down and the moon (`Moon`), both placed by `SkyBodyPlace`, and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result. For the 3D look, `SolidCasitaRenderer` draws the same `Pose` solid behind the same `FigureRenderer` interface as the flat `CasitaRenderer`: the house's outline pushed out into a `Mesh` (`Extrusion`), each part set down by a `PartPlacement` and seen through an orthographic `OrthoCamera`, its facets lit by `FacetShade` and filled as polygons, far parts first (`DepthOrder`); the face is laid onto the front wall through a `WallMap`, and `SolidBoard` and `SolidLegs` build the board, legs and shoes |
+| `skin` | follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SkinFrameSource` hands both looks the same house, its pose and how far it has stepped aside, so switching between them keeps it where it is; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color, gestures and the 3D look; the color and the 3D look apply to the screensaver too |
 | `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `WeatherFeed`, `SunFeed` and `MusicFeed` follow the chosen weather entity, sun entity and media player (each named by an `EntityChoice`, which ignores entities of another domain; all through `EntityFeed`, which reads each state as an `EntityState`), `SunReading` holds what the sun entity says and places the sun at any moment by the day's course (`SolarCurve`, times read by `IsoInstant`), `SunPositionSource` decides where the sun stands, else between day and night, `ShowFrameSource` passes everything on to its animation |
-| `android` | `Painter` on an Android `Canvas`, the views and the two overlay looks, the screensaver's view |
+| `android` | `Painter` on an Android `Canvas`, the views and the two overlay looks, the screensaver's view; `HouseFigure` picks the flat or the solid drawing from the settings every frame |
 
 `CasitaPlugin` only wires the parts together. The tests under `tests/` run without a device.
 

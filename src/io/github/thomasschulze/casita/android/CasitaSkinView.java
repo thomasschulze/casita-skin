@@ -5,19 +5,20 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.os.SystemClock;
 import android.view.View;
-import io.github.thomasschulze.casita.render.CasitaRenderer;
 import io.github.thomasschulze.casita.render.FigureFit;
 import io.github.thomasschulze.casita.render.PanelClearance;
 import io.github.thomasschulze.casita.skin.LiveSkinState;
 import io.github.thomasschulze.casita.skin.Look;
 import io.github.thomasschulze.casita.skin.SkinFrame;
 import io.github.thomasschulze.casita.skin.SkinFrameSource;
+import io.github.thomasschulze.casita.skin.SkinSettings;
 import me.jxl.kiosk.plugins.KsTheme;
 
 /**
  * Draws one look of the skin and animates it every frame while it is on screen. Full screen it paints the backdrop
  * and the house with Voice Only's padding, stepping aside while KS shows a result panel over it; docked it paints a
- * small card with the house inside, where KS shows no panel. No text.
+ * small card with the house inside, where KS shows no panel. The house is flat or solid as the settings say, frame by
+ * frame. No text.
  */
 final class CasitaSkinView extends View {
     private static final float CARD_RADIUS_DP = 28;
@@ -25,19 +26,18 @@ final class CasitaSkinView extends View {
     private final Look look;
     private final LiveSkinState state;
     private final SkinFrameSource frames;
-    private final CasitaRenderer renderer;
     private final CanvasPainter painter = new CanvasPainter();
     private final SkinBackground background = new SkinBackground();
     private final HouseStyle houseStyle = new HouseStyle();
+    private final HouseFigure houseFigure = new HouseFigure();
     private KsTheme theme;
 
-    CasitaSkinView(Context context, KsTheme theme, Look look, LiveSkinState state, SkinFrameSource frames, CasitaRenderer renderer) {
+    CasitaSkinView(Context context, KsTheme theme, Look look, LiveSkinState state, SkinFrameSource frames) {
         super(context);
         this.theme = theme;
         this.look = look;
         this.state = state;
         this.frames = frames;
-        this.renderer = renderer;
     }
 
     void setKsTheme(KsTheme theme) {
@@ -48,7 +48,8 @@ final class CasitaSkinView extends View {
     @Override protected void onDraw(Canvas canvas) {
         SkinFrame frame = frames.frameAt(SystemClock.uptimeMillis());
         FigureFit fit = look == Look.DOCKED ? drawCard(canvas) : drawBackdrop(canvas, frame.amountAside());
-        renderer.draw(painter.on(canvas), frame.pose(), houseStyle.of(state.settings()), fit);
+        SkinSettings settings = state.settings();
+        houseFigure.of(settings).draw(painter.on(canvas), frame.pose(), houseStyle.of(settings), fit);
         // Draws again next frame while it is attached; KS removes the view when the overlay hides.
         if (isAttachedToWindow()) postInvalidateOnAnimation();
     }

@@ -35,6 +35,7 @@ public final class ShowSceneTest {
     }
 
     static final CasitaStyle STYLE = CasitaStyle.withBodyColor(0xFF112233);
+    static final FigureRenderer FLAT = new CasitaRenderer();
 
     public static void main(String[] args) {
         drawsSkyStarsMoonAndHouse();
@@ -47,6 +48,7 @@ public final class ShowSceneTest {
         sunAndMoonShareOnePlace();
         sunAndMoonMoveAsTheFrameSays();
         theSunsRaysStayOnTheScreen();
+        drawsTheFigureItIsHanded();
         sunAndMoonClearTheRoofAndTheShootingStar();
         sunshineIsADaySkyWithTheSun();
         theSkyFollowsTheTimeOfDayWhateverTheWeather();
@@ -73,9 +75,25 @@ public final class ShowSceneTest {
         return new ShowFrame.Builder().pose(pose).sway(sway).shootingStar(shootingStar).seconds(seconds).build();
     }
 
+    static void drawsTheFigureItIsHanded() {
+        ShowScene scene = new ShowScene();
+        ShowFrame frame = frame(Pose.NEUTRAL, 0, -1, 0);
+        try {
+            scene.draw(new Recorder(), frame, STYLE, null, 800, 480);
+            assert false : "a frame needs a figure";
+        } catch (IllegalArgumentException expected) {
+            // As it should.
+        }
+        Recorder flat = new Recorder(), solid = new Recorder();
+        scene.draw(flat, frame, STYLE, FLAT, 800, 480);
+        scene.draw(solid, frame, STYLE, new SolidCasitaRenderer(), 800, 480);
+        assert flat.calls.stream().noneMatch(c -> c.startsWith("polygon")) : "the flat house has no facets";
+        assert solid.calls.stream().anyMatch(c -> c.startsWith("polygon")) : "the same scene, frame by frame, draws the solid house it is handed";
+    }
+
     static void drawsSkyStarsMoonAndHouse() {
         Recorder recorder = new Recorder();
-        new ShowScene().draw(recorder, frame(Pose.NEUTRAL, 0, -1, 1), STYLE, 800, 480);
+        new ShowScene().draw(recorder, frame(Pose.NEUTRAL, 0, -1, 1), STYLE, FLAT, 800, 480);
         assert recorder.depth == 0 : "every save is restored";
         assert recorder.calls.get(0).equals("roundRect " + CasitaRendererTest.Recorder.hex(NightPalette.SKY)) : recorder.calls.get(0);
         assert recorder.firstRect[0] == 0 && recorder.firstRect[1] == 0 && recorder.firstRect[2] == 800 && recorder.firstRect[3] == 480;
@@ -124,7 +142,7 @@ public final class ShowSceneTest {
         ShowScene scene = new ShowScene();
         for (float[] size : new float[][] {{1280, 800}, {800, 1280}, {1280, 800}}) {
             Recorder recorder = new Recorder();
-            scene.draw(recorder, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, size[0], size[1]);
+            scene.draw(recorder, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, FLAT, size[0], size[1]);
             assert near(recorder.firstX, ShowLayout.of(size[0], size[1]).houseAt(0).centerX()) : "one scene follows the screen's size: " + recorder.firstX;
         }
     }
@@ -140,15 +158,15 @@ public final class ShowSceneTest {
             assert recorder.ovals.isEmpty() : w + ": no hill and no shadow, " + recorder.ovals.size();
         }
         Recorder resting = new Recorder(), up = new Recorder();
-        new ShowScene().draw(resting, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
-        new ShowScene().draw(up, frame(Pose.NEUTRAL.toBuilder().offset(0, -0.2f).build(), 0, -1, 0), STYLE, 1280, 800);
+        new ShowScene().draw(resting, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, FLAT, 1280, 800);
+        new ShowScene().draw(up, frame(Pose.NEUTRAL.toBuilder().offset(0, -0.2f).build(), 0, -1, 0), STYLE, FLAT, 1280, 800);
         assert up.firstY < resting.firstY && up.calls.size() == resting.calls.size() : "it rises as in the voice skin, nothing else changes";
     }
 
     static void drawsAShootingStarOnlyWhileOneCrosses() {
         Recorder none = new Recorder(), star = new Recorder();
-        new ShowScene().draw(none, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
-        new ShowScene().draw(star, frame(Pose.NEUTRAL, 0, 0.5f, 0), STYLE, 1280, 800);
+        new ShowScene().draw(none, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, FLAT, 1280, 800);
+        new ShowScene().draw(star, frame(Pose.NEUTRAL, 0, 0.5f, 0), STYLE, FLAT, 1280, 800);
         String head = "circle " + CasitaRendererTest.Recorder.hex(NightPalette.SHOOTING_STAR);
         assert none.count("line") == star.count("line") - 8 : "a tail of eight pieces";
         assert star.count(head) == 1 && none.count(head) == 0;
@@ -159,8 +177,8 @@ public final class ShowSceneTest {
 
     static void starsTwinkleAndScroll() {
         Recorder a = new Recorder(), b = new Recorder();
-        new ShowScene().draw(a, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 800, 480);
-        new ShowScene().draw(b, frame(Pose.NEUTRAL, 0, -1, 1.5f), STYLE, 800, 480);
+        new ShowScene().draw(a, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, FLAT, 800, 480);
+        new ShowScene().draw(b, frame(Pose.NEUTRAL, 0, -1, 1.5f), STYLE, FLAT, 800, 480);
         int twinkled = 0;
         for (int i = 0; i < StarField.STAR_COUNT; i++) if (!a.circleColors.get(i).equals(b.circleColors.get(i))) twinkled++;
         assert twinkled > StarField.STAR_COUNT / 2 : "stars twinkle: " + twinkled;
@@ -232,7 +250,7 @@ public final class ShowSceneTest {
                     }
                 };
                 new ShowScene().draw(recorder, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.SUNNY).daylight(Daylight.DAY)
-                        .skyBodyMotion(SkyBodyMotion.of(swing, 1)).build(), STYLE, screen[0], screen[1]);
+                        .skyBodyMotion(SkyBodyMotion.of(swing, 1)).build(), STYLE, FLAT, screen[0], screen[1]);
             }
         }
     }
@@ -250,7 +268,7 @@ public final class ShowSceneTest {
                 ray[1] = y2;
             }
         };
-        new ShowScene().draw(recorder, frame, STYLE, 1280, 800);
+        new ShowScene().draw(recorder, frame, STYLE, FLAT, 1280, 800);
         float[] sun = circle(recorder, WeatherPalette.SUN);
         return new float[] {ray[0], ray[1], sun[0], sun[1]};
     }
@@ -320,7 +338,7 @@ public final class ShowSceneTest {
 
     static Recorder drawAt(ShowFrame frame, float width, float height) {
         Recorder recorder = new Recorder();
-        new ShowScene().draw(recorder, frame, STYLE, width, height);
+        new ShowScene().draw(recorder, frame, STYLE, FLAT, width, height);
         assert recorder.depth == 0 : "every save is restored";
         return recorder;
     }
@@ -443,7 +461,7 @@ public final class ShowSceneTest {
                 if (Float.isNaN(x[0]) && (argb & 0xFFFFFF) == (WeatherPalette.BOLT & 0xFFFFFF)) x[0] = x1;
             }
         };
-        new ShowScene().draw(recorder, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.STORM).lightning(1, strike).build(), STYLE, 1280, 800);
+        new ShowScene().draw(recorder, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.STORM).lightning(1, strike).build(), STYLE, FLAT, 1280, 800);
         return x[0];
     }
 

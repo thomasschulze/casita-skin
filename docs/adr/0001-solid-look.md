@@ -1,6 +1,6 @@
 # ADR 0001: A solid (3D) look, drawn through Painter
 
-- Status: accepted, 2026-12-18. In progress: steps 1, 2a and 2b done, step 3 open.
+- Status: accepted, 2026-12-18. Steps 1 to 3 done; the manual device run before tagging 3.5.0 is open.
 - Evidence: [0001-solid-look-research.md](0001-solid-look-research.md), the research note that compares GLES30,
   Filament and a software projection through `Painter`, with sources.
 
@@ -102,8 +102,10 @@ What the code review during the decision added:
   middle at the origin): `at + turn(tip(roll(scale(point - pivot))))`. No new package, so the PostToolUse hook, `render_preview.py` and `test.py` need
   no new paths.
 - **A `FigureRenderer` interface** with the existing `draw(Painter, Pose, CasitaStyle, centerX, centerY, houseWidth)`,
-  implemented by `CasitaRenderer` and `SolidCasitaRenderer`. `ShowScene` receives one; the `android/` wiring picks it
-  from the setting. Render code never reads settings.
+  implemented by `CasitaRenderer` and `SolidCasitaRenderer`. `ShowScene.draw` takes one with each frame, as it takes
+  the style, so one scene serves both looks. In `android/`, `HouseFigure` (one per view, like `HouseStyle`) holds one
+  renderer of each kind and picks one from `SkinSettings.isSolid()` every frame, so the setting applies at once.
+  Render code never reads settings.
 - **Hidden surfaces:** every part is convex, so the facets turned away are culled per part. The parts are drawn in
   fixed groups, back to front as they stand: board, legs, shoes, house, the face on the front wall, accents; within a
   group far to near by the depth of their middles. The wheels and trucks hang on the deck's bottom side, so they go
@@ -125,6 +127,7 @@ What the code review during the decision added:
    shoes. The flat look stays pixel-identical.)*
 3. The `solid` setting with its `SOLID_KEY` constant, the wiring, README and manifest texts, and a `docs-sync-reviewer`
    pass: release **3.5.0**. `assets/skin.webp` and `assets/icon.png` stay flat; the README gets one Solid GIF.
+   *(Done. The GIF, `docs/solid.gif`, shows the kickflip by day.)*
 
 Before tagging 3.5.0, Solid runs once by hand on a real KS device: a few minutes of screensaver plus a voice
 interaction.

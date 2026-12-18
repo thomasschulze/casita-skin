@@ -20,6 +20,7 @@ final class ShowScreensaverView extends View {
     private final ShowScene scene;
     private final CanvasPainter painter = new CanvasPainter();
     private final HouseStyle houseStyle = new HouseStyle();
+    private final HouseFigure houseFigure = new HouseFigure();
 
     ShowScreensaverView(Context context, ShowFrameSource frames, Supplier<SkinSettings> houseSettings, ShowScene scene) {
         super(context);
@@ -29,7 +30,9 @@ final class ShowScreensaverView extends View {
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        scene.draw(painter.on(canvas), frames.frameAt(SystemClock.uptimeMillis()), houseStyle.of(houseSettings.get()), getWidth(), getHeight());
+        SkinSettings settings = houseSettings.get();
+        scene.draw(painter.on(canvas), frames.frameAt(SystemClock.uptimeMillis()), houseStyle.of(settings), houseFigure.of(settings),
+                getWidth(), getHeight());
         if (isAttachedToWindow() && getWindowVisibility() == VISIBLE) postInvalidateOnAnimation();
     }
 

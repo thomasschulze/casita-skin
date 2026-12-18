@@ -23,20 +23,16 @@ public final class ShowScene {
     private final Sun sun = new Sun();
     private final Moon moon = new Moon();
     private final WeatherLayers weather = new WeatherLayers();
-    private final FigureRenderer casita;
     private ShowLayout layout;
 
-    /** The show with the flat house in it. */
-    public ShowScene() { this(new CasitaRenderer()); }
-
-    /** The show with the house drawn by {@code figure}, flat or solid. */
-    public ShowScene(FigureRenderer figure) {
+    /**
+     * Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver, the house drawn by
+     * {@code figure}, flat or solid, in {@code style}. Both are required and come with each frame, so a change of settings
+     * shows at once.
+     */
+    public void draw(Painter painter, ShowFrame frame, CasitaStyle style, FigureRenderer figure, float width, float height) {
         if (figure == null) throw new IllegalArgumentException("figure is required");
-        this.casita = figure;
-    }
-
-    /** Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver. */
-    public void draw(Painter painter, ShowFrame frame, CasitaStyle style, float width, float height) {
+        if (style == null) throw new IllegalArgumentException("style is required");
         if (layout == null || !layout.isFor(width, height)) layout = ShowLayout.of(width, height);
         SunPosition sunPosition = frame.sun();
         WeatherLook look = WeatherLook.of(frame.weather(), sunPosition);
@@ -55,7 +51,7 @@ public final class ShowScene {
 
         FigureFit fit = layout.houseAt(frame.sway());
         weather.drawAround(painter, look, Layer.BEHIND_HOUSE, flash, width, height, seconds);
-        casita.draw(painter, frame.pose(), style, fit);
+        figure.draw(painter, frame.pose(), style, fit);
         weather.drawAround(painter, look, Layer.IN_FRONT, flash, width, height, seconds);
     }
 

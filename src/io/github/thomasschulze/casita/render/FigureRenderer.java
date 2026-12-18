@@ -5,7 +5,9 @@ import io.github.thomasschulze.casita.animation.Pose;
 
 /**
  * Draws the little house in a {@link Pose} with any {@link Painter}: flat, as {@link CasitaRenderer} does, or solid,
- * as {@link SolidCasitaRenderer} does. Whoever builds the view picks one; the drawing itself never reads settings.
+ * as {@link SolidCasitaRenderer} does. The caller picks one and may pick the other from one frame to the next; the
+ * drawing itself never reads settings. An implementation may reuse its own buffers from one call to the next, so one instance may serve several views drawn
+ * one after another, never two at once. Main thread only.
  */
 public interface FigureRenderer {
     /**

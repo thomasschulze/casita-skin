@@ -19,6 +19,11 @@ public final class SkinSettingsTest {
         assert SkinSettings.from(Collections.<String, Object>emptyMap()).isBodyMotionEnabled();
         assert !SkinSettings.DEFAULT.houseColor().isPresent();
         assert SkinSettings.from(null) == SkinSettings.DEFAULT : "no map, the defaults";
+        assert !SkinSettings.DEFAULT.isSolid() && !settings.isSolid() : "the flat look by default";
+        values.put(SkinSettings.SOLID_KEY, true);
+        assert SkinSettings.from(values).isSolid();
+        values.put(SkinSettings.SOLID_KEY, "true");
+        assert !SkinSettings.from(values).isSolid() : "only a real true turns the 3D look on";
 
         Map<String, Object> appearance = new HashMap<>();
         appearance.put("theme", "light");

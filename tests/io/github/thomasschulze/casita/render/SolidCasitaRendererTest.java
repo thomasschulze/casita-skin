@@ -15,7 +15,6 @@ public final class SolidCasitaRendererTest {
         drawsTheHouseSolidWithItsFace();
         turnedRoundItShowsNoFace();
         everyActStaysInsideTheFigure();
-        showSceneTakesEitherLook();
         System.out.println("SolidCasitaRendererTest passed");
     }
 
@@ -88,16 +87,6 @@ public final class SolidCasitaRendererTest {
         room[1] = Math.min(room[1], seen.top);
         room[2] = Math.max(room[2], seen.right);
         room[3] = Math.max(room[3], seen.bottom);
-    }
-
-    static void showSceneTakesEitherLook() {
-        try {
-            new ShowScene(null);
-            assert false : "a scene needs a figure";
-        } catch (IllegalArgumentException expected) {
-            // As it should.
-        }
-        new ShowScene(new SolidCasitaRenderer());
     }
 
     private static long tears(CasitaRendererTest.Recorder recorder) {

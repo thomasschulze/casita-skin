@@ -13,7 +13,7 @@ import me.jxl.kiosk.plugins.OverlayFactory;
 /**
  * Builds the screensaver's view each time KS shows it. The frames come from one {@link ShowFrameSource} that outlives
  * the views, so the show goes on where it was when KS builds the view again, such as after a rotation. The house's
- * color comes from the plugin's settings, the same as in the voice skin.
+ * color and look, flat or solid, come from the plugin's settings, the same as in the voice skin.
  */
 public final class ShowScreensaverFactory implements OverlayFactory {
     private final ShowFrameSource frames;

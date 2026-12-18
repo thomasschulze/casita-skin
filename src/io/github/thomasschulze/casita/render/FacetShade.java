@@ -4,8 +4,8 @@ package io.github.thomasschulze.casita.render;
 /**
  * The color of a facet of any part of the solid figure, the house, its board, its legs and its shoes: the part's own
  * color lit by one fixed light shining straight at the resting front wall, so the front shows the house's color exactly
- * as picked. A facet turned away keeps {@link #AMBIENT} of the light and leans toward a deep shade of the same color,
- * never toward black, so the house keeps its friendly color all round.
+ * as picked. A facet turned away keeps {@link #AMBIENT} of the light and leans part of the way toward a near-black shadow,
+ * never all the way, so the house keeps its friendly color all round.
  */
 final class FacetShade {
     /** How much light every facet gets, and how much more a facet turned straight to the light gets on top. */

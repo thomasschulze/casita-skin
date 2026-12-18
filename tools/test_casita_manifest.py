@@ -42,6 +42,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_declares_exactly_the_keys_the_code_reads(self):
         keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
+                java_constant('skin/SkinSettings.java', 'SOLID_KEY'),
                 java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY'), java_constant(SUN, 'ENTITY_KEY'),
                 java_constant(MUSIC, 'ENTITY_KEY'),
                 java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY')}
@@ -96,6 +97,17 @@ class ManifestTests(unittest.TestCase):
         schedule = (CODE / 'animation/ShowSchedule.java').read_text(encoding='utf-8')
         self.assertIn('MUSIC_REST_DIVISOR = 4;', schedule)
         self.assertEqual(int(rest.group(1)) * 1000, int(re.search(r'MIN_MUSIC_REST_MS = ([\d_]+);', schedule).group(1).replace('_', '')))
+
+    def test_the_3d_look_is_a_switch_that_starts_off(self):
+        setting = self.settings[java_constant('skin/SkinSettings.java', 'SOLID_KEY')]
+        self.assertEqual((setting['type'], setting['default']), ('boolean', False))
+        self.assertNotIn('group', setting, 'it applies to the voice skin and the screensaver alike')
+        camera = (CODE / 'render/OrthoCamera.java').read_text(encoding='utf-8')
+        for constant in ('REST_YAW', 'PITCH'):
+            found = re.search(constant + r' = ([\d.]+)f?;', camera)
+            self.assertIsNotNone(found, f'{constant} is a number in OrthoCamera')
+            degrees = found.group(1).removesuffix('.0')
+            self.assertIn(degrees + ' degrees', setting['description'], f'the description names {constant}')
 
     def test_house_color_default_is_the_drawings_default(self):
         key = java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY')

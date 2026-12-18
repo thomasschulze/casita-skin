@@ -42,9 +42,9 @@ import javax.imageio.ImageIO;
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of the
  * sun and the moon moving, a sheet of the sky through the sun's states from night to noon and back, the frames of a
  * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Trick},
- * alone, and the frames of the moonwalk by day for the README. The solid look, not yet offered on the kiosk, gets a
- * contact sheet of every phase full screen and on the docked card, a sheet of every act and the frames of the
- * moonwalk with its spins and of the kickflip. Not part of the plugin package.
+ * alone, and the frames of the moonwalk by day for the README. The solid look, the kiosk's 3D look, gets a contact
+ * sheet of every phase full screen and on the docked card, a sheet of every act, the frames of the moonwalk with its
+ * spins and of the kickflip, and the frames of the kickflip by day for the README. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -53,7 +53,6 @@ public final class RenderPreview {
     private static final CasitaStyle STYLE = CasitaStyle.withBodyColor(CasitaStyle.DEFAULT_BODY_COLOR);
     private static final ShowScene SHOW = new ShowScene();
     private static final SolidCasitaRenderer SOLID = new SolidCasitaRenderer();
-    private static final ShowScene SOLID_SHOW = new ShowScene(SOLID);
     /** The screensaver's seed for the GIF, its rests and the acts it plays, and how many acts the GIF shows. */
     private static final long SHOW_SEED = 7;
     private static final long SHOW_STEP_MS = 20;
@@ -108,9 +107,11 @@ public final class RenderPreview {
         writeReadmeShowFrames(new File(previews, "readme-show-frames"));
         writeSheet(new File(previews, "solid-casita-sheet.png"), 200, (pose, dark) -> screen(200, 200, pose, dark, SOLID));
         writeSheet(new File(previews, "solid-docked.png"), DOCKED_CELL, (pose, dark) -> card(DOCKED_CELL, pose, dark, SOLID));
-        writeActsSheet(new File(previews, "solid-screensaver-acts.png"), SOLID_SHOW);
+        writeActsSheet(new File(previews, "solid-screensaver-acts.png"), SOLID);
         new File(previews, "solid-spin-frames").mkdirs();
         writeSolidSpinFrames(new File(previews, "solid-spin-frames"));
+        new File(previews, "readme-solid-frames").mkdirs();
+        writeReadmeSolidFrames(new File(previews, "readme-solid-frames"));
     }
 
     /** The docked card's side in the preview, its size in dp on the kiosk. */
@@ -127,7 +128,7 @@ public final class RenderPreview {
         for (Trick trick : new Trick[] {Trick.MOONWALK, Trick.KICKFLIP}) {
             ActStage stage = stage(trick, 3);
             stage.animator().setSun(SunPosition.TYPICAL_DAY);
-            index = writeActFrames(dir, stage, 480, 300, index, SOLID_SHOW);
+            index = writeActFrames(dir, stage, 480, 300, index, SOLID);
         }
     }
 
@@ -138,16 +139,16 @@ public final class RenderPreview {
 
     /** Every 40 ms of the act on {@code stage} and the short rest after it, at {@code width} by {@code height}; returns the next index. */
     private static int writeActFrames(File dir, ActStage stage, int width, int height, int index) throws IOException {
-        return writeActFrames(dir, stage, width, height, index, SHOW);
+        return writeActFrames(dir, stage, width, height, index, RENDERER);
     }
 
-    /** As {@link #writeActFrames(File, ActStage, int, int, int)}, drawn in {@code scene}. */
-    private static int writeActFrames(File dir, ActStage stage, int width, int height, int index, ShowScene scene) throws IOException {
+    /** As {@link #writeActFrames(File, ActStage, int, int, int)}, the house drawn by {@code figure}. */
+    private static int writeActFrames(File dir, ActStage stage, int width, int height, int index, FigureRenderer figure) throws IOException {
         List<ShowFrame> frames = new ArrayList<>(stage.act());
         frames.addAll(stage.restAfter(GIF_REST_MS));
         long ms = stage.actStartMillis();
         for (ShowFrame frame : frames) {
-            if (ms % 40 == 0) ImageIO.write(show(width, height, frame, scene), "png", new File(dir, String.format("f%04d.png", index++)));
+            if (ms % 40 == 0) ImageIO.write(show(width, height, frame, figure), "png", new File(dir, String.format("f%04d.png", index++)));
             ms += SHOW_STEP_MS;
         }
         return index;
@@ -159,10 +160,10 @@ public final class RenderPreview {
     }
 
     /** A row for every act: eight moments spread over it, on a phone-like 16:10 screen; and a last row for the night. */
-    private static void writeActsSheet(File file) throws IOException { writeActsSheet(file, SHOW); }
+    private static void writeActsSheet(File file) throws IOException { writeActsSheet(file, RENDERER); }
 
-    /** As {@link #writeActsSheet(File)}, drawn in {@code scene}. */
-    private static void writeActsSheet(File file, ShowScene scene) throws IOException {
+    /** As {@link #writeActsSheet(File)}, the house drawn by {@code figure}. */
+    private static void writeActsSheet(File file, FigureRenderer figure) throws IOException {
         int width = 240, height = 150, columns = 8;
         Trick[] tricks = Trick.values();
         BufferedImage sheet = new BufferedImage(width * columns, height * (tricks.length + 1), BufferedImage.TYPE_INT_ARGB);
@@ -172,12 +173,12 @@ public final class RenderPreview {
             long length = tricks[row].durationMillis();
             for (int column = 0; column < columns; column++) {
                 ShowFrame frame = stage.frameInto(length * (2 * column + 1) / (2 * columns));
-                g.drawImage(show(width, height, frame, scene), column * width, row * height, null);
+                g.drawImage(show(width, height, frame, figure), column * width, row * height, null);
             }
         }
         ShowFrame[] night = nightMoments();
         for (int column = 0; column < columns; column++) {
-            g.drawImage(show(width, height, night[column], scene), column * width, tricks.length * height, null);
+            g.drawImage(show(width, height, night[column], figure), column * width, tricks.length * height, null);
         }
         g.dispose();
         ImageIO.write(sheet, "png", file);
@@ -227,6 +228,16 @@ public final class RenderPreview {
         ActStage stage = stage(Trick.MOONWALK, 3);
         stage.animator().setSun(SunPosition.TYPICAL_DAY);
         writeActFrames(dir, stage, 400, 250, 0);
+    }
+
+    /**
+     * Every 40 ms of the kickflip under the day's sky at 400 by 250, the house solid, for the README's GIF of the 3D
+     * look. It names its act, as {@link #writeReadmeShowFrames} does.
+     */
+    private static void writeReadmeSolidFrames(File dir) throws IOException {
+        ActStage stage = stage(Trick.KICKFLIP, 3);
+        stage.animator().setSun(SunPosition.TYPICAL_DAY);
+        writeActFrames(dir, stage, 400, 250, 0, SOLID);
     }
 
     /** Every 40 ms of {@code tricks}, one after another with a short rest between them, at 480 by 300. */
@@ -401,12 +412,12 @@ public final class RenderPreview {
         }
     }
 
-    private static BufferedImage show(int width, int height, ShowFrame frame) { return show(width, height, frame, SHOW); }
+    private static BufferedImage show(int width, int height, ShowFrame frame) { return show(width, height, frame, RENDERER); }
 
-    private static BufferedImage show(int width, int height, ShowFrame frame, ShowScene scene) {
+    private static BufferedImage show(int width, int height, ShowFrame frame, FigureRenderer figure) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
-        scene.draw(new Java2DPainter(g), frame, STYLE, width, height);
+        SHOW.draw(new Java2DPainter(g), frame, STYLE, figure, width, height);
         g.dispose();
         return image;
     }

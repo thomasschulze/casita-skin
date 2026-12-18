@@ -14,15 +14,19 @@ public final class SkinSettings {
      * published under that key, so the key stays.
      */
     public static final String BODY_MOTION_KEY = "gestures";
-    /** No house color, so the drawing's own, and body motion on: what an empty settings map gives. */
+    /** The manifest key of the 3D look switch: the house drawn solid rather than flat. */
+    public static final String SOLID_KEY = "solid";
+    /** No house color, so the drawing's own, body motion on and the flat look: what an empty settings map gives. */
     public static final SkinSettings DEFAULT = from(Collections.<String, Object>emptyMap());
 
     private final OptionalInt houseColor;
     private final boolean bodyMotionEnabled;
+    private final boolean solid;
 
-    private SkinSettings(OptionalInt houseColor, boolean bodyMotionEnabled) {
+    private SkinSettings(OptionalInt houseColor, boolean bodyMotionEnabled, boolean solid) {
         this.houseColor = houseColor;
         this.bodyMotionEnabled = bodyMotionEnabled;
+        this.solid = solid;
     }
 
     /**
@@ -31,7 +35,8 @@ public final class SkinSettings {
      */
     public static SkinSettings from(Map<String, Object> settings) {
         if (settings == null) return DEFAULT;
-        return new SkinSettings(color(settings.get(HOUSE_COLOR_KEY)), !Boolean.FALSE.equals(settings.get(BODY_MOTION_KEY)));
+        return new SkinSettings(color(settings.get(HOUSE_COLOR_KEY)), !Boolean.FALSE.equals(settings.get(BODY_MOTION_KEY)),
+                Boolean.TRUE.equals(settings.get(SOLID_KEY)));
     }
 
     /** The house's color as opaque ARGB, or empty when none is set and the drawing's default applies. */
@@ -39,6 +44,9 @@ public final class SkinSettings {
 
     /** Whether the house moves its body: hop, lean, sway, nod and breathing. The face always moves. */
     public boolean isBodyMotionEnabled() { return bodyMotionEnabled; }
+
+    /** Whether the house is drawn solid, lit and turned a little to show its side, in the voice skin and the screensaver; off by default. */
+    public boolean isSolid() { return solid; }
 
     private static OptionalInt color(Object value) {
         if (!(value instanceof String) || !((String) value).matches("#[0-9A-Fa-f]{6}")) return OptionalInt.empty();
