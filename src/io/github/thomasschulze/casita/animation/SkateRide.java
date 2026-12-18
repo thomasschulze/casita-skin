@@ -85,7 +85,8 @@ final class SkateRide {
         float wobble = Easing.settle(ms - landedAtMs() - 220, 3, 0.25f, 600);
 
         pose.tilt(pose.tilt() + 4 * heading(ms) + tilt + wobble);
-        pose.stretch(1 + 0.6f * squash - shrink, 1 - squash - shrink);
+        pose.squashOrStretch(-squash);
+        pose.stretch(1 - shrink, 1 - shrink);
         pose.offset(pose.offsetX() + x(ms), pose.offsetY() - lift);
     }
 

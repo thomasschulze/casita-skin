@@ -15,7 +15,7 @@ enum DanceMove {
             float bounce = Math.abs((float) Math.sin(Math.PI * intoBeats));
             pose.tilt(pose.tilt() + 9 * strength * side);
             pose.offset(pose.offsetX() + 0.07f * strength * side, pose.offsetY() - 0.035f * strength * bounce);
-            pose.stretch(1 + 0.03f * strength * (1 - bounce), 1 - 0.04f * strength * (1 - bounce));
+            pose.squashOrStretch(-0.04f * strength * (1 - bounce));
             pose.look(Easing.mix(pose.lookX(), 0.6f * side, strength), pose.lookY());
             if (showsFace(strength)) pose.eyeOpenness(0).mouth(MouthShape.SMILE);
         }
@@ -27,7 +27,7 @@ enum DanceMove {
             float low = Math.abs(twist);
             pose.tilt(pose.tilt() + 14 * strength * twist);
             pose.offset(pose.offsetX(), pose.offsetY() + 0.02f * strength * low);
-            pose.stretch(1 + 0.05f * strength * low, 1 - 0.06f * strength * low);
+            pose.squashOrStretch(-0.06f * strength * low);
             pose.look(Easing.mix(pose.lookX(), -0.7f * twist, strength), pose.lookY());
             if (showsFace(strength)) pose.mouth(MouthShape.OPEN).mouthOpenness(0.4f).mouthWidth(0.5f);
         }
@@ -74,7 +74,7 @@ enum DanceMove {
             float side = Math.floor(intoBeats) % 2 == 0 ? 1 : -1;
             pose.tilt(pose.tilt() + 5 * strength * side * hit);
             pose.offset(pose.offsetX(), pose.offsetY() + 0.015f * strength * hit);
-            pose.stretch(1 + 0.05f * strength * hit, 1 - 0.09f * strength * hit);
+            pose.squashOrStretch(-0.09f * strength * hit);
             if (showsFace(strength)) pose.eyeOpenness(0).mouth(MouthShape.OPEN).mouthOpenness(0.8f).mouthWidth(0.8f);
         }
     },
@@ -84,7 +84,7 @@ enum DanceMove {
             float lean = (float) Math.sin(2 * Math.PI * intoBeats / BEATS_PER_MOVE);
             pose.tilt(pose.tilt() + 18 * strength * lean);
             pose.offset(pose.offsetX() + 0.04f * strength * lean, pose.offsetY());
-            pose.stretch(1 - 0.03f * strength * Math.abs(lean), 1 + 0.05f * strength * Math.abs(lean));
+            pose.squashOrStretch(0.05f * strength * Math.abs(lean));
             pose.look(Easing.mix(pose.lookX(), 0.8f * lean, strength), pose.lookY());
             if (showsFace(strength)) pose.mouth(MouthShape.SMILE);
         }
@@ -101,7 +101,7 @@ enum DanceMove {
             float landing = Easing.bump((intoBeats - 1.9f) / 0.5f);
             float posing = Easing.smooth((intoBeats - 2.3f) / 0.5f);
             float squash = 0.1f * crouch + 0.08f * landing - 0.06f * air;
-            pose.stretch(1 + 0.6f * strength * squash, 1 - strength * squash);
+            pose.squashOrStretch(-strength * squash);
             pose.offset(pose.offsetX(), pose.offsetY() - 0.16f * strength * air);
             pose.tilt(pose.tilt() - 8 * strength * posing);
             long sinceSparkles = (long) ((intoBeats - FINALE_SPARKLES_AT_BEAT) * DanceBeat.BEAT_MS);

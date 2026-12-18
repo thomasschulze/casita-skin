@@ -285,6 +285,11 @@ public final class Pose {
         public Builder scale(float x, float y) { scaleX = x; scaleY = y; return this; }
         /** Squashes or stretches the house further: multiplies the scale it has so far by {@code x} and {@code y}. */
         Builder stretch(float x, float y) { scaleX *= x; scaleY *= y; return this; }
+        /**
+         * Squashes or stretches the house like something soft, keeping its area: {@code amount} more height (positive,
+         * tall and slim) or less (negative, flat and wide), and the width that keeps height times width as it was.
+         */
+        Builder squashOrStretch(float amount) { return stretch(1 / (1 + amount), 1 + amount); }
         public Builder sleepiness(float amount) { sleepiness = amount; return this; }
         public Builder eyeOpenness(float amount) { eyeOpenness = amount; return this; }
         public Builder eyeSize(float factor) { eyeSize = factor; return this; }
