@@ -285,6 +285,14 @@ public final class ShowAnimatorTest {
         assert eyes > 1.45f && sparkles > 0.9f && oh : "huge eyes, a round open mouth, sparkles: " + eyes + ", " + sparkles;
         assert hop < -0.08f : "a little hop: " + hop;
         assert smiled : "and a happy smile after";
+
+        Pose.Builder dipping = new Pose.Builder();
+        new WowAct().shape(WowAct.GASP_AT_MS - WowAct.DIP_MS / 2, dipping);
+        assert dipping.tilt() > 2.9f && dipping.offsetY() > 0.01f && dipping.eyeOpenness() < 0.7f
+                : "dips forward with narrowed eyes before the gasp: " + dipping.tilt() + ", " + dipping.eyeOpenness();
+        Pose.Builder gasping = new Pose.Builder();
+        new WowAct().shape(WowAct.GASP_AT_MS + 150, gasping);
+        assert gasping.tilt() < -3 : "then the gasp jerks it back: " + gasping.tilt();
         assert Trick.WOW.settingsKey().equals("actWow") && !Trick.WOW.playsDuringNightRest();
     }
 

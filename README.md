@@ -68,7 +68,7 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | Wink | looks at you, winks with one eye and sends little hearts |
 | Shooting star | a shooting star crosses the sky, Casita follows it with big eyes and makes a wish with its eyes closed |
 | Hiccups | hops up suddenly a few times, with big eyes and a small "o" |
-| Wow | "Wow!": jerks back with a small hop, stretches up, makes huge eyes and a round mouth, golden sparkles twinkle around the roof, then it smiles happily |
+| Wow | "Wow!": dips forward for an instant with narrowed eyes, then jerks back with a small hop, stretches up, makes huge eyes and a round mouth, golden sparkles twinkle around the roof, then it smiles happily |
 | Ponder | thinks really hard: looks up with "hmm", squints, sways heavily, scrunches up, a drop of sweat runs down the wall, steam rises from the roof, the thought bubbles bob twice as fast, until a light bulb lights up above the roof: "Aha!" with big eyes, a grin and a hop |
 | Kickflip | jumps onto a skateboard that appears beneath it, rolls happily to the right and back, crouches and does a kickflip: the board spins a full turn beneath it, Casita watches it with big eyes, lands squashed on it and beams with golden sparkles; then it hops off and the board rolls away |
 | Ollie | jumps onto a skateboard, rolls happily to the left and back, crouches and pops an ollie: board and house tip nose up and jump high into the air together, the board as if glued to it, and level out again at the top; Casita lands squashed, winks with a grin, hops off, and the board rolls away to the left |
