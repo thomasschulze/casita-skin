@@ -23,7 +23,8 @@ public final class ShowAnimator {
     private ShowProgram program = ShowProgram.DEFAULT;
     private ShowProgram nightProgram = ShowProgram.DEFAULT.forNightRest();
     private Weather weather = Weather.UNKNOWN;
-    private Daylight daylight = Daylight.NIGHT;
+    private SunPosition sun = SunPosition.TYPICAL_NIGHT;
+    private final SunGlide sunGlide = new SunGlide();
     private final NightRest nightRest = new NightRest();
     private boolean nightRestWanted;
     private long startedAt = Long.MIN_VALUE;
@@ -48,12 +49,20 @@ public final class ShowAnimator {
     }
 
     /**
-     * Whether the sky is the day's or the night's, from the next frame on, whatever the weather. By day acts that
-     * {@link Trick#needsNightSky() need the night sky} are not picked. {@link Daylight#NIGHT} at first.
+     * Where the sun stands, from the next frame on, whatever the weather: the sky's colors, the sun's height and the
+     * stars follow it. A sun far from the last one glides there within a few seconds (see {@link SunGlide}); when the
+     * show starts it stands there at once. Until the {@link SunPosition#hasNightSky() night sky is out} acts that
+     * {@link Trick#needsNightSky() need it} are not picked. {@link SunPosition#TYPICAL_NIGHT} at first.
      */
+    public void setSun(SunPosition sun) {
+        if (sun == null) throw new IllegalArgumentException("sun is required");
+        this.sun = sun;
+    }
+
+    /** Shorthand for {@link #setSun} with the {@link SunPosition#typical typical sun} of a day or a night. */
     public void setDaylight(Daylight daylight) {
         if (daylight == null) throw new IllegalArgumentException("daylight is required");
-        this.daylight = daylight;
+        setSun(SunPosition.typical(daylight));
     }
 
     /**
@@ -64,44 +73,52 @@ public final class ShowAnimator {
      */
     public void setNightRest(boolean nightRest) { nightRestWanted = nightRest; }
 
-    /** The frame at {@code nowMillis}. Advances the animation to that moment. */
-    public ShowFrame frameAt(long nowMillis) {
+    /**
+     * The frame at {@code uptimeMillis}, a monotonic clock in milliseconds such as the time since the device booted,
+     * not the wall clock, so a change of time or time zone does not jolt the show. Advances the animation to that moment.
+     */
+    public ShowFrame frameAt(long uptimeMillis) {
         ShowProgram current = nightRestWanted ? nightProgram : program;
         // After a long gap, such as with the screen off, the show starts over, its clock included (see Clock).
-        if (startedAt == Long.MIN_VALUE || nowMillis - lastMillis > ShowSchedule.RESTART_AFTER_MS) {
-            startedAt = lastMillis = nowMillis;
+        if (startedAt == Long.MIN_VALUE || uptimeMillis - lastMillis > ShowSchedule.RESTART_AFTER_MS) {
+            startedAt = lastMillis = uptimeMillis;
             nightRest.reset(nightRestWanted);
-            schedule.restart(nowMillis, current);
+            sunGlide.reset(sun);
+            schedule.restart(uptimeMillis, current);
         }
-        float seconds = Clock.seconds(Math.max(0, nowMillis - startedAt));
-        mood.follow(weather, (nowMillis - lastMillis) / 1000f);
-        lastMillis = nowMillis;
-        ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather).daylight(daylight)
+        float seconds = Clock.seconds(Math.max(0, uptimeMillis - startedAt));
+        float dtSeconds = (uptimeMillis - lastMillis) / 1000f;
+        mood.follow(weather, dtSeconds);
+        SunPosition shownSun = sunGlide.follow(sun, dtSeconds);
+        // Acts that need the night sky wait until its stars are out, not merely until sunset.
+        boolean noNightSky = !shownSun.hasNightSky();
+        lastMillis = uptimeMillis;
+        ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather).sun(shownSun)
                 .skyBodyMotion(SkyBodyMotion.at(seconds));
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
-        ShowSchedule.Cue cue = schedule.cueAt(nowMillis, current, daylight.isDay());
+        ShowSchedule.Cue cue = schedule.cueAt(uptimeMillis, current, noNightSky);
         // When the night rest begins or ends, a rest starts over as the new kind. An act plays to its end first, and
         // the change counts from there, so the house still dozes off, or wakes with a hop, once the act is over.
-        long dozeFrom = cue.isRest() ? nowMillis : nowMillis + cue.remainingMillis();
-        if (nightRest.update(nightRestWanted, nowMillis, dozeFrom) && cue.isRest()) {
-            schedule.restart(nowMillis, current);
-            cue = schedule.cueAt(nowMillis, current, daylight.isDay());
+        long dozeFrom = cue.isRest() ? uptimeMillis : uptimeMillis + cue.remainingMillis();
+        if (nightRest.update(nightRestWanted, uptimeMillis, dozeFrom) && cue.isRest()) {
+            schedule.restart(uptimeMillis, current);
+            cue = schedule.cueAt(uptimeMillis, current, noNightSky);
         }
         if (cue.isRest()) {
-            Phase phase = nightRest.restPhase(nowMillis, cue.intoMillis, cue.lengthMillis);
+            Phase phase = nightRest.restPhase(uptimeMillis, cue.intoMillis, cue.lengthMillis);
             boolean asleep = asleep(phase);
-            casita.poseInto(nowMillis, phase, 0, MouthDrive.VOICE_LEVEL, pose);
+            casita.poseInto(uptimeMillis, phase, 0, MouthDrive.VOICE_LEVEL, pose);
             mood.shape(pose, seconds, 1, asleep);
             if (!asleep) {
                 mood.hopDuringRest(pose, cue.intoMillis, cue.lengthMillis);
-                nightRest.morningHop(pose, nowMillis);
+                nightRest.morningHop(pose, uptimeMillis);
             }
             return frame.pose(pose.build()).build();
         }
         Act act = cue.trick.act();
         long into = cue.intoMillis;
         Phase phase = nightRest.actPhase(act.phaseAt(into), into, cue.lengthMillis);
-        casita.poseInto(nowMillis, phase, act.levelAt(into), MouthDrive.VOICE_LEVEL, pose);
+        casita.poseInto(uptimeMillis, phase, act.levelAt(into), MouthDrive.VOICE_LEVEL, pose);
         act.shape(into, pose);
         float calm = 1 - Easing.window(into, cue.lengthMillis, CALM_EASE_MS, CALM_EASE_MS);
         mood.shape(pose, seconds, calm, asleep(phase));

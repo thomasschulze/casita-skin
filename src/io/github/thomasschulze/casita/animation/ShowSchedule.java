@@ -51,15 +51,15 @@ final class ShowSchedule {
         rest(nowMillis, program);
     }
 
-    /** What plays at {@code nowMillis}; by {@code daytime} acts that need the night sky are not picked. */
-    Cue cueAt(long nowMillis, ShowProgram program, boolean daytime) {
+    /** What plays at {@code nowMillis}; while {@code withoutNightSky} acts that need the night sky are not picked. */
+    Cue cueAt(long nowMillis, ShowProgram program, boolean withoutNightSky) {
         if (endsAt == Long.MIN_VALUE) rest(nowMillis, program);
         while (nowMillis >= endsAt) {
             if (playing != null) {
                 last = playing;
                 rest(endsAt, program);
             } else {
-                Trick next = pick(program, daytime);
+                Trick next = pick(program, withoutNightSky);
                 if (next == null) {
                     rest(endsAt, program);
                 } else {
@@ -82,9 +82,9 @@ final class ShowSchedule {
     /**
      * A random act of the program that suits the sky, not the last one if there is another; null when there is none.
      */
-    private Trick pick(ShowProgram program, boolean daytime) {
+    private Trick pick(ShowProgram program, boolean withoutNightSky) {
         List<Trick> choices = new ArrayList<>(program.tricks());
-        if (daytime) choices.removeIf(Trick::needsNightSky);
+        if (withoutNightSky) choices.removeIf(Trick::needsNightSky);
         if (choices.size() > 1) choices.remove(last);
         return choices.isEmpty() ? null : choices.get(random.nextInt(choices.size()));
     }

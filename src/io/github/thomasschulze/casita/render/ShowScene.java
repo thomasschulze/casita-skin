@@ -3,13 +3,15 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.SunPosition;
 
 /**
- * Draws the screensaver's show: by day a blue sky with the sun, at night a dark one with its stars, moon and now and
- * then a shooting star, and the house floating in it just as large and in the same place as the voice skin draws it
- * full screen. Sun and moon share one place top right (see {@link SkyBodyPlace}). The sky shows the weather as its
- * {@link WeatherLook} says: clouds, fog, rain, snow, hail, wind or a storm, which grey the day and dim the night.
- * Stateless apart from the fixed sky.
+ * Draws the screensaver's show: the sky as the sun's elevation colors it (see {@link SkyGradient}), from the dark
+ * night through dawn, sunrise, day and noon to sunset and dusk; the sun climbing from the bottom edge to its place top
+ * right and sinking again, orange near the horizon; at night and late in twilight the stars, the moon top right and now
+ * and then a shooting star; and the house floating in it just as large and in the same place as the voice skin draws
+ * it full screen. The sky shows the weather as its {@link WeatherLook} says: clouds, fog, rain, snow, hail, wind or a
+ * storm, which grey the day and dim the night. Stateless apart from the fixed sky.
  */
 public final class ShowScene {
     /** How far the house sways to either side, as a share of the screen padding around it. */
@@ -19,7 +21,6 @@ public final class ShowScene {
     private static final int STAR_TAIL_PIECES = 8;
 
     private final StarField stars = new StarField();
-    private final DaySky day = new DaySky();
     private final Sun sun = new Sun();
     private final Moon moon = new Moon();
     private final WeatherLayers weather = new WeatherLayers();
@@ -27,18 +28,19 @@ public final class ShowScene {
 
     /** Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver. */
     public void draw(Painter painter, ShowFrame frame, CasitaStyle style, float width, float height) {
-        WeatherLook look = WeatherLook.of(frame.weather(), frame.daylight());
+        SunPosition sunPosition = frame.sun();
+        WeatherLook look = WeatherLook.of(frame.weather(), sunPosition);
         float seconds = frame.seconds(), flash = frame.lightningFlash();
-        SkyBodyPlace place = SkyBodyPlace.inCorner(width, height);
-        if (look.day) {
-            day.draw(painter, width, height, look.skyLight);
-            sun.draw(painter, place, frame.skyBodyMotion(), Math.min(width, height), look.skyLight);
-        } else {
-            painter.fillRoundRect(0, 0, width, height, 0, NightPalette.SKY);
-            stars.draw(painter, width, height, seconds, look.skyLight);
-            moon.draw(painter, place, frame.skyBodyMotion(), look.skyLight);
-            if (frame.hasShootingStar()) drawShootingStar(painter, frame.shootingStarProgress(), look.skyLight, width, height);
+        SkyGradient sky = SkyGradient.at(sunPosition, look.skyLight);
+        sky.draw(painter, width, height);
+        float starlight = look.skyLight * sunPosition.starlight();
+        if (starlight > 0) {
+            SkyBodyPlace corner = SkyBodyPlace.inCorner(width, height);
+            stars.draw(painter, width, height, seconds, starlight);
+            moon.draw(painter, corner, frame.skyBodyMotion(), starlight, sky.colorAt(corner.centerY() / height));
+            if (frame.hasShootingStar()) drawShootingStar(painter, frame.shootingStarProgress(), starlight, width, height);
         }
+        sun.draw(painter, sunPosition, frame.skyBodyMotion(), width, height, look.skyLight);
         weather.drawSky(painter, look, flash, frame.lightningStrike(), width, height, seconds);
 
         float sway = frame.sway() * Math.min(width, height) * FigureFit.FULL_SCREEN_PADDING * SWAY_SHARE;

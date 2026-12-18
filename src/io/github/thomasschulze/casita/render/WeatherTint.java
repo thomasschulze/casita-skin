@@ -3,7 +3,8 @@ package io.github.thomasschulze.casita.render;
 
 /**
  * The colors weather is drawn in under one sky: its clouds, rain, snow, hail, fog and wind. By day they stand out
- * against the light sky, at night they are lit faintly against the dark. Immutable.
+ * against the light sky, at night they are lit faintly against the dark, and through twilight they blend from one to
+ * the other ({@link #blended}). Immutable.
  */
 final class WeatherTint {
     static final WeatherTint DAY = new WeatherTint(WeatherPalette.DAY_LIGHT_CLOUD, WeatherPalette.DAY_HEAVY_CLOUD, WeatherPalette.DAY_STORM_CLOUD,
@@ -23,6 +24,15 @@ final class WeatherTint {
         this.hail = hail;
         this.fog = fog;
         this.wind = wind;
+    }
+
+    /** The colors {@code dayness} of the way from the night's, at 0, to the day's, at 1: exactly those at either end. */
+    static WeatherTint blended(float dayness) {
+        if (dayness >= 1) return DAY;
+        if (dayness <= 0) return NIGHT;
+        return new WeatherTint(Colors.mix(NIGHT.lightCloud, DAY.lightCloud, dayness), Colors.mix(NIGHT.heavyCloud, DAY.heavyCloud, dayness),
+                Colors.mix(NIGHT.stormCloud, DAY.stormCloud, dayness), Colors.mix(NIGHT.rain, DAY.rain, dayness), Colors.mix(NIGHT.snow, DAY.snow, dayness),
+                Colors.mix(NIGHT.hail, DAY.hail, dayness), Colors.mix(NIGHT.fog, DAY.fog, dayness), Colors.mix(NIGHT.wind, DAY.wind, dayness));
     }
 
     /** The color of clouds of {@code tone}. */
