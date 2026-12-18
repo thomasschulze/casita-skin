@@ -338,6 +338,7 @@ public final class ShowScheduleTest {
         assertMorningHop(schedule, end + NightRest.DOZE_MS, end + NightRest.DOZE_MS);
     }
 
+    /** A change undone while an act plays on drops its doze and hop: after the act the house simply rests on. */
     static void dropsAChangeUndoneDuringAnAct() {
         ShowSchedule schedule = schedule(25, program(5000, Trick.WINK));
         long start = nextActAt(schedule, 0), end = start + Trick.WINK.durationMillis();
@@ -351,6 +352,10 @@ public final class ShowScheduleTest {
         }
     }
 
+    /**
+     * The night began in a rest, long before the act; a morning undone during the act leaves the house asleep after it,
+     * that earlier doze long over.
+     */
     static void keepsTheNightWhenAMorningIsUndoneDuringAnAct() {
         ShowSchedule schedule = schedule(26, program(15_000, Trick.YAWN));
         schedule.cueAt(0);
