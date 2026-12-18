@@ -12,8 +12,10 @@ import io.github.thomasschulze.casita.animation.Skateboard;
 final class SkateboardRenderer {
     /** The deck, in house widths: half its length, half its flat middle, how far the tails turn up, its thickness and its width. */
     static final float HALF_LENGTH = 0.5f, HALF_FLAT = 0.38f, KICK = 0.045f, DECK_THICKNESS = 0.03f, DECK_WIDTH = 0.18f;
-    /** The wheels: their radius and thickness, how far out along the deck and how far apart across it, and the trucks' height. */
-    static final float WHEEL_RADIUS = 0.035f, WHEEL_THICKNESS = 0.04f, WHEEL_X = 0.32f, WHEEL_SPREAD = 0.055f, TRUCK_HEIGHT = 0.015f;
+    /** The wheels: their radius and thickness, and how far out along the deck and how far apart across it. */
+    static final float WHEEL_RADIUS = 0.035f, WHEEL_THICKNESS = 0.04f, WHEEL_X = 0.32f, WHEEL_SPREAD = 0.055f;
+    /** The trucks' height: what is left of the deck's height above the floor, so the wheels stand on the floor. */
+    static final float TRUCK_HEIGHT = Skateboard.STANDING_HEIGHT - DECK_THICKNESS - 2 * WHEEL_RADIUS;
     /** How far the middle of the deck sits above the floor when the board stands on its wheels. */
     static final float DECK_MIDDLE = Skateboard.STANDING_HEIGHT - DECK_THICKNESS / 2;
     private static final float WHEEL_DROP = DECK_THICKNESS / 2 + TRUCK_HEIGHT + WHEEL_RADIUS;

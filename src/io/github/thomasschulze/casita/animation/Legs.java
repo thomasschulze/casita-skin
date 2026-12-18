@@ -3,10 +3,13 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * The little legs the house grows to dance on in the screensaver, in white socks and black shoes: how visible they
- * are, which way the shoes point and where each {@link Foot} stands. The legs join the house's floor at its hips
- * ({@link #hipX}) and follow its lean, squash and stretch; the feet stay on the resting floor, in the scene, sideways
- * from the house's resting middle. So set the legs after any body motion that should carry the feet along: motion
- * shaped on top afterwards moves the hips only, and the legs stretch or bend to reach their feet. Immutable.
+ * are, which way the shoes point and where each {@link Foot} stands. It also owns the legs' geometry, which the act
+ * that sets them and the drawing share: where the hips sit on the house's body ({@link #hipBodyX}, {@link #HIP_UP}),
+ * and how far legs of a given visibility lift the house ({@link #liftAt}). The legs join the house at its hips and
+ * follow its lean, squash and stretch; the feet stay on the resting floor, in the scene, sideways from the house's
+ * resting middle, where the act put them. That is by design: body motion laid on afterwards, such as a bop to the
+ * music or the weather's mood, moves the hips only, and the legs stretch or bend to reach their planted feet rather
+ * than slide across the floor. So set the legs after any body motion that should carry the feet along. Immutable.
  */
 public final class Legs {
     /** No legs at all: the house rests on its floor. */
@@ -15,9 +18,12 @@ public final class Legs {
     public static final float STANDING_HEIGHT = 0.22f;
     /** Where the legs join the floor, sideways from its middle, in house widths at the resting width. */
     public static final float HIP_X = 0.17f;
+    /** How far up under the house's floor the hips sit, in house widths at the resting height. */
+    public static final float HIP_UP = 0.03f;
     /**
-     * How far the house rises as it stands on the tips of both shoes, in house widths: a little less than its ankles
-     * rise, so its knees stay soft. The drawn shoes are made to match.
+     * How far the house rises as it stands on the tips of both shoes, in house widths: a little less than the drawn
+     * shoe lifts its ankle, about 0.066, so its knees stay soft. The drawing's shoe is made to match, and
+     * CasitaRendererTest ties the two.
      */
     public static final float TOE_STAND_RISE = 0.06f;
 
@@ -55,13 +61,31 @@ public final class Legs {
     public boolean showing() { return visibility > Accent.SHOWING_FROM; }
 
     /**
-     * Where the leg on {@code side} (-1 left, 1 right, as seen on screen) joins the floor, sideways from the floor's
-     * middle, for a house squashed or stretched to {@code scaleX} of its width and before it leans. The drawing puts the
-     * tops of the legs at {@code side * HIP_X} in the body, which comes to the same place.
+     * Where the hip on {@code side} (-1 left, 1 right, as seen on screen) sits on the house's body, sideways from the
+     * floor's middle, in house widths at the resting width; {@link #HIP_UP} up under the floor. The drawing carries this
+     * point with the body as it moves, leans, squashes and stretches.
+     */
+    public static float hipBodyX(int side) {
+        if (side != -1 && side != 1) throw new IllegalArgumentException("side must be -1 or 1, was " + side);
+        return side * HIP_X;
+    }
+
+    /**
+     * Where the leg on {@code side} joins the floor, sideways from the floor's middle, for a house squashed or
+     * stretched to {@code scaleX} of its width: {@link #hipBodyX} without the lean, on purpose. An act places each foot
+     * from here, and a small lean, which tips the drawn hip by a hundredth of the house's width, leaves the feet where
+     * they stand.
      */
     public static float hipX(int side, float scaleX) {
-        if (side != -1 && side != 1) throw new IllegalArgumentException("side must be -1 or 1, was " + side);
-        return side * HIP_X * scaleX;
+        return hipBodyX(side) * scaleX;
+    }
+
+    /**
+     * How far legs {@code visibility} visible, 0 to 1, lift the house's floor above the resting floor, in house widths:
+     * the house rises as its legs grow, and the drawing grows the legs just as far.
+     */
+    public static float liftAt(float visibility) {
+        return visibility * STANDING_HEIGHT;
     }
 
     @Override public boolean equals(Object other) {

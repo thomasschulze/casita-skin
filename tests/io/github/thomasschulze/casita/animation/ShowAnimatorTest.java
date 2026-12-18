@@ -271,6 +271,7 @@ public final class ShowAnimatorTest {
             boolean flipping = board.roll() > 0 && board.roll() < 1;
             if (flipping) {
                 // Turning, the board reaches up by up to half its width or its wheels; the house stays clear above it.
+                // Half the drawn deck's width (SkateboardRenderer.DECK_WIDTH), which the render package keeps.
                 float reach = 0.09f * (float) Math.sin(Math.PI * board.roll());
                 assert floor - deckTop > reach : "room for the turning board at " + ms + ": " + (floor - deckTop) + " < " + reach;
                 watched |= pose.lookY() > 0.5f && pose.eyeSize() > 1.1f;

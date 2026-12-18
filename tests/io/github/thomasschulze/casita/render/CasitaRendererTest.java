@@ -251,14 +251,15 @@ public final class CasitaRendererTest {
         assert style.legColorAt(0) != style.bodyColorAt(0) && style.legColorAt(1) != style.legColorAt(0) : "a shade of the house, grey as it sleeps";
         // The toe stand lifts the house a little less than the drawn ankles rise, so the legs reach with soft knees.
         float rise = LegsRenderer.ankleRiseOnToes();
-        assert rise >= Legs.TOE_STAND_RISE && rise < Legs.TOE_STAND_RISE + 0.01f : "the shoes lift the house on its toes: " + rise;
+        assert rise >= Legs.TOE_STAND_RISE && rise < Legs.TOE_STAND_RISE + 0.01f
+                : "the drawn ankle rises a little more than the house on its toes, so the knees stay soft: " + rise + " against " + Legs.TOE_STAND_RISE;
     }
 
     /** A point of the body lies in the scene just where the body draws it: the hips stay on the leaning, stretched floor. */
     static void bodyFramePlacesPointsWhereItDrawsThem() {
         Pose pose = Pose.NEUTRAL.toBuilder().tilt(12).offset(0.1f, -0.2f).scale(0.7f, 1.1f).build();
         BodyFrame frame = new BodyFrame(pose, 3, 4, 2);
-        for (float[] point : new float[][] {{-Legs.HIP_X, 0.03f}, {Legs.HIP_X, 0.03f}, {0.4f, 0.5f}, {0, 0}}) {
+        for (float[] point : new float[][] {{-Legs.HIP_X, Legs.HIP_UP}, {Legs.HIP_X, Legs.HIP_UP}, {0.4f, 0.5f}, {0, 0}}) {
             float bodyX = point[0], aboveFloor = point[1];
             TurnedExtent drawn = new TurnedExtent(), placed = new TurnedExtent();
             frame.enter(drawn);
@@ -269,7 +270,8 @@ public final class CasitaRendererTest {
                     : "same place: " + drawn.left + ", " + drawn.top + " and " + placed.left + ", " + placed.top;
         }
         // The route puts the feet under the hips the drawing reaches up to.
-        assert Legs.hipX(1, 0.7f) == Legs.HIP_X * 0.7f && Legs.hipX(-1, 1) == -Legs.HIP_X;
+        assert Legs.hipX(1, 0.7f) == Legs.hipBodyX(1) * 0.7f && Legs.hipX(-1, 1) == Legs.hipBodyX(-1) && Legs.hipBodyX(-1) == -Legs.HIP_X;
+        assert Legs.liftAt(0) == 0 && Legs.liftAt(1) == Legs.STANDING_HEIGHT : "full legs lift the house to its standing height";
         boolean refused = false;
         try { Legs.hipX(0, 1); } catch (IllegalArgumentException expected) { refused = true; }
         assert refused : "a side is -1 or 1";

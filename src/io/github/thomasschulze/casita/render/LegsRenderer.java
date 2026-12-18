@@ -9,7 +9,7 @@ import io.github.thomasschulze.casita.animation.Legs;
  * Draws the little legs the house dances on, seen from the side below its front: each leg runs from its hip under the
  * house's floor, which leans, squashes and stretches with the house, down to a black shoe on the resting floor, a white
  * sock at the ankle. A shoe up on its toe turns about its tip, and the knee bends forward to reach it. As the legs
- * appear they grow out from under the floor, as far as the house rises on them ({@link Legs#STANDING_HEIGHT}). Stateless.
+ * appear they grow out from under the floor, as far as the house rises on them ({@link Legs#liftAt}). Stateless.
  */
 final class LegsRenderer {
     /** The shoe, in house widths: its length pointing sideways, its height, and how far it turns up onto its toe, in degrees. */
@@ -18,10 +18,10 @@ final class LegsRenderer {
     static final float SHOE_FRONT_SHARE = 0.45f;
     /** Where the ankle sits on the shoe: this share of the way from toe to heel, and this share of its height up. */
     static final float ANKLE_BACK = 0.62f, ANKLE_UP = 0.8f;
-    /** The leg's thickness, how far up under the floor its hip sits, the sock's length up the leg, and the shoe's rim. */
-    static final float LEG_WIDTH = 0.045f, HIP_INSET = 0.03f, SOCK_LENGTH = 0.045f, RIM = 0.008f;
+    /** The leg's thickness, the sock's length up the leg, and the shoe's rim. */
+    static final float LEG_WIDTH = 0.045f, SOCK_LENGTH = 0.045f, RIM = 0.008f;
     /** Hip to ankle with the house standing on flat feet: a shorter reach bends the knee. */
-    static final float LEG_LENGTH = Legs.STANDING_HEIGHT + HIP_INSET - ANKLE_UP * SHOE_HEIGHT;
+    static final float LEG_LENGTH = Legs.STANDING_HEIGHT + Legs.HIP_UP - ANKLE_UP * SHOE_HEIGHT;
 
     /** Draws {@code legs} in {@code legColor} under the house's {@code body}, reaching up to their hips in it. */
     void draw(Painter painter, Legs legs, BodyFrame body, int legColor) {
@@ -52,17 +52,17 @@ final class LegsRenderer {
         final float hipX, hipY, kneeX, kneeY, ankleX, ankleY;
 
         Leg(BodyFrame body, int side, Shoe shoe, float ahead, float seen) {
-            // Where Legs.hipX puts the hip, on the body as it squashes and stretches, a little up under the floor.
-            float bodyX = side * Legs.HIP_X;
-            hipX = body.sceneX(bodyX, HIP_INSET);
-            hipY = body.sceneY(bodyX, HIP_INSET);
+            // The hip's point on the body, carried with it as it moves, leans, squashes and stretches.
+            float bodyX = Legs.hipBodyX(side);
+            hipX = body.sceneX(bodyX, Legs.HIP_UP);
+            hipY = body.sceneY(bodyX, Legs.HIP_UP);
             ankleX = shoe.ankleX;
             ankleY = shoe.ankleY;
             float dx = ankleX - hipX, dy = ankleY - hipY;
             float reach = (float) Math.hypot(dx, dy);
             float midX = (hipX + ankleX) / 2, midY = (hipY + ankleY) / 2;
             // The legs grow out of the floor as they appear, just as far as the house rises on them.
-            float length = LEG_LENGTH - (1 - seen) * Legs.STANDING_HEIGHT;
+            float length = LEG_LENGTH - (Legs.liftAt(1) - Legs.liftAt(seen));
             if (reach < length && reach > 1e-6f) {
                 // The knee bends out ahead, to the side of the leg the shoe points to.
                 float bend = (float) Math.sqrt(length * length - reach * reach) / 2;
