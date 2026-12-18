@@ -484,23 +484,38 @@ small lift before each speaking nod.
 - The contact shadow and bounce (§3.3): Casita floats, and a shadow implies a floor.
 - Checking the claims listed in §8: changes are judged by the preview pictures, not by quotations.
 
-**The lit look, 3.5.0, built in three steps, each approved from before/after previews before the next:**
-1. **Rim light** (§3.2, §3.4): thin, starting at about 0.02 house widths, on the lit side, drawn with the existing
-   cut trick so the silhouette stays exact.
-   - Direction: in the screensaver it follows the sun or moon (top right when high, from the right when the sun is
-     low). The voice skin has a fixed, neutral top-right light.
-   - Colour: warm white by day, the sky's warm low colour at golden hour and sunset, cool and faint at night, soft
-     and neutral in overcast, fog or rain, bright during a lightning flash, and lit the same way while asleep.
-   - The house's own colour is never tinted.
-   - A "Soft light" setting, on by default, turns all lighting off in the voice skin and the screensaver.
-2. **Body gradient** (§3.1): at most ±8 %, derived from the body colour, lighter toward the light; one new `Painter`
-   method.
+**The lit look, 3.5.0, built in three steps, each approved from before/after previews before the next.** The terms
+**soft light**, **rim**, **shading** and **roof drag** are defined in `GLOSSARY.md`.
+1. **Rim** (§3.2, §3.4), built and approved:
+   - 0.02 house widths where the edge faces the light squarely, tapering to nothing as the edge turns away, so the
+     far slope, the far wall and (for a light from above) the floor stay flat.
+   - Drawn as a crescent laid over the body fill, not with the cut trick: one crescent per whole degree of light
+     direction in the body, built the first time it is needed, so Android's path cache, which works on whole
+     outlines, keeps working. The silhouette stays exact because the crescent lies inside it.
+   - Direction: in the screensaver from the sun by day and the moon by night, blended through twilight (top right
+     when high, from the lower right when the sun is low). The voice skin has a fixed, warm white light from the top
+     right.
+   - Colour: warm white by day, warmer and more the low sky's colour below 15° of sun, a pale cool moonlight at
+     about two thirds the strength by night, softer, greyer and fainter under dense clouds, fog and rain, bright
+     white for the length of a lightning flash, and lit the same way while asleep. The rim is the body colour mixed
+     toward the light's; the house's own colour is never tinted.
+   - A "Soft light" setting, on by default, turns all of the soft light (rim and shading) off in the voice skin and
+     the screensaver.
+2. **Shading** (§3.1): one new `Painter` method that fills an outline with a gradient in any direction.
+   - The lit side is the body colour mixed 8 % toward white, the far side 8 % toward the legs' deep shadow, so it
+     works for any colour a user picks; the sleeping grey is shaded too.
+   - It runs along the rim's light direction, across the whole house, and leans with it. Its strength follows the
+     light's: the full 8 % on a clear day, about two thirds at night, flatter under clouds, never more than 8 %.
 3. **Roof drag** (§2.3):
-   - The roof tip lags sideways behind fast leans and dips for a moment after landings.
+   - The roof tip follows the body's motion through a spring, with no per-act keyframes: it lags sideways by how
+     fast the house leans and dips when the house stops sharply on the way down, settling in about 150 ms.
    - It is capped at 0.03 house widths and returns to the exact rest shape. The eaves, walls and face never move.
    - Steam and the light bulb follow the tip.
-   - It moves only the roof-tip point, in small fixed steps, so Android's path cache keeps working.
-   - It is motion, so the Gestures switch turns it off in the voice skin.
+   - Only the roof-tip point moves, in steps of 0.0025 house widths (about 1.5 px on a large screen), so Android's
+     path cache keeps working; the rim's crescent is rebuilt from the dragged outline, one per light direction and
+     roof step, built the first time it is needed.
+   - It is motion, so the Gestures switch turns it off in the voice skin; the screensaver always has it.
+   - All three steps go in one branch and one pull request for 3.5.0.
 
 The app icon stays flat; the skin's thumbnail shows the lit look.
 

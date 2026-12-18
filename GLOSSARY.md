@@ -49,3 +49,26 @@ about.
 
 **Morning hop**:
 The hop with which the house wakes once the **night rest** has ended and its **doze** is over.
+
+## The look
+
+**Soft light**:
+The light the house is lit by: where it comes from, its color and how strong it is. In the voice skin it is a warm
+white from the top right; in the screensaver it comes from the sun or the moon and takes on the sky's colors. It shows
+as the **rim** and the **shading**; the house's own color stays as it is. It can be switched off in the settings.
+_Avoid_: rim light (for the whole effect), lighting
+
+**Rim**:
+The thin band of **soft light** along the edge of the house that faces the light, widest where the edge faces it
+squarely and gone where the edge turns away.
+_Avoid_: highlight, outline
+
+**Shading**:
+The house's color growing a little lighter toward the **soft light** and a little darker away from it, across the
+whole body.
+_Avoid_: body gradient, shadow
+
+**Roof drag**:
+The roof's tip lagging a little behind the house when it leans fast, and dipping for a moment when it stops sharply
+on the way down, then settling back to its exact resting shape. The eaves, walls and face never move with it.
+_Avoid_: squash, wobble, jiggle
