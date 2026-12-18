@@ -20,7 +20,7 @@ entirely in code. README.md is the user-facing spec; read the relevant section b
   ```
 - `python3 tools/render_preview.py` – draws the figure with Java2D, **no Android SDK needed** (needs Pillow). Writes
   contact sheets and GIFs to `dist/preview/` and regenerates `assets/skin.webp`, `assets/icon.png` and
-  `docs/screensaver.webp`. Rendering is deterministic. The project skill `/preview` says which sheet shows what,
+  the README's GIFs `docs/casita.gif` and `docs/screensaver.gif`. Rendering is deterministic. The project skill `/preview` says which sheet shows what,
   and `/preview compare` diffs every picture against `origin/main`: use it for any visual change, and to prove a
   refactor changed no pixels.
 - Without Android: `animation/` and `render/` compile on their own. A PostToolUse hook does exactly that after each
@@ -38,7 +38,7 @@ entirely in code. README.md is the user-facing spec; read the relevant section b
   `me.jxl.kiosk.plugins`. Drawing goes through the `Painter` interface. `CasitaPlugin` only wires parts together.
 - **Manifest and code must agree.** `tools/test_casita_manifest.py` checks that every settings key in
   `kiosk-satellite-plugin.json` matches a Java constant (`*_KEY`), and it hard-codes the number of acts.
-- Generated images (`assets/*.webp`, `assets/icon.png`, `docs/screensaver.webp`) come from `render_preview.py`;
+- Generated images (`assets/*.webp`, `assets/icon.png`, `docs/*.gif`) come from `render_preview.py`;
   regenerate rather than hand-edit. `docs/` stays out of the package, `assets/` goes in.
 - **Community Plugins listing rules** (kiosksatellite.com/plugins, *Browse plugins* in the app): the plugin ID
   `casita-skin` must never change (a new ID needs a new submission and a reinstall for every user); no

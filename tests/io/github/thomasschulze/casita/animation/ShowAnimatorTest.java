@@ -30,6 +30,8 @@ public final class ShowAnimatorTest {
         kickflipRidesAndFlipsTheBoard();
         ollieLeapsWithTheBoardUnderItsFeet();
         dancePartyDancesEveryMoveOfItsRoutine();
+        moonwalkGlidesBackAndForthOnItsToes();
+        dancePartysMoonwalkStepsOnLegs();
         danceMovesLeaveThePoseAloneAtNoStrength();
         withMusicItPlaysOnlyTheDances();
         musicStartingDuringARestCutsTheRestShort();
@@ -238,6 +240,7 @@ public final class ShowAnimatorTest {
                 assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f : trick;
                 for (Accent accent : accents(shaped)) assert !accent.showing() : trick + " " + accent;
                 assert !shaped.skateboard().showing() : trick + " " + shaped.skateboard();
+                assert !shaped.legs().showing() : trick + " " + shaped.legs();
             }
             assert act.phaseAt(act.durationMillis() - 1) == Phase.IDLE : trick + " ends awake";
             for (ShowFrame frame : play(trick)) assert finite(frame.pose()) : trick;
@@ -440,8 +443,8 @@ public final class ShowAnimatorTest {
             s[6] = Math.max(s[6], p.sparkles().visibility());
             s[7] = Math.max(s[7], p.wink());
             s[8] = Math.max(s[8], p.notes().visibility());
-            assert Math.abs(p.scaleX()) >= DanceMove.SPIN_MIN_WIDTH - 1e-4f : "never quite edge-on: " + p.scaleX() + " at " + ms;
-            assert Math.abs(p.offsetX()) < 0.1f && p.offsetY() > -0.17f && Math.abs(p.tilt()) < 20 : "stays in its frame at " + ms;
+            assert Math.abs(p.scaleX()) >= SpinTurn.MIN_WIDTH * MoonwalkRoute.SIZE_ON_LEGS - 1e-4f : "never quite edge-on: " + p.scaleX() + " at " + ms;
+            assert Math.abs(p.offsetX()) < 0.2f && p.offsetY() > -0.25f && Math.abs(p.tilt()) < 20 : "stays in its frame at " + ms;
         }
         assert seen.get(DanceMove.STEP_TOUCH)[0] < -0.06f && seen.get(DanceMove.STEP_TOUCH)[1] > 0.06f : "steps to both sides";
         assert seen.get(DanceMove.TWIST)[3] > 12 && seen.get(DanceMove.TWIST)[5] < 0.96f : "twists low";
@@ -460,8 +463,82 @@ public final class ShowAnimatorTest {
         assert !Trick.DANCE_PARTY.playsDuringNightRest() && !Trick.DANCE_PARTY.needsNightSky();
         for (Trick trick : Trick.values()) {
             assert trick.musicRole().needsMusic() == (trick == Trick.DANCE_PARTY) : trick;
-            assert trick.musicRole().dances() == (trick == Trick.DANCE || trick == Trick.DANCE_PARTY) : trick;
+            assert trick.musicRole().dances() == (trick == Trick.DANCE || trick == Trick.DANCE_PARTY || trick == Trick.MOONWALK) : trick;
         }
+    }
+
+    /**
+     * The moonwalk: on its legs it glides out to the left facing right, across to the right facing left and back to
+     * the middle, always backwards, a planted shoe up on its toe staying put on the floor while the other slides flat;
+     * it spins at either end and ends up on the tips of both shoes.
+     */
+    static void moonwalkGlidesBackAndForthOnItsToes() {
+        Act moonwalk = Trick.MOONWALK.act();
+        float mostLeft = 0, mostRight = 0, highestToeStand = 0;
+        boolean alwaysBackwards = true, plantedStaysPut = true, oneFlatOneOnItsToe = false;
+        Pose previous = null;
+        for (long ms = 0; ms <= moonwalk.durationMillis(); ms += 10) {
+            Pose.Builder builder = Pose.NEUTRAL.toBuilder();
+            moonwalk.shape(ms, builder);
+            Pose p = builder.build();
+            Legs legs = p.legs();
+            mostLeft = Math.min(mostLeft, p.offsetX());
+            mostRight = Math.max(mostRight, p.offsetX());
+            if (ms > MoonwalkAct.ROUTE_AT_MS && ms < MoonwalkAct.ROUTE_END_MS) {
+                assert legs.visibility() > 0.99f && p.offsetY() < -Legs.STANDING_HEIGHT + 0.02f : "stands on its legs at " + ms;
+            }
+            if (previous != null && Math.abs(legs.facing()) > 0.99f) {
+                float moved = p.offsetX() - previous.offsetX();
+                // Gliding means moving against the way it faces; never a step forward.
+                if (moved * legs.facing() > 1e-4f) alwaysBackwards = false;
+                Foot[] now = {legs.left(), legs.right()}, before = {previous.legs().left(), previous.legs().right()};
+                for (int i = 0; i < 2; i++) {
+                    if (now[i].heelLift() > 0.99f && before[i].heelLift() > 0.99f && Math.abs(now[i].x() - before[i].x()) > 1e-3f) plantedStaysPut = false;
+                }
+                float flat = Math.min(now[0].heelLift(), now[1].heelLift()), toe = Math.max(now[0].heelLift(), now[1].heelLift());
+                oneFlatOneOnItsToe |= flat < 0.01f && toe > 0.99f;
+            }
+            if (ms > MoonwalkAct.TOE_STAND_AT_MS) {
+                highestToeStand = Math.max(highestToeStand, Math.min(legs.left().heelLift(), legs.right().heelLift()));
+            }
+            assert p.offsetY() > -0.3f && Math.abs(p.tilt()) < 8 : "stays in its frame at " + ms;
+            previous = p;
+        }
+        assert mostLeft < -0.28f && mostRight > 0.28f : "goes all the way to both sides: " + mostLeft + ", " + mostRight;
+        assert alwaysBackwards : "glides backwards only";
+        assert plantedStaysPut : "the shoe on its toe stays put on the floor";
+        assert oneFlatOneOnItsToe : "one shoe flat, the other up on its toe";
+        assert highestToeStand > 0.99f : "ends up on the tips of both shoes";
+        boolean facedLeft = false, spunNarrow = false;
+        for (ShowFrame frame : play(Trick.MOONWALK)) {
+            facedLeft |= frame.pose().legs().facing() < -0.99f;
+            spunNarrow |= Math.abs(frame.pose().scaleX()) < 0.2f;
+            assert frame.pose().notes().visibility() < 0.01f || frame.pose().legs().visibility() > 0 : "notes only while it dances";
+        }
+        assert facedLeft && spunNarrow : "turns round with a spin to glide back";
+        assert Trick.MOONWALK.settingsKey().equals("actMoonwalk") && Trick.MOONWALK.musicRole() == MusicRole.DANCE;
+        assert !Trick.MOONWALK.playsDuringNightRest() && !Trick.MOONWALK.needsNightSky();
+    }
+
+    /** The dance party's moonwalk stands on the same legs and steps, and no other move grows legs. */
+    static void dancePartysMoonwalkStepsOnLegs() {
+        assert Math.abs(DanceMove.MOONWALK_ROUTE.beats() - DanceMove.BEATS_PER_MOVE) < 1e-4f : "the moonwalk lasts the whole move";
+        boolean onToe = false, flat = false;
+        for (DanceMove move : DanceMove.values()) {
+            for (float beat = 0; beat <= DanceMove.BEATS_PER_MOVE; beat += 0.05f) {
+                Pose.Builder builder = Pose.NEUTRAL.toBuilder();
+                move.shape(beat, 1, builder);
+                Legs legs = builder.build().legs();
+                if (move != DanceMove.MOONWALK) {
+                    assert !legs.showing() : move + " grows no legs";
+                    continue;
+                }
+                assert legs.showing() : "moonwalks on legs at beat " + beat;
+                onToe |= Math.max(legs.left().heelLift(), legs.right().heelLift()) > 0.99f;
+                flat |= Math.min(legs.left().heelLift(), legs.right().heelLift()) < 0.01f;
+            }
+        }
+        assert onToe && flat : "one shoe on its toe, one flat";
     }
 
     static void danceMovesLeaveThePoseAloneAtNoStrength() {
@@ -496,13 +573,13 @@ public final class ShowAnimatorTest {
             if (now == null && previous != null) restFrom = ms;
             previous = now;
         }
-        assert EnumSet.copyOf(played).equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY)) : "only the dances, both: " + played;
+        assert EnumSet.copyOf(played).equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY, Trick.MOONWALK)) : "only the dances, all of them: " + played;
         for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "they take turns: " + played;
         // A quarter of 15 seconds, give or take 30%.
         for (long rest : rests) assert rest >= 2600 && rest <= 4950 : "short rests: " + rests;
 
         ShowProgram program = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
-        assert program.forMusic().tricks().equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY)) && program.forMusic().pauseMillis() == 3750;
+        assert program.forMusic().tricks().equals(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY, Trick.MOONWALK)) && program.forMusic().pauseMillis() == 3750;
         assert new ShowProgram(EnumSet.allOf(Trick.class), 5000).forMusic().pauseMillis() == 2000 : "at least two seconds";
         assert new ShowProgram(EnumSet.allOf(Trick.class), 120_000).forMusic().pauseMillis() == 30_000;
         assert !program.forUsualShow().tricks().contains(Trick.DANCE_PARTY) && program.forUsualShow().tricks().size() == Trick.values().length - 1;

@@ -70,13 +70,13 @@ Default base is `origin/main`, not `main`: in cloud sessions the local `main` br
 
 ## Afterwards
 
-Rendering rewrites three checked-in files: `assets/skin.webp`, `assets/icon.png`, `docs/screensaver.webp`.
+Rendering rewrites four checked-in files: `assets/skin.webp`, `assets/icon.png`, `docs/casita.gif`, `docs/screensaver.gif`.
 Check `git status`:
 
 - They stay unchanged when the pictures they show did not change. Nothing to do.
-- If one changed and the change was meant to alter that picture (a new look for the wink still, the thumbnail or the
-  icon), commit it with the change.
-- Otherwise restore it: `git checkout -- assets/skin.webp assets/icon.png docs/screensaver.webp`.
+- If one changed and the change was meant to alter that picture (a new look for the voice turn, the moonwalk, the thumbnail
+  or the icon), commit it with the change.
+- Otherwise restore it: `git checkout -- assets/skin.webp assets/icon.png docs/casita.gif docs/screensaver.gif`.
 
 `dist/` is ignored by git; leave it.
 

@@ -27,6 +27,17 @@ public final class CasitaStyle {
     public static final int BOARD_BOTTOM = 0xFFFF7A3D;
     public static final int BOARD_TRUCK = 0xFFB9C2CF;
     public static final int BOARD_WHEEL = 0xFFF7E6C4;
+    /**
+     * The legs the house dances on: white socks and black shoes with a grey rim, which shows on the night sky and the
+     * day sky alike, and a soft shine along the top.
+     */
+    public static final int SOCK_COLOR = 0xFFF7F8FB;
+    public static final int SHOE_COLOR = 0xFF14161B;
+    public static final int SHOE_RIM = 0xFF7A8396;
+    public static final int SHOE_SHINE = 0xFF8C95A8;
+    /** The legs themselves are the house's color, shaded this much toward a deep shadow. */
+    static final int LEG_SHADOW = 0xFF14161B;
+    static final float LEG_SHADE = 0.3f;
 
     private final int bodyColor;
 
@@ -40,4 +51,7 @@ public final class CasitaStyle {
 
     /** The house color for a pose that is {@code sleepiness} asleep, 0 to 1. */
     public int bodyColorAt(float sleepiness) { return Colors.mix(bodyColor, SLEEPING_BODY_COLOR, sleepiness); }
+
+    /** The color of the legs under a house {@code sleepiness} asleep, 0 to 1: a darker shade of the house's color. */
+    public int legColorAt(float sleepiness) { return Colors.mix(bodyColorAt(sleepiness), LEG_SHADOW, LEG_SHADE); }
 }

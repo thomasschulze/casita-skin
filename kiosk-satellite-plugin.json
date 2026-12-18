@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "casita-skin",
   "name": "Casita",
-  "version": "3.3.4",
+  "version": "3.4.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.casita.CasitaPlugin",
-  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a sky that follows Home Assistant's sun: stars and moon at night, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each of which can be turned off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie and dance party. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy about sun and snow. With a media player, Casita dances while music plays. At night it mostly sleeps.",
+  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a sky that follows Home Assistant's sun: stars and moon at night, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each of which can be turned off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie, dance party and moonwalk. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy about sun and snow. With a media player, Casita dances while music plays. At night it mostly sleeps.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -186,7 +186,15 @@
       "title": "Dance party",
       "group": "Screensaver",
       "default": true,
-      "description": "Only while the media player plays music: dances eight different moves in 16 seconds, from a step touch, a twist and a spin to a moonwalk, jumps and a leap with sparkles as the finale."
+      "description": "Only while the media player plays music: dances eight different moves in 16 seconds, from a step touch, a twist and a spin to a moonwalk on little legs, jumps and a leap with sparkles as the finale."
+    },
+    {
+      "key": "actMoonwalk",
+      "type": "boolean",
+      "title": "Moonwalk",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Grows little legs in white socks and black shoes and moonwalks back and forth across the screen, spinning on its toes at either end and ending on the tips of both shoes. A dance, so it also plays while music plays."
     },
     {
       "key": "weatherEntity",
@@ -219,7 +227,7 @@
       "domains": [
         "media_player"
       ],
-      "description": "Optional. A Home Assistant media player, such as media_player.living_room. While it is playing, Casita dances: the dance party and the dance take turns, the pauses are a quarter as long (at least 2 seconds on average), and in between Casita bops to the beat. During night rest it sleeps through the music. Leave empty for no dance party."
+      "description": "Optional. A Home Assistant media player, such as media_player.living_room. While it is playing, Casita dances: the dance party, the dance and the moonwalk take turns, the pauses are a quarter as long (at least 2 seconds on average), and in between Casita bops to the beat. During night rest it sleeps through the music. Leave empty for no dance party."
     }
   ]
 }
