@@ -73,7 +73,8 @@ public final class SunReading {
 
     /**
      * Where the sun stands at {@code wallMillis}, milliseconds since 1970 UTC: by the day's curve, corrected by the
-     * last elevation reported; by that elevation alone without a curve; by the typical sun of a day or a night with
+     * last elevation reported, with the day's noon elevation; by that elevation alone where there is no curve or it
+     * strays too far, with the curve's noon if there is one; by the typical sun of a day or a night with
      * only the state; and empty when nothing is known. A course the entity does not tell, with no curve to read it
      * from, counts as setting, as the typical sun's does.
      */
@@ -83,11 +84,18 @@ public final class SunReading {
             double correction = elevation.isPresent() && elevationReadAtMillis.isPresent()
                     ? elevation.getAsDouble() - day.elevationAt(elevationReadAtMillis.getAsLong()) : 0;
             if (Math.abs(correction) <= MOST_CORRECTION_DEGREES) {
-                double degrees = Math.max(-90, Math.min(90, day.elevationAt(wallMillis) + correction));
-                return Optional.of(SunPosition.of((float) degrees, day.risingAt(wallMillis)));
+                double degrees = clampDegrees(day.elevationAt(wallMillis) + correction);
+                double noon = clampDegrees(day.noonElevation() + correction);
+                return Optional.of(SunPosition.of((float) degrees, day.risingAt(wallMillis)).withNoonElevation((float) noon));
             }
         }
-        if (elevation.isPresent()) return Optional.of(SunPosition.of((float) elevation.getAsDouble(), rising.orElse(false)));
+        if (elevation.isPresent()) {
+            SunPosition reported = SunPosition.of((float) elevation.getAsDouble(), rising.orElse(false));
+            // A curve not trusted for the elevation still tells the day's noon near enough, so the sun keeps its height on screen.
+            return Optional.of(curve.isPresent() ? reported.withNoonElevation((float) curve.get().noonElevation()) : reported);
+        }
         return horizon.map(SunPosition::typical);
     }
+
+    private static double clampDegrees(double degrees) { return Math.max(-90, Math.min(90, degrees)); }
 }

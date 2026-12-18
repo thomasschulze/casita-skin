@@ -59,6 +59,7 @@ public final class ShowSceneTest {
         theSkyLightensAndDarkensWithTheSun();
         dawnAndDuskGlowInTheirOwnColors();
         theSunClimbsFromTheHorizonToItsCorner();
+        aWinterSunReachesItsCornerAtNoon();
         theLowSunTurnsOrange();
         starsAndMoonFadeInWithTwilight();
         twilightCloudsGreyTheSkyDarker();
@@ -479,7 +480,7 @@ public final class ShowSceneTest {
         assert day.top() == WeatherPalette.DAY_SKY && day.bottom() == WeatherPalette.DAY_SKY_LOW : "the plain day sky";
         assert night.top() == NightPalette.SKY && night.bottom() == NightPalette.SKY : "the flat night sky";
         for (float[] screen : new float[][] {{1280, 800}, {800, 1280}}) {
-            SkyBodyPlace corner = SkyBodyPlace.inCorner(screen[0], screen[1]), sun = SkyBodyPlace.ofSun(screen[0], screen[1], SunPosition.TYPICAL_DAY.elevation());
+            SkyBodyPlace corner = SkyBodyPlace.inCorner(screen[0], screen[1]), sun = SkyBodyPlace.ofSun(screen[0], screen[1], SunPosition.TYPICAL_DAY);
             assert sun.centerX() == corner.centerX() && sun.centerY() == corner.centerY() && sun.radius() == corner.radius() : "the sun in its corner";
         }
         assert SunPosition.TYPICAL_DAY.starlight() == 0 && SunPosition.TYPICAL_DAY.dayness() == 1 && Sun.lowness(SunPosition.TYPICAL_DAY.elevation()) == 0
@@ -527,10 +528,34 @@ public final class ShowSceneTest {
             for (float e : new float[] {-4, -10, -60}) {
                 Recorder below = drawAt(atSun(SunPosition.setting(e), Weather.UNKNOWN), w, h);
                 assert inColor(below, "circle", TwilightPalette.SUN_LOW) == 0 && inColor(below, "line", TwilightPalette.SUN_LOW_RAY) == 0 : "set at " + e;
-                assert !Sun.reachesScreen(SkyBodyPlace.ofSun(w, h, e), h);
+                assert !Sun.reachesScreen(SkyBodyPlace.ofSun(w, h, SunPosition.setting(e)), h);
             }
-            assert Sun.reachesScreen(SkyBodyPlace.ofSun(w, h, -1), h) : "its rays still show just after sunset";
+            assert Sun.reachesScreen(SkyBodyPlace.ofSun(w, h, SunPosition.setting(-1)), h) : "its rays still show just after sunset";
         }
+    }
+
+    /** A day whose noon stands below 30 degrees, as in a German December, brings the sun to its corner by noon all the same. */
+    static void aWinterSunReachesItsCornerAtNoon() {
+        for (float[] screen : new float[][] {{1280, 800}, {800, 1280}}) {
+            float w = screen[0], h = screen[1];
+            SkyBodyPlace corner = SkyBodyPlace.inCorner(w, h);
+            float noon = 15.6f;
+            SkyBodyPlace atNoon = SkyBodyPlace.ofSun(w, h, SunPosition.setting(noon).withNoonElevation(noon));
+            assert atNoon.centerX() == corner.centerX() && atNoon.centerY() == corner.centerY() : "in its corner at a winter noon";
+            SkyBodyPlace morning = SkyBodyPlace.ofSun(w, h, SunPosition.rising(4.8f).withNoonElevation(noon));
+            SkyBodyPlace unknownNoon = SkyBodyPlace.ofSun(w, h, SunPosition.rising(4.8f));
+            assert morning.centerY() < unknownNoon.centerY() : "higher at 9 in the morning than by the 30 degrees of an unknown day";
+            assert (h - morning.centerY()) / (h - corner.centerY()) > 0.4f : "nearly half way up an hour after sunrise";
+            assert near(SkyBodyPlace.ofSun(w, h, SunPosition.rising(0).withNoonElevation(noon)).centerY(), h) : "sunrise stays on the bottom edge";
+            for (float e : new float[] {-1, -3, -8}) {
+                assert SkyBodyPlace.ofSun(w, h, SunPosition.setting(e).withNoonElevation(noon)).centerY() == SkyBodyPlace.ofSun(w, h, SunPosition.setting(e)).centerY()
+                        : "it sets out of sight as on any day, at " + e;
+            }
+            SkyBodyPlace summer = SkyBodyPlace.ofSun(w, h, SunPosition.rising(20).withNoonElevation(62));
+            assert summer.centerY() == SkyBodyPlace.ofSun(w, h, SunPosition.rising(20)).centerY() : "a high noon changes nothing: the corner at 30 degrees";
+        }
+        assert SkyBodyPlace.cornerDegrees(SunPosition.rising(1).withNoonElevation(2)) == SkyBodyPlace.SUN_LOWEST_CORNER_DEGREES : "a noon barely up";
+        assert SkyBodyPlace.cornerDegrees(SunPosition.TYPICAL_DAY) == SkyBodyPlace.SUN_IN_CORNER_DEGREES : "an unknown noon";
     }
 
     static void theLowSunTurnsOrange() {

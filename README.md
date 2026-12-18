@@ -114,14 +114,17 @@ The screensaver's sky follows the sun's **elevation**, its height above the hori
 | −6° | dawn or dusk: blue above, rose at the bottom in the morning, ember in the evening | stars and moon at half strength |
 | 0° | sunrise or sunset: brighter blue above, peach in the morning, orange in the evening | the orange sun half above the bottom edge |
 | 6° | golden hour: nearly the day's blue, still warm at the bottom | the sun turning yellow, yellow from 10° |
-| 12° to 30° | day: the light blue day sky | the sun climbing to its spot top right, which it reaches at 30° |
+| 12° to 30° | day: the light blue day sky | the sun climbing to its spot top right, which it reaches at 30°, or at noon on a day whose noon is lower |
 | 50° and above | high noon: a deeper blue | the sun at its spot |
 
 Between these steps the colors blend smoothly, so the sky lightens through the morning and darkens through the
 evening. Stars and moon appear once the sun is 2° below the horizon and shine in full from 10° below; the sun has
 sunk below the bottom edge of the screen, its rays included, by about −3° on a landscape screen and sooner on a
 portrait one. The sun climbs straight up from the bottom edge, quickly at first and
-then more slowly, as the sine of its share of the way to 30°. The shooting star comes only once the stars are out, while the
+then more slowly, as the sine of its share of the way to 30°. Where the day's solar noon stands lower than that, as in
+a German winter with a noon of about 15°, the way ends at that noon instead (but not below 5°), so the winter sun
+too climbs to its spot by noon rather than staying near the bottom edge all day; below the horizon it sinks as on any
+other day. The shooting star comes only once the stars are out, while the
 sun is 6° or more below the horizon and they shine at half strength or more. This has nothing to do with
 [night rest](#night-rest): that decides when Casita sleeps, not what the sky looks like.
 
@@ -135,6 +138,7 @@ and dawn (or sunset and dusk) the screensaver works out the sun's course through
 smoothly between Home Assistant's updates, minutes apart; the elevation Home Assistant last reported corrects that
 course. If the reported elevation strays more than 5° from the course, the screensaver uses that elevation alone,
 and so it does without the times. With only the state, the sky is the plain day sky (the sun at 30°) or the deep night (−30°).
+Without the times the noon is unknown, and the sun's way always ends at 30°.
 
 If the sun entity is empty, unreachable or has no state, the screensaver goes by the weather as far as that gives away
 the time of day (`sunny` only by day, `clear-night` only by night), and otherwise by the device's clock: day from 7:00

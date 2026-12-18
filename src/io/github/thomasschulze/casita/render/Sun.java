@@ -46,7 +46,7 @@ final class Sun {
      * @param sunlight how much of the sun shows through the weather, 0 to 1
      */
     void draw(Painter painter, SunPosition sun, SkyBodyMotion motion, float width, float height, float sunlight) {
-        SkyBodyPlace place = SkyBodyPlace.ofSun(width, height, sun.elevation());
+        SkyBodyPlace place = SkyBodyPlace.ofSun(width, height, sun);
         if (!reachesScreen(place, height)) return;
         float lowness = lowness(sun.elevation()), side = Math.min(width, height);
         float r = place.radius(), cx = place.centerX(), cy = place.centerY();

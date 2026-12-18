@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "casita-skin",
   "name": "Casita",
-  "version": "3.3.2",
+  "version": "3.3.3",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
@@ -208,7 +208,7 @@
       "domains": [
         "sun"
       ],
-      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows the sun's elevation: night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12, a deeper noon blue from 50. The sun climbs to its corner by 30 degrees and moves smoothly between updates. Without it, the sky follows the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
+      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows the sun's elevation: night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12, a deeper noon blue from 50. The sun reaches its corner at 30 degrees or a lower noon and moves smoothly. Without it, the sky follows the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
     },
     {
       "key": "musicEntity",
