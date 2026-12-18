@@ -14,6 +14,8 @@ public class RoofDragTest {
         aSharpStopOnTheWayDownDipsTheTipButOneOnTheWayUpDoesNot();
         theSameMomentTwiceGivesTheSameDrag();
         afterAGapItStartsAtRest();
+        aStalledFrameDoesNotKick();
+        turningOverKeepsTheTipWhereItIs();
         System.out.println("RoofDragTest passed");
     }
 
@@ -54,9 +56,9 @@ public class RoofDragTest {
         float atStop = Math.abs(pose.roofDragX());
         float held = 0.06f * (ms - FRAME_MS);
         long stoppedAt = ms;
-        for (; ms < stoppedAt + 200; ms += FRAME_MS) drag.apply(ms, pose.reset().tilt(held));
-        assert Math.abs(pose.roofDragX()) < 0.25f * atStop : "mostly settled 200 ms after the stop: " + pose.roofDragX() + " of " + atStop;
-        for (; ms < stoppedAt + 600; ms += FRAME_MS) drag.apply(ms, pose.reset().tilt(held));
+        for (; ms < stoppedAt + 150; ms += FRAME_MS) drag.apply(ms, pose.reset().tilt(held));
+        assert Math.abs(pose.roofDragX()) < 0.1f * atStop : "settled 150 ms after the stop: " + pose.roofDragX() + " of " + atStop;
+        for (; ms < stoppedAt + 400; ms += FRAME_MS) drag.apply(ms, pose.reset().tilt(held));
         assert pose.roofDragX() == 0 && pose.roofDragY() == 0 : "exactly at rest: " + pose.roofDragX() + ", " + pose.roofDragY();
     }
 
@@ -104,6 +106,29 @@ public class RoofDragTest {
             twice.apply(ms, other.reset().tilt(0.06f * ms));
             assert pose.roofDragX() == other.roofDragX() && pose.roofDragY() == other.roofDragY() : "at " + ms;
         }
+    }
+
+    /** A frame late by a few hundred milliseconds measures the motion over the whole gap, so the tip does not jump. */
+    static void aStalledFrameDoesNotKick() {
+        RoofDrag drag = new RoofDrag();
+        Pose.Builder pose = new Pose.Builder();
+        long ms = 0;
+        for (; ms <= 500; ms += FRAME_MS) drag.apply(ms, pose.reset().tilt(0.01f * ms));
+        float steady = pose.roofDragX();
+        ms += 400;
+        drag.apply(ms, pose.reset().tilt(0.01f * ms));
+        assert Math.abs(pose.roofDragX()) < 1.5f * Math.abs(steady) : "no kick after a stall: " + pose.roofDragX() + " vs " + steady;
+    }
+
+    /** Spinning edge-on to its mirror side mid-slide, the lag stays on the same side of the screen. */
+    static void turningOverKeepsTheTipWhereItIs() {
+        RoofDrag drag = new RoofDrag();
+        Pose.Builder pose = new Pose.Builder();
+        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(ms, pose.reset().offset(0.002f * ms, 0).scale(0.05f, 1));
+        float before = pose.roofDragX();
+        drag.apply(266, pose.reset().offset(0.002f * 266, 0).scale(-0.05f, 1));
+        assert before < 0 && pose.roofDragX() > 0 : "the same screen side, so the opposite body side: " + before + " then " + pose.roofDragX();
+        assert Math.abs(pose.roofDragX() + before) < 0.2f * Math.abs(before) : "and about as far";
     }
 
     static void afterAGapItStartsAtRest() {

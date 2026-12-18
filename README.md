@@ -90,10 +90,10 @@ a row as long as there is more than one to choose from. The **Dance party** play
 
 ![Casita moonwalking in the screensaver](docs/screensaver.gif)
 
-In the screensaver the roof's tip lags behind every fast lean, slide and spin of the acts in the same way, up to 3 % of
-the house's width, and dips when the roof stops sharply on its way down. What hangs on the roof goes with the tip:
-the steam, the light bulb, the thought bubbles and the glints of amazement; the music notes, hearts and the drop of
-sweat stay put. It needs no setting.
+In the screensaver the roof's tip lags behind every fast lean and slide of the acts in the same way, the flip's turn
+included, up to 3 % of the house's width, and dips when the roof stops sharply on its way down. What hangs on the roof
+goes with the tip: the steam, the light bulb, the thought bubbles and the glints of amazement; the music notes, hearts
+and the drop of sweat stay put. It needs no setting.
 
 Against burn-in, the whole of Casita sways very slowly a little to the left and right, and the stars drift across once
 every ten minutes. Sun and moon stay in place, the sun apart from its slow climb and descent, but sway barely noticeably, and at random times, every 12 to 48 seconds

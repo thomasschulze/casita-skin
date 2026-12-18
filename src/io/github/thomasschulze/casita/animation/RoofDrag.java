@@ -14,29 +14,38 @@ package io.github.thomasschulze.casita.animation;
  */
 final class RoofDrag {
     /** The most the tip moves either way, in house widths. */
-    static final float CAP = 0.03f;
+    static final float CAP = Pose.MAX_ROOF_DRAG;
     /** How far the tip trails, in house widths, for each house width a second it moves sideways. */
     static final float LAG_SECONDS = 0.03f;
     /** How hard a sharp stop on the way down throws the tip down: its speed for each unit of speed lost. */
     static final float DIP_SHARE = 0.6f;
     /** Slowing down on the way down more gently than this, in house widths per second squared, does not dip. */
     static final float SHARP_STOP = 6f;
-    /** The spring's natural frequency in radians per second and its damping: settled in about 150 ms. */
-    static final float FREQUENCY = 40f, DAMPING = 0.6f;
+    /** The spring's natural frequency, in radians per second. With its damping, settled in about 150 ms. */
+    static final float FREQUENCY = 40f;
+    /** The spring's damping: a little below critical, so the tip swings back just past rest once. */
+    static final float DAMPING = 0.6f;
+    /** How far past the cap the spring may pull the tip, so a long fast move does not hold it there after the move ends. */
+    private static final float TARGET_LIMIT = 2 * CAP;
     /** The tip's height above the floor's middle, where the body leans around. */
     private static final float TIP_HEIGHT = 2 * Pose.MIDDLE_ABOVE_FLOOR;
     /** Below this the tip is at rest, so the exact resting shape comes back. */
     private static final float AT_REST = 1e-4f;
     /** The longest step the spring takes at once, so it stays stable however far apart the frames are. */
     private static final float SUBSTEP_SECONDS = 1 / 240f;
-    /** Longer gaps count as one such step, as in {@link CasitaAnimator}. */
+    /** The spring moves at most this far between two frames; speeds are still measured over the whole gap. */
     private static final float MAX_STEP_SECONDS = 0.1f;
 
     private long lastFrameAt = Long.MIN_VALUE;
     private float lastTilt, lastOffsetX, lastOffsetY, lastScaleY, lastDownSpeed;
+    /** Whether the last frame's body was turned to its mirror side. */
+    private boolean lastMirrored;
     /** The tip's place and speed in the body, x toward the house's right, y down. */
     private float x, xSpeed, y, ySpeed;
     private float dragX, dragY;
+
+    /** Forgets the motion so far: the next frame starts at rest, as after a gap. */
+    void reset() { lastFrameAt = Long.MIN_VALUE; }
 
     /** Sets the roof drag of {@code pose} at {@code nowMillis}, from how its lean and offset moved since the last frame. */
     void apply(long nowMillis, Pose.Builder pose) {
@@ -50,43 +59,55 @@ final class RoofDrag {
         if (fresh) {
             x = xSpeed = y = ySpeed = lastDownSpeed = 0;
         } else {
-            float dt = Math.min(MAX_STEP_SECONDS, (nowMillis - lastFrameAt) / 1000f);
-            follow(pose, dt);
+            follow(pose, (nowMillis - lastFrameAt) / 1000f);
         }
         lastFrameAt = nowMillis;
         lastTilt = pose.tilt();
         lastOffsetX = pose.offsetX();
         lastOffsetY = pose.offsetY();
         lastScaleY = pose.scaleY();
+        lastMirrored = pose.scaleX() < 0;
         dragX = capped(x);
         dragY = capped(y);
     }
 
-    private void follow(Pose.Builder pose, float dt) {
-        float turn = (float) Math.toRadians(wrapped(pose.tilt() - lastTilt)) / dt;
-        float moveX = (pose.offsetX() - lastOffsetX) / dt, moveY = (pose.offsetY() - lastOffsetY) / dt;
+    /** Moves the spring on by the motion since the last frame, {@code gap} seconds ago. */
+    private void follow(Pose.Builder pose, float gap) {
+        float turn = (float) Math.toRadians(wrapped(pose.tilt() - lastTilt)) / gap;
+        float moveX = (pose.offsetX() - lastOffsetX) / gap, moveY = (pose.offsetY() - lastOffsetY) / gap;
         double tilt = Math.toRadians(pose.tilt());
         float cos = (float) Math.cos(tilt), sin = (float) Math.sin(tilt);
         // The tip's speed in the body: the slide along the body's own x, plus the lean swinging the tip around the floor;
         // down, the body's fall plus the squash, which brings the roof down toward the floor.
-        float across = moveX * cos + moveY * sin + turn * TIP_HEIGHT;
-        float down = -moveX * sin + moveY * cos - TIP_HEIGHT * (pose.scaleY() - lastScaleY) / dt;
-        // Turned to its mirror side, the body's x runs the other way on screen.
-        float side = pose.scaleX() < 0 ? -1 : 1;
-        float target = -LAG_SECONDS * across * side;
+        float across = moveX * cos + moveY * sin + turn * TIP_HEIGHT * pose.scaleY();
+        float down = -moveX * sin + moveY * cos - TIP_HEIGHT * (pose.scaleY() - lastScaleY) / gap;
+        // Turned to its mirror side, the body's x runs the other way on screen; as it turns over, the tip stays where
+        // it is on screen.
+        boolean mirrored = pose.scaleX() < 0;
+        if (mirrored != lastMirrored) {
+            x = -x;
+            xSpeed = -xSpeed;
+        }
+        float target = clamp(-LAG_SECONDS * across * (mirrored ? -1 : 1), TARGET_LIMIT);
 
-        float lost = lastDownSpeed - Math.max(0, down);
-        float sharp = lost - SHARP_STOP * dt;
-        if (lastDownSpeed > 0 && sharp > 0) ySpeed += DIP_SHARE * sharp;
+        float lostDownSpeed = lastDownSpeed - Math.max(0, down);
+        float beyondGentle = lostDownSpeed - SHARP_STOP * gap;
+        if (lastDownSpeed > 0 && beyondGentle > 0) ySpeed += DIP_SHARE * beyondGentle;
         lastDownSpeed = Math.max(0, down);
 
+        float dt = Math.min(MAX_STEP_SECONDS, gap);
         int steps = (int) Math.ceil(dt / SUBSTEP_SECONDS);
-        float h = dt / steps, stiffness = FREQUENCY * FREQUENCY, friction = 2 * DAMPING * FREQUENCY;
+        float step = dt / steps, stiffness = FREQUENCY * FREQUENCY, friction = 2 * DAMPING * FREQUENCY;
         for (int i = 0; i < steps; i++) {
-            xSpeed += (stiffness * (target - x) - friction * xSpeed) * h;
-            x += xSpeed * h;
-            ySpeed += (-stiffness * y - friction * ySpeed) * h;
-            y += ySpeed * h;
+            xSpeed += (stiffness * (target - x) - friction * xSpeed) * step;
+            x += xSpeed * step;
+            ySpeed += (-stiffness * y - friction * ySpeed) * step;
+            y += ySpeed * step;
+        }
+        // A hard landing throws the tip no further than a long fast lean pulls it, so it is back as soon.
+        if (Math.abs(y) > TARGET_LIMIT) {
+            y = clamp(y, TARGET_LIMIT);
+            ySpeed = 0;
         }
         if (target == 0 && Math.abs(x) < AT_REST && Math.abs(xSpeed) < AT_REST * FREQUENCY) x = xSpeed = 0;
         if (Math.abs(y) < AT_REST && Math.abs(ySpeed) < AT_REST * FREQUENCY) y = ySpeed = 0;
@@ -96,6 +117,8 @@ final class RoofDrag {
     private static float capped(float value) {
         return value == 0 ? 0 : CAP * (float) Math.tanh(value / CAP);
     }
+
+    private static float clamp(float value, float limit) { return Math.max(-limit, Math.min(limit, value)); }
 
     /** A change of lean in degrees, taken the short way round, so a lean that wraps past a full turn does not jump. */
     private static float wrapped(float degrees) {

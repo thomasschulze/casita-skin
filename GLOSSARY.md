@@ -69,6 +69,6 @@ whole body.
 _Avoid_: body gradient, shadow
 
 **Roof drag**:
-The roof's tip lagging a little behind the house when it leans fast, and dipping for a moment when it stops sharply
-on the way down, then settling back to its exact resting shape. The eaves, walls and face never move with it.
+The roof's tip lagging a little behind the house when it leans or slides fast, and dipping for a moment when the roof
+stops sharply on its way down, as the house lands or a squash ends, then settling back to its exact resting shape. The eaves, walls and face never move with it.
 _Avoid_: squash, wobble, jiggle

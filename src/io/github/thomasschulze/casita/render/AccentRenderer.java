@@ -53,21 +53,40 @@ final class AccentRenderer {
     /** Draws the accents of {@code pose} in the body, already entered, around the house in {@code shape}. */
     void draw(Painter painter, Pose pose, int color, HouseShape shape) {
         if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color);
+        if (pose.thoughts().showing() && onRoof(painter, shape)) {
+            drawThoughts(painter, pose.thoughts(), color);
+            offRoof(painter, shape);
+        }
         if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
         if (pose.notes().showing()) drawNotes(painter, pose.notes(), color);
         if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
         if (pose.tear().showing()) drawTear(painter, pose);
+        if (pose.steam().showing() && onRoof(painter, shape)) {
+            drawSteam(painter, pose.steam());
+            offRoof(painter, shape);
+        }
         if (pose.sweat().showing()) drawSweat(painter, pose.sweat());
-        boolean dragged = shape.tipX() != 0 || shape.tipY() != 0;
-        if (dragged) {
+        if (pose.sparkles().showing() && onRoof(painter, shape)) {
+            drawSparkles(painter, pose.sparkles());
+            offRoof(painter, shape);
+        }
+        if (pose.bulb().showing() && onRoof(painter, shape)) {
+            drawBulb(painter, pose.bulb());
+            offRoof(painter, shape);
+        }
+    }
+
+    /** Moves the painter along with the roof's dragged tip, for what hangs on the roof; always true. */
+    private static boolean onRoof(Painter painter, HouseShape shape) {
+        if (shape != HouseShape.REST) {
             painter.save();
             painter.translate(shape.tipX(), shape.tipY());
         }
-        if (pose.thoughts().showing()) drawThoughts(painter, pose.thoughts(), color);
-        if (pose.steam().showing()) drawSteam(painter, pose.steam());
-        if (pose.sparkles().showing()) drawSparkles(painter, pose.sparkles());
-        if (pose.bulb().showing()) drawBulb(painter, pose.bulb());
-        if (dragged) painter.restore();
+        return true;
+    }
+
+    private static void offRoof(Painter painter, HouseShape shape) {
+        if (shape != HouseShape.REST) painter.restore();
     }
 
     /** Ripples leave both walls and fade as they spread; a louder voice makes them stronger. */

@@ -229,6 +229,10 @@ public final class CasitaAnimatorTest {
             assert flat.roofDragX() == 0 && flat.roofDragY() == 0 : "no roof drag without gestures at " + ms;
         }
         assert most > 0.005f : "the roof drags as the house moves: " + most;
+        // Switched back on, it starts from rest, with no kick from the motion it missed.
+        still.setBodyMotionEnabled(true);
+        Pose back = still.poseAt(6000, Phase.SPEAKING, 0.8f, MouthDrive.BABBLE);
+        assert back.roofDragX() == 0 && back.roofDragY() == 0 : "no kick when gestures come back";
     }
 
     static void breathesSmoothlyAfterWeeks() {

@@ -30,7 +30,7 @@ public class HouseShapeTest {
         assert dragged(0.0101f, -0.0049f) == shape : "one shape per step, kept";
         HouseShape far = dragged(1, -1);
         assert far.tipX() == HouseShape.MAX_STEPS * HouseShape.STEP && far.tipY() == -HouseShape.MAX_STEPS * HouseShape.STEP;
-        assert Math.abs(HouseShape.MAX_STEPS * HouseShape.STEP - 0.03f) < 1e-6 : "the cap is the roof drag's";
+        assert Math.abs(HouseShape.MAX_STEPS * HouseShape.STEP - Pose.MAX_ROOF_DRAG) < 1e-6 : "the cap is the roof drag's";
         assert far.index() != shape.index() && far.index() < HouseShape.COUNT && HouseShape.REST.index() >= 0;
     }
 

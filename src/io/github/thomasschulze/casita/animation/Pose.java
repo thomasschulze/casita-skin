@@ -11,6 +11,8 @@ public final class Pose {
      * little. The lean, squash and stretch turn around the middle of the floor; this says where the middle goes.
      */
     public static final float MIDDLE_ABOVE_FLOOR = 0.4875f;
+    /** The most the roof's tip lags either way, in house widths (see {@link #roofDragX()}). */
+    public static final float MAX_ROOF_DRAG = 0.03f;
     /** The pose at rest: upright, eyes open, smiling, no decorations. */
     public static final Pose NEUTRAL = new Builder().build();
 

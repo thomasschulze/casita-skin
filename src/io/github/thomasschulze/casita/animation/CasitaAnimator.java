@@ -63,6 +63,8 @@ public final class CasitaAnimator {
             if (bodyMotionEnabled) {
                 roofDrag.apply(nowMillis, work);
                 last.set(work);
+            } else {
+                roofDrag.reset();
             }
             lastPose = work.build();
         }

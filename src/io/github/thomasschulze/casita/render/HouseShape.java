@@ -13,8 +13,8 @@ import io.github.thomasschulze.casita.animation.Pose;
 final class HouseShape {
     /** How far apart the tip's places are, in house widths. */
     static final float STEP = 0.0025f;
-    /** The most steps the tip moves either way: the roof drag's cap of 0.03 house widths. */
-    static final int MAX_STEPS = 12;
+    /** The most steps the tip moves either way: the roof drag's cap. */
+    static final int MAX_STEPS = Math.round(Pose.MAX_ROOF_DRAG / STEP);
     private static final int SIDE = 2 * MAX_STEPS + 1;
     /** How many shapes there can be, so a cache can keep something for each by its {@link #index()}. */
     static final int COUNT = SIDE * SIDE;
