@@ -5,7 +5,7 @@ package io.github.thomasschulze.casita.render;
  * Where the sun and the moon sit: the same disc, the moon always and the high sun high in the top right corner, as far
  * from the top edge as from the right one, clear of the house's roof and thought bubbles on landscape and portrait
  * screens. The far reach of the sun's rays stays on the screen there. A lower sun stands straight below that spot, down
- * to the bottom edge of the screen, the horizon, which its middle touches at sunrise and sunset. Immutable.
+ * to the bottom edge of the screen, the horizon, which its middle touches at 0 degrees, just after sunrise and before sunset. Immutable.
  */
 final class SkyBodyPlace {
     /** The disc's radius, as a share of the screen's shorter side. */

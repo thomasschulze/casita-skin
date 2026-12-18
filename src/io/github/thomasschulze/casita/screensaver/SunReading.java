@@ -10,8 +10,8 @@ import java.util.OptionalLong;
 /**
  * What Home Assistant's sun entity last said, and where the sun stands by it at any moment. The entity's state tells
  * whether the sun is above or below the horizon; its attributes tell the elevation, whether the sun is rising, and the
- * next dawn, sunrise, solar noon, sunset, dusk and solar midnight, the same values as the sensor.sun_next_* and
- * sensor.sun_solar_* entities. From those times {@link SolarCurve} works out the elevation through the day, so the
+ * next dawn, sunrise, solar noon, sunset, dusk and solar midnight, the same values as the sensor.sun_next_*,
+ * sensor.sun_solar_* and binary_sensor.sun_solar_rising entities. From those times {@link SolarCurve} works out the elevation through the day, so the
  * sun moves on smoothly between Home Assistant's updates, a few minutes apart; the elevation the entity last reported
  * corrects that curve. Immutable.
  */
