@@ -12,16 +12,16 @@ public final class ShowProgram {
     public static final ShowProgram DEFAULT = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
 
     private final Set<Trick> tricks;
-    private final long pauseMillis;
+    private final long restMillis;
 
     /**
      * @param tricks the acts to pick from; none leaves the house resting all along
-     * @param pauseMillis the usual rest between two acts; each rest is up to 30% shorter or longer at random
+     * @param restMillis the usual rest between two acts; each rest is up to 30% shorter or longer at random
      */
-    public ShowProgram(Collection<Trick> tricks, long pauseMillis) {
-        if (pauseMillis <= 0) throw new IllegalArgumentException("pauseMillis must be positive, was " + pauseMillis);
+    public ShowProgram(Collection<Trick> tricks, long restMillis) {
+        if (restMillis <= 0) throw new IllegalArgumentException("restMillis must be positive, was " + restMillis);
         this.tricks = Collections.unmodifiableSet(tricks.isEmpty() ? EnumSet.noneOf(Trick.class) : EnumSet.copyOf(tricks));
-        this.pauseMillis = pauseMillis;
+        this.restMillis = restMillis;
     }
 
     /**
@@ -31,5 +31,6 @@ public final class ShowProgram {
      */
     public Set<Trick> tricks() { return tricks; }
 
-    public long pauseMillis() { return pauseMillis; }
+    /** The usual rest between two acts; each rest is up to 30% shorter or longer at random, and the show mode stretches or shortens it. */
+    public long restMillis() { return restMillis; }
 }

@@ -42,8 +42,8 @@ public final class ShowScheduleTest {
         return schedule;
     }
 
-    static ShowProgram program(long pauseMillis, Trick... tricks) {
-        return new ShowProgram(tricks.length == 0 ? EnumSet.noneOf(Trick.class) : EnumSet.of(tricks[0], tricks), pauseMillis);
+    static ShowProgram program(long restMillis, Trick... tricks) {
+        return new ShowProgram(tricks.length == 0 ? EnumSet.noneOf(Trick.class) : EnumSet.of(tricks[0], tricks), restMillis);
     }
 
     /** The acts that start in {@code minutes} from {@code fromMs}, in order. */
@@ -218,8 +218,8 @@ public final class ShowScheduleTest {
     }
 
     /** The rests of a show of every act are {@code expected} milliseconds, give or take 30%, and not all alike. */
-    static void assertRests(long pauseMillis, boolean music, boolean nightRest, long expected, String what) {
-        ShowSchedule schedule = schedule(16, program(pauseMillis, Trick.values()));
+    static void assertRests(long restMillis, boolean music, boolean nightRest, long expected, String what) {
+        ShowSchedule schedule = schedule(16, program(restMillis, Trick.values()));
         schedule.setMusicPlaying(music);
         schedule.setNightRest(nightRest);
         List<Long> rests = rests(schedule, 0, (int) Math.max(10, expected * 20 / 60_000));

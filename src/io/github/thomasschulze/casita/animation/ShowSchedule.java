@@ -23,19 +23,19 @@ final class ShowSchedule {
      */
     static final long RESTART_AFTER_MS = 60_000;
     /** Each rest is the show mode's rest length times 0.7 to 1.3. */
-    static final float PAUSE_SPREAD = 0.3f;
+    static final float REST_SPREAD = 0.3f;
     /**
      * During the night rest the rests are this many times as long as the program's, and at least {@link
-     * #MIN_NIGHT_PAUSE_MS}.
+     * #MIN_NIGHT_REST_MS}.
      */
-    static final int NIGHT_PAUSE_FACTOR = 4;
-    static final long MIN_NIGHT_PAUSE_MS = 60_000;
+    static final int NIGHT_REST_FACTOR = 4;
+    static final long MIN_NIGHT_REST_MS = 60_000;
     /**
      * While music plays the rests are this many times as short as the program's, and at least {@link
-     * #MIN_MUSIC_PAUSE_MS}.
+     * #MIN_MUSIC_REST_MS}.
      */
-    static final int MUSIC_PAUSE_DIVISOR = 4;
-    static final long MIN_MUSIC_PAUSE_MS = 2_000;
+    static final int MUSIC_REST_DIVISOR = 4;
+    static final long MIN_MUSIC_REST_MS = 2_000;
 
     /**
      * What the show plays at one moment: a rest when {@link #trick} is null, or an act; how far into it and how long it
@@ -112,25 +112,25 @@ final class ShowSchedule {
             @Override long restMillis(long programRestMillis) { return programRestMillis; }
         },
         /**
-         * Music plays and a dance is on: only the dances, with rests {@link ShowSchedule#MUSIC_PAUSE_DIVISOR} times
-         * as short as the program's, but at least {@link ShowSchedule#MIN_MUSIC_PAUSE_MS}.
+         * Music plays and a dance is on: only the dances, with rests {@link ShowSchedule#MUSIC_REST_DIVISOR} times
+         * as short as the program's, but at least {@link ShowSchedule#MIN_MUSIC_REST_MS}.
          */
         MUSIC {
             @Override boolean allows(Trick trick) { return trick.musicRole().dances(); }
             @Override long restMillis(long programRestMillis) {
-                return Math.max(MIN_MUSIC_PAUSE_MS, programRestMillis / MUSIC_PAUSE_DIVISOR);
+                return Math.max(MIN_MUSIC_REST_MS, programRestMillis / MUSIC_REST_DIVISOR);
             }
         },
         /**
-         * The night rest, through music too: only the quiet acts, with rests {@link ShowSchedule#NIGHT_PAUSE_FACTOR}
-         * times as long as the program's, but at least {@link ShowSchedule#MIN_NIGHT_PAUSE_MS}.
+         * The night rest, through music too: only the quiet acts, with rests {@link ShowSchedule#NIGHT_REST_FACTOR}
+         * times as long as the program's, but at least {@link ShowSchedule#MIN_NIGHT_REST_MS}.
          */
         NIGHT_REST {
             @Override boolean allows(Trick trick) {
                 return !trick.musicRole().needsMusic() && trick.playsDuringNightRest();
             }
             @Override long restMillis(long programRestMillis) {
-                return Math.max(MIN_NIGHT_PAUSE_MS, programRestMillis * NIGHT_PAUSE_FACTOR);
+                return Math.max(MIN_NIGHT_REST_MS, programRestMillis * NIGHT_REST_FACTOR);
             }
         };
 
@@ -255,8 +255,8 @@ final class ShowSchedule {
     private void rest(long fromMillis, ShowMode showMode) {
         playing = null;
         cueFrom = fromMillis;
-        float spread = 1 + PAUSE_SPREAD * (2 * random.nextFloat() - 1);
-        cueEndsAt = fromMillis + Math.max(1, (long) (showMode.restMillis(program.pauseMillis()) * spread));
+        float spread = 1 + REST_SPREAD * (2 * random.nextFloat() - 1);
+        cueEndsAt = fromMillis + Math.max(1, (long) (showMode.restMillis(program.restMillis()) * spread));
     }
 
     /**

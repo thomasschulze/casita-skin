@@ -51,7 +51,7 @@ public final class RenderPreview {
     /** The screensaver's seed for the GIF, its rests and the acts it plays, and how many acts the GIF shows. */
     private static final long SHOW_SEED = 7;
     private static final long SHOW_STEP_MS = 20;
-    private static final long SHOW_PAUSE_MS = 5000;
+    private static final long SHOW_REST_MS = 5000;
     private static final int GIF_ACTS = 6;
     /** How much of each rest the GIF keeps. */
     private static final long GIF_REST_MS = 600;
@@ -152,7 +152,7 @@ public final class RenderPreview {
      */
     private static ShowFrame[] nightMoments() {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR), SHOW_PAUSE_MS));
+        animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR), SHOW_REST_MS));
         animator.setNightRest(true);
         ShowFrame[] moments = new ShowFrame[8];
         Map<Trick, Long> started = new EnumMap<>(Trick.class);
@@ -347,7 +347,7 @@ public final class RenderPreview {
     /** Every 40 ms of several acts in a row, the rests between them cut to a moment, at the kiosk's own pace. */
     private static void writeScreensaverFrames(File dir) throws IOException {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), SHOW_PAUSE_MS));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), SHOW_REST_MS));
         int index = 0, acts = 0;
         long restingSince = 0;
         boolean playing = false;
