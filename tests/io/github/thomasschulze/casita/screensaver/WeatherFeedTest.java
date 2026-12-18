@@ -54,6 +54,9 @@ public final class WeatherFeedTest {
         return payload;
     }
 
+    /** The weather of an entity event with {@code status} and {@code state}. */
+    static Weather weatherOf(String status, Object state) { return WeatherFeed.weatherOf(EntityState.of(state(status, state))); }
+
     static void mapsHomeAssistantsConditions() {
         String[][] table = {
                 {"clear-night", "CLEAR_NIGHT"}, {"sunny", "SUNNY"}, {"partlycloudy", "PARTLY_CLOUDY"}, {"cloudy", "CLOUDY"},
@@ -62,16 +65,16 @@ public final class WeatherFeedTest {
                 {"snowy", "SNOW"}, {"exceptional", "UNKNOWN"}, {"unknown", "UNKNOWN"}, {"unavailable", "UNKNOWN"},
                 {"Sunny", "UNKNOWN"}, {"", "UNKNOWN"}};
         for (String[] row : table) {
-            assert WeatherFeed.weatherOf("available", row[0]) == Weather.valueOf(row[1]) : row[0];
+            assert weatherOf("available", row[0]) == Weather.valueOf(row[1]) : row[0];
         }
     }
 
     static void unknownUnlessAvailable() {
         for (String status : new String[] {"unknown", "unavailable", "missing", "not_configured", "connecting", "disconnected", "too_large", null}) {
-            assert WeatherFeed.weatherOf(status, "sunny") == Weather.UNKNOWN : status;
+            assert weatherOf(status, "sunny") == Weather.UNKNOWN : status;
         }
-        assert WeatherFeed.weatherOf("available", null) == Weather.UNKNOWN;
-        assert WeatherFeed.weatherOf("available", 3) == Weather.UNKNOWN;
+        assert weatherOf("available", null) == Weather.UNKNOWN;
+        assert weatherOf("available", 3) == Weather.UNKNOWN;
     }
 
     static void subscribesToTheChosenEntity() {

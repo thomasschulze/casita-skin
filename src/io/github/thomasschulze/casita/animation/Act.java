@@ -21,7 +21,7 @@ interface Act {
     /** How far a shooting star has crossed the sky {@code ms} into the act, 0 to 1, or {@link ShowFrame#NO_SHOOTING_STAR}. */
     default float shootingStarAt(long ms) { return ShowFrame.NO_SHOOTING_STAR; }
 
-    /** Whether the act needs the night sky, as one about a shooting star does; by day ({@link Daylight#DAY}) it is not played. */
+    /** Whether the act needs the night sky, as one about a shooting star does; until the stars are out ({@link SunPosition#hasNightSky()}) it is not played. */
     default boolean needsNightSky() { return false; }
 
     /** Whether the act plays during the night rest, when the house mostly sleeps and wakes only for such quiet acts. */

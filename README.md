@@ -6,8 +6,8 @@ built-in **Voice Only** skin it shows no text, only the figure: as large as the 
 small card at the bottom edge when docked.
 
 Casita moves its mouth with the answer and makes a fitting gesture at every step. The plugin also brings
-a [screensaver](#screensaver) where Casita floats under the sun by day and under the stars by night, performs little
-acts now and then and, if you like, shows the [weather](#weather) and reacts to it.
+a [screensaver](#screensaver) where Casita floats in a sky that follows the sun through the day, from the stars of
+the night through dawn, sunrise, noon and sunset to dusk, performs little acts now and then and, if you like, shows the [weather](#weather) and reacts to it.
 
 ![Casita speaking](assets/skin.webp)
 
@@ -48,9 +48,10 @@ has a thumbnail: Kiosk Satellite then shows no picture.
 ## Screensaver
 
 The **Casita Show** shows Casita at the same size and in the same way as the voice skin in full screen, floating in
-its color as it does there: by day in front of a light blue [day sky](#day-and-night) with the sun, by night in front of a
-dark night sky with twinkling stars and a crescent moon. Sun and moon are the same size and stand at the same spot in
-the top right, as far from the top edge as from the right one. Between acts it floats calmly as in the voice skin: it
+its color as it does there, in front of a sky that follows the sun (see [Day and night](#day-and-night)): by day light
+blue with the sun, by night dark with twinkling stars and a crescent moon, and in between the colors of dawn, sunrise,
+sunset and dusk. Sun and moon are the same size; the moon and the high sun stand at the same spot in the top right, as
+far from the top edge as from the right one, and a lower sun stands straight below it, down to the bottom edge. Between acts it floats calmly as in the voice skin: it
 breathes, smiles, blinks and lets its eyes wander. After each pause, a random act follows, never the same one twice in
 a row as long as there is more than one to choose from:
 
@@ -73,7 +74,7 @@ a row as long as there is more than one to choose from:
 ![Casita Show, winking](docs/screensaver.webp)
 
 Against burn-in, the whole of Casita sways very slowly a little to the left and right, and the stars drift across once
-every ten minutes. Sun and moon stay in place but sway barely noticeably, and at random times, every 12 to 48 seconds
+every ten minutes. Sun and moon stay in place, the sun apart from its slow climb and descent, but sway barely noticeably, and at random times, every 12 to 48 seconds
 and every 30 on average, they move more visibly for 4 seconds: the sun turns its rays a little back and forth, stretches them and lets
 its glow swell; the crescent moon rocks back and forth and grows a little. For more protection, also turn on the
 screensaver's pixel shift in Kiosk Satellite.
@@ -101,12 +102,41 @@ that in the plugin's log; the voice skin works there all the same.
 
 ### Day and night
 
-When the sun is above the horizon, the screensaver shows the day sky, otherwise the night sky, in any weather. It
-learns this from the Home Assistant **Sun entity**, `sun.sun` by default, which Home Assistant creates by itself
-(`above_horizon` or `below_horizon`). If it is empty, unreachable or has no state, the screensaver goes by the weather
-as far as that gives away the time of day (`sunny` only by day, `clear-night` only by night), and otherwise by the
-device's clock: day from 7:00 to 19:00. The shooting star comes only in the night sky. This has nothing to do with
+The screensaver's sky follows the sun's **elevation**, its height above the horizon in degrees, in any weather:
+
+| Elevation | Sky | Sun, moon and stars |
+| --- | --- | --- |
+| −18° and below | night: dark, one color | stars and the crescent moon |
+| −12° | nautical twilight: deep blue | stars and moon in full |
+| −6° | dawn or dusk: blue above, rose at the bottom in the morning, ember in the evening | stars and moon at half strength |
+| 0° | sunrise or sunset: brighter blue above, peach in the morning, orange in the evening | the orange sun half above the bottom edge |
+| 6° | golden hour: nearly the day's blue, still warm at the bottom | the sun turning yellow, yellow from 10° |
+| 12° to 30° | day: the light blue day sky | the sun climbing to its spot top right, which it reaches at 30° |
+| 50° and above | high noon: a deeper blue | the sun at its spot |
+
+Between these steps the colors blend smoothly, so the sky lightens through the morning and darkens through the
+evening. Stars and moon appear once the sun is 2° below the horizon and shine in full from 10° below; the sun has
+sunk below the bottom edge of the screen, its rays included, by about −3°. The sun climbs straight up from the bottom edge, quickly at first and
+then more slowly, as the sine of its share of the way to 30°. The shooting star comes only once the stars are out, while the
+sun is 6° or more below the horizon and they shine at half strength or more. This has nothing to do with
 [night rest](#night-rest): that decides when Casita sleeps, not what the sky looks like.
+
+The screensaver learns where the sun stands from the Home Assistant **Sun entity**, `sun.sun` by default, which Home
+Assistant creates by itself. It reads the entity's state (`above_horizon` or `below_horizon`) and its attributes: the
+`elevation`, whether it is `rising`, and the times of the next dawn, sunrise, solar noon, sunset, dusk and solar
+midnight (`next_dawn`, `next_rising`, `next_noon`, `next_setting`, `next_dusk`, `next_midnight`). These are the same
+values the sensors `sensor.sun_next_dawn` to `sensor.sun_next_midnight`, `sensor.sun_solar_elevation` and
+`binary_sensor.sun_solar_rising` show, so they need not be enabled or chosen. From solar noon (or midnight), sunrise
+and dawn (or sunset and dusk) the screensaver works out the sun's course through the day, so the sun rises and sets
+smoothly between Home Assistant's updates, minutes apart; the elevation Home Assistant last reported corrects that
+course. If the reported elevation strays more than 5° from the course, the screensaver uses that elevation alone,
+and so it does without the times. With only the state, the sky is the plain day sky (the sun at 30°) or the deep night (−30°).
+
+If the sun entity is empty, unreachable or has no state, the screensaver goes by the weather as far as that gives away
+the time of day (`sunny` only by day, `clear-night` only by night), and otherwise by the device's clock: day from 7:00
+to 19:00, again with the plain day sky or the deep night. When the sun jumps, as when Home Assistant's first state
+arrives, it glides to its new place within a few seconds (two thirds of the way in one second); when the screensaver
+starts, it stands there at once.
 
 ### Weather
 
@@ -129,7 +159,9 @@ entity has no state, the day or night sky stays without weather. Every weather a
 
 Through dense clouds, fog, rain, hail and snow, the sun, stars and moon shine only faintly, and the day sky turns
 gray; with light clouds (`partlycloudy`) only a little, with wind not at all.
-By day the clouds are white to gray, and rain, hail and wind are darker so they stand out against the bright sky. This
+By day the clouds are white to gray, and rain, hail and wind are darker so they stand out against the bright sky.
+Through twilight their colors turn gradually from the day's to the night's, from 6° above the horizon down to 12°
+below it, the same way the overcast sky darkens. This
 is how the mood shows:
 
 | Mood | How |
@@ -158,7 +190,7 @@ In the **Screensaver** group:
 | Night rest starts at, Night rest ends at | an hour of the day from 0 to 23 on the device's clock, by default 22 (22:00) and 7 (7:00). Night rest may span midnight; equal hours mean no night rest. |
 | Chat, Nap, Sneeze, Dance, Yawn, Somersault, Wink, Shooting star, Hiccups, Wow, Ponder, Kickflip, Ollie | one switch each, all on. The screensaver picks at random among those that are on; if all are off, Casita just stands calmly. Changes apply at once; an act in progress still plays to the end. |
 | Weather entity | Optional, empty by default. A Home Assistant `weather` entity whose weather the screensaver shows (see [Weather](#weather)). The picker shows only weather entities (older Kiosk Satellite versions show all; anything other than `weather.*` is ignored). |
-| Sun entity | `sun.sun` by default. A Home Assistant `sun` entity that decides whether the screensaver shows the day or night sky (see [Day and night](#day-and-night)). Empty: by the weather and the device's clock. |
+| Sun entity | `sun.sun` by default. A Home Assistant `sun` entity whose elevation and times of dawn, sunrise, noon, sunset and dusk set the screensaver's sky and the sun's height (see [Day and night](#day-and-night)). Empty: day or night by the weather and the device's clock. |
 
 Casita also follows **Voice Satellite > Appearance**: *Theme* (Auto, Light, Dark), *Background* (opacity of the
 full-screen background; the skin's default is opaque, as with Voice Only), *Overlay mode* (full screen or docked) and
@@ -175,7 +207,8 @@ for `voice.text`: with it, Kiosk Satellite also sends it what was said and answe
 Conversation** shows those lines. Of that, the plugin looks only at the names of the tools called; it does not read
 the command or the answer, keeps nothing and writes nothing to the log. It sends nothing and needs no network. For the
 screensaver it asks for `screensaver`: it draws it, nothing more. Also with `host.read`, through Kiosk Satellite's
-connection to Home Assistant, it reads the state of exactly the chosen sun entity (such as `above_horizon`) and, if
+connection to Home Assistant, it reads the state and attributes of exactly the chosen sun entity (such as
+`below_horizon` with its elevation and the times of sunrise and sunset) and, if
 chosen, the weather entity (such as `rainy`), and nothing else from Home Assistant; it calls no services and writes no
 weather data to the log.
 
@@ -222,7 +255,8 @@ python3 tools/build.py --android-platform 35
 whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and the icon `assets/icon.png`. For
 the screensaver it adds a contact sheet of all acts with a last row for night rest (`dist/preview/screensaver-acts.png`),
 one of all weathers with Casita's mood (`dist/preview/screensaver-weather.png`), one of the sun and moon in motion in
-landscape and portrait (`dist/preview/screensaver-sky.png`), a GIF of several acts with shortened pauses
+landscape and portrait (`dist/preview/screensaver-sky.png`), one of the sky through the sun's states from night to noon
+and back (`dist/preview/screensaver-sun.png`), a GIF of a whole day in ten seconds (`dist/preview/sun-day.gif`), a GIF of several acts with shortened pauses
 (`dist/preview/screensaver.gif`), a GIF of the ollie alone (`dist/preview/new-acts.gif`) and the picture
 `docs/screensaver.webp` for this page; it does not live under `assets/` so that it stays out of the package (needs
 Pillow).
@@ -231,10 +265,10 @@ Pillow).
 
 | Package | Job |
 | --- | --- |
-| `animation` | plain Java, without Android: states, gestures per state, blinking, hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables; yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent` and the skateboard a `Skateboard`. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`), `ShowSchedule` for pauses and randomness, `MoodOverlay` for the mood per `Weather`, `Daylight` for day or night, `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame and plays night rest with `NightRest` at night (program from `ShowProgram.forNightRest`); `StepAside` lets the voice skin glide smoothly aside and back |
-| `render` | draws a `Pose` through the `Painter` interface, independent of the drawing library, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `ShowScene` draws the screensaver with the day (`DaySky`) or starry sky, sun (`Sun`) or moon (`Moon`) at their shared spot (`SkyBodyPlace`) and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
+| `animation` | plain Java, without Android: states, gestures per state, blinking, hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables; yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent` and the skateboard a `Skateboard`. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`), `ShowSchedule` for pauses and randomness, `MoodOverlay` for the mood per `Weather`, `SunPosition` for the sun's elevation and course and what follows from it (`Daylight` for day or night, the day's light, the starlight and whether the night sky is out for the shooting star), `SunGlide` for the sun's glide to a new place, `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame and plays night rest with `NightRest` at night (program from `ShowProgram.forNightRest`); `StepAside` lets the voice skin glide smoothly aside and back |
+| `render` | draws a `Pose` through the `Painter` interface, independent of the drawing library, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `ShowScene` draws the screensaver with the sky by the sun's elevation (`SkyGradient`, colors in `TwilightPalette`), the stars (`StarField`), the sun (`Sun`) on its way up and down and the moon (`Moon`), both placed by `SkyBodyPlace`, and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
 | `skin` | follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color and gestures, and the color applies to the screensaver too |
-| `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `WeatherFeed` and `SunFeed` follow the chosen weather and sun entity (both through `EntityFeed`), `DaylightSource` decides between day and night, `ShowFrameSource` passes everything on to its animation |
+| `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `WeatherFeed` and `SunFeed` follow the chosen weather and sun entity (both through `EntityFeed`, which reads each state as an `EntityState`), `SunReading` holds what the sun entity says and places the sun at any moment by the day's course (`SolarCurve`, times read by `IsoInstant`), `SunPositionSource` decides where the sun stands, else between day and night, `ShowFrameSource` passes everything on to its animation |
 | `android` | `Painter` on an Android `Canvas`, the views and the two overlay looks, the screensaver's view |
 
 `CasitaPlugin` only wires the parts together. The tests under `tests/` run without a device.

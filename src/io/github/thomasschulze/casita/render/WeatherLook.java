@@ -1,24 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
-import io.github.thomasschulze.casita.animation.Daylight;
+import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * How each weather looks in the screensaver's sky, by day and at night, in one table: how much of the sun, or of the
- * stars and the moon, shows through, the clouds, and what falls or drifts. Lightning comes from the frame, so the
- * house flinches at the same flash. Immutable.
+ * How each weather looks in the screensaver's sky, in one table: how much of the sun, or of the stars and the moon,
+ * shows through, the clouds, and what falls or drifts. Its colors are the day's or the night's, and through twilight a
+ * blend of both by the sun's {@link SunPosition#dayness() dayness}, the same that lightens the overcast sky. Lightning
+ * comes from the frame, so the house flinches at the same flash. Immutable.
  */
 final class WeatherLook {
     /** How many of each falls: rain streaks by how hard it rains, snowflakes and hailstones. */
     static final int RAIN_STREAKS = 70, POURING_STREAKS = 150, STORM_STREAKS = 110, SLEET_STREAKS = 45;
     static final int SNOWFLAKES = 90, SLEET_SNOWFLAKES = 45, HAILSTONES = 70;
 
-    /** Every weather's look by day and at night. Kept complete: the class does not load if a weather has none. */
+    /**
+     * Every weather's look by day and at night, and what makes each, for the blends of twilight. Kept complete: the
+     * class does not load if a weather has none. The recipes are not changed after they are made.
+     */
     private static final Map<Weather, WeatherLook> DAY_LOOKS, NIGHT_LOOKS;
+    private static final Map<Weather, Builder> RECIPES;
     static {
         Map<Weather, Builder> looks = new EnumMap<>(Weather.class);
         looks.put(Weather.UNKNOWN, sky());
@@ -35,15 +40,14 @@ final class WeatherLook {
         looks.put(Weather.SLEET, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT, SLEET_STREAKS).snow(SLEET_SNOWFLAKES));
         looks.put(Weather.SNOW, sky().skyLight(0.35f).clouds(4, 1, CloudTone.LIGHT).snow(SNOWFLAKES));
         if (looks.size() != Weather.values().length) throw new IllegalStateException("Every weather needs a look");
-        DAY_LOOKS = lookUp(looks, true);
-        NIGHT_LOOKS = lookUp(looks, false);
+        RECIPES = Collections.unmodifiableMap(looks);
+        DAY_LOOKS = lookUp(looks, WeatherTint.DAY);
+        NIGHT_LOOKS = lookUp(looks, WeatherTint.NIGHT);
     }
 
-    /** A blue day sky with the sun instead of the night with its stars and moon. */
-    final boolean day;
     /** How much of the sun, or of the stars and the moon, shows through, 0 to 1; the day sky greys as it falls. */
     final float skyLight;
-    /** The colors the weather is drawn in, by day or at night. */
+    /** The colors the weather is drawn in: the day's, the night's or a blend of both. */
     final WeatherTint tint;
     /** How many clouds drift by, how fast relative to their own pace, and their color. */
     final int clouds;
@@ -56,9 +60,8 @@ final class WeatherLook {
     final boolean fog;
     final boolean wind;
 
-    private WeatherLook(Builder b, boolean day) {
-        this.day = day;
-        tint = day ? WeatherTint.DAY : WeatherTint.NIGHT;
+    private WeatherLook(Builder b, WeatherTint tint) {
+        this.tint = tint;
         skyLight = b.skyLight;
         clouds = b.clouds;
         cloudPace = b.cloudPace;
@@ -71,14 +74,20 @@ final class WeatherLook {
         wind = b.wind;
     }
 
-    /** How {@code weather} looks in the sky of {@code daylight}. */
-    static WeatherLook of(Weather weather, Daylight daylight) {
-        return (daylight.isDay() ? DAY_LOOKS : NIGHT_LOOKS).get(weather);
+    /**
+     * How {@code weather} looks with the sun at {@code sun}: in the day's colors from {@link
+     * SunPosition#FULL_DAY_DEGREES} up, the night's from {@link SunPosition#DARK_DEGREES} down, and a blend between.
+     */
+    static WeatherLook of(Weather weather, SunPosition sun) {
+        float dayness = sun.dayness();
+        if (dayness >= 1) return DAY_LOOKS.get(weather);
+        if (dayness <= 0) return NIGHT_LOOKS.get(weather);
+        return new WeatherLook(RECIPES.get(weather), WeatherTint.blended(dayness));
     }
 
-    private static Map<Weather, WeatherLook> lookUp(Map<Weather, Builder> looks, boolean day) {
+    private static Map<Weather, WeatherLook> lookUp(Map<Weather, Builder> looks, WeatherTint tint) {
         Map<Weather, WeatherLook> table = new EnumMap<>(Weather.class);
-        for (Map.Entry<Weather, Builder> look : looks.entrySet()) table.put(look.getKey(), new WeatherLook(look.getValue(), day));
+        for (Map.Entry<Weather, Builder> look : looks.entrySet()) table.put(look.getKey(), new WeatherLook(look.getValue(), tint));
         return Collections.unmodifiableMap(table);
     }
 
