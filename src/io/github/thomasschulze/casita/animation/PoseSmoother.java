@@ -3,7 +3,9 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * Eases the continuous parts of the pose toward each new target, so a change of phase blends instead of jumping.
- * The mouth's shape and opening, which already follow the voice, and the loops pass straight through.
+ * The mouth's shape and opening, which already follow the voice, and the loops pass straight through. Of the accents
+ * it eases only those of the house's own phases, its sound waves, thoughts and snore: it runs before an act shapes the
+ * pose, so it never sees the others, and each act fades the accents it brings in and out itself.
  */
 final class PoseSmoother {
     static final float RATE_PER_FRAME = 0.18f;

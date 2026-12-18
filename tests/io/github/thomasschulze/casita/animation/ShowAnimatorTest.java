@@ -5,8 +5,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 public final class ShowAnimatorTest {
     public static void main(String[] args) {
@@ -118,21 +121,33 @@ public final class ShowAnimatorTest {
         return frames;
     }
 
+    /** Whether every number of the pose, each float and each accent's visibility and cycle, is finite. */
     static boolean finite(Pose p) {
-        for (float value : new float[] {p.tilt(), p.offsetX(), p.offsetY(), p.scaleX(), p.scaleY(), p.eyeOpenness(), p.eyeSize(),
-                p.lookX(), p.lookY(), p.mouthOpenness(), p.mouthWidth(), p.wink(), p.eyeSmile()}) {
+        for (float value : PoseTest.floatsOf(p).values()) {
             if (Float.isNaN(value) || Float.isInfinite(value)) return false;
         }
-        for (Accent accent : accents(p)) {
+        for (Accent accent : PoseTest.accentsOf(p).values()) {
             float value = accent.visibility() + accent.cycle();
             if (Float.isNaN(value) || Float.isInfinite(value)) return false;
         }
         return true;
     }
 
-    /** The accents an act may bring, all but those the house's own phases show. */
-    static Accent[] accents(Pose p) {
-        return new Accent[] {p.notes(), p.hearts(), p.tear(), p.sparkles(), p.steam(), p.sweat(), p.bulb()};
+    /**
+     * The accents the house's own phases show, as it listens, thinks and sleeps. The smoother eases them, as it runs
+     * before an act shapes the pose; an act brings every other accent and fades it in and out itself. A new phase
+     * accent belongs here.
+     */
+    static final Set<String> PHASE_ACCENTS = new HashSet<>(Arrays.asList("soundWaves", "thoughts", "snore"));
+
+    /** The accents an act may bring: all but those the house's own phases show. */
+    static List<Accent> accents(Pose p) {
+        assert PoseTest.accentsOf(p).keySet().containsAll(PHASE_ACCENTS) : "the phases' accents are accents: " + PHASE_ACCENTS;
+        List<Accent> accents = new ArrayList<>();
+        for (Map.Entry<String, Accent> entry : PoseTest.accentsOf(p).entrySet()) {
+            if (!PHASE_ACCENTS.contains(entry.getKey())) accents.add(entry.getValue());
+        }
+        return accents;
     }
 
     static void everyActStartsAndEndsAtRest() {

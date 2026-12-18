@@ -12,7 +12,9 @@ import io.github.thomasschulze.casita.animation.Pose;
 /**
  * Draws what floats around the house: listening sound waves, thought bubbles and snoring z's, and for the screensaver
  * music notes, hearts, a tear, glints of amazement, steam, a drop of sweat and the light bulb of an idea. Everything
- * stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}.
+ * stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
+ * music notes, which rise a hair above it at the top of their loop: they play only in the screensaver, which has room
+ * around the figure.
  */
 final class AccentRenderer {
     /** Thought bubbles from the roof up and to the right: x, y and radius, as on the ESP32-S3-Box casita. */

@@ -7,6 +7,7 @@ import io.github.thomasschulze.casita.animation.Foot;
 import io.github.thomasschulze.casita.animation.Legs;
 import io.github.thomasschulze.casita.animation.MouthShape;
 import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.PoseTest;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.Skateboard;
 import io.github.thomasschulze.casita.animation.Trick;
@@ -42,7 +43,7 @@ public final class CasitaRendererTest {
         drawsTheScreensaversExtras();
         drawsTheWeathersMoods();
         drawsAmazementStrainAndIdeas();
-        newAccentsStayInsideTheFigure();
+        everyAccentStaysInsideTheFigure();
         drawsTheSkateboard();
         skateboardStaysInsideTheFigure();
         skateboardActsStayInsideTheFigure();
@@ -187,19 +188,32 @@ public final class CasitaRendererTest {
         public void fillVerticalGradient(float l, float t, float r, float b, int top, int bottom) { cover(l, t, r, b); }
     }
 
-    /** The glints, the steam, the sweat and the bulb stay in the figure's room at every moment, so nothing is cut off at the voice skin's size. */
-    static void newAccentsStayInsideTheFigure() {
+    /**
+     * How far the music notes may rise above the figure's room, in house widths: they play only in the screensaver's
+     * dances, where the scene has room around the figure, and reach 0.008 higher at the top of their loop.
+     */
+    static final float NOTES_ABOVE_THE_FIGURE = 0.0085f;
+
+    /**
+     * Every accent stays in the figure's room at every moment of its loop, so nothing is cut off at the voice skin's size;
+     * the music notes alone may rise {@link #NOTES_ABOVE_THE_FIGURE} above it. The accents come from the pose itself
+     * (PoseTest.accentsOf), so a new one is checked here without touching the test.
+     */
+    static void everyAccentStaysInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.withBodyColor(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
-        for (int step = 0; step <= 100; step++) {
-            float cycle = step / 100f;
-            for (Pose pose : new Pose[] {Pose.NEUTRAL.toBuilder().sparkles(1, cycle).build(), Pose.NEUTRAL.toBuilder().steam(1, cycle).build(),
-                    Pose.NEUTRAL.toBuilder().sweat(1, cycle).build(), Pose.NEUTRAL.toBuilder().bulb(1, cycle).build()}) {
+        for (String accent : PoseTest.accentsOf(Pose.NEUTRAL).keySet()) {
+            float above = accent.equals("notes") ? NOTES_ABOVE_THE_FIGURE : 1e-4f;
+            for (int step = 0; step <= 100; step++) {
+                float cycle = step / 100f;
+                Pose pose = PoseTest.withAccent(Pose.NEUTRAL.toBuilder(), accent, Accent.of(1, cycle)).build();
                 Extent extent = new Extent();
                 renderer.draw(extent, pose, style, 0, 0, 1);
-                assert extent.left >= -halfWidth && extent.right <= halfWidth : "inside sideways at " + cycle + ": " + extent.left + ", " + extent.right;
-                assert extent.top >= middle - halfHeight - 1e-4f && extent.bottom <= middle + halfHeight : "inside up and down at " + cycle + ": " + extent.top;
+                assert extent.left >= -halfWidth && extent.right <= halfWidth
+                        : accent + " inside sideways at " + cycle + ": " + extent.left + ", " + extent.right;
+                assert extent.top >= middle - halfHeight - above && extent.bottom <= middle + halfHeight
+                        : accent + " inside up and down at " + cycle + ": " + extent.top + ", " + extent.bottom;
             }
         }
     }
