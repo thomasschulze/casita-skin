@@ -93,9 +93,9 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(setting['domains'], ['media_player'])
         pause = re.search(r'a quarter as long \(at least (\d+) seconds on average\)', setting['description'])
         self.assertIsNotNone(pause, 'the description names the pause while music plays')
-        program = (CODE / 'animation/ShowProgram.java').read_text(encoding='utf-8')
-        self.assertIn('MUSIC_PAUSE_DIVISOR = 4;', program)
-        self.assertEqual(int(pause.group(1)) * 1000, int(re.search(r'MIN_MUSIC_PAUSE_MS = ([\d_]+);', program).group(1).replace('_', '')))
+        schedule = (CODE / 'animation/ShowSchedule.java').read_text(encoding='utf-8')
+        self.assertIn('MUSIC_PAUSE_DIVISOR = 4;', schedule)
+        self.assertEqual(int(pause.group(1)) * 1000, int(re.search(r'MIN_MUSIC_PAUSE_MS = ([\d_]+);', schedule).group(1).replace('_', '')))
 
     def test_house_color_default_is_the_drawings_default(self):
         key = java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY')
