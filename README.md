@@ -1,4 +1,4 @@
-# Casita – voice skin for Kiosk Satellite
+# Casita – voice skin and screensaver for Kiosk Satellite
 
 A plugin for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) that shows the voice assistant as an
 animated house called Casita. It looks like the house on the ESP32-S3-Box, which also gave it its name, and like the
