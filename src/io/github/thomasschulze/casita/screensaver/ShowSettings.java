@@ -8,7 +8,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
-/** The screensaver's settings, as the manifest declares them in the group Bildschirmschoner. Immutable. */
+/** The screensaver's settings, as the manifest declares them in the group Screensaver. Immutable. */
 public final class ShowSettings {
     /** The manifest key of the rest between two acts, in seconds. */
     public static final String PAUSE_KEY = "saverPause";

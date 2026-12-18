@@ -22,6 +22,8 @@ SHOW = 'screensaver/ShowSettings.java'
 WEATHER = 'screensaver/WeatherFeed.java'
 SUN = 'screensaver/SunFeed.java'
 DAYLIGHT = 'screensaver/DaylightSource.java'
+# The settings group that holds everything of the screensaver, as Kiosk Satellite shows it.
+SCREENSAVER_GROUP = 'Screensaver'
 
 
 def act_keys():
@@ -49,7 +51,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(len(keys), 13)
         for key in keys:
             setting = self.settings[key]
-            self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, 'Bildschirmschoner'), key)
+            self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, SCREENSAVER_GROUP), key)
 
     def test_pause_range_and_default_match_the_code(self):
         pause = self.settings[java_constant(SHOW, 'PAUSE_KEY')]
@@ -61,25 +63,25 @@ class ManifestTests(unittest.TestCase):
 
     def test_night_rest_is_on_from_22_until_7_by_default(self):
         rest = self.settings[java_constant(SHOW, 'NIGHT_REST_KEY')]
-        self.assertEqual((rest['type'], rest['default'], rest['group']), ('boolean', True, 'Bildschirmschoner'))
+        self.assertEqual((rest['type'], rest['default'], rest['group']), ('boolean', True, SCREENSAVER_GROUP))
         for key, default in (('NIGHT_FROM_KEY', 'DEFAULT_NIGHT_FROM_HOUR'), ('NIGHT_UNTIL_KEY', 'DEFAULT_NIGHT_UNTIL_HOUR')):
             hour = self.settings[java_constant(SHOW, key)]
-            self.assertEqual((hour['type'], hour['min'], hour['max'], hour['step'], hour['group']), ('number', 0, 23, 1, 'Bildschirmschoner'), key)
+            self.assertEqual((hour['type'], hour['min'], hour['max'], hour['step'], hour['group']), ('number', 0, 23, 1, SCREENSAVER_GROUP), key)
             self.assertEqual(hour['default'], java_constant(SHOW, default), key)
         self.assertEqual((self.settings['nightFrom']['default'], self.settings['nightUntil']['default']), (22, 7))
 
     def test_weather_entity_picks_only_weather_entities(self):
         setting = self.settings[java_constant(WEATHER, 'ENTITY_KEY')]
-        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', 'Bildschirmschoner'))
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', SCREENSAVER_GROUP))
         self.assertEqual(setting['domains'], ['weather'])
         self.assertIn('host.read', self.manifest['capabilities'], 'reading an entity needs host.read')
 
     def test_sun_entity_picks_sun_entities_and_starts_on_sun_sun(self):
         setting = self.settings[java_constant(SUN, 'ENTITY_KEY')]
-        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', java_constant(SUN, 'DEFAULT_ENTITY_ID'), 'Bildschirmschoner'))
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', java_constant(SUN, 'DEFAULT_ENTITY_ID'), SCREENSAVER_GROUP))
         self.assertEqual(setting['default'], 'sun.sun')
         self.assertEqual(setting['domains'], ['sun'])
-        hours = re.search(r'Tag von (\d+) bis (\d+) Uhr', setting['description'])
+        hours = re.search(r'day from (\d+):00 to (\d+):00', setting['description'])
         self.assertIsNotNone(hours, 'the description names the clock fallback')
         self.assertEqual((int(hours.group(1)), int(hours.group(2))), (java_constant(DAYLIGHT, 'DAWN_HOUR'), java_constant(DAYLIGHT, 'DUSK_HOUR')))
 
@@ -90,6 +92,13 @@ class ManifestTests(unittest.TestCase):
 
     def test_declares_the_screensaver(self):
         self.assertIn('screensaver', self.manifest['capabilities'])
+
+    def test_texts_name_the_screensaver_as_the_code_publishes_it(self):
+        """The mode's title is the one on-screen string in Java; the manifest and the install steps must use it."""
+        title = java_constant('screensaver/ShowScreensaver.java', 'TITLE')
+        self.assertIn(title, self.manifest['description'])
+        listed = f"**{title} ({self.manifest['name']})**"
+        self.assertIn(listed, (ROOT / 'README.md').read_text(encoding='utf-8'), 'the README names the mode as KS lists it')
 
     def test_reads_the_tool_lines_for_the_result_panel(self):
         self.assertIn('voice.text', self.manifest['capabilities'], 'the tool lines of a turn come with voice.text')

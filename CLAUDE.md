@@ -1,7 +1,7 @@
 # Casita – Kiosk Satellite plugin
 
 A voice skin and screensaver for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite): an animated house drawn
-entirely in code. README.md (German) is the user-facing spec; read the relevant section before changing behaviour.
+entirely in code. README.md is the user-facing spec; read the relevant section before changing behaviour.
 
 ## Build and test
 
@@ -12,14 +12,14 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
   mkdir -p ~/android-sdk/platforms && cd "$(mktemp -d)" && curl -sSfLO https://dl.google.com/android/repository/platform-35_r01.zip \
   && unzip -q platform-35_r01.zip && mv android-35 ~/android-sdk/platforms/
   ```
-- `python3 tools/build.py --android-platform 35` – packages `dist/casita-voice-skin-<version>.zip`. It also needs
+- `python3 tools/build.py --android-platform 35` – packages `dist/casita-skin-<version>.zip`. It also needs
   build-tools (`d8`); in a cloud session (the zip unpacks to `android-15`):
   ```bash
   mkdir -p ~/android-sdk/build-tools && cd "$(mktemp -d)" && curl -sSfLO https://dl.google.com/android/repository/build-tools_r35_linux.zip \
   && unzip -q build-tools_r35_linux.zip && mv android-15 ~/android-sdk/build-tools/35.0.0
   ```
 - `python3 tools/render_preview.py` – draws the figure with Java2D, **no Android SDK needed** (needs Pillow). Writes
-  contact sheets and GIFs to `dist/preview/` and regenerates `assets/voice-skin.webp`, `assets/icon.png` and
+  contact sheets and GIFs to `dist/preview/` and regenerates `assets/skin.webp`, `assets/icon.png` and
   `docs/screensaver.webp`. Rendering is deterministic. The project skill `/preview` says which sheet shows what,
   and `/preview compare` diffs every picture against `origin/main`: use it for any visual change, and to prove a
   refactor changed no pixels.
@@ -40,11 +40,8 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
   `kiosk-satellite-plugin.json` matches a Java constant (`*_KEY`), and it hard-codes the number of acts.
 - Generated images (`assets/*.webp`, `assets/icon.png`, `docs/screensaver.webp`) come from `render_preview.py`;
   regenerate rather than hand-edit. `docs/` stays out of the package, `assets/` goes in.
-
-- **README.en.md is the English summary** of README.md for the international Community Plugins audience. It keeps
-  few numbers on purpose; when an act, weather, setting or the install steps change, update it too.
 - **Community Plugins listing rules** (kiosksatellite.com/plugins, *Browse plugins* in the app): the plugin ID
-  `casita-voice-skin` must never change again (a new ID needs a new submission and a reinstall for every user); no
+  `casita-skin` must never change (a new ID needs a new submission and a reinstall for every user); no
   trademark as the name; README.md keeps the Installation section with the **Install in Kiosk Satellite** button;
   releases only from the Actions workflow (KS rejects hand-attached files); `minAppVersion` names a published KS release.
 - **Docs describe behaviour in numbers.** README and manifest texts state durations, defaults and lists of acts and
@@ -53,10 +50,14 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
 
 ## Language and style
 
-- README, manifest titles/descriptions and **commit messages are German**; code, comments and identifiers English.
+- Everything is English: README, manifest titles/descriptions, commit messages, code, comments and identifiers.
+- **User-facing text lives in the manifest.** `kiosk-satellite-plugin.json` is the plugin's string resource: KS shows
+  its titles, descriptions, groups and units, and offers plugins no localization and no Android resources (the
+  package carries only dex). The only on-screen string in Java is `ShowScreensaver.TITLE`, the mode's name in KS's
+  screensaver list; log notes stay next to the code that writes them.
 - Every source file starts with `// SPDX-License-Identifier: Apache-2.0`.
-- Commit title: short German summary, with the new version in parentheses when it changes, e.g.
-  `Casita-Show: Ollie auf dem Skateboard (2.3.0)`. Body explains the behaviour in German prose.
+- Commit title: short summary, with the new version in parentheses when it changes, e.g.
+  `Casita Show: Ollie on a skateboard (2.3.0)`. Body explains the behaviour in prose.
 - Small, single-purpose classes named for what they are (`StepAside`, `SunFeed`, `WeatherTint`).
 
 ## Versioning
@@ -64,6 +65,9 @@ entirely in code. README.md (German) is the user-facing spec; read the relevant 
 The version lives only in `kiosk-satellite-plugin.json` (`major.minor.patch`). Bump it with each user-visible change:
 minor for a new feature or act, patch for a fix. Publishing a GitHub release on tag `v<version>` runs
 `.github/workflows/build.yml`; the tag's version overrides the manifest's in the package, so they must match.
+
+**Whenever something is merged into `main`, ask the user whether to publish a release** on tag `v<version>` from
+`main`, and show the draft release notes (English) with the question. Never publish one without that yes.
 
 ## Adding a screensaver act
 

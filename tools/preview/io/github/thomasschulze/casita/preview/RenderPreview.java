@@ -78,7 +78,7 @@ public final class RenderPreview {
         new File(previews, "frames").mkdirs();
         writeFrames(new File(previews, "frames"));
         writeSheet(new File(previews, "casita-sheet.png"));
-        ImageIO.write(thumbnail(), "png", new File(previews, "voice-skin.png"));
+        ImageIO.write(thumbnail(), "png", new File(previews, "skin.png"));
         ImageIO.write(icon(), "png", new File(assets, "icon.png"));
         new File(previews, "screensaver-frames").mkdirs();
         writeScreensaverFrames(new File(previews, "screensaver-frames"));

@@ -1,6 +1,6 @@
 ---
 name: new-act
-description: Add a new act to the Casita screensaver show (Casita-Show), wired through Trick, the manifest switch, German README and manifest text, tests, the preview and a minor version bump. Use when asked for a new Auftritt, trick or performance of the house in the screensaver.
+description: Add a new act to the Casita screensaver show (Casita Show), wired through Trick, the manifest switch, README and manifest text, tests, the preview and a minor version bump. Use when asked for a new act, trick or performance of the house in the screensaver.
 argument-hint: "<Name> – <what the house does>"
 ---
 
@@ -16,8 +16,8 @@ Read `CLAUDE.md` first if it is not already in context.
 
 Before writing code, pin down with the user (or from the request) and state in one short list:
 
-- **Names.** English enum constant and class (`OLLIE`, `OllieAct`), settings key `act<Name>` (`actOllie`), German
-  title for the manifest and README (`Ollie`, `Grübeln`, `Staunen`).
+- **Names.** English enum constant and class (`OLLIE`, `OllieAct`), settings key `act<Name>` (`actOllie`), English
+  title for the manifest and README (`Ollie`, `Ponder`, `Wow`).
 - **Beats.** What happens when, in milliseconds, and the total duration. Existing acts run about 3 to 11 seconds.
 - **What it needs from the pose.** Usually existing levers suffice (see step 1). A new visual element (a new floating
   accent or prop) is a bigger change: see "If the act needs something new to draw".
@@ -53,9 +53,9 @@ The order is the order in settings and in the acts sheet.
 ## 3. Manifest – `kiosk-satellite-plugin.json`
 
 - Add a setting after the last `act…` entry, copying its shape exactly:
-  `"key": "act<Name>"`, `"type": "boolean"`, `"title": "<German title>"`, `"group": "Bildschirmschoner"`,
-  `"default": true`, `"description"`: one or two German sentences in the style of the others.
-- Add the act to the list in the top-level `"description"` ("…, grübeln, Kickflip und Ollie."): move the "und".
+  `"key": "act<Name>"`, `"type": "boolean"`, `"title": "<Title>"`, `"group": "Screensaver"`,
+  `"default": true`, `"description"`: one or two sentences in the style of the others.
+- Add the act to the list in the top-level `"description"` ("…, ponder, kickflip and ollie."): move the "and".
 - Bump `"version"` by a minor step (`2.4.0` → `2.5.0`), unless the user says otherwise.
 
 ## 4. Manifest test – `tools/test_casita_manifest.py`
@@ -79,13 +79,13 @@ Raise the count in `self.assertEqual(len(keys), N)` by one.
 Point `writeNewActsFrames(new File(previews, "new-acts-frames"), Trick.<NAME>)` at the new act. The acts sheet picks it
 up from `Trick.values()` by itself.
 
-## 7. README (German) – `README.md`
+## 7. README – `README.md`
 
-- Acts table under "## Bildschirmschoner": a new last row `| <Titel> | <was passiert> |`, as vivid as its neighbours.
-- Settings table: add the title to the "Plaudern, Nickerchen, …" list (move the last comma).
-- "## Bauen und testen": the sentence "ein GIF nur vom <Akt> (`dist/preview/new-acts.gif`)" names the new act.
-- "### Nachtruhe": only if the act plays during the night rest, add it to the quiet acts named there.
-- "## Aufbau": only if new classes or drawing were added, mention them in the package rows.
+- Acts table under "## Screensaver": a new last row `| <Title> | <what happens> |`, as vivid as its neighbours.
+- Settings table: add the title to the "Chat, Nap, …" list (move the last comma).
+- "## Build and test": the sentence "a GIF of the <act> alone (`dist/preview/new-acts.gif`)" names the new act.
+- "### Night rest": only if the act plays during the night rest, add it to the quiet acts named there.
+- "## Structure": only if new classes or drawing were added, mention them in the package rows.
 
 ## 8. Check
 
@@ -96,15 +96,15 @@ up from `Trick.values()` by itself.
    nothing is clipped, the house never sinks into a prop, and the act starts and ends at rest. Fix and repeat. Run
    `/preview compare` too. Expected: the acts sheet is one row taller (reported as "size changed"), the new-acts
    frames show the new act, and the screensaver frames may change because the random choice of acts now includes it.
-   The voice-skin sheet, the weather sheet and the two stills must not differ.
-3. Rendering rewrites `assets/voice-skin.webp`, `assets/icon.png` and `docs/screensaver.webp`; for a new act they
+   The skin sheet (`casita-sheet.png`), the weather sheet and the two stills must not differ.
+3. Rendering rewrites `assets/skin.webp`, `assets/icon.png` and `docs/screensaver.webp`; for a new act they
    should come out unchanged. If one changed, find out why before committing it.
 4. Search for the previous last act's title in `README.md` and the manifest to catch any list you missed.
 
 ## 9. Commit
 
-German title with the new version: `Casita-Show: <Titel> (<version>)`. Body: a short German paragraph describing
-what the house does, the new switch `act<Name>` (Standard an) and what the tests measure. Follow the session's
+Title with the new version: `Casita Show: <Title> (<version>)`. Body: a short paragraph describing
+what the house does, the new switch `act<Name>` (on by default) and what the tests measure. Follow the session's
 attribution rules for trailers.
 
 ## If the act needs something new to draw
