@@ -73,6 +73,8 @@ public final class SunReadingTest {
         }
         SunPosition noon = position(reading, at("2026-12-18T11:06:52Z"));
         assert noon.elevation() > 10 && noon.elevation() < 20 && noon.daylight() == Daylight.DAY : "a low winter noon: " + noon;
+        assert Math.abs(noon.noonElevation().getAsDouble() - noon.elevation()) < 0.01 : "the noon's own elevation: " + noon;
+        assert position(reading, at("2026-12-18T08:08:00Z")).noonElevation().equals(noon.noonElevation()) : "known all day";
         SunPosition afternoon = position(reading, at("2026-12-18T14:00:00Z"));
         assert !afternoon.isRising() && afternoon.elevation() < noon.elevation() : afternoon;
         assert position(reading, at("2026-12-18T15:43:38Z")).elevation() < -5 : "dusk";
@@ -136,7 +138,9 @@ public final class SunReadingTest {
         Map<String, Object> payload = payload(SNAPSHOT_MILLIS);
         attributes(payload).put("elevation", 30.0);
         SunReading reading = read(payload);
-        assert position(reading, SNAPSHOT_MILLIS + 3_600_000).equals(SunPosition.rising(30f)) : "the reported elevation wins";
+        SunPosition sun = position(reading, SNAPSHOT_MILLIS + 3_600_000);
+        assert sun.elevation() == 30f && sun.isRising() : "the reported elevation wins: " + sun;
+        assert sun.noonElevation().isPresent() && Math.abs(sun.noonElevation().getAsDouble() - 15.5) < 1 : "the curve still tells the noon: " + sun;
     }
 
     static void takesTheTimeKioskSatelliteSentWithoutLastUpdated() {

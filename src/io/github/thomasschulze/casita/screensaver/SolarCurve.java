@@ -45,6 +45,9 @@ final class SolarCurve {
         return Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, sine))));
     }
 
+    /** The elevation at solar noon, the day's highest, in degrees, -90 to 90. */
+    double noonElevation() { return elevationAt(noonMillis); }
+
     /** Whether the sun climbs at {@code millis}: in the half day before solar noon. */
     boolean risingAt(long millis) { return fromNoon(millis, noonMillis) < 0; }
 

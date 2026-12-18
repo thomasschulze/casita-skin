@@ -9,6 +9,7 @@ public final class SunPositionTest {
         theDaysLightAndTheStarsFollowTheElevation();
         theFrameRefusesANullDaylightAtOnce();
         glidesToANewSunWithinSeconds();
+        carriesTheDaysNoon();
         System.out.println("SunPositionTest passed");
     }
 
@@ -76,5 +77,23 @@ public final class SunPositionTest {
         assert Math.abs(sixtyFps.elevation() - morning.elevation()) < 0.5f : "there within five seconds: " + sixtyFps;
         glide.reset(morning);
         assert glide.follow(morning, -1) == morning : "a clock running back moves nothing";
+    }
+
+    static void carriesTheDaysNoon() {
+        assert !SunPosition.rising(5).noonElevation().isPresent() && !SunPosition.TYPICAL_DAY.noonElevation().isPresent() : "unknown by default";
+        SunPosition winter = SunPosition.rising(5).withNoonElevation(15.5f);
+        assert winter.noonElevation().getAsDouble() == 15.5f && winter.elevation() == 5 && winter.isRising();
+        assert winter.atElevation(7).noonElevation().getAsDouble() == 15.5f : "kept at another elevation";
+        assert !winter.equals(SunPosition.rising(5)) && winter.equals(SunPosition.rising(5).withNoonElevation(15.5f))
+                && winter.hashCode() == SunPosition.rising(5).withNoonElevation(15.5f).hashCode();
+        try {
+            SunPosition.rising(5).withNoonElevation(Float.NaN);
+            assert false : "NaN";
+        } catch (IllegalArgumentException expected) {
+            // as it should
+        }
+        SunGlide glide = new SunGlide();
+        glide.reset(SunPosition.TYPICAL_NIGHT);
+        assert glide.follow(winter, 0.5f).noonElevation().getAsDouble() == 15.5f : "the glide takes the target's noon";
     }
 }
