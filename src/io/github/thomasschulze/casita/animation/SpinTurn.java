@@ -2,15 +2,11 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * One turn about the house's upright axis, easing in and out, as the house spins: full width facing you, its mirror
- * side halfway round, and a sliver rather than nothing while it is edge-on. The methods ending in {@code At} take how
- * far the spin has got, 0 at its start to 1 once round. Shared by the dance party's spin and the moonwalk's, which
- * set the pose's {@link Pose#turn() turn} from {@link #degreesAt}.
+ * One turn about the house's upright axis, easing in and out, as the house spins. The methods ending in {@code At}
+ * take how far the spin has got, 0 at its start to 1 once round. Shared by the dance party's spin and the moonwalk's,
+ * which set the pose's {@link Pose#turn() turn} from {@link #degreesAt}, faded by {@link #faded}.
  */
 final class SpinTurn {
-    /** How narrow the house gets, as a share of its width, while it is edge-on. */
-    static final float MIN_WIDTH = 0.06f;
-
     private SpinTurn() {}
 
     /**
@@ -20,13 +16,15 @@ final class SpinTurn {
     static float degreesAt(float progress) { return 360 * Easing.smooth(progress) % 360; }
 
     /**
-     * The house's width seen from in front, as a share of its resting width, turned {@code degrees} about its upright
-     * axis: negative shows its mirror side. See {@link Pose#turnedWidth()}.
+     * A turn of {@code degrees}, 0 to 360, as strongly as {@code strength}, 0 to 1: the house turned that share of the
+     * way from facing you, along the shorter way round, so a spin faded out late in its turn finishes toward the front
+     * instead of turning back to show its back. 0 to 360 again, all of the turn at a strength of 1 and none at 0.
      */
-    static float widthTurned(float degrees) {
-        float width = (float) Math.cos(Math.toRadians(degrees));
-        // Edge-on the house would vanish; a sliver keeps it there.
-        return Math.abs(width) < MIN_WIDTH ? (float) Math.copySign(MIN_WIDTH, width) : width;
+    static float faded(float degrees, float strength) {
+        // The other way round is shorter past a half turn; both subtractions are exact for these angles.
+        float shorter = degrees > 180 ? degrees - 360 : degrees;
+        float turned = strength * shorter;
+        return turned < 0 ? turned + 360 : turned;
     }
 
     /** How far its front has swung sideways {@code progress} into the spin, -1 to 1: to the right first, at a quarter turn. */

@@ -2,7 +2,8 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * One frame of the little house, independent of how it is drawn. Lengths are in house widths, angles in degrees and
+ * One frame of the little house, independent of how it is drawn but for {@link #flatWidth()}, which the flat drawing
+ * and the feet under it share. Lengths are in house widths, angles in degrees and
  * amounts from 0 to 1 unless noted. Immutable; build one with {@link Builder}.
  */
 public final class Pose {
@@ -88,15 +89,18 @@ public final class Pose {
     public float scaleY() { return scaleY; }
     /**
      * How far the house has turned about its upright axis, in degrees: 0 facing you, 90 with its front swung to the
-     * right (as seen on screen), 180 showing its back. Only the spins turn it, a whole turn being 360.
+     * right (as seen on screen), 180 showing its back. Only the spins turn it, from 0 toward a whole turn of 360. The
+     * pose does not wrap it; turns laid on top of each other add up, and a spin faded in or out turns the house the
+     * shorter way from facing you.
      */
     public float turn() { return turn; }
     /**
-     * How wide the house looks from in front while it is {@link #turn() turned}, as a share of its width before the
-     * squash or stretch ({@link #scaleX()}): 1 facing you, negative while its mirror side faces you, and never thinner
-     * than a sliver, so it does not vanish edge-on. The flat drawing shows the house this wide.
+     * How wide the flat drawing shows the body, as a share of the house's resting width: its squash or stretch
+     * ({@link #scaleX()}) narrowed by its {@link #turn()}, negative while its mirror side faces you, never thinner than
+     * a sliver. The flat look only: it already holds the turn, so a renderer that turns the house in depth by
+     * {@link #turn()} must use {@link #scaleX()} instead.
      */
-    public float turnedWidth() { return SpinTurn.widthTurned(turn); }
+    public float flatWidth() { return scaleX * FlatTurn.width(turn); }
     /** 0 draws the house in its own color, 1 in sleepy grey. */
     public float sleepiness() { return sleepiness; }
     /** 1 for open eyes, 0 for closed lines. */
@@ -354,8 +358,8 @@ public final class Pose {
         float scaleX() { return scaleX; }
         float scaleY() { return scaleY; }
         float turn() { return turn; }
-        /** As {@link Pose#turnedWidth()}. */
-        float turnedWidth() { return SpinTurn.widthTurned(turn); }
+        /** As {@link Pose#flatWidth()}. */
+        float flatWidth() { return scaleX * FlatTurn.width(turn); }
         float sleepiness() { return sleepiness; }
         float eyeOpenness() { return eyeOpenness; }
         float eyeSize() { return eyeSize; }

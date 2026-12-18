@@ -25,6 +25,7 @@ public final class PoseTest {
         everyAccentHasAGetterAndASetter();
         aTurnNarrowsTheHouseAsSeenFromInFront();
         aBodyAtRestHasNoTurn();
+        aFadedSpinTurnsTheShorterWayFromTheFront();
         System.out.println("PoseTest passed");
     }
 
@@ -73,17 +74,31 @@ public final class PoseTest {
 
     /** Seen from in front, a turned house is as wide as the cosine of its turn, never quite vanishing edge-on. */
     static void aTurnNarrowsTheHouseAsSeenFromInFront() {
-        assert Pose.NEUTRAL.turn() == 0 && Pose.NEUTRAL.turnedWidth() == 1 : "at rest it faces you at full width";
+        assert Pose.NEUTRAL.turn() == 0 && Pose.NEUTRAL.flatWidth() == 1 : "at rest it faces you at full width";
         assert Math.abs(width(60) - 0.5f) < 1e-6f && Math.abs(width(-60) - 0.5f) < 1e-6f : "a sixth of a turn halves it";
         assert width(180) == -1 && width(360) == 1 : "its mirror side halfway round, its front again once round";
-        assert width(90) == SpinTurn.MIN_WIDTH && width(270) == -SpinTurn.MIN_WIDTH : "edge-on, a sliver: " + width(90);
+        assert width(90) == FlatTurn.MIN_WIDTH && width(270) == -FlatTurn.MIN_WIDTH : "edge-on, a sliver: " + width(90);
+        Pose stretchedAndTurned = new Pose.Builder().scale(0.8f, 1).turn(180).build();
+        assert stretchedAndTurned.flatWidth() == -0.8f : "the stretch narrowed by the turn: " + stretchedAndTurned.flatWidth();
+    }
+
+    /** A spin faded in or out turns the house that share of the way from facing you, the shorter way round. */
+    static void aFadedSpinTurnsTheShorterWayFromTheFront() {
+        for (float degrees = 0; degrees < 360; degrees += 0.5f) {
+            assert SpinTurn.faded(degrees, 1) == degrees : "all of the turn at full strength: " + degrees;
+            assert SpinTurn.faded(degrees, 0) == 0 : "none of it at none: " + degrees;
+            float half = SpinTurn.faded(degrees, 0.5f);
+            assert half >= 0 && half < 360 : "stays within a turn: " + half;
+        }
+        assert SpinTurn.faded(60, 0.5f) == 30 : "early in the turn, partway round";
+        assert SpinTurn.faded(300, 0.5f) == 330 : "late in the turn, partway back to the front, not round to the back";
     }
 
     static void aBodyAtRestHasNoTurn() {
         assert new Pose.Builder().turn(120).build().withoutBodyMotion().turn() == 0 : "the turn is body motion";
     }
 
-    private static float width(float turn) { return new Pose.Builder().turn(turn).build().turnedWidth(); }
+    private static float width(float turn) { return new Pose.Builder().turn(turn).build().flatWidth(); }
 
     /**
      * Every accent of {@code pose}, by name in declaration order, read through its public getter. Fails if it finds

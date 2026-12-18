@@ -383,13 +383,13 @@ public final class ShowAnimatorTest {
             s[1] = Math.max(s[1], p.offsetX());
             s[2] = Math.max(s[2], -p.offsetY());
             s[3] = Math.max(s[3], Math.abs(p.tilt()));
-            s[4] = Math.min(s[4], p.scaleX() * p.turnedWidth());
+            s[4] = Math.min(s[4], p.flatWidth());
             s[5] = Math.min(s[5], p.scaleY());
             s[6] = Math.max(s[6], p.sparkles().visibility());
             s[7] = Math.max(s[7], p.wink());
             s[8] = Math.max(s[8], p.notes().visibility());
-            assert Math.abs(p.scaleX() * p.turnedWidth()) >= SpinTurn.MIN_WIDTH * MoonwalkRoute.SIZE_ON_LEGS - 1e-4f
-                    : "never quite edge-on: " + p.scaleX() * p.turnedWidth() + " at " + ms;
+            assert Math.abs(p.flatWidth()) >= FlatTurn.MIN_WIDTH * MoonwalkRoute.SIZE_ON_LEGS - 1e-4f
+                    : "never quite edge-on: " + p.flatWidth() + " at " + ms;
             assert p.turn() >= 0 && p.turn() < 360 : "turns at most once round, and is back to 0 then: " + p.turn() + " at " + ms;
             if (DancePartyAct.ROUTINE.get(DancePartyAct.moveIndexAt(ms)) != DanceMove.SPIN
                     && DancePartyAct.ROUTINE.get(DancePartyAct.moveIndexAt(ms)) != DanceMove.MOONWALK) {
@@ -465,7 +465,7 @@ public final class ShowAnimatorTest {
         boolean facedLeft = false, spunNarrow = false;
         for (ShowFrame frame : play(Trick.MOONWALK)) {
             facedLeft |= frame.pose().legs().facing() < -0.99f;
-            spunNarrow |= Math.abs(frame.pose().scaleX() * frame.pose().turnedWidth()) < 0.2f;
+            spunNarrow |= Math.abs(frame.pose().flatWidth()) < 0.2f;
             assert frame.pose().notes().visibility() < 0.01f || frame.pose().legs().visibility() > 0 : "notes only while it dances";
         }
         assert facedLeft && spunNarrow : "turns round with a spin to glide back";

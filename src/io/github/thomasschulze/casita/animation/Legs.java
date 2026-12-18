@@ -72,13 +72,14 @@ public final class Legs {
     }
 
     /**
-     * Where the leg on {@code side} joins the floor, sideways from the floor's middle, for a house squashed or
-     * stretched to {@code scaleX} of its width: {@link #hipBodyX} without the lean, on purpose. An act places each foot
+     * Where the leg on {@code side} joins the floor, sideways from the floor's middle, for a house drawn {@code width}
+     * of its resting width, its squash, stretch and turn included ({@link Pose#flatWidth()}): {@link #hipBodyX} without
+     * the lean, on purpose. An act places each foot
      * from here, and a small lean leaves the feet where they stand: the moonwalk's 4 degrees move the drawn hip about
      * a five-hundredth of the house's width sideways, and the leg slants that little.
      */
-    public static float hipX(int side, float scaleX) {
-        return hipBodyX(side) * scaleX;
+    public static float hipX(int side, float width) {
+        return hipBodyX(side) * width;
     }
 
     /**

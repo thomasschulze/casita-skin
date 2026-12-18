@@ -72,6 +72,10 @@ What the code review during the decision added:
 - **3D parts:** the body (extruded `HOUSE`), the legs (cylinders from the hip and foot points), the shoes (rounded
   boxes) and the skateboard (an extruded rounded rectangle whose `roll()` becomes a real rotation about its long axis).
   The shoes point the way `Legs` says, independent of the body's turn, so the moonwalk keeps working unchanged.
+  *Open for step 2:* the animation plants each foot under the flat drawing's hip (`Legs.hipX` with
+  `Pose.flatWidth()`), so in Solid the feet do not sit under the mesh's own hips, during a spin or at rest. Proposed:
+  Solid draws each leg from its mesh hip to the foot the animation planted, and a test bounds how far a leg slants.
+  `Pose.flatWidth()` is the flat look only; Solid rotates by `Pose.turn()` and stretches by `scaleX()`.
 - **Flat parts:** every accent, the sky and the weather. Accents keep their places under the house's 2D lean, squash
   and offset but not its yaw or pitch; sound waves and sweat stay at ±`HALF_WIDTH`. Revisit those anchors only if the
   preview shows them clearly off the silhouette.
@@ -79,7 +83,8 @@ What the code review during the decision added:
 ### Code
 
 - **`Pose.turn`** (degrees about the upright axis) is set by the spin, dance and moonwalk turns. The flat renderer
-  derives its `scaleX` from it as today; the solid renderer rotates by it.
+  reads `Pose.flatWidth()` (its `scaleX` narrowed by the turn); the solid renderer rotates by `turn` and stretches
+  by `scaleX`.
 - **`Painter.fillPolygon(float[] xy, int pointCount, int argb)`**, implemented in `CanvasPainter` (one reused `Path`)
   and `Java2DPainter`. The solid renderer reuses its own arrays and allocates nothing per frame.
 - **Everything plain-Java goes in `render/`**, package-private where possible, nothing made public only for 3D, in
@@ -100,7 +105,9 @@ What the code review during the decision added:
 1. `Pose.turn` refactor, proven pixel-identical with `/preview compare`. No version bump. *(Done. Accepted
    exception: float rounding in the new order of operations changes 1 to 5 pixels by one colour level in 21 of 2136
    preview frames, all during the moonwalk spins; every sheet and checked-in image is byte-identical.
-   `SpinTurn.widthAt`, cited above, became `SpinTurn.degreesAt` plus `Pose.turnedWidth()`.)*
+   `SpinTurn.widthAt`, cited above, became `SpinTurn.degreesAt` for the angle and `FlatTurn.width` for the flat
+   look's narrowing; `Pose.flatWidth()` is the body's width in the flat drawing, and `SpinTurn.faded` fades a spin
+   toward the nearest front.)*
 2. `fillPolygon`, the mesh layer, the solid renderer and new preview sheets (skin full screen, docked card, every act
    in the screensaver), not yet wired to a setting.
 3. The `solid` setting with its `SOLID_KEY` constant, the wiring, README and manifest texts, and a `docs-sync-reviewer`

@@ -50,12 +50,15 @@ final class MoonwalkRoute {
         if (!(strength > 0)) return;
         Passage passage = passageAt(intoBeats);
         Placement at = passage.placeAt(Math.max(0, Math.min(passage.beats, intoBeats - passage.fromBeat)));
-        pose.tilt(pose.tilt() + LEAN * strength * at.facing * Math.abs(SpinTurn.widthTurned(at.turn)));
+        pose.tilt(pose.tilt() + LEAN * strength * at.facing * Math.abs(FlatTurn.width(at.turn)));
         pose.offset(pose.offsetX() + strength * at.x, pose.offsetY() - (Legs.liftAt(strength) - strength * DIP * at.dip));
-        pose.turn(pose.turn() + strength * at.turn);
+        pose.turn(pose.turn() + SpinTurn.faded(at.turn, strength));
         pose.stretch(Easing.mix(1, SIZE_ON_LEGS, strength), Easing.mix(1, SIZE_ON_LEGS, strength));
         pose.look(Easing.mix(pose.lookX(), LOOK * at.facing, strength), pose.lookY());
-        pose.legs(Legs.of(strength, at.facing, onFloor(at.left, -1, strength, pose), onFloor(at.right, 1, strength, pose)));
+        // The feet go under the hips where the house now stands, as wide as it is drawn, turn and stretch included.
+        float middle = pose.offsetX(), width = pose.flatWidth();
+        pose.legs(Legs.of(strength, at.facing,
+                onFloor(at.left, -1, strength, middle, width), onFloor(at.right, 1, strength, middle, width)));
         // Its ankles lift it as it rises onto its toes, the feet staying on the floor.
         if (at.rise > 0) pose.offset(pose.offsetX(), pose.offsetY() - strength * at.rise);
     }
@@ -75,13 +78,13 @@ final class MoonwalkRoute {
     }
 
     /**
-     * The foot on {@code side} where its {@code stride} puts it, on the floor of the scene under the house as the pose
-     * carries it: the one place a step's foot becomes a {@link Foot}. Under the hip without its lean ({@link
-     * Legs#hipX}); motion laid on afterwards moves the hips, not the planted feet.
+     * The foot on {@code side} where its {@code stride} puts it, on the floor of the scene under a house standing with
+     * its floor's middle at {@code middle} and drawn {@code width} wide ({@link Pose#flatWidth()}): the one place a
+     * step's foot becomes a {@link Foot}. Under the hip without its lean ({@link Legs#hipX}); motion laid on afterwards
+     * moves the hips, not the planted feet.
      */
-    private static Foot onFloor(Stride stride, int side, float strength, Pose.Builder pose) {
-        return Foot.of(pose.offsetX() + Legs.hipX(side, pose.scaleX() * pose.turnedWidth()) + strength * stride.fromHip,
-                strength * stride.heelLift);
+    private static Foot onFloor(Stride stride, int side, float strength, float middle, float width) {
+        return Foot.of(middle + Legs.hipX(side, width) + strength * stride.fromHip, strength * stride.heelLift);
     }
 
     /**

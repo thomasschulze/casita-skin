@@ -40,7 +40,7 @@ enum DanceMove {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
             float progress = (intoBeats - SPIN_FROM_BEAT) / SPIN_BEATS;
             float lift = Easing.bump(progress);
-            pose.turn(pose.turn() + strength * SpinTurn.degreesAt(progress));
+            pose.turn(pose.turn() + SpinTurn.faded(SpinTurn.degreesAt(progress), strength));
             pose.stretch(1, 1 + 0.04f * strength * lift);
             pose.offset(pose.offsetX(), pose.offsetY() - 0.04f * strength * lift);
             pose.look(Easing.mix(pose.lookX(), 0.8f * SpinTurn.sidewaysAt(progress), strength), pose.lookY());

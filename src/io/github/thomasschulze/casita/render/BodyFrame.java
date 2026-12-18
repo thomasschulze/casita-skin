@@ -6,8 +6,8 @@ import io.github.thomasschulze.casita.animation.Pose;
 /**
  * Where the house's body is in a pose, for the house drawn with its middle at a given place and size: its floor's
  * middle shifted by the pose's offset, leaning by its tilt about that point and squashed or stretched by its scale,
- * its width narrowed as far as the pose has turned it ({@link Pose#turnedWidth()}). The house, its face and accents
- * are drawn inside it, and the legs reach up to their hips in it. Body lengths are in house widths at the resting
+ * its width narrowed, and mirrored past a quarter turn, as far as the pose has turned it ({@link Pose#flatWidth()}).
+ * The house, its face and accents are drawn inside it, and the legs reach up to their hips in it. Body lengths are in house widths at the resting
  * size, before the squash or stretch. Immutable.
  */
 final class BodyFrame {
@@ -15,7 +15,10 @@ final class BodyFrame {
     private final float centerX;
     private final float centerY;
     private final float houseWidth;
-    /** How wide the body is drawn, as a share of the house's resting width: its stretch as it looks while turned. */
+    /**
+     * How wide the body is drawn, as a share of the house's resting width: its stretch as it looks while turned,
+     * negative while mirrored.
+     */
     private final float width;
     private final float cos;
     private final float sin;
@@ -26,7 +29,7 @@ final class BodyFrame {
         this.centerX = centerX;
         this.centerY = centerY;
         this.houseWidth = houseWidth;
-        width = pose.scaleX() * pose.turnedWidth();
+        width = pose.flatWidth();
         double tilt = Math.toRadians(pose.tilt());
         cos = (float) Math.cos(tilt);
         sin = (float) Math.sin(tilt);
