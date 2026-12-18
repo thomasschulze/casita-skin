@@ -23,7 +23,7 @@ the night through dawn, sunrise, noon and sunset to dusk, performs little acts n
 | Calm, overlay visible (`idle`, e.g. preview or an answer still fading out) | breathes, smiles, lets its eyes wander |
 | Voice Satellite is off (e.g. preview with Voice Satellite turned off) | sleeps: gray, eyes closed ("-  -"), a gentle smile, deep breaths, rising "z" |
 
-In every awake state it blinks every 2.5 to 6 seconds. State changes blend smoothly.
+In every awake state it blinks every 2.5 to 6 seconds. State changes blend smoothly and overlap: the eyes lead (90 % of the way in about 0.1 s), the face follows (0.13 s), then the body (0.2 s), and the sleepy gray settles last (0.4 s).
 
 The mouth follows the voice level that Kiosk Satellite also sends for its reactive bar (`voice.level`, about 30 times
 a second), opening quickly and closing a little more softly. If **Reactive activity bar** is turned off, Kiosk
