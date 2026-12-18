@@ -10,7 +10,7 @@ import me.jxl.kiosk.plugins.PluginHost;
  * ShowFrame) and the picture of it (ShowScene).
  */
 public final class ShowScreensaver {
-    /** The renderer's key. KS stores the mode as plugin:casita-voice-skin:casita. */
+    /** The renderer's key. KS stores the mode as plugin:casita-skin:casita. */
     static final String KEY = "casita";
     /** The mode's name in KS's screensaver list: the only text the plugin's code shows; all other texts live in the manifest. */
     static final String TITLE = "Casita Show";

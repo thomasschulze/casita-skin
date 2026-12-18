@@ -33,7 +33,7 @@ Then read only what the change touches. All under `dist/preview/`:
 | `screensaver-acts.png` (1920×2100) | One row per act in `Trick` order, then a last row for the night rest; 8 moments spread over each act. 240×150 px cells, so row *n* (from 0) is y = 150·n to 150·n+150. |
 | `screensaver-weather.png` (960×1800) | Rows: SUNNY, SNOW, RAIN, STORM, CLOUDY, FOG, PARTLY_CLOUDY, POURING, HAIL, SLEET, WINDY, CLEAR_NIGHT. Columns: day resting, day at its best moment, night resting, night at its best. 240×150 px cells. |
 | `screensaver-sky.png` (1920×780) | Sun and moon through one of their random moments, 8 frames 0.5 s apart. Rows: day and night at 240×150, then day and night at 150×240 (portrait, left part of each 240 px column). |
-| `screensaver.png`, `voice-skin.png` | 640×400 stills: the wink under the stars; the full-screen look while it answers. |
+| `screensaver.png`, `skin.png` | 640×400 stills: the wink under the stars; the full-screen look while it answers. |
 | `new-acts-frames/` | Every frame of the one act `RenderPreview.writeNewActsFrames` names (the latest act). |
 | `screensaver-frames/`, `frames/` | 900 frames of several acts with short rests; a whole voice turn. |
 
@@ -68,13 +68,13 @@ Default base is `origin/main`, not `main`: in cloud sessions the local `main` br
 
 ## Afterwards
 
-Rendering rewrites three checked-in files: `assets/voice-skin.webp`, `assets/icon.png`, `docs/screensaver.webp`.
+Rendering rewrites three checked-in files: `assets/skin.webp`, `assets/icon.png`, `docs/screensaver.webp`.
 Check `git status`:
 
 - They stay unchanged when the pictures they show did not change. Nothing to do.
 - If one changed and the change was meant to alter that picture (a new look for the wink still, the thumbnail or the
   icon), commit it with the change.
-- Otherwise restore it: `git checkout -- assets/voice-skin.webp assets/icon.png docs/screensaver.webp`.
+- Otherwise restore it: `git checkout -- assets/skin.webp assets/icon.png docs/screensaver.webp`.
 
 `dist/` is ignored by git; leave it.
 

@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
 
 from PIL import Image  # noqa: E402  Pillow is needed only for WebP and GIF.
 
-Image.open(out / 'voice-skin.png').convert('RGB').save(ROOT / 'assets/voice-skin.webp', 'WEBP', quality=88, method=6)
+Image.open(out / 'skin.png').convert('RGB').save(ROOT / 'assets/skin.webp', 'WEBP', quality=88, method=6)
 
 
 def gif(frame_folder, target):
@@ -42,5 +42,5 @@ gif(frames, out / 'casita.gif')
 Image.open(out / 'screensaver.png').convert('RGB').save(ROOT / 'docs/screensaver.webp', 'WEBP', quality=88, method=6)
 gif(out / 'screensaver-frames', out / 'screensaver.gif')
 gif(out / 'new-acts-frames', out / 'new-acts.gif')
-print(f'Sheet: {out / "casita-sheet.png"}\nGIF: {out / "casita.gif"}\nThumbnail: {ROOT / "assets/voice-skin.webp"}\nIcon: {ROOT / "assets/icon.png"}')
+print(f'Sheet: {out / "casita-sheet.png"}\nGIF: {out / "casita.gif"}\nThumbnail: {ROOT / "assets/skin.webp"}\nIcon: {ROOT / "assets/icon.png"}')
 print(f'Screensaver: {ROOT / "docs/screensaver.webp"}\nScreensaver GIF: {out / "screensaver.gif"}\nScreensaver acts: {out / "screensaver-acts.png"}\nScreensaver weather: {out / "screensaver-weather.png"}\nNew acts GIF: {out / "new-acts.gif"}')

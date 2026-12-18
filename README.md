@@ -9,7 +9,7 @@ Casita moves its mouth with the answer and makes a fitting gesture at every step
 a [screensaver](#screensaver) where Casita floats under the sun by day and under the stars by night, performs little
 acts now and then and, if you like, shows the [weather](#weather) and reacts to it.
 
-![Casita speaking](assets/voice-skin.webp)
+![Casita speaking](assets/skin.webp)
 
 ## What Casita does
 
@@ -203,7 +203,7 @@ for a new version, open the repository in the preview again and install the new 
 ### As a ZIP (for testing)
 
 Under **Plugin Manager > Developer tools > Install from ZIP** you can install a self-built ZIP
-(`dist/casita-voice-skin-<version>.zip`, see below) directly. It cannot replace a Casita installed from GitHub; that
+(`dist/casita-skin-<version>.zip`, see below) directly. It cannot replace a Casita installed from GitHub; that
 one has to be uninstalled first, and its settings are lost.
 
 Needs Kiosk Satellite 2026.11.14 or newer and Android 7.0 (API 24) or newer.
@@ -218,7 +218,7 @@ python3 tools/build.py --android-platform 35
 ```
 
 `tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states and a GIF of a
-whole voice turn to `dist/preview/`, plus the thumbnail `assets/voice-skin.webp` and the icon `assets/icon.png`. For
+whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and the icon `assets/icon.png`. For
 the screensaver it adds a contact sheet of all acts with a last row for night rest (`dist/preview/screensaver-acts.png`),
 one of all weathers with Casita's mood (`dist/preview/screensaver-weather.png`), one of the sun and moon in motion in
 landscape and portrait (`dist/preview/screensaver-sky.png`), a GIF of several acts with shortened pauses
