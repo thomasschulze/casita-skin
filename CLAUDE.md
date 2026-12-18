@@ -40,7 +40,6 @@ entirely in code. README.md is the user-facing spec; read the relevant section b
   `kiosk-satellite-plugin.json` matches a Java constant (`*_KEY`), and it hard-codes the number of acts.
 - Generated images (`assets/*.webp`, `assets/icon.png`, `docs/screensaver.webp`) come from `render_preview.py`;
   regenerate rather than hand-edit. `docs/` stays out of the package, `assets/` goes in.
-
 - **Community Plugins listing rules** (kiosksatellite.com/plugins, *Browse plugins* in the app): the plugin ID
   `casita-voice-skin` must never change again (a new ID needs a new submission and a reinstall for every user); no
   trademark as the name; README.md keeps the Installation section with the **Install in Kiosk Satellite** button;
