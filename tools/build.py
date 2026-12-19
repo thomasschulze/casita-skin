@@ -30,8 +30,7 @@ try:
 except ValueError as error:
     parser.error(str(error))
 sdk = sdk_root()
-# Windows ships d8 as d8.bat.
-build_tools = sorted([*(sdk / 'build-tools').glob('*/d8'), *(sdk / 'build-tools').glob('*/d8.bat')], key=lambda p: tuple(int(v) for v in p.parent.name.split('.') if v.isdigit()))
+build_tools = sorted((sdk / 'build-tools').glob('*/d8'), key=lambda p: tuple(int(v) for v in p.parent.name.split('.') if v.isdigit()))
 if not build_tools:
     raise SystemExit('Set ANDROID_HOME to an Android SDK with build-tools installed.')
 try:
