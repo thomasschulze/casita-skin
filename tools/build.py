@@ -30,7 +30,8 @@ try:
 except ValueError as error:
     parser.error(str(error))
 sdk = sdk_root()
-build_tools = sorted((sdk / 'build-tools').glob('*/d8'), key=lambda p: tuple(int(v) for v in p.parent.name.split('.') if v.isdigit()))
+d8 = 'd8.bat' if os.name == 'nt' else 'd8'
+build_tools = sorted((sdk / 'build-tools').glob(f'*/{d8}'), key=lambda p: tuple(int(v) for v in p.parent.name.split('.') if v.isdigit()))
 if not build_tools:
     raise SystemExit('Set ANDROID_HOME to an Android SDK with build-tools installed.')
 try:

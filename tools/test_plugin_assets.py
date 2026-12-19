@@ -1,4 +1,5 @@
 """Check asset collection before the build writes a package."""
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,12 +18,20 @@ class AssetTests(unittest.TestCase):
         self.assertEqual(asset_files(self.root), [('assets/dvd/photo.png', target)])
 
     def test_symbolic_links_are_rejected(self):
-        (self.root / 'assets/link').symlink_to(self.root / 'assets/dvd', target_is_directory=True)
+        try:
+            (self.root / 'assets/link').symlink_to(self.root / 'assets/dvd', target_is_directory=True)
+        except OSError:
+            if os.name != 'nt':
+                raise
+            self.skipTest('Windows creates symbolic links only in developer mode or as administrator')
         with self.assertRaisesRegex(ValueError, 'symbolic'):
             asset_files(self.root)
 
     def test_ambiguous_url_characters_are_rejected(self):
-        for name in ('bad%20name.png', 'file?.png', 'file#.png', '.hidden'):
+        names = ['bad%20name.png', 'file#.png', '.hidden']
+        if os.name != 'nt':  # Windows allows no ? in a file name.
+            names.append('file?.png')
+        for name in names:
             target = self.root / 'assets' / name
             target.write_text('x')
             with self.assertRaisesRegex(ValueError, 'Invalid asset path'):
