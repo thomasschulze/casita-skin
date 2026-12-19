@@ -15,7 +15,7 @@ final class Blinker {
     static final long BLINK_MS = CLOSE_MS + OPEN_MS;
     /** How long after one blink the second of a double blink starts. */
     static final long DOUBLE_GAP_MS = 120;
-    /** How many blinks in a hundred come twice in a row. */
+    /** The chance, 0 to 1, that a blink comes twice in a row. */
     private static final float DOUBLE_CHANCE = 0.15f;
     private final Random random;
     private long nextBlinkAt = -1;

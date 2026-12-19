@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
-/** "Ha... ha... tschi!": leans back breathing in with a rising "ah", sneezes forward with eyes squeezed, shakes it off. */
+/** "Ah... ah... choo!": leans back breathing in with a rising "ah", sneezes forward with eyes squeezed, shakes it off. */
 final class SneezeAct implements Act {
     static final long INHALE_MS = 1500;
     static final long SNEEZE_AT_MS = 1700;
