@@ -65,8 +65,8 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 ## Workflow
 
 - **Build a feature in this order**: design it with the `Plan` agent when it adds or reshapes a class, write each test
-  before its code, run `simplify` on the changed code, run the lint and the full suite, commit, run `code-review` on
-  the session's commits, commit the fixes on top.
+  before its code, run `simplify` on the changed code, run `tools/lint.py` and `tools/test.py`, commit, run
+  `code-review` on the session's commits, and commit any fixes on top.
 - **Use Claude Code's built-in tooling** beside the project's own: `Plan`, `simplify` and `code-review` are the built-in
   ones.
 - **GitHub goes through `gh api` (REST)**: cloud sessions refuse `gh issue`, `gh pr` and GraphQL.
