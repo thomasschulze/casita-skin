@@ -82,12 +82,7 @@ Raise the count in `self.assertEqual(len(keys), N)` by one.
   if it fails, check the act's night and music flags before you touch its numbers.
 - No new test class is needed. If you do add one, register it in the `tests` list in `tools/test.py`.
 
-## 6. Preview – `tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java`
-
-Point `writeNewActsFrames(new File(previews, "new-acts-frames"), Trick.<NAME>)` at the new act. The acts sheet picks it
-up from `Trick.values()` by itself.
-
-## 7. README – `README.md`
+## 6. README – `README.md`
 
 - Acts table under "## Screensaver": a new last row `| <Title> | <what happens> |`, as vivid as its neighbours.
 - Settings table: add the title to the "Chat, Nap, …" list (move the last comma).
@@ -95,7 +90,7 @@ up from `Trick.values()` by itself.
 - "### Night rest": only if the act plays during the night rest, add it to the quiet acts named there.
 - "## Structure": only if new classes or drawing were added, mention them in the package rows.
 
-## 8. Check
+## 7. Check
 
 1. Tests: `python3 tools/test.py` must pass. If it cannot find an Android platform, fetch one as `CLAUDE.md`
    describes under "Build and test" (takes seconds), then run it.
@@ -109,7 +104,7 @@ up from `Trick.values()` by itself.
    should come out unchanged. If one changed, find out why before committing it.
 4. Search for the previous last act's title in `README.md` and the manifest to catch any list you missed.
 
-## 9. Commit
+## 8. Commit
 
 Title with the new version: `Screensaver: <Title> (<version>)`. Body: a short paragraph describing
 what the house does, the new switch `act<Name>` (on by default) and what the tests measure. Follow the session's
