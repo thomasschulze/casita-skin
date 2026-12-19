@@ -248,12 +248,11 @@ public final class WeatherMoodTest {
         animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN), 5000));
         animator.setWeather(Weather.RAIN);
         animator.setNightRest(true);
-        int yawning = 0, cried = 0;
+        int yawning = 0;
         for (long ms = 0; ms < 20 * 60_000L; ms += STEP_MS) {
             ShowFrame frame = animator.frameAt(ms);
             Pose pose = frame.pose();
             if (frame.trick().isPresent()) yawning++;
-            if (pose.tear().showing()) cried++;
             assert !(pose.sleepiness() > 0.5f && pose.tear().showing()) : "a tear on a sleepy house at " + ms;
         }
         assert yawning > 0 : "it woke for a yawn";
