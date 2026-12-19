@@ -1,0 +1,6 @@
+# Mistakes, not formatting. The rules are spelled out so that a Ruff upgrade cannot change the set.
+# Import order (I) is left out: it would reorder most files.
+target-version = "py310"
+
+[lint]
+select = ["E4", "E7", "E9", "F", "B"]

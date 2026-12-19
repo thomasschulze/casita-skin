@@ -299,11 +299,18 @@ Needs Kiosk Satellite 2026.11.14 or newer and Android 7.0 (API 24) or newer.
 
 ## Build and test
 
-Python 3, JDK 17 or newer and an Android SDK with a platform and build-tools (set `ANDROID_HOME`):
+Python 3.10 or newer, JDK 17 or newer and an Android SDK with a platform and build-tools (set `ANDROID_HOME`):
 
 ```sh
 python3 tools/test.py
 python3 tools/build.py --android-platform 35
+```
+
+The linters, Checkstyle for Java and Ruff for Python, need JDK 21 or newer; the first run downloads Checkstyle:
+
+```sh
+python3 -m pip install -r requirements-lint.txt
+python3 tools/lint.py
 ```
 
 `tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states and a GIF of a

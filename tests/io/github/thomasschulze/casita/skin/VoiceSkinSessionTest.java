@@ -3,7 +3,14 @@ package io.github.thomasschulze.casita.skin;
 
 import io.github.thomasschulze.casita.animation.MouthDrive;
 import io.github.thomasschulze.casita.animation.Phase;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import me.jxl.kiosk.plugins.OverlayFactory;
 import me.jxl.kiosk.plugins.OverlaySpec;
 import me.jxl.kiosk.plugins.PluginHost;

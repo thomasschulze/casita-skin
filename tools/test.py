@@ -69,12 +69,12 @@ with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
                               capture_output=True, text=True, errors='replace', cwd=root)
 
     with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
-        results = list(pool.map(run, tests))
+        results = list(zip(tests, pool.map(run, tests), strict=True))
     # The results come in the list's order, whichever finished first; the output only of those that failed.
-    failed = [test for test, result in zip(tests, results) if result.returncode != 0]
-    for test, result in zip(tests, results):
+    failed = [test for test, result in results if result.returncode != 0]
+    for test, result in results:
         print(('FAIL ' if result.returncode else 'ok   ') + test)
-    for test, result in zip(tests, results):
+    for test, result in results:
         if result.returncode:
             print(f'\n===== {test} (exit {result.returncode}) =====')
             print(result.stdout, end='')
@@ -82,5 +82,5 @@ with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     if failed:
         raise SystemExit(f'{len(failed)} of {len(tests)} test classes failed.')
 
-for script in ('test_android_sdk.py', 'test_plugin_manifest.py', 'test_plugin_assets.py', 'test_casita_manifest.py'):
+for script in ('test_android_sdk.py', 'test_lint.py', 'test_plugin_manifest.py', 'test_plugin_assets.py', 'test_casita_manifest.py'):
     subprocess.run([sys.executable, str(root / 'tools' / script)], check=True)

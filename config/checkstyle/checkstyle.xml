@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!-- Mistakes and the rules in CLAUDE.md, not formatting: the code has a style of its own and no line limit.
+     Run through tools/lint.py; paths are relative to the repository. A rule that only flags deliberate code goes,
+     rather than being suppressed in places. -->
+<module name="Checker">
+  <property name="severity" value="error"/>
+
+  <module name="RegexpHeader">
+    <property name="header" value="^// SPDX-License-Identifier: Apache-2\.0$"/>
+  </module>
+  <module name="FileTabCharacter"/>
+  <module name="RegexpSingleline">
+    <property name="format" value="\s+$"/>
+    <property name="message" value="Trailing whitespace."/>
+  </module>
+
+  <module name="TreeWalker">
+    <module name="AvoidStarImport"/>
+    <module name="UnusedImports"/>
+    <module name="RedundantImport"/>
+    <!-- Only src/: the tests and the preview may import what they like. -->
+    <module name="ImportControl">
+      <property name="file" value="config/checkstyle/import-control.xml"/>
+      <property name="path" value="[\\/]src[\\/]io[\\/]github[\\/]"/>
+    </module>
+
+    <module name="EqualsHashCode"/>
+    <module name="StringLiteralEquality"/>
+    <module name="MissingSwitchDefault"/>
+    <module name="FallThrough"/>
+    <module name="EmptyStatement"/>
+    <module name="ModifiedControlVariable"/>
+  </module>
+</module>

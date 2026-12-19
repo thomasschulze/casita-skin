@@ -1,7 +1,12 @@
-# Keeps the commit-pinned actions in .github/workflows current: Dependabot proposes new SHAs with their version.
+# Keeps the commit-pinned actions in .github/workflows and the pinned Ruff current: Dependabot proposes new versions.
 version: 2
 updates:
   - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  # Ruff in requirements-lint.txt. Checkstyle's version and hash in tools/lint.py are updated by hand.
+  - package-ecosystem: pip
     directory: /
     schedule:
       interval: monthly
