@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     # Each test class runs in its own JVM, as its static state needs, but they all run at once.
     def run(test):
         return subprocess.run([tool('java'), '-ea', '-cp', os.pathsep.join([directory, platform]), test],
-                              capture_output=True, text=True, cwd=root)
+                              capture_output=True, text=True, errors='replace', cwd=root)
 
     with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
         results = list(pool.map(run, tests))

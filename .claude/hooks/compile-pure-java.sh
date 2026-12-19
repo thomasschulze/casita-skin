@@ -3,16 +3,27 @@
 # for Java 8, the target tools/test.py and tools/build.py use. These packages have
 # no Android dependency, so this works without ANDROID_HOME. Exit 2 shows the
 # compiler errors to Claude.
-file=$(python3 -c 'import json, sys; print(json.load(sys.stdin).get("tool_input", {}).get("file_path", ""))')
+# On Windows python3 can be the Microsoft Store stub, which only fails; python is the real one there.
+python=python3
+"$python" -c '' </dev/null >/dev/null 2>&1 || python=python
+file=$("$python" -c 'import json, sys; print(json.load(sys.stdin.buffer).get("tool_input", {}).get("file_path", "").replace("\\", "/"), end="")')
 case "$file" in
   */src/io/github/thomasschulze/casita/animation/*.java|*/src/io/github/thomasschulze/casita/render/*.java) ;;
   *) exit 0 ;;
 esac
 base="${CLAUDE_PROJECT_DIR:-$(pwd)}/src/io/github/thomasschulze/casita"
+# JAVA_HOME first, then the PATH, then the JDK that Android Studio brings on Windows.
+javac=javac
+studio="${PROGRAMFILES:-}/Android/Android Studio/jbr"
+if [ -n "${JAVA_HOME:-}" ]; then
+  javac="$JAVA_HOME/bin/javac"
+elif ! command -v javac >/dev/null && [ -x "$studio/bin/javac" ]; then
+  javac="$studio/bin/javac"
+fi
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 if ! errors=$(find "$base/animation" "$base/render" -name '*.java' -print0 \
-    | xargs -0 javac -Xlint:-options -encoding UTF-8 --release 8 -d "$out" 2>&1); then
+    | xargs -0 "$javac" -Xlint:-options -encoding UTF-8 --release 8 -d "$out" 2>&1); then
   printf 'Java 8 compile of animation/ and render/ failed:\n%s\n' "$errors" >&2
   exit 2
 fi
