@@ -11,97 +11,85 @@ Request: $ARGUMENTS
 An act is a short performance the screensaver plays between rests. It is stateless: every frame follows from how many
 milliseconds into the act it is. Work through the steps in order; each names the file and the existing example to copy.
 
-## 0. Settle the design
+## 1. Settle the design
 
-Before writing code, pin down with the user (or from the request) and state in one short list:
+Take it from the request, ask the user for what is missing, and state it in one short list before writing code:
 
-- **Names.** English enum constant and class (`OLLIE`, `OllieAct`), settings key `act<Name>` (`actOllie`), English
-  title for the manifest and README (`Ollie`, `Ponder`, `Wow`).
-- **Beats.** What happens when, in milliseconds, and the total duration. Existing acts run about 3 to 11 seconds.
-- **What it needs from the pose.** Usually the existing levers suffice (step 1). A new visual element (a new
-  floating accent or prop) is a bigger change: read [NEW-DRAWING.md](NEW-DRAWING.md) and propose it to the user before
-  building it.
-- **Night.** Does it play during the night rest (only quiet acts: `YAWN`, `SHOOTING_STAR`)? Does it need the night
-  sky (`SHOOTING_STAR`)? Most acts: neither.
+- **Names.** English enum constant and class (`OLLIE`, `OllieAct`), settings key `act<Name>` (`actOllie`), title for the
+  manifest and README (`Ollie`, `Ponder`, `Wow`).
+- **Beats.** What happens when, in milliseconds, and the total duration. Most acts run 3 to 11 seconds.
+- **Drawing.** Usually the existing levers, the setters of `Pose.Builder`, suffice. If the act needs a new accent or
+  prop, read [NEW-DRAWING.md](NEW-DRAWING.md) now.
+- **Night.** Does it play during the night rest (quiet acts only), and does it need the night sky? Usually neither.
+- **Music.** Its `MusicRole`: not a dance (the default), a dance, or a dance only to music.
 
-## 1. The act class – `src/io/github/thomasschulze/casita/animation/<Name>Act.java`
+Done when every beat has a time and all five points are stated.
 
-- Package-private `final class <Name>Act implements Act`, starting with `// SPDX-License-Identifier: Apache-2.0` and an
-  English Javadoc sentence saying what the house does.
-- Timing as `static final long` constants (`DURATION_MS`, `<BEAT>_AT_MS`) so tests can refer to them.
-- Implement `durationMillis()` and `shape(long ms, Pose.Builder pose)`; override `phaseAt`, `levelAt`,
-  `needsNightSky`, `playsDuringNightRest` only when needed (see `Act.java`).
-- Fade the act in and out so it starts and ends at rest: `Easing.window(ms, DURATION_MS, inMs, outMs)`. The other
-  curves live in `Easing`.
-- Shape on top of the incoming pose, adding to what the phase already set: `pose.tilt(pose.tilt() + 5 * on)`,
-  `pose.look(Easing.mix(pose.lookX(), 0, on), …)`.
-- To squash or stretch the house, use `pose.stretch(fx, fy)`: it multiplies the scale so far, so it composes with
-  what the phase gesture already did (breathing, for instance). `PonderAct` presses itself flat with
-  `pose.stretch(1 + 0.045f * press, 1 - 0.07f * press)`. `scale(x, y)` sets the size outright and wipes that out.
-- The levers are the setters of `Pose.Builder`: face, mouth, accents (visibility and cycle) and props.
-- Reuse building blocks: `Hop` for hops, `SkateRide` for skateboard acts, `WinkAct` as the smallest complete example,
-  `PonderAct` and `WowAct` for accent-heavy acts, `OllieAct` for a multi-beat act with a prop.
-
-## 2. Register it – `animation/Trick.java`
-
-Append `NAME("act<Name>", new <Name>Act())` as the last constant, with a one-line English Javadoc like its neighbours.
-The order is the order in settings and in the acts sheet.
-
-## 3. Manifest – `kiosk-satellite-plugin.json`
-
-- Add a setting after the last `act…` entry, copying its shape exactly:
-  `"key": "act<Name>"`, `"type": "boolean"`, `"title": "<Title>"`, `"group": "Screensaver"`,
-  `"default": true`, `"description"`: one or two sentences in the style of the others.
-- Add the act at the end of the act list in the top-level `"description"` ("…, dance party and moonwalk."): move the
-  "and".
-- Bump `"version"` by a minor step (`2.4.0` → `2.5.0`), unless the user says otherwise.
-
-## 4. Manifest test – `tools/test_casita_manifest.py`
-
-Raise the count in `self.assertEqual(len(keys), N)` by one.
-
-## 5. Tests – `tests/io/github/thomasschulze/casita/animation/ShowAnimatorTest.java`
+## 2. Tests – `tests/io/github/thomasschulze/casita/animation/ShowAnimatorTest.java`
 
 - Add a method named for the behaviour in plain English (`ollieLeapsWithTheBoardUnderItsFeet`) and call it from `main`
   next to the other act tests.
 - Two patterns exist: drive `Trick.<NAME>.act().shape(ms, builder)` over the whole duration (see `ollieLeaps…`), or
   play it through the animator with `play(Trick.<NAME>)` and inspect the `ShowFrame`s (see `ponderStrains…`).
-  `play` puts the act on an `ActStage` (`animation/ActStage.java`), which switches the music on for an act that needs
-  it and fails rather than hangs if the act cannot start. Play a single act from the start on a stage; only a test that
-  changes the night rest or the music mid-act drives the animator itself.
-- Assert each beat the design promises (with messages that say what should happen), and finish with
-  `Trick.<NAME>.settingsKey().equals("act<Name>")` and the night flags.
-- If the act draws something new, add a test in `tests/.../render/CasitaRendererTest.java` that the drawing stays
-  inside the figure's frame (see the loop over `Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK`, which plays each on an `ActStage`).
-- `tests/.../screensaver/ShowFrameSourceTest.java` plays the whole default program through the screensaver's frame
-  source, by day, at night and to music. It derives the dances from `MusicRole.dances()`, so a new dance needs no
-  edit there, but a new act can shift what its long runs see (how much the house sleeps at night, which acts played):
-  if it fails, check the act's night and music flags before you touch its numbers.
-- No new test class is needed.
+- Assert every beat of the design, with messages that say what should happen, and finish with the settings key, the
+  music role and the night flags.
+- `everyActStartsAndEndsAtRest` covers the new act by itself.
+- Hand-written lists that name acts: a dance joins the one in `dancePartyDancesEveryMoveOfItsRoutine`; an act for the
+  night rest joins the two in `ShowScheduleTest.java`; an act with a prop or legs joins the one in
+  `skateboardActsStayInsideTheFigure` (`tests/.../render/CasitaRendererTest.java`).
+- Raise the act count in `test_every_act_is_a_switch_that_starts_on` (`tools/test_casita_manifest.py`) by one.
+
+The tests are red, as they do not compile, until step 4.
+
+## 3. The act class – `src/io/github/thomasschulze/casita/animation/<Name>Act.java`
+
+- Package-private `final class <Name>Act implements Act`, with a Javadoc sentence saying what the house does. Override
+  only what the design needs; `Act.java` documents each method.
+- Timing as `static final long` constants (`DURATION_MS`, `<BEAT>_AT_MS`) so tests can refer to them.
+- Fade the act in and out so it starts and ends at rest: `Easing.window(ms, DURATION_MS, inMs, outMs)`. The other
+  curves live in `Easing`.
+- Shape on top of the incoming pose, adding to what the phase already set: `pose.tilt(pose.tilt() + 5 * on)`,
+  `pose.look(Easing.mix(pose.lookX(), 0, on), …)`.
+- Squash and stretch with `pose.stretch(fx, fy)`: it multiplies the scale so far and so keeps the phase's breathing,
+  which `scale(x, y)` would wipe out.
+- Building blocks and models: `Hop` for hops, `SkateRide` for skateboard acts, `DanceBeat` for dances, `WinkAct` as the
+  smallest complete example, `PonderAct` and `WowAct` for accent-heavy acts, `OllieAct` for many beats with a prop.
+
+## 4. Register it – `animation/Trick.java`
+
+Append `NAME("act<Name>", new <Name>Act())` as the last constant, with a one-line Javadoc like its neighbours. This order
+is the order in the settings, the docs and the acts sheet, and the last act is the one the preview draws alone.
+
+## 5. Manifest – `kiosk-satellite-plugin.json`
+
+- Add a setting after the last `act…` entry, copying its shape, with a `description` of one or two sentences in the
+  style of the others.
+- Add the act at the end of the act list in the top-level `description`, moving the "and". KS refuses to install a
+  plugin whose `description` exceeds 1000 characters, and this one is close: if the manifest test fails on it,
+  shorten the text elsewhere.
+- Bump `version` by a minor step.
 
 ## 6. README – `README.md`
 
 - Acts table under "## Screensaver": a new last row `| <Title> | <what happens> |`, as vivid as its neighbours.
-- Settings table: add the title to the "Chat, Nap, …" list (move the last comma).
-- "## Build and test": the sentence "a GIF of the <act> alone (`dist/preview/new-acts.gif`)" names the new act.
-- "### Night rest": only if the act plays during the night rest, add it to the quiet acts named there.
-- "## Structure": only if new classes or drawing were added, mention them in the package rows.
+- "## Settings": add the title to the end of the list of act switches.
+- "## Build and test": the sentence about `dist/preview/new-acts.gif` names the new act.
+- "### Music", for a dance: the number and names of the dances.
+- "### Night rest", for an act that plays then: the quiet acts named there.
+- "## Structure", for new classes other than the act itself: the package's row.
+
+Done when a search for the previous last act's title in `README.md` and the manifest shows the new act beside it in
+every list.
 
 ## 7. Check
 
-1. Tests: `python3 tools/test.py` must pass. If it cannot find an Android platform, fetch one as `CLAUDE.md`
-   describes under "Build and test" (takes seconds), then run it.
-2. Look at it with the `preview` skill: render, read the new act's row of `dist/preview/screensaver-acts.png` (the
-   second-to-last row; the last is the night rest) and a few frames of `dist/preview/new-acts-frames/`. Check that
-   nothing is clipped, the house never sinks into a prop, and the act starts and ends at rest. Fix and repeat. Run
-   `/preview compare` too. Expected: the acts sheet is one row taller (reported as "size changed"), the new-acts
-   frames show the new act, and the screensaver frames may change because the random choice of acts now includes it.
-   The skin sheet (`casita-sheet.png`), the weather sheet, the two stills and the four checked-in images the preview
-   skill lists under "Afterwards" must not differ; if one did, find out why before committing.
-3. Search for the previous last act's title in `README.md` and the manifest to catch any list you missed.
+1. `python3 tools/test.py` passes. `ShowFrameSourceTest` plays the whole default program, so a new act can shift what
+   its long runs see: if it fails, check the act's night flags and music role before you touch its numbers.
+2. Look at the act with the `preview` skill: its row of `screensaver-acts.png` (the second to last; the last is the night
+   rest) and a few frames of `new-acts-frames/`. Fix and render again until it passes that skill's "What to check".
+3. Run `/preview compare`. Expected to differ: `screensaver-acts.png` (one row taller, reported as "size changed"),
+   `new-acts-frames/` (the new act) and `screensaver-frames/` (the random choice now includes it). Find the cause of any
+   other difference before committing.
 
-## 8. Commit
-
-Title with the new version: `Screensaver: <Title> (<version>)`. Body: a short paragraph describing
-what the house does, the new switch `act<Name>` (on by default) and what the tests measure.
-
+Then finish as `CLAUDE.md` describes under "Workflow", with the commit title `Screensaver: <Title> (<version>)`. The body
+says what the house does, names the new switch `act<Name>` (on by default) and what the tests measure.

@@ -1,90 +1,79 @@
 # Casita – Kiosk Satellite plugin
 
-A voice skin and screensaver for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite): an animated house drawn
-entirely in code. README.md is the user-facing spec; read the relevant section before changing behaviour.
+A voice skin and screensaver for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) (KS): an animated house
+drawn entirely in code. README.md is the user-facing spec; read the relevant section before changing behaviour.
 
 ## Build and test
 
-- `python3 tools/test.py` – compiles everything with `--release 8` against `android.jar`, runs every Java test, then
-  the Python manifest/asset tests (about 5 s). It finds the platform under `ANDROID_HOME`, else `~/android-sdk`. Cloud
-  sessions have none; only `platforms/android-35/android.jar` is needed, and dl.google.com is reachable:
-  ```bash
-  mkdir -p ~/android-sdk/platforms && cd "$(mktemp -d)" && curl -sSfLO https://dl.google.com/android/repository/platform-35_r01.zip \
+- `python3 tools/test.py` – the full suite: every Java test, then the Python manifest and asset tests. Needs a JDK and
+  an Android platform.
+- `python3 tools/build.py` – packages `dist/casita-skin-<version>.zip` for a local check. Also needs build-tools.
+- `python3 tools/render_preview.py` – draws the figure with a JDK and Pillow alone. Run it through `/preview`, which
+  says how to read the pictures; `/preview compare` proves a change left every picture identical.
+
+The scripts find the Android SDK under `ANDROID_HOME`, else `~/android-sdk`.
+
+**Cloud sessions** start without an SDK. Fetch the platform, and the build-tools only for `build.py`:
+
+```bash
+mkdir -p ~/android-sdk/platforms ~/android-sdk/build-tools && cd "$(mktemp -d)"
+curl -sSfLO https://dl.google.com/android/repository/platform-35_r01.zip \
   && unzip -q platform-35_r01.zip && mv android-35 ~/android-sdk/platforms/
-  ```
-- `python3 tools/build.py --android-platform 35` – packages `dist/casita-skin-<version>.zip` (releases build in
-  Actions; this is for a local check). It also needs build-tools (`d8`); in a cloud session (the zip unpacks to
-  `android-15`):
-  ```bash
-  mkdir -p ~/android-sdk/build-tools && cd "$(mktemp -d)" && curl -sSfLO https://dl.google.com/android/repository/build-tools_r35_linux.zip \
+curl -sSfLO https://dl.google.com/android/repository/build-tools_r35_linux.zip \
   && unzip -q build-tools_r35_linux.zip && mv android-15 ~/android-sdk/build-tools/35.0.0
-  ```
-- `python3 tools/render_preview.py` – draws the figure with Java2D, **no Android SDK needed** (needs Pillow). The
-  `/preview` skill says what it writes and how to read it; `/preview compare` proves a change left every picture
-  identical.
+```
 
-## Rules that are easy to miss
+**On Windows** run the scripts with `python` (`python3` is the Microsoft Store stub) and, from Git Bash, point them at
+what Android Studio installed:
 
-- **Java 8.** Everything ships with `--release 8`: no `var`, records, switch expressions, `List.of`, text blocks.
-- **Tests are plain `main` methods with `assert`** (run with `-ea`), no JUnit. A new test class must be added by hand
-  to the `tests` list in `tools/test.py`, or it never runs.
-- **`sdk/` is vendored.** It equals Kiosk Satellite's SDK byte for byte (`tools/check-sdk.py`), so SDK changes go
-  upstream; a PreToolUse hook blocks edits there.
-- **Only `android/` imports `android.*`.** `animation/` and `render/` are plain Java, which lets the preview compile
-  them alone, and a PostToolUse hook too: it compiles both for Java 8 after every edit there and reports the errors.
-  `skin/` and `screensaver/` reach the app only through the SDK interfaces in `me.jxl.kiosk.plugins`. Drawing goes
-  through the `Painter` interface. `CasitaPlugin` only wires parts together.
-- **Manifest and code must agree.** `tools/test_casita_manifest.py` checks that every settings key in
-  `kiosk-satellite-plugin.json` matches a Java constant (`*_KEY`).
-- Generated images (`assets/*.webp`, `assets/icon.png`, `docs/*.gif`) come from `render_preview.py`;
-  regenerate rather than hand-edit. `docs/` stays out of the package, `assets/` goes in.
-- **Community Plugins listing rules** (kiosksatellite.com/plugins, *Browse plugins* in the app): the plugin ID
-  `casita-skin` must never change (a new ID needs a new submission and a reinstall for every user); no
-  trademark as the name; README.md keeps the Installation section with the **Install in Kiosk Satellite** button;
-  `minAppVersion` names a published KS release.
-- **Docs describe behaviour in numbers.** README and manifest texts state durations, defaults and lists of acts and
-  weathers. After a behaviour change, update them; the `docs-sync-reviewer` agent (`.claude/agents/`) checks them
-  against the code.
-- **Workflow skills come from `mattpocock-skills`**, beside the project's own (`/preview`, `/new-act`,
-  `docs-sync-reviewer`). Where a built-in skill covers the same step, take the `mattpocock-skills:` one
-  (`mattpocock-skills:code-review`, not `code-review`). Build features the `mattpocock-skills:implement` way, running
-  its steps yourself since only a human can invoke it: `:tdd` at agreed seams, the full suite at the end, commit, then
-  `:code-review` on the session's commits and commit the fixes on top. Design goes through `:codebase-design`, PR
-  bodies through `:pr`.
+```bash
+export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android/Android Studio/jbr"
+```
 
-## Language and style
+## Code
 
-- Everything is English: README, manifest titles/descriptions, commit messages, code, comments and identifiers.
-- **User-facing text lives in the manifest.** `kiosk-satellite-plugin.json` is the plugin's string resource: KS shows
-  its titles, descriptions, groups and units, and offers plugins no localization and no Android resources (the
-  package carries only dex). The only on-screen string in Java is `ShowScreensaver.TITLE`, the mode's name in KS's
-  screensaver list; log notes stay next to the code that writes them.
-- Every source file starts with `// SPDX-License-Identifier: Apache-2.0`.
-- Commit title: short summary, with the new version in parentheses when it changes, e.g.
-  `Screensaver: Ollie on a skateboard (2.3.0)`. Body explains the behaviour in prose.
-- Small, single-purpose classes named for what they are (`StepAside`, `SunFeed`, `WeatherTint`).
+- **Java 8** language and library everywhere: no `var`, records, switch expressions, `List.of`, text blocks.
+- **Layers.** `animation/` and `render/` are plain Java, so the preview can compile them alone; they draw through the
+  `Painter` interface. `android/` is the only package that imports `android.*`. `skin/` and `screensaver/` reach the app
+  through the SDK interfaces in `me.jxl.kiosk.plugins`. `CasitaPlugin` only wires parts together.
+- **`sdk/` is vendored**, byte for byte from KS. SDK changes go upstream.
+- **Tests are plain `main` methods with `assert`**, no JUnit. Add each new test class to the `tests` list in
+  `tools/test.py`, or it silently never runs.
+- **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.gif`) come from `render_preview.py`; regenerate them
+  there. `assets/` ships in the package, `docs/` stays out.
+- Classes are small, single-purpose and named for what they are (`StepAside`, `SunFeed`, `WeatherTint`).
+- Every Java file starts with `// SPDX-License-Identifier: Apache-2.0`.
 
-## Versioning
+## Texts
 
-The version lives only in `kiosk-satellite-plugin.json` (`major.minor.patch`). Bump it with each user-visible change:
-minor for a new feature or act, patch for a fix. Publishing a GitHub release on tag `v<version>` runs
-`.github/workflows/build.yml`, the only way releases are made (KS rejects hand-attached files); the tag's version
-overrides the manifest's in the package, so they must match.
+- **Everything is English**: docs, manifest, commit messages, code, comments and identifiers.
+- **User-facing text lives in `kiosk-satellite-plugin.json`.** KS shows its titles, descriptions, groups and units, and
+  offers plugins no localization and no Android resources. The only on-screen string in Java is
+  `ShowScreensaver.TITLE`, the mode's name in KS's screensaver list. Log notes stay next to the code that writes them.
+- **Docs describe behaviour in numbers.** README and manifest state durations, defaults and the lists of acts and
+  weathers. Update them with every behaviour change, then have the `docs-sync-reviewer` agent check them.
+- **Community Plugins listing rules** (kiosksatellite.com/plugins, *Browse plugins* in the app):
+  - The plugin ID stays `casita-skin` forever; a new ID means a new submission and a reinstall for every user.
+  - The name is free of trademarks.
+  - README.md keeps the Installation section with the **Install in Kiosk Satellite** button.
+  - `minAppVersion` names a published KS release.
 
-**Whenever something is merged into `main`, ask the user whether to publish a release** on tag `v<version>` from
-`main`, and show the draft release notes (English) with the question. Never publish one without that yes.
+## Workflow
 
-## Agent skills
+- **Build a feature in this order**: design it with the `Plan` agent when it adds or reshapes a class, write each test
+  before its code, run `simplify` on the changed code, run the full suite, commit, run `code-review` on the session's
+  commits, commit the fixes on top.
+- **Use Claude Code's built-in tooling** beside the project's own: `Plan`, `simplify` and `code-review` are the built-in
+  ones.
+- **GitHub goes through `gh api` (REST)**: cloud sessions refuse `gh issue`, `gh pr` and GraphQL.
+- **Commit title**: short summary, with the new version in parentheses when it changes, e.g.
+  `Screensaver: Ollie on a skateboard (2.3.0)`. The body explains the behaviour in prose.
 
-### Issue tracker
+## Versions and releases
 
-GitHub Issues on `thomasschulze/casita-skin`, driven through `gh api` (REST) only. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See
-`docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+- The version lives only in `kiosk-satellite-plugin.json`. Bump it with each user-visible change: minor for a new
+  feature or act, patch for a fix.
+- **Whenever something is merged into `main`, ask the user whether to publish a release**, and show the draft release
+  notes (English) with the question. Publish only after a yes to that question.
+- A release is a GitHub release on tag `v<version>` from `main`, matching the manifest version. Publishing it makes
+  Actions build and attach the package; KS rejects hand-attached files.

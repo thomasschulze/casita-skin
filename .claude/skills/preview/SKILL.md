@@ -8,16 +8,16 @@ argument-hint: "[compare [BASE_REF]]"
 
 Request: $ARGUMENTS
 
-Rendering runs on plain Java2D (`tools/render_preview.py`, about 15 s), needs no Android SDK, only a JDK and Pillow.
-It is **deterministic**: the same code gives the same bytes. So an unchanged picture means unchanged drawing, and a
-checked-in image that changes means the look really changed.
+Rendering is **deterministic**: the same code gives the same bytes. So an unchanged picture means unchanged drawing, and
+a checked-in image that changes means the look really changed.
 
 ## Pick the mode
 
 - **Look** (a new act, a visual fix, "how does it look"): render, then read the sheets that matter.
-- **Compare** (a refactor, a performance change, "nothing should change", or to see exactly what a visual change did):
-  render the base and the working tree and diff every PNG. With `compare` in the arguments, or whenever the work is
-  supposed to leave the picture alone, use this mode.
+- **Compare** (`compare` in the arguments, work that should leave the picture alone, or to see exactly what a visual
+  change did): render the base and the working tree and diff every PNG.
+
+Both end with "Afterwards" and "Report".
 
 ## Look
 
@@ -25,7 +25,7 @@ checked-in image that changes means the look really changed.
 python3 tools/render_preview.py
 ```
 
-Then read only what the change touches. All under `dist/preview/`:
+Then read every picture the change touches, and only those. All under `dist/preview/`:
 
 | File | What it shows |
 | --- | --- |
@@ -36,8 +36,8 @@ Then read only what the change touches. All under `dist/preview/`:
 | `screensaver-sun.png` (2400×540) | The sky through the sun's states, the house resting. Columns: −20° rising (night), −9° (nautical dawn), −4° (civil dawn), 0° (sunrise), 6°, 20°, 55° (noon), 1° setting (sunset), −4° (dusk), −14° (night). Rows: clear at 240×150, clear at 150×240 (portrait, left part of each 240 px column), partly cloudy at 240×150. |
 | `sun-day-frames/` → `sun-day.gif` | A whole day in 10 s, 250 frames at 320×200: midnight, sunrise, noon at 55°, sunset, midnight at −25°. |
 | `screensaver.png`, `skin.png` | 640×400 stills: the wink under the stars; the full-screen look while it answers. |
-| `new-acts-frames/` | Every frame of the one act `RenderPreview.writeNewActsFrames` names (the latest act). |
-| `screensaver-frames/`, `frames/` | 900 frames of several acts with short rests; a whole voice turn. |
+| `new-acts-frames/` | Every 40 ms of the newest act, the last in `Trick`. |
+| `screensaver-frames/`, `frames/`, `readme-show-frames/` | Several acts with short rests; a whole voice turn; the moonwalk by day for the README. |
 
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 
@@ -45,9 +45,13 @@ Large sheets get scaled down when you read them. For detail, crop first and read
 python3 -c "from PIL import Image; Image.open('dist/preview/screensaver-acts.png').crop((0, 600, 1920, 750)).save('<scratchpad>/row.png')"
 ```
 
-(Put the session's scratchpad path in place of `<scratchpad>`.) What to check: nothing clipped at the cell edges, accents
-(hearts, notes, steam, bulb…) above the roof and not cut off, the house never sinking into a prop such as the
-skateboard, the first and last column of an act at rest, colours readable on both day and night skies.
+What to check, in every picture you read:
+
+- nothing is clipped at the cell edges;
+- accents (hearts, notes, steam, bulb…) are whole and clear of the roof;
+- the house stands on a prop such as the skateboard, never sunk into it;
+- an act is at rest in its first and last frame (the sheet's columns lie inside the act, so use the frames);
+- colours are readable on both day and night skies.
 
 ## Compare
 
@@ -57,8 +61,8 @@ python3 .claude/skills/preview/scripts/compare.py            # against origin/ma
 python3 .claude/skills/preview/scripts/compare.py HEAD~1     # or any ref
 ```
 
-It renders the base in a temporary git worktree and the working tree into `dist/preview/`, compares every PNG (about 1300)
-byte for byte, and prints:
+The default base is `origin/main` because the local `main` is often far behind in cloud sessions. The script renders the
+base in a temporary git worktree and the working tree into `dist/preview/`, and prints:
 
 - `0 differ`: the drawing is unchanged. Say so, with the base commit it names.
 - Each differing sheet with the changed area in sheet pixels, and a side-by-side image in `dist/preview-diff/`
@@ -66,7 +70,7 @@ byte for byte, and prints:
   third, twice for the red third) and read it. Map the y range to a row with the table above.
 - Differing frame ranges per folder, and frames only in one side (an act got longer or shorter).
 
-Default base is `origin/main`, not `main`: in cloud sessions the local `main` branch is often far behind.
+Done when every difference is explained by the change, or fixed.
 
 ## Afterwards
 
@@ -78,7 +82,7 @@ Check `git status`:
   or the icon), commit it with the change.
 - Otherwise restore it: `git checkout -- assets/skin.webp assets/icon.png docs/casita.gif docs/screensaver.gif`.
 
-`dist/` is ignored by git; leave it.
+## Report
 
-Report what you looked at and what you saw, in a sentence or two per sheet, and name any problem with its row and
-column. If something looks wrong, fix it and render again before calling the work done.
+If something looks wrong, fix it and render again first. Then say what you looked at and what you saw, in a sentence or
+two per sheet, and name any problem left with its row and column.
