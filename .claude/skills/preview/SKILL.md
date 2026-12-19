@@ -1,6 +1,6 @@
 ---
 name: preview
-description: Render Casita without a device and look at it, or prove a change left every picture identical. Use after any change under animation/ or render/ (an act, a gesture, a weather, colours), for a refactor that must not change pixels, or when asked to show how the voice skin or the screensaver looks.
+description: Render Casita without a device and look at it, or prove a change left every picture identical. Use after a change under animation/ or render/, for a refactor that must leave pixels alone, or when asked how the voice skin or screensaver looks.
 argument-hint: "[compare [BASE_REF]]"
 ---
 
