@@ -273,13 +273,11 @@ it reads from them to the log.
 
 ### Community Plugins (recommended)
 
-Casita is submitted to [Community Plugins](https://kiosksatellite.com/plugins/) and awaits review. Once it is listed,
-the button opens it in your Kiosk Satellite for installation:
+Casita is listed in [Community Plugins](https://kiosksatellite.com/plugins/). Use the button below to open it in your Kiosk Satellite and install it.
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=thomasschulze/casita-skin)
 
-Or search for `Casita` in Kiosk Satellite under **Settings > Plugin Manager > Browse plugins**. Until then, install it
-manually as described below.
+Or search for `Casita` in Kiosk Satellite under **Settings > Plugin Manager > Browse plugins**.
 
 ### Manual
 
