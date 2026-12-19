@@ -7,7 +7,7 @@ final class DanceAct implements Act {
 
     @Override public long durationMillis() { return DURATION_MS; }
 
-    /** A dance, so it takes turns with the dance party while music plays. */
+    /** A dance, so it takes turns with the other dances while music plays. */
     @Override public MusicRole musicRole() { return MusicRole.DANCE; }
 
     @Override public void shape(long ms, Pose.Builder pose) {
