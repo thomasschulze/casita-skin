@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!DOCTYPE import-control PUBLIC "-//Checkstyle//DTD ImportControl Configuration 1.4//EN"
+    "https://checkstyle.org/dtds/import_control_1_4.dtd">
+<!-- Which package may import which; whatever is not allowed here is refused. A package inherits the rules around it.
+     Of the JDK only java.util: java.time is missing before Android 8 (API 26) and java.awt on every Android, yet
+     both compile. Allow another JDK package only if Android has it from minAndroidSdk on. This sees packages, not API
+     levels: a class that came later to java.util or android, such as java.util.Base64 (API 26), still passes. -->
+<import-control pkg="io.github.thomasschulze.casita">
+  <allow pkg="java.util"/>
+  <allow pkg="io.github.thomasschulze.casita.animation"/>
+  <!-- CasitaPlugin, which wires the parts together. -->
+  <allow pkg="io.github.thomasschulze.casita" local-only="true"/>
+  <allow pkg="me.jxl.kiosk.plugins" local-only="true"/>
+
+  <subpackage name="animation"/>
+  <subpackage name="render">
+    <allow pkg="io.github.thomasschulze.casita.render"/>
+  </subpackage>
+  <subpackage name="screensaver">
+    <allow pkg="io.github.thomasschulze.casita.screensaver"/>
+    <allow pkg="me.jxl.kiosk.plugins"/>
+  </subpackage>
+  <subpackage name="skin">
+    <allow pkg="io.github.thomasschulze.casita.skin"/>
+    <allow pkg="me.jxl.kiosk.plugins"/>
+  </subpackage>
+  <subpackage name="android">
+    <allow pkg="io.github.thomasschulze.casita"/>
+    <allow pkg="me.jxl.kiosk.plugins"/>
+    <allow pkg="android"/>
+  </subpackage>
+</import-control>

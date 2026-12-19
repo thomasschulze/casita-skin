@@ -5,8 +5,10 @@ drawn entirely in code. README.md is the user-facing spec; read the relevant sec
 
 ## Build and test
 
-- `python3 tools/test.py` – the full suite: every Java test, then the Python manifest and asset tests. Needs a JDK and
-  an Android platform.
+- `python3 tools/test.py` – the full suite: every Java test, then the Python tests of the tools. Needs a JDK and an
+  Android platform.
+- `python3 tools/lint.py` – Checkstyle over our Java, Ruff over our Python. Needs Java 21 and
+  `pip install -r requirements-lint.txt`; the first run downloads Checkstyle. Rules: `config/checkstyle/`, `ruff.toml`.
 - `python3 tools/build.py` – packages `dist/casita-skin-<version>.zip` for a local check. Also needs build-tools.
 - `python3 tools/render_preview.py` – draws the figure with a JDK and Pillow alone. Run it through `/preview`, which
   says how to read the pictures; `/preview compare` proves a change left every picture identical.
@@ -36,6 +38,8 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 - **Layers.** `animation/` and `render/` are plain Java, so the preview can compile them alone; they draw through the
   `Painter` interface. `android/` is the only package that imports `android.*`. `skin/` and `screensaver/` reach the app
   through the SDK interfaces in `me.jxl.kiosk.plugins`. `CasitaPlugin` only wires parts together.
+  `animation/` imports none of the others; `render/`, `skin/` and `screensaver/` import only `animation/`. From the JDK,
+  `src/` uses `java.util` alone. The lint enforces all this, for imports only.
 - **`sdk/` is vendored**, byte for byte from KS. SDK changes go upstream.
 - **Tests are plain `main` methods with `assert`**, no JUnit. Add each new test class to the `tests` list in
   `tools/test.py`, or it silently never runs.
@@ -61,8 +65,8 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 ## Workflow
 
 - **Build a feature in this order**: design it with the `Plan` agent when it adds or reshapes a class, write each test
-  before its code, run `simplify` on the changed code, run the full suite, commit, run `code-review` on the session's
-  commits, commit the fixes on top.
+  before its code, run `simplify` on the changed code, run the lint and the full suite, commit, run `code-review` on
+  the session's commits, commit the fixes on top.
 - **Use Claude Code's built-in tooling** beside the project's own: `Plan`, `simplify` and `code-review` are the built-in
   ones.
 - **GitHub goes through `gh api` (REST)**: cloud sessions refuse `gh issue`, `gh pr` and GraphQL.
