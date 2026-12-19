@@ -53,7 +53,10 @@ with tempfile.TemporaryDirectory(prefix='kiosk-plugin-') as temp:
     code = 'entryClass' in manifest
     if code:
         subprocess.run([java_tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', os.pathsep.join([str(sdk_jar), str(platform)]), '-d', str(classes), *map(str, sorted((plugin / 'src').rglob('*.java')))], check=True)
-        subprocess.run([str(build_tools[-1]), '--min-api', str(manifest['minAndroidSdk']), '--lib', str(platform), '--classpath', str(sdk_jar), '--output', str(dex), *map(str, sorted(classes.rglob('*.class')))], check=True)
+        # One jar instead of every class file: Windows limits how long d8.bat's command line may be.
+        classes_jar = temp / 'classes.jar'
+        subprocess.run([java_tool('jar'), 'cf', str(classes_jar), '-C', str(classes), '.'], check=True)
+        subprocess.run([str(build_tools[-1]), '--min-api', str(manifest['minAndroidSdk']), '--lib', str(platform), '--classpath', str(sdk_jar), '--output', str(dex), str(classes_jar)], check=True)
     jar = temp / 'plugin.jar'
     def add(archive, name, data):
         info = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))

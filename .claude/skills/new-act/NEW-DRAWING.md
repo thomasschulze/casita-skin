@@ -1,7 +1,7 @@
 # When the act needs something new to draw
 
-A new accent or prop touches more than the act steps. Agree on it with the user first, then build it the feature way
-`CLAUDE.md` describes, with `mattpocock-skills:codebase-design` for its interface.
+A new accent or prop is a feature of its own. Agree on it with the user, then build it before the act, in the order
+`CLAUDE.md` gives under "Workflow".
 
 **A prop** (something the house stands on or holds) gets its own value class. The skateboard is the model:
 `animation/Skateboard.java` (with a `NONE` value), its field, getter and builder method in `animation/Pose.java`,
@@ -14,4 +14,4 @@ and a builder setter taking an `Accent`: they check it draws something, stays in
 accent is hidden as the act starts and ends. Only an accent the house's own phases show (as `ListeningGesture` shows the
 sound waves) also goes into `ShowAnimatorTest.PHASE_ACCENTS`, and a test fails until it is there.
 
-Then return to the act steps in [SKILL.md](SKILL.md).
+Done when the suite passes with the new drawing. Then return to the act steps in [SKILL.md](SKILL.md).

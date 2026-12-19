@@ -24,7 +24,7 @@ base_ref = sys.argv[1] if len(sys.argv) > 1 else 'origin/main'
 def render(root, out):
     """Runs {root}'s own preview script into {out}; the Java noise goes away, errors stay."""
     result = subprocess.run([sys.executable, str(root / 'tools/render_preview.py'), '--out', str(out)],
-                            cwd=root, capture_output=True, text=True)
+                            cwd=root, capture_output=True, text=True, errors='replace')  # javac may not speak UTF-8
     if result.returncode:
         sys.exit(f'render_preview.py failed in {root}:\n{result.stdout}{result.stderr}')
 
