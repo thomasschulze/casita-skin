@@ -24,7 +24,7 @@ final class ShowLayout {
     private final float side;
     private final SkyBodyPlace moon;
     private final float starFromX, starFromY, starRunX, starRunY;
-    /** The sun last asked for and its place: the sky, the clouds and the house all ask in one frame. Not thread safe. */
+    /** The sun last asked for and its place: the clouds and the house ask for the sun of the {@link SunStep step}, which stays for many frames. Not thread safe. */
     private SunPosition lastSun;
     private SkyBodyPlace lastSunPlace;
 

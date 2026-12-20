@@ -55,6 +55,7 @@ public final class ShowSceneTest {
         theSkyLightensAndDarkensWithTheSun();
         dawnAndDuskGlowInTheirOwnColors();
         theSunClimbsFromTheHorizonToItsCorner();
+        theSkyStepsWhileTheSunMovesSmoothly();
         aWinterSunReachesItsCornerAtNoon();
         theLowSunTurnsOrange();
         starsAndMoonFadeInWithTwilight();
@@ -521,6 +522,16 @@ public final class ShowSceneTest {
             assert java.util.Arrays.equals(skyAt(bothWays(60)[way], Weather.UNKNOWN), ends(SkyPalette.NOON)) : "noon";
         }
         assert light(SkyPalette.NOON[0]) < light(SkyPalette.DAY[0]) : "a high sun deepens the blue";
+    }
+
+    /** The sky's colors follow the sun in steps of a twentieth of a degree, its disc stands just where the sun does. */
+    static void theSkyStepsWhileTheSunMovesSmoothly() {
+        SunPosition sun = SunPosition.setting(1.01f), on = SunPosition.setting(1.02f), step = SunPosition.setting(1);
+        SkyGradient stepSky = SkyGradient.at(step, 1);
+        assert java.util.Arrays.equals(skyAt(sun, Weather.UNKNOWN), skyAt(on, Weather.UNKNOWN))
+                && java.util.Arrays.equals(skyAt(on, Weather.UNKNOWN), new int[] {stepSky.top(), stepSky.bottom()}) : "the step's sky";
+        PlacedFills.Fill disc = disc(atSun(on, Weather.UNKNOWN), 1280, 800);
+        assert isAt(disc, SkyBodyPlace.ofSun(1280, 800, on)) && !isAt(disc, SkyBodyPlace.ofSun(1280, 800, step)) : "the sun itself, not its step: " + disc;
     }
 
     /** The first and the last of a sky's colors. */

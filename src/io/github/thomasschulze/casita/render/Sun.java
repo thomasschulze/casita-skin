@@ -8,7 +8,7 @@ import io.github.thomasschulze.casita.animation.SunPosition;
 /**
  * The sun: a disc with a hot core in a tight corona and a wide bloom, and twelve soft rays of uneven length that taper
  * and fade toward their tips, in the place its elevation gives it (see {@link SkyBodyPlace#ofSun}), which {@link
- * ShowLayout#sunAt} hands it. As it moves, the rays turn a little to and fro and breathe, each in its own measure, and
+ * ShowScene} hands it. As it moves, the rays turn a little to and fro and breathe, each in its own measure, and
  * the glow swells. Near the horizon it turns red gold and glows wider, and below it, it sinks off the bottom edge of
  * the screen. Behind clouds, fog or rain it loses its rays and its edge but keeps its warmth: a bright, soft core in a
  * wide glow, which melts into a warm patch the thicker they are. Clouds that drift before it never cut it: its core,

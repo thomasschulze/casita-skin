@@ -68,7 +68,7 @@ final class CloudLight {
     CloudLight(SunPosition sun, ShowLayout layout, SkyGradient sky, WeatherLook look, float lightningFlash) {
         this.sky = sky;
         side = layout.side();
-        flash = Math.round(lightningFlash * FLASH_STEPS) / (float) FLASH_STEPS;
+        flash = flashStep(lightningFlash) / (float) FLASH_STEPS;
         // The sun's afterglow hands over to the moon as the stars come out, later than on the house, which stands lower.
         float night = sun.starlight(), clear = look.skyLight, elevation = sun.elevation();
         day = sun.dayness();
@@ -103,6 +103,9 @@ final class CloudLight {
         sunlitEdge = Easing.mix(DENSE_SUNLIT_EDGE, SUNLIT_EDGE, Easing.smooth((clear - DENSE_SKY) / (VEILED_SKY - DENSE_SKY)));
         sunGlow = Sun.veiledLight(Sun.lowness(elevation));
     }
+
+    /** The step a lightning flash of {@code flash}, 0 to 1, lights the clouds in: within a step their light stays the same. */
+    static int flashStep(float flash) { return Math.round(flash * FLASH_STEPS); }
 
     /** How much of the day's light there is, 0 at night to 1 by day, as {@link SunPosition#dayness()} tells. */
     float daylight() { return day; }

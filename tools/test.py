@@ -56,6 +56,7 @@ tests = [
     'io.github.thomasschulze.casita.render.ShootingStarTest',
     'io.github.thomasschulze.casita.render.VoiceLightTest',
     'io.github.thomasschulze.casita.render.VoiceHouseTest',
+    'io.github.thomasschulze.casita.render.SteppedSkyTest',
     'io.github.thomasschulze.casita.render.CloudsTest',
     'io.github.thomasschulze.casita.render.CloudBankTest',
     'io.github.thomasschulze.casita.render.OvercastTest',

@@ -10,11 +10,8 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * makes nothing new. Main thread only.
  */
 public final class VoiceHouse {
-    /** The sun's elevation counts in steps of a twentieth of a degree, which it climbs in 12 seconds; no step shows. */
-    private static final float STEPS_PER_DEGREE = 20;
-
     private final CasitaRenderer casita = new CasitaRenderer();
-    /** The last light, and the sun it is for: its elevation in steps and whether it climbs. */
+    /** The last light, and the sun it is for: its elevation in {@link SunStep steps} and whether it climbs. */
     private HouseLight light;
     private int lightStep;
     private boolean lightRising;
@@ -25,9 +22,9 @@ public final class VoiceHouse {
     }
 
     private HouseLight lightOf(SunPosition sun) {
-        int step = Math.round(sun.elevation() * STEPS_PER_DEGREE);
+        int step = SunStep.of(sun);
         if (light == null || step != lightStep || sun.isRising() != lightRising) {
-            light = VoiceLight.at(SunPosition.of(step / STEPS_PER_DEGREE, sun.isRising()));
+            light = VoiceLight.at(SunStep.sun(step, sun));
             lightStep = step;
             lightRising = sun.isRising();
         }
