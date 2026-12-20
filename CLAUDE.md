@@ -52,7 +52,7 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
   script, to its list in `tools/test.py`, or it silently never runs.
 - **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.gif`) come from `render_preview.py`; regenerate them
   there. `assets/` ships in the package, `docs/` stays out.
-- Classes are small, single-purpose and named for what they are (`StepAside`, `SunFeed`, `WeatherTint`).
+- Classes are small, single-purpose and named for what they are (`StepAside`, `SunReading`, `WeatherTint`).
 
 ## Texts
 

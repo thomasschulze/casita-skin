@@ -9,12 +9,12 @@ import me.jxl.kiosk.plugins.OverlaySpec;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
- * Follows Voice Satellite for the skin and shows the overlay in the look KS asks for while the skin is picked. Only
- * the skin choice is followed all along; the turn's events are followed only while the skin is picked, so the plugin
- * costs nothing while another skin draws the turn. Events win over reads, which may be older. Callbacks run on the
- * plugin's serialized worker; the methods are synchronized for the read callbacks. Of {@code voice.text} it reads only
- * the tool lines, to know when KS will show a result panel; the words said and answered are not kept. A Kiosk
- * Satellite that lacks an event or a command refuses it with an IllegalArgumentException or an
+ * Follows Voice Satellite for the skin and shows the overlay in the look KS asks for while the skin is picked. Only the
+ * skin choice is followed all along; the turn's events are followed only while the skin is picked, so the plugin costs
+ * nothing while another skin draws the turn. Events win over reads, which may be older. Callbacks run on the plugin's
+ * serialized worker; the methods are synchronized for the read callbacks. Of {@code voice.text} it reads only the tool
+ * lines and whether it is an announcement, to know when KS will show a result panel; the words said and answered are
+ * not read. A Kiosk Satellite that lacks an event or a command refuses it with an IllegalArgumentException or an
  * UnsupportedOperationException; the session does without it. Only the first subscription, in {@link #start}, also
  * survives any other refusal, so the plugin's other parts start all the same; elsewhere such a failure is a bug and
  * shows.

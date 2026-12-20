@@ -30,9 +30,9 @@ Some sections are decided in places the map does not suggest:
 | --- | --- |
 | "What Casita does" | `animation/RoofDrag.java`, `animation/Nod.java`, `skin/VoicePhases.java` |
 | "Night rest" | `animation/MoodOverlay.java` (the mood while asleep), `screensaver/ShowSettings.java` (default hours) |
-| "Weather" | `animation/Weather.java` (Home Assistant states, and which weather reveals day or night) |
+| "Weather" | `screensaver/WeatherConditions.java` (Home Assistant states), `animation/Weather.java` (moods, and which weather reveals day or night) |
 | "Settings" | the manifest, and `animation/ShowSchedule.java` (how far a pause varies) |
-| "Privacy" | `CasitaPlugin.java`, `skin/VoiceSkinSession.java`, `screensaver/EntityFeed.java`: what is read, logged or sent |
+| "Privacy" | `CasitaPlugin.java`, `skin/VoiceSkinSession.java`, `screensaver/Surroundings.java`, `screensaver/EntityFeed.java`: what is read, logged or sent |
 | "Build and test" | `tools/render_preview.py` and `RenderPreview.java` under `tools/preview/` (files written, act in each GIF) |
 | "Structure" | the packages: every class named exists and does what the row says, and no important class is missing |
 
