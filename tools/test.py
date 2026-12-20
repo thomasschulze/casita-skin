@@ -9,6 +9,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from android_sdk import android_platform, java_tool as tool, sdk_root
+from javac import compile_java
 
 root = Path(__file__).resolve().parents[1]
 # The SDK's overlay classes use Android views. The tests never draw one,
@@ -69,7 +70,7 @@ tests = [
     'io.github.thomasschulze.casita.preview.VoiceTurnScriptTest',
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
-    subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', platform, '-d', directory, *map(str, sources)], check=True)
+    compile_java(sources, directory, [platform])
 
     # Each test class runs in its own JVM, as its static state needs, but they all run at once.
     def run(test):
@@ -90,5 +91,5 @@ with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     if failed:
         raise SystemExit(f'{len(failed)} of {len(tests)} test classes failed.')
 
-for script in ('test_android_sdk.py', 'test_lint.py', 'test_plugin_manifest.py', 'test_plugin_assets.py', 'test_casita_manifest.py', 'test_preview_gif.py'):
+for script in ('test_android_sdk.py', 'test_javac.py', 'test_lint.py', 'test_plugin_manifest.py', 'test_plugin_assets.py', 'test_casita_manifest.py', 'test_preview_gif.py'):
     subprocess.run([sys.executable, str(root / 'tools' / script)], check=True)
