@@ -256,7 +256,7 @@ entity has no state, the day or night sky stays without weather. Every weather a
 | `rainy`, `pouring` | an overcast sky, lower and darker with `pouring`; rain in three depths: a pale veil of fine rain far off, tapering drops, and a few long, soft ones before the house; `pouring` falls faster in longer drops and comes in broad sheets that sweep across | sad |
 | `lightning`, `lightning-rainy` | thunderstorm: a teal and indigo sky, thunderheads towering into a dark ceiling, rain driven at a slant, and a branching bolt of a shape of its own each time, whose cold light lights the sky, the clouds and Casita | sad, flinches at every flash |
 | `hail` | an overcast sky, cold; round, glassy hailstones with a bright spot on their lit side drop fast and nearly straight, many small pale ones far off, a few large ones before the house | sad |
-| `snowy-rainy` | sleet: an overcast sky, cold; thin rain with heavy, wet flakes that drop in it rather than drift | sad |
+| `snowy-rainy` | sleet: an overcast sky, cold; thin rain with heavy, wet flakes that drop in it rather than drift, many small ones far off | sad |
 | `partlycloudy` | a few rounded clouds drifting at three depths, lit by the sun or the moon | as always |
 | `cloudy` | an overcast sky, calm and soft: a layered ceiling high up, with larger, lower clouds drifting before it | as always |
 | `fog` | deep, soft banks of fog rolling across the lower sky, thickening toward the bottom; the sun or moon glows in them | as always |
@@ -283,8 +283,8 @@ hail, sleet and snow about a third (35 %), and `pouring` and storms a fifth; win
 the overcast one by as much. Behind dense clouds the sun loses its rays and its edge and keeps its warmth: a bright, soft
 core in a wide glow, which melts into a warm patch the thicker they are. The moon behind them fades its dark part
 first, so it stays a cream crescent. Through twilight the weather's colors turn gradually from the day's to the
-night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens; far hail fades into
-the night. This is how the mood shows:
+night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens; far hail and
+sleet fade into the night, to a quarter of their day strength. This is how the mood shows:
 
 | Mood | How |
 | --- | --- |

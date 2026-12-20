@@ -28,8 +28,10 @@ final class Hail {
      * lit side, and how much of its own color shows in its shaded side.
      */
     private static final float LIT_BY_LIGHT = 0.5f, LIT_AS_CLOUDS = 0.25f, OWN_IN_SHADE = 0.12f;
-    /** How strong the far pellets show by day, and how much of that by night, when the dark hides fine hail far off. */
-    private static final float PELLETS = 0.65f, NIGHT_PELLETS = 0.25f;
+    /** How strong the far pellets show by day. */
+    private static final float PELLETS = 0.65f;
+    /** How much of its day strength fine ice far off, hail's pellets and sleet's specks, shows by night, when the dark hides it. */
+    static final float NIGHT_PELLETS = 0.25f;
     /** How opaque a stone's shaded side is, the sky showing through the clear ice, and how far its bright spot goes toward white. */
     private static final float SHADE_OPACITY = 0.6f, SPOT_WHITE = 0.8f;
     /** Where the light comes from, as seen from a stone's middle. */

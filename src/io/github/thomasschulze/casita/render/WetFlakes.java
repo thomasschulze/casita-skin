@@ -4,7 +4,8 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Easing;
 
 /**
- * Sleet's wet snow: heavy, clotted flakes over many small ones far off, that drop in the rain rather than drift, leaning with it.
+ * Sleet's wet snow: heavy, clotted flakes over many small ones far off, faint by night, that drop in the rain rather than
+ * drift, leaning with it.
  * Worked out from the clock alone. Main thread only.
  */
 final class WetFlakes {
@@ -12,20 +13,22 @@ final class WetFlakes {
     private static final int FLAKES = 11, NEAR_FLAKES = 4;
     /** How fast they fall, in screen heights a second. */
     private static final float SPECK_PACE = 0.2f, PACE = 0.3f, NEAR_PACE = 0.42f;
+    /** How strong the far specks show by day. */
+    private static final float SPECKS = 0.6f;
     /** The smallest and largest radius, as shares of the screen's shorter side. */
     private static final float SMALLEST = 0.005f, LARGEST = 0.0108f, NEAR_SMALLEST = 0.0115f, NEAR_LARGEST = 0.016f;
 
     private final PatchField specks = PatchField.ofDots(1.35f, 120, 0.0029f, 73);
     private final LeaningFall falls = new LeaningFall();
 
-    /** The wet flakes in {@code rainfall} on {@code layer}'s side of the house, in {@code color}. */
-    void draw(Painter painter, float width, float height, float seconds, Rainfall rainfall, Layer layer, int color) {
+    /** The wet flakes in {@code rainfall} on {@code layer}'s side of the house, in {@code color}, by {@code daylight} from 0 (night) to 1. */
+    void draw(Painter painter, float width, float height, float seconds, Rainfall rainfall, Layer layer, int color, float daylight) {
         boolean near = layer == Layer.IN_FRONT;
         float side = Math.min(width, height);
         int shade = Snow.shadeOf(color);
         falls.enter(painter, width, height, seconds, rainfall.lean, rainfall.gust);
         if (!near) {
-            falls.drawField(painter, specks, SPECK_PACE, 0, Colors.fade(color, 0.6f));
+            falls.drawField(painter, specks, SPECK_PACE, 0, Colors.fade(color, SPECKS * Easing.mix(Hail.NIGHT_PELLETS, 1, daylight)));
         }
         int few = near ? NEAR_FLAKES : FLAKES;
         for (int k = 0; k < few; k++) {
