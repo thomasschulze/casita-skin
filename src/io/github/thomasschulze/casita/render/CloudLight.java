@@ -8,8 +8,8 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * The light on one frame's clouds, cloud bank and fog, worked out once from the sky, the weather and the hour's light
  * ({@link HourLight}), so all of them share one key light: where the sun or the moon stands, the color a cloud's side toward it takes,
  * and the bluer, violet color of the side away from it, which the sky fills. The farther away a cloud, the more of the
- * sky's own color lies over it. A low sun shines through the cloud bank from behind, and a flash of lightning lights
- * the clouds with the rest. Immutable.
+ * sky's own color lies over it. A cloud that drifts before the sun takes its warm light, the more the nearer, a low sun
+ * shines through the cloud bank from behind, and a flash of lightning lights the clouds with the rest. Immutable.
  */
 final class CloudLight {
     /** The depths clouds drift at, from the farthest, 0, to the nearest. */
@@ -42,10 +42,16 @@ final class CloudLight {
     /** How much of the low sky's glow the lit side takes while the sun is low. */
     private static final float LOW_GLOW = 0.75f;
 
+    /** How far round the sun its light gathers on the clouds, in its radii, how strongly at most, and in how many steps, so the blends drawn with it can be kept. */
+    private static final float SUN_REACH = 4.5f, SUNLIT_EDGE = 0.6f, DENSE_SUNLIT_EDGE = 0.35f;
+    /** Under the sky light of the first, dense clouds, it gathers on them the least, from the second, thinner ones, the most. */
+    private static final float DENSE_SKY = 0.2f, VEILED_SKY = 0.35f;
+    private static final int SUN_STEPS = 12;
+
     private final SkyGradient sky;
-    private final float keyX, keyY, sunX, sunY, side;
-    private final int crown, shade, rim, gleam, lowSun;
-    private final float gleamStrength, afterglow, behind, fogGlow, flash;
+    private final float keyX, keyY, sunX, sunY, side, sunReach, sunShows;
+    private final int crown, shade, rim, gleam, lowSun, sunGlow;
+    private final float gleamStrength, afterglow, behind, fogGlow, flash, sunlitEdge;
 
     /**
      * The light with the sun at {@code sun} on a screen laid out as {@code layout}, under {@code sky} in the weather of
@@ -79,6 +85,22 @@ final class CloudLight {
         gleamStrength = Easing.mix(MOON_GLEAM, SUN_GLEAM, Math.max(day, flash));
         lowSun = Colors.mix(Colors.normalized(sky.bottom()), LOW_SUN, 0.5f);
         fogGlow = Easing.mix(0.28f, 0.5f, day);
+        sunReach = SUN_REACH * sunPlace.radius();
+        // A flash outshines it.
+        sunShows = Sun.risen(sunPlace, layout.horizon()) * (1 - flash);
+        sunlitEdge = Easing.mix(DENSE_SUNLIT_EDGE, SUNLIT_EDGE, Easing.smooth((clear - DENSE_SKY) / (VEILED_SKY - DENSE_SKY)));
+        sunGlow = Sun.veiledLight(Sun.lowness(elevation));
+    }
+
+    /**
+     * How near the sun a billow {@code half} wide around {@code x}, {@code y} lies, 0 far off to 1 before it, in a few
+     * steps: the nearer, the more its light gathers on the billow's side toward it.
+     */
+    float nearSun(float x, float y, float half) {
+        float dx = x - sunX, dy = y - sunY, far = sunReach + half;
+        if (sunShows <= 0 || dx * dx + dy * dy >= far * far) return 0;
+        float apart = Math.max(0, (float) Math.sqrt(dx * dx + dy * dy) - half);
+        return Math.round(SUN_STEPS * sunShows * Easing.smooth(1 - apart / sunReach)) / (float) SUN_STEPS;
     }
 
     /** Where the light comes from as seen from {@code x}, {@code y}: clockwise from the right, in whole degrees, so the blends drawn with it can be kept. */
@@ -88,15 +110,19 @@ final class CloudLight {
     }
 
     /** The side toward the light of a cloud at {@code depth}, {@code height} of the way down the screen, on its crown. */
-    int crown(int depth, float height) { return throughAir(crown, depth, height); }
+    int crown(int depth, float height) { return crown(depth, height, 0); }
+    /** The same, {@code nearSun} near the sun as {@link #nearSun} tells, which lights it warmer and brighter. */
+    int crown(int depth, float height, float nearSun) { return throughAir(sunlit(crown, nearSun), depth, height); }
     /** The same side of the billows before it, a little in its shade. */
-    int billow(int depth, float height) { return throughAir(Colors.mix(shade, crown, 0.82f), depth, height); }
+    int billow(int depth, float height, float nearSun) { return throughAir(sunlit(Colors.mix(shade, crown, 0.82f), nearSun), depth, height); }
     /** The side away from the light. */
     int shade(int depth, float height) { return throughAir(shade, depth, height); }
     /** The light on a crown's very edge. */
     int rim(int depth, float height) { return throughAir(rim, depth, height); }
     /** The light that gathers on a crown. */
     int gleam(int depth, float height) { return Colors.fade(throughAir(gleam, depth, height), gleamStrength); }
+
+    private int sunlit(int color, float nearSun) { return nearSun == 0 ? color : Colors.mix(color, sunGlow, sunlitEdge * nearSun); }
 
     private int throughAir(int color, int depth, float height) { return Colors.mix(color, air(height), AIR[depth]); }
 

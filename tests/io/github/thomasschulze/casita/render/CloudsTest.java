@@ -16,6 +16,7 @@ public final class CloudsTest {
         theWorseTheWeatherTheDarkerItsClouds();
         aFlashLightsTheClouds();
         theNearCrownsCatchTheLightOnTheirEdge();
+        cloudsBeforeTheSunCatchItsWarmLight();
         farCloudsAreSmallerPalerAndSlower();
         theBillowsSwellEachAtItsPace();
         theWindDrivesTheClouds();
@@ -100,10 +101,17 @@ public final class CloudsTest {
     static void aFlashLightsTheClouds() {
         for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.TYPICAL_NIGHT}) {
             List<PlacedFills.Fill> dark = billows(Weather.STORM, sun, 0, 5, 1280, 800), lit = billows(Weather.STORM, sun, 1, 5, 1280, 800);
+            SkyBodyPlace corner = ShowLayout.of(1280, 800).sunAt(sun);
+            float reach = 5 * corner.radius();
             for (int i = 0; i < dark.size(); i++) {
-                assert Colors.luminance(lit.get(i).from) > Colors.luminance(dark.get(i).from) + 0.15f : "the flash on billow " + i;
+                PlacedFills.Fill before = dark.get(i);
+                // Before the sun a billow is lit bright already.
+                if (sun == SunPosition.TYPICAL_DAY && Math.hypot(before.x() - corner.centerX(), before.y() - corner.centerY()) < reach + before.width() / 2) continue;
+                assert Colors.luminance(lit.get(i).from) > Colors.luminance(before.from) + 0.15f : "the flash on billow " + i;
             }
         }
+        SkyBodyPlace sun = ShowLayout.of(1280, 800).sunAt(SunPosition.TYPICAL_DAY);
+        assert light(Weather.STORM, SunPosition.TYPICAL_DAY, 1, 1280, 800).nearSun(sun.centerX(), sun.centerY(), 20) == 0 : "and outshines the sun";
     }
 
     /** The silver edge by moonlight, gold at sunset: brighter than its cloud and behind it, peeking out toward the light. None under a closed sky. */
@@ -125,6 +133,43 @@ public final class CloudsTest {
                 assert edges == (weather == Weather.PARTLY_CLOUDY ? 3 : 0) : edges + " edges in " + weather;
             }
         }
+    }
+
+    /** A cloud drifting before the sun is lit warm and bright the nearer it comes, so it reads as a cloud before a light, not a shape cut out of it. */
+    static void cloudsBeforeTheSunCatchItsWarmLight() {
+        SunPosition day = SunPosition.TYPICAL_DAY;
+        SkyBodyPlace sun = ShowLayout.of(1280, 800).sunAt(day), moon = ShowLayout.of(1280, 800).moon();
+        CloudLight light = light(Weather.CLOUDY, day, 0, 1280, 800);
+        assert light.nearSun(sun.centerX(), sun.centerY(), 20) == 1 && light.nearSun(0, 800, 20) == 0 : "before it, not far off";
+        assert light(Weather.CLOUDY, SunPosition.TYPICAL_NIGHT, 0, 1280, 800).nearSun(moon.centerX(), moon.centerY(), 20) == 0 : "the sun's light, not the moon's";
+        int lit = light.crown(1, 0.1f, 1), plain = light.crown(1, 0.1f, 0);
+        assert red(lit) - blue(lit) > red(plain) - blue(plain) + 20 && Colors.luminance(lit) > Colors.luminance(plain) + 0.05f : "warmer and brighter: " + Integer.toHexString(lit);
+        java.util.Set<Float> steps = new java.util.HashSet<>();
+        float last = 0;
+        for (float x = 0; x <= 1280; x++) {
+            float near = light.nearSun(x, sun.centerY(), 20);
+            assert Math.abs(near - last) < 0.1f : "it comes on smoothly at " + x;
+            steps.add(near);
+            last = near;
+        }
+        assert steps.size() <= 13 : "in a few steps, so the blends are kept: " + steps.size();
+        // Each billow, followed across the sky: where it covers the sun, it is lit warmest.
+        int warmest = Integer.MIN_VALUE, farthest = 0, covering = 0;
+        for (int i = 0; i < billows(Weather.CLOUDY, day, 0).size() && warmest == Integer.MIN_VALUE; i++) {
+            float farthestApart = 0;
+            for (float seconds = 0; seconds < 620; seconds += 5) {
+                PlacedFills.Fill billow = billows(Weather.CLOUDY, day, seconds).get(i);
+                float apart = (float) Math.hypot(billow.x() - sun.centerX(), billow.y() - sun.centerY());
+                int warmth = red(billow.from) - blue(billow.from);
+                if (apart < billow.width() / 3) warmest = Math.max(warmest, warmth);
+                if (apart > farthestApart) {
+                    farthestApart = apart;
+                    farthest = warmth;
+                }
+            }
+            covering = i;
+        }
+        assert warmest > farthest + 15 : "billow " + covering + " warmer before the sun: " + warmest + " against " + farthest;
     }
 
     static void farCloudsAreSmallerPalerAndSlower() {
