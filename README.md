@@ -46,7 +46,8 @@ color moves the hue and leaves the brightness; no color channel drops below 60 %
 cool light leans the color and never replaces it. The legs take the same tint, and so do the sound waves, thought
 bubbles, "z" and music notes drawn in Casita's color. Then the color grows lighter toward the light and darker away
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
-the shade gives it, the blue `#9DB4E0` in the voice skin, so it works for any color, the sleeping grey too. In the
+the shade gives it, the blue `#9DB4E0` in the voice skin, then about 7 % toward the dark of the legs, so it works for
+any color, the sleeping grey and a blue in a blue sky too. In the
 voice skin's warm white the color keeps its brightness within 3 % and only warms a little. The off-white face keeps
 its color, as do the socks, the shoes and the accents with colors of their own; off, Casita is flat and untinted.
 
@@ -168,7 +169,7 @@ warm white; below 15° it warms toward the color of the low sky, most at the hor
 and sunset. By night it is a pale, cool moonlight, about two thirds as strong. Dense clouds, fog, rain, sleet, hail and
 snow make it greyer and fainter, to about 60 % of its strength and to about half in a downpour or a storm; light clouds
 dim it only a little, wind not at all. A flash of lightning makes it bright white for the length of the flash. The
-lit side's lightening follows the light's strength: 8 % on a clear day, about 5 % by night or under dense clouds (about 3 %
+shading follows the light's strength: 8 % each way on a clear day, about 5 % by night or under dense clouds (about 3 %
 with both), about 4 % in a downpour or a storm, and never more than 8 %, not even in a flash. The tint follows the
 scene's brightness too: a clear night lets 60 % of the day's light reach Casita's color, dense clouds about 88 % and a
 downpour or a storm about 86 % (light clouds about 96 %), both together the product, and a flash of lightning brings it

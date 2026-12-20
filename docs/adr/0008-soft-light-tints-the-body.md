@@ -12,7 +12,9 @@ light that fills it, in daylight the blue of the sky (see `docs/research/shading
   and 20 % white, but by no less than 0.6, and then by the scene's brightness (`HouseLight.exposure`). If that leaves
   the house below 72 % of its own color's luminance, it is scaled back up to that.
 - **Shadow side.** The far end of `Shading`'s gradient is the lit color moved 35 % toward itself multiplied by the fill
-  light's color, normalized to its brightest channel (`HouseLight.fill`). It replaces the mix toward the legs' dark.
+  light's color, normalized to its brightest channel (`HouseLight.fill`), and then mixed toward the legs' dark as far
+  as the lit side goes toward white, as before. The fill alone would leave a color in its own hue, a blue in a blue
+  sky, as bright on its shadow side as it is lit; the dark keeps every color shaded.
 - **Exposure and fill.** In the voice skin the exposure is 1 and the fill a cool blue, `#9DB4E0`. In the screensaver
   `SkyLight` sets the exposure to 1 by day, 0.6 by night, blended through twilight, times 1 − 0.18 × the weather's
   overcast, and back to 1 at a flash; the fill is the top of the sky, white at a flash.

@@ -45,12 +45,13 @@ public final class ShadingTest {
     }
 
     static void theLitSideIsLighterAndTheFarSideDarker() {
-        for (int body : new int[] {0xFF336699, CasitaStyle.SLEEPING_BODY_COLOR, 0xFFF0F0F0}) {
+        // A blue in a blue fill too: the fill alone would leave its blue channel, so the far side must still darken.
+        for (int body : new int[] {0xFF336699, CasitaStyle.SLEEPING_BODY_COLOR, 0xFFF0F0F0, 0xFF0000FF, 0xFF2040FF}) {
             CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
             new Shading().fill(recorder, 315, body, light(SkyLight.DAY_STRENGTH), HouseShape.REST);
             String[] call = recorder.calls.get(0).split(" ");
             int lit = (int) Long.parseLong(call[1], 16), far = (int) Long.parseLong(call[2], 16);
-            assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == LightTint.shadow(body, light(SkyLight.DAY_STRENGTH)) : recorder.calls;
+            assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == Shading.farColor(body, light(SkyLight.DAY_STRENGTH)) : recorder.calls;
             assert brightness(lit) > brightness(body) && brightness(far) < brightness(body) : "lighter toward the light, darker away: " + recorder.calls;
         }
     }

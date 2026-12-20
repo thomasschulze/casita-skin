@@ -3,17 +3,19 @@ package io.github.thomasschulze.casita.render;
 
 /**
  * Shades the house's body by a {@link HouseLight}: across the whole body its color, already tinted by the light, grows
- * a little lighter toward the light and leans toward the fill light's color away from it ({@link LightTint#shadow}), so
- * it works for any color the house is painted, the sleeping grey too. The blend runs straight across the body along the
- * light's direction in it, from the body's farthest point toward the light to its farthest point away from it, so it
- * leans and squashes with the house. How far the lit side lightens follows the light's strength: fully by the light of
- * a clear day, less by night and under clouds, never more. Stateless.
+ * a little lighter toward the light and, away from it, leans toward the fill light's color ({@link LightTint#shadow})
+ * and grows a little darker, so it works for any color the house is painted, the sleeping grey too. The blend runs
+ * straight across the body along the light's direction in it, from the body's farthest point toward the light to its
+ * farthest point away from it, so it leans and squashes with the house. How far it lightens and darkens follows the
+ * light's strength: fully by the light of a clear day, less by night and under clouds, never more. Stateless.
  */
 final class Shading {
-    /** How far the lit side is mixed toward white, at the most. */
+    /** How far the lit side is mixed toward white, and the far side toward a deep shadow, at the most. */
     static final float DEPTH = 0.08f;
-    /** The light's strength that lightens the lit side fully: that of a clear day. */
+    /** The light's strength that shades fully: that of a clear day. */
     static final float FULL_AT_STRENGTH = SkyLight.DAY_STRENGTH;
+    /** What the far side is mixed toward: the deep shadow the legs are shaded with. */
+    static final int SHADOW = CasitaStyle.LEG_SHADOW;
     private static final int LIGHT = 0xFFFFFFFF;
     /** For each whole degree of light direction in the body, where the blend starts and ends: from x, y, to x, y. */
     private static final float[] ENDS = ends(CasitaGeometry.HOUSE_POINTS);
@@ -34,10 +36,17 @@ final class Shading {
             i = 0;
         }
         painter.fillOutlineGradient(shape.outline(), ends[i], ends[i + 1], Colors.mix(body, LIGHT, depth),
-                ends[i + 2], ends[i + 3], LightTint.shadow(body, light));
+                ends[i + 2], ends[i + 3], farColor(body, light));
     }
 
-    /** How far {@code light} lightens the house's lit side, 0 to {@link #DEPTH}. */
+    /**
+     * The color at the far end of the blend, on a house showing {@code body} in {@code light}: leaning toward the fill
+     * light's color, then as far toward a deep shadow as the lit side goes toward white, so every color darkens there,
+     * one in the fill's own hue too.
+     */
+    static int farColor(int body, HouseLight light) { return Colors.mix(LightTint.shadow(body, light), SHADOW, depth(light)); }
+
+    /** How far {@code light} shades the house, each way, 0 to {@link #DEPTH}. */
     static float depth(HouseLight light) { return DEPTH * Math.min(1, light.strength() / FULL_AT_STRENGTH); }
 
     /**

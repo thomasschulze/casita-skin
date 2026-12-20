@@ -98,7 +98,7 @@ public final class CasitaRendererTest {
         new CasitaRenderer().draw(recorder, Pose.NEUTRAL, flat.withSoftLight(true), fit, light);
         int lit = LightTint.lit(0xFF112233, light);
         assert recorder.calls.get(0).equals("shaded " + Recorder.hex(Colors.mix(lit, 0xFFFFFFFF, Shading.depth(light))) + " "
-                + Recorder.hex(LightTint.shadow(lit, light))) : "the shaded body first, tinted by the light: " + recorder.calls.get(0);
+                + Recorder.hex(Shading.farColor(lit, light))) : "the shaded body first, tinted by the light: " + recorder.calls.get(0);
         assert recorder.calls.get(1).equals("outline " + Recorder.hex(light.rimColor(lit))) : "then the rim: " + recorder.calls.get(1);
         assert !flat.withSoftLight(true).withSoftLight(false).hasSoftLight() && flat.withSoftLight(false) == flat;
     }
