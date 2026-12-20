@@ -26,8 +26,8 @@ public final class CasitaRenderer {
 
     /**
      * Draws the house with its middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide, leaving out
-     * the room the figure's accents need. The pose's lean, squash and stretch turn around the middle of the floor,
-     * so the house stays planted while it moves. If the style has a soft light, it comes from the top right.
+     * the room the figure's accents need. The pose's lean, bend, squash and stretch turn around the middle of the
+     * floor, so the house stays planted while it moves. If the style has a soft light, it comes from the top right.
      */
     public void draw(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth) {
         paint(painter, pose, style, centerX, centerY, houseWidth, HouseLight.TOP_RIGHT);
@@ -42,11 +42,10 @@ public final class CasitaRenderer {
         if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, style.legColorAt(pose.sleepiness()));
         painter.save();
         frame.enter(painter);
-        HouseShape shape = HouseShape.of(pose);
-        if (style.hasSoftLight()) softLight.fill(painter, frame, shape, body, light);
-        else painter.fillOutline(shape.outline(), body);
-        face.draw(painter, pose, style.featureColor());
-        accents.draw(painter, pose, body, shape);
+        if (style.hasSoftLight()) softLight.fill(painter, frame, body, light);
+        else painter.fillOutline(frame.shape().outline(), body);
+        face.draw(painter, pose, style.featureColor(), frame);
+        accents.draw(painter, pose, body, frame);
         painter.restore();
     }
 }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Pose;
+
 public final class ShadingTest {
     public static void main(String[] args) {
         theBlendRunsAcrossTheWholeHouseTowardTheLight();
@@ -9,22 +11,28 @@ public final class ShadingTest {
         System.out.println("ShadingTest passed");
     }
 
-    /** It starts at the body's farthest point toward the light and ends at its farthest point away, along the light. */
+    /**
+     * It starts at the body's farthest point toward the light and ends at its farthest point away, along the light, the
+     * body standing straight or bent either way.
+     */
     static void theBlendRunsAcrossTheWholeHouseTowardTheLight() {
-        float[] outline = CasitaGeometry.HOUSE_POINTS;
-        for (int degrees = 0; degrees < 360; degrees++) {
-            double r = Math.toRadians(degrees);
-            float dx = (float) Math.cos(r), dy = (float) Math.sin(r);
-            float[] ends = Shading.endsFor(degrees);
-            float from = ends[0] * dx + ends[1] * dy, to = ends[2] * dx + ends[3] * dy;
-            assert Math.abs(ends[0] * dy - ends[1] * dx) < 1e-5f && Math.abs(ends[2] * dy - ends[3] * dx) < 1e-5f : "along the light through the middle, for " + degrees;
-            for (int i = 0; i < outline.length; i += 2) {
-                float along = outline[i] * dx + outline[i + 1] * dy;
-                assert along <= from + 1e-5f && along >= to - 1e-5f : "the whole house lies between the ends, for " + degrees;
+        for (float bend : new float[] {0, 18, -18}) {
+            HouseShape shape = HouseShape.of(Pose.NEUTRAL.toBuilder().bend(bend).build());
+            float[] outline = shape.points();
+            for (int degrees = 0; degrees < 360; degrees++) {
+                double r = Math.toRadians(degrees);
+                float dx = (float) Math.cos(r), dy = (float) Math.sin(r);
+                float[] ends = Shading.endsFor(shape, degrees);
+                float from = ends[0] * dx + ends[1] * dy, to = ends[2] * dx + ends[3] * dy;
+                assert Math.abs(ends[0] * dy - ends[1] * dx) < 1e-5f && Math.abs(ends[2] * dy - ends[3] * dx) < 1e-5f : "along the light through the middle, for " + degrees;
+                for (int i = 0; i < outline.length; i += 2) {
+                    float along = outline[i] * dx + outline[i + 1] * dy;
+                    assert along <= from + 1e-5f && along >= to - 1e-5f : "the whole house lies between the ends, for " + degrees + " bent " + bend;
+                }
+                assert from - to > 0.9f : "across the whole house, for " + degrees + ": " + (from - to);
             }
-            assert from - to > 0.9f : "across the whole house, for " + degrees + ": " + (from - to);
         }
-        float[] fromTopRight = Shading.endsFor(315);
+        float[] fromTopRight = Shading.endsFor(HouseShape.REST, 315);
         assert fromTopRight[0] > 0 && fromTopRight[1] < 0 && fromTopRight[2] < 0 && fromTopRight[3] > 0 : "lit at the top right, dark at the bottom left";
     }
 

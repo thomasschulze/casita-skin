@@ -11,6 +11,7 @@ public final class PoseSmootherTest {
         theLeanEasesOutOfItsOldPoseAndIntoTheNew();
         theLeanSettlesWithoutOvershootAtAnyFrameRate();
         resetForgetsTheLeansSpeed();
+        theBendRidesTheLeansSpring();
         System.out.println("PoseSmootherTest passed");
     }
 
@@ -90,6 +91,22 @@ public final class PoseSmootherTest {
         smoother.follow(still, FRAME);
         smoother.follow(still = new Pose.Builder().tilt(3), FRAME);
         assert still.tilt() == 3 : "taken as it is, and no speed carried over: " + still.tilt();
+    }
+
+    /** The bend is a lean along a curve: it gathers speed and settles exactly as the lean does, and forgets it on reset. */
+    static void theBendRidesTheLeansSpring() {
+        PoseSmoother smoother = new PoseSmoother();
+        smoother.follow(new Pose.Builder(), FRAME);
+        for (int frame = 0; frame < 40; frame++) {
+            Pose.Builder pose = new Pose.Builder().tilt(10).bend(10);
+            smoother.follow(pose, FRAME);
+            assert pose.bend() == pose.tilt() : "frame " + frame + ": bend " + pose.bend() + ", tilt " + pose.tilt();
+        }
+        smoother.reset();
+        Pose.Builder still = new Pose.Builder().bend(-4);
+        smoother.follow(still, FRAME);
+        smoother.follow(still = new Pose.Builder().bend(-4), FRAME);
+        assert still.bend() == -4 : "taken as it is after a reset: " + still.bend();
     }
 
     /** A target with every eased part moved: tilt 10, look 1, eyes half as large again, a 10 % stretch, lifted, fully asleep. */

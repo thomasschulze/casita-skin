@@ -2,19 +2,18 @@
 package io.github.thomasschulze.casita.render;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * The thin rim of light on the side of the house's body a {@link HouseLight} comes from. Over the body it lays a
- * crescent: the stretch of the outline that faces the light, and inside it the same stretch moved straight in, by
- * more the more squarely each point faces the light, up to the rim's width. So the rim is widest where the edge faces
- * the light straight on, thins out where the edge turns away and is gone on the far side, and it never reaches past
- * the silhouette. The crescent depends only on the light's direction in the body and the house's shape, its roof
- * drag included, so one is made for each whole degree and {@link HouseShape}, the first time it is needed, and kept:
- * all of the resting house's, and the last {@link #DRAGGED_KEPT} of the dragged ones, which come and go with the
- * motion, so a kiosk that shows the house for weeks does not gather them without end. Main thread only.
+ * crescent: the stretch of the outline that faces the light, and inside it the same stretch moved straight in, by more
+ * the more squarely each point faces the light, up to the rim's width. So the rim is widest where the edge faces the
+ * light straight on, thins out where the edge turns away and is gone on the far side, and it never reaches past the
+ * silhouette. The crescent depends only on the light's direction in the body and the house's shape, its roof drag,
+ * bend and bowed walls included, so one is made for each whole degree and {@link HouseShape}, the first time it is
+ * needed, and kept: all of the resting house's, and the last {@link #DRAGGED_KEPT} of the moved ones, which come and
+ * go with the motion, so a kiosk that shows the house for weeks does not gather them without end. Main thread only.
  */
 final class RimLight {
     /** How wide the rim is at its widest, in house widths. */
@@ -30,9 +29,7 @@ final class RimLight {
     /** The resting house's crescents, by degree. */
     private final Outline[] resting = new Outline[360];
     /** The dragged shapes' crescents, by shape and degree, the least recently drawn going first when there are too many. */
-    private final Map<Integer, Outline> dragged = new LinkedHashMap<Integer, Outline>(2 * DRAGGED_KEPT, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Integer, Outline> eldest) { return size() > DRAGGED_KEPT; }
-    };
+    private final Map<Long, Outline> dragged = new KeptMap<Long, Outline>(DRAGGED_KEPT);
 
     /**
      * Lays the rim over the house's body, already filled in {@code shape} and entered (see {@link BodyFrame#enter}),
@@ -48,7 +45,7 @@ final class RimLight {
             if (resting[degrees] == null) resting[degrees] = Outline.polygon(crescent(degrees));
             return resting[degrees];
         }
-        Integer key = shape.index() * 360 + degrees;
+        Long key = shape.key() * 360L + degrees;
         Outline outline = dragged.get(key);
         if (outline == null) {
             outline = Outline.polygon(crescent(shape.points(), degrees));

@@ -1,34 +1,37 @@
 # How Casita moves
 
-Casita is a rigid house drawn in code, so it has none of a drawn character's freedom to bend. What it has is a lean, a
-squash or stretch, an offset, its eyes and its mouth, all set per frame in a `Pose`. This page says how the classic
-principles of character animation map onto those few controls, where each lives in
+Casita is a house drawn in code. It moves with a lean, a bend along its spine, a squash or stretch that bows its walls,
+an offset, its eyes and its mouth, all set per frame in a `Pose`. This page says how the classic principles of
+character animation map onto those few controls, where each lives in
 `src/io/github/thomasschulze/casita/animation/`, and which test holds it in place. The sources, with how far each could be
-checked, are in [research/animation-principles.md](research/animation-principles.md); the decisions with their
-trade-offs are in [adr/](adr/).
+checked, are in [research/animation-principles.md](research/animation-principles.md) and
+[research/bending-body.md](research/bending-body.md); the decisions with their trade-offs are in [adr/](adr/).
 
 ## The layers of a frame
 
 1. **Gesture** (one per `Phase`): the pose the house moves toward, read off the clock (ADR 0001).
 2. **`PoseSmoother`**: eases from the last frame's pose toward it. The eyes lead, the face follows, the body follows the
-   face, the sleepy grey settles last (overlapping action). The lean and the sideways slide ride a critically damped
-   spring, so they ease out of the old pose as well as into the new (ADR 0002).
+   face, the sleepy grey settles last (overlapping action). The lean, the bend and the sideways slide ride a critically
+   damped spring, so they ease out of the old pose as well as into the new (ADR 0002).
 3. **Blinks**, the `Blinker`'s and the gesture's own, which `GestureBlink` plays to their end across a change of phase
    (ADR 0005), then the **hop** and the **perk-up**, laid over the eased pose so none of them lingers.
 4. In the screensaver, the **act** shapes the pose after that, then the weather's **mood**.
-5. The renderer adds the **roof drag**, a spring on the roof's tip driven by the finished pose (follow-through).
+5. The renderer adds the **roof drag**, a spring on the roof's tip driven by the finished pose (follow-through). It then
+   bends the outline along the spine, bows the walls by the squash, and carries the face and the accents on the body
+   along the bend (ADR 0006, ADR 0007).
 
 ## Principle by principle
 
 | Principle | In Casita | Guarded by |
 | --- | --- | --- |
-| Squash and stretch, keeping the volume | `Pose.Builder.squashOrStretch`; every act and mood uses it, with uniform scales only where listed (ADR 0003) | `HopTest.keepsItsAreaThroughout`, `ActAreaTest`, `WeatherMoodTest.moodsKeepTheArea` |
+| Squash and stretch, keeping the volume | `Pose.Builder.squashOrStretch`; every act and mood uses it, with uniform scales only where listed (ADR 0003). A squash past 3 % bows each wall out up to 0.03 house widths at its middle, and the house is drawn that much lower to keep its area (ADR 0007) | `HopTest.keepsItsAreaThroughout`, `ActAreaTest`, `WeatherMoodTest.moodsKeepTheArea`, `WallBulgeTest`, `HouseShapeTest.aBentOrBowedHouseKeepsItsAreaAndItsFloor` |
+| A curved line of action | `Pose.bend`, up to 20° at the tip: the house curves along its spine, its floor planted and its area kept exactly. Listening curls 10° toward the speaker, thinking sways 6°, sleeping droops 6°, idle sways 2.5° over 15.5 s; the wow, yawn and sneeze arch and curl (ADR 0006) | `BentAxisTest`, `HouseShapeTest`, `CasitaAnimatorTest.theBodyBendsWithEachGesture`, `CasitaRendererTest.theFaceRidesTheBend` |
 | Anticipation | `Hop`'s crouch, `Nod`'s lift before the dip, `SneezeAct`'s 1.5 s breath before a 120 ms snap, `WowAct`'s forward dip, `FlipAct`'s crouch held until take-off | `HopTest.springsFromTheCrouchStraightIntoTheStretch`, `FlipActTest.staysCrouchedUntilItTakesOff` |
 | Timing and holds for impact | `Hop` and `FlipAct` hold the deepest landing squash about 40 ms before letting go | `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash` |
 | Slow in and slow out | `Easing.smooth` and `Easing.keyed` in the acts; the spring in `PoseSmoother` | `EasingTest.keyedEasesFromKeyToKey`, `PoseSmootherTest.theLeanEasesOutOfItsOldPoseAndIntoTheNew` |
 | Follow-through: overshoot and settle | `Easing.backOut` (10 % past at 58 % of the way) on the wow's eyes and the perk-up's swing back; `Easing.settle` for the wobble after a landing or a sneeze; the roof drag (ADR 0004) | `EasingTest`, `WowActTest`, `PerkUpTest`, `RoofDragTest` |
 | Overlapping action | `PoseSmoother`'s staggered rates: eyes 90 % in about 0.09 s, face 0.13 s, body 0.19 s, grey 0.36 s | `PoseSmootherTest.theEyesLeadTheBodyFollowsAndTheGreySettlesLast` |
-| Staging and silhouette | each act's key pose changes the outline: a lean, a squash, an offset; the somersault turns near the top of its jump and lands upright, inside the figure's room | `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault and board tricks) |
+| Staging and silhouette | each act's key pose changes the outline: a lean, a bend, a squash, an offset; the somersault turns near the top of its jump and lands upright, inside the figure's room | `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault and board tricks), `bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit` |
 | Eyes: saccades | `Glance` rests 0.6 to 3 s, then darts in 30 ms for a small step, up to 80 ms from one side to the other; through the eyes' easing that shows as 0.10 to 0.13 s | `GlanceTest.restsThenDarts`, `GlanceTest.dartsTakeLongerTheFurtherTheyGo` |
 | Eyes: blinks | `Blinker` shuts in 55 ms and opens in 105 ms every 2.5 to 6 s; `Glance` adds a blink to about half its large darts, for 12 to 20 a minute in all | `BlinkerTest`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts`, `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart` |
 | The moving hold | breath, sway and the wandering eyes keep every gesture alive at rest | `CasitaAnimatorTest.breathesSmoothlyAfterWeeks` |
@@ -36,7 +39,10 @@ trade-offs are in [adr/](adr/).
 
 ## Rules for new motion
 
-- **Squash with `squashOrStretch`.** A uniform scale goes on the list in `ActAreaTest` with its reason.
+- **Squash with `squashOrStretch`.** A uniform scale goes on the list in `ActAreaTest` with its reason. The walls bow
+  by themselves.
+- **Curve a big lean.** Give most of it to `bend` and keep a little `tilt`, so the line of action curves and the floor
+  stays nearer flat. Add to `pose.bend()` in an act, as with the lean.
 - **Give a big action a wind-up in proportion**, and keep the wind-up through to the release; let it go at the release,
   not before.
 - **Hold an impact for two or three frames** (33 to 50 ms) before the recovery.
@@ -49,7 +55,10 @@ trade-offs are in [adr/](adr/).
 
 ## Not done yet
 
-The research ranks a few more practices that are not in the code: smooth noise on the period and depth of the idle
+The bending-body research ranks more that is not built: a follow-through spring that drives the bend, so the top trails
+the body's motion and passes through an S; a curvature profile, so the lower body can bend more than the top; smears on
+fast motion; and S curves for the dance and the board. The principles research ranks a few more practices that are not
+in the code: smooth noise on the period and depth of the idle
 loops so they do not repeat exactly, a lean that follows a large dart of the eyes, curved paths where an act moves x and
 y with one curve (the sneeze), a parabolic rather than half-sine jump, and a silhouette check of every act's key poses.
 Two deeper changes would remove special cases that are there now: laying fast, voice- or clock-driven effects (darts,

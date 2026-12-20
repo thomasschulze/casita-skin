@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
-/** "Ah... ah... choo!": leans back breathing in with a rising "ah", sneezes forward with eyes squeezed, shakes it off. */
+/**
+ * "Ah... ah... choo!": arches back breathing in with a rising "ah", whips its top forward in the sneeze with eyes
+ * squeezed, shakes it off.
+ */
 final class SneezeAct implements Act {
     static final long INHALE_MS = 1500;
     static final long SNEEZE_AT_MS = 1700;
@@ -16,7 +19,8 @@ final class SneezeAct implements Act {
         float sneeze = Easing.bump((ms - SNEEZE_AT_MS) / (float) SNEEZE_MS);
         float shake = Easing.settle(ms - SNEEZE_AT_MS - SNEEZE_MS, 4, 0.18f, 900);
 
-        pose.tilt(pose.tilt() - 7 * inhale + tremble + 12 * sneeze + shake);
+        pose.tilt(pose.tilt() - 3 * inhale + tremble + 5 * sneeze + shake);
+        pose.bend(pose.bend() - 9 * inhale + 14 * sneeze);
         pose.offset(pose.offsetX() + 0.05f * sneeze, pose.offsetY() + 0.02f * sneeze);
         pose.squashOrStretch(0.06f * inhale - 0.10f * sneeze);
         pose.look(Easing.mix(pose.lookX(), 0, inhale), Easing.mix(pose.lookY(), -0.5f, inhale));

@@ -14,3 +14,5 @@ voice-driven swell and breath.
   is not on its list.
 - Keeping the area makes a stretch slimmer than the old independent scales did. The amounts were trimmed (wow 7 %,
   yawn 8 %, ponder 6 %) so the widths stay close to before.
+- The walls' bow on a squash (ADR 0007) and the bend (ADR 0006) keep the area too, so the drawn area matches what
+  `ActAreaTest` measures from the scales.

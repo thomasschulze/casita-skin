@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * "Wow!": the house dips forward for an instant with its eyes narrowed, as if to take it in, then a quick gasp jerks it
- * back and up in a little hop, it stands tall with huge eyes and a round open mouth while glints burst out around the
+ * back and up in a little hop, its top whipping back further than its floor, it stands tall with huge eyes and a round open mouth while glints burst out around the
  * roof, and settles back with a happy smile. The eyes and the stretch pop a little past their size as the gasp comes,
  * and settle back onto it.
  */
@@ -36,7 +36,8 @@ final class WowAct implements Act {
         float dip = Easing.bump((ms - (GASP_AT_MS - DIP_MS)) / (float) DIP_MS);
 
         Hop.shape(sinceGasp, pose);
-        pose.tilt(pose.tilt() + 3 * dip - 6 * jerk + Easing.settle(sinceGasp - AMAZED_MS + 300, 2, 0.32f, 700));
+        pose.tilt(pose.tilt() + 3 * dip - 2 * jerk + Easing.settle(sinceGasp - AMAZED_MS + 300, 2, 0.32f, 700));
+        pose.bend(pose.bend() + 2 * dip - 12 * jerk);
         pose.offset(pose.offsetX(), pose.offsetY() + 0.012f * dip);
         pose.squashOrStretch(0.07f * pop);
         pose.look(Easing.mix(pose.lookX(), 0, amazed), Easing.mix(pose.lookY(), -0.15f, amazed));

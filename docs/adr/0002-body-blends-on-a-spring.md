@@ -1,8 +1,8 @@
-# The lean and the sideways slide blend on a spring; the squash and the lift do not
+# The lean, the bend and the sideways slide blend on a spring; the squash and the lift do not
 
 `PoseSmoother` used to ease every part with a first-order exponential, which starts each blend at full speed: a change
 of phase jerked the house into motion. Animation's slow in and slow out asks for a start that gathers speed as well as
-an arrival that slows, so the lean (`tilt`) and the sideways offset now follow a critically damped spring, updated with
+an arrival that slows, so the lean (`tilt`), the bend (`bend`, ADR 0006) and the sideways offset now follow a critically damped spring, updated with
 its exact solution so that 30 and 60 frames a second agree. It reaches 90 % of a new target in about 0.19 s, like the
 old body rate, and being critically damped it does not swing past a new target, which matters for the glide aside for a
 result panel. The squash and the offset up and down keep the first-order body rate: the speaking bounce, the nod and the
@@ -12,9 +12,10 @@ sleepy grey stay first-order too: a dart of the eyes should snap, not wind up.
 
 ## Consequences
 
-- The speaking nod drives both the lean (2°) and the lift. Its lean rides the spring and trails its dip by about
-  25 ms at the nod's speed. That is small at 2°; if it ever shows, lay the nod over the pose after the smoother, as
-  the hop is, rather than giving up the spring.
+- The speaking nod drives both the bend (4°, ADR 0006) and the lift. Its bend rides the spring and trails its dip by
+  about 25 ms at the nod's speed. If that ever shows, lay the nod over the pose after the smoother, as the hop is,
+  rather than giving up the spring.
+- The bend has its own spring, with the same constants as the lean's, so the two arrive together.
 
 ## Considered options
 

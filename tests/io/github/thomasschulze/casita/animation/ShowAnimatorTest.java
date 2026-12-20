@@ -291,7 +291,7 @@ public final class ShowAnimatorTest {
                 : "dips forward with narrowed eyes before the gasp: " + dipping.tilt() + ", " + dipping.eyeOpenness();
         Pose.Builder gasping = new Pose.Builder();
         new WowAct().shape(WowAct.GASP_AT_MS + 150, gasping);
-        assert gasping.tilt() < -3 : "then the gasp jerks it back: " + gasping.tilt();
+        assert gasping.bend() < -8 && gasping.tilt() < -1 : "then the gasp whips its top back: " + gasping.bend() + ", " + gasping.tilt();
         assert Trick.WOW.settingsKey().equals("actWow") && !Trick.WOW.playsDuringNightRest();
     }
 

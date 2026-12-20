@@ -2,13 +2,15 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * Listening: wide eyes and a happy smile, the house leans an ear toward the speaker, sound waves beside it pulse
- * with the voice and the whole house swells a little when the voice is loud.
+ * Listening: wide eyes and a happy smile, the house curls an ear toward the speaker, bending over more than it leans,
+ * sound waves beside it pulse with the voice and the whole house swells a little when the voice is loud.
  */
 final class ListeningGesture implements Gesture {
     @Override public void shape(Moment m, Pose.Builder out) {
         float swell = 0.05f * m.level;
-        out.tilt(-7 + 1.5f * Easing.wave(m.seconds, 2.2f))
+        float sway = Easing.wave(m.seconds, 2.2f);
+        out.tilt(-3 + 0.5f * sway)
+                .bend(-10 + 1.5f * sway)
                 .offset(0, -0.012f * m.level)
                 .scale(1 + swell, 1 + swell)
                 .eyeSize(1.18f)

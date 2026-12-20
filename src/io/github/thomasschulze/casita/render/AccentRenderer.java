@@ -15,7 +15,9 @@ import io.github.thomasschulze.casita.animation.Pose;
  * stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
  * music notes, which rise about 0.009 house widths above it just before each third of their cycle: they play only in
  * the screensaver, which has room around the figure. What hangs on the roof, the thought bubbles, steam, glints and
- * the bulb, moves with its tip as the roof drags (see {@link HouseShape}); the rest stays put.
+ * the bulb, moves with its tip as the roof drags and the body bends (see {@link HouseShape}). What sits on the body,
+ * the sound waves at its walls, the tear and the drop of sweat, rides the bend with it (see {@link BodyFrame#enterAt});
+ * the rest stays put.
  */
 final class AccentRenderer {
     /** Thought bubbles from the roof up and to the right: x, y and radius, as on the ESP32-S3-Box casita. */
@@ -50,9 +52,10 @@ final class AccentRenderer {
             new float[] {0, -1.25f, 0.8f, 0.2f, 0, 1, -0.8f, 0.2f},
             new float[] {0.08f, 0.6f, 0.75f, 0.6f});
 
-    /** Draws the accents of {@code pose} in the body, already entered, around the house in {@code shape}. */
-    void draw(Painter painter, Pose pose, int color, HouseShape shape) {
-        if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color);
+    /** Draws the accents of {@code pose} in the body {@code frame}, already entered, around the house. */
+    void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
+        HouseShape shape = frame.shape();
+        if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color, frame);
         if (pose.thoughts().showing() && onRoof(painter, shape)) {
             drawThoughts(painter, pose.thoughts(), color);
             offRoof(painter, shape);
@@ -60,12 +63,12 @@ final class AccentRenderer {
         if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
         if (pose.notes().showing()) drawNotes(painter, pose.notes(), color);
         if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
-        if (pose.tear().showing()) drawTear(painter, pose);
+        if (pose.tear().showing()) drawTear(painter, pose, frame);
         if (pose.steam().showing() && onRoof(painter, shape)) {
             drawSteam(painter, pose.steam());
             offRoof(painter, shape);
         }
-        if (pose.sweat().showing()) drawSweat(painter, pose.sweat());
+        if (pose.sweat().showing()) drawSweat(painter, pose.sweat(), frame);
         if (pose.sparkles().showing() && onRoof(painter, shape)) {
             drawSparkles(painter, pose.sparkles());
             offRoof(painter, shape);
@@ -90,18 +93,18 @@ final class AccentRenderer {
     }
 
     /** Ripples leave both walls and fade as they spread; a louder voice makes them stronger. */
-    private void drawSoundWaves(Painter painter, Pose pose, int color) {
+    private void drawSoundWaves(Painter painter, Pose pose, int color, BodyFrame frame) {
         float strength = pose.soundWaves().visibility() * (0.3f + 0.7f * clamp01(pose.soundLevel()));
-        for (int ring = 0; ring < WAVE_RINGS; ring++) {
-            float progress = fraction(pose.soundWaves().cycle() + ring / (float) WAVE_RINGS);
-            float radius = 0.08f + 0.24f * progress;
-            int ringColor = Colors.fade(color, strength * bump(progress));
-            for (int side = -1; side <= 1; side += 2) {
-                float cx = side * (CasitaGeometry.HALF_WIDTH - 0.02f);
-                float cy = 0.17f;
-                float start = side > 0 ? -35 : 145;
+        for (int side = -1; side <= 1; side += 2) {
+            float cx = side * (CasitaGeometry.HALF_WIDTH - 0.02f), cy = 0.17f, start = side > 0 ? -35 : 145;
+            frame.enterAt(painter, cx, cy);
+            for (int ring = 0; ring < WAVE_RINGS; ring++) {
+                float progress = fraction(pose.soundWaves().cycle() + ring / (float) WAVE_RINGS);
+                float radius = 0.08f + 0.24f * progress;
+                int ringColor = Colors.fade(color, strength * bump(progress));
                 painter.strokeArc(cx - radius, cy - radius, cx + radius, cy + radius, start, 70, 0.035f, ringColor);
             }
+            frame.leaveAt(painter);
         }
     }
 
@@ -148,7 +151,7 @@ final class AccentRenderer {
     }
 
     /** A tear wells up under the left eye, runs down the wall and fades before the floor. */
-    private void drawTear(Painter painter, Pose pose) {
+    private void drawTear(Painter painter, Pose pose, BodyFrame frame) {
         float p = clamp01(pose.tear().cycle());
         float well = clamp01(p / 0.25f), run = clamp01((p - 0.25f) / 0.65f), fade = 1 - clamp01((p - 0.85f) / 0.15f);
         if (pose.tear().visibility() * fade <= 0.01f) return;
@@ -157,7 +160,9 @@ final class AccentRenderer {
         float from = CasitaGeometry.EYE_Y + 0.03f * pose.lookY() + CasitaGeometry.EYE_RADIUS * pose.eyeSize() * 0.7f + 0.03f;
         float y = from + (0.4f - from) * run * run;
         float half = 0.05f * (0.4f + 0.6f * well);
+        frame.enterAt(painter, x, y);
         stamp(painter, TEAR, x, y, half, Colors.fade(CasitaStyle.TEAR_COLOR, pose.tear().visibility() * fade));
+        frame.leaveAt(painter);
     }
 
     /** Fills a shape drawn one unit either side of its middle, with its middle at {@code x}, {@code y} and {@code half} units across. */
@@ -181,13 +186,15 @@ final class AccentRenderer {
     }
 
     /** A drop of sweat wells up under the right of the roof, runs down the wall and fades before the floor. */
-    private void drawSweat(Painter painter, Accent sweat) {
+    private void drawSweat(Painter painter, Accent sweat, BodyFrame frame) {
         float p = clamp01(sweat.cycle());
         float well = clamp01(p / 0.2f), run = clamp01((p - 0.2f) / 0.7f), fade = 1 - clamp01((p - 0.8f) / 0.2f);
         if (sweat.visibility() * fade <= 0.01f) return;
         float x = 0.36f + 0.02f * run, y = -0.03f + 0.38f * run * run;
         float half = 0.06f * (0.4f + 0.6f * well);
+        frame.enterAt(painter, x, y);
         stamp(painter, TEAR, x, y, half, Colors.fade(CasitaStyle.TEAR_COLOR, sweat.visibility() * fade));
+        frame.leaveAt(painter);
     }
 
     /** Soft puffs of steam rise from the roof's tip, swaying, growing and fading. */

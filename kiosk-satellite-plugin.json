@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "casita-skin",
   "name": "Casita",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
@@ -32,7 +32,7 @@
       "type": "boolean",
       "title": "Gestures",
       "default": true,
-      "description": "In the voice skin: hopping on wake-up and at a follow-up question, tilting, swaying, nodding, breathing and the roof lagging behind fast moves. When off, only the eyes, mouth, thought bubbles, sound waves and \"z\" move. The screensaver has its own switches."
+      "description": "In the voice skin: hopping on wake-up and at a follow-up question, tilting, bending, swaying, nodding, breathing and the roof lagging behind fast moves. When off, only the eyes, mouth, thought bubbles, sound waves and \"z\" move. The screensaver has its own switches."
     },
     {
       "key": "softLight",

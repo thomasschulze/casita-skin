@@ -11,10 +11,11 @@ final class SoftLight {
     private final RimLight rim = new RimLight();
 
     /**
-     * Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), in {@code shape}, painted {@code body}
-     * and lit by {@code light}.
+     * Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), painted {@code body} and lit by
+     * {@code light}.
      */
-    void fill(Painter painter, BodyFrame frame, HouseShape shape, int body, HouseLight light) {
+    void fill(Painter painter, BodyFrame frame, int body, HouseLight light) {
+        HouseShape shape = frame.shape();
         int degrees = degreesInBody(frame, light);
         if (degrees < 0) {
             painter.fillOutline(shape.outline(), body);

@@ -26,6 +26,7 @@ public final class CasitaAnimatorTest {
         aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart();
         thinkingShowsBubblesAndHmm();
         sleepingIsGreyWithClosedEyes();
+        theBodyBendsWithEachGesture();
         gesturesOffStillsTheBody();
         sameSeedSamePoses();
         askingTwiceAdvancesNothing();
@@ -46,7 +47,8 @@ public final class CasitaAnimatorTest {
         assert widest > 1.03f : "it squashes: " + widest;
         Pose after = run(animator, 1600, 600, 60, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
         assert Math.abs(after.offsetY()) < 0.02f : after.offsetY();
-        assert after.soundWaves().visibility() > 0.9f && after.eyeSize() > 1.1f && after.tilt() < -4;
+        assert after.soundWaves().visibility() > 0.9f && after.eyeSize() > 1.1f
+                && after.bend() < -7 && after.tilt() < -2 : "curls an ear toward the speaker: " + after.bend() + ", " + after.tilt();
         // Listening on to thinking is no wake-up: no second hop.
         float lowestThinking = 0;
         for (long ms = 2216; ms < 2700; ms += 16) lowestThinking = Math.min(lowestThinking, animator.poseAt(ms, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL).offsetY());
@@ -226,6 +228,32 @@ public final class CasitaAnimatorTest {
         assert pose.lookX() > 0.4f && pose.lookY() < -0.4f : "looks up and to the right";
     }
 
+    /**
+     * Awake, the body bends a little from side to side over a long sway; thinking it sways further, bending more than it
+     * leans; asleep its top droops to the left.
+     */
+    static void theBodyBendsWithEachGesture() {
+        float least = 0, most = 0;
+        CasitaAnimator idle = new CasitaAnimator(new Random(3));
+        for (long ms = 0; ms < 20_000; ms += 16) {
+            float bend = idle.poseAt(ms, Phase.IDLE).bend();
+            least = Math.min(least, bend);
+            most = Math.max(most, bend);
+        }
+        assert least < -2 && most > 2 && least >= -IdleGesture.SWAY_BEND - 0.01f && most <= IdleGesture.SWAY_BEND + 0.01f
+                : "a gentle sway both ways: " + least + " to " + most;
+        float widest = 0;
+        CasitaAnimator thinking = new CasitaAnimator(new Random(3));
+        for (long ms = 0; ms < 6000; ms += 16) {
+            Pose pose = thinking.poseAt(ms, Phase.THINKING);
+            if (Math.abs(pose.bend()) > Math.abs(widest)) widest = pose.bend();
+            assert Math.abs(pose.bend()) >= 3 * Math.abs(pose.tilt()) : "bends more than it leans: " + pose.bend() + ", " + pose.tilt();
+        }
+        assert Math.abs(widest) > 5 : "thinking sways its top: " + widest;
+        Pose asleep = run(new CasitaAnimator(new Random(3)), 0, 3000, 60, Phase.SLEEPING, 0, MouthDrive.VOICE_LEVEL);
+        assert asleep.bend() < -5 && Math.abs(asleep.tilt()) < 1 : "its top droops: " + asleep.bend() + ", " + asleep.tilt();
+    }
+
     static void sleepingIsGreyWithClosedEyes() {
         Pose pose = run(new CasitaAnimator(new Random(7)), 0, 1500, 60, Phase.SLEEPING, 0, MouthDrive.VOICE_LEVEL);
         assert pose.sleepiness() > 0.95f && pose.eyeOpenness() < 0.05f && pose.snore().visibility() > 0.95f;
@@ -238,7 +266,7 @@ public final class CasitaAnimatorTest {
         run(animator, 0, 300, 60, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL);
         for (long ms = 316; ms < 3000; ms += 16) {
             Pose pose = animator.poseAt(ms, ms < 1500 ? Phase.LISTENING : Phase.SPEAKING, 0.8f, MouthDrive.VOICE_LEVEL);
-            assert Math.abs(pose.tilt()) < 1e-3f && Math.abs(pose.offsetY()) < 1e-3f && Math.abs(pose.scaleY() - 1) < 1e-3f : ms;
+            assert Math.abs(pose.tilt()) < 1e-3f && Math.abs(pose.bend()) < 1e-3f && Math.abs(pose.offsetY()) < 1e-3f && Math.abs(pose.scaleY() - 1) < 1e-3f : ms;
         }
         assert animator.poseAt(3016, Phase.SPEAKING, 0.8f, MouthDrive.VOICE_LEVEL).mouthOpenness() > 0.5f : "the mouth still talks";
     }
