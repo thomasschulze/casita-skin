@@ -28,13 +28,13 @@ final class Shading {
      * How far the sheen reaches across the blend at its full, as a share of the way; a fainter one keeps nearer the light.
      * Its last stretch is so faint that it shows strongly on about a quarter of the house only (see {@link #sheenFade}).
      */
-    static final float SHEEN_REACH = 0.6f;
+    private static final float SHEEN_REACH = 0.6f;
     /** How much of a full sheen lies over a cool color at the far point toward the light. */
-    static final float SHEEN_OPACITY = 0.85f;
+    private static final float SHEEN_OPACITY = 0.85f;
     /** The pale rose the sheen's color turns to where it is faint, at its reach and while it comes and goes. */
-    static final int SHEEN_EDGE = 0xFFFFB4BA;
+    private static final int SHEEN_EDGE = 0xFFFFB4BA;
     /** How much of the sheen a color without any blue or green takes: a red, an orange, a yellow, a grey. */
-    static final float WARM_SHEEN_SHARE = 0.15f;
+    private static final float WARM_SHEEN_SHARE = 0.15f;
     /**
      * Into how many pieces the sheen's reach at its full is cut, each a straight blend: fine enough that no corner shows,
      * a fainter, shorter sheen too. The pieces stay where they are, so a sheen that comes and goes changes only colors.

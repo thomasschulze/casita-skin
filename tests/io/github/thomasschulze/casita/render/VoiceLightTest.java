@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.green;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
+
 import io.github.thomasschulze.casita.animation.SunPosition;
 
 public final class VoiceLightTest {
@@ -43,7 +48,7 @@ public final class VoiceLightTest {
         assert warmth(SunPosition.setting(6)) > noon && warmth(SunPosition.setting(0)) > noon + 60 : "warmer at sunset: " + warmth(SunPosition.setting(0));
         assert warmth(SunPosition.setting(-6)) > noon + 20 && warmth(SunPosition.setting(-6)) > night + 60 : "an ember at dusk: " + warmth(SunPosition.setting(-6));
         int dawn = VoiceLight.at(SunPosition.rising(-6)).color();
-        assert channel(dawn, 16) > channel(dawn, 0) && channel(dawn, 0) > channel(dawn, 8) : "rose at dawn: " + Integer.toHexString(dawn);
+        assert red(dawn) > blue(dawn) && blue(dawn) > green(dawn) : "rose at dawn: " + Integer.toHexString(dawn);
         assert warmth(SunPosition.rising(-6)) < warmth(SunPosition.setting(-6)) : "cooler than the evening";
     }
 
@@ -86,7 +91,7 @@ public final class VoiceLightTest {
     }
 
     /** How far from red toward yellow, in degrees, a warm color's hue lies. */
-    private static float hue(int warm) { return 60f * (channel(warm, 8) - channel(warm, 0)) / (channel(warm, 16) - channel(warm, 0)); }
+    private static float hue(int warm) { return 60f * (green(warm) - blue(warm)) / (red(warm) - blue(warm)); }
 
     static void itDimsAndCoolsByNight() {
         HouseLight day = VoiceLight.at(SunPosition.TYPICAL_DAY), dusk = VoiceLight.at(SunPosition.setting(-4)), night = VoiceLight.at(SunPosition.TYPICAL_NIGHT);
@@ -117,9 +122,9 @@ public final class VoiceLightTest {
                 SunPosition sun = SunPosition.of(degrees, rising);
                 for (int body : BODIES) assert Colors.luminance(lit(body, sun)) >= 0.715f * Colors.luminance(body) : "never darker than its floor at " + sun;
                 int blue = lit(BODIES[0], sun), red = lit(BODIES[1], sun), yellow = lit(BODIES[2], sun);
-                assert Math.min(channel(blue, 8), channel(blue, 0)) > 4 * channel(blue, 16) : Integer.toHexString(blue) + " at " + sun;
-                assert channel(red, 16) > 2 * channel(red, 8) : Integer.toHexString(red) + " at " + sun;
-                assert channel(yellow, 8) > 0.5f * channel(yellow, 16) && channel(yellow, 8) > 3 * channel(yellow, 0) : Integer.toHexString(yellow) + " at " + sun;
+                assert Math.min(green(blue), blue(blue)) > 4 * red(blue) : Integer.toHexString(blue) + " at " + sun;
+                assert red(red) > 2 * green(red) : Integer.toHexString(red) + " at " + sun;
+                assert green(yellow) > 0.5f * red(yellow) && green(yellow) > 3 * blue(yellow) : Integer.toHexString(yellow) + " at " + sun;
             }
         }
     }
@@ -151,13 +156,6 @@ public final class VoiceLightTest {
     }
 
     private static int warmth(SunPosition sun) { return SkyLightTest.warmth(VoiceLight.at(sun).color()); }
-
-    /** How far two colors are apart, their channels' differences added up. */
-    private static int apart(int a, int b) {
-        int sum = 0;
-        for (int shift = 0; shift <= 16; shift += 8) sum += Math.abs(channel(a, shift) - channel(b, shift));
-        return sum;
-    }
 
     private static int channel(int argb, int shift) { return (argb >>> shift) & 0xFF; }
 }

@@ -36,7 +36,8 @@ final class Sun {
     private static final float CORONA = 2.5f, CORONA_OPACITY = 0.7f, BLOOM = 6.5f, LOW_BLOOM = 9f, BLOOM_OPACITY = 0.42f;
 
     /** The sun is fully orange at and below the first elevation, in degrees, and its plain gold from the second on. */
-    static final float ORANGE_DEGREES = 0f, YELLOW_DEGREES = 10f;
+    private static final float ORANGE_DEGREES = 0f;
+    static final float YELLOW_DEGREES = 10f;
     /** How much sunlight leaves the sun its rays and its hard edge, below how much it has lost both and from how much down it melts into the clouds, to a mere glow at the last. */
     private static final float CLEAR_LIGHT = 0.8f, VEILED_LIGHT = 0.4f, MELTS_FROM = 0.36f, DENSE_LIGHT = 0.2f;
     /** How the disc shows behind clouds: this many times the light they let through, less what the thickest keep to themselves. */
@@ -152,7 +153,7 @@ final class Sun {
             // Each ray reaches out in its own measure.
             float breath = motion.flare() * (0.65f + 0.35f * Easing.noise(i, RAYS)) * RAY_REACH;
             float length = r * LONGEST_RAY * RAY_LENGTHS[i] * (1 + breath);
-            if (cy + RAY_SHOWS * length * (float) Math.sin(Math.toRadians(degrees)) > height && cy > height) continue;
+            if (cy > height && cy + RAY_SHOWS * length * (float) Math.sin(Math.toRadians(degrees)) > height) continue;
             painter.save();
             painter.translate(cx, cy);
             painter.rotate(degrees);

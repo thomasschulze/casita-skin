@@ -37,12 +37,19 @@ public final class KeptBlends<S> {
      * anew each frame, needs only a few.
      */
     private static final int ALPHA_STEP = 3;
-    private static final int GLOW = 1, BALL = 2, DOWN = 3, OUTLINE = 4, OUTLINE_STOPS = 5;
+    private static final int GLOW = 1, BALL = 2, DOWN = 3, OUTLINE = 4;
+    /** The shares of a blend of two colors. */
+    private static final float[] BOTH_ENDS = {0, 1};
 
     private final Maker<S> maker;
     private final Map<Key, S> blends = new KeptMap<>(KEPT);
     /** The blend asked for, written anew each time, so looking it up allocates nothing. */
     private final Key asked = new Key();
+    /** A two-color outline's colors, written anew each time. */
+    private final int[] pair = new int[2];
+    /** The light last asked for by {@link #ball}, and its lit spot's place, as a painter draws many balls in one light. */
+    private float lastLightX = Float.NaN, lastLightY = Float.NaN;
+    private int lastStep;
     private int alpha;
 
     public KeptBlends(Maker<S> maker) { this.maker = maker; }
@@ -60,7 +67,12 @@ public final class KeptBlends<S> {
     public S ball(float lightX, float lightY, int litArgb, int shadeArgb) {
         alpha = Math.max(litArgb >>> 24, shadeArgb >>> 24);
         int lit = full(litArgb), shade = full(shadeArgb);
-        int step = Math.round(Easing.clamp01((float) Math.sqrt(lightX * lightX + lightY * lightY)) * LIT_SPOT_STEPS);
+        if (lightX != lastLightX || lightY != lastLightY) {
+            lastStep = Math.round(Easing.clamp01((float) Math.sqrt(lightX * lightX + lightY * lightY)) * LIT_SPOT_STEPS);
+            lastLightX = lightX;
+            lastLightY = lightY;
+        }
+        int step = lastStep;
         asked.start(BALL).add(step).add(lit).add(shade);
         S kept = blends.get(asked);
         if (kept != null) return kept;
@@ -69,27 +81,17 @@ public final class KeptBlends<S> {
     }
 
     /** The blend of {@link Painter#fillVerticalGradient} for the box from y 0 to y 1. */
-    public S down(int[] argbs, float[] shares) {
-        askStops(DOWN, argbs, shares);
-        return stops(argbs, shares);
-    }
+    public S down(int[] argbs, float[] shares) { return stops(DOWN, argbs, shares); }
 
     /** The blend of {@link Painter#fillOutlineGradient} through several colors, from y 0 to y 1, as {@link #outline(int, int)}'s is for two. */
-    public S outline(int[] argbs, float[] shares) {
-        askStops(OUTLINE_STOPS, argbs, shares);
-        return stops(argbs, shares);
-    }
+    public S outline(int[] argbs, float[] shares) { return stops(OUTLINE, argbs, shares); }
 
-    /** Asks for a blend of {@code kind} through those stops, and finds how opaque it is. */
-    private void askStops(int kind, int[] argbs, float[] shares) {
+    /** The blend of {@code kind} through those stops, kept or made now, and how opaque it is. */
+    private S stops(int kind, int[] argbs, float[] shares) {
         alpha = 0;
         for (int argb : argbs) alpha = Math.max(alpha, argb >>> 24);
         asked.start(kind);
         for (int i = 0; i < argbs.length; i++) asked.add(full(argbs[i])).add(Float.floatToIntBits(shares[i]));
-    }
-
-    /** The blend asked for, through those stops: kept, or made now. */
-    private S stops(int[] argbs, float[] shares) {
         S kept = blends.get(asked);
         if (kept != null) return kept;
         int[] full = new int[argbs.length];
@@ -103,11 +105,9 @@ public final class KeptBlends<S> {
      * frame, as a bending house's, or that differ, as the lobes of clouds in one light, share it.
      */
     public S outline(int fromArgb, int toArgb) {
-        alpha = Math.max(fromArgb >>> 24, toArgb >>> 24);
-        int from = full(fromArgb), to = full(toArgb);
-        asked.start(OUTLINE).add(from).add(to);
-        S kept = blends.get(asked);
-        return kept != null ? kept : keep(maker.down(new int[] {from, to}, new float[] {0, 1}));
+        pair[0] = fromArgb;
+        pair[1] = toArgb;
+        return outline(pair, BOTH_ENDS);
     }
 
     /** How opaque to draw the blend last asked for, 0 to 255. */

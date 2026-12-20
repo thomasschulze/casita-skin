@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.green;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
+
 public final class LightTintTest {
     private static final int RED = 0xFFE94F37;
 
@@ -101,14 +106,10 @@ public final class LightTintTest {
 
     private static HouseLight sunset(float sheen) { return HouseLight.toward(1, -1, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, 0xFFFDC070, sheen); }
 
-    private static int apart(int a, int b) { return Math.abs(red(a) - red(b)) + Math.abs(green(a) - green(b)) + Math.abs(blue(a) - blue(b)); }
 
     /** The moon's light from the top right, in a scene {@code exposure} bright, the night sky filling its shade. */
     static HouseLight moonlight(float exposure) {
         return HouseLight.toward(1, -1, HourLight.MOONLIGHT, HourLight.NIGHT_STRENGTH, exposure, 0xFF0E1733);
     }
 
-    private static int red(int argb) { return (argb >> 16) & 0xFF; }
-    private static int green(int argb) { return (argb >> 8) & 0xFF; }
-    private static int blue(int argb) { return argb & 0xFF; }
 }

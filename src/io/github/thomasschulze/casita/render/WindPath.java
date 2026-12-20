@@ -36,8 +36,8 @@ final class WindPath {
         this.curl = curl;
     }
 
-    /** Every path the wind takes. */
-    static WindPath[] all() { return ALL; }
+    /** One of the paths the wind takes, picked by {@code share}, 0 to below 1. */
+    static WindPath pick(float share) { return ALL[(int) (share * ALL.length)]; }
 
     /** The ribbon {@code through} a gust, 0 to 1: short at either end and longest in the middle. */
     Outline ribbonAt(float through) {

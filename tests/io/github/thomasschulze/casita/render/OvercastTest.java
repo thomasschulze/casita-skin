@@ -77,7 +77,7 @@ public final class OvercastTest {
     /** How much bluer than red the ceiling is on average. */
     static float coldness(List<PlacedFills.Fill> ceiling) {
         float sum = 0;
-        for (PlacedFills.Fill fill : ceiling) sum += CloudsTest.blue(fill.from) - CloudsTest.red(fill.from) + CloudsTest.blue(fill.to) - CloudsTest.red(fill.to);
+        for (PlacedFills.Fill fill : ceiling) sum += SkyGradientTest.blue(fill.from) - SkyGradientTest.red(fill.from) + SkyGradientTest.blue(fill.to) - SkyGradientTest.red(fill.to);
         return sum / ceiling.size() / 2;
     }
 
@@ -100,7 +100,7 @@ public final class OvercastTest {
             assert CloudsTest.luminance(rain) < CloudsTest.luminance(cloudy) && CloudsTest.luminance(pouring) < CloudsTest.luminance(rain) && CloudsTest.luminance(storm) < CloudsTest.luminance(pouring) : "and the darker"
                     + when + ": " + CloudsTest.luminance(cloudy) + ", " + CloudsTest.luminance(rain) + ", " + CloudsTest.luminance(pouring) + ", " + CloudsTest.luminance(storm);
             for (PlacedFills.Fill fill : storm) {
-                assert CloudsTest.blue(fill.to) > CloudsTest.red(fill.to) + 20 && SkyGradientTest.green(fill.to) > CloudsTest.red(fill.to) : "a teal storm" + when + ": " + fill;
+                assert SkyGradientTest.blue(fill.to) > SkyGradientTest.red(fill.to) + 20 && SkyGradientTest.green(fill.to) > SkyGradientTest.red(fill.to) : "a teal storm" + when + ": " + fill;
             }
             for (Weather cold : new Weather[] {Weather.HAIL, Weather.SLEET}) {
                 assert coldness(ceiling(cold, sun)) > coldness(cloudy) + 6 : cold + " is cold" + when;
@@ -133,7 +133,7 @@ public final class OvercastTest {
         int count = 0;
         for (PlacedFills.Fill fill : ceiling) {
             if (fill.x() > 640) continue;
-            sum += CloudsTest.red(fill.from) - CloudsTest.blue(fill.from);
+            sum += SkyGradientTest.red(fill.from) - SkyGradientTest.blue(fill.from);
             count++;
         }
         return sum / count;

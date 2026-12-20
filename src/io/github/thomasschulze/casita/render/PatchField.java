@@ -9,7 +9,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  */
 final class PatchField {
     /** A patch's outline spans this many units, about a tablet's pixels, so a painter that makes it an image makes a sharp one. */
-    static final float UNITS = 800;
+    private static final float UNITS = 800;
 
     /** A patch's side as a share of the screen's shorter side. */
     private final float size;

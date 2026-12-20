@@ -76,7 +76,7 @@ final class LeaningFall {
     }
 
     /** How far a thing falling at {@code speed} has blown to the left in the last {@code since} seconds, in {@code speed}'s unit. */
-    double blown(double speed, double since) { return speed * (lean * since + gust * (float) (blownBy - Gusts.blown(seconds - since))); }
+    private double blown(double speed, double since) { return speed * (lean * since + gust * (float) (blownBy - Gusts.blown(seconds - since))); }
 
     /** Draws {@code field} falling about {@code pace} screen heights a second, leaning as all here do, and thinned out by {@code sheets} between two {@link RainSheets}. */
     void drawField(Painter painter, PatchField field, float pace, float sheets, int color) {

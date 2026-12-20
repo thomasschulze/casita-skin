@@ -29,7 +29,7 @@ final class WindRibbons {
             int gust = (int) Math.floor(turns) * EVERY.length + lane;
             float through = (float) (turns - Math.floor(turns)) * EVERY[lane] / BLOWS[lane];
             if (through >= 1 + LATER) continue;
-            WindPath path = WindPath.all()[(int) (Easing.noise(gust, SHAPE_SALT) * WindPath.all().length)];
+            WindPath path = WindPath.pick(Easing.noise(gust, SHAPE_SALT));
             float x = Easing.mix(LEFTMOST, RIGHTMOST, Easing.noise(gust, PLACE_SALT)) * width + DRIFT * side * through;
             float y = Easing.mix(HIGHEST, LOWEST, Easing.noise(gust, HEIGHT_SALT)) * height;
             drawRibbon(painter, path, x, y, side, through, Colors.fade(color, STRENGTH));

@@ -31,7 +31,7 @@ final class Hail {
     /** How strong the far pellets show by day. */
     private static final float PELLETS = 0.65f;
     /** How much of its day strength fine ice far off, hail's pellets and sleet's specks, shows by night, when the dark hides it. */
-    static final float NIGHT_PELLETS = 0.25f;
+    private static final float NIGHT_PELLETS = 0.25f;
     /** How opaque a stone's shaded side is, the sky showing through the clear ice, and how far its bright spot goes toward white. */
     private static final float SHADE_OPACITY = 0.6f, SPOT_WHITE = 0.8f;
     /** Where the light comes from, as seen from a stone's middle. */
@@ -48,23 +48,26 @@ final class Hail {
         // The near stones take the clouds' light as the nearest clouds do, the others through a little air.
         int depth = near ? 2 : 1, lit = lit(own, light, depth), shade = shade(own, light, depth), spot = Colors.mix(lit, 0xFFFFFFFF, SPOT_WHITE);
         falls.enter(painter, width, height, seconds, LEAN, GUST);
-        if (!near) falls.drawField(painter, pellets, PELLET_PACE, 0, Colors.fade(lit(own, light, 0), PELLETS * Easing.mix(NIGHT_PELLETS, 1, light.daylight())));
+        if (!near) falls.drawField(painter, pellets, PELLET_PACE, 0, Colors.fade(lit(own, light, 0), farIce(PELLETS, light.daylight())));
         for (int k = 0; k < (near ? NEAR_STONES : STONES); k++) {
             int i = near ? -1 - k : k;
-            float radius = side * (near ? Easing.mix(NEAR_SMALLEST, NEAR_LARGEST, Easing.noise(i, SIZE_SALT)) : Easing.mix(SMALLEST, LARGEST, Easing.noise(i, SIZE_SALT)));
+            float size = Easing.noise(i, SIZE_SALT), radius = side * (near ? Easing.mix(NEAR_SMALLEST, NEAR_LARGEST, size) : Easing.mix(SMALLEST, LARGEST, size));
             falls.place(i, pace, 2 * stretch * radius);
             falls.standAtThing(painter, stretch * radius, stretch);
             painter.fillBall(0, 0, radius, Snow.LIGHT_X, Snow.LIGHT_Y, lit, shade);
             float tumbles = Easing.mix(SLOWEST_TUMBLE, FASTEST_TUMBLE, Easing.noise(i, TUMBLE_SALT));
-            double at = LIGHT + TUMBLE * Math.sin(2 * Math.PI * (seconds * tumbles + Easing.noise(i, PHASE_SALT)));
+            double at = LIGHT + TUMBLE * Easing.wave(seconds * tumbles + Easing.noise(i, PHASE_SALT), 1);
             painter.fillCircle(SPOT_OUT * radius * (float) Math.cos(at), SPOT_OUT * radius * (float) Math.sin(at), SPOT * radius, spot);
         }
         painter.restore();
     }
 
+    /** How strong fine ice far off shows, {@code byDay} at full daylight, by {@code daylight} from 0 (night) to 1. */
+    static float farIce(float byDay, float daylight) { return byDay * Easing.mix(NIGHT_PELLETS, 1, daylight); }
+
     /** The side toward the light of a stone at {@code depth} as {@link CloudLight} counts them, of its {@code own} color. */
     private static int lit(int own, CloudLight light, int depth) {
-        return Colors.mix(Colors.mix(own, light.rim(depth, 0.5f), LIT_BY_LIGHT), light.crown(depth, 0.5f), LIT_AS_CLOUDS);
+        return Colors.mix(Colors.mix(own, light.rim(depth, 0.5f), LIT_BY_LIGHT), light.crown(depth, 0.5f, 0), LIT_AS_CLOUDS);
     }
     /** Its side away from the light. */
     private static int shade(int own, CloudLight light, int depth) { return Colors.fade(Colors.mix(light.shade(depth, 0.5f), own, OWN_IN_SHADE), SHADE_OPACITY); }

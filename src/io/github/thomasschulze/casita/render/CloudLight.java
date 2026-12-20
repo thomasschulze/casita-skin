@@ -125,7 +125,6 @@ final class CloudLight {
     }
 
     /** The side toward the light of a cloud at {@code depth}, {@code height} of the way down the screen, on its crown. */
-    int crown(int depth, float height) { return crown(depth, height, 0); }
     /** The same, {@code nearSun} near the sun as {@link #nearSun} tells, which lights it warmer and brighter. */
     int crown(int depth, float height, float nearSun) { return throughAir(sunlit(crown, nearSun), depth, height); }
     /** The same side of the billows before it, a little in its shade. */

@@ -94,31 +94,27 @@ final class Clouds {
         for (int depth = 0; depth < CloudLight.DEPTHS; depth++) {
             for (int i = 0; i < look.clouds; i++) {
                 Place place = places[i];
-                if (place.depth == depth) drawPlaced(painter, place, i, ceiling + TALL_DROP[depth] * taller + place.y * (closed ? side : height), side, width, height, seconds, look, light);
+                if (place.depth == depth) drawCloud(painter, place, i, ceiling + TALL_DROP[depth] * taller + place.y * (closed ? side : height), side, width, height, seconds, look.cloudPace, light, !closed);
             }
             if (!tall) continue;
             // Counted on from the most clouds any sky has, so they keep their pace when the rain grows heavier.
             for (int k = 0; k < TALL.length; k++) {
-                if (TALL[k].depth == depth) drawPlaced(painter, TALL[k], COVER_MAX + k, TALL[k].y * height, side, width, height, seconds, look, light);
+                if (TALL[k].depth == depth) drawCloud(painter, TALL[k], COVER_MAX + k, TALL[k].y * height, side, width, height, seconds, look.cloudPace, light, !closed);
             }
         }
     }
 
-    /** The cloud at {@code place}, the {@code index}th, drifting along its track with its base {@code base} down from the top edge. */
-    private static void drawPlaced(Painter painter, Place place, int index, float base, float side, float width, float height, float seconds, WeatherLook look,
-            CloudLight light) {
-        float size = place.size * side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[place.depth] * (1 + 0.06f * index);
-        float x = Easing.fraction(place.start + seconds * look.cloudPace / lap) * (width + 2 * reach) - reach;
-        float y = base + 0.04f * size * Easing.wave(seconds, 31 + 5 * index);
-        // Under a closed sky the light comes from everywhere, so no edge catches it.
-        drawCloud(painter, place, index, x, y, size, height, seconds, light, look.ceiling <= 0);
-    }
-
     /**
-     * One cloud; under an {@code open} sky its near crowns catch the light on their edge and gather it, under a closed
-     * one its lit side is dimmer, so it stands darker before the ceiling.
+     * The cloud at {@code place}, the {@code index}th, drifting along its track at {@code pace} with its base {@code base}
+     * down from the top edge. Under an {@code open} sky its near crowns catch the light on their edge and gather it;
+     * under a closed one the light comes from everywhere, so no edge catches it, and its lit side is dimmer, so it stands
+     * darker before the ceiling.
      */
-    private static void drawCloud(Painter painter, Place place, int index, float x, float y, float size, float height, float seconds, CloudLight light, boolean open) {
+    private static void drawCloud(Painter painter, Place place, int index, float base, float side, float width, float height, float seconds, float pace,
+            CloudLight light, boolean open) {
+        float size = place.size * side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[place.depth] * (1 + 0.06f * index);
+        float x = Easing.fraction(place.start + seconds * pace / lap) * (width + 2 * reach) - reach;
+        float y = base + 0.04f * size * Easing.wave(seconds, 31 + 5 * index);
         int depth = place.depth, facing = place.facing;
         boolean rimmed = open && depth > 0;
         float down = y / height, middle = y - 0.4f * size, scale = size / CloudLobe.DRAWN;

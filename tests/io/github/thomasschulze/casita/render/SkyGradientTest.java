@@ -156,6 +156,9 @@ public final class SkyGradientTest {
     static int red(int argb) { return (argb >> 16) & 0xFF; }
     static int green(int argb) { return (argb >> 8) & 0xFF; }
     static int blue(int argb) { return argb & 0xFF; }
+
+    /** How far two colors are apart, their channels' differences added up. */
+    static int apart(int a, int b) { return Math.abs(red(a) - red(b)) + Math.abs(green(a) - green(b)) + Math.abs(blue(a) - blue(b)); }
     /** Red minus blue: how warm a color is. */
     private static int warmth(int argb) { return red(argb) - blue(argb); }
     /** A color's hue in degrees: 0 red, 60 yellow, 120 green, 240 blue. */

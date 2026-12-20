@@ -120,8 +120,11 @@ final class StarField {
             for (int i = 0; i < depth.stars; i++, star++) {
                 float x = depth.across(along[star], seconds) * width, cy = y[star] * height, r = radius[star] * side, reach = depth == Depth.NEAR ? GLOW * r : r;
                 if (x < -reach || x > width + reach) continue;
+                float bright = light[star] * starlight, beside = besideMoon(x, cy, moon);
+                // The twinkle only dims, so a star too faint without it stays unseen.
+                if (bright * beside < INVISIBLE) continue;
                 float twinkle = twinkle(star, seconds);
-                float shown = light[star] * starlight * (1 - TWINKLE * (0.5f - 0.5f * twinkle)) * besideMoon(x, cy, moon);
+                float shown = bright * (1 - TWINKLE * (0.5f - 0.5f * twinkle)) * beside;
                 if (shown < INVISIBLE) continue;
                 if (depth == Depth.NEAR) drawGlow(painter, x, cy, r, shown, i % SPARKLES_EVERY == 0 ? twinkle : 0, color[star]);
                 painter.fillCircle(x, cy, r, Colors.fade(color[star], shown));

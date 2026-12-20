@@ -34,7 +34,7 @@ final class Rain {
     }
 
     private void drawDrop(Painter painter, float side, double seconds, Rainfall rainfall, int i, int color) {
-        float size = Easing.noise(i, SIZE_SALT), scale = (0.75f + 0.5f * size) * rainfall.weight * side;
+        float size = Easing.noise(i, SIZE_SALT), scale = scale(size, rainfall, side);
         float length = LENGTH * scale, half = Math.max(1, WIDTH * scale) / 2;
         falls.place(i, rainfall.speed, length);
         float x = falls.footX(), y = falls.footY();
@@ -42,7 +42,7 @@ final class Rain {
     }
 
     private void drawNearDrop(Painter painter, float side, double seconds, Rainfall rainfall, int i, int color) {
-        float size = Easing.noise(i, SIZE_SALT), scale = (0.75f + 0.5f * size) * rainfall.weight * side;
+        float size = Easing.noise(i, SIZE_SALT), scale = scale(size, rainfall, side);
         float length = NEAR_LENGTH * scale, half = NEAR_WIDTH * scale / 2;
         falls.place(i, rainfall.speed * NEAR_PACE, length);
         float x = falls.footX(), y = falls.footY(), strength = NEAR_STRENGTH * strengthAt(size, seconds, rainfall);
@@ -50,6 +50,9 @@ final class Rain {
         painter.fillOval(x - 0.7f * half, y - length, x + 0.7f * half, y, Colors.fade(shown, strength));
         painter.fillOval(x - half, y - HEAD_SHARE * length, x + half, y + 0.4f * half, Colors.fade(shown, 0.8f * strength));
     }
+
+    /** How large a drop of {@code size}, 0 to 1, falls in {@code rainfall} on a screen whose shorter side is {@code side}. */
+    private static float scale(float size, Rainfall rainfall, float side) { return (0.75f + 0.5f * size) * rainfall.weight * side; }
 
     /** The color of the drop last placed: {@code color} high up, bluer toward the light horizon. */
     private int colorAt(int color) { return Colors.mix(color, color & 0xFF000000 | WeatherPalette.RAIN_LOW & 0xFFFFFF, 0.75f * Easing.smooth(1.6f * falls.down() - 0.6f)); }

@@ -34,6 +34,8 @@ final class CanvasPainter implements Painter {
     /** Turns and stretches an outline's blend onto its ends, as the outline itself stays where it is. */
     private final Matrix outlineEnds = new Matrix();
     private final RectF box = new RectF();
+    /** The light {@link #fillBall} last drew in, and its angle in degrees. */
+    private float lastLightX = Float.NaN, lastLightY = Float.NaN, lastLightDegrees;
     /** Outlines are immutable and few, so each becomes an Android path once. */
     private final Map<Outline, Path> paths = new WeakHashMap<>();
     private Canvas canvas;
@@ -124,7 +126,12 @@ final class CanvasPainter implements Painter {
     }
 
     @Override public void fillBall(float cx, float cy, float radius, float lightX, float lightY, int litArgb, int shadeArgb) {
-        fillUnitDisc(cx, cy, radius, (float) Math.toDegrees(Math.atan2(lightY, lightX)), blends.ball(lightX, lightY, litArgb, shadeArgb));
+        if (lightX != lastLightX || lightY != lastLightY) {
+            lastLightDegrees = (float) Math.toDegrees(Math.atan2(lightY, lightX));
+            lastLightX = lightX;
+            lastLightY = lightY;
+        }
+        fillUnitDisc(cx, cy, radius, lastLightDegrees, blends.ball(lightX, lightY, litArgb, shadeArgb));
     }
 
     private void fillUnitDisc(float cx, float cy, float radius, float degrees, Shader blend) {

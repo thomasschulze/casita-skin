@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
+
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Pose;
 
@@ -243,10 +247,6 @@ public final class ShadingTest {
         }
     }
 
-    private static int apart(int a, int b) { return Math.abs(red(a) - red(b)) + Math.abs(green(a) - green(b)) + Math.abs(blue(a) - blue(b)); }
-    private static int red(int argb) { return (argb >> 16) & 0xFF; }
-    private static int green(int argb) { return (argb >> 8) & 0xFF; }
-    private static int blue(int argb) { return argb & 0xFF; }
     private static String hex(int argb) { return CasitaRendererTest.Recorder.hex(argb); }
 
     private static BodyFrame frame(Pose pose) { return new BodyFrame(pose, 0, 0, 1); }

@@ -28,7 +28,7 @@ final class WetFlakes {
         int shade = Snow.shadeOf(color);
         falls.enter(painter, width, height, seconds, rainfall.lean, rainfall.gust);
         if (!near) {
-            falls.drawField(painter, specks, SPECK_PACE, 0, Colors.fade(color, SPECKS * Easing.mix(Hail.NIGHT_PELLETS, 1, daylight)));
+            falls.drawField(painter, specks, SPECK_PACE, 0, Colors.fade(color, Hail.farIce(SPECKS, daylight)));
         }
         int few = near ? NEAR_FLAKES : FLAKES;
         for (int k = 0; k < few; k++) {

@@ -29,7 +29,7 @@ final class HourLight {
     private static final float LOW_SKY_AT = 0.92f;
 
     /** The light honey gold the low sky's color is lifted toward for the sheen, so it lies over a blue without greying it. */
-    static final int HONEY = 0xFFFFE08A;
+    private static final int HONEY = 0xFFFFE08A;
     /** How far the sheen's color moves from the low sky's to {@link #HONEY}. */
     private static final float HONEY_SHARE = 0.5f;
     /** The warm white the sheen's color is lifted a little toward, so a pale gold that leaves Casita's own color the lead. */
@@ -37,9 +37,9 @@ final class HourLight {
     /** How far the sheen's color is lifted toward {@link #PALE}. */
     private static final float PALE_SHARE = 0.2f;
     /** Below this sun elevation, in degrees, the sheen fades out, gone at {@link SunPosition#DARK_DEGREES}. */
-    static final float SHEEN_FULL_DOWN_TO_DEGREES = -2f;
+    private static final float SHEEN_FULL_DOWN_TO_DEGREES = -2f;
     /** How strong the sheen of a rising sun is at the most: the morning's light is softer. */
-    static final float MORNING_SHEEN = 0.85f;
+    private static final float MORNING_SHEEN = 0.85f;
 
     private HourLight() {}
 

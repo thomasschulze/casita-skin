@@ -148,6 +148,7 @@ public final class KeptBlendsTest {
         KeptBlends<Made.Blend> blends = kept(new Made());
         Made.Blend outline = blends.outline(0xFFFFFFFF, 0xFF000000);
         assert blends.outline(0xFFFFFFFF, 0xFF000000) == outline;
+        assert blends.outline(new int[] {0xFFFFFFFF, 0xFF000000}, new float[] {0, 1}) == outline : "two colors are a blend through two stops";
         assert blends.down(new int[] {0xFFFFFFFF, 0xFF000000}, new float[] {0, 1}) != outline;
         assert Arrays.equals(outline.argbs, new int[] {0xFFFFFFFF, 0xFF000000}) && Arrays.equals(outline.shares, new float[] {0, 1});
     }

@@ -19,15 +19,16 @@ final class Moon {
     private static final float LIT_DEGREES = 156f;
     /**
      * The crescent in layers from the widest, where the light fades into the dark, to the bright one at the limb: each the
-     * unit disc without another disc that stands this far off its middle and is this large.
+     * unit disc without another disc of radius {@link #CUT} that stands this far off its middle.
      */
-    private static final float[][] CUTS = {{0.58f, 0.94f}, {0.55f, 0.94f}, {0.52f, 0.94f}, {0.49f, 0.94f}};
+    private static final float[] CUT_OFFSETS = {0.58f, 0.55f, 0.52f, 0.49f};
+    private static final float CUT = 0.94f;
     private static final float[] LAYER_OPACITIES = {0.22f, 0.32f, 0.48f, 1};
     /** Where the limb's light has turned to its shade, with the lit limb to the right, in disc radii from the middle. */
     private static final float SHADE_X = -0.1f;
-    private static final Outline[] CRESCENTS = new Outline[CUTS.length];
+    private static final Outline[] CRESCENTS = new Outline[CUT_OFFSETS.length];
     static {
-        for (int i = 0; i < CUTS.length; i++) CRESCENTS[i] = crescent(CUTS[i][0], CUTS[i][1]);
+        for (int i = 0; i < CUT_OFFSETS.length; i++) CRESCENTS[i] = crescent(CUT_OFFSETS[i], CUT);
     }
     /** The maria: x and y from the moon's middle with its lit limb to the right, and radius, in disc radii. */
     private static final float[][] MARIA = {{0.72f, -0.3f, 0.17f}, {0.7f, 0.12f, 0.24f}, {0.36f, 0.72f, 0.14f}};

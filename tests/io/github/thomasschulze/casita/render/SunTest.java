@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.green;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
+
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.render.PlacedFills.Fill;
@@ -213,7 +217,4 @@ public final class SunTest {
         return ray.farthest(corner.centerX(), corner.centerY());
     }
     private static boolean near(float a, float b) { return Math.abs(a - b) < 0.5f; }
-    private static int red(int argb) { return (argb >> 16) & 0xFF; }
-    private static int green(int argb) { return (argb >> 8) & 0xFF; }
-    private static int blue(int argb) { return argb & 0xFF; }
 }

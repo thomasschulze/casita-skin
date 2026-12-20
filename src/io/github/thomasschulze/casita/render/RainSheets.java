@@ -33,6 +33,7 @@ final class RainSheets {
 
     /** How dense the rain is {@code across} the screen, 0 (left) to 1: 1 in a sheet, and thinner by {@code sheets} between two. */
     static float densityAt(double across, double seconds, float sheets) {
+        if (sheets == 0) return 1;
         return 1 - sheets * (0.5f + 0.5f * (float) Math.cos(2 * Math.PI * (across * ACROSS + seconds * A_SECOND)));
     }
 }

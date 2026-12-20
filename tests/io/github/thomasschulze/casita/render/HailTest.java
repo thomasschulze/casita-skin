@@ -117,7 +117,7 @@ public final class HailTest {
         List<Marks.Mark> balls = hail(Layer.BEHIND_HOUSE, 5, sun).of("ball");
         for (Marks.Mark ball : balls) {
             bright += Colors.luminance(ball.argb);
-            warm += (CloudsTest.red(ball.argb) - CloudsTest.blue(ball.argb)) / 255f;
+            warm += (SkyGradientTest.red(ball.argb) - SkyGradientTest.blue(ball.argb)) / 255f;
         }
         return new float[] {bright / balls.size(), warm / balls.size()};
     }

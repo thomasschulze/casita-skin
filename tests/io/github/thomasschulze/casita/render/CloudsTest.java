@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
+
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.List;
@@ -67,8 +70,6 @@ public final class CloudsTest {
         return dy / Math.hypot(dx, dy);
     }
 
-    static int red(int argb) { return argb >> 16 & 0xFF; }
-    static int blue(int argb) { return argb & 0xFF; }
 
     static void theShadedSideIsBluerAndDarkerNeverGrey() {
         for (Weather weather : new Weather[] {Weather.PARTLY_CLOUDY, Weather.CLOUDY, Weather.STORM, Weather.SNOW}) {
