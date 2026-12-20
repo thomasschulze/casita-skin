@@ -89,7 +89,7 @@ public final class ShowSceneTest {
                     look.skyLight, frame.lightningFlash());
             int shows = LightTint.lit(0xFF112233, expected);
             bodies[k++] = recorder.calls.get(body);
-            assert bodies[k - 1].equals("shaded " + Recorder.hex(Colors.mix(shows, 0xFFFFFFFF, Shading.depth(expected))) + " "
+            assert bodies[k - 1].equals("shaded " + Recorder.hex(Shading.nearColor(shows, expected)) + " "
                     + Recorder.hex(Shading.farColor(shows, expected))) : "the sky's light on the body: " + bodies[k - 1];
             assert !recorder.calls.get(body + 1).startsWith("outline ") : "and no rim over it";
         }

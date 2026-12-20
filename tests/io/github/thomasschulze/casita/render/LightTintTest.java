@@ -44,7 +44,7 @@ public final class LightTintTest {
 
     static void moonlightDimsAndCoolsButKeepsTheColorRecognizable() {
         for (float exposure : new float[] {SkyLight.NIGHT_EXPOSURE, SkyLight.NIGHT_EXPOSURE * SkyLight.OVERCAST_EXPOSURE}) {
-            HouseLight moon = HouseLight.toward(1, -1, SkyLight.MOONLIGHT, SkyLight.NIGHT_STRENGTH, exposure, 0xFF0E1733);
+            HouseLight moon = moonlight(exposure);
             int lit = LightTint.lit(RED, moon);
             assert Colors.luminance(lit) >= LightTint.MIN_LUMINANCE * Colors.luminance(RED) - 0.005f
                     : "never darker than its floor: " + Colors.luminance(lit) / Colors.luminance(RED);
@@ -78,6 +78,11 @@ public final class LightTintTest {
         assert red(shadow) <= red(body) && green(shadow) <= green(body) && blue(shadow) <= blue(body) : "never brighter than the lit color";
         assert blue(shadow) / (float) blue(body) > red(shadow) / (float) Math.max(1, red(body)) - 1e-3f : "cooler: " + Integer.toHexString(shadow);
         assert shadow != body;
+    }
+
+    /** The moon's light from the top right, in a scene {@code exposure} bright, the night sky filling its shade. */
+    static HouseLight moonlight(float exposure) {
+        return HouseLight.toward(1, -1, SkyLight.MOONLIGHT, SkyLight.NIGHT_STRENGTH, exposure, 0xFF0E1733);
     }
 
     private static int red(int argb) { return (argb >> 16) & 0xFF; }

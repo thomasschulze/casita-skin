@@ -34,11 +34,14 @@ public final class Colors {
     }
 
     /** {@code argb} with each color channel times {@code factor}, full at most; its alpha. */
-    static int scaled(int argb, float factor) {
+    static int scaled(int argb, float factor) { return scaled(argb, factor, factor, factor); }
+
+    /** {@code argb} with its red, green and blue times {@code red}, {@code green} and {@code blue}, full at most; its alpha. */
+    static int scaled(int argb, float red, float green, float blue) {
         int scaled = argb & 0xFF000000;
-        for (int shift = 0; shift <= 16; shift += 8) {
-            scaled |= Math.min(255, Math.round(((argb >>> shift) & 0xFF) * factor)) << shift;
-        }
+        scaled |= Math.min(255, Math.round(((argb >>> 16) & 0xFF) * red)) << 16;
+        scaled |= Math.min(255, Math.round(((argb >>> 8) & 0xFF) * green)) << 8;
+        scaled |= Math.min(255, Math.round((argb & 0xFF) * blue));
         return scaled;
     }
 

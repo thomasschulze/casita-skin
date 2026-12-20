@@ -72,7 +72,7 @@ public final class CasitaRendererTest {
      * its own white. Without a soft light every color is the style's own.
      */
     static void theLightTintsTheLegsAndAccentsButNotTheFace() {
-        HouseLight moon = HouseLight.toward(1, -1, SkyLight.MOONLIGHT, SkyLight.NIGHT_STRENGTH, SkyLight.NIGHT_EXPOSURE, 0xFF0E1733);
+        HouseLight moon = LightTintTest.moonlight(SkyLight.NIGHT_EXPOSURE);
         Pose pose = Pose.NEUTRAL.toBuilder().legs(Legs.of(1, 1, Foot.AT_REST, Foot.AT_REST)).thoughts(1, 0.25f).build();
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
         CasitaStyle style = CasitaStyle.of(0xFFE94F37);
@@ -90,14 +90,14 @@ public final class CasitaRendererTest {
     static void aFlatHouseIsFilledOnceAndALitOneIsShaded() {
         CasitaStyle flat = CasitaStyle.of(0xFF112233);
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
-        HouseLight light = HouseLight.toward(1, -1, 0xFFFFEEDD, 0.5f);
+        HouseLight light = HouseLight.toward(1, -1, 0xFFFFEEDD, 0.5f, 1, 0xFFFFFFFF);
         Recorder recorder = new Recorder();
         new CasitaRenderer().draw(recorder, Pose.NEUTRAL, flat, fit, light);
         assert recorder.calls.get(0).equals("outline FF112233") && !recorder.calls.get(1).startsWith("outline") : "the flat look is untouched";
         recorder = new Recorder();
         new CasitaRenderer().draw(recorder, Pose.NEUTRAL, flat.withSoftLight(true), fit, light);
         int lit = LightTint.lit(0xFF112233, light);
-        assert recorder.calls.get(0).equals("shaded " + Recorder.hex(Colors.mix(lit, 0xFFFFFFFF, Shading.depth(light))) + " "
+        assert recorder.calls.get(0).equals("shaded " + Recorder.hex(Shading.nearColor(lit, light)) + " "
                 + Recorder.hex(Shading.farColor(lit, light))) : "the shaded body first, tinted by the light: " + recorder.calls.get(0);
         assert !recorder.calls.get(1).startsWith("outline") : "and no rim over it: " + recorder.calls.get(1);
         assert !flat.withSoftLight(true).withSoftLight(false).hasSoftLight() && flat.withSoftLight(false) == flat;

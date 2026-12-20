@@ -10,7 +10,7 @@ what one side gains the other loses. `BentAxis` holds the map, in `render/`: the
 `animation/` only says how far.
 
 The outline is bent by mapping each of its segments to a quadratic with the same ends whose middle lands on the mapped
-middle. `HouseShape` puts the bend on steps of 0.25°, about 0.002 house widths at the tip, and keeps the last 256 shapes
+middle. `HouseShape` puts the bend on steps of 0.25°, about 0.002 house widths at the tip, and keeps the last 1024 shapes
 drawn in a bounded LRU along with the roof drag's and the walls' bow (ADR 0007), so Android's path cache and the shading's
 ends still meet each shape again (the rim's crescents did too, until ADR 0009 removed the rim). At no bend, drag or bow it returns the resting outline itself, so a house
 standing straight draws exactly as before.

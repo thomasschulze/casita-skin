@@ -100,6 +100,15 @@ public final class Pose {
     public float scaleX() { return scaleX; }
     /** Vertical stretch around the bottom center; 1 is the resting height. */
     public float scaleY() { return scaleY; }
+    /**
+     * How far the house is squashed or stretched, as {@code Builder.squashOrStretch} takes it: negative for flat and
+     * wide, positive for tall and slim, 0 when squeezed to nothing. A uniform change of size, or a mirror, is none.
+     */
+    public float squash() {
+        float width = Math.abs(scaleX);
+        if (!(width > 1e-3f) || !(scaleY > 0)) return 0;
+        return (float) Math.sqrt(scaleY / width) - 1;
+    }
     /** 0 draws the house in its own color, 1 in sleepy grey. */
     public float sleepiness() { return sleepiness; }
     /** 1 for open eyes, 0 for closed lines. */

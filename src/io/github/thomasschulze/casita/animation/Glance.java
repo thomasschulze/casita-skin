@@ -48,10 +48,10 @@ final class Glance {
      * moves as {@link Blinker}'s does, starting with the dart.
      */
     float openness(float seconds) {
-        int dartAt = lastDartAtOrBefore(Beats.slotAt(seconds, SLOT_SECONDS));
+        int dartAt = dartAt(seconds);
         boolean blinks = span(dartAt, lastDartAtOrBefore(dartAt - 1)) > LARGE_DART && Easing.noise(dartAt, salt + 4) < BLINK_CHANCE;
         long intoMillis = (long) ((seconds - dartAt * SLOT_SECONDS) * 1000);
-        return blinks && intoMillis < Blinker.BLINK_MS ? Blinker.shape(intoMillis) : 1;
+        return blinks ? Blinker.shape(intoMillis) : 1;
     }
 
     /** How long a dart across {@code span} reaches takes, in seconds: longer the further it goes, as in living eyes. */
@@ -60,7 +60,7 @@ final class Glance {
     }
 
     private float at(float seconds, int axis) {
-        int dartAt = lastDartAtOrBefore(Beats.slotAt(seconds, SLOT_SECONDS)), fromAt = lastDartAtOrBefore(dartAt - 1);
+        int dartAt = dartAt(seconds), fromAt = lastDartAtOrBefore(dartAt - 1);
         float into = seconds - dartAt * SLOT_SECONDS;
         float reach = axis == 0 ? reachX : reachY;
         float to = spot(dartAt, axis) * reach, from = spot(fromAt, axis) * reach;
@@ -75,6 +75,9 @@ final class Glance {
         float x = Math.abs(spot(dartAt, 0) - spot(from, 0)) * reachX, y = Math.abs(spot(dartAt, 1) - spot(from, 1)) * reachY;
         return Math.max(x, y) / Math.max(reachX, reachY);
     }
+
+    /** The slot of the latest dart at or before {@code seconds}. */
+    private int dartAt(float seconds) { return lastDartAtOrBefore(Beats.slotAt(seconds, SLOT_SECONDS)); }
 
     /** The slot of the latest dart at or before {@code slot}: at most {@link #MAX_SLOTS} - 1 slots back. */
     private int lastDartAtOrBefore(int slot) {

@@ -33,16 +33,8 @@ final class HouseLight {
 
     /**
      * A light that comes from {@code dx}, {@code dy} (on screen, y down; any length but 0) as seen from the house, of
-     * {@code color}, shading the house as a light {@code strength} strong (0 to 1, see {@link Shading}), in a scene as
-     * bright as a clear day, its far side filled by white light, which leaves it the lit color.
-     */
-    static HouseLight toward(float dx, float dy, int color, float strength) {
-        return toward(dx, dy, color, strength, 1, 0xFFFFFFFF);
-    }
-
-    /**
-     * Such a light in a scene {@code exposure} bright (0 to 1, 1 by a clear day), its far side filled by light of
-     * {@code fill}.
+     * {@code color}, shading the house as a light {@code strength} strong (0 to 1, see {@link Shading}), in a scene
+     * {@code exposure} bright (0 to 1, 1 by a clear day), its far side filled by light of {@code fill}.
      */
     static HouseLight toward(float dx, float dy, int color, float strength, float exposure, int fill) {
         float length = (float) Math.hypot(dx, dy);
@@ -54,7 +46,7 @@ final class HouseLight {
     float towardX() { return towardX; }
     float towardY() { return towardY; }
 
-    /** The light's own color, for the tests. */
+    /** The light's own color, which tints the house (see {@link LightTint}). */
     int color() { return color; }
 
     /** How strong the light is, 0 to 1: how far it shades the body. */

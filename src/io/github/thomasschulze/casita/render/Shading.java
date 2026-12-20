@@ -2,12 +2,12 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * Shades the house's body by a {@link HouseLight}: across the whole body its color, already tinted by the light, grows
+ * Fills the house's body in a {@link HouseLight}: across the whole body its color, already tinted by the light, grows
  * a little lighter toward the light and, away from it, leans toward the fill light's color ({@link LightTint#shadow})
  * and grows a little darker, so it works for any color the house is painted, the sleeping grey too. The blend runs
  * straight across the body along the light's direction in it, from the body's farthest point toward the light to its
  * farthest point away from it, so it leans and squashes with the house. How far it lightens and darkens follows the
- * light's strength: fully by the light of a clear day, less by night and under clouds, never more. Stateless.
+ * light's strength: fully by the light of a clear day, less by night and under clouds, never more. Main thread only.
  */
 final class Shading {
     /** How far the lit side is mixed toward white, and the far side toward a deep shadow, at the most. */
@@ -19,25 +19,37 @@ final class Shading {
     private static final int LIGHT = 0xFFFFFFFF;
     /** For each whole degree of light direction in the body, where the blend starts and ends: from x, y, to x, y. */
     private static final float[] ENDS = ends(CasitaGeometry.HOUSE_POINTS);
-    /** The ends for a bent house, found again each frame it is drawn. */
+    /** The ends of the blend for the frame being drawn. */
     private final float[] bentEnds = new float[4];
 
     /**
-     * Fills the house in {@code shape}, already entered (see {@link BodyFrame#enter}), showing {@code body} in the light, lit by
-     * {@code light} from {@code degrees} in the body. The blend's ends are the resting house's, kept for each degree,
-     * while the body stands straight; bent, they are found on its bent outline.
+     * Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), showing {@code body} in the light (see
+     * {@link LightTint#lit}) and lit by {@code light}. Squeezed flat, it has no direction to be lit from and is filled
+     * plain.
      */
-    void fill(Painter painter, int degrees, int body, HouseLight light, HouseShape shape) {
-        float depth = depth(light);
-        float[] ends = ENDS;
-        int i = 4 * degrees;
-        if (!shape.axis().straight()) {
-            ends = ends(shape.points(), degrees, bentEnds, 0);
-            i = 0;
+    void fill(Painter painter, BodyFrame frame, int body, HouseLight light) {
+        HouseShape shape = frame.shape();
+        int degrees = degreesInBody(frame, light);
+        if (degrees < 0) {
+            painter.fillOutline(shape.outline(), body);
+            return;
         }
-        painter.fillOutlineGradient(shape.outline(), ends[i], ends[i + 1], Colors.mix(body, LIGHT, depth),
-                ends[i + 2], ends[i + 3], farColor(body, light));
+        float[] ends = ends(shape, degrees, bentEnds);
+        painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], nearColor(body, light), ends[2], ends[3], farColor(body, light));
     }
+
+    /**
+     * The light's direction in the body {@code frame}, in whole degrees from 0 to 359 (0 is right, 90 down), or -1 if
+     * the body is squeezed flat (see {@link BodyFrame#angleInBody}).
+     */
+    static int degreesInBody(BodyFrame frame, HouseLight light) {
+        double radians = frame.angleInBody(light.towardX(), light.towardY());
+        if (Double.isNaN(radians)) return -1;
+        return (int) Math.floorMod(Math.round(Math.toDegrees(radians)), 360L);
+    }
+
+    /** The color at the near end of the blend, on a house showing {@code body} in {@code light}: a little lighter. */
+    static int nearColor(int body, HouseLight light) { return Colors.mix(body, LIGHT, depth(light)); }
 
     /**
      * The color at the far end of the blend, on a house showing {@code body} in {@code light}: leaning toward the fill
@@ -50,13 +62,14 @@ final class Shading {
     static float depth(HouseLight light) { return DEPTH * Math.min(1, light.strength() / FULL_AT_STRENGTH); }
 
     /**
-     * Where the blend starts, toward a light from {@code degrees} in the body, and ends, as from x, y, to x, y, across
-     * the house in {@code shape}.
+     * Puts into {@code ends} where the blend starts, toward a light from {@code degrees} in the body, and ends, as from
+     * x, y, to x, y, across the house in {@code shape}; returns {@code ends}. The resting house's are kept for each
+     * degree; a bent house's are found on its bent outline.
      */
-    static float[] endsFor(HouseShape shape, int degrees) {
-        if (!shape.axis().straight()) return ends(shape.points(), degrees, new float[4], 0);
-        int i = 4 * degrees;
-        return new float[] {ENDS[i], ENDS[i + 1], ENDS[i + 2], ENDS[i + 3]};
+    static float[] ends(HouseShape shape, int degrees, float[] ends) {
+        if (!shape.axis().straight()) return ends(shape.points(), degrees, ends, 0);
+        System.arraycopy(ENDS, 4 * degrees, ends, 0, 4);
+        return ends;
     }
 
     /** The ends for each whole degree, for the house sampled as {@code outline}'s x, y pairs around its middle at 0, 0. */

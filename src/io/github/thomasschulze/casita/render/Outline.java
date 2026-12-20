@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -94,55 +95,54 @@ public final class Outline {
         return new Outline(mapped);
     }
 
-    /** A polygon with straight edges through {@code points}, x, y pairs, closed back to the first. */
-    static Outline polygon(float[] points) {
-        if (points.length % 2 != 0 || points.length < 6) {
-            throw new IllegalArgumentException("Need at least 3 x, y pairs, got " + points.length + " coordinates");
-        }
-        List<Step> steps = new ArrayList<>();
-        for (int i = 0; i < points.length; i += 2) {
-            float x = points[i], y = points[i + 1];
-            boolean first = i == 0;
-            steps.add(sink -> {
-                if (first) sink.moveTo(x, y);
-                else sink.lineTo(x, y);
-            });
-        }
-        return new Outline(steps);
-    }
-
     /**
      * Points along the shape, in order, as x, y pairs: {@code perCurve} along each curve, and along each straight edge
      * as many as keep them at most {@code maxStep} apart.
      */
     float[] points(int perCurve, float maxStep) {
-        List<Float> points = new ArrayList<>();
-        trace(new PathSink() {
-            private float x, y;
-            @Override public void moveTo(float toX, float toY) { add(toX, toY); }
-            @Override public void lineTo(float toX, float toY) {
-                float fromX = x, fromY = y;
-                int steps = Math.max(1, (int) Math.ceil(Math.hypot(toX - fromX, toY - fromY) / maxStep));
-                for (int i = 1; i <= steps; i++) add(fromX + (toX - fromX) * i / steps, fromY + (toY - fromY) * i / steps);
+        Points points = new Points(perCurve, maxStep);
+        trace(points);
+        return Arrays.copyOf(points.xy, points.size);
+    }
+
+    /** Collects the points along a shape into a growing array: a bent house makes them for each new shape. */
+    private static final class Points implements PathSink {
+        private final int perCurve;
+        private final float maxStep;
+        private float[] xy = new float[256];
+        private int size;
+        private float x, y;
+
+        Points(int perCurve, float maxStep) {
+            this.perCurve = perCurve;
+            this.maxStep = maxStep;
+        }
+
+        @Override public void moveTo(float toX, float toY) { add(toX, toY); }
+
+        @Override public void lineTo(float toX, float toY) {
+            float fromX = x, fromY = y;
+            int steps = Math.max(1, (int) Math.ceil(Math.hypot(toX - fromX, toY - fromY) / maxStep));
+            for (int i = 1; i <= steps; i++) add(fromX + (toX - fromX) * i / steps, fromY + (toY - fromY) * i / steps);
+        }
+
+        @Override public void quadTo(float controlX, float controlY, float toX, float toY) {
+            float fromX = x, fromY = y;
+            for (int i = 1; i <= perCurve; i++) {
+                float t = i / (float) perCurve, u = 1 - t;
+                add(u * u * fromX + 2 * u * t * controlX + t * t * toX, u * u * fromY + 2 * u * t * controlY + t * t * toY);
             }
-            @Override public void quadTo(float controlX, float controlY, float toX, float toY) {
-                float fromX = x, fromY = y;
-                for (int i = 1; i <= perCurve; i++) {
-                    float t = i / (float) perCurve, u = 1 - t;
-                    add(u * u * fromX + 2 * u * t * controlX + t * t * toX, u * u * fromY + 2 * u * t * controlY + t * t * toY);
-                }
-            }
-            @Override public void close() {}
-            private void add(float toX, float toY) {
-                points.add(toX);
-                points.add(toY);
-                x = toX;
-                y = toY;
-            }
-        });
-        float[] array = new float[points.size()];
-        for (int i = 0; i < array.length; i++) array[i] = points.get(i);
-        return array;
+        }
+
+        @Override public void close() {}
+
+        private void add(float toX, float toY) {
+            if (size + 2 > xy.length) xy = Arrays.copyOf(xy, 2 * xy.length);
+            xy[size++] = toX;
+            xy[size++] = toY;
+            x = toX;
+            y = toY;
+        }
     }
 
     /** The control point that bows the edge from {@code from} to {@code to} out by half of {@code bow}. */

@@ -8,7 +8,7 @@ Casita's rim came from the key light's own side, on top of a tinted and shaded b
 on the side that already showed the light. The research found no studio rule against such a rim; leaving it out is a
 design choice, made for the look of a body lit by one light, at the cost of the rim's separation from the sky.
 
-Now `RimLight` is gone. `SoftLight` fills the body with the tinted color shaded by `Shading`, one fill, and
+Now `RimLight` is gone. `Shading` fills the body with the tinted color, shaded, in one fill, and
 `HouseLight` no longer has a rim color. Its strength now only says how far the body is shaded.
 
 ## Consequences

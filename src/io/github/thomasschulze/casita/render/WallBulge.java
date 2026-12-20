@@ -24,9 +24,6 @@ final class WallBulge {
      * {@link #MAX}. The squash is read from the pose's height against its width, whether or not it is mirrored.
      */
     static float of(Pose pose) {
-        float width = Math.abs(pose.scaleX()), height = pose.scaleY();
-        if (!(width > 1e-3f) || !(height > 0)) return 0;
-        float squash = (float) Math.sqrt(height / width) - 1;
-        return Math.min(MAX, PER_SQUASH * Math.max(0, -squash - FROM));
+        return Math.min(MAX, PER_SQUASH * Math.max(0, -pose.squash() - FROM));
     }
 }

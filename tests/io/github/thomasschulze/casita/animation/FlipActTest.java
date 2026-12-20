@@ -48,7 +48,6 @@ public final class FlipActTest {
     private static float squash(long ms) {
         Pose.Builder pose = new Pose.Builder();
         FLIP.shape(ms, pose);
-        float shrink = (float) Math.sqrt(Math.abs(pose.scaleX() * pose.scaleY()));
-        return pose.scaleY() / shrink - 1;
+        return pose.build().squash();
     }
 }

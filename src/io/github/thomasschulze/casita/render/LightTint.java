@@ -26,15 +26,18 @@ final class LightTint {
 
     /** The color the house painted {@code body} shows in {@code light}. */
     static int lit(int body, HouseLight light) {
-        int color = light.color(), lit = body & 0xFF000000;
-        float luminance = Colors.luminance(color);
-        for (int shift = 0; shift <= 16; shift += 8) {
-            float hue = luminance > 0 ? ((color >>> shift) & 0xFF) / 255f / luminance : 1;
-            float tint = Math.max(TINT_FLOOR, Easing.mix(1, hue, TINT_SHARE));
-            lit |= Math.min(255, Math.round(((body >>> shift) & 0xFF) * tint * light.exposure())) << shift;
-        }
+        int color = light.color();
+        float luminance = Colors.luminance(color), exposure = light.exposure();
+        int lit = Colors.scaled(body, tint(color, 16, luminance) * exposure, tint(color, 8, luminance) * exposure,
+                tint(color, 0, luminance) * exposure);
         float floor = MIN_LUMINANCE * Colors.luminance(body), seen = Colors.luminance(lit);
         return seen < floor && seen > 0 ? Colors.scaled(lit, floor / seen) : lit;
+    }
+
+    /** How much of one channel of the body, at {@code shift} in its ARGB, the light of {@code color} lets through. */
+    private static float tint(int color, int shift, float luminance) {
+        float hue = luminance > 0 ? ((color >>> shift) & 0xFF) / 255f / luminance : 1;
+        return Math.max(TINT_FLOOR, Easing.mix(1, hue, TINT_SHARE));
     }
 
     /** The shade of {@code lit}, the house's color in {@code light}, on its side away from the light. */

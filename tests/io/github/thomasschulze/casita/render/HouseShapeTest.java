@@ -40,7 +40,7 @@ public class HouseShapeTest {
         HouseShape far = dragged(1, -1);
         assert Math.abs(far.tipX() - HouseShape.MAX_STEPS * HouseShape.STEP) < 1e-6 && Math.abs(far.tipY() + HouseShape.MAX_STEPS * HouseShape.STEP) < 1e-6;
         assert Math.abs(HouseShape.MAX_STEPS * HouseShape.STEP - Pose.MAX_ROOF_DRAG) < 1e-6 : "the cap is the roof drag's";
-        assert far.key() != shape.key() && far.key() != HouseShape.REST.key();
+        assert far != shape && far != HouseShape.REST;
     }
 
     /** Below the eaves the outline is the same; the roof's tip is where the drag put it. */
@@ -63,7 +63,7 @@ public class HouseShapeTest {
 
     static void bendsInStepsUpToItsCap() {
         assert bent(5.1f) == bent(4.9f) : "one shape per step of bend: 5°";
-        assert bent(5).key() != bent(-5).key() && bent(5).key() != dragged(0.0025f, 0).key();
+        assert bent(5) != bent(-5) && bent(5) != dragged(0.0025f, 0);
         assert bent(100).tipX() == bent(Pose.MAX_BEND).tipX() : "capped at the most it bends";
         assert bent(Pose.MAX_BEND).tipX() > 0.1f : "a full bend moves the tip: " + bent(Pose.MAX_BEND).tipX();
     }
@@ -133,8 +133,10 @@ public class HouseShapeTest {
 
     static void shapesComeBackAlikeAfterBeingLetGo() {
         float[] first = bent(7).points().clone();
-        for (int i = 0; i < HouseShape.KEPT + 10; i++) dragged(HouseShape.STEP * (i % 25 - 12), HouseShape.STEP * (i / 25 - 6));
-        for (int i = 0; i < HouseShape.KEPT + 10; i++) bent(-Pose.MAX_BEND + 0.25f * i);
+        // More shapes than are kept, each dragged and bent its own way, so the bent one is let go.
+        for (int i = 0; i < HouseShape.KEPT + 10; i++) {
+            HouseShape.of(Pose.NEUTRAL.toBuilder().roofDrag(HouseShape.STEP * (i % 25 - 12), 0).bend(-Pose.MAX_BEND + 0.25f * (i / 25)).build());
+        }
         assert Arrays.equals(first, bent(7).points()) : "a shape made again is the same shape";
     }
 

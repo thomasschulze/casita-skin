@@ -19,19 +19,24 @@ final class HouseShape {
     /** The most steps the tip moves either way: the roof drag's cap. */
     static final int MAX_STEPS = Math.round(Pose.MAX_ROOF_DRAG / STEP);
     /** How far apart the bends are, in degrees: about 0.002 house widths at the tip. */
-    static final float BEND_STEP = 0.25f;
-    static final int MAX_BEND_STEPS = Math.round(Pose.MAX_BEND / BEND_STEP);
+    private static final float BEND_STEP = 0.25f;
+    private static final int MAX_BEND_STEPS = Math.round(Pose.MAX_BEND / BEND_STEP);
     /** How far apart the walls' bows are, in house widths. */
-    static final float BOW_STEP = 0.0025f;
-    static final int MAX_BOW_STEPS = Math.round(WallBulge.MAX / BOW_STEP);
-    /** How many shapes besides the resting one are kept, the least recently drawn going first. */
-    static final int KEPT = 256;
+    private static final float BOW_STEP = 0.0025f;
+    private static final int MAX_BOW_STEPS = Math.round(WallBulge.MAX / BOW_STEP);
+    /**
+     * How many shapes besides the resting one are kept, the least recently drawn going first: enough that the
+     * screensaver's acts, which bend, drag and bow at once, meet most of their shapes again.
+     */
+    static final int KEPT = 1024;
     private static final int DRAG_SIDE = 2 * MAX_STEPS + 1, BEND_SIDE = 2 * MAX_BEND_STEPS + 1;
     private static final Map<Integer, HouseShape> SHAPES = new KeptMap<Integer, HouseShape>(KEPT);
     /** The resting house's area, which a bowed house keeps. */
     private static final float REST_AREA = CasitaGeometry.area(CasitaGeometry.HOUSE);
     /** For each step of bow, {@link #heightScale()}, found the first time it is needed; 0 until then. */
     private static final float[] HEIGHT_SCALES = new float[MAX_BOW_STEPS + 1];
+    /** The shape drawn last, as most frames draw the same shape as the one before. */
+    private static HouseShape last;
     /** The resting house. */
     static final HouseShape REST = new HouseShape(key(0, 0, 0, 0), 0, 0, 0, 0, 1, BentAxis.STRAIGHT, CasitaGeometry.HOUSE,
             CasitaGeometry.HOUSE_POINTS);
@@ -65,11 +70,13 @@ final class HouseShape {
         int bends = steps(bend, BEND_STEP, MAX_BEND_STEPS), bows = steps(WallBulge.of(pose), BOW_STEP, MAX_BOW_STEPS);
         if (dragX == 0 && dragY == 0 && bends == 0 && bows == 0) return REST;
         int key = key(dragX, dragY, bends, bows);
+        if (last != null && last.key == key) return last;
         HouseShape shape = SHAPES.get(key);
         if (shape == null) {
             shape = make(key, dragX * STEP, dragY * STEP, bends * BEND_STEP, bows);
             SHAPES.put(key, shape);
         }
+        last = shape;
         return shape;
     }
 
@@ -90,9 +97,6 @@ final class HouseShape {
     BentAxis axis() { return axis; }
     /** How much lower the house is drawn than the pose says, so the walls' bow costs no area: 1 with straight walls. */
     float heightScale() { return heightScale; }
-    /** A number that tells this shape from every other. */
-    int key() { return key; }
-
     private static int steps(float value, float step, int max) {
         return Math.max(-max, Math.min(max, Math.round(value / step)));
     }
