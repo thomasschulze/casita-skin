@@ -2,13 +2,14 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * A kickflip: a skateboard pops up under the house as it hops on, it rolls happily to the right and back, crouches,
- * pops the board nose up and jumps while the board flips a full turn under it, watching it with big eyes. It lands
- * squashed on the board, beams while glints burst around the roof, then hops off and the board rolls away.
+ * A kickflip: a skateboard pops up under the house as it hops on, it rolls happily to the right, across to the left and
+ * back to the middle, crouches, pops the board nose up and jumps while the board flips a full turn under it, watching
+ * it with big eyes. It lands squashed on the board, beams while glints burst around the roof, then hops off and the
+ * board rolls away.
  */
 final class KickflipAct implements Act {
     static final long DURATION_MS = 5400;
-    /** Rolling to the right and back to the middle. */
+    /** Rolling to the right, across to the left and back to the middle. */
     static final long RIDE_MS = 1800;
     static final float RIDE_X = 0.17f;
     /** Crouching for the trick, then the pop and the flip in the air. */

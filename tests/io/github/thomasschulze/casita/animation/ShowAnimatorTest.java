@@ -317,7 +317,7 @@ public final class ShowAnimatorTest {
 
     static void kickflipRidesAndFlipsTheBoard() {
         Act kickflip = Trick.KICKFLIP.act();
-        float mostRoll = 0, mostRide = 0, mostSparkles = 0;
+        float mostRoll = 0, mostRide = 0, mostAcross = 0, mostSparkles = 0;
         boolean stood = false, watched = false;
         for (long ms = 0; ms <= kickflip.durationMillis(); ms += 10) {
             Pose.Builder builder = Pose.NEUTRAL.toBuilder();
@@ -325,7 +325,8 @@ public final class ShowAnimatorTest {
             Pose pose = builder.build();
             Skateboard board = pose.skateboard();
             mostRoll = Math.max(mostRoll, board.roll());
-            mostRide = Math.max(mostRide, Math.abs(pose.offsetX()));
+            mostRide = Math.max(mostRide, pose.offsetX());
+            mostAcross = Math.max(mostAcross, -pose.offsetX());
             mostSparkles = Math.max(mostSparkles, pose.sparkles().visibility());
             if (!board.showing()) continue;
             float floor = -pose.offsetY(), deckTop = Skateboard.STANDING_HEIGHT - board.offsetY();
@@ -345,7 +346,7 @@ public final class ShowAnimatorTest {
         }
         assert mostRoll > 0.99f : "a full turn of the board: " + mostRoll;
         assert stood : "the house stands on the deck while it rides";
-        assert mostRide > 0.15f : "rolls to the side and back: " + mostRide;
+        assert mostRide > 0.15f && mostAcross > 0.15f : "rolls to the right, then across to the left: " + mostRide + ", " + mostAcross;
         assert watched : "watches the board flip with big eyes";
         assert mostSparkles > 0.9f : "and glints when it lands";
         assert Trick.KICKFLIP.settingsKey().equals("actKickflip") && !Trick.KICKFLIP.playsDuringNightRest() && !Trick.KICKFLIP.needsNightSky();
@@ -353,7 +354,7 @@ public final class ShowAnimatorTest {
 
     static void ollieLeapsWithTheBoardUnderItsFeet() {
         Act ollie = Trick.OLLIE.act();
-        float mostNoseUp = 0, mostLeap = 0, mostRide = 0, mostWink = 0;
+        float mostNoseUp = 0, mostLeap = 0, mostRide = 0, mostAcross = 0, mostWink = 0;
         boolean stood = false, lookedUp = false;
         for (long ms = 0; ms <= ollie.durationMillis(); ms += 10) {
             Pose.Builder builder = Pose.NEUTRAL.toBuilder();
@@ -362,6 +363,7 @@ public final class ShowAnimatorTest {
             Skateboard board = pose.skateboard();
             assert board.roll() == 0 : "an ollie never turns the board over at " + ms;
             mostRide = Math.max(mostRide, -pose.offsetX());
+            mostAcross = Math.max(mostAcross, pose.offsetX());
             mostWink = Math.max(mostWink, pose.wink());
             if (!board.showing()) continue;
             float floor = -pose.offsetY(), deckTop = Skateboard.STANDING_HEIGHT - board.offsetY();
@@ -384,7 +386,7 @@ public final class ShowAnimatorTest {
         assert mostNoseUp > 15 : "the pop tips the nose up: " + mostNoseUp;
         assert mostLeap > 0.14f && mostLeap > KickflipAct.BOARD_POP : "board and house leap high together: " + mostLeap;
         assert stood : "the house stands on the deck while it rides";
-        assert mostRide > 0.13f : "rolls to the left and back: " + mostRide;
+        assert mostRide > 0.13f && mostAcross > 0.13f : "rolls to the left, then across to the right: " + mostRide + ", " + mostAcross;
         assert lookedUp : "looks up with big eyes while it leaps";
         assert mostWink > 0.95f : "and winks when it has landed";
         assert Trick.OLLIE.settingsKey().equals("actOllie") && !Trick.OLLIE.playsDuringNightRest() && !Trick.OLLIE.needsNightSky();
