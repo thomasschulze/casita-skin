@@ -20,7 +20,7 @@ final class WeatherPalette {
     static final int DAY_SNOW = 0xFFFFFFFF;
     static final int DAY_HAIL = 0xFFEAF5FF;
     static final int DAY_FOG = 0xFFF4F6F9;
-    static final int DAY_WIND = 0xFF3F7CB8;
+    static final int DAY_WIND = 0xFFFFFFFF;
     /** Night clouds, lit faintly: thin ones lighter, heavy ones darker. */
     static final int LIGHT_CLOUD = 0xFF39445F;
     static final int HEAVY_CLOUD = 0xFF262E44;
@@ -35,8 +35,16 @@ final class WeatherPalette {
     static final int HAIL_SHADE = 0xFF6D93C8;
     static final int HAIL_HIGHLIGHT = 0xF2FFFFFF;
     static final int WIND = 0xFFC9D5EE;
+    /** The leaves and the petal the wind carries, lit and in the shade, by daylight, and the light on them at night. */
+    static final int[] LEAVES = {0xFFF2A93B, 0xFFA9C25B, 0xFFE0703F, 0xFFF7B7C5};
+    static final int[] LEAF_SHADES = {0xFFC9702B, 0xFF6C9146, 0xFFB0463A, 0xFFDB7F9D};
+    /** The petal among them. */
+    static final int PETAL = 3;
+    static final int NIGHT_LEAF_LIGHT = 0xFF6F7FAE;
     static final int LIGHTNING_SKY = 0xFFC8D4FF;
-    static final int BOLT = 0xFFFFF7D6;
+    /** A bolt's hot core and the cold glow around it. */
+    static final int BOLT = 0xFFFFFDF2;
+    static final int BOLT_GLOW = 0xFFA9B8FF;
 
     private WeatherPalette() {}
 }

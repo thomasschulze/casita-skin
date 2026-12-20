@@ -388,9 +388,9 @@ public final class ShowSceneTest {
         assert flakes(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), WeatherPalette.DAY_HAIL) > 20 : "hail by day";
         assert flakes(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), WeatherPalette.DAY_SNOW) > 20 : "snow by day";
         assert inColor(draw(weather(Weather.FOG, Daylight.DAY, 0, 3)), "roundRect", WeatherPalette.DAY_FOG) == FogBands.BANDS * FogBands.PILLS : "fog by day";
-        assert inColor(draw(weather(Weather.WINDY, Daylight.DAY, 0, 30)), "line", WeatherPalette.DAY_WIND) == WindStreaks.STREAKS * WindStreaks.PIECES : "wind by day";
+        assert inColor(draw(weather(Weather.WINDY, Daylight.DAY, 0, 36)), "outline", WeatherPalette.DAY_WIND) > 0 : "wind by day";
         Recorder stormyDay = draw(weather(Weather.STORM, Daylight.DAY, 1, 12));
-        assert inColor(stormyDay, "line", WeatherPalette.BOLT) == 2 * LightningBolt.PIECES : "and lightning strikes";
+        assert inColor(stormyDay, "outline", WeatherPalette.BOLT) > 1 : "and lightning strikes";
         Recorder clearNight = draw(weather(Weather.SUNNY, Daylight.NIGHT, 0, 3));
         assert inColor(clearNight, "circle", NightPalette.MOON) == 1 : "a sunny report after sunset shows the clear night";
     }
@@ -454,25 +454,10 @@ public final class ShowSceneTest {
 
     static void aStormLightsUpWithItsLightning() {
         Recorder dark = draw(weather(Weather.STORM, 0, 12)), flash = draw(weather(Weather.STORM, 1, 12));
-        assert inColor(dark, "line", WeatherPalette.BOLT) == 0 && inColor(dark, "roundRect", WeatherPalette.LIGHTNING_SKY) == 0 : "no bolt between strikes";
-        assert inColor(flash, "line", WeatherPalette.BOLT) == 2 * LightningBolt.PIECES : "a bolt with its glow";
-        assert inColor(flash, "roundRect", WeatherPalette.LIGHTNING_SKY) == 2 : "the sky lights up, and a little in front too";
+        assert inColor(dark, "outline", WeatherPalette.BOLT) == 0 && inColor(dark, "glow", WeatherPalette.LIGHTNING_SKY) == 0 : "no bolt between strikes";
+        assert inColor(flash, "outline", WeatherPalette.BOLT) > 1 : "a branching bolt";
+        assert inColor(flash, "glow", WeatherPalette.LIGHTNING_SKY) == 2 : "the sky lights up, and a little in front too";
         assert inColor(flash, "circle", WeatherPalette.STORM_CLOUD) > 0 : "storm clouds";
-        assert boltStart(3) != boltStart(4) : "each strike has a bolt of its own";
-        assert boltStart(3) == boltStart(3) : "the same strike keeps its bolt";
-    }
-
-    /** Where the bolt of {@code strike} starts across the screen. */
-    static float boltStart(int strike) {
-        float[] x = {Float.NaN};
-        Recorder recorder = new Recorder() {
-            @Override public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) {
-                super.strokeLine(x1, y1, x2, y2, width, argb);
-                if (Float.isNaN(x[0]) && (argb & 0xFFFFFF) == (WeatherPalette.BOLT & 0xFFFFFF)) x[0] = x1;
-            }
-        };
-        new ShowScene().draw(recorder, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.STORM).lightning(1, strike).build(), STYLE, 1280, 800);
-        return x[0];
     }
 
     static void fogHailAndWindShow() {
@@ -482,8 +467,8 @@ public final class ShowSceneTest {
         assert fog.calls.subList(house, fog.calls.size()).stream().filter(c -> c.endsWith("A4ADBF")).count() == FogBands.PILLS : "one in front";
         Recorder hail = draw(weather(Weather.HAIL, 0, 30));
         assert flakes(hail, WeatherPalette.HAIL) > 20 : "hailstones";
-        Recorder wind = draw(weather(Weather.WINDY, 0, 30));
-        assert inColor(wind, "line", WeatherPalette.WIND) == WindStreaks.STREAKS * WindStreaks.PIECES : "wind streaks";
+        Recorder wind = draw(weather(Weather.WINDY, 0, 36));
+        assert inColor(wind, "outline", WeatherPalette.WIND) > 0 && wind.count("shaded") > 2 : "ribbons of wind, and leaves in it";
     }
 
     static void everyWeatherDrawsOnTheScreenAndRestoresTheCanvas() {

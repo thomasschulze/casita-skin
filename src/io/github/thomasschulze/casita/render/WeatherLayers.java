@@ -13,7 +13,8 @@ final class WeatherLayers {
     private final WetFlakes wetFlakes = new WetFlakes();
     private final Hail hail = new Hail();
     private final FogBands fog = new FogBands();
-    private final WindStreaks wind = new WindStreaks();
+    private final WindRibbons wind = new WindRibbons();
+    private final Leaves leaves = new Leaves();
     private final LightningBolt lightning = new LightningBolt();
 
     /**
@@ -27,13 +28,14 @@ final class WeatherLayers {
     }
 
     /** What falls or drifts on {@code layer}'s side of the house; in front, a flash of lightning lights the house too. */
-    void drawAround(Painter painter, WeatherLook look, Layer layer, float lightningFlash, float width, float height, float seconds) {
+    void drawAround(Painter painter, WeatherLook look, Layer layer, float lightningFlash, int lightningStrike, float width, float height, float seconds) {
         WeatherTint tint = look.tint;
         if (look.rainfall != Rainfall.NONE) rain.draw(painter, width, height, seconds, look.rainfall, layer, tint.rain);
         if (look.snow) snow.draw(painter, width, height, seconds, layer, tint.snow);
         if (look.sleet) wetFlakes.draw(painter, width, height, seconds, look.rainfall, layer, tint.snow);
         if (look.hail) hail.draw(painter, width, height, seconds, layer, tint.hail);
+        if (look.wind) leaves.draw(painter, width, height, seconds, layer, tint.leafLight);
         if (look.fog) fog.draw(painter, width, height, seconds, layer, tint.fog);
-        if (layer == Layer.IN_FRONT) lightning.drawFront(painter, width, height, lightningFlash);
+        if (layer == Layer.IN_FRONT) lightning.drawFront(painter, width, height, lightningFlash, lightningStrike);
     }
 }

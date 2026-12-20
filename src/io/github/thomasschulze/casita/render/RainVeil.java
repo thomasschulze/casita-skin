@@ -4,10 +4,10 @@ package io.github.thomasschulze.casita.render;
 /** The fine rain far off: a {@link PatchField} of many pale streaks, sliding down together. Immutable. */
 final class RainVeil {
     /** A patch's side as a share of the screen's shorter side, and how many streaks it holds. */
-    private static final float PATCH = 0.6f;
-    private static final int STREAKS = 64;
+    private static final float PATCH = 0.95f;
+    private static final int STREAKS = 150;
     /** A streak's length and width in patches, and how much shorter and longer some are. */
-    private static final float LENGTH = 0.125f, WIDTH = 0.0038f, SHORTEST = 0.6f, LONGEST = 1.4f;
+    private static final float LENGTH = 0.08f, WIDTH = 0.0024f, SHORTEST = 0.6f, LONGEST = 1.4f;
     /** A streak hangs from its top and is widest near its foot. */
     private static final float[] STREAK = {WIDTH / 2, 0.75f * LENGTH, 0, LENGTH, -WIDTH / 2, 0.75f * LENGTH};
     /** How fast it falls next to the drops nearer by, and how strong it shows. */

@@ -46,9 +46,9 @@ public final class ShowScene {
 
         FigureFit fit = layout.houseAt(frame.sway());
         HouseLight light = SkyLight.at(sunPosition, layout, fit, sky, look.skyLight, flash);
-        weather.drawAround(painter, look, Layer.BEHIND_HOUSE, flash, width, height, seconds);
+        weather.drawAround(painter, look, Layer.BEHIND_HOUSE, flash, frame.lightningStrike(), width, height, seconds);
         casita.draw(painter, frame.pose(), style, fit, light);
-        weather.drawAround(painter, look, Layer.IN_FRONT, flash, width, height, seconds);
+        weather.drawAround(painter, look, Layer.IN_FRONT, flash, frame.lightningStrike(), width, height, seconds);
     }
 
     /** A bright head with a fading tail, fading in and out itself as it crosses, and dimmed like the stars by clouds. */

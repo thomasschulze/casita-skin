@@ -21,9 +21,9 @@ final class Hail {
     private static final float QUIVER = 0.13f, QUIVERS = 3.1f;
 
     /** The grains far off: a little drop of a shape each, its foot round, in patches. */
-    private static final float[] GRAIN = {0.0022f, 0.011f, 0.0017f, 0.0144f, 0, 0.0155f, -0.0017f, 0.0144f, -0.0022f, 0.011f};
+    private static final float[] GRAIN = {0.0016f, 0.0078f, 0.0012f, 0.0102f, 0, 0.011f, -0.0012f, 0.0102f, -0.0016f, 0.0078f};
 
-    private final PatchField grains = new PatchField(0.9f, 0.02f, PatchField.patch(63, 46, GRAIN, 0.6f, 1.3f), PatchField.patch(64, 46, GRAIN, 0.6f, 1.3f));
+    private final PatchField grains = new PatchField(1.25f, 0.015f, PatchField.patch(63, 90, GRAIN, 0.6f, 1.3f), PatchField.patch(64, 90, GRAIN, 0.6f, 1.3f));
     private final LeaningFall falls = new LeaningFall();
 
     /** The hail on {@code layer}'s side of the house, in {@code color}. */

@@ -18,7 +18,7 @@ final class WetFlakes {
     private static final float TRAIL = 7;
     private static final Tail TAIL = new Tail(TRAIL);
 
-    private final PatchField specks = PatchField.ofDots(1.1f, 60, 0.0036f, 73);
+    private final PatchField specks = PatchField.ofDots(1.35f, 92, 0.0029f, 73);
     private final LeaningFall falls = new LeaningFall();
 
     /** The wet flakes in {@code rainfall} on {@code layer}'s side of the house, in {@code color}. */
