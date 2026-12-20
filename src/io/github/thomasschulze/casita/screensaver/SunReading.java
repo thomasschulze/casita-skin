@@ -39,9 +39,8 @@ final class SunReading {
         this.curve = curve;
     }
 
-    /** What a state of the sun entity says, as Home Assistant names its state and attributes. */
+    /** What a state of the available sun entity says, as Home Assistant names its state and attributes. */
     static SunReading of(EntityState state) {
-        if (!state.isAvailable()) return UNKNOWN;
         Optional<Daylight> horizon = "above_horizon".equals(state.state()) ? Optional.of(Daylight.DAY)
                 : "below_horizon".equals(state.state()) ? Optional.of(Daylight.NIGHT) : Optional.<Daylight>empty();
         OptionalDouble elevation = state.number("elevation");

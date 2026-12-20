@@ -193,11 +193,6 @@ public final class SurroundingsTest {
             told.hear(MUSIC, EntityFeedTest.state("available", state));
             assert !told.surroundings.musicPlaying() : state;
         }
-        for (String status : EntityFeedTest.UNAVAILABLE) {
-            told.music("playing");
-            told.hear(MUSIC, EntityFeedTest.state(status, "playing"));
-            assert !told.surroundings.musicPlaying() : status;
-        }
     }
 
     static void oneRefusedEntityLeavesTheOthersFollowed() {

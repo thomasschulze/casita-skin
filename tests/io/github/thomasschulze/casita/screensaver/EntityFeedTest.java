@@ -44,6 +44,7 @@ public final class EntityFeedTest {
 
     public static void main(String[] args) {
         subscribesToTheChosenEntity();
+        unknownUnlessAvailable();
         switchesEntitiesAndIgnoresTheOldOne();
         followsNothingWithoutAnEntity();
         refusedSubscriptionsFollowNothing();
@@ -52,10 +53,9 @@ public final class EntityFeedTest {
         System.out.println("EntityFeedTest passed");
     }
 
-    /** A feed of the domain thing that reads an available entity's state as it is. */
+    /** A feed of the domain thing that reads its entity's state as it is. */
     static EntityFeed<String> feed() {
-        return new EntityFeed<>(new EntityChoice(KEY, "thing", ""), entity -> entity.isAvailable() ? (String) entity.state() : UNKNOWN,
-                UNKNOWN, REFUSED);
+        return new EntityFeed<>(new EntityChoice(KEY, "thing", ""), entity -> (String) entity.state(), UNKNOWN, REFUSED);
     }
 
     static Map<String, Object> settings(Object entity) {
@@ -86,6 +86,19 @@ public final class EntityFeedTest {
         assert feed.current().equals("on") : "other events say nothing";
         feed.configure(settings("thing.home"));
         assert feed.current().equals("on") && host.calls.size() == 1 : "the same entity again changes nothing: " + host.calls;
+    }
+
+    /** Whatever state an event still names, it says nothing while Home Assistant has none for the entity. */
+    static void unknownUnlessAvailable() {
+        EntityFeed<String> feed = feed();
+        feed.configure(settings("thing.home"));
+        feed.start(new Host());
+        for (String status : UNAVAILABLE) {
+            feed.onEvent("ks.ha.entity.thing.home", state("available", "on"));
+            assert feed.current().equals("on");
+            feed.onEvent("ks.ha.entity.thing.home", state(status, "on"));
+            assert feed.current().equals(UNKNOWN) : status;
+        }
     }
 
     static void switchesEntitiesAndIgnoresTheOldOne() {

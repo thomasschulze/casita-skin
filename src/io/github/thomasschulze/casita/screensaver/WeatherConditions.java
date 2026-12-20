@@ -7,10 +7,10 @@ import io.github.thomasschulze.casita.animation.Weather;
 final class WeatherConditions {
     private WeatherConditions() {}
 
-    /** The weather a weather entity's state names; {@link Weather#UNKNOWN} when it has none or names no known condition. */
+    /** The weather an available weather entity's state names; {@link Weather#UNKNOWN} when that is no known condition. */
     static Weather weatherOf(EntityState entity) {
         Object state = entity.state();
-        if (!entity.isAvailable() || !(state instanceof String)) return Weather.UNKNOWN;
+        if (!(state instanceof String)) return Weather.UNKNOWN;
         switch ((String) state) {
             case "clear-night": return Weather.CLEAR_NIGHT;
             case "sunny": return Weather.SUNNY;

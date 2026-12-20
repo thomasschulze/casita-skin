@@ -30,7 +30,7 @@ final class EntityFeed<T> {
     private volatile T current;
 
     /**
-     * @param reading what an entity's state says, as an entity event brings it
+     * @param reading what the state of an available entity says, as an entity event brings it
      * @param unknown what to say with no entity, before its first state or when it has none
      * @param refusedNote what the plugin's log says when Kiosk Satellite cannot follow the entity
      */
@@ -67,7 +67,8 @@ final class EntityFeed<T> {
 
     synchronized void onEvent(String event, Map<String, Object> payload) {
         if (subscribedEvent == null || payload == null || !event.equals(subscribedEvent)) return;
-        current = reading.apply(EntityState.of(payload));
+        EntityState state = EntityState.of(payload);
+        current = state.isAvailable() ? reading.apply(state) : unknown;
     }
 
     synchronized void stop() {

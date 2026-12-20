@@ -104,6 +104,6 @@ public final class Surroundings {
 
     /** Only Home Assistant's "playing" state plays; paused, idle, buffering, off and every other state do not. */
     private static Boolean isPlaying(EntityState player) {
-        return player.isAvailable() && "playing".equals(player.state());
+        return "playing".equals(player.state());
     }
 }
