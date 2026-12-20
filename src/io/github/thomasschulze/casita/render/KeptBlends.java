@@ -82,13 +82,13 @@ public final class KeptBlends<S> {
     }
 
     /**
-     * The blend of {@link Painter#fillOutlineGradient} from y 0 to y 1. No other shape gets the same one, so a painter
-     * may lay it over an outline by moving the blend itself.
+     * The blend of {@link Painter#fillOutlineGradient} from y 0 to y 1. No other shape and no other ends get the same one,
+     * so a painter may lay it over an outline by moving the blend itself, and need not move it again in the next frame.
      */
-    public S outline(int fromArgb, int toArgb) {
+    public S outline(float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
         alpha = Math.max(fromArgb >>> 24, toArgb >>> 24);
         int from = full(fromArgb), to = full(toArgb);
-        asked.start(OUTLINE).add(from).add(to);
+        asked.start(OUTLINE).add(from).add(to).add(Float.floatToIntBits(fromX)).add(Float.floatToIntBits(fromY)).add(Float.floatToIntBits(toX)).add(Float.floatToIntBits(toY));
         S kept = blends.get(asked);
         return kept != null ? kept : keep(maker.down(new int[] {from, to}, new float[] {0, 1}));
     }

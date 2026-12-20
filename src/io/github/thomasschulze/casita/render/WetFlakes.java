@@ -9,7 +9,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  */
 final class WetFlakes {
     private static final int SIZE_SALT = 71, TURN_SALT = 72;
-    private static final int FLAKES = 16, NEAR_FLAKES = 4;
+    private static final int FLAKES = 11, NEAR_FLAKES = 4;
     /** How fast they fall, in screen heights a second. */
     private static final float SPECK_PACE = 0.2f, PACE = 0.3f, NEAR_PACE = 0.42f;
     /** The smallest and largest radius, as shares of the screen's shorter side. */
@@ -18,7 +18,7 @@ final class WetFlakes {
     private static final float TRAIL = 7;
     private static final Tail TAIL = new Tail(TRAIL);
 
-    private final PatchField specks = PatchField.ofDots(1.35f, 92, 0.0029f, 73);
+    private final PatchField specks = PatchField.ofDots(1.35f, 120, 0.0029f, 73);
     private final LeaningFall falls = new LeaningFall();
 
     /** The wet flakes in {@code rainfall} on {@code layer}'s side of the house, in {@code color}. */

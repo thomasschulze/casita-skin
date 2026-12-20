@@ -65,7 +65,7 @@ final class CanvasPainter implements Painter {
             fillOutline(outline, fromArgb);
             return;
         }
-        Shader blend = blends.outline(fromArgb, toArgb);
+        Shader blend = blends.outline(fromX, fromY, fromArgb, toX, toY, toArgb);
         // Turns y 1 onto the blend's length and direction: the rotation's sine and cosine, scaled by that length.
         outlineEnds.setSinCos(-dx, dy);
         outlineEnds.postTranslate(fromX, fromY);

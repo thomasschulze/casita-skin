@@ -46,9 +46,11 @@ final class PatchField {
      * {@code sheets} between two {@link RainSheets}, 0 for an even field.
      */
     void draw(Painter painter, float width, float height, double right, double down, float cos, float sin, float sheets, double seconds, int color) {
-        float side = size * Math.min(width, height), unit = side / UNITS, lastX = 0, lastY = 0, lean = Math.abs(sin);
-        int firstColumn = (int) Math.floor(-right / side - 1 - lean), lastColumn = (int) Math.floor((width - right) / side + (1 + overhang) * lean);
-        int firstRow = (int) Math.floor(-down / side - 1 - overhang - lean), lastRow = (int) Math.floor((height - down) / side + lean);
+        float side = size * Math.min(width, height), unit = side / UNITS, lastX = 0, lastY = 0;
+        // A patch leans about its top left corner, so it reaches cos to the right and sin down from there, and its specks
+        // (1 + overhang) times as far down and to the left: only those that reach into the screen are drawn.
+        int firstColumn = (int) Math.floor(-right / side - cos), lastColumn = (int) Math.floor((width - right) / side + (1 + overhang) * sin);
+        int firstRow = (int) Math.floor(-down / side - sin - (1 + overhang) * cos), lastRow = (int) Math.floor((height - down) / side);
         if (patches[0] == null) {
             for (int k = 0; k < patches.length; k++) patches[k] = patch(firstSalt + k, specks, shape, smallest, largest);
         }

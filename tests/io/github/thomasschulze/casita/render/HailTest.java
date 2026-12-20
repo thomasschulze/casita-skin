@@ -71,6 +71,6 @@ public final class HailTest {
         int hail = hail(Layer.BEHIND_HOUSE, 5).cost.calls + hail(Layer.IN_FRONT, 5).cost.calls;
         int sleet = wetFlakes(Layer.BEHIND_HOUSE, 5).cost.calls + wetFlakes(Layer.IN_FRONT, 5).cost.calls
                 + RainTest.rain(Rainfall.THIN, Layer.BEHIND_HOUSE, 5, 1280, 800).cost.calls + RainTest.rain(Rainfall.THIN, Layer.IN_FRONT, 5, 1280, 800).cost.calls;
-        assert hail <= 175 && sleet <= 190 : "hail in " + hail + " calls, sleet in " + sleet;
+        assert hail <= 145 && sleet <= 160 : "hail in " + hail + " calls, sleet in " + sleet;
     }
 }

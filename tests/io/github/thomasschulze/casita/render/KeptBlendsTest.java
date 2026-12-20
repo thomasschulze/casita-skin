@@ -144,8 +144,9 @@ public final class KeptBlendsTest {
     /** A painter may move the blend of an outline about, so a box in the same colors needs its own. */
     static void outlinesAndBoxesDoNotShareABlend() {
         KeptBlends<Made.Blend> blends = kept(new Made());
-        Made.Blend outline = blends.outline(0xFFFFFFFF, 0xFF000000);
-        assert blends.outline(0xFFFFFFFF, 0xFF000000) == outline;
+        Made.Blend outline = blends.outline(0, 0, 0xFFFFFFFF, 0, 9, 0xFF000000);
+        assert blends.outline(0, 0, 0xFFFFFFFF, 0, 9, 0xFF000000) == outline;
+        assert blends.outline(0, 0, 0xFFFFFFFF, 1, 9, 0xFF000000) != outline : "one for each place, so the painter need not move it back and forth";
         assert blends.down(new int[] {0xFFFFFFFF, 0xFF000000}, new float[] {0, 1}) != outline;
         assert Arrays.equals(outline.argbs, new int[] {0xFFFFFFFF, 0xFF000000}) && Arrays.equals(outline.shares, new float[] {0, 1});
     }

@@ -9,7 +9,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  */
 final class Hail {
     private static final int SIZE_SALT = 61, QUIVER_SALT = 62;
-    private static final int STONES = 28, NEAR_STONES = 7;
+    private static final int STONES = 20, NEAR_STONES = 5;
     /** How fast they fall, in screen heights a second, and how far they lean and the gusts pull at them. */
     private static final float GRAIN_PACE = 0.75f, PACE = 1.1f, NEAR_PACE = 1.5f, LEAN = 0.07f, GUST = 0.05f;
     /** The smallest and largest radius, as shares of the screen's shorter side. */
@@ -23,7 +23,7 @@ final class Hail {
     /** The grains far off: a little drop of a shape each, its foot round, in patches. */
     private static final float[] GRAIN = {0.0016f, 0.0078f, 0.0012f, 0.0102f, 0, 0.011f, -0.0012f, 0.0102f, -0.0016f, 0.0078f};
 
-    private final PatchField grains = new PatchField(1.25f, 90, GRAIN, 0.6f, 1.3f, 63, 2);
+    private final PatchField grains = new PatchField(1.25f, 130, GRAIN, 0.6f, 1.3f, 63, 2);
     private final LeaningFall falls = new LeaningFall();
 
     /** The hail on {@code layer}'s side of the house, in {@code color}. */

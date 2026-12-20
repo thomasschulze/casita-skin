@@ -14,7 +14,7 @@ enum Rainfall {
     LIGHT(0.65f, 34, 9, 0.8f, 1, 0.13f, 0.09f, 0.3f),
     HEAVY(1, 54, 14, 1.15f, 1.35f, 0.15f, 0.09f, 0.8f),
     /** A storm's rain, pulled hardest by the gusts. */
-    DRIVEN(1, 50, 13, 1.25f, 1.35f, 0.27f, 0.16f, 0.8f);
+    DRIVEN(1, 46, 12, 1.25f, 1.35f, 0.27f, 0.16f, 0.8f);
 
     /** How strong the rain far off shows, 0 to 1. */
     final float far;

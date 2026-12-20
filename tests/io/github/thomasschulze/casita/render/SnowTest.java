@@ -58,7 +58,7 @@ public final class SnowTest {
         for (float[] screen : SCREENS) {
             Marks front = snow(Layer.IN_FRONT, 5, screen[0], screen[1]), behind = snow(Layer.BEHIND_HOUSE, 5, screen[0], screen[1]);
             int calls = front.cost.calls + behind.cost.calls;
-            assert calls <= 175 && front.cost.cover() + behind.cost.cover() < 0.2 : calls + " calls, " + front.cost.cover() + " and " + behind.cost.cover() + " screens";
+            assert calls <= 155 && front.cost.cover() + behind.cost.cover() < 0.2 : calls + " calls, " + front.cost.cover() + " and " + behind.cost.cover() + " screens";
         }
     }
 }

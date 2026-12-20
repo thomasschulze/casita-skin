@@ -10,7 +10,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  */
 final class Snow {
     private static final int X_SALT = 41, START_SALT = 42, PACE_SALT = 43, SIZE_SALT = 44, SWAY_SALT = 45;
-    private static final int FLAKES = 46, NEAR_FLAKES = 11;
+    private static final int FLAKES = 34, NEAR_FLAKES = 9;
     /** Every this many near flakes one is a soft blur, the others are crystals. */
     private static final int BLUR_EVERY = 3;
     /** How far a blur's halo and a crystal's arms reach, in the flake's radii. */

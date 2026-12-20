@@ -59,6 +59,12 @@ final class ShowLayout {
         return SkyBodyPlace.ofSun(width, height, sun);
     }
 
+    /** How long the screen's shorter side is. */
+    float side() { return side; }
+
+    /** How far down the screen the horizon lies: its bottom edge. */
+    float horizon() { return height; }
+
     /** Where the shooting star's head is at {@code progress} along its path, 0 to 1. */
     Spot shootingStarAt(float progress) {
         return new Spot(starFromX + starRunX * progress, starFromY + starRunY * progress);

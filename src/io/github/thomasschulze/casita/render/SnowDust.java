@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.Easing;
 
 /** The finest snow far off: two {@link PatchField}s of specks, the farther one slower and paler, drifting on a faint breeze. Main thread only. */
 final class SnowDust {
-    private static final int SPECKS = 66;
+    private static final int SPECKS = 90;
     /** A patch's side as a share of the screen's shorter side, farther and nearer. */
     private static final float FAR_PATCH = 0.8f, PATCH = 1;
     /** A speck's radius in patches, and how fast the dust falls, in screens' shorter sides a second. */

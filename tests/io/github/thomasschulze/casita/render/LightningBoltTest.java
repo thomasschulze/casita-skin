@@ -100,6 +100,7 @@ public final class LightningBoltTest {
         }
     }
 
+    /** A strike in a storm's rain, of every shape: few calls, and soft light enough that the whole frame stays within SkyBudgetTest's cap. */
     static void itStaysCheap() {
         for (float[] screen : SnowTest.SCREENS) {
             for (int strike = 0; strike < 12; strike++) {
@@ -107,7 +108,7 @@ public final class LightningBoltTest {
                         near = RainTest.rain(Rainfall.DRIVEN, Layer.IN_FRONT, 5, screen[0], screen[1]);
                 int calls = sky.cost.calls + front.cost.calls + rain.cost.calls + near.cost.calls;
                 double cover = sky.cost.cover() + front.cost.cover() + rain.cost.cover() + near.cost.cover();
-                assert calls <= 200 && cover <= 1.5 : "a strike in its rain: " + calls + " calls and " + cover + " screens, of them " + rain.cost.cover() + " of rain";
+                assert calls <= 145 && cover <= 1.9 : "a strike in its rain: " + calls + " calls and " + cover + " screens, of them " + rain.cost.cover() + " of rain";
             }
         }
     }

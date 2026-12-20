@@ -92,7 +92,7 @@ public final class RainTest {
             Marks front = rain(rainfall, Layer.IN_FRONT, 5, WIDTH, HEIGHT), behind = rain(rainfall, Layer.BEHIND_HOUSE, 5, WIDTH, HEIGHT);
             int calls = front.cost.calls + behind.cost.calls;
             double cover = front.cost.cover() + behind.cost.cover();
-            assert calls <= 180 && cover < 1 : rainfall + ": " + calls + " calls, " + cover + " screens";
+            assert calls <= 140 && cover < 1 : rainfall + ": " + calls + " calls, " + cover + " screens";
         }
     }
 }
