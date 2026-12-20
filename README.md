@@ -47,7 +47,7 @@ bubbles, "z" and music notes drawn in Casita's color. Then the color grows light
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
 the shade gives it, the blue `#9DB4E0` in the voice skin, then about 7 % toward the dark of the legs, so it works for
 any color, the sleeping grey and a blue in a blue sky too. In the
-voice skin's warm white the color keeps its brightness within 3 % and only warms a little. The off-white face keeps
+voice skin's warm white the default blue keeps its brightness within 3 % and only warms a little. The off-white face keeps
 its color, as do the socks, the shoes and the accents with colors of their own; off, Casita is flat and untinted.
 
 The mouth follows the voice level that Kiosk Satellite also sends for its reactive bar (`voice.level`, about 30 times

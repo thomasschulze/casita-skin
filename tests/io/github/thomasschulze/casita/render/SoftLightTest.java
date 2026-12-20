@@ -18,7 +18,7 @@ public final class SoftLightTest {
         BodyFrame leaning = body(Pose.NEUTRAL.toBuilder().tilt(30).build());
         assert SoftLight.degreesInBody(leaning, right) == 330 : "leaning right, the light falls further up its side: " + SoftLight.degreesInBody(leaning, right);
         BodyFrame mirrored = body(Pose.NEUTRAL.toBuilder().scale(-0.5f, 1).build());
-        assert SoftLight.degreesInBody(mirrored, right) == 180 : "turned to its mirror side, the rim is on its other wall";
+        assert SoftLight.degreesInBody(mirrored, right) == 180 : "turned to its mirror side, the light falls on its other wall";
         assert SoftLight.degreesInBody(body(Pose.NEUTRAL.toBuilder().scale(0, 0).build()), right) == -1;
     }
 
