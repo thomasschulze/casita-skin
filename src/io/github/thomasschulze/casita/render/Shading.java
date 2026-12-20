@@ -12,7 +12,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  * light's strength: fully by the light of a clear day, less by night and under clouds, never more.
  *
  * <p>A low sun lays a golden sheen over the lit side in the same fill ({@link HouseLight#sheen()}): from the far point
- * toward the light it fades along a smooth curve to nothing before the middle of the house, from the light's color
+ * toward the light it fades along a smooth curve to nothing a little past the middle of the house, from the light's color
  * through a pale rose, so a blue under it passes through lilac and never through grey or green. A red, orange or
  * yellow house glows in the low sun already and takes little of it ({@link #sheenShare}). Main thread only.
  */

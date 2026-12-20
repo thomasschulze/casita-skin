@@ -95,8 +95,8 @@ public final class SkyLightTest {
 
     /**
      * Through dusk the light turns from the sun to the moon without a jump, less than 7 degrees in each tenth of a degree
-     * the sun sinks, about half a minute, so a slow turn of some 20 minutes even on a portrait screen, where the sun sinks
-     * far below the house; while the sheen is strong it comes from the sun still.
+     * the sun sinks, about half a minute, so a slow turn over some 5 degrees of the sun even on a portrait screen, where
+     * the sun sinks far below the house; while the sheen is strong it comes from the sun still.
      */
     static void theLightTurnsToTheMoonOnlyAsTheSheenFades() {
         for (float[] screen : new float[][] {{1600, 1000}, {800, 1280}}) {
@@ -120,7 +120,7 @@ public final class SkyLightTest {
         SunPosition sun = SunPosition.setting(0);
         float clear = light(sun, 1, 0).sheen(), partly = light(sun, 0.8f, 0).sheen();
         assert partly > 0.5f * clear && partly < 0.85f * clear : "a few clouds: " + partly;
-        assert light(sun, 0.35f, 0).sheen() < 0.1f * clear && light(sun, 0.2f, 0).sheen() == 0 : "dense clouds, rain, a storm";
+        assert light(sun, 0.35f, 0).sheen() == 0 && light(sun, 0.2f, 0).sheen() == 0 : "dense clouds, rain, a storm";
         assert light(sun, 1, 1).sheen() == 0 && Math.abs(light(sun, 1, 0.5f).sheen() - clear / 2) < 0.01f : "lightning";
     }
 

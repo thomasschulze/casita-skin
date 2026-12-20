@@ -26,7 +26,7 @@ final class SkyLight {
     private static final int FLASH_WHITE = 0xFFFFFFFF;
     private static final float FLASH_STRENGTH = 0.9f;
     /** The sky light at and below which clouds leave no sheen; above it the sheen grows to its full under a clear sky. */
-    static final float SHEEN_GONE_AT_SKY_LIGHT = 0.3f;
+    static final float SHEEN_GONE_AT_SKY_LIGHT = 0.35f;
 
     private SkyLight() {}
 
