@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Hail and sleet's wet flakes as they show on the screen: hail fast, round and glassy, wet flakes slower than rain and faster than snow, neither with a trail. */
@@ -14,6 +15,7 @@ public final class HailTest {
         eachStoneCatchesTheLightOnItsLitSideAndTumbles();
         theyTakeTheLightOfTheirSky();
         wetFlakesFallFasterThanSnowAndSlowerThanHail();
+        wetFlakesSpreadEvenlyWithoutClumps();
         nothingJumps();
         bothStayCheap();
         System.out.println("HailTest passed");
@@ -29,8 +31,10 @@ public final class HailTest {
         return (painter, s) -> new Hail().draw(painter, 1280, 800, s, layer, own, light);
     }
 
-    private static Marks wetFlakes(Layer layer, float seconds) {
-        return Marks.of((painter, s) -> new WetFlakes().draw(painter, 1280, 800, s, Rainfall.THIN, layer, COLOR), seconds, 1280, 800);
+    private static Marks wetFlakes(Layer layer, float seconds) { return wetFlakes(layer, seconds, 1280, 800); }
+
+    private static Marks wetFlakes(Layer layer, float seconds, float width, float height) {
+        return Marks.of((painter, s) -> new WetFlakes().draw(painter, width, height, s, Rainfall.THIN, layer, COLOR), seconds, width, height);
     }
 
     static void hailstonesAreBallsWithoutATail() {
@@ -112,6 +116,44 @@ public final class HailTest {
         double wet = speed((painter, s) -> new WetFlakes().draw(painter, 1280, 800, s, Rainfall.THIN, Layer.BEHIND_HOUSE, COLOR));
         double snow = speed((painter, s) -> new Snow().draw(painter, 1280, 800, s, Layer.BEHIND_HOUSE, COLOR));
         assert hail > 2 * wet && wet > 3 * snow : "hail " + hail + ", wet flakes " + wet + ", snow " + snow + " screens a second";
+    }
+
+    /**
+     * Over time each part of the screen gets its share of wet flakes, those in the top right, by the sun or moon, are no
+     * larger or brighter, and no two ever stand side by side, where they would fall together as one bright clump.
+     */
+    static void wetFlakesSpreadEvenlyWithoutClumps() {
+        for (float[] screen : new float[][] {{1280, 800}, {800, 1280}}) {
+            float width = screen[0], height = screen[1], side = Math.min(width, height);
+            int[] counts = new int[9];
+            float[] corner = new float[3], elsewhere = new float[3];
+            for (Layer layer : Layer.values()) {
+                float closest = Float.MAX_VALUE;
+                for (int frame = 0; frame < 600; frame++) {
+                    List<Marks.Mark> seen = new ArrayList<>();
+                    for (Marks.Mark ball : wetFlakes(layer, 1.83f * frame, width, height).of("ball")) {
+                        if (ball.x < 0 || ball.x >= width || ball.y < 0 || ball.y >= height) continue;
+                        for (Marks.Mark other : seen) closest = Math.min(closest, (float) Math.hypot(ball.x - other.x, ball.y - other.y));
+                        seen.add(ball);
+                        int column = (int) (3 * ball.x / width), row = (int) (3 * ball.y / height);
+                        counts[3 * row + column]++;
+                        float[] sums = column == 2 && row == 0 ? corner : elsewhere;
+                        sums[0]++;
+                        sums[1] += ball.wide();
+                        sums[2] = Math.max(sums[2], Colors.luminance(ball.argb));
+                    }
+                }
+                // Well over the largest flake's width apart.
+                assert closest > (layer == Layer.IN_FRONT ? 0.06f : 0.03f) * side : "two flakes " + closest + " px apart in " + layer + " on " + width + " by " + height;
+            }
+            float all = corner[0] + elsewhere[0];
+            for (int cell = 0; cell < 9; cell++) {
+                assert Math.abs(9 * counts[cell] / all - 1) < 0.1f : "part " + cell + " of " + width + " by " + height + " holds " + counts[cell] + " of " + all + " flakes";
+            }
+            float cornerSize = corner[1] / corner[0], size = elsewhere[1] / elsewhere[0];
+            assert cornerSize < 1.05f * size : "larger by the moon: " + cornerSize + " against " + size + " on " + width + " by " + height;
+            assert corner[2] <= elsewhere[2] : "brighter by the moon: " + corner[2] + " against " + elsewhere[2];
+        }
     }
 
     static void nothingJumps() {

@@ -27,10 +27,12 @@ final class WetFlakes {
         if (!near) {
             falls.drawField(painter, specks, SPECK_PACE, 0, Colors.fade(color, 0.6f));
         }
-        for (int k = 0; k < (near ? NEAR_FLAKES : FLAKES); k++) {
+        int few = near ? NEAR_FLAKES : FLAKES;
+        for (int k = 0; k < few; k++) {
             int i = near ? -1 - k : k;
             float size = Easing.noise(i, SIZE_SALT), radius = side * (near ? Easing.mix(NEAR_SMALLEST, NEAR_LARGEST, size) : Easing.mix(SMALLEST, LARGEST, size));
-            falls.place(i, near ? NEAR_PACE : PACE, 3 * radius);
+            // They keep apart: two side by side would fall together as one bright clump.
+            falls.placeApart(i, k, few, near ? NEAR_PACE : PACE, 3 * radius);
             // The clot hangs to one side of the flake and slowly rolls around it.
             float turn = 6.28f * (Easing.noise(i, TURN_SALT) + 0.25f * seconds);
             falls.standAtThing(painter, 1.5f * radius, 1);
