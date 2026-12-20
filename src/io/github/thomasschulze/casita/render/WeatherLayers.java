@@ -7,16 +7,15 @@ package io.github.thomasschulze.casita.render;
  * from the clock and allocates nothing per frame. Main thread only.
  */
 final class WeatherLayers {
-    /** Each kind of falling thing has its own pattern, so in sleet the rain and the snow do not fall together. */
-    private static final long RAIN_SEED = 1, SNOW_SEED = 2, HAIL_SEED = 3;
-
     private final Clouds clouds = new Clouds();
-    private final Precipitation rain = new Precipitation(RAIN_SEED);
-    private final Precipitation snow = new Precipitation(SNOW_SEED);
-    private final Precipitation hail = new Precipitation(HAIL_SEED);
+    private final Rain rain = new Rain();
+    private final Snow snow = new Snow();
+    private final WetFlakes wetFlakes = new WetFlakes();
+    private final Hail hail = new Hail();
     private final CloudBank bank = new CloudBank();
     private final FogBands fog = new FogBands();
-    private final WindStreaks wind = new WindStreaks();
+    private final WindRibbons wind = new WindRibbons();
+    private final Leaves leaves = new Leaves();
     private final LightningBolt lightning = new LightningBolt();
 
     /**
@@ -31,12 +30,14 @@ final class WeatherLayers {
     }
 
     /** What falls or drifts on {@code layer}'s side of the house, which stands on {@code floorY}; in front, a flash of lightning lights the house too. */
-    void drawAround(Painter painter, WeatherLook look, CloudLight cloudLight, Layer layer, float floorY, float lightningFlash, float width, float height, float seconds) {
+    void drawAround(Painter painter, WeatherLook look, CloudLight cloudLight, Layer layer, float floorY, float lightningFlash, int lightningStrike, float width, float height, float seconds) {
         WeatherTint tint = look.tint;
-        if (look.rainStreaks > 0) rain.drawRain(painter, width, height, seconds, look.rainStreaks, look.rainfall, layer, tint.rain);
-        if (look.snowflakes > 0) snow.drawSnow(painter, width, height, seconds, look.snowflakes, layer, tint.snow);
-        if (look.hailstones > 0) hail.drawHail(painter, width, height, seconds, look.hailstones, layer, tint.hail);
+        if (look.rainfall != Rainfall.NONE) rain.draw(painter, width, height, seconds, look.rainfall, layer, tint.rain);
+        if (look.snow) snow.draw(painter, width, height, seconds, layer, tint.snow);
+        if (look.sleet()) wetFlakes.draw(painter, width, height, seconds, look.rainfall, layer, tint.snow);
+        if (look.hail) hail.draw(painter, width, height, seconds, layer, tint.hail);
+        if (look.wind) leaves.draw(painter, width, height, seconds, layer, tint.leafLight);
         if (look.fog) fog.draw(painter, width, height, seconds, layer, cloudLight, floorY);
-        if (layer == Layer.IN_FRONT) lightning.drawFront(painter, width, height, lightningFlash);
+        if (layer == Layer.IN_FRONT) lightning.drawFront(painter, width, height, lightningFlash, lightningStrike);
     }
 }
