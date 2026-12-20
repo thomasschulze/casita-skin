@@ -28,14 +28,14 @@ with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
     subprocess.run([tool('java'), '-Djava.awt.headless=true', '-cp', classes, 'io.github.thomasschulze.casita.preview.RenderPreview', str(out), str(ROOT / 'assets')], check=True)
 
 from PIL import Image  # noqa: E402  Pillow is needed only for WebP and GIF.
+from preview_gif import write_gif  # noqa: E402
 
 Image.open(out / 'skin.png').convert('RGB').save(ROOT / 'assets/skin.webp', 'WEBP', quality=88, method=6)
 
 
 def gif(frame_folder, target):
-    """Joins the numbered frames in {frame_folder} into a looping 25 fps GIF of 64 colours."""
-    images = [Image.open(path).convert('RGB').quantize(colors=64, method=Image.Quantize.MEDIANCUT) for path in sorted(frame_folder.glob('f*.png'))]
-    images[0].save(target, save_all=True, append_images=images[1:], duration=40, loop=0, optimize=True)
+    """Joins the numbered frames in {frame_folder} into a looping GIF."""
+    write_gif([Image.open(path).convert('RGB') for path in sorted(frame_folder.glob('f*.png'))], target)
 
 
 gif(frames, out / 'casita.gif')
