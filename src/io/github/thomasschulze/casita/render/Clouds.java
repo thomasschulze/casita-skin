@@ -54,8 +54,8 @@ final class Clouds {
         new Place(CloudShape.TOWER, 1, -1, 0.70f, 0.15f, 0.17f),
         new Place(CloudShape.LONG, 2, 1, 0.90f, 0.06f, 0.30f),
     };
-    /** The most clouds a fair, an overcast and a stormy sky has. */
-    static final int FAIR_MAX = FAIR.length, COVER_MAX = COVER.length, STORM_MAX = STORM.length;
+    /** The most clouds a fair, an overcast and a stormy sky has, and an overcast sky that does not pour. */
+    static final int FAIR_MAX = FAIR.length, COVER_MAX = COVER.length, STORM_MAX = STORM.length, COVER_CALM = COVER_MAX - 1;
 
     /** Seconds a cloud takes for its track, by depth; each takes a little longer than the one before it, so they never meet the same way again. */
     private static final float[] LAP_SECONDS = {620, 400, 260};
@@ -69,7 +69,9 @@ final class Clouds {
     /** Draws the ceiling of an overcast sky and as many clouds as {@code look} has before it, drifting at its pace. */
     void draw(Painter painter, float width, float height, float seconds, WeatherLook look, CloudLight light) {
         deck.draw(painter, width, height, seconds, look, light);
-        Place[] places = look.storm ? STORM : look.overcast() ? COVER : FAIR;
+        // Under a closed sky the clouds hang below its ceiling, measured in the shorter side, as large as they are.
+        boolean closed = look.ceiling > 0;
+        Place[] places = look.storm ? STORM : closed ? COVER : FAIR;
         float side = Math.min(width, height);
         for (int depth = 0; depth < CloudLight.DEPTHS; depth++) {
             for (int i = 0; i < look.clouds; i++) {
@@ -77,9 +79,9 @@ final class Clouds {
                 if (place.depth != depth) continue;
                 float size = place.size * side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[depth] * (1 + 0.06f * i);
                 float x = Easing.fraction(place.start + seconds * look.cloudPace / lap) * (width + 2 * reach) - reach;
-                float y = (look.ceiling > 0 ? (look.ceiling + place.y) * side : place.y * height) + 0.04f * size * Easing.wave(seconds, 31 + 5 * i);
+                float y = look.ceiling * side + place.y * (closed ? side : height) + 0.04f * size * Easing.wave(seconds, 31 + 5 * i);
                 // Under a closed sky the light comes from everywhere, so no edge catches it.
-                drawCloud(painter, place, i, x, y, size, height, seconds, light, !look.overcast());
+                drawCloud(painter, place, i, x, y, size, height, seconds, light, !closed);
             }
         }
     }

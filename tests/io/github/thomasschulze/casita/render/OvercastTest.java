@@ -9,7 +9,7 @@ import java.util.List;
 /** An overcast sky: a layered ceiling high up, larger clouds drifting before it, and a mood of its own for each weather. */
 public final class OvercastTest {
     /** The weathers that close the sky with clouds. */
-    static final Weather[] OVERCAST = {Weather.CLOUDY, Weather.RAIN, Weather.POURING, Weather.HAIL, Weather.SLEET, Weather.SNOW, Weather.STORM};
+    private static final Weather[] OVERCAST = {Weather.CLOUDY, Weather.RAIN, Weather.POURING, Weather.HAIL, Weather.SLEET, Weather.SNOW, Weather.STORM};
     private static final float[] MOMENTS = {0, 37, 333, 1234.5f, 40_000};
 
     public static void main(String[] args) {
@@ -37,10 +37,7 @@ public final class OvercastTest {
     /** How far down the ceiling reaches at {@code x}: 0 if it leaves the top edge open there. */
     static float ceilingAt(List<PlacedFills.Fill> ceiling, float x) {
         float lowest = 0;
-        for (PlacedFills.Fill fill : ceiling) {
-            float y = fill.lowestAt(x);
-            if (y > lowest) lowest = y;
-        }
+        for (PlacedFills.Fill fill : ceiling) lowest = Math.max(lowest, fill.lowestAt(x));
         return lowest;
     }
 
@@ -76,13 +73,6 @@ public final class OvercastTest {
         }
     }
 
-    /** How bright the ceiling is on average, its upper and lower colors alike. */
-    static float brightness(List<PlacedFills.Fill> ceiling) {
-        float sum = 0;
-        for (PlacedFills.Fill fill : ceiling) sum += Colors.luminance(fill.from) + Colors.luminance(fill.to);
-        return sum / ceiling.size() / 2;
-    }
-
     /** How much bluer than red the ceiling is on average. */
     static float coldness(List<PlacedFills.Fill> ceiling) {
         float sum = 0;
@@ -90,10 +80,10 @@ public final class OvercastTest {
         return sum / ceiling.size() / 2;
     }
 
-    /** How far down the ceiling reaches at its deepest. */
-    static float deepest(List<PlacedFills.Fill> ceiling) {
+    /** How far down the fills reach at their deepest. */
+    static float deepest(List<PlacedFills.Fill> fills) {
         float deepest = 0;
-        for (PlacedFills.Fill fill : ceiling) deepest = Math.max(deepest, fill.bottom);
+        for (PlacedFills.Fill fill : fills) deepest = Math.max(deepest, fill.bottom);
         return deepest;
     }
 
@@ -106,17 +96,17 @@ public final class OvercastTest {
             List<PlacedFills.Fill> storm = ceiling(Weather.STORM, sun), snow = ceiling(Weather.SNOW, sun);
             String when = " with the sun at " + sun.elevation();
             assert deepest(rain) > deepest(cloudy) && deepest(pouring) > deepest(rain) : "the worse the rain the lower" + when;
-            assert brightness(rain) < brightness(cloudy) && brightness(pouring) < brightness(rain) && brightness(storm) < brightness(pouring) : "and the darker"
-                    + when + ": " + brightness(cloudy) + ", " + brightness(rain) + ", " + brightness(pouring) + ", " + brightness(storm);
+            assert CloudsTest.luminance(rain) < CloudsTest.luminance(cloudy) && CloudsTest.luminance(pouring) < CloudsTest.luminance(rain) && CloudsTest.luminance(storm) < CloudsTest.luminance(pouring) : "and the darker"
+                    + when + ": " + CloudsTest.luminance(cloudy) + ", " + CloudsTest.luminance(rain) + ", " + CloudsTest.luminance(pouring) + ", " + CloudsTest.luminance(storm);
             for (PlacedFills.Fill fill : storm) {
-                assert CloudsTest.blue(fill.to) > CloudsTest.red(fill.to) + 20 && (fill.to >> 8 & 0xFF) > CloudsTest.red(fill.to) : "a teal storm" + when + ": " + fill;
+                assert CloudsTest.blue(fill.to) > CloudsTest.red(fill.to) + 20 && SkyGradientTest.green(fill.to) > CloudsTest.red(fill.to) : "a teal storm" + when + ": " + fill;
             }
             for (Weather cold : new Weather[] {Weather.HAIL, Weather.SLEET}) {
                 assert coldness(ceiling(cold, sun)) > coldness(cloudy) + 6 : cold + " is cold" + when;
             }
             float fair = CloudsTest.luminance(CloudsTest.billows(Weather.PARTLY_CLOUDY, sun, 40));
-            assert brightness(snow) > brightness(cloudy) && brightness(snow) < fair : "snow's clouds are pale, but not as bright as fair ones" + when
-                    + ": " + brightness(snow) + " between " + brightness(cloudy) + " and " + fair;
+            assert CloudsTest.luminance(snow) > CloudsTest.luminance(cloudy) && CloudsTest.luminance(snow) < fair : "snow's clouds are pale, but not as bright as fair ones" + when
+                    + ": " + CloudsTest.luminance(snow) + " between " + CloudsTest.luminance(cloudy) + " and " + fair;
         }
     }
 
@@ -181,10 +171,9 @@ public final class OvercastTest {
             assert !clouds.isEmpty() : weather + ": clouds before the ceiling";
             float far = drift(ceiling, ceilingLater, false), near = drift(ceiling, ceilingLater, true), cloud = drift(clouds, cloudsLater, true);
             assert far > 0 && near > 1.2f * far && cloud > 1.2f * near : weather + " drifts by depth: " + far + ", " + near + ", " + cloud + " px in 2 s";
-            float lowest = 0, widest = 0;
-            for (PlacedFills.Fill fill : clouds) lowest = Math.max(lowest, fill.bottom);
+            float widest = 0;
             for (PlacedFills.Fill fill : clouds) widest = Math.max(widest, fill.height());
-            assert lowest > deepest(ceiling) + 0.05f * 800 : weather + ": the clouds hang below the ceiling";
+            assert deepest(clouds) > deepest(ceiling) + 0.05f * 800 : weather + ": the clouds hang below the ceiling";
             assert widest > 0.12f * 800 : weather + ": and are large";
         }
     }

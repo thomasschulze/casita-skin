@@ -70,7 +70,7 @@ final class CloudLight {
         side = layout.side();
         flash = Math.round(lightningFlash * FLASH_STEPS) / (float) FLASH_STEPS;
         // The sun's afterglow hands over to the moon as the stars come out, later than on the house, which stands lower.
-        float night = sun.starlight(), day = sun.dayness(), clear = look.skyLight;
+        float night = sun.starlight(), day = sun.dayness(), clear = look.skyLight, elevation = sun.elevation();
         SkyBodyPlace sunPlace = layout.sunAt(sun), moonPlace = layout.moon();
         keyX = Easing.mix(sunPlace.centerX(), moonPlace.centerX(), night);
         keyY = Easing.mix(sunPlace.centerY(), moonPlace.centerY(), night);
@@ -78,12 +78,11 @@ final class CloudLight {
         moonX = moonPlace.centerX();
         moonY = moonPlace.centerY();
         // Not before the sun's own glow has left the clouds; and a flash outshines it.
-        moonlight = night * Easing.smooth((MOON_PATCH_FROM - sun.elevation()) / (MOON_PATCH_FROM - MOON_PATCH_FULL)) * (1 - flash);
+        moonlight = night * Easing.smooth((MOON_PATCH_FROM - elevation) / (MOON_PATCH_FROM - MOON_PATCH_FULL)) * (1 - flash);
         // Once it has set, its afterglow stays on the horizon.
         sunY = Math.min(sunPlace.centerY(), layout.horizon());
         int own = look.fog ? look.tint.fog : look.tint.cloud(look.cloudTone), light = HourLight.color(sun, sky), key = Colors.mix(light, Colors.normalized(light), day);
         int lit = Colors.mix(own, key, Easing.mix(MOONLIT, SUNLIT, (float) Math.sqrt(day)) * Easing.mix(0.08f, 1, clear));
-        float elevation = sun.elevation();
         afterglow = Easing.smooth((elevation - LOW_FROM) / (LOW_FULL_FROM - LOW_FROM)) * Easing.smooth((LOW_TO - elevation) / (LOW_TO - LOW_FULL_TO)) * Easing.mix(0.2f, 1, clear);
         lit = Colors.mix(lit, Colors.mix(sky.bottom(), 0xFFFFFFFF, 0.2f), LOW_GLOW * afterglow);
         // In fog the sun glows through all of it instead.

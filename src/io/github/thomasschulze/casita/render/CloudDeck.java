@@ -4,8 +4,8 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Easing;
 
 /**
- * The ceiling of an overcast sky: a soft, dense deck of cloud hanging from the top edge in two rows of billows, the
- * nearer one deeper, darker in its body and faster. Its billows hang down to a ragged lower edge that catches the light,
+ * The ceiling of an overcast sky: a soft, dense deck of cloud hanging from the top edge in three rows of billows, the
+ * nearer the deeper, the darker in its body and the faster. Its billows hang down to a ragged lower edge that catches the light,
  * and where the near row hangs shallow the far one glows through, paler, as a little brighter sky. Each row drifts to
  * the right at its own pace and breathes; its billows come round again off the screen. How far it hangs comes from
  * {@link WeatherLook#ceiling}. The same billows every time. Immutable.
@@ -20,6 +20,8 @@ final class CloudDeck {
         final float spacingSeconds;
         /** How much light the row's lowest billows catch against the shade of the deck's body, and how much air lies over its body's shade. */
         final float tip, air;
+        /** How far the widest shape reaches from its middle, in the deck's heights. */
+        final float reach;
 
         Row(float spacing, float spacingSeconds, float tip, float air, CloudLobe... shapes) {
             this.shapes = shapes;
@@ -27,13 +29,9 @@ final class CloudDeck {
             this.spacingSeconds = spacingSeconds;
             this.tip = tip;
             this.air = air;
-        }
-
-        /** How far the widest shape reaches from its middle, in the deck's heights. */
-        float reach() {
-            float reach = 0;
-            for (CloudLobe shape : shapes) reach = Math.max(reach, shape.half);
-            return reach;
+            float widest = 0;
+            for (CloudLobe shape : shapes) widest = Math.max(widest, shape.half);
+            reach = widest;
         }
     }
 
@@ -52,10 +50,6 @@ final class CloudDeck {
                 CloudLobe.mounds(0.9f, 0.75f, 0.9f, 2.3f, 1.05f, 1.2f),
                 CloudLobe.mounds(1.2f, 0.9f, 1.4f)),
     };
-    /** How much of the glow of the sky low down lies on the deck's lit side, and in a storm. */
-    private static final float HORIZON_GLOW = 0.5f, STORM_GLOW = 0.15f;
-    /** How much of its light a storm's deck catches, as it hangs heavier and darker. */
-    private static final float STORM_LIGHT = 0.55f;
     /** How flat the billows hang: their height against their width. */
     private static final float FLAT = 0.7f;
     /** How far above the top edge the billows hang from, in the deck's heights. */
@@ -68,17 +62,17 @@ final class CloudDeck {
         if (look.ceiling <= 0) return;
         // A unit across is wider than one down, so the billows hang as broad, flattened bases.
         float unit = look.ceiling * Math.min(width, height), across = unit / FLAT, scale = across / CloudLobe.DRAWN;
-        // Lit by the clouds' lit side and the glow of the sky low down, which warms it at sunset; a storm's keeps its cold.
-        int shade = light.shade(1, 0), airy = light.shade(0, 0);
-        float glow = look.storm ? STORM_GLOW : HORIZON_GLOW, lightness = look.storm ? STORM_LIGHT : 1;
+        // Lit by the clouds' lit side and, as much as their tone has it, the glow of the sky low down, which warms it at sunset.
+        CloudTone tone = look.cloudTone;
+        int shade = light.shade(1, 0), airy = light.shade(0, 0), lit = light.underside(tone.deckGlow, 0);
         for (int r = 0; r < ROWS.length; r++) {
             Row row = ROWS[r];
-            float spacing = row.spacing * across, reach = row.reach() * across;
+            float spacing = row.spacing * across, reach = row.reach * across, tipLight = tone.deckLight * row.tip;
             // Enough billows that the one coming round is out of sight at either end of its way.
             int count = (int) Math.ceil((width + 2 * reach) / spacing);
             float track = count * spacing, drift = seconds * look.cloudPace * spacing / row.spacingSeconds;
             float breath = 1 - BREATH * (0.5f + 0.5f * Easing.wave(seconds, 29 + 11 * r));
-            int top = Colors.mix(shade, airy, row.air);
+            int top = Colors.mix(shade, airy, row.air), tip = Colors.mix(shade, lit, tipLight);
             painter.save();
             // The base above the top edge, so the billows' ends curl into it out of sight.
             painter.translate(0, -BASE_ABOVE * unit);
@@ -88,10 +82,10 @@ final class CloudDeck {
                 float x = Easing.fraction((i * spacing + drift) / track) * track - reach;
                 CloudLobe shape = row.shapes[i % row.shapes.length];
                 // Brighter and warmer where the sun stands behind it.
-                int tip = Colors.mix(shade, light.underside(glow, light.nearSun(x, unit / 2, shape.half * across)), lightness * row.tip);
+                float nearSun = light.nearSun(x, unit / 2, shape.half * across);
                 painter.translate((x - at) / scale, 0);
                 at = x;
-                shape.fillDown(painter, tip, top);
+                shape.fillDown(painter, nearSun == 0 ? tip : Colors.mix(shade, light.underside(tone.deckGlow, nearSun), tipLight), top);
             }
             painter.restore();
         }

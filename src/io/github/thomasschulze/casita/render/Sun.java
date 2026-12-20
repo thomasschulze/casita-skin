@@ -100,7 +100,7 @@ final class Sun {
         float lowness = lowness(sun.elevation()), veil = veil(sunlight), melted = melted(sunlight), shown = shown(sunlight);
         if (veil > 0) drawBloom(painter, place, lowness, veil, melted, 1 + GLOW_SWELL * motion.flare(), risen(place, height));
         if (place.centerY() - place.radius() * CORE >= height) return;
-        // The denser the clouds, the more of the corona's gold the sheen takes.
+        // Behind thicker clouds the sheen takes some of the corona's gold, behind dense ones their peach cream.
         int sheen = meltedInto(Colors.mix(core(lowness, veil), corona(lowness, veil), melted), lowness, melted);
         float radius = veiled(CORE, SHEEN, MELTED_SHEEN, veil, melted), opacity = veiled(shown, SHEEN_OPACITY, MELTED_SHEEN_OPACITY, veil, melted);
         painter.fillGlow(place.centerX(), place.centerY(), place.radius() * radius, Colors.fade(sheen, opacity));
@@ -121,6 +121,7 @@ final class Sun {
 
     /** {@code color} turned, as far as the sun has {@code melted} into dense clouds, to the peach cream of its light over them. */
     private static int meltedInto(int color, float lowness, float melted) {
+        if (melted <= 0) return color;
         return Colors.mix(color, Colors.mix(SunPalette.MELTED_GLOW, SunPalette.LOW_MELTED_GLOW, lowness), melted);
     }
 
