@@ -8,5 +8,6 @@ import me.jxl.kiosk.plugins.OverlaySpec;
 public interface OverlayLooks {
     /** Where {@code look} sits; {@code opaque} when its backdrop hides all that is under it, which only the full look can. */
     OverlaySpec spec(Look look, boolean opaque);
-    OverlayFactory factory(Look look);
+    /** Builds the view; an {@code opaque} one keeps its backdrop opaque for life, as KS draws nothing under it. */
+    OverlayFactory factory(Look look, boolean opaque);
 }

@@ -35,16 +35,16 @@ public final class CasitaOverlayLooks implements OverlayLooks {
         if (look == Look.DOCKED) {
             OverlaySpec spec = OverlaySpec.at(OverlaySpec.BOTTOM).inset(DOCKED_INSET).size(DOCKED_SIZE, DOCKED_SIZE)
                     .onTop(true).touchable(false).closeOnBack(false);
-            return animated(spec, OverlaySpec.SLIDE, 250);
+            return spec.enter(OverlaySpec.SLIDE).exit(OverlaySpec.SLIDE).transitionDuration(250);
         }
         OverlaySpec spec = OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false);
-        return animated(hiding(spec, opaque), OverlaySpec.FADE, 300);
+        return hiding(spec, opaque).enter(OverlaySpec.FADE).exit(OverlaySpec.FADE).transitionDuration(300);
     }
 
-    @Override public OverlayFactory factory(Look look) {
+    @Override public OverlayFactory factory(Look look, boolean opaque) {
         return new OverlayFactory() {
             @Override public View create(Context context, KsTheme theme) {
-                return new CasitaSkinView(context, theme, look, state, frames, renderer);
+                return new CasitaSkinView(context, theme, look, opaque, state, frames, renderer);
             }
 
             @Override public void onThemeChanged(View view, KsTheme theme) {
@@ -60,15 +60,6 @@ public final class CasitaOverlayLooks implements OverlayLooks {
     private static OverlaySpec hiding(OverlaySpec spec, boolean opaque) {
         try {
             return spec.opaque(opaque);
-        } catch (LinkageError olderHost) {
-            return spec;
-        }
-    }
-
-    /** Transitions came with native overlays' later releases; older hosts show and hide at once. */
-    private static OverlaySpec animated(OverlaySpec spec, String transition, int ms) {
-        try {
-            return spec.enter(transition).exit(transition).transitionDuration(ms);
         } catch (LinkageError olderHost) {
             return spec;
         }

@@ -61,11 +61,16 @@ public final class VoiceSkinSessionTest {
 
     /** Hands out specs the test can tell apart: the look by its width, and whether it was asked to be opaque. */
     static final class Looks implements OverlayLooks {
+        /** Whether the last view was asked to draw an opaque backdrop. */
+        boolean opaqueView;
         public OverlaySpec spec(Look look, boolean opaque) {
             OverlaySpec spec = look == Look.FULL ? OverlaySpec.fullScreen() : OverlaySpec.at(OverlaySpec.BOTTOM);
             return spec.opaque(opaque).enter(OverlaySpec.FADE);
         }
-        public OverlayFactory factory(Look look) { return (context, theme) -> null; }
+        public OverlayFactory factory(Look look, boolean opaque) {
+            opaqueView = opaque;
+            return (context, theme) -> null;
+        }
     }
 
     static Map<String, Object> map(Object... pairs) {
@@ -79,6 +84,7 @@ public final class VoiceSkinSessionTest {
         drawsTheLookKsAsksFor();
         onlyAnOpaqueFullLookHidesTheDashboard();
         showsTheLookAgainWhenItsBackdropTurnsSeeThrough();
+        theViewIsAsOpaqueAsItsOverlay();
         anAppearanceReadLateStillCounts();
         followsTheTurnIntoPhases();
         speaksAsSoonAsTheAnswerIsAudible();
@@ -177,6 +183,17 @@ public final class VoiceSkinSessionTest {
         session.onEvent("ks.voice.overlay", map("overlay", "docked"));
         session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 0.5, "reactive", true));
         assert host.shows == shows + 3 : "docked, the backdrop does not matter";
+    }
+
+    /** KS draws nothing under an opaque overlay, so its view must not turn see-through before another takes over. */
+    static void theViewIsAsOpaqueAsItsOverlay() {
+        Host host = new Host();
+        Looks looks = new Looks();
+        VoiceSkinSession session = picked(host, new LiveSkinState(), looks);
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        assert host.shown().opaque() && looks.opaqueView;
+        session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 0.5, "reactive", true));
+        assert !host.shown().opaque() && !looks.opaqueView;
     }
 
     static void anAppearanceReadLateStillCounts() {

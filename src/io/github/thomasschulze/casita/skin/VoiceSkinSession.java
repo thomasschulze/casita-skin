@@ -235,6 +235,6 @@ public final class VoiceSkinSession {
         if (look == drawn) spec.enter(OverlaySpec.NONE);
         drawn = look;
         drawnOpaque = opaque;
-        host.showOverlay(OVERLAY_KEY, spec, looks.factory(look));
+        host.showOverlay(OVERLAY_KEY, spec, looks.factory(look, opaque));
     }
 }
