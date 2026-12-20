@@ -60,4 +60,6 @@ public final class FigureFit {
     public float centerX() { return centerX; }
     public float centerY() { return centerY; }
     public float houseWidth() { return houseWidth; }
+    /** The height of the floor the house stands on at rest. */
+    public float floorY() { return centerY + CasitaGeometry.FLOOR_Y * houseWidth; }
 }

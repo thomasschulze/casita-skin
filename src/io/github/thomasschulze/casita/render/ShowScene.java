@@ -10,7 +10,8 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * right and sinking again, red gold near the horizon, where its light spreads wide (see {@link HorizonGlow}); at night
  * and late in twilight the stars, the moon top right and now and then a shooting star; and the house floating in it just as large and in the same place as the voice skin draws
  * it full screen, lit by its sky if the style has a soft light (see {@link SkyLight}). The sky shows the weather as
- * its {@link WeatherLook} says: clouds, fog, rain, snow, hail, wind or a storm, which grey the day and dim the night. Where each sits comes from its {@link ShowLayout}, kept until the
+ * its {@link WeatherLook} says: clouds, always a far bank of them low on the horizon, fog, rain, snow, hail, wind or a
+ * storm, which grey the day and dim the night. Where each sits comes from its {@link ShowLayout}, kept until the
  * screen's size changes. Main thread only.
  */
 public final class ShowScene {
@@ -41,12 +42,13 @@ public final class ShowScene {
             if (frame.hasShootingStar()) shootingStar.draw(painter, layout, frame.shootingStarProgress(), starlight, width, height);
         }
         sun.draw(painter, sunPlace, sunPosition, frame.skyBodyMotion(), width, height, look.skyLight);
-        weather.drawSky(painter, look, flash, frame.lightningStrike(), width, height, seconds);
+        CloudLight cloudLight = new CloudLight(sunPosition, layout, sky, look, flash);
+        weather.drawSky(painter, look, cloudLight, flash, frame.lightningStrike(), width, height, seconds);
 
         FigureFit fit = layout.houseAt(frame.sway());
         HouseLight light = SkyLight.at(sunPosition, layout, fit, sky, look.skyLight, flash);
-        weather.drawAround(painter, look, Layer.BEHIND_HOUSE, flash, width, height, seconds);
+        weather.drawAround(painter, look, cloudLight, Layer.BEHIND_HOUSE, fit.floorY(), flash, width, height, seconds);
         casita.draw(painter, frame.pose(), style, fit, light);
-        weather.drawAround(painter, look, Layer.IN_FRONT, flash, width, height, seconds);
+        weather.drawAround(painter, look, cloudLight, Layer.IN_FRONT, fit.floorY(), flash, width, height, seconds);
     }
 }

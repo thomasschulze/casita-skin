@@ -74,17 +74,14 @@ public final class ShowSceneTest {
         for (ShowFrame frame : new ShowFrame[] {night, day}) {
             Recorder recorder = new Recorder();
             new ShowScene().draw(recorder, frame, lit, 800, 480);
-            int body = -1;
-            for (int i = 0; i < recorder.calls.size(); i++) if (recorder.calls.get(i).startsWith("shaded ")) body = i;
-            assert body >= 0 : "the house's shaded body, drawn after the moon";
             ShowLayout layout = ShowLayout.of(800, 480);
             WeatherLook look = WeatherLook.of(frame.weather(), frame.sun());
             HouseLight expected = SkyLight.at(frame.sun(), layout, layout.houseAt(frame.sway()), SkyGradient.at(frame.sun(), look.skyLight),
                     look.skyLight, frame.lightningFlash());
             int shows = LightTint.lit(0xFF112233, expected);
-            bodies[k++] = recorder.calls.get(body);
-            assert bodies[k - 1].equals("shaded " + Recorder.hex(Shading.nearColor(shows, expected)) + " "
-                    + Recorder.hex(Shading.farColor(shows, expected))) : "the sky's light on the body: " + bodies[k - 1];
+            bodies[k] = "shaded " + Recorder.hex(Shading.nearColor(shows, expected)) + " " + Recorder.hex(Shading.farColor(shows, expected));
+            int body = recorder.calls.indexOf(bodies[k++]);
+            assert body >= 0 : "the sky's light on the body: " + bodies[k - 1];
             assert !recorder.calls.get(body + 1).startsWith("outline ") : "and no rim over it";
         }
         assert !bodies[0].equals(bodies[1]) : "moonlight is not daylight";
@@ -127,7 +124,7 @@ public final class ShowSceneTest {
                 Recorder night = drawAt(frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h);
                 PlacedFills.Fill body = body(new ShowScene(), frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h);
                 FigureFit house = layout.houseAt(sway);
-                assert near(body.x(), house.centerX()) && near(body.bottom, house.centerY() + CasitaGeometry.FLOOR_Y * house.houseWidth())
+                assert near(body.x(), house.centerX()) && near(body.bottom, house.floorY())
                         : "the house where the layout puts it: " + body;
                 assert isAt(disc(frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h), layout.moon()) : "the moon in its place";
                 float[] head = circle(night, NightPalette.SHOOTING_STAR);
@@ -216,7 +213,7 @@ public final class ShowSceneTest {
                 assert isAt(disc(weather(weather, 0, seconds), 1280, 800), corner) : weather + " at " + seconds;
             }
         }
-        assert draw(weather(Weather.SUNNY, 0, 0)).calls.equals(draw(weather(Weather.SUNNY, 0, 300)).calls) : "the rays stay still too";
+        assert glows(0).equals(glows(300)) && !glows(0).isEmpty() : "the rays stay still too";
     }
 
     /** The sun's disc and the moon are the same size in the same place, as far from the top edge as from the right one. */
@@ -314,6 +311,13 @@ public final class ShowSceneTest {
         return drawAt(frame, 1280, 800);
     }
 
+    /** The sunny day's glows, the sun's and its rays'. */
+    static String glows(float seconds) {
+        PlacedFills painter = new PlacedFills();
+        new ShowScene().draw(painter, weather(Weather.SUNNY, 0, seconds), STYLE, 1280, 800);
+        return painter.of(PlacedFills.Kind.GLOW).toString();
+    }
+
     static Recorder drawAt(ShowFrame frame, float width, float height) {
         Recorder recorder = new Recorder();
         new ShowScene().draw(recorder, frame, STYLE, width, height);
@@ -354,7 +358,7 @@ public final class ShowSceneTest {
         assert inColor(rainyDay, "line", WeatherPalette.DAY_RAIN) == WeatherLook.RAIN_STREAKS : "rain falls by day too, darker to show";
         assert inColor(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), "circle", WeatherPalette.DAY_HAIL) == WeatherLook.HAILSTONES : "hail by day";
         assert inColor(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), "circle", WeatherPalette.DAY_SNOW) == WeatherLook.SNOWFLAKES : "snow by day";
-        assert inColor(draw(weather(Weather.FOG, Daylight.DAY, 0, 3)), "roundRect", WeatherPalette.DAY_FOG) == FogBands.BANDS * FogBands.PILLS : "fog by day";
+        assert draw(weather(Weather.FOG, Daylight.DAY, 0, 3)).count("glow") > 0 : "fog by day";
         assert inColor(draw(weather(Weather.WINDY, Daylight.DAY, 0, 30)), "line", WeatherPalette.DAY_WIND) == WindStreaks.STREAKS * WindStreaks.PIECES : "wind by day";
         Recorder stormyDay = draw(weather(Weather.STORM, Daylight.DAY, 1, 12));
         assert inColor(stormyDay, "line", WeatherPalette.BOLT) == 2 * LightningBolt.PIECES : "and lightning strikes";
@@ -362,16 +366,16 @@ public final class ShowSceneTest {
         assert moons(clearNight) == 1 : "a sunny report after sunset shows the clear night";
     }
 
+    /** How many billows of cloud are drawn: every blended outline but the house's own, which is plain in {@link #STYLE}. */
+    static long billows(Recorder recorder) { return recorder.count("shaded "); }
+
     static void cloudsGreyTheDayAndHideTheSun() {
         Recorder clear = draw(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)), rain = draw(weather(Weather.POURING, Daylight.DAY, 0, 20));
         assert clear.calls.get(0).equals(draw(weather(Weather.SUNNY, 0, 20)).calls.get(0)) : "a clear day is the sunny blue";
         assert !rain.calls.get(0).equals(clear.calls.get(0)) : "pouring rain greys the sky: " + rain.calls.get(0);
         assert cornerAlpha(weather(Weather.POURING, Daylight.DAY, 0, 20)) < cornerAlpha(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)) && inColor(rain, "glow", SunPalette.RAY) == 0 : "and hides the sun and its rays";
         Recorder cloudy = draw(weather(Weather.CLOUDY, Daylight.DAY, 0, 20)), partly = draw(weather(Weather.PARTLY_CLOUDY, Daylight.DAY, 0, 20));
-        assert inColor(cloudy, "circle", WeatherPalette.DAY_HEAVY_CLOUD) > 0 && inColor(cloudy, "circle", WeatherPalette.HEAVY_CLOUD) == 0 : "grey day clouds";
-        assert inColor(partly, "circle", WeatherPalette.DAY_LIGHT_CLOUD) > 0 : "white ones when partly cloudy";
-        Recorder storm = draw(weather(Weather.STORM, Daylight.DAY, 0, 20));
-        assert inColor(storm, "circle", WeatherPalette.DAY_STORM_CLOUD) > 0 : "dark thunderclouds";
+        assert billows(cloudy) > billows(partly) && billows(partly) > billows(clear) && billows(clear) > 0 : "more clouds the worse it gets, and a bank of them always";
     }
 
     static void rainFallsBehindAndInFrontOfTheHouse() {
@@ -408,14 +412,12 @@ public final class ShowSceneTest {
     }
 
     static void cloudsDriftAcross() {
-        Recorder partly = draw(weather(Weather.PARTLY_CLOUDY, 0, 20)), cloudy = draw(weather(Weather.CLOUDY, 0, 20));
-        long few = inColor(partly, "circle", WeatherPalette.LIGHT_CLOUD), many = inColor(cloudy, "circle", WeatherPalette.HEAVY_CLOUD);
-        assert few > 0 && many > 2 * few : "cloudy has more clouds: " + few + " vs " + many;
-        assert inColor(cloudy, "circle", WeatherPalette.LIGHT_CLOUD) == 0 : "and darker ones";
-        Recorder later = draw(weather(Weather.CLOUDY, 0, 40));
-        float[] cloud = nth(cloudy, WeatherPalette.HEAVY_CLOUD, 0), drifted = nth(later, WeatherPalette.HEAVY_CLOUD, 0);
-        assert cloud[0] != drifted[0] : "they drift";
-        assert cloud[1] == drifted[1] : "sideways";
+        PlacedFills now = new PlacedFills(), later = new PlacedFills();
+        new ShowScene().draw(now, weather(Weather.CLOUDY, Daylight.DAY, 0, 20), STYLE, 1280, 800);
+        new ShowScene().draw(later, weather(Weather.CLOUDY, Daylight.DAY, 0, 40), STYLE, 1280, 800);
+        PlacedFills.Fill cloud = now.of(PlacedFills.Kind.SHADED).get(0), drifted = later.of(PlacedFills.Kind.SHADED).get(0);
+        assert drifted.x() > cloud.x() + 5 : "they drift";
+        assert Math.abs(drifted.y() - cloud.y()) < 0.05 * 800 : "sideways, floating a little";
     }
 
     static void aStormLightsUpWithItsLightning() {
@@ -423,7 +425,9 @@ public final class ShowSceneTest {
         assert inColor(dark, "line", WeatherPalette.BOLT) == 0 && inColor(dark, "roundRect", WeatherPalette.LIGHTNING_SKY) == 0 : "no bolt between strikes";
         assert inColor(flash, "line", WeatherPalette.BOLT) == 2 * LightningBolt.PIECES : "a bolt with its glow";
         assert inColor(flash, "roundRect", WeatherPalette.LIGHTNING_SKY) == 2 : "the sky lights up, and a little in front too";
-        assert inColor(flash, "circle", WeatherPalette.STORM_CLOUD) > 0 : "storm clouds";
+        // By day, as the moon's crescent is a blended outline too and stays as it is.
+        Recorder darkDay = draw(weather(Weather.STORM, Daylight.DAY, 0, 12)), flashDay = draw(weather(Weather.STORM, Daylight.DAY, 1, 12));
+        assert billows(flashDay) > 0 && flashDay.calls.stream().noneMatch(c -> c.startsWith("shaded ") && darkDay.calls.contains(c)) : "and every cloud with it";
         assert boltStart(3) != boltStart(4) : "each strike has a bolt of its own";
         assert boltStart(3) == boltStart(3) : "the same strike keeps its bolt";
     }
@@ -443,9 +447,9 @@ public final class ShowSceneTest {
 
     static void fogHailAndWindShow() {
         Recorder fog = draw(weather(Weather.FOG, 0, 30));
-        assert inColor(fog, "roundRect", WeatherPalette.FOG) == FogBands.BANDS * FogBands.PILLS : "soft bands of fog";
         int house = fog.calls.indexOf("outline FF112233");
-        assert fog.calls.subList(house, fog.calls.size()).stream().filter(c -> c.endsWith("A4ADBF")).count() == FogBands.PILLS : "one in front";
+        long behind = fog.calls.subList(0, house).stream().filter(c -> c.startsWith("glow ")).count(), before = fog.count("glow ") - behind;
+        assert before > 0 && behind > before : "soft banks of fog behind the house and a few before it: " + behind + ", " + before;
         Recorder hail = draw(weather(Weather.HAIL, 0, 30));
         assert inColor(hail, "circle", WeatherPalette.HAIL) == WeatherLook.HAILSTONES : "hailstones";
         Recorder wind = draw(weather(Weather.WINDY, 0, 30));
@@ -641,9 +645,5 @@ public final class ShowSceneTest {
         WeatherTint half = WeatherTint.blended(0.5f);
         assert half.rain == Colors.mix(WeatherPalette.RAIN, WeatherPalette.DAY_RAIN, 0.5f) && half.cloud(CloudTone.LIGHT)
                 == Colors.mix(WeatherPalette.LIGHT_CLOUD, WeatherPalette.DAY_LIGHT_CLOUD, 0.5f) : "half way between";
-        Recorder dusk = draw(atSun(SunPosition.setting(-3), Weather.CLOUDY));
-        int blended = WeatherTint.blended(SunPosition.setting(-3).dayness()).cloud(CloudTone.HEAVY);
-        assert inColor(dusk, "circle", blended) > 0 && inColor(dusk, "circle", WeatherPalette.DAY_HEAVY_CLOUD) == 0
-                && inColor(dusk, "circle", WeatherPalette.HEAVY_CLOUD) == 0 : "the clouds at dusk in a blend";
     }
 }
