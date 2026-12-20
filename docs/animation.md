@@ -37,6 +37,21 @@ checked, are in [research/animation-principles.md](research/animation-principles
 | The moving hold | breath, sway and the wandering eyes keep every gesture alive at rest | `CasitaAnimatorTest.breathesSmoothlyAfterWeeks` |
 | Exaggeration | the wow's eyes grow by half, the perk-up's by 15 %; the sneeze shakes itself off | `ShowAnimatorTest` |
 
+## The sky behind it
+
+The screensaver's sky is painted by the same rules, in `src/io/github/thomasschulze/casita/render/`, so the scene never
+moves or lights against the house (ADR 0012).
+
+| Principle | In the sky | Guarded by |
+| --- | --- | --- |
+| Depth by air | the far of three cloud depths takes 46 % of the sky's own color at its height, the middle 20 %, the near none (`CloudLight.AIR`); far clouds are smaller too | `CloudsTest.farCloudsAreSmallerPalerAndSlower`, `CloudBankTest.itMeltsIntoTheHorizon` |
+| Parallax | the nearer, the faster: clouds come round in 620, 400 and 260 s by depth, each further one up to 6 % slower, stars in 1500, 1000 and 700 s, the bank's rows each at their own pace | `CloudsTest.farCloudsAreSmallerPalerAndSlower`, `StarFieldTest.theNearerTheFaster`, `CloudBankTest.theNearRowsDriftFaster`, `OvercastTest.theCloudsBeforeTheCeilingAreLowerLargerAndFaster` |
+| Slow in and slow out, no jumps | everything is read off the clock and wraps off the screen; the sky's colors blend down the screen along `Easing.smooth` from stop to stop; stars come and go while too faint to see | `CloudBankTest.itNeverJumps`, `HailTest.nothingJumps`, `CloudsTest.cloudsComeRoundOffTheScreen`, `StarFieldTest.starsComeAndGoUnseen` |
+| One key light | `CloudLight` lights every cloud, the bank, the deck and the hail from where the sun or the moon stands: warm on the lit side, bluer and darker in shade, never grey | `CloudsTest.theSunAndTheMoonLightTheCloudsFromWhereTheyStand`, `CloudsTest.theShadedSideIsBluerAndDarkerNeverGrey`, `OvercastTest.theLowSunWarmsTheCeilingsUnderside`, `HailTest.theyTakeTheLightOfTheirSky` |
+| Glow, not outline | the sun, the moon's halo and the stars bloom without a rim; a veiled sun is a warm glow with no edge | `SunTest.bloomsWithoutARim`, `SunTest.behindCloudsItIsAWarmGlowWithoutAnEdge`, `MoonTest.nothingWithAnEdgeLeavesTheDisc`, `MoonTest.aFaintMoonStaysACreamCrescent` |
+| Staging | the clouds leave the horizon to the bank and the roof clear; an overcast ceiling closes the top, deeper on a portrait screen, so no bare band opens above the roof | `CloudsTest.cloudsLeaveTheHorizonToTheBank`, `OvercastTest.theCeilingClosesTheTopAboveTheRoof`, `OvercastTest.noEmptyBandAboveTheRoof` |
+| Economy | a frame's sky and weather make at most 420 painter calls; the clouds, the bank and the fog at most 150 and twice the screen in cover; no blur, layers or blend modes | `SkyBudgetTest` |
+
 ## Rules for new motion
 
 - **Squash with `squashOrStretch`.** A uniform scale goes on the list in `ActAreaTest` with its reason. The walls bow
