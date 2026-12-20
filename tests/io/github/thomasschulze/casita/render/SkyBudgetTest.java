@@ -143,7 +143,7 @@ public final class SkyBudgetTest {
                         Meter meter = new Meter(width, height);
                         new Clouds().draw(meter, width, height, seconds, look, light);
                         new CloudBank().draw(meter, width, height, seconds, look, light);
-                        if (look.fog) for (Layer layer : Layer.values()) new FogBands().draw(meter, width, height, seconds, layer, light, ShowLayout.of(width, height).houseAt(0).floorY());
+                        if (look.fog) new FogBands().draw(meter, width, height, seconds, light);
                         assert meter.calls <= 150 && meter.cover() <= 2 : weather + " with the sun at " + sun.elevation() + " on " + width + "x" + height + ": "
                                 + meter.calls + " calls, " + meter.cover() + " screens";
                     }
