@@ -15,6 +15,10 @@ drawn entirely in code. README.md is the user-facing spec; read the relevant sec
 
 The scripts find the Android SDK under `ANDROID_HOME`, else `~/android-sdk`.
 
+`tools/test.py` always runs every class. To iterate on one, compile as it does (`javac --release 8` with the Android
+platform jar on the classpath) and run `java -ea -cp <out>:<platform jar> <fully qualified class>`; finish with the
+full suite.
+
 **Cloud sessions** start without an SDK. Fetch the platform, and the build-tools only for `build.py`:
 
 ```bash
@@ -40,7 +44,8 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
   through the SDK interfaces in `me.jxl.kiosk.plugins`. `CasitaPlugin` only wires parts together.
   `animation/` imports none of the others; `render/`, `skin/` and `screensaver/` import only `animation/`. From the JDK,
   `src/` uses `java.util` alone. The lint enforces all this, for imports only.
-- **`sdk/` is vendored**, byte for byte from KS. SDK changes go upstream.
+- **`sdk/` is vendored**, byte for byte from KS (`tools/check-sdk.py`); a hook blocks edits to it. SDK changes go
+  upstream. Another hook compiles `animation/` and `render/` for Java 8 after each edit and reports errors at once.
 - **Tests are plain `main` methods with `assert`**, no JUnit. Add each new test class to the `tests` list in
   `tools/test.py`, or it silently never runs.
 - **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.gif`) come from `render_preview.py`; regenerate them
@@ -54,8 +59,13 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 - **User-facing text lives in `kiosk-satellite-plugin.json`.** KS shows its titles, descriptions, groups and units, and
   offers plugins no localization and no Android resources. The only on-screen string in Java is
   `ShowScreensaver.TITLE`, the mode's name in KS's screensaver list. Log notes stay next to the code that writes them.
+  KS refuses to install a plugin whose texts are too long: the top-level `description` is at most 1000 characters,
+  each setting's `description` at most 400. `tools/test_casita_manifest.py` checks them.
 - **Docs describe behaviour in numbers.** README and manifest state durations, defaults and the lists of acts and
   weathers. Update them with every behaviour change, then have the `docs-sync-reviewer` agent check them.
+- **Decisions and research.** A design decision gets an ADR, `docs/adr/NNNN-<decision>.md`: the context, then
+  `## Consequences` and `## Considered options`. Research notes go in `docs/research/`, with every claim citing its
+  source. `docs/animation.md` maps each animation principle to its code and the test that holds it.
 - **Community Plugins listing rules** (kiosksatellite.com/plugins, *Browse plugins* in the app):
   - The plugin ID stays `casita-skin` forever; a new ID means a new submission and a reinstall for every user.
   - The name is free of trademarks.
