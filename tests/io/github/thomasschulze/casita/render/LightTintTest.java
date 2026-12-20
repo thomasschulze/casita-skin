@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+public final class LightTintTest {
+    private static final int RED = 0xFFE94F37;
+
+    public static void main(String[] args) {
+        colorArithmetic();
+        aWhiteLightAtFullBrightnessLeavesTheColor();
+        aWarmLightWarmsAndTheVoiceSkinStaysNearTheColor();
+        moonlightDimsAndCoolsButKeepsTheColorRecognizable();
+        theLightsHueMovesTheColorOnlySoFar();
+        theLightsColorSetsTheHueNotTheBrightness();
+        theShadowSideTakesTheFillsCoolColor();
+        System.out.println("LightTintTest passed");
+    }
+
+    static void colorArithmetic() {
+        assert Colors.multiply(0xFF8040FF, 0xFF808080) == 0xFF402080 : Integer.toHexString(Colors.multiply(0xFF8040FF, 0xFF808080));
+        assert Colors.multiply(0x80FFFFFF, 0xFF808080) == 0x80808080 : "keeps the first color's alpha";
+        assert Colors.normalized(0xFF804020) == 0xFFFF8040 : Integer.toHexString(Colors.normalized(0xFF804020));
+        assert Colors.normalized(0xFF000000) == 0xFF000000 : "black stays black";
+        assert Colors.scaled(0xFF804020, 2) == 0xFFFF8040 && Colors.scaled(0xFFC08040, 2) == 0xFFFFFF80 : "doubled, full at most";
+        assert Math.abs(Colors.luminance(0xFFFFFFFF) - 1) < 1e-6f && Colors.luminance(0xFF000000) == 0;
+        assert Colors.luminance(0xFF00FF00) > Colors.luminance(0xFFFF0000) && Colors.luminance(0xFFFF0000) > Colors.luminance(0xFF0000FF);
+    }
+
+    static void aWhiteLightAtFullBrightnessLeavesTheColor() {
+        HouseLight white = HouseLight.toward(1, -1, 0xFFFFFFFF, 0.5f, 1, 0xFFFFFFFF);
+        for (int body : new int[] {CasitaStyle.DEFAULT_BODY_COLOR, RED, CasitaStyle.SLEEPING_BODY_COLOR, 0xFF000000, 0xFFFFFFFF}) {
+            assert LightTint.lit(body, white) == body : Integer.toHexString(body);
+            assert LightTint.shadow(body, white) == body : "a white fill does not cool the shadow side";
+        }
+    }
+
+    static void aWarmLightWarmsAndTheVoiceSkinStaysNearTheColor() {
+        int body = CasitaStyle.DEFAULT_BODY_COLOR, lit = LightTint.lit(body, HouseLight.TOP_RIGHT);
+        assert blue(lit) / (float) blue(body) < red(lit) / (float) red(body) : "warm white takes from the blue, gives to the red: " + Integer.toHexString(lit);
+        assert Math.abs(Colors.luminance(lit) / Colors.luminance(body) - 1) < 0.03f : "the voice skin keeps the color's brightness: " + Integer.toHexString(lit);
+        for (int shift = 0; shift <= 16; shift += 8) {
+            assert Math.abs(((lit >>> shift) & 0xFF) - ((body >>> shift) & 0xFF)) <= 20 : "and stays near the color: " + Integer.toHexString(lit);
+        }
+    }
+
+    static void moonlightDimsAndCoolsButKeepsTheColorRecognizable() {
+        for (float exposure : new float[] {SkyLight.NIGHT_EXPOSURE, SkyLight.NIGHT_EXPOSURE * SkyLight.OVERCAST_EXPOSURE}) {
+            HouseLight moon = HouseLight.toward(1, -1, SkyLight.MOONLIGHT, SkyLight.NIGHT_STRENGTH, exposure, 0xFF0E1733);
+            int lit = LightTint.lit(RED, moon);
+            assert Colors.luminance(lit) >= LightTint.MIN_LUMINANCE * Colors.luminance(RED) - 0.005f
+                    : "never darker than its floor: " + Colors.luminance(lit) / Colors.luminance(RED);
+            assert Colors.luminance(lit) < 0.95f * Colors.luminance(RED) : "but darker than by day";
+            assert red(lit) > 2 * green(lit) : "still red, not brown: " + Integer.toHexString(lit);
+            int asleep = LightTint.lit(CasitaStyle.SLEEPING_BODY_COLOR, moon);
+            assert blue(asleep) > red(asleep) : "the sleeping grey turns a cool grey: " + Integer.toHexString(asleep);
+        }
+    }
+
+    static void theLightsHueMovesTheColorOnlySoFar() {
+        int white = LightTint.lit(0xFFFFFFFF, HouseLight.toward(1, 0, 0xFFFF8030, 0.55f, 1, 0xFFFFFFFF));
+        assert Math.min(red(white), Math.min(green(white), blue(white))) >= Math.round(LightTint.TINT_FLOOR * 255) - 1
+                : "an orange light leaves a white house at least its floor in every channel: " + Integer.toHexString(white);
+        assert red(white) == 255 && blue(white) <= green(white) && green(white) < 255 : "and warms it: " + Integer.toHexString(white);
+    }
+
+    /** As in a renderer, the light's color is divided by its own luminance: it moves the hue, and only the exposure dims. */
+    static void theLightsColorSetsTheHueNotTheBrightness() {
+        int grey = 0xFF606060; // dark enough that no channel clips at full
+        for (int color : new int[] {0xFFFF8030, HouseLight.WARM_WHITE, SkyLight.MOONLIGHT, 0xFF3060FF}) {
+            int lit = LightTint.lit(grey, HouseLight.toward(1, 0, color, 0.55f, 1, 0xFFFFFFFF));
+            assert Colors.luminance(lit) >= Colors.luminance(grey) - 0.01f : "a grey keeps its brightness in " + Integer.toHexString(color) + ": " + Integer.toHexString(lit);
+            assert lit != grey : "but takes the hue of " + Integer.toHexString(color);
+        }
+    }
+
+    static void theShadowSideTakesTheFillsCoolColor() {
+        int body = CasitaStyle.DEFAULT_BODY_COLOR;
+        int shadow = LightTint.shadow(body, HouseLight.TOP_RIGHT);
+        assert red(shadow) <= red(body) && green(shadow) <= green(body) && blue(shadow) <= blue(body) : "never brighter than the lit color";
+        assert blue(shadow) / (float) blue(body) > red(shadow) / (float) Math.max(1, red(body)) - 1e-3f : "cooler: " + Integer.toHexString(shadow);
+        assert shadow != body;
+    }
+
+    private static int red(int argb) { return (argb >> 16) & 0xFF; }
+    private static int green(int argb) { return (argb >> 8) & 0xFF; }
+    private static int blue(int argb) { return argb & 0xFF; }
+}

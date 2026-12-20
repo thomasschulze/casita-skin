@@ -11,7 +11,7 @@ final class SoftLight {
     private final RimLight rim = new RimLight();
 
     /**
-     * Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), painted {@code body} and lit by
+     * Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), showing {@code body} in the light (see {@link LightTint#lit}) and lit by
      * {@code light}.
      */
     void fill(Painter painter, BodyFrame frame, int body, HouseLight light) {

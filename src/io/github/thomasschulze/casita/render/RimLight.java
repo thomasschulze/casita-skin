@@ -33,7 +33,7 @@ final class RimLight {
 
     /**
      * Lays the rim over the house's body, already filled in {@code shape} and entered (see {@link BodyFrame#enter}),
-     * painted {@code body} and lit by {@code light} from {@code degrees} in the body (see {@link
+     * showing {@code body} in the light and lit by {@code light} from {@code degrees} in the body (see {@link
      * SoftLight#degreesInBody}).
      */
     void lay(Painter painter, int degrees, int body, HouseLight light, HouseShape shape) {

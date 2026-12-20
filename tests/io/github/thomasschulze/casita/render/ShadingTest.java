@@ -50,12 +50,12 @@ public final class ShadingTest {
             new Shading().fill(recorder, 315, body, light(SkyLight.DAY_STRENGTH), HouseShape.REST);
             String[] call = recorder.calls.get(0).split(" ");
             int lit = (int) Long.parseLong(call[1], 16), far = (int) Long.parseLong(call[2], 16);
-            assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == Colors.mix(body, CasitaStyle.LEG_SHADOW, 0.08f) : recorder.calls;
+            assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == LightTint.shadow(body, light(SkyLight.DAY_STRENGTH)) : recorder.calls;
             assert brightness(lit) > brightness(body) && brightness(far) < brightness(body) : "lighter toward the light, darker away: " + recorder.calls;
         }
     }
 
-    private static HouseLight light(float strength) { return HouseLight.toward(1, -1, HouseLight.WARM_WHITE, strength); }
+    private static HouseLight light(float strength) { return HouseLight.toward(1, -1, HouseLight.WARM_WHITE, strength, 1, HouseLight.VOICE_FILL); }
 
     private static int brightness(int argb) { return ((argb >> 16) & 0xFF) + ((argb >> 8) & 0xFF) + (argb & 0xFF); }
 }

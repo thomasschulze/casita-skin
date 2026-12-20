@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "casita-skin",
   "name": "Casita",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
@@ -39,7 +39,7 @@
       "type": "boolean",
       "title": "Soft light",
       "default": true,
-      "description": "A soft light gives Casita a thin rim on the side it comes from and shades it lighter toward the light, darker away. In the voice skin a warm white from the top right; in the screensaver from the sun or moon, in the sky's colors: warm by day, warmer at sunrise and sunset, pale and fainter at night, softer under clouds, bright at lightning. It never tints Casita's color. Off keeps the flat look."
+      "description": "A soft light tints Casita's color, gives it a thin rim on the side it comes from and shades it lighter toward the light, darker away. In the voice skin a warm white from the top right; in the screensaver the sun or moon in the sky's colors: warmer at sunrise and sunset, darker and cooler at night, softer under clouds, bright at lightning. The color stays recognizable. Off keeps the flat look."
     },
     {
       "key": "saverPause",

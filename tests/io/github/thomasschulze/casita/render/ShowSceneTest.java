@@ -88,7 +88,7 @@ public final class ShowSceneTest {
             HouseLight expected = SkyLight.at(frame.sun(), layout, layout.houseAt(frame.sway()), SkyGradient.at(frame.sun(), look.skyLight),
                     look.skyLight, frame.lightningFlash());
             rims[k++] = recorder.calls.get(body + 1);
-            assert rims[k - 1].equals("outline " + Recorder.hex(expected.rimColor(0xFF112233))) : "the sky's light on the rim: " + rims[k - 1];
+            assert rims[k - 1].equals("outline " + Recorder.hex(expected.rimColor(LightTint.lit(0xFF112233, expected)))) : "the sky's light on the rim: " + rims[k - 1];
         }
         assert !rims[0].equals(rims[1]) : "moonlight is not daylight";
     }

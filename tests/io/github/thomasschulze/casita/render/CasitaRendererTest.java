@@ -62,8 +62,28 @@ public final class CasitaRendererTest {
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
         aFlatHouseIsFilledOnceAndALitOneGetsItsRim();
+        theLightTintsTheLegsAndAccentsButNotTheFace();
         mixesColors();
         System.out.println("CasitaRendererTest passed");
+    }
+
+    /**
+     * By moonlight the legs and what floats in the house's color take its tinted shade, as the body does; the face stays
+     * its own white. Without a soft light every color is the style's own.
+     */
+    static void theLightTintsTheLegsAndAccentsButNotTheFace() {
+        HouseLight moon = HouseLight.toward(1, -1, SkyLight.MOONLIGHT, SkyLight.NIGHT_STRENGTH, SkyLight.NIGHT_EXPOSURE, 0xFF0E1733);
+        Pose pose = Pose.NEUTRAL.toBuilder().legs(Legs.of(1, 1, Foot.AT_REST, Foot.AT_REST)).thoughts(1, 0.25f).build();
+        FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
+        CasitaStyle style = CasitaStyle.of(0xFFE94F37);
+        Recorder lit = new Recorder(), flat = new Recorder();
+        new CasitaRenderer().draw(lit, pose, style.withSoftLight(true), fit, moon);
+        new CasitaRenderer().draw(flat, pose, style, fit, moon);
+        int tinted = LightTint.lit(0xFFE94F37, moon);
+        assert lit.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(tinted))) : "tinted legs: " + lit.calls;
+        assert lit.calls.contains("circle " + Recorder.hex(tinted)) : "tinted thought bubbles: " + lit.calls;
+        assert lit.count("oval " + Recorder.hex(CasitaStyle.FEATURE_COLOR)) == 2 : "the eyes keep their white: " + lit.calls;
+        assert flat.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(style.bodyColorAt(0)))) && flat.calls.contains("circle FFE94F37") : "flat: " + flat.calls;
     }
 
     /** Without a soft light the body is one fill, as it always was; with one, it is shaded and the rim goes over it in the light's color. */
@@ -76,9 +96,10 @@ public final class CasitaRendererTest {
         assert recorder.calls.get(0).equals("outline FF112233") && !recorder.calls.get(1).startsWith("outline") : "the flat look is untouched";
         recorder = new Recorder();
         new CasitaRenderer().draw(recorder, Pose.NEUTRAL, flat.withSoftLight(true), fit, light);
-        assert recorder.calls.get(0).equals("shaded " + Recorder.hex(Colors.mix(0xFF112233, 0xFFFFFFFF, Shading.depth(light))) + " "
-                + Recorder.hex(Colors.mix(0xFF112233, Shading.SHADOW, Shading.depth(light)))) : "the shaded body first: " + recorder.calls.get(0);
-        assert recorder.calls.get(1).equals("outline " + Recorder.hex(light.rimColor(0xFF112233))) : "then the rim: " + recorder.calls.get(1);
+        int lit = LightTint.lit(0xFF112233, light);
+        assert recorder.calls.get(0).equals("shaded " + Recorder.hex(Colors.mix(lit, 0xFFFFFFFF, Shading.depth(light))) + " "
+                + Recorder.hex(LightTint.shadow(lit, light))) : "the shaded body first, tinted by the light: " + recorder.calls.get(0);
+        assert recorder.calls.get(1).equals("outline " + Recorder.hex(light.rimColor(lit))) : "then the rim: " + recorder.calls.get(1);
         assert !flat.withSoftLight(true).withSoftLight(false).hasSoftLight() && flat.withSoftLight(false) == flat;
     }
 
@@ -289,7 +310,7 @@ public final class CasitaRendererTest {
                 .legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build();
         Recorder recorder = new Recorder();
         renderer.draw(recorder, standing, style, 0, 0, 10);
-        assert inColor(recorder, "line", style.legColorAt(0)) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;
+        assert inColor(recorder, "line", CasitaStyle.legColorOf(style.bodyColorAt(0))) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;
         assert inColor(recorder, "roundRect", CasitaStyle.SHOE_COLOR) == 2 : recorder.calls;
         assert recorder.calls.indexOf("outline FF112233") > recorder.calls.lastIndexOf("roundRect " + Recorder.hex(CasitaStyle.SHOE_COLOR)) : "behind the house";
         assert recorder.depth == 0;
@@ -299,7 +320,8 @@ public final class CasitaRendererTest {
         Recorder none = new Recorder();
         renderer.draw(none, Pose.NEUTRAL.toBuilder().legs(Legs.of(0.005f, 1, Foot.AT_REST, Foot.AT_REST)).build(), style, 0, 0, 10);
         assert none.calls.size() == 4 : "nothing for legs that are not showing: " + none.calls;
-        assert style.legColorAt(0) != style.bodyColorAt(0) && style.legColorAt(1) != style.legColorAt(0) : "a shade of the house, grey as it sleeps";
+        assert CasitaStyle.legColorOf(style.bodyColorAt(0)) != style.bodyColorAt(0)
+                && CasitaStyle.legColorOf(style.bodyColorAt(1)) != CasitaStyle.legColorOf(style.bodyColorAt(0)) : "a shade of the house, grey as it sleeps";
         // The toe stand lifts the house a little less than the drawn ankles rise, so the legs reach with soft knees.
         float rise = LegsRenderer.ankleRiseOnToes();
         assert rise >= Legs.TOE_STAND_RISE && rise < Legs.TOE_STAND_RISE + 0.01f

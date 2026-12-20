@@ -18,6 +18,35 @@ public final class Colors {
         return argb;
     }
 
+    /** {@code a} lit by {@code b}: each color channel the product of the two, as a fraction of full; {@code a}'s alpha. */
+    static int multiply(int a, int b) {
+        int argb = a & 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            argb |= Math.round(((a >>> shift) & 0xFF) * ((b >>> shift) & 0xFF) / 255f) << shift;
+        }
+        return argb;
+    }
+
+    /** {@code argb} made as bright as it goes without changing its hue: its brightest channel full. Black stays black. */
+    static int normalized(int argb) {
+        int brightest = Math.max((argb >>> 16) & 0xFF, Math.max((argb >>> 8) & 0xFF, argb & 0xFF));
+        return brightest == 0 ? argb : scaled(argb, 255f / brightest);
+    }
+
+    /** {@code argb} with each color channel times {@code factor}, full at most; its alpha. */
+    static int scaled(int argb, float factor) {
+        int scaled = argb & 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            scaled |= Math.min(255, Math.round(((argb >>> shift) & 0xFF) * factor)) << shift;
+        }
+        return scaled;
+    }
+
+    /** How bright {@code argb} looks, 0 to 1, by the usual weights of its channels. */
+    static float luminance(int argb) {
+        return (0.299f * ((argb >>> 16) & 0xFF) + 0.587f * ((argb >>> 8) & 0xFF) + 0.114f * (argb & 0xFF)) / 255f;
+    }
+
     /** The color with its alpha multiplied by {@code opacity}, 0 to 1. */
     public static int fade(int argb, float opacity) {
         int alpha = Math.round(((argb >>> 24) & 0xFF) * Easing.clamp01(opacity));

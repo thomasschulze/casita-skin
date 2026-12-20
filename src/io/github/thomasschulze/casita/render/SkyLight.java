@@ -9,8 +9,9 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * blended through twilight, so from the top right while they stand in their corner and from the lower right while a
  * low sun sinks toward the horizon, more steeply on a portrait screen. By day it is a warm white, warmer and more the
  * color of the low sky as the sun nears the horizon; by night a cool, pale moonlight, fainter; clouds, fog and rain
- * make it softer, fainter and greyer; a flash of lightning makes it bright for the length of the flash. Pure: the same
- * sky gives the same light.
+ * make it softer, fainter and greyer; a flash of lightning makes it bright for the length of the flash. The scene it
+ * lights is as bright as the day: dimmer by night and under clouds, fully bright at a flash, and the top of the sky
+ * fills the house's side away from it. Pure: the same sky gives the same light.
  */
 final class SkyLight {
     /** The moon's pale, cool light. */
@@ -19,6 +20,8 @@ final class SkyLight {
     static final int OVERCAST = 0xFFE4E8EE;
     /** How strong the light is by a clear day and a clear night: how bright its rim is and how far it shades. */
     static final float DAY_STRENGTH = 0.55f, NIGHT_STRENGTH = 0.35f;
+    /** How bright the scene is by a clear night, and how much of that an overcast sky leaves, against a clear day's 1. */
+    static final float NIGHT_EXPOSURE = 0.6f, OVERCAST_EXPOSURE = 0.82f;
     /** Below this sun elevation, in degrees, the light warms toward the low sky's color, fully at the horizon. */
     static final float WARM_FROM_DEGREES = 15f;
     /** How much of the low sky's color the light takes at the horizon; the rest stays warm white. */
@@ -49,14 +52,17 @@ final class SkyLight {
         int daylight = Colors.mix(HouseLight.WARM_WHITE, sky.bottom(), LOW_SKY_SHARE * warmth * warmth);
         int color = Colors.mix(MOONLIGHT, daylight, day);
         float strength = Easing.mix(NIGHT_STRENGTH, DAY_STRENGTH, day);
+        float exposure = Easing.mix(NIGHT_EXPOSURE, 1, day);
 
         float overcast = 1 - Easing.clamp01(skyLight);
         color = Colors.mix(color, OVERCAST, overcast);
         strength *= 1 - OVERCAST_DIMMING * overcast;
+        exposure *= Easing.mix(1, OVERCAST_EXPOSURE, overcast);
 
         color = Colors.mix(color, FLASH_WHITE, flash);
         strength = Math.max(strength, FLASH_STRENGTH * flash);
-        return HouseLight.toward(dx, dy, color, strength);
+        exposure = Easing.mix(exposure, 1, flash);
+        return HouseLight.toward(dx, dy, color, strength, exposure, Colors.mix(sky.top(), FLASH_WHITE, flash));
     }
 
     /** The direction from the house's middle to the middle of {@code place}, a unit vector, or 0, 0 on top of it. */

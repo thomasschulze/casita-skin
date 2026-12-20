@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
-/** The colors of the little house, and whether a soft light gives it a rim and shading (see {@link HouseLight}). Immutable. */
+/** The colors of the little house, and whether a soft light tints it and gives it a rim and shading (see {@link HouseLight}). Immutable. */
 public final class CasitaStyle {
     /** The blue of the ESP32-S3-Box casita, the house's color unless the user picks another. */
     public static final int DEFAULT_BODY_COLOR = 0xFF18BCF2;
@@ -55,13 +55,13 @@ public final class CasitaStyle {
 
     public int bodyColor() { return bodyColor; }
 
-    /** Whether a soft light gives the house a rim on the side it comes from and shades its body. */
+    /** Whether a soft light tints the house, gives it a rim on the side it comes from and shades its body. */
     public boolean hasSoftLight() { return softLight; }
     public int featureColor() { return FEATURE_COLOR; }
 
     /** The house color for a pose that is {@code sleepiness} asleep, 0 to 1. */
     public int bodyColorAt(float sleepiness) { return Colors.mix(bodyColor, SLEEPING_BODY_COLOR, sleepiness); }
 
-    /** The color of the legs under a house {@code sleepiness} asleep, 0 to 1: a darker shade of the house's color. */
-    public int legColorAt(float sleepiness) { return Colors.mix(bodyColorAt(sleepiness), LEG_SHADOW, LEG_SHADE); }
+    /** The color of the legs under a house that shows {@code body}: a darker shade of it. */
+    static int legColorOf(int body) { return Colors.mix(body, LEG_SHADOW, LEG_SHADE); }
 }
