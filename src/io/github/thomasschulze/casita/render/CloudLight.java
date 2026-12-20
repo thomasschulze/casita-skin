@@ -59,7 +59,7 @@ final class CloudLight {
     private final float moonX, moonY, moonlight;
     private final float keyX, keyY, sunX, sunY, side, sunReach, sunShows;
     private final int crown, shade, rim, gleam, lowSun, sunGlow;
-    private final float gleamStrength, afterglow, behind, fogGlow, flash, sunlitEdge;
+    private final float gleamStrength, afterglow, behind, fogGlow, flash, sunlitEdge, day;
 
     /**
      * The light with the sun at {@code sun} on a screen laid out as {@code layout}, under {@code sky} in the weather of
@@ -70,7 +70,8 @@ final class CloudLight {
         side = layout.side();
         flash = Math.round(lightningFlash * FLASH_STEPS) / (float) FLASH_STEPS;
         // The sun's afterglow hands over to the moon as the stars come out, later than on the house, which stands lower.
-        float night = sun.starlight(), day = sun.dayness(), clear = look.skyLight, elevation = sun.elevation();
+        float night = sun.starlight(), clear = look.skyLight, elevation = sun.elevation();
+        day = sun.dayness();
         SkyBodyPlace sunPlace = layout.sunAt(sun), moonPlace = layout.moon();
         keyX = Easing.mix(sunPlace.centerX(), moonPlace.centerX(), night);
         keyY = Easing.mix(sunPlace.centerY(), moonPlace.centerY(), night);
@@ -102,6 +103,9 @@ final class CloudLight {
         sunlitEdge = Easing.mix(DENSE_SUNLIT_EDGE, SUNLIT_EDGE, Easing.smooth((clear - DENSE_SKY) / (VEILED_SKY - DENSE_SKY)));
         sunGlow = Sun.veiledLight(Sun.lowness(elevation));
     }
+
+    /** How much of the day's light there is, 0 at night to 1 by day, as {@link SunPosition#dayness()} tells. */
+    float daylight() { return day; }
 
     /**
      * How near the sun a billow {@code half} wide around {@code x}, {@code y} lies, 0 far off to 1 before it, in a few

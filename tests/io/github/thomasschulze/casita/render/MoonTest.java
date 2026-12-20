@@ -23,6 +23,7 @@ public final class MoonTest {
         aWideCreamHaloSurroundsIt();
         itRocksAndSwellsInItsPlace();
         weatherDimsIt();
+        aFaintMoonStaysACreamCrescent();
         System.out.println("MoonTest passed");
     }
 
@@ -106,6 +107,18 @@ public final class MoonTest {
         assert dim.fills.size() == clear.fills.size();
         for (int i = 0; i < dim.fills.size(); i++) assert dim.fills.get(i).alpha() < clear.fills.get(i).alpha() : "all of it is fainter: " + dim.fills.get(i);
         assert moon(SkyBodyMotion.REST, 0).fills.isEmpty() : "and gone behind a closed sky";
+    }
+
+    /**
+     * Behind clouds or while it comes out at dusk, the lit limb fades slower than the dark part, so a faint moon still
+     * reads as a cream crescent and not as a grey disc.
+     */
+    static void aFaintMoonStaysACreamCrescent() {
+        PlacedFills dim = moon(SkyBodyMotion.REST, 0.35f);
+        List<Fill> crescents = crescents(dim);
+        Fill limb = crescents.get(crescents.size() - 1), disc = dim.only(Kind.BALL);
+        assert limb.alpha() >= 0.55f : "the limb still a clear cream: " + limb;
+        assert disc.alpha() <= 0.3f : "the dark part sinks into the sky first: " + disc;
     }
 
     private static boolean near(float a, float b) { return Math.abs(a - b) < 0.5f; }

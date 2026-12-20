@@ -39,8 +39,8 @@ import javax.imageio.ImageIO;
 
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, a sheet of its light by the hour, an animation's frames, the skin picker thumbnail
- * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of the
- * sun and the moon moving, a sheet of the sky through the sun's states from night to noon and back, the frames of a
+ * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of every
+ * weather at sunset, at dusk and on a portrait screen, a sheet of the sun and the moon moving, a sheet of the sky through the sun's states from night to noon and back, the frames of a
  * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Trick},
  * alone, and the frames of the moonwalk by day for the README. Not part of the plugin package.
  *
@@ -80,6 +80,7 @@ public final class RenderPreview {
         writeNewActsFrames(new File(previews, "new-acts-frames"), tricks[tricks.length - 1]);
         writeActsSheet(new File(previews, "screensaver-acts.png"));
         writeWeatherSheet(new File(previews, "screensaver-weather.png"));
+        writeWeatherHoursSheet(new File(previews, "screensaver-weather-hours.png"));
         writeSkySheet(new File(previews, "screensaver-sky.png"));
         writeSunSheet(new File(previews, "screensaver-sun.png"));
         new File(previews, "sun-day-frames").mkdirs();
@@ -185,6 +186,10 @@ public final class RenderPreview {
         for (Trick trick : tricks) index = writeActFrames(dir, stage(trick, 3), 480, 300, index);
     }
 
+    /** The weathers in the order the weather sheets show them. */
+    private static final Weather[] WEATHER_ROWS = {Weather.SUNNY, Weather.SNOW, Weather.RAIN, Weather.STORM, Weather.CLOUDY, Weather.FOG,
+            Weather.PARTLY_CLOUDY, Weather.POURING, Weather.HAIL, Weather.SLEET, Weather.WINDY, Weather.CLEAR_NIGHT};
+
     /**
      * A row for every weather, the house resting in its mood by day and at night: a calm moment and, where the weather
      * has one, the moment that shows it best (a hop of joy, a tear, a flash of lightning) or else the house in the
@@ -192,16 +197,34 @@ public final class RenderPreview {
      */
     private static void writeWeatherSheet(File file) throws IOException {
         int width = 240, height = 150, columns = 4;
-        Weather[] rows = {Weather.SUNNY, Weather.SNOW, Weather.RAIN, Weather.STORM, Weather.CLOUDY, Weather.FOG,
-                Weather.PARTLY_CLOUDY, Weather.POURING, Weather.HAIL, Weather.SLEET, Weather.WINDY, Weather.CLEAR_NIGHT};
-        BufferedImage sheet = new BufferedImage(width * columns, height * rows.length, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage sheet = new BufferedImage(width * columns, height * WEATHER_ROWS.length, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = sheet.createGraphics();
-        for (int row = 0; row < rows.length; row++) {
-            Weather weather = rows[row];
-            ShowFrame[] moments = {restingIn(weather, Daylight.DAY, 6000, null), bestMomentOf(weather, Daylight.DAY),
-                    restingIn(weather, Daylight.NIGHT, 6000, null), bestMomentOf(weather, Daylight.NIGHT)};
+        for (int row = 0; row < WEATHER_ROWS.length; row++) {
+            Weather weather = WEATHER_ROWS[row];
+            ShowFrame[] moments = {restingIn(weather, SunPosition.TYPICAL_DAY, 6000, null), bestMomentOf(weather, SunPosition.TYPICAL_DAY),
+                    restingIn(weather, SunPosition.TYPICAL_NIGHT, 6000, null), bestMomentOf(weather, SunPosition.TYPICAL_NIGHT)};
             for (int column = 0; column < columns; column++) {
                 g.drawImage(show(width, height, moments[column]), column * width, row * height, null);
+            }
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", file);
+    }
+
+    /**
+     * A row for every weather, as on the weather sheet, the house resting, through the hours the day and night columns
+     * leave out and on a portrait screen: at sunset (1 degree, setting) and at dusk (-5 degrees) at 240 by 150, then by
+     * day, at sunset and at night at 150 by 240, each in the left part of its 240 px column.
+     */
+    private static void writeWeatherHoursSheet(File file) throws IOException {
+        int[][] screens = {{240, 150}, {240, 150}, {150, 240}, {150, 240}, {150, 240}};
+        SunPosition[] suns = {SunPosition.setting(1), SunPosition.setting(-5), SunPosition.TYPICAL_DAY, SunPosition.setting(1), SunPosition.TYPICAL_NIGHT};
+        BufferedImage sheet = new BufferedImage(240 * screens.length, 240 * WEATHER_ROWS.length, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = sheet.createGraphics();
+        for (int row = 0; row < WEATHER_ROWS.length; row++) {
+            for (int column = 0; column < screens.length; column++) {
+                ShowFrame frame = restingIn(WEATHER_ROWS[row], suns[column], 6000, null);
+                g.drawImage(show(screens[column][0], screens[column][1], frame), column * 240, row * 240, null);
             }
         }
         g.dispose();
@@ -301,18 +324,18 @@ public final class RenderPreview {
         }
     }
 
-    /** The moment that shows {@code weather} best under the sky of {@code daylight}, or a dance where it has none. */
-    private static ShowFrame bestMomentOf(Weather weather, Daylight daylight) {
+    /** The moment that shows {@code weather} best under {@code sun}, or a dance where it has none. */
+    private static ShowFrame bestMomentOf(Weather weather, SunPosition sun) {
         Predicate<ShowFrame> moment = momentOf(weather);
-        return moment == null ? dancingIn(weather, daylight) : restingIn(weather, daylight, 6000, moment);
+        return moment == null ? dancingIn(weather, sun) : restingIn(weather, sun, 6000, moment);
     }
 
-    /** The house resting in {@code weather} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
-    private static ShowFrame restingIn(Weather weather, Daylight daylight, long fromMs, Predicate<ShowFrame> moment) {
+    /** The house resting in {@code weather} under {@code sun} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
+    private static ShowFrame restingIn(Weather weather, SunPosition sun, long fromMs, Predicate<ShowFrame> moment) {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
         animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
         animator.setWeather(weather);
-        animator.setDaylight(daylight);
+        animator.setSun(sun);
         ShowFrame frame = null;
         for (long ms = 0; ms <= fromMs; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
         if (moment == null) return frame;
@@ -324,10 +347,10 @@ public final class RenderPreview {
     }
 
     /** The house dancing in {@code weather}: the acts go on whatever the weather. */
-    private static ShowFrame dancingIn(Weather weather, Daylight daylight) {
+    private static ShowFrame dancingIn(Weather weather, SunPosition sun) {
         ActStage stage = stage(Trick.DANCE, 3);
         stage.animator().setWeather(weather);
-        stage.animator().setDaylight(daylight);
+        stage.animator().setSun(sun);
         return stage.frameInto(2600);
     }
 

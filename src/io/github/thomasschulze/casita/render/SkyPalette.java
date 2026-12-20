@@ -33,8 +33,8 @@ final class SkyPalette {
     /** What clouds, fog or rain make of the sky by day, blue-grey with a little warmth low down, and by night. */
     static final int[] OVERCAST_DAY = {0xFF7C86A4, 0xFF9CA2B9, 0xFFB7BAC8, 0xFFD6D0D0, 0xFFEEDCC6};
     static final int[] OVERCAST_NIGHT = {0xFF0A1029, 0xFF0F1734, 0xFF172041, 0xFF20294E, 0xFF2B3158};
-    /** What a storm makes of it: teal and indigo under a pale, uneasy light far off. */
-    static final int[] STORM_DAY = {0xFF27365A, 0xFF33506E, 0xFF4A6F82, 0xFF76949A, 0xFFC2BC9C};
+    /** What a storm makes of it: teal and indigo under a pale, uneasy light far off, rose-grey rather than olive. */
+    static final int[] STORM_DAY = {0xFF27365A, 0xFF33506E, 0xFF4A6F82, 0xFF7889A8, 0xFFC9B2A8};
     static final int[] STORM_NIGHT = {0xFF070D22, 0xFF0A1830, 0xFF0F2440, 0xFF18324E, 0xFF23405A};
 
     /** The light a low sun spreads along the horizon, the belt and its core: with the sun up, and after it has set or before it rises. */

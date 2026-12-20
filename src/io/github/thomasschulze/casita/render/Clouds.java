@@ -7,7 +7,8 @@ import io.github.thomasschulze.casita.animation.Easing;
  * Rounded, shaded clouds drifting slowly across the sky at three depths and coming round again off the screen: the far
  * ones small, pale and slow. In fair weather a few of them leave the sky open; an overcast sky closes with a ceiling
  * ({@link CloudDeck}), below which a few larger clouds hang lower, darker and faster, and in a storm thunderheads tower
- * up into it. Each floats up and down a little and its billows swell and settle, each at a pace of its own. They are
+ * up into it. On a portrait screen they spread lower and two more join them, so the overcast reaches from the top down to
+ * the roof. Each floats up and down a little and its billows swell and settle, each at a pace of its own. They are
  * opaque, lit by the frame's {@link CloudLight}. The same clouds every time. Immutable.
  */
 final class Clouds {
@@ -54,6 +55,16 @@ final class Clouds {
         new Place(CloudShape.TOWER, 1, -1, 0.70f, 0.15f, 0.17f),
         new Place(CloudShape.LONG, 2, 1, 0.90f, 0.06f, 0.30f),
     };
+    /**
+     * On a portrait screen, an overcast sky's clouds lower down, over the band between the ceiling and the roof: their base
+     * lies this share of the screen's height down, about the height of the roof's tip.
+     */
+    private static final Place[] TALL = {
+        new Place(CloudShape.LONG, 1, 1, 0.30f, 0.36f, 0.26f),
+        new Place(CloudShape.PUFF, 2, -1, 0.74f, 0.38f, 0.22f),
+    };
+    /** From how much taller than wide, as a share of its width, a screen is a portrait one that gets them. */
+    private static final float TALL_FROM = 0.25f;
     /** The most clouds a fair, an overcast and a stormy sky has, and an overcast sky that does not pour. */
     static final int FAIR_MAX = FAIR.length, COVER_MAX = COVER.length, STORM_MAX = STORM.length, COVER_CALM = COVER_MAX - 1;
 
@@ -63,27 +74,44 @@ final class Clouds {
     private static final float CLOSED_LIT = 0.6f;
     /** How far a billow swells and settles. */
     private static final float SWELL = 0.03f;
+    /**
+     * On a screen taller than wide, how much of its height beyond its width the clouds under a closed sky hang lower, by
+     * depth: the nearer the lower, so with the clouds of {@link #TALL} they fill the band between the ceiling and the roof.
+     */
+    private static final float[] TALL_DROP = {0.02f, 0.04f, 0.22f};
 
     private final CloudDeck deck = new CloudDeck();
 
     /** Draws the ceiling of an overcast sky and as many clouds as {@code look} has before it, drifting at its pace. */
     void draw(Painter painter, float width, float height, float seconds, WeatherLook look, CloudLight light) {
         deck.draw(painter, width, height, seconds, look, light);
-        // Under a closed sky the clouds hang below its ceiling, measured in the shorter side, as large as they are.
+        // Under a closed sky the clouds hang below its ceiling, measured in the shorter side, as large as they are; on a
+        // tall screen from where the ceiling ends on a wide one, so the deck, hanging deeper there, overlaps their crowns.
         boolean closed = look.ceiling > 0;
         Place[] places = look.storm ? STORM : closed ? COVER : FAIR;
-        float side = Math.min(width, height);
+        float side = Math.min(width, height), ceiling = look.ceiling * side, taller = closed ? height - side : 0;
+        boolean tall = taller > TALL_FROM * side;
         for (int depth = 0; depth < CloudLight.DEPTHS; depth++) {
             for (int i = 0; i < look.clouds; i++) {
                 Place place = places[i];
-                if (place.depth != depth) continue;
-                float size = place.size * side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[depth] * (1 + 0.06f * i);
-                float x = Easing.fraction(place.start + seconds * look.cloudPace / lap) * (width + 2 * reach) - reach;
-                float y = look.ceiling * side + place.y * (closed ? side : height) + 0.04f * size * Easing.wave(seconds, 31 + 5 * i);
-                // Under a closed sky the light comes from everywhere, so no edge catches it.
-                drawCloud(painter, place, i, x, y, size, height, seconds, light, !closed);
+                if (place.depth == depth) drawPlaced(painter, place, i, ceiling + TALL_DROP[depth] * taller + place.y * (closed ? side : height), side, width, height, seconds, look, light);
+            }
+            if (!tall) continue;
+            // Counted on from the most clouds any sky has, so they keep their pace when the rain grows heavier.
+            for (int k = 0; k < TALL.length; k++) {
+                if (TALL[k].depth == depth) drawPlaced(painter, TALL[k], COVER_MAX + k, TALL[k].y * height, side, width, height, seconds, look, light);
             }
         }
+    }
+
+    /** The cloud at {@code place}, the {@code index}th, drifting along its track with its base {@code base} down from the top edge. */
+    private static void drawPlaced(Painter painter, Place place, int index, float base, float side, float width, float height, float seconds, WeatherLook look,
+            CloudLight light) {
+        float size = place.size * side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[place.depth] * (1 + 0.06f * index);
+        float x = Easing.fraction(place.start + seconds * look.cloudPace / lap) * (width + 2 * reach) - reach;
+        float y = base + 0.04f * size * Easing.wave(seconds, 31 + 5 * index);
+        // Under a closed sky the light comes from everywhere, so no edge catches it.
+        drawCloud(painter, place, index, x, y, size, height, seconds, light, look.ceiling <= 0);
     }
 
     /**

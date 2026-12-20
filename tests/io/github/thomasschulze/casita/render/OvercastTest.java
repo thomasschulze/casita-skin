@@ -18,6 +18,7 @@ public final class OvercastTest {
         theMoonLightsTheCeilingFaintly();
         theLowSunWarmsTheCeilingsUnderside();
         theCloudsBeforeTheCeilingAreLowerLargerAndFaster();
+        noEmptyBandAboveTheRoof();
         System.out.println("OvercastTest passed");
     }
 
@@ -176,5 +177,52 @@ public final class OvercastTest {
             assert deepest(clouds) > deepest(ceiling) + 0.05f * 800 : weather + ": the clouds hang below the ceiling";
             assert widest > 0.12f * 800 : weather + ": and are large";
         }
+    }
+
+    /** Portrait screens, a phone's and a tablet's. */
+    private static final float[][] PORTRAITS = {{800, 1280}, {1080, 1920}, {600, 1024}};
+    /**
+     * How much of the band between the ceiling and the roof clouds cover over a while, at least on average and in every
+     * eighth of it: about what a landscape screen's band shows (0.31 under a cloudy sky), and no strip of it left bare.
+     */
+    private static final float BAND_COVER = 0.3f, BAND_ROW_COVER = 0.2f;
+    /** Into how many rows and columns the band is sampled, and every how many seconds over 20 minutes. */
+    private static final int BAND_ROWS = 8, BAND_COLUMNS = 32, BAND_STEP = 20, BAND_SECONDS = 1200;
+
+    /**
+     * On a portrait screen the overcast reads as one deep, layered sky from the top to the roof: the deck hangs deeper
+     * and the clouds before it spread down over the band, so no strip of plain sky lies between the ceiling and the house.
+     */
+    static void noEmptyBandAboveTheRoof() {
+        for (float[] screen : PORTRAITS) {
+            float width = screen[0], height = screen[1];
+            FigureFit house = ShowLayout.of(width, height).houseAt(0);
+            float roof = house.centerY() + CasitaGeometry.ROOF_TIP_Y * house.houseWidth();
+            for (Weather weather : OVERCAST) {
+                // From where the ceiling ends on a wide screen: the deeper deck of a tall one counts as cover.
+                float top = WeatherLook.of(weather, SunPosition.TYPICAL_DAY).ceiling * width;
+                int[] covered = new int[BAND_ROWS];
+                for (int seconds = 0; seconds < BAND_SECONDS; seconds += BAND_STEP) {
+                    List<PlacedFills.Fill> clouds = draw(weather, SunPosition.TYPICAL_DAY, seconds, width, height).of(PlacedFills.Kind.SHADED);
+                    for (int row = 0; row < BAND_ROWS; row++) {
+                        float y = top + (roof - top) * (row + 0.5f) / BAND_ROWS;
+                        for (int column = 0; column < BAND_COLUMNS; column++) if (covers(clouds, width * (column + 0.5f) / BAND_COLUMNS, y)) covered[row]++;
+                    }
+                }
+                int samples = BAND_COLUMNS * BAND_SECONDS / BAND_STEP;
+                float sum = 0;
+                for (int row = 0; row < BAND_ROWS; row++) {
+                    float cover = covered[row] / (float) samples;
+                    sum += cover;
+                    assert cover >= BAND_ROW_COVER : weather + " on " + width + "x" + height + ": bare at " + row + "/8 of the band: " + cover;
+                }
+                assert sum / BAND_ROWS >= BAND_COVER : weather + " on " + width + "x" + height + ": the band covered " + sum / BAND_ROWS;
+            }
+        }
+    }
+
+    private static boolean covers(List<PlacedFills.Fill> fills, float x, float y) {
+        for (PlacedFills.Fill fill : fills) if (fill.covers(x, y)) return true;
+        return false;
     }
 }

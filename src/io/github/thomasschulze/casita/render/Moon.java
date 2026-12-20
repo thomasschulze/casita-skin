@@ -7,7 +7,8 @@ import io.github.thomasschulze.casita.animation.SkyBodyMotion;
  * The night's crescent moon, a ball in a faint cream glow: its limb toward the house a light warm cream shading softly to
  * honey, three gentle grey-beige maria on it, and a cool earthshine on the dark part, which is a disc of its own, so no star
  * shines through. As it moves, it rocks a little one way and back and swells a little. Clouds, fog or rain dim it like
- * the stars. Immutable.
+ * the stars, and twilight before it shines in full; the dark part sinks into the sky first and the lit limb last, so a
+ * faint moon still reads as a cream crescent rather than a grey disc. Immutable.
  */
 final class Moon {
     /** How far the crescent rocks at a full swing, in degrees. */
@@ -48,12 +49,13 @@ final class Moon {
         painter.scale(r, r);
         painter.fillGlow(0, 0, HALO, Colors.fade(NightPalette.MOON_HALO, HALO_OPACITY * starlight));
         painter.fillGlow(0, 0, GLOW, Colors.fade(NightPalette.MOON_HALO, GLOW_OPACITY * starlight));
-        painter.fillBall(0, 0, 1, 0.5f, 0, Colors.fade(NightPalette.EARTHSHINE, starlight), Colors.fade(NightPalette.EARTHSHINE_SHADE, starlight));
+        float dark = starlight * starlight, lit = (float) Math.sqrt(starlight);
+        painter.fillBall(0, 0, 1, 0.5f, 0, Colors.fade(NightPalette.EARTHSHINE, dark), Colors.fade(NightPalette.EARTHSHINE_SHADE, dark));
         for (int i = 0; i < CRESCENTS.length; i++) {
-            float shown = LAYER_OPACITIES[i] * starlight;
+            float shown = LAYER_OPACITIES[i] * lit;
             painter.fillOutlineGradient(CRESCENTS[i], 1, 0, Colors.fade(NightPalette.MOON, shown), SHADE_X, 0, Colors.fade(NightPalette.MOON_SHADE, shown));
         }
-        for (float[] mare : MARIA) painter.fillGlow(mare[0], mare[1], mare[2], Colors.fade(NightPalette.MOON_MARIA, MARIA_OPACITY * starlight));
+        for (float[] mare : MARIA) painter.fillGlow(mare[0], mare[1], mare[2], Colors.fade(NightPalette.MOON_MARIA, MARIA_OPACITY * lit));
         painter.restore();
     }
 

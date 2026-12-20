@@ -158,6 +158,14 @@ public final class SkyGradientTest {
     static int blue(int argb) { return argb & 0xFF; }
     /** Red minus blue: how warm a color is. */
     private static int warmth(int argb) { return red(argb) - blue(argb); }
+    /** A color's hue in degrees: 0 red, 60 yellow, 120 green, 240 blue. */
+    static float hue(int argb) {
+        float r = red(argb), g = green(argb), b = blue(argb);
+        float most = Math.max(r, Math.max(g, b)), span = most - Math.min(r, Math.min(g, b));
+        if (span == 0) return 0;
+        float hue = most == r ? (g - b) / span : most == g ? 2 + (b - r) / span : 4 + (r - g) / span;
+        return (60 * hue + 360) % 360;
+    }
     /** How far a color is from grey, 0 to 1: the gap between its strongest and its weakest channel, as a share of the strongest. */
     static float saturation(int argb) {
         int most = Math.max(red(argb), Math.max(green(argb), blue(argb))), least = Math.min(red(argb), Math.min(green(argb), blue(argb)));

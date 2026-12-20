@@ -14,6 +14,7 @@ public final class HailTest {
         hailstonesAreBallsWithoutATail();
         eachStoneCatchesTheLightOnItsLitSideAndTumbles();
         theyTakeTheLightOfTheirSky();
+        theFarPelletsFadeIntoTheNight();
         wetFlakesFallFasterThanSnowAndSlowerThanHail();
         wetFlakesSpreadEvenlyWithoutClumps();
         nothingJumps();
@@ -72,6 +73,23 @@ public final class HailTest {
         float[] day = meanStone(SunPosition.TYPICAL_DAY), sunset = meanStone(SunPosition.setting(2)), night = meanStone(SunPosition.TYPICAL_NIGHT);
         assert night[0] < 0.7f * day[0] : "dimmer at night: " + night[0] + " against " + day[0] + " by day";
         assert sunset[1] > day[1] + 0.015f : "warmer at sunset: red over blue " + sunset[1] + " against " + day[1] + " by day";
+    }
+
+    /** Far off in the dark the fine hail fades, so in a still its pellets never read as stars: they stand out less from the sky by night than by day. */
+    static void theFarPelletsFadeIntoTheNight() {
+        float day = pelletContrast(SunPosition.TYPICAL_DAY), night = pelletContrast(SunPosition.TYPICAL_NIGHT);
+        assert day > 0.05f : "a fine hail far off by day: " + day;
+        assert night < 0.8f * day : "fainter against the night sky: " + night + " against " + day + " by day";
+    }
+
+    /** How much brighter than the sky half way down the far pellets show. */
+    private static float pelletContrast(SunPosition sun) {
+        WeatherLook look = WeatherLook.of(Weather.HAIL, sun);
+        float sky = Colors.luminance(SkyGradient.at(sun, look.skyLight, look.storm).colorAt(0.5f));
+        List<Marks.Mark> pellets = hail(Layer.BEHIND_HOUSE, 5, sun).of("outline");
+        assert !pellets.isEmpty() : "pellets far off";
+        int argb = pellets.get(0).argb;
+        return (argb >>> 24) / 255f * (Colors.luminance(argb) - sky);
     }
 
     /** The stones' mean brightness, and how much redder than blue they are, as their lit sides show. */

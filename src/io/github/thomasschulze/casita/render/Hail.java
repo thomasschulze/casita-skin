@@ -6,8 +6,9 @@ import io.github.thomasschulze.casita.animation.Easing;
 /**
  * Hail: little round balls of ice, hard and heavy, that drop fast and nearly straight. Each is a pale, glassy body,
  * cooler and darker underneath, with a bright spot on the side the light comes from that wanders a little as the stone
- * tumbles; it stretches only a little along its path, and trails nothing. Far off many small pale pellets, then
- * stones of many sizes, and a few large, crisp ones before the house. Worked out from the clock alone. Main thread only.
+ * tumbles; it stretches only a little along its path, and trails nothing. Far off many small pale pellets, faint by
+ * night, then stones of many sizes, and a few large, crisp ones before the house. Worked out from the clock alone. Main
+ * thread only.
  */
 final class Hail {
     private static final int SIZE_SALT = 61, TUMBLE_SALT = 62, PHASE_SALT = 65;
@@ -27,6 +28,8 @@ final class Hail {
      * lit side, and how much of its own color shows in its shaded side.
      */
     private static final float LIT_BY_LIGHT = 0.5f, LIT_AS_CLOUDS = 0.25f, OWN_IN_SHADE = 0.12f;
+    /** How strong the far pellets show by day, and how much of that by night, when the dark hides fine hail far off. */
+    private static final float PELLETS = 0.65f, NIGHT_PELLETS = 0.25f;
     /** How opaque a stone's shaded side is, the sky showing through the clear ice, and how far its bright spot goes toward white. */
     private static final float SHADE_OPACITY = 0.6f, SPOT_WHITE = 0.8f;
     /** Where the light comes from, as seen from a stone's middle. */
@@ -43,7 +46,7 @@ final class Hail {
         // The near stones take the clouds' light as the nearest clouds do, the others through a little air.
         int depth = near ? 2 : 1, lit = lit(own, light, depth), shade = shade(own, light, depth), spot = Colors.mix(lit, 0xFFFFFFFF, SPOT_WHITE);
         falls.enter(painter, width, height, seconds, LEAN, GUST);
-        if (!near) falls.drawField(painter, pellets, PELLET_PACE, 0, Colors.fade(lit(own, light, 0), 0.65f));
+        if (!near) falls.drawField(painter, pellets, PELLET_PACE, 0, Colors.fade(lit(own, light, 0), PELLETS * Easing.mix(NIGHT_PELLETS, 1, light.daylight())));
         for (int k = 0; k < (near ? NEAR_STONES : STONES); k++) {
             int i = near ? -1 - k : k;
             float radius = side * (near ? Easing.mix(NEAR_SMALLEST, NEAR_LARGEST, Easing.noise(i, SIZE_SALT)) : Easing.mix(SMALLEST, LARGEST, Easing.noise(i, SIZE_SALT)));

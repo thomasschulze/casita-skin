@@ -8,7 +8,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  * nearer the deeper, the darker in its body and the faster. Its billows hang down to a ragged lower edge that catches the light,
  * and where the near row hangs shallow the far one glows through, paler, as a little brighter sky. Each row drifts to
  * the right at its own pace and breathes; its billows come round again off the screen. How far it hangs comes from
- * {@link WeatherLook#ceiling}. The same billows every time. Immutable.
+ * {@link WeatherLook#ceiling}, and deeper on a portrait screen. The same billows every time. Immutable.
  */
 final class CloudDeck {
     /** One row of billows: shapes laid side by side in turn, each its spacing on from the last. */
@@ -56,12 +56,16 @@ final class CloudDeck {
     private static final float BASE_ABOVE = 0.1f;
     /** How far a row draws up as it breathes in, as a share of its depth. */
     private static final float BREATH = 0.06f;
+    /** On a screen taller than wide, how much of its height beyond its width deepens the ceiling, so it hangs as heavy as on a wide one. */
+    private static final float TALL_DEPTH = 0.8f;
+
 
     /** Draws the ceiling of {@code look}, if it has one, on a screen {@code width} by {@code height}. */
     void draw(Painter painter, float width, float height, float seconds, WeatherLook look, CloudLight light) {
         if (look.ceiling <= 0) return;
-        // A unit across is wider than one down, so the billows hang as broad, flattened bases.
-        float unit = look.ceiling * Math.min(width, height), across = unit / FLAT, scale = across / CloudLobe.DRAWN;
+        // A unit across is wider than one down, so the billows hang as broad, flattened bases; on a tall screen they hang deeper, as wide as ever.
+        float side = Math.min(width, height), across = look.ceiling * side / FLAT, unit = look.ceiling * (side + TALL_DEPTH * (height - side));
+        float scale = across / CloudLobe.DRAWN;
         // Lit by the clouds' lit side and, as much as their tone has it, the glow of the sky low down, which warms it at sunset.
         CloudTone tone = look.cloudTone;
         int shade = light.shade(1, 0), airy = light.shade(0, 0), lit = light.underside(tone.deckGlow, 0);
@@ -76,7 +80,7 @@ final class CloudDeck {
             painter.save();
             // The base above the top edge, so the billows' ends curl into it out of sight.
             painter.translate(0, -BASE_ABOVE * unit);
-            painter.scale(scale, -FLAT * scale * breath);
+            painter.scale(scale, -unit / CloudLobe.DRAWN * breath);
             float at = 0;
             for (int i = 0; i < count; i++) {
                 float x = Easing.fraction((i * spacing + drift) / track) * track - reach;
