@@ -59,28 +59,6 @@ public final class RenderPreview {
     /** How much of each rest the GIF keeps. */
     private static final long GIF_REST_MS = 600;
 
-    /** One scripted voice turn: wake, listen, think, speak, linger, then Voice Satellite off. */
-    private static final class Script {
-        static Phase phaseAt(long ms) {
-            if (ms < 2500) return Phase.LISTENING;
-            if (ms < 4500) return Phase.THINKING;
-            if (ms < 8000) return Phase.SPEAKING;
-            if (ms < 9500) return Phase.IDLE;
-            return Phase.SLEEPING;
-        }
-
-        static float levelAt(long ms) {
-            Phase phase = phaseAt(ms);
-            if (phase == Phase.LISTENING) return ms < 600 ? 0 : (float) Math.abs(Math.sin(ms / 140.0) * Math.sin(ms / 900.0));
-            if (phase != Phase.SPEAKING) return 0;
-            double syllable = Math.abs(Math.sin(ms / 95.0));
-            double phrase = 0.55 + 0.45 * Math.sin(ms / 700.0);
-            return ms % 1700 < 220 ? 0 : (float) (syllable * phrase);
-        }
-
-        static final long END_MS = 12000;
-    }
-
     public static void main(String[] args) throws IOException {
         File previews = new File(args[0]);
         File assets = new File(args[1]);
@@ -379,8 +357,8 @@ public final class RenderPreview {
     private static void writeFrames(File dir) throws IOException {
         CasitaAnimator animator = new CasitaAnimator(new Random(7));
         int index = 0;
-        for (long ms = 0; ms < Script.END_MS; ms += 20) {
-            Pose pose = animator.poseAt(ms, Script.phaseAt(ms), Script.levelAt(ms), MouthDrive.VOICE_LEVEL);
+        for (long ms = 0; ms < VoiceTurnScript.END_MS; ms += 20) {
+            Pose pose = animator.poseAt(ms, VoiceTurnScript.phaseAt(ms), VoiceTurnScript.levelAt(ms), MouthDrive.VOICE_LEVEL);
             if (ms % 40 != 0) continue;
             BufferedImage frame = screen(360, 240, pose, false);
             ImageIO.write(frame, "png", new File(dir, String.format("f%04d.png", index++)));

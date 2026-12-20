@@ -67,6 +67,7 @@ tests = [
     'io.github.thomasschulze.casita.skin.ResultPanelForecastTest',
     'io.github.thomasschulze.casita.skin.ResultPanelExpectationTest',
     'io.github.thomasschulze.casita.skin.SkinFrameSourceTest',
+    'io.github.thomasschulze.casita.preview.VoiceTurnScriptTest',
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', platform, '-d', directory, *map(str, sources)], check=True)
