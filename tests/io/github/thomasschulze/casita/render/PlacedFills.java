@@ -59,6 +59,17 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
             }
             return (float) reach;
         }
+        /** The lowest point of its edge straight below or above {@code x}, or NaN if it does not reach there. */
+        float lowestAt(float x) {
+            float lowest = Float.NaN;
+            for (int i = 0, before = points.length - 2; i < points.length; before = i, i += 2) {
+                float x0 = points[before], x1 = points[i];
+                if ((x0 - x) * (x1 - x) > 0 || x0 == x1) continue;
+                float y = points[before + 1] + (points[i + 1] - points[before + 1]) * (x - x0) / (x1 - x0);
+                if (!(y <= lowest)) lowest = y;
+            }
+            return lowest;
+        }
         /** Whether it is a disc, not stretched along a line. */
         boolean isRound() { return farthest(x(), y()) < 1.05f * nearest(x(), y()); }
         /** Whether it reaches more than {@code inset} into a screen of that size. */

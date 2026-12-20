@@ -30,15 +30,15 @@ final class WeatherLook {
         looks.put(Weather.CLEAR_NIGHT, sky());
         looks.put(Weather.SUNNY, sky());
         looks.put(Weather.PARTLY_CLOUDY, sky().skyLight(0.8f).clouds(Clouds.FAIR_MAX, 1, CloudTone.LIGHT));
-        looks.put(Weather.CLOUDY, sky().skyLight(0.35f).clouds(Clouds.COVER_MAX, 1, CloudTone.HEAVY));
+        looks.put(Weather.CLOUDY, sky().skyLight(0.35f).clouds(Clouds.COVER_MAX, 1, CloudTone.HEAVY).ceiling(0.17f));
         looks.put(Weather.FOG, sky().skyLight(0.35f).fog());
         looks.put(Weather.WINDY, sky().clouds(4, 4, CloudTone.LIGHT).wind());
-        looks.put(Weather.RAIN, sky().skyLight(0.35f).clouds(6, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT));
-        looks.put(Weather.POURING, sky().skyLight(0.2f).clouds(Clouds.COVER_MAX, 1, CloudTone.HEAVY).rain(Rainfall.HEAVY));
-        looks.put(Weather.STORM, sky().skyLight(0.2f).clouds(Clouds.STORM_MAX, 1.5f, CloudTone.STORM).rain(Rainfall.DRIVEN));
-        looks.put(Weather.HAIL, sky().skyLight(0.35f).clouds(Clouds.COVER_MAX, 1, CloudTone.HEAVY).hail());
-        looks.put(Weather.SLEET, sky().skyLight(0.35f).clouds(6, 1, CloudTone.HEAVY).sleet());
-        looks.put(Weather.SNOW, sky().skyLight(0.35f).clouds(Clouds.COVER_MAX, 1, CloudTone.LIGHT).snow());
+        looks.put(Weather.RAIN, sky().skyLight(0.35f).clouds(6, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT).ceiling(0.18f));
+        looks.put(Weather.POURING, sky().skyLight(0.2f).clouds(Clouds.COVER_MAX, 1, CloudTone.HEAVY).rain(Rainfall.HEAVY).ceiling(0.19f));
+        looks.put(Weather.STORM, sky().skyLight(0.2f).clouds(Clouds.STORM_MAX, 1.5f, CloudTone.STORM).rain(Rainfall.DRIVEN).ceiling(0.19f));
+        looks.put(Weather.HAIL, sky().skyLight(0.35f).clouds(Clouds.COVER_MAX, 1, CloudTone.HEAVY).hail().ceiling(0.18f));
+        looks.put(Weather.SLEET, sky().skyLight(0.35f).clouds(6, 1, CloudTone.HEAVY).sleet().ceiling(0.18f));
+        looks.put(Weather.SNOW, sky().skyLight(0.35f).clouds(Clouds.COVER_MAX, 1, CloudTone.LIGHT).snow().ceiling(0.16f));
         if (looks.size() != Weather.values().length) throw new IllegalStateException("Every weather needs a look");
         RECIPES = Collections.unmodifiableMap(looks);
         DAY_LOOKS = lookUp(looks, WeatherTint.DAY);
@@ -55,6 +55,8 @@ final class WeatherLook {
     final CloudTone cloudTone;
     /** How high the far cloud bank on the horizon stands, as a share of the screen's height: the higher the less light comes through. */
     final float cloudBank;
+    /** How far the ceiling of an overcast sky hangs down, as a share of the screen's shorter side; 0 under an open sky. */
+    final float ceiling;
     final Rainfall rainfall;
     /** Snow and hail. */
     final boolean snow;
@@ -71,6 +73,7 @@ final class WeatherLook {
         cloudPace = b.cloudPace;
         cloudTone = b.cloudTone;
         cloudBank = Easing.mix(HIGHEST_BANK, LOWEST_BANK, skyLight);
+        ceiling = b.ceiling;
         rainfall = b.rainfall;
         snow = b.snow;
         hail = b.hail;
@@ -109,6 +112,7 @@ final class WeatherLook {
         private int clouds;
         private float cloudPace = 1;
         private CloudTone cloudTone = CloudTone.LIGHT;
+        private float ceiling;
         private Rainfall rainfall = Rainfall.NONE;
         private boolean snow;
         private boolean hail;
@@ -117,6 +121,7 @@ final class WeatherLook {
 
         Builder skyLight(float amount) { skyLight = amount; return this; }
         Builder clouds(int count, float pace, CloudTone tone) { clouds = count; cloudPace = pace; cloudTone = tone; return this; }
+        Builder ceiling(float depth) { ceiling = depth; return this; }
         Builder rain(Rainfall how) { rainfall = how; return this; }
         Builder sleet() { return rain(Rainfall.THIN); }
         Builder snow() { snow = true; return this; }

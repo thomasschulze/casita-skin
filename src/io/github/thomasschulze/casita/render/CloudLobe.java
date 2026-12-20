@@ -55,6 +55,28 @@ final class CloudLobe {
         crown = puffs[2];
     }
 
+    /**
+     * Billows along a row of mounds, in one piece: a big one on each mound, a smaller one on either side and one trailing
+     * off, to the right and to the left in turn. A mound is its middle, its height and half its width, in units.
+     */
+    static CloudLobe mounds(float... mounds) {
+        float[] puffs = new float[4 * mounds.length];
+        for (int m = 0; m < mounds.length; m += 3) {
+            float x = mounds[m], top = mounds[m + 1], half = mounds[m + 2], aside = m % 2 == 0 ? half : -half;
+            puff(puffs, 4 * m, x, top, 0.6f * half);
+            puff(puffs, 4 * m + 3, x - 0.62f * aside, 0.74f * top, 0.42f * half);
+            puff(puffs, 4 * m + 6, x + 0.66f * aside, 0.6f * top, 0.36f * half);
+            puff(puffs, 4 * m + 9, x + 1.02f * aside, 0.34f * top, 0.3f * half);
+        }
+        return new CloudLobe(puffs);
+    }
+
+    private static void puff(float[] puffs, int at, float x, float top, float radius) {
+        puffs[at] = x;
+        puffs[at + 1] = radius - top;
+        puffs[at + 2] = radius;
+    }
+
     /** Walks round the circles clockwise from the leftmost point and back to it, changing over wherever the way enters another one. */
     private static float[] melted(float[] puffs) {
         int first = 0;

@@ -65,8 +65,11 @@ final class Clouds {
     /** How far a billow swells and settles. */
     private static final float SWELL = 0.03f;
 
-    /** Draws as many clouds as {@code look} has, drifting at its pace. */
+    private final CloudDeck deck = new CloudDeck();
+
+    /** Draws the ceiling of an overcast sky and as many clouds as {@code look} has before it, drifting at its pace. */
     void draw(Painter painter, float width, float height, float seconds, WeatherLook look, CloudLight light) {
+        deck.draw(painter, width, height, seconds, look, light);
         Place[] places = look.storm ? STORM : look.overcast() ? COVER : FAIR;
         float side = Math.min(width, height);
         for (int depth = 0; depth < CloudLight.DEPTHS; depth++) {
