@@ -153,13 +153,13 @@ public final class SkyGradientTest {
         assert made[0] <= frames / 40 : "blends made in a minute of sunset: " + made[0];
     }
 
-    private static int red(int argb) { return (argb >> 16) & 0xFF; }
-    private static int green(int argb) { return (argb >> 8) & 0xFF; }
-    private static int blue(int argb) { return argb & 0xFF; }
+    static int red(int argb) { return (argb >> 16) & 0xFF; }
+    static int green(int argb) { return (argb >> 8) & 0xFF; }
+    static int blue(int argb) { return argb & 0xFF; }
     /** Red minus blue: how warm a color is. */
     private static int warmth(int argb) { return red(argb) - blue(argb); }
     /** How far a color is from grey, 0 to 1: the gap between its strongest and its weakest channel, as a share of the strongest. */
-    private static float saturation(int argb) {
+    static float saturation(int argb) {
         int most = Math.max(red(argb), Math.max(green(argb), blue(argb))), least = Math.min(red(argb), Math.min(green(argb), blue(argb)));
         return (most - least) / (float) most;
     }
