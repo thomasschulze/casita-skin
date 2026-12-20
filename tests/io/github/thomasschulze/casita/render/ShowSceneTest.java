@@ -351,7 +351,7 @@ public final class ShowSceneTest {
                     : w + " falls and drifts the same by day";
         }
         Recorder rainyDay = draw(weather(Weather.RAIN, Daylight.DAY, 0, 3));
-        assert inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 50 : "rain falls by day too";
+        assert inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 20 : "rain falls by day too";
         assert flakes(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), WeatherPalette.DAY_HAIL) > 20 : "hail by day";
         assert flakes(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), WeatherPalette.DAY_SNOW) > 20 : "snow by day";
         assert inColor(draw(weather(Weather.FOG, Daylight.DAY, 0, 3)), "roundRect", WeatherPalette.DAY_FOG) == FogBands.BANDS * FogBands.PILLS : "fog by day";
@@ -399,7 +399,7 @@ public final class ShowSceneTest {
         Recorder snow = draw(weather(Weather.SNOW, 0, 4));
         assert flakes(snow, WeatherPalette.SNOW) > 20 && inColor(snow, "outline", WeatherPalette.SNOW) > 0 : "flakes, and crystals among them";
         Recorder sleet = draw(weather(Weather.SLEET, 0, 4));
-        assert flakes(sleet, WeatherPalette.SNOW) > 10 && inColor(sleet, "oval", WeatherPalette.RAIN) > 10 : "rain and snow together";
+        assert flakes(sleet, WeatherPalette.SNOW) > 10 && inColor(sleet, "oval", WeatherPalette.RAIN) > 3 : "rain and snow together";
     }
 
     /** How many round flakes or hailstones are drawn whose lit side has {@code color}. */

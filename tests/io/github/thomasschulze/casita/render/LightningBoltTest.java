@@ -53,7 +53,7 @@ public final class LightningBoltTest {
             for (int strike = 0; strike < 40; strike++) {
                 Marks.Mark bolt = bolt(strike, screen[0], screen[1]);
                 assert bolt.x < 0.36f * screen[0] || bolt.x > 0.64f * screen[0] : "left or right of the house: " + bolt;
-                assert bolt.top >= 0 && bolt.bottom <= screen[1] && bolt.tall() > 0.4f * screen[1] : "from the clouds far down the sky: " + bolt + " on " + screen[0] + "x" + screen[1];
+                assert bolt.top < 0 && bolt.bottom <= screen[1] && bolt.tall() > 0.4f * screen[1] : "from the clouds far down the sky: " + bolt + " on " + screen[0] + "x" + screen[1];
             }
         }
     }

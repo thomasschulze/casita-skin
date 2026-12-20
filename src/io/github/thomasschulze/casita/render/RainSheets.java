@@ -5,9 +5,9 @@ package io.github.thomasschulze.casita.render;
 final class RainSheets {
     /** How many sheets the screen's width holds, and how many pass a place in a second. */
     private static final double ACROSS = 1.15, A_SECOND = 0.14;
-    private static final float STRENGTH = 0.17f;
+    private static final float STRENGTH = 0.2f;
     /** A shaft's reach to either side and up and down, as shares of the screen. */
-    private static final float HALF_WIDTH = 0.36f, HALF_HEIGHT = 0.9f;
+    private static final float HALF_WIDTH = 0.3f, HALF_HEIGHT = 0.56f;
 
     private RainSheets() {}
 

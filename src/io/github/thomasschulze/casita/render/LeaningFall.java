@@ -12,7 +12,7 @@ import io.github.thomasschulze.casita.animation.Easing;
 final class LeaningFall {
     private static final int X_SALT = 21, START_SALT = 22, PACE_SALT = 23;
 
-    private float width, height, lean, gust, cos, sin, x, footX, footY, standX, standY, standScale;
+    private float width, height, lean, gust, cos, sin, x, footX, footY, down, standX, standY, standScale;
     private double seconds;
 
     /** Turns the canvas as things fall that lean {@code lean} to the left for every step down, and up to {@code gust} more or less as the wind pulls. */
@@ -41,6 +41,7 @@ final class LeaningFall {
         // Round again only off the side.
         double across = width + 2 * length, at = Easing.noise(i * 7919 + fall, X_SALT) * across - blown(speed, fallen / speed);
         x = (float) (at - Math.floor(at / across) * across - length);
+        down = (float) (fallen / height);
         footX = (float) (x * cos + fallen * sin);
         footY = (float) (fallen * cos - x * sin);
     }
@@ -63,6 +64,8 @@ final class LeaningFall {
 
     /** Where the thing is across the screen, 0 (left) to 1. */
     float across() { return x / width; }
+    /** How far down the screen the thing's foot is, 0 (top) to 1. */
+    float down() { return down; }
     /** The thing's foot on the turned canvas. */
     float footX() { return footX; }
     float footY() { return footY; }

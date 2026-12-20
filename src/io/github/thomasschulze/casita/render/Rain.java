@@ -38,7 +38,7 @@ final class Rain {
         float length = LENGTH * scale, half = Math.max(1, WIDTH * scale) / 2;
         falls.place(i, rainfall.speed, length);
         float x = falls.footX(), y = falls.footY();
-        painter.fillOval(x - half, y - length, x + half, y, Colors.fade(color, STRENGTH * strengthAt(size, seconds, rainfall)));
+        painter.fillOval(x - half, y - length, x + half, y, Colors.fade(colorAt(color), STRENGTH * strengthAt(size, seconds, rainfall)));
     }
 
     private void drawNearDrop(Painter painter, float side, double seconds, Rainfall rainfall, int i, int color) {
@@ -46,9 +46,13 @@ final class Rain {
         float length = NEAR_LENGTH * scale, half = NEAR_WIDTH * scale / 2;
         falls.place(i, rainfall.speed * NEAR_PACE, length);
         float x = falls.footX(), y = falls.footY(), strength = NEAR_STRENGTH * strengthAt(size, seconds, rainfall);
-        painter.fillOval(x - 0.7f * half, y - length, x + 0.7f * half, y, Colors.fade(color, strength));
-        painter.fillOval(x - half, y - HEAD_SHARE * length, x + half, y + 0.4f * half, Colors.fade(color, 0.8f * strength));
+        int shown = colorAt(color);
+        painter.fillOval(x - 0.7f * half, y - length, x + 0.7f * half, y, Colors.fade(shown, strength));
+        painter.fillOval(x - half, y - HEAD_SHARE * length, x + half, y + 0.4f * half, Colors.fade(shown, 0.8f * strength));
     }
+
+    /** The color of the drop last placed: {@code color} high up, bluer toward the light horizon. */
+    private int colorAt(int color) { return Colors.mix(color, color & 0xFF000000 | WeatherPalette.RAIN_LOW & 0xFFFFFF, 0.75f * Easing.smooth(1.6f * falls.down() - 0.6f)); }
 
     /** How strong the drop last placed shows, the larger the stronger, and stronger in a sheet of rain. */
     private float strengthAt(float size, double seconds, Rainfall rainfall) {

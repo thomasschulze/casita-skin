@@ -47,7 +47,7 @@ final class Marks implements Painter {
         float wide() { return right - left; }
         boolean within(float width, float height) { return shape.intersects(0, 0, width, height); }
         /** Whether it shows further in than {@code edge} from the screen's edge. */
-        boolean seen(float edge, float width, float height) { return argb >>> 24 > 8 && shape.intersects(edge, edge, width - 2 * edge, height - 2 * edge); }
+        boolean seen(float edge, float width, float height) { return argb >>> 24 > 8 && Math.max(wide(), tall()) > 1 && shape.intersects(edge, edge, width - 2 * edge, height - 2 * edge); }
         @Override public String toString() { return kind + " " + CasitaRendererTest.Recorder.hex(argb) + " at " + x + ", " + y + " sized " + wide() + " by " + tall(); }
     }
 

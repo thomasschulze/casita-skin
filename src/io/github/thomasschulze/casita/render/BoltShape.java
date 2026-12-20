@@ -11,10 +11,10 @@ final class BoltShape {
     static final int BRANCHES = 4;
     /** Corners along the trunk and along a branch. */
     private static final int TRUNK = 17, BRANCH = 7;
-    /** Where the trunk starts, as a share of the screen's height, and how far down it ends at most and at least. */
-    private static final float TOP = 0.1f, SHORTEST = 0.66f, LONGEST = 0.84f;
+    /** Where the trunk starts, just off the top, as a share of the screen's height, and how far down it ends at most and at least. */
+    private static final float TOP = -0.03f, SHORTEST = 0.76f, LONGEST = 0.94f;
     /** The trunk's and a branch's width where they start, as shares of the screen's shorter side, and how much wider their halo is. */
-    private static final float WIDTH = 0.0115f, BRANCH_WIDTH = 0.0062f, HALO = 4.2f;
+    private static final float WIDTH = 0.0115f, BRANCH_WIDTH = 0.0062f, HALO = 2.3f;
     /** How far the corners stand out to either side, as a share of the length. */
     private static final float JAG = 0.085f;
     private static final int SIDE_SALT = 11, PLACE_SALT = 12, JAG_SALT = 13, LEAN_SALT = 14, LENGTH_SALT = 15, FORK_SALT = 16;
@@ -68,9 +68,9 @@ final class BoltShape {
     private float[] jagged(float x, float y, float dx, float dy, int corners, int seed) {
         float[] path = new float[2 * corners];
         for (int i = 0; i < corners; i++) {
-            float share = i == 0 || i == corners - 1 ? i / (corners - 1f) : (i + 0.6f * (noise(seed + i, JAG_SALT) - 0.5f)) / (corners - 1f);
+            float share = i == 0 || i == corners - 1 ? i / (corners - 1f) : (i + 0.8f * (noise(seed + i, JAG_SALT) - 0.5f)) / (corners - 1f);
             // Small zigzags on one slow wander, so it runs like a river and not like a saw.
-            float jag = i == 0 ? 0 : JAG * ((i % 2 == 0 ? 0.36f : -0.36f) * (0.3f + noise(seed + i, JAG_SALT + 10)) * 17 / (corners + 10f)
+            float jag = i == 0 ? 0 : JAG * (((i % 2 == 0 ? 0.24f : -0.24f) + 0.55f * (noise(seed + i, JAG_SALT + 10) - 0.5f)) * 17 / (corners + 10f)
                     + 0.75f * (float) Math.sin(3.1f * share + 6.28f * noise(seed, JAG_SALT + 20)) * share * (1.6f - share));
             path[2 * i] = x + dx * share - dy * jag;
             path[2 * i + 1] = y + dy * share + dx * jag;

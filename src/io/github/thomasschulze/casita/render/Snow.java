@@ -32,7 +32,7 @@ final class Snow {
         float side = Math.min(width, height);
         boolean near = layer == Layer.IN_FRONT;
         if (!near) dust.draw(painter, width, height, seconds, color);
-        int shade = Colors.mix(color, WeatherPalette.SNOW_SHADE, 0.45f);
+        int shade = Colors.mix(color, WeatherPalette.SNOW_SHADE, 0.6f);
         for (int i = 0; i < (near ? NEAR_FLAKES : FLAKES); i++) {
             int flake = near ? -1 - i : i;
             float size = Easing.noise(flake, SIZE_SALT), phase = Easing.noise(flake, SWAY_SALT);
@@ -51,9 +51,9 @@ final class Snow {
             }
             x = face.around(home, x, y);
             if (i % BLUR_EVERY == 0) {
-                painter.fillGlow(x, y, BLUR * radius, Colors.fade(color, 0.4f));
+                painter.fillGlow(x, y, BLUR * radius, Colors.fade(shade, 0.4f));
                 painter.fillGlow(x, y, 1.15f * radius, Colors.fade(color, 0.75f));
-            } else SnowCrystal.draw(painter, x, y, CRYSTAL * radius, 360 * phase + (phase < 0.5f ? 1 : -1) * 14 * seconds % 360, color);
+            } else SnowCrystal.draw(painter, x, y, CRYSTAL * radius, 360 * phase + (phase < 0.5f ? 1 : -1) * 14 * seconds % 360, color, WeatherPalette.SNOW_SHADE);
         }
     }
 }

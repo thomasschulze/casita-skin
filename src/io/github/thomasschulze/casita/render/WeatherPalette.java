@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 /** The colors of the screensaver's weather: clouds, fog, rain, snow, hail, wind and lightning. */
 final class WeatherPalette {
-    /** By day: thin clouds white, rain clouds grey, thunderclouds dark; rain, hail and wind darker than at night to show on the light sky. */
+    /** By day: thin clouds white, rain clouds grey, thunderclouds dark; what falls and blows white or nearly so, and bluer at night. */
     static final int DAY_LIGHT_CLOUD = 0xFFF7F9FC;
     static final int DAY_HEAVY_CLOUD = 0xFF8D97A6;
     static final int DAY_STORM_CLOUD = 0xFF5D6677;
@@ -19,7 +19,9 @@ final class WeatherPalette {
     static final int FOG = 0xFFA4ADBF;
     static final int RAIN = 0xCCA9C8F0;
     static final int SNOW = 0xF2F4F7FF;
-    /** The side of a snowflake away from the light, by day and at night. */
+    /** What the rain turns to toward the horizon, where the day's sky is too light for it. */
+    static final int RAIN_LOW = 0xFF7796C2;
+    /** A snowflake's halo, and its side away from the light, by day and at night. */
     static final int SNOW_SHADE = 0xFF7F9CCB;
     static final int HAIL = 0xFFDCE6F4;
     /** A hailstone's glassy far side and the bright spot on it, by day and at night. */

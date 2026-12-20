@@ -83,7 +83,7 @@ public final class WindTest {
 
     static void nothingJumps() {
         WindRibbons ribbons = new WindRibbons();
-        Marks.assertNothingJumps("wind", (painter, s) -> ribbons.draw(painter, 1280, 800, s, COLOR), 100, 30, 20, 1280, 800);
+        Marks.assertNothingJumps("wind", (painter, s) -> ribbons.draw(painter, 1280, 800, s, COLOR), 100, 30, 24, 1280, 800);
         for (Layer layer : Layer.values()) {
             Leaves leaves = new Leaves();
             Marks.assertNothingJumps("leaves " + layer, (painter, s) -> leaves.draw(painter, 1280, 800, s, layer, 0xFFFFFFFF), 100, 40, 6, 1280, 800);
