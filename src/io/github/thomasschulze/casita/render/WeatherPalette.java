@@ -28,6 +28,8 @@ final class WeatherPalette {
     static final int FOG = 0xFFA4ADBF;
     static final int RAIN = 0xCCA9C8F0;
     static final int SNOW = 0xF2F4F7FF;
+    /** The side of a snowflake away from the light, by day and at night. */
+    static final int SNOW_SHADE = 0xFF7F9CCB;
     static final int HAIL = 0xFFDCE6F4;
     static final int WIND = 0xFFC9D5EE;
     static final int LIGHTNING_SKY = 0xFFC8D4FF;

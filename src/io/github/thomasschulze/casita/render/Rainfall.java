@@ -40,10 +40,4 @@ enum Rainfall {
 
     /** How far rain falling at {@code speed} has blown to the left in the {@code since} seconds before {@code seconds}, in the unit of {@code speed}. */
     double blown(double speed, double since, double seconds) { return speed * (lean * since + gust * Gusts.blownOver(since, seconds)); }
-
-    /** How dense the rain is {@code across} the screen, 0 (left) to 1: 1 in a sheet, thinner between two. */
-    float densityAt(double across, double seconds) {
-        double wave = 0.5 - 0.5 * Math.cos(2 * Math.PI * (across * RainSheets.ACROSS + seconds * RainSheets.A_SECOND));
-        return 1 - sheets * (1 - (float) wave);
-    }
 }

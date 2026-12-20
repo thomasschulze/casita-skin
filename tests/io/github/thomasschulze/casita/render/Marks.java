@@ -3,7 +3,9 @@ package io.github.thomasschulze.casita.render;
 
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
+import java.awt.geom.RectangularShape;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -29,7 +31,10 @@ final class Marks implements Painter {
             canvas.transform(middle, 0, middle, 0, 1);
             x = middle[0];
             y = middle[1];
-            shape = canvas.createTransformedShape(new Rectangle2D.Float(left, top, right - left, bottom - top));
+            boolean round = kind.equals("circle") || kind.equals("oval") || kind.equals("glow") || kind.equals("ball");
+            RectangularShape flat = round ? new Ellipse2D.Float() : new Rectangle2D.Float();
+            flat.setFrame(left, top, right - left, bottom - top);
+            shape = canvas.createTransformedShape(flat);
             Rectangle2D box = shape.getBounds2D();
             this.left = (float) box.getMinX();
             this.top = (float) box.getMinY();

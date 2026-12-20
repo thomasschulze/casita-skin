@@ -16,6 +16,8 @@ final class Rain {
     /** A near drop's heavy head: this much of its length. */
     private static final float HEAD_SHARE = 0.42f;
 
+    private final RainVeil veil = new RainVeil();
+
     /** Of {@code rainfall} in {@code color}, what falls on {@code layer}'s side of the house. */
     void draw(Painter painter, float width, float height, float seconds, Rainfall rainfall, Layer layer, int color) {
         // Every drop leans alike, so all are drawn upright on a canvas turned that way.
@@ -27,7 +29,7 @@ final class Rain {
             for (int i = 0; i < rainfall.near; i++) drawDrop(painter, width, height, seconds, rainfall, i, true, color, cos, sin);
         } else {
             if (rainfall.sheets > 0.5f) RainSheets.draw(painter, width, height, seconds, rainfall, color, cos, sin);
-            RainVeil.draw(painter, width, height, seconds, rainfall, color, cos, sin);
+            veil.draw(painter, width, height, seconds, rainfall, color, cos, sin);
             for (int i = 0; i < rainfall.drops; i++) drawDrop(painter, width, height, seconds, rainfall, i, false, color, cos, sin);
         }
         painter.restore();
@@ -44,7 +46,7 @@ final class Rain {
         // Round again only off the side; each fall starts somewhere else.
         double across = width + 2 * length, x = Easing.noise(drop * 7919 + fall, X_SALT) * across - rainfall.blown(speed, fallen / speed, seconds);
         x -= Math.floor(x / across) * across + length;
-        float strength = (near ? NEAR_STRENGTH : STRENGTH) * (0.6f + 0.8f * Easing.noise(drop, SIZE_SALT)) * rainfall.densityAt(x / width, seconds);
+        float strength = (near ? NEAR_STRENGTH : STRENGTH) * (0.6f + 0.8f * Easing.noise(drop, SIZE_SALT)) * RainSheets.densityAt(x / width, seconds, rainfall.sheets);
         float footX = (float) (x * cos + fallen * sin), footY = (float) (fallen * cos - x * sin);
         float slim = near ? 0.36f * wide : wide / 2;
         painter.fillOval(footX - slim, footY - length, footX + slim, footY, Colors.fade(color, strength));

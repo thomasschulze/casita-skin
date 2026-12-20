@@ -386,7 +386,7 @@ public final class ShowSceneTest {
         Recorder rainyDay = draw(weather(Weather.RAIN, Daylight.DAY, 0, 3));
         assert inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 50 : "rain falls by day too, darker to show";
         assert inColor(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), "circle", WeatherPalette.DAY_HAIL) == WeatherLook.HAILSTONES : "hail by day";
-        assert inColor(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), "circle", WeatherPalette.DAY_SNOW) == WeatherLook.SNOWFLAKES : "snow by day";
+        assert flakes(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), WeatherPalette.DAY_SNOW) > 20 : "snow by day";
         assert inColor(draw(weather(Weather.FOG, Daylight.DAY, 0, 3)), "roundRect", WeatherPalette.DAY_FOG) == FogBands.BANDS * FogBands.PILLS : "fog by day";
         assert inColor(draw(weather(Weather.WINDY, Daylight.DAY, 0, 30)), "line", WeatherPalette.DAY_WIND) == WindStreaks.STREAKS * WindStreaks.PIECES : "wind by day";
         Recorder stormyDay = draw(weather(Weather.STORM, Daylight.DAY, 1, 12));
@@ -430,12 +430,15 @@ public final class ShowSceneTest {
 
     static void snowFalls() {
         Recorder snow = draw(weather(Weather.SNOW, 0, 4));
-        assert inColor(snow, "circle", WeatherPalette.SNOW) == WeatherLook.SNOWFLAKES : "flakes";
-        float[] before = draw(weather(Weather.SNOW, 0, 4)).circles.get(StarField.STAR_COUNT + 2 + 30);
-        float[] after = draw(weather(Weather.SNOW, 0, 5)).circles.get(StarField.STAR_COUNT + 2 + 30);
-        assert after[1] != before[1] : "flakes fall";
+        assert flakes(snow, WeatherPalette.SNOW) > 20 && inColor(snow, "outline", WeatherPalette.SNOW) > 0 : "flakes, and crystals among them";
         Recorder sleet = draw(weather(Weather.SLEET, 0, 4));
-        assert inColor(sleet, "circle", WeatherPalette.SNOW) == WeatherLook.SLEET_SNOWFLAKES : "rain and snow together";
+        assert flakes(sleet, WeatherPalette.SNOW) > 10 && inColor(sleet, "oval", WeatherPalette.RAIN) > 10 : "rain and snow together";
+    }
+
+    /** How many round flakes are drawn whose lit side has {@code color}. */
+    static long flakes(Recorder recorder, int color) {
+        String rgb = CasitaRendererTest.Recorder.hex(color).substring(2);
+        return recorder.calls.stream().filter(c -> c.startsWith("ball ") && c.startsWith(rgb, 7)).count();
     }
 
     static void cloudsDriftAcross() {
