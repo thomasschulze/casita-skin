@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Easing;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayDeque;
@@ -12,17 +13,18 @@ import java.util.stream.Collectors;
 /** A painter that keeps each fill with its place on the screen, whatever the canvas was moved, turned and stretched by. */
 final class PlacedFills extends CasitaRendererTest.Recorder {
     /** What filled a shape. */
-    enum Kind { CIRCLE, GLOW, BALL, OUTLINE, SHADED }
+    enum Kind { CIRCLE, GLOW, BALL, OUTLINE, SHADED, GRADIENT }
 
-    /** One fill: what it was, its box on the screen, and its color or the two it blends between. */
+    /** One fill: what it was, its box on the screen, its color or the two it blends between and, where shaded, from and to which points on the screen. */
     static final class Fill {
         final Kind kind;
         final float left, top, right, bottom;
         final int from, to;
+        final float startX, startY, endX, endY;
         /** Points along its edge on the screen, as x, y pairs. */
         private final float[] points;
 
-        private Fill(Kind kind, AffineTransform canvas, float[] points, int from, int to) {
+        private Fill(Kind kind, AffineTransform canvas, float[] points, int from, int to, float... ends) {
             this.kind = kind;
             this.from = from;
             this.to = to;
@@ -34,6 +36,11 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
             top = box.y;
             right = box.x + box.width;
             bottom = box.y + box.height;
+            canvas.transform(ends, 0, ends, 0, ends.length / 2);
+            startX = ends[0];
+            startY = ends[1];
+            endX = ends[2];
+            endY = ends[3];
         }
 
         float x() { return (left + right) / 2; }
@@ -54,6 +61,10 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
         }
         /** Whether it is a disc, not stretched along a line. */
         boolean isRound() { return farthest(x(), y()) < 1.05f * nearest(x(), y()); }
+        /** Whether it reaches more than {@code inset} into a screen of that size. */
+        boolean reachesInto(float width, float height, float inset) { return right > inset && left < width - inset && bottom > inset && top < height - inset; }
+        /** How strong a glow is at the point, 0 to 1, as {@link Painter#fillGlow} has it fall off. */
+        float glowAt(float x, float y) { return alpha() * Easing.smooth(1 - (float) Math.hypot((x - x()) / (width() / 2), (y - y()) / (height() / 2))); }
         boolean isIn(int argb) { return (from & 0xFFFFFF) == (argb & 0xFFFFFF); }
         @Override public String toString() {
             return kind + " " + hex(from) + " " + hex(to) + " [" + left + ", " + top + ", " + right + ", " + bottom + "]";
@@ -85,7 +96,11 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
     }
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
         super.fillOutlineGradient(outline, fromX, fromY, fromArgb, toX, toY, toArgb);
-        add(Kind.SHADED, outline.points(8, Float.MAX_VALUE), fromArgb, toArgb);
+        add(Kind.SHADED, outline.points(8, Float.MAX_VALUE), fromArgb, toArgb, fromX, fromY, toX, toY);
+    }
+    @Override public void fillVerticalGradient(float left, float top, float right, float bottom, int[] argbs, float[] shares) {
+        super.fillVerticalGradient(left, top, right, bottom, argbs, shares);
+        add(Kind.GRADIENT, new float[] {left, top, right, top, right, bottom, left, bottom}, argbs[0], argbs[argbs.length - 1]);
     }
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
         super.fillOutlineGradient(outline, fromX, fromY, toX, toY, argbs, shares);
@@ -104,7 +119,8 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
         add(Kind.BALL, disc(cx, cy, radius), litArgb, shadeArgb);
     }
 
-    private void add(Kind kind, float[] points, int from, int to) { fills.add(new Fill(kind, canvas, points, from, to)); }
+    private void add(Kind kind, float[] points, int from, int to) { add(kind, points, from, to, 0, 0, 0, 0); }
+    private void add(Kind kind, float[] points, int from, int to, float... ends) { fills.add(new Fill(kind, canvas, points, from, to, ends)); }
 
     private static float[] disc(float cx, float cy, float radius) {
         float[] points = new float[2 * 72];

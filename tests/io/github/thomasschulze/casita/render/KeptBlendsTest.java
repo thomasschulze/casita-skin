@@ -145,8 +145,9 @@ public final class KeptBlendsTest {
     /** A painter may move the blend of an outline about, so a box in the same colors needs its own. */
     static void outlinesAndBoxesDoNotShareABlend() {
         KeptBlends<Made.Blend> blends = kept(new Made());
-        Made.Blend outline = blends.outline(0xFFFFFFFF, 0xFF000000);
-        assert blends.outline(0xFFFFFFFF, 0xFF000000) == outline;
+        Made.Blend outline = blends.outline(0, 0, 0xFFFFFFFF, 0, 9, 0xFF000000);
+        assert blends.outline(0, 0, 0xFFFFFFFF, 0, 9, 0xFF000000) == outline;
+        assert blends.outline(0, 0, 0xFFFFFFFF, 1, 9, 0xFF000000) != outline : "one for each place, so the painter need not move it back and forth";
         assert blends.down(new int[] {0xFFFFFFFF, 0xFF000000}, new float[] {0, 1}) != outline;
         assert Arrays.equals(outline.argbs, new int[] {0xFFFFFFFF, 0xFF000000}) && Arrays.equals(outline.shares, new float[] {0, 1});
     }
@@ -157,13 +158,14 @@ public final class KeptBlendsTest {
         KeptBlends<Made.Blend> blends = kept(made);
         int[] colors = {0xFFFFD080, 0xFF80A0E0, 0xFF2080C0, 0xFF104060};
         float[] shares = {0, 0.3f, 0.6f, 1};
-        Made.Blend lit = blends.outline(colors, shares);
+        Made.Blend lit = blends.outline(0, 0, 1, 1, colors, shares);
         assert Arrays.equals(lit.argbs, colors) && Arrays.equals(lit.shares, shares) && blends.alpha() == 255;
-        assert blends.outline(colors.clone(), shares.clone()) == lit && made.blends.size() == 1 : "kept";
+        assert blends.outline(0, 0, 1, 1, colors.clone(), shares.clone()) == lit && made.blends.size() == 1 : "kept";
+        assert blends.outline(0, 0, 1, 2, colors, shares) != lit : "one for each place";
         assert blends.down(colors, shares) != lit : "not shared with a box";
         colors[0] = 0xFFFFC070;
-        assert blends.outline(colors, shares) != lit && lit.argbs[0] == 0xFFFFD080 : "another sheen, another blend, the first untouched";
-        assert blends.outline(new int[] {0xFFFFFFFF, 0xFF000000}, new float[] {0, 1}) == blends.outline(0xFFFFFFFF, 0xFF000000) : "two colors are the plain blend";
+        assert blends.outline(0, 0, 1, 1, colors, shares) != lit && lit.argbs[0] == 0xFFFFD080 : "another sheen, another blend, the first untouched";
+        assert blends.outline(0, 0, 1, 1, new int[] {0xFFFFFFFF, 0xFF000000}, new float[] {0, 1}) == blends.outline(0, 0, 0xFFFFFFFF, 1, 1, 0xFF000000) : "two colors are the plain blend";
     }
 
     /** A kiosk shows the sky for weeks: the colors of skies gone by do not pile up, and those in use stay. */

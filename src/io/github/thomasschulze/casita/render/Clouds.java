@@ -2,44 +2,104 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
-import java.util.Random;
 
 /**
- * Soft clouds drifting slowly across the upper sky and coming round again, each a few overlapping puffs on a flat
- * base. The clouds are opaque, so where the puffs overlap no seams show. The same clouds every time. Immutable.
+ * Rounded, shaded clouds drifting slowly across the sky at three depths and coming round again off the screen: the far
+ * ones small, pale and slow. In fair weather a few of them leave the sky open; under an overcast sky they hang large
+ * and low from the top, and in a storm thunderheads tower up behind them. Each floats up and down a little and its
+ * billows swell and settle, each at a pace of its own. They are opaque, lit by the frame's {@link CloudLight}. The same
+ * clouds every time. Immutable.
  */
 final class Clouds {
-    static final int MAX = 7;
-    /** Each cloud's puffs: x, y and radius in units of the cloud's size, around its middle. */
-    private static final float[][] PUFFS = {{-0.55f, 0.08f, 0.32f}, {-0.2f, -0.12f, 0.44f}, {0.2f, -0.2f, 0.48f}, {0.55f, 0.04f, 0.34f}};
-    /** The flat base under the puffs, in the same units. */
-    private static final float BASE_LEFT = -0.8f, BASE_RIGHT = 0.85f, BASE_TOP = -0.05f, BASE_BOTTOM = 0.32f;
-    private static final long SEED = 20261217L;
+    /** One cloud's place: where it starts on its track, its base's height and its size as shares of the screen and of its shorter side. */
+    private static final class Place {
+        final CloudShape shape;
+        final int depth;
+        /** 1, or -1 for the shape's mirror image. */
+        final int facing;
+        final float start, y, size;
 
-    /** Where each cloud starts as a share of its track, its height as a share of the screen, its size and how fast it drifts. */
-    private final float[] start = new float[MAX], y = new float[MAX], size = new float[MAX], laps = new float[MAX];
-
-    Clouds() {
-        Random random = new Random(SEED);
-        for (int i = 0; i < MAX; i++) {
-            // Spread over the track, so few clouds still cover the sky evenly.
-            start[i] = (i + 0.6f * random.nextFloat()) / MAX;
-            y[i] = 0.07f + 0.24f * random.nextFloat();
-            size[i] = 0.075f + 0.05f * random.nextFloat();
-            laps[i] = 1f / (110 + 80 * random.nextFloat());
+        Place(CloudShape shape, int depth, int facing, float start, float y, float size) {
+            this.shape = shape;
+            this.depth = depth;
+            this.facing = facing;
+            this.start = start;
+            this.y = y;
+            this.size = size;
         }
     }
 
-    /** Draws the first {@code count} clouds, drifting {@code speed} times their own pace. */
-    void draw(Painter painter, float width, float height, float seconds, int count, float speed, int color) {
+    /** A fair sky's clouds; the first few are drawn, so any number of them looks arranged. */
+    private static final Place[] FAIR = {
+        new Place(CloudShape.HEAP, 2, 1, 0.16f, 0.35f, 0.21f),
+        new Place(CloudShape.LONG, 1, 1, 0.68f, 0.17f, 0.13f),
+        new Place(CloudShape.STREAK, 0, -1, 0.42f, 0.10f, 0.10f),
+        new Place(CloudShape.PUFF, 1, -1, 0.90f, 0.44f, 0.12f),
+        new Place(CloudShape.STREAK, 0, 1, 0.05f, 0.55f, 0.11f),
+    };
+    /** An overcast sky's: large ones under the top edge, smaller ones farther off below them. */
+    private static final Place[] COVER = {
+        new Place(CloudShape.HEAP, 2, 1, 0.06f, 0.20f, 0.35f),
+        new Place(CloudShape.LONG, 2, -1, 0.50f, 0.115f, 0.38f),
+        new Place(CloudShape.HEAP, 1, -1, 0.82f, 0.26f, 0.30f),
+        new Place(CloudShape.STREAK, 0, 1, 0.10f, 0.40f, 0.25f),
+        new Place(CloudShape.HEAP, 1, 1, 0.34f, 0.17f, 0.28f),
+        new Place(CloudShape.STREAK, 0, -1, 0.72f, 0.42f, 0.26f),
+        new Place(CloudShape.STREAK, 0, -1, 0.42f, 0.32f, 0.22f),
+    };
+    /** A storm's: thunderheads behind a low, dark ceiling. */
+    private static final Place[] STORM = {
+        new Place(CloudShape.TOWER, 0, 1, 0.14f, 0.50f, 0.24f),
+        new Place(CloudShape.TOWER, 1, -1, 0.84f, 0.42f, 0.25f),
+        new Place(CloudShape.LONG, 2, -1, 0.46f, 0.125f, 0.42f),
+        new Place(CloudShape.HEAP, 2, 1, 0.02f, 0.19f, 0.36f),
+        new Place(CloudShape.HEAP, 1, 1, 0.36f, 0.20f, 0.30f),
+        new Place(CloudShape.STREAK, 0, -1, 0.64f, 0.45f, 0.30f),
+        new Place(CloudShape.HEAP, 2, -1, 0.74f, 0.16f, 0.33f),
+    };
+    /** The most clouds a fair, an overcast and a stormy sky has. */
+    static final int FAIR_MAX = FAIR.length, COVER_MAX = COVER.length, STORM_MAX = STORM.length;
+
+    /** Seconds a cloud takes for its track, by depth; each takes a little longer than the one before it, so they never meet the same way again. */
+    private static final float[] LAP_SECONDS = {620, 400, 260};
+    /** How far a billow swells and settles. */
+    private static final float SWELL = 0.03f;
+
+    /** Draws as many clouds as {@code look} has, drifting at its pace. */
+    void draw(Painter painter, float width, float height, float seconds, WeatherLook look, CloudLight light) {
+        Place[] places = look.storm ? STORM : look.overcast() ? COVER : FAIR;
         float side = Math.min(width, height);
-        for (int i = 0; i < Math.min(count, MAX); i++) {
-            float unit = size[i] * side, margin = unit;
-            float x = Easing.fraction(start[i] + seconds * laps[i] * speed) * (width + 2 * margin) - margin;
-            float cy = y[i] * height;
-            for (float[] puff : PUFFS) painter.fillCircle(x + puff[0] * unit, cy + puff[1] * unit, puff[2] * unit, color);
-            painter.fillRoundRect(x + BASE_LEFT * unit, cy + BASE_TOP * unit, x + BASE_RIGHT * unit, cy + BASE_BOTTOM * unit,
-                    (BASE_BOTTOM - BASE_TOP) * unit / 2, color);
+        for (int depth = 0; depth < CloudLight.DEPTHS; depth++) {
+            for (int i = 0; i < look.clouds; i++) {
+                Place place = places[i];
+                if (place.depth != depth) continue;
+                float size = place.size * side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[depth] * (1 + 0.06f * i);
+                float x = Easing.fraction(place.start + seconds * look.cloudPace / lap) * (width + 2 * reach) - reach;
+                float y = place.y * height + 0.04f * size * Easing.wave(seconds, 31 + 5 * i);
+                // Under a closed sky the light comes from everywhere, so no edge catches it.
+                drawCloud(painter, place, i, x, y, size, height, seconds, light, depth > 0 && !look.overcast());
+            }
+        }
+    }
+
+    private static void drawCloud(Painter painter, Place place, int index, float x, float y, float size, float height, float seconds, CloudLight light, boolean rimmed) {
+        int depth = place.depth, facing = place.facing;
+        float down = y / height, middle = y - 0.4f * size, scale = size / CloudLobe.DRAWN;
+        double toward = Math.toRadians(light.degreesToward(x, middle));
+        float dx = facing * (float) Math.cos(toward), dy = (float) Math.sin(toward);
+        int shade = light.shade(depth, down);
+        CloudLobe[] lobes = place.shape.lobes;
+        for (int i = 0; i < lobes.length; i++) {
+            CloudLobe lobe = lobes[i];
+            float swell = 1 + SWELL * Easing.wave(seconds, 9 + 7 * Easing.noise(index * 8 + i, 21));
+            painter.save();
+            painter.translate(x + facing * lobe.middle * size, y);
+            painter.scale(facing * scale * swell, scale * swell);
+            if (i == 0 && rimmed) lobe.rim(painter, dx, dy, light.rim(depth, down));
+            lobe.fill(painter, dx, dy, i == 0 ? light.crown(depth, down) : light.billow(depth, down), shade);
+            // The far ones are too small and pale for it to show.
+            if (i == 0 && depth > 0) lobe.gleam(painter, dx, dy, light.gleam(depth, down));
+            painter.restore();
         }
     }
 }

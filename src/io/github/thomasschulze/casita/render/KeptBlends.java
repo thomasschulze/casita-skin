@@ -69,21 +69,32 @@ public final class KeptBlends<S> {
     }
 
     /** The blend of {@link Painter#fillVerticalGradient} for the box from y 0 to y 1. */
-    public S down(int[] argbs, float[] shares) { return stops(DOWN, argbs, shares); }
-
-    /**
-     * The blend of {@link Painter#fillOutlineGradient} through several colors, from y 0 to y 1; with two, the same as
-     * {@link #outline(int, int)}'s.
-     */
-    public S outline(int[] argbs, float[] shares) {
-        return argbs.length == 2 && shares[0] == 0 && shares[1] == 1 ? outline(argbs[0], argbs[1]) : stops(OUTLINE_STOPS, argbs, shares);
+    public S down(int[] argbs, float[] shares) {
+        askStops(DOWN, argbs, shares);
+        return stops(argbs, shares);
     }
 
-    private S stops(int kind, int[] argbs, float[] shares) {
+    /**
+     * The blend of {@link Painter#fillOutlineGradient} through several colors, from y 0 to y 1, for those ends; with two
+     * colors, the same as {@link #outline(float, float, int, float, float, int)}'s.
+     */
+    public S outline(float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+        if (argbs.length == 2 && shares[0] == 0 && shares[1] == 1) return outline(fromX, fromY, argbs[0], toX, toY, argbs[1]);
+        askStops(OUTLINE_STOPS, argbs, shares);
+        asked.add(Float.floatToIntBits(fromX)).add(Float.floatToIntBits(fromY)).add(Float.floatToIntBits(toX)).add(Float.floatToIntBits(toY));
+        return stops(argbs, shares);
+    }
+
+    /** Asks for a blend of {@code kind} through those stops, and finds how opaque it is. */
+    private void askStops(int kind, int[] argbs, float[] shares) {
         alpha = 0;
         for (int argb : argbs) alpha = Math.max(alpha, argb >>> 24);
         asked.start(kind);
         for (int i = 0; i < argbs.length; i++) asked.add(full(argbs[i])).add(Float.floatToIntBits(shares[i]));
+    }
+
+    /** The blend asked for, through those stops: kept, or made now. */
+    private S stops(int[] argbs, float[] shares) {
         S kept = blends.get(asked);
         if (kept != null) return kept;
         int[] full = new int[argbs.length];
@@ -92,13 +103,13 @@ public final class KeptBlends<S> {
     }
 
     /**
-     * The blend of {@link Painter#fillOutlineGradient} from y 0 to y 1. No other shape gets the same one, so a painter
-     * may lay it over an outline by moving the blend itself.
+     * The blend of {@link Painter#fillOutlineGradient} from y 0 to y 1. No other shape and no other ends get the same one,
+     * so a painter may lay it over an outline by moving the blend itself, and need not move it again in the next frame.
      */
-    public S outline(int fromArgb, int toArgb) {
+    public S outline(float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
         alpha = Math.max(fromArgb >>> 24, toArgb >>> 24);
         int from = full(fromArgb), to = full(toArgb);
-        asked.start(OUTLINE).add(from).add(to);
+        asked.start(OUTLINE).add(from).add(to).add(Float.floatToIntBits(fromX)).add(Float.floatToIntBits(fromY)).add(Float.floatToIntBits(toX)).add(Float.floatToIntBits(toY));
         S kept = blends.get(asked);
         return kept != null ? kept : keep(maker.down(new int[] {from, to}, new float[] {0, 1}));
     }

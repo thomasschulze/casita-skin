@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.SunPosition;
+
+/**
+ * The light on one frame's clouds, cloud bank and fog, worked out once from the sky, the weather and the hour's light
+ * ({@link HourLight}), so all of them share one key light: where the sun or the moon stands, the color a cloud's side toward it takes,
+ * and the bluer, violet color of the side away from it, which the sky fills. The farther away a cloud, the more of the
+ * sky's own color lies over it. A low sun shines through the cloud bank from behind, and a flash of lightning lights
+ * the clouds with the rest. Immutable.
+ */
+final class CloudLight {
+    /** The depths clouds drift at, from the farthest, 0, to the nearest. */
+    static final int DEPTHS = 3;
+    /** How much of the sky's color lies over a cloud, by depth. */
+    private static final float[] AIR = {0.46f, 0.2f, 0};
+    /** The hue a cloud's shaded side leans toward, so it is never grey, and how far. */
+    private static final int SHADE_HUE = 0xFF6A68D0;
+    private static final float SHADE_LEAN = 0.26f;
+    /** How much of the sky's color fills the shaded side. */
+    private static final float SKY_FILL = 0.4f;
+    /** How much of the key light's color a cloud's lit side takes by night and by a clear day. */
+    private static final float MOONLIT = 0.22f, SUNLIT = 0.85f;
+    /** How much light the open sky sheds from above, against the sun's or the moon's 1: it keeps the bellies in the shade. */
+    private static final float FROM_ABOVE = 0.6f;
+    /** The low sun colors the clouds while it stands between the outer two of these, in degrees, and most between the inner two. */
+    private static final float LOW_FROM = -7, LOW_FULL_FROM = -1, LOW_FULL_TO = 0, LOW_TO = 6;
+    /** Above this, in degrees, the sun is clear of the cloud bank and no longer shines through it. */
+    private static final float CLEAR_OF_BANK = 2.5f;
+    /** How strong the light gathers on a crown by night and by day. */
+    private static final float MOON_GLEAM = 0.28f, SUN_GLEAM = 0.55f;
+    /** The low sun's own light, paler than the horizon it glows on. */
+    private static final int LOW_SUN = 0xFFFFE9A8;
+    /** What a flash of lightning turns the lit and the shaded side toward: cold, and never grey. */
+    private static final int FLASH = 0xFFDDE6FF, FLASH_SHADE = 0xFF5A6BC4;
+    /** In how many steps a flash fades on the clouds, as each is a new set of colors. */
+    private static final int FLASH_STEPS = 8;
+    /** How much of a flash the air between the clouds takes. */
+    private static final float AIR_FLASH = 0.4f;
+    /** How much of the low sky's glow the lit side takes while the sun is low. */
+    private static final float LOW_GLOW = 0.75f;
+
+    private final SkyGradient sky;
+    private final float keyX, keyY, sunX, sunY, side;
+    private final int crown, shade, rim, gleam, lowSun;
+    private final float gleamStrength, afterglow, behind, fogGlow, flash;
+
+    /**
+     * The light with the sun at {@code sun} on a screen laid out as {@code layout}, under {@code sky} in the weather of
+     * {@code look}, with a lightning flash of {@code lightningFlash}, 0 to 1.
+     */
+    CloudLight(SunPosition sun, ShowLayout layout, SkyGradient sky, WeatherLook look, float lightningFlash) {
+        this.sky = sky;
+        side = layout.side();
+        flash = Math.round(lightningFlash * FLASH_STEPS) / (float) FLASH_STEPS;
+        // The sun's afterglow hands over to the moon as the stars come out, later than on the house, which stands lower.
+        float night = sun.starlight(), day = sun.dayness(), clear = look.skyLight;
+        SkyBodyPlace sunPlace = layout.sunAt(sun), moonPlace = layout.moon();
+        keyX = Easing.mix(sunPlace.centerX(), moonPlace.centerX(), night);
+        keyY = Easing.mix(sunPlace.centerY(), moonPlace.centerY(), night);
+        sunX = sunPlace.centerX();
+        // Once it has set, its afterglow stays on the horizon.
+        sunY = Math.min(sunPlace.centerY(), layout.horizon());
+        int own = look.fog ? look.tint.fog : look.tint.cloud(look.cloudTone), light = HourLight.color(sun, sky), key = Colors.mix(light, Colors.normalized(light), day);
+        int lit = Colors.mix(own, key, Easing.mix(MOONLIT, SUNLIT, (float) Math.sqrt(day)) * Easing.mix(0.08f, 1, clear));
+        float elevation = sun.elevation();
+        afterglow = Easing.smooth((elevation - LOW_FROM) / (LOW_FULL_FROM - LOW_FROM)) * Easing.smooth((LOW_TO - elevation) / (LOW_TO - LOW_FULL_TO)) * Easing.mix(0.2f, 1, clear);
+        lit = Colors.mix(lit, Colors.mix(sky.bottom(), 0xFFFFFFFF, 0.2f), LOW_GLOW * afterglow);
+        // In fog the sun glows through all of it instead.
+        behind = look.fog ? 0 : afterglow * Easing.smooth(1 - elevation / CLEAR_OF_BANK);
+        int hue = Colors.scaled(SHADE_HUE, 1.15f * Colors.luminance(own));
+        int dark = Colors.mix(Colors.mix(own, sky.top(), SKY_FILL), hue, SHADE_LEAN);
+        crown = Colors.mix(lit, FLASH, 0.8f * flash);
+        shade = Colors.mix(dark, FLASH_SHADE, 0.4f * flash);
+        gleam = Colors.mix(Colors.mix(lit, key, 0.5f), FLASH, flash);
+        rim = Colors.mix(gleam, key, Easing.mix(0.25f, 0.5f, day));
+        gleamStrength = Easing.mix(MOON_GLEAM, SUN_GLEAM, Math.max(day, flash));
+        lowSun = Colors.mix(Colors.normalized(sky.bottom()), LOW_SUN, 0.5f);
+        fogGlow = Easing.mix(0.28f, 0.5f, day);
+    }
+
+    /** Where the light comes from as seen from {@code x}, {@code y}: clockwise from the right, in whole degrees, so the blends drawn with it can be kept. */
+    int degreesToward(float x, float y) {
+        double distance = Math.max(1, Math.hypot(keyX - x, keyY - y));
+        return (int) Math.round(Math.toDegrees(Math.atan2((keyY - y) / distance - FROM_ABOVE, (keyX - x) / distance)));
+    }
+
+    /** The side toward the light of a cloud at {@code depth}, {@code height} of the way down the screen, on its crown. */
+    int crown(int depth, float height) { return throughAir(crown, depth, height); }
+    /** The same side of the billows before it, a little in its shade. */
+    int billow(int depth, float height) { return throughAir(Colors.mix(shade, crown, 0.82f), depth, height); }
+    /** The side away from the light. */
+    int shade(int depth, float height) { return throughAir(shade, depth, height); }
+    /** The light on a crown's very edge. */
+    int rim(int depth, float height) { return throughAir(rim, depth, height); }
+    /** The light that gathers on a crown. */
+    int gleam(int depth, float height) { return Colors.fade(throughAir(gleam, depth, height), gleamStrength); }
+
+    private int throughAir(int color, int depth, float height) { return Colors.mix(color, air(height), AIR[depth]); }
+
+    /** The sky's color there, the flash in it. */
+    private int air(float height) { return Colors.mix(sky.colorAt(height), FLASH, AIR_FLASH * flash); }
+
+    /** The crowns and the feet of clouds far off on the horizon, whose own color shows by {@code share} through the horizon's. */
+    int farCrown(float share) { return Colors.mix(air(1), crown, share); }
+    int farFoot(float share) { return Colors.mix(air(1), shade, share); }
+
+    /** The fog's color, from the far fog high up, 0, to the near fog, 1. */
+    int fog(float nearness) { return Colors.mix(air(Easing.mix(0.55f, 1, nearness)), crown, Easing.mix(0.3f, 0.75f, nearness)); }
+
+    /** The low sun's light through what lies before it, reaching {@code reach} of the screen's shorter side, {@code strength} strong at most. */
+    void shineLow(Painter painter, float reach, float strength) {
+        if (behind > 0.01f) painter.fillGlow(sunX, sunY, reach * side, Colors.fade(lowSun, behind * strength));
+    }
+
+    /** The sun or the moon as a wide, soft glow in the fog. */
+    void shineThroughFog(Painter painter) { painter.fillGlow(keyX, keyY, 0.36f * side, Colors.fade(Colors.mix(gleam, lowSun, 0.5f * afterglow), fogGlow)); }
+}

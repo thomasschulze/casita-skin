@@ -18,17 +18,18 @@ public final class SkyBudgetTest {
     /** How many times over a frame's translucent fills together may cover the screen. */
     static final float MOST_COVER = 5;
 
-    /** What the clear sky alone, its sun, moon, stars and a shooting star, may take of that, so the weather has the rest. */
+    /** What the clear sky alone, its sun, moon, stars and a shooting star without the far cloud bank, may take of that, so the weather has the rest. */
     static final int MOST_CLEAR_CALLS = 150;
     static final float MOST_CLEAR_COVER = 2;
 
-    private static final float[][] SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 480}};
+    static final float[][] SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 480}};
     private static final SunPosition[] SUNS = {SunPosition.TYPICAL_DAY, SunPosition.setting(3), SunPosition.rising(0), SunPosition.setting(-2.5f), SunPosition.setting(-3), SunPosition.setting(-3.5f), SunPosition.setting(-4),
         SunPosition.rising(-9), SunPosition.TYPICAL_NIGHT};
     private static final float[] MOMENTS = {0, 7.3f, 61, 1234.5f, 40_000};
 
     public static void main(String[] args) {
         theMeterMeasuresWhatItCovers();
+        theCloudsAndTheFogKeepToTheirShare();
         String most = everySkyStaysWithinItsBudget();
         System.out.println("SkyBudgetTest passed: at most " + most);
     }
@@ -130,6 +131,27 @@ public final class SkyBudgetTest {
         assert Math.abs(outlined.cover() - 0.1) < 1e-6 : "half of a box 40 by 50: " + outlined.cover();
     }
 
+    /** The clouds, the cloud bank and the fog leave most of the budget to the sky and to what falls. */
+    static void theCloudsAndTheFogKeepToTheirShare() {
+        for (float[] screen : SCREENS) {
+            float width = screen[0], height = screen[1];
+            for (Weather weather : Weather.values()) {
+                for (SunPosition sun : SUNS) {
+                    CloudLight light = CloudsTest.light(weather, sun, weather == Weather.STORM ? 1 : 0, width, height);
+                    WeatherLook look = WeatherLook.of(weather, sun);
+                    for (float seconds : MOMENTS) {
+                        Meter meter = new Meter(width, height);
+                        new Clouds().draw(meter, width, height, seconds, look, light);
+                        new CloudBank().draw(meter, width, height, seconds, look, light);
+                        if (look.fog) for (Layer layer : Layer.values()) new FogBands().draw(meter, width, height, seconds, layer, light, ShowLayout.of(width, height).houseAt(0).floorY());
+                        assert meter.calls <= 150 && meter.cover() <= 2 : weather + " with the sun at " + sun.elevation() + " on " + width + "x" + height + ": "
+                                + meter.calls + " calls, " + meter.cover() + " screens";
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * Over all weathers, times of day, screens and moments, with a shooting star and lightning, what a frame draws besides
      * the house. Returns the most it found, to see how near the cap a change comes.
@@ -152,7 +174,11 @@ public final class SkyBudgetTest {
                         double cover = all.cover() - house.cover();
                         String where = weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height;
                         assert calls <= MOST_CALLS : where + ": " + calls + " calls";
-                        assert weather != Weather.UNKNOWN || calls <= MOST_CLEAR_CALLS && cover <= MOST_CLEAR_COVER : where + ": " + calls + " calls, " + cover + " screens";
+                        if (weather == Weather.UNKNOWN) {
+                            Meter bank = new Meter(width, height);
+                            new CloudBank().draw(bank, width, height, seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
+                            assert calls - bank.calls <= MOST_CLEAR_CALLS && cover - bank.cover() <= MOST_CLEAR_COVER : where + ": " + (calls - bank.calls) + " calls, " + (cover - bank.cover()) + " screens";
+                        }
                         assert cover <= MOST_COVER : where + ": the translucent fills cover the screen " + cover + " times";
                         mostCalls = Math.max(mostCalls, calls);
                         mostCover = Math.max(mostCover, cover);

@@ -592,7 +592,7 @@ public final class CasitaRendererTest {
 
         Recorder fitted = new Recorder();
         new CasitaRenderer().draw(fitted, Pose.NEUTRAL, CasitaStyle.of(0xFF000000), wide, HouseLight.TOP_RIGHT);
-        assert near(fitted.firstX, wide.centerX()) && near(fitted.firstY, wide.centerY() + CasitaGeometry.FLOOR_Y * wide.houseWidth());
+        assert near(fitted.firstX, wide.centerX()) && near(fitted.firstY, wide.floorY());
     }
 
     static void tracesTheHouseOutline() {

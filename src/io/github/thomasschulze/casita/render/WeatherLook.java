@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.Collections;
@@ -18,6 +19,9 @@ final class WeatherLook {
     static final int RAIN_STREAKS = 70, POURING_STREAKS = 150, STORM_STREAKS = 110, SLEET_STREAKS = 45;
     static final int SNOWFLAKES = 90, SLEET_SNOWFLAKES = 45, HAILSTONES = 70;
 
+    /** How high the far cloud bank stands under a clear sky and under one that lets no light through. */
+    private static final float LOWEST_BANK = 0.1f, HIGHEST_BANK = 0.14f;
+
     /**
      * Every weather's look by day and at night, and what makes each, for the blends of twilight. Kept complete: the
      * class does not load if a weather has none. The recipes are not changed after they are made.
@@ -29,16 +33,16 @@ final class WeatherLook {
         looks.put(Weather.UNKNOWN, sky());
         looks.put(Weather.CLEAR_NIGHT, sky());
         looks.put(Weather.SUNNY, sky());
-        looks.put(Weather.PARTLY_CLOUDY, sky().skyLight(0.8f).clouds(3, 1, CloudTone.LIGHT));
-        looks.put(Weather.CLOUDY, sky().skyLight(0.35f).clouds(Clouds.MAX, 1, CloudTone.HEAVY));
+        looks.put(Weather.PARTLY_CLOUDY, sky().skyLight(0.8f).clouds(Clouds.FAIR_MAX, 1, CloudTone.LIGHT));
+        looks.put(Weather.CLOUDY, sky().skyLight(0.35f).clouds(Clouds.COVER_MAX, 1, CloudTone.HEAVY));
         looks.put(Weather.FOG, sky().skyLight(0.35f).fog());
-        looks.put(Weather.WINDY, sky().clouds(2, 4, CloudTone.LIGHT).wind());
-        looks.put(Weather.RAIN, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT, RAIN_STREAKS));
-        looks.put(Weather.POURING, sky().skyLight(0.2f).clouds(Clouds.MAX, 1, CloudTone.HEAVY).rain(Rainfall.HEAVY, POURING_STREAKS));
-        looks.put(Weather.STORM, sky().skyLight(0.2f).clouds(Clouds.MAX, 1.5f, CloudTone.STORM).rain(Rainfall.HEAVY, STORM_STREAKS));
-        looks.put(Weather.HAIL, sky().skyLight(0.35f).clouds(Clouds.MAX, 1, CloudTone.HEAVY).hail(HAILSTONES));
-        looks.put(Weather.SLEET, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT, SLEET_STREAKS).snow(SLEET_SNOWFLAKES));
-        looks.put(Weather.SNOW, sky().skyLight(0.35f).clouds(4, 1, CloudTone.LIGHT).snow(SNOWFLAKES));
+        looks.put(Weather.WINDY, sky().clouds(4, 4, CloudTone.LIGHT).wind());
+        looks.put(Weather.RAIN, sky().skyLight(0.35f).clouds(6, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT, RAIN_STREAKS));
+        looks.put(Weather.POURING, sky().skyLight(0.2f).clouds(Clouds.COVER_MAX, 1, CloudTone.HEAVY).rain(Rainfall.HEAVY, POURING_STREAKS));
+        looks.put(Weather.STORM, sky().skyLight(0.2f).clouds(Clouds.STORM_MAX, 1.5f, CloudTone.STORM).rain(Rainfall.HEAVY, STORM_STREAKS));
+        looks.put(Weather.HAIL, sky().skyLight(0.35f).clouds(Clouds.COVER_MAX, 1, CloudTone.HEAVY).hail(HAILSTONES));
+        looks.put(Weather.SLEET, sky().skyLight(0.35f).clouds(6, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT, SLEET_STREAKS).snow(SLEET_SNOWFLAKES));
+        looks.put(Weather.SNOW, sky().skyLight(0.35f).clouds(Clouds.COVER_MAX, 1, CloudTone.LIGHT).snow(SNOWFLAKES));
         if (looks.size() != Weather.values().length) throw new IllegalStateException("Every weather needs a look");
         RECIPES = Collections.unmodifiableMap(looks);
         DAY_LOOKS = lookUp(looks, WeatherTint.DAY);
@@ -49,10 +53,12 @@ final class WeatherLook {
     final float skyLight;
     /** The colors the weather is drawn in: the day's, the night's or a blend of both. */
     final WeatherTint tint;
-    /** How many clouds drift by, how fast relative to their own pace, and their color. */
+    /** How many clouds drift by, how fast they and the cloud bank do relative to their own pace, and how dark they are. */
     final int clouds;
     final float cloudPace;
-    final int cloudColor;
+    final CloudTone cloudTone;
+    /** How high the far cloud bank on the horizon stands, as a share of the screen's height: the higher the less light comes through. */
+    final float cloudBank;
     final Rainfall rainfall;
     final int rainStreaks;
     final int snowflakes;
@@ -67,7 +73,8 @@ final class WeatherLook {
         skyLight = b.skyLight;
         clouds = b.clouds;
         cloudPace = b.cloudPace;
-        cloudColor = tint.cloud(b.cloudTone);
+        cloudTone = b.cloudTone;
+        cloudBank = Easing.mix(HIGHEST_BANK, LOWEST_BANK, skyLight);
         rainfall = b.rainfall;
         rainStreaks = b.rainStreaks;
         snowflakes = b.snowflakes;
@@ -87,6 +94,9 @@ final class WeatherLook {
         if (dayness <= 0) return NIGHT_LOOKS.get(weather);
         return new WeatherLook(RECIPES.get(weather), WeatherTint.blended(dayness));
     }
+
+    /** Whether the clouds close the sky rather than leave it open. */
+    boolean overcast() { return skyLight < 0.5f; }
 
     private static Map<Weather, WeatherLook> lookUp(Map<Weather, Builder> looks, WeatherTint tint) {
         Map<Weather, WeatherLook> table = new EnumMap<>(Weather.class);
