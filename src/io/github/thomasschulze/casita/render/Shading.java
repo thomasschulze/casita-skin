@@ -12,8 +12,8 @@ import io.github.thomasschulze.casita.animation.Easing;
  * light's strength: fully by the light of a clear day, less by night and under clouds, never more.
  *
  * <p>A low sun lays a golden sheen over the lit side in the same fill ({@link HouseLight#sheen()}): from the far point
- * toward the light it fades along a smooth curve to nothing a little past the middle of the house, from the light's color
- * through a pale rose, so a blue under it passes through lilac and never through grey or green. A red, orange or
+ * toward the light it fades along a wide curve that starts flat (see {@link #sheenFade}), from the light's color through a
+ * pale rose, so a blue under it passes through lilac and never through grey or green. A red, orange or
  * yellow house glows in the low sun already and takes little of it ({@link #sheenShare}). Main thread only.
  */
 final class Shading {
@@ -24,10 +24,13 @@ final class Shading {
     /** What the far side is mixed toward: the deep shadow the legs are shaded with. */
     static final int SHADOW = CasitaStyle.LEG_SHADOW;
     private static final int LIGHT = 0xFFFFFFFF;
-    /** How far the sheen reaches across the blend at its full, as a share of the way; a fainter one keeps nearer the light. */
-    static final float SHEEN_REACH = 0.55f;
+    /**
+     * How far the sheen reaches across the blend at its full, as a share of the way; a fainter one keeps nearer the light.
+     * Its last stretch is so faint that it shows strongly on about a quarter of the house only (see {@link #sheenFade}).
+     */
+    static final float SHEEN_REACH = 0.6f;
     /** How much of a full sheen lies over a cool color at the far point toward the light. */
-    static final float SHEEN_OPACITY = 0.9f;
+    static final float SHEEN_OPACITY = 0.85f;
     /** The pale rose the sheen's color turns to where it is faint, at its reach and while it comes and goes. */
     static final int SHEEN_EDGE = 0xFFFFB4BA;
     /** How much of the sheen a color without any blue or green takes: a red, an orange, a yellow, a grey. */
@@ -72,11 +75,21 @@ final class Shading {
         // The sheen withdraws toward the light as it fades, so a faint one is a small one and never a grey veil.
         float reach = SHEEN_REACH * Easing.mix(0.45f, 1, full);
         for (int i = 0; i <= SHEEN_PIECES + 1; i++) {
-            float share = SHEEN_SHARES[i], strength = full * (1 - Easing.smooth(Easing.clamp01(share / reach)));
+            float share = SHEEN_SHARES[i], strength = full * sheenFade(Easing.clamp01(share / reach));
             int color = Colors.mix(SHEEN_EDGE, light.sheenColor(), strength * strength);
             sheenColors[i] = Colors.mix(Colors.mix(near, far, share), color, opacity * strength);
         }
         painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], ends[2], ends[3], sheenColors, SHEEN_SHARES);
+    }
+
+    /**
+     * How strong the sheen is {@code reached} of the way across its reach, from 1 at the far point toward the light to 0
+     * at its end: flat at the far point, then falling along a wide curve that comes in flatter still at its end, without
+     * a bend, so the gold rises out of the house's own color with no line where it starts.
+     */
+    private static float sheenFade(float reached) {
+        float left = 1 - reached;
+        return left * left * left * (1 + 3 * reached);
     }
 
     /**

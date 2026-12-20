@@ -32,6 +32,10 @@ final class HourLight {
     static final int HONEY = 0xFFFFE08A;
     /** How far the sheen's color moves from the low sky's to {@link #HONEY}. */
     private static final float HONEY_SHARE = 0.5f;
+    /** The warm white the sheen's color is lifted a little toward, so a pale gold that leaves Casita's own color the lead. */
+    private static final int PALE = 0xFFFFF8F0;
+    /** How far the sheen's color is lifted toward {@link #PALE}. */
+    private static final float PALE_SHARE = 0.2f;
     /** Below this sun elevation, in degrees, the sheen fades out, gone at {@link SunPosition#DARK_DEGREES}. */
     static final float SHEEN_FULL_DOWN_TO_DEGREES = -2f;
     /** How strong the sheen of a rising sun is at the most: the morning's light is softer. */
@@ -67,8 +71,11 @@ final class HourLight {
         return (1 - (1 - share) * (1 - share)) * (sun.isRising() ? MORNING_SHEEN : 1);
     }
 
-    /** The sheen's color in {@code sky}: its low color lifted toward {@link #HONEY}, so a peach gold by morning and a honey by evening. */
-    static int sheenColor(SkyGradient sky) { return Colors.mix(lowSky(sky), HONEY, HONEY_SHARE); }
+    /**
+     * The sheen's color in {@code sky}: its low color lifted toward {@link #HONEY}, then a little toward {@link #PALE}, so a
+     * pale peach by morning and a pale honey by evening.
+     */
+    static int sheenColor(SkyGradient sky) { return Colors.mix(Colors.mix(lowSky(sky), HONEY, HONEY_SHARE), PALE, PALE_SHARE); }
 
     /** How low the sun is: 0 from {@link #WARM_FROM_DEGREES} up, growing ever faster to 1 at the horizon and below. */
     static float lowSun(SunPosition sun) {

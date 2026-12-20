@@ -53,7 +53,7 @@ public final class VoiceLightTest {
         assert hue > 18 && hue < 32 : "degrees from red, 30 an orange and 60 a yellow: " + hue;
     }
 
-    /** None by day or by night; full at sunset, a little softer and rosier at sunrise, a honey gold, fading through dusk. */
+    /** None by day or by night; full at sunset, a little softer and rosier at sunrise, a pale honey gold, fading through dusk. */
     static void theLowSunLaysAGoldenSheen() {
         for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(15), SunPosition.rising(15), SunPosition.setting(-12), SunPosition.TYPICAL_NIGHT}) {
             assert VoiceLight.at(sun).sheen() == 0 : "no sheen at " + sun;
@@ -66,6 +66,8 @@ public final class VoiceLightTest {
         float evening = hue(sunset.sheenColor()), morning = hue(sunrise.sheenColor());
         assert evening > 30 && evening < 50 && Colors.luminance(sunset.sheenColor()) > 0.75f : "a light honey gold: " + Integer.toHexString(sunset.sheenColor());
         assert morning < evening : "rosier in the morning: " + Integer.toHexString(sunrise.sheenColor());
+        float saturation = SkyGradientTest.saturation(sunset.sheenColor());
+        assert saturation <= 0.47f : "a pale gold, not a saturated honey: " + saturation;
     }
 
     /** A tenth of a degree changes the sheen by at most 3 % of its full strength, and its color by at most 3 steps. */
