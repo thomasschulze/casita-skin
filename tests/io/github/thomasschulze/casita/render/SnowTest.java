@@ -24,7 +24,7 @@ public final class SnowTest {
     static void itIsFullOfFlakesButFewAreNear() {
         for (float[] screen : SCREENS) {
             List<Marks.Mark> near = snow(Layer.IN_FRONT, 9, screen[0], screen[1]).visible(), behind = snow(Layer.BEHIND_HOUSE, 9, screen[0], screen[1]).visible();
-            assert near.size() >= 4 && 3 * near.size() <= behind.size() : "a few near: " + near.size() + " before and " + behind.size() + " behind the house";
+            assert near.size() >= 8 && 3 * near.size() / 2 <= behind.size() : "a few near, each with a halo: " + near.size() / 2 + " before and " + behind.size() + " behind the house";
             double nearSize = near.stream().mapToDouble(Marks.Mark::wide).average().orElse(0);
             double middleSize = behind.stream().filter(m -> m.kind.equals("ball")).mapToDouble(Marks.Mark::wide).average().orElse(0);
             assert nearSize > 2 * middleSize : "near flakes are larger: " + nearSize + " and " + middleSize;
@@ -58,7 +58,7 @@ public final class SnowTest {
         for (float[] screen : SCREENS) {
             Marks front = snow(Layer.IN_FRONT, 5, screen[0], screen[1]), behind = snow(Layer.BEHIND_HOUSE, 5, screen[0], screen[1]);
             int calls = front.cost.calls + behind.cost.calls;
-            assert calls <= 160 && front.cost.cover() + behind.cost.cover() < 0.2 : calls + " calls, " + front.cost.cover() + " and " + behind.cost.cover() + " screens";
+            assert calls <= 175 && front.cost.cover() + behind.cost.cover() < 0.2 : calls + " calls, " + front.cost.cover() + " and " + behind.cost.cover() + " screens";
         }
     }
 }

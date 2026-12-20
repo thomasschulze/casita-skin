@@ -7,13 +7,11 @@ package io.github.thomasschulze.casita.render;
  * nothing per frame. Immutable.
  */
 final class WeatherLayers {
-    /** Each kind of falling thing has its own pattern, so in sleet the rain and the snow do not fall together. */
-    private static final long SNOW_SEED = 2, HAIL_SEED = 3;
-
     private final Clouds clouds = new Clouds();
     private final Rain rain = new Rain();
     private final Snow snow = new Snow();
-    private final Precipitation hail = new Precipitation(HAIL_SEED);
+    private final WetFlakes wetFlakes = new WetFlakes();
+    private final Hail hail = new Hail();
     private final FogBands fog = new FogBands();
     private final WindStreaks wind = new WindStreaks();
     private final LightningBolt lightning = new LightningBolt();
@@ -32,8 +30,9 @@ final class WeatherLayers {
     void drawAround(Painter painter, WeatherLook look, Layer layer, float lightningFlash, float width, float height, float seconds) {
         WeatherTint tint = look.tint;
         if (look.rainfall != Rainfall.NONE) rain.draw(painter, width, height, seconds, look.rainfall, layer, tint.rain);
-        if (look.snowflakes > 0) snow.draw(painter, width, height, seconds, layer, tint.snow);
-        if (look.hailstones > 0) hail.drawHail(painter, width, height, seconds, look.hailstones, layer, tint.hail);
+        if (look.snow) snow.draw(painter, width, height, seconds, layer, tint.snow);
+        if (look.sleet) wetFlakes.draw(painter, width, height, seconds, look.rainfall, layer, tint.snow);
+        if (look.hail) hail.draw(painter, width, height, seconds, layer, tint.hail);
         if (look.fog) fog.draw(painter, width, height, seconds, layer, tint.fog);
         if (layer == Layer.IN_FRONT) lightning.drawFront(painter, width, height, lightningFlash);
     }

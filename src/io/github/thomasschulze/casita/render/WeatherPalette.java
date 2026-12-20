@@ -18,7 +18,7 @@ final class WeatherPalette {
     static final int DAY_STORM_CLOUD = 0xFF5D6677;
     static final int DAY_RAIN = 0xF2F1F8FF;
     static final int DAY_SNOW = 0xFFFFFFFF;
-    static final int DAY_HAIL = 0xFF52698A;
+    static final int DAY_HAIL = 0xFFEAF5FF;
     static final int DAY_FOG = 0xFFF4F6F9;
     static final int DAY_WIND = 0xFF3F7CB8;
     /** Night clouds, lit faintly: thin ones lighter, heavy ones darker. */
@@ -31,6 +31,9 @@ final class WeatherPalette {
     /** The side of a snowflake away from the light, by day and at night. */
     static final int SNOW_SHADE = 0xFF7F9CCB;
     static final int HAIL = 0xFFDCE6F4;
+    /** A hailstone's glassy far side and the bright spot on it, by day and at night. */
+    static final int HAIL_SHADE = 0xFF6D93C8;
+    static final int HAIL_HIGHLIGHT = 0xF2FFFFFF;
     static final int WIND = 0xFFC9D5EE;
     static final int LIGHTNING_SKY = 0xFFC8D4FF;
     static final int BOLT = 0xFFFFF7D6;

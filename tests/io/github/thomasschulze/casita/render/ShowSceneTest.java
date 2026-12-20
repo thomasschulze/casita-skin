@@ -379,13 +379,13 @@ public final class ShowSceneTest {
             assert night.count("gradient") == 0 && inColor(night, "circle", NightPalette.STAR) == StarField.STAR_COUNT : w + " at night: the stars";
             assert inColor(night, "circle", WeatherPalette.SUN) == 0 : w + " at night: no sun";
             WeatherLook byDay = WeatherLook.of(w, SunPosition.TYPICAL_DAY), atNight = WeatherLook.of(w, SunPosition.TYPICAL_NIGHT);
-            assert byDay.tint == WeatherTint.DAY && atNight.tint == WeatherTint.NIGHT && byDay.rainfall == atNight.rainfall && byDay.snowflakes == atNight.snowflakes
-                    && byDay.hailstones == atNight.hailstones && byDay.fog == atNight.fog && byDay.wind == atNight.wind && byDay.clouds == atNight.clouds
+            assert byDay.tint == WeatherTint.DAY && atNight.tint == WeatherTint.NIGHT && byDay.rainfall == atNight.rainfall && byDay.snow == atNight.snow && byDay.sleet == atNight.sleet
+                    && byDay.hail == atNight.hail && byDay.fog == atNight.fog && byDay.wind == atNight.wind && byDay.clouds == atNight.clouds
                     : w + " falls and drifts the same by day";
         }
         Recorder rainyDay = draw(weather(Weather.RAIN, Daylight.DAY, 0, 3));
         assert inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 50 : "rain falls by day too, darker to show";
-        assert inColor(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), "circle", WeatherPalette.DAY_HAIL) == WeatherLook.HAILSTONES : "hail by day";
+        assert flakes(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), WeatherPalette.DAY_HAIL) > 20 : "hail by day";
         assert flakes(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), WeatherPalette.DAY_SNOW) > 20 : "snow by day";
         assert inColor(draw(weather(Weather.FOG, Daylight.DAY, 0, 3)), "roundRect", WeatherPalette.DAY_FOG) == FogBands.BANDS * FogBands.PILLS : "fog by day";
         assert inColor(draw(weather(Weather.WINDY, Daylight.DAY, 0, 30)), "line", WeatherPalette.DAY_WIND) == WindStreaks.STREAKS * WindStreaks.PIECES : "wind by day";
@@ -435,7 +435,7 @@ public final class ShowSceneTest {
         assert flakes(sleet, WeatherPalette.SNOW) > 10 && inColor(sleet, "oval", WeatherPalette.RAIN) > 10 : "rain and snow together";
     }
 
-    /** How many round flakes are drawn whose lit side has {@code color}. */
+    /** How many round flakes or hailstones are drawn whose lit side has {@code color}. */
     static long flakes(Recorder recorder, int color) {
         String rgb = CasitaRendererTest.Recorder.hex(color).substring(2);
         return recorder.calls.stream().filter(c -> c.startsWith("ball ") && c.startsWith(rgb, 7)).count();
@@ -481,7 +481,7 @@ public final class ShowSceneTest {
         int house = fog.calls.indexOf("outline FF112233");
         assert fog.calls.subList(house, fog.calls.size()).stream().filter(c -> c.endsWith("A4ADBF")).count() == FogBands.PILLS : "one in front";
         Recorder hail = draw(weather(Weather.HAIL, 0, 30));
-        assert inColor(hail, "circle", WeatherPalette.HAIL) == WeatherLook.HAILSTONES : "hailstones";
+        assert flakes(hail, WeatherPalette.HAIL) > 20 : "hailstones";
         Recorder wind = draw(weather(Weather.WINDY, 0, 30));
         assert inColor(wind, "line", WeatherPalette.WIND) == WindStreaks.STREAKS * WindStreaks.PIECES : "wind streaks";
     }

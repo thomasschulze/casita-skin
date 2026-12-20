@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Easing;
+
 /**
  * A field of fine things far off, such as rain or snow dust: a few patches, each one outline of many specks, side by side
  * over the whole screen and sliding along together. So hundreds of specks cost a few dozen calls. Immutable.
@@ -47,12 +49,38 @@ final class PatchField {
         painter.restore();
     }
 
+    /** A field of round specks, {@code specks} of about {@code radius} patches in each of its two patches, whose pattern {@code salt} picks. */
+    static PatchField ofDots(float size, int specks, float radius, int salt) {
+        // Around eight corners and back to the first, so the way in from the thread and out again leaves no notch.
+        float[] dot = new float[18];
+        for (int k = 0; k <= 8; k++) {
+            dot[2 * k] = radius * (float) Math.cos(Math.PI * k / 4);
+            dot[2 * k + 1] = radius * (float) Math.sin(Math.PI * k / 4);
+        }
+        float largest = 1.4f;
+        return new PatchField(size, largest * radius, patch(salt, specks, dot, 0.5f, largest), patch(salt + 1, specks, dot, 0.5f, largest));
+    }
+
+    /**
+     * A patch of {@code specks}, spread unevenly but with no large gaps. {@code shape} holds a speck's corners as x, y
+     * pairs in patches, around the point it hangs on; each is drawn from {@code smallest} to {@code largest} times that.
+     */
+    static Outline patch(int salt, int specks, float[] shape, float smallest, float largest) {
+        float[] xy = new float[2 * specks], scales = new float[specks];
+        for (int i = 0; i < specks; i++) {
+            xy[2 * i] = (i + Easing.noise(i, salt)) / specks * UNITS;
+            xy[2 * i + 1] = Easing.fraction(i * 0.618f + 0.35f * Easing.noise(i, salt + 100)) * UNITS;
+            scales[i] = Easing.mix(smallest, largest, Easing.noise(i, salt + 200)) * UNITS;
+        }
+        return threaded(xy, scales, shape);
+    }
+
     /**
      * One outline of many specks: they hang on a thread that runs past all of them and back the same way, so it has no
      * width itself. {@code shape} holds a speck's corners as x, y pairs around the point it hangs on, each scaled by its
      * {@code scales} and hung at its {@code xy}.
      */
-    static Outline threaded(float[] xy, float[] scales, float[] shape) {
+    private static Outline threaded(float[] xy, float[] scales, float[] shape) {
         int specks = scales.length;
         float[] points = new float[specks * (6 + shape.length)];
         int at = 0;

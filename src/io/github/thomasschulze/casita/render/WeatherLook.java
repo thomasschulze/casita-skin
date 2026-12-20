@@ -14,9 +14,6 @@ import java.util.Map;
  * comes from the frame, so the house flinches at the same flash. Immutable.
  */
 final class WeatherLook {
-    /** How many of each falls: snowflakes and hailstones. */
-    static final int SNOWFLAKES = 90, SLEET_SNOWFLAKES = 45, HAILSTONES = 70;
-
     /**
      * Every weather's look by day and at night, and what makes each, for the blends of twilight. Kept complete: the
      * class does not load if a weather has none. The recipes are not changed after they are made.
@@ -35,9 +32,9 @@ final class WeatherLook {
         looks.put(Weather.RAIN, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT));
         looks.put(Weather.POURING, sky().skyLight(0.2f).clouds(Clouds.MAX, 1, CloudTone.HEAVY).rain(Rainfall.HEAVY));
         looks.put(Weather.STORM, sky().skyLight(0.2f).clouds(Clouds.MAX, 1.5f, CloudTone.STORM).rain(Rainfall.DRIVEN));
-        looks.put(Weather.HAIL, sky().skyLight(0.35f).clouds(Clouds.MAX, 1, CloudTone.HEAVY).hail(HAILSTONES));
-        looks.put(Weather.SLEET, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).rain(Rainfall.THIN).snow(SLEET_SNOWFLAKES));
-        looks.put(Weather.SNOW, sky().skyLight(0.35f).clouds(4, 1, CloudTone.LIGHT).snow(SNOWFLAKES));
+        looks.put(Weather.HAIL, sky().skyLight(0.35f).clouds(Clouds.MAX, 1, CloudTone.HEAVY).hail());
+        looks.put(Weather.SLEET, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).sleet());
+        looks.put(Weather.SNOW, sky().skyLight(0.35f).clouds(4, 1, CloudTone.LIGHT).snow());
         if (looks.size() != Weather.values().length) throw new IllegalStateException("Every weather needs a look");
         RECIPES = Collections.unmodifiableMap(looks);
         DAY_LOOKS = lookUp(looks, WeatherTint.DAY);
@@ -53,8 +50,10 @@ final class WeatherLook {
     final float cloudPace;
     final int cloudColor;
     final Rainfall rainfall;
-    final int snowflakes;
-    final int hailstones;
+    /** Snow, the wet flakes of sleet in its rain, and hail. */
+    final boolean snow;
+    final boolean sleet;
+    final boolean hail;
     final boolean fog;
     final boolean wind;
 
@@ -65,8 +64,9 @@ final class WeatherLook {
         cloudPace = b.cloudPace;
         cloudColor = tint.cloud(b.cloudTone);
         rainfall = b.rainfall;
-        snowflakes = b.snowflakes;
-        hailstones = b.hailstones;
+        snow = b.snow;
+        sleet = b.sleet;
+        hail = b.hail;
         fog = b.fog;
         wind = b.wind;
     }
@@ -96,16 +96,18 @@ final class WeatherLook {
         private float cloudPace = 1;
         private CloudTone cloudTone = CloudTone.LIGHT;
         private Rainfall rainfall = Rainfall.NONE;
-        private int snowflakes;
-        private int hailstones;
+        private boolean snow;
+        private boolean sleet;
+        private boolean hail;
         private boolean fog;
         private boolean wind;
 
         Builder skyLight(float amount) { skyLight = amount; return this; }
         Builder clouds(int count, float pace, CloudTone tone) { clouds = count; cloudPace = pace; cloudTone = tone; return this; }
         Builder rain(Rainfall how) { rainfall = how; return this; }
-        Builder snow(int flakes) { snowflakes = flakes; return this; }
-        Builder hail(int stones) { hailstones = stones; return this; }
+        Builder sleet() { sleet = true; return rain(Rainfall.THIN); }
+        Builder snow() { snow = true; return this; }
+        Builder hail() { hail = true; return this; }
         Builder fog() { fog = true; return this; }
         Builder wind() { wind = true; return this; }
     }

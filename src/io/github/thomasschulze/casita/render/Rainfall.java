@@ -10,7 +10,7 @@ enum Rainfall {
     /** No rain. */
     NONE(0, 0, 0, 1, 1, 0, 0, 0),
     /** The rain in sleet, thin between the wet flakes. */
-    THIN(0.4f, 12, 4, 0.8f, 0.85f, 0.12f, 0.08f, 0),
+    THIN(0.45f, 8, 2, 0.8f, 0.85f, 0.12f, 0.08f, 0),
     LIGHT(0.65f, 34, 9, 0.8f, 1, 0.13f, 0.09f, 0.3f),
     HEAVY(1, 54, 14, 1.15f, 1.35f, 0.15f, 0.09f, 0.8f),
     /** A storm's rain, pulled hardest by the gusts. */
@@ -37,7 +37,4 @@ enum Rainfall {
         this.gust = gust;
         this.sheets = sheets;
     }
-
-    /** How far rain falling at {@code speed} has blown to the left in the {@code since} seconds before {@code seconds}, in the unit of {@code speed}. */
-    double blown(double speed, double since, double seconds) { return speed * (lean * since + gust * Gusts.blownOver(since, seconds)); }
 }

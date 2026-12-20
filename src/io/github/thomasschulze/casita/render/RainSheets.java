@@ -11,14 +11,14 @@ final class RainSheets {
 
     private RainSheets() {}
 
-    /** Draws the sheets of {@code rainfall} on a canvas turned as the rain falls, by the angle of {@code cos} and {@code sin}. */
-    static void draw(Painter painter, float width, float height, double seconds, Rainfall rainfall, int color, float cos, float sin) {
+    /** Draws the sheets of {@code rainfall} on a canvas turned as the rain falls. */
+    static void draw(Painter painter, float width, float height, double seconds, Rainfall rainfall, int color, LeaningFall falls) {
         double passed = seconds * A_SECOND + 0.5;
         passed -= Math.floor(passed);
         for (int k = 0; k <= Math.ceil(ACROSS) + 1; k++) {
             float x = (float) ((k - passed) / ACROSS) * width, y = 0.45f * height;
             painter.save();
-            painter.translate(x * cos + y * sin, y * cos - x * sin);
+            painter.translate(x * falls.cos() + y * falls.sin(), y * falls.cos() - x * falls.sin());
             painter.scale(HALF_WIDTH * width, HALF_HEIGHT * height);
             painter.fillGlow(0, 0, 1, Colors.fade(color, STRENGTH * rainfall.sheets));
             painter.restore();

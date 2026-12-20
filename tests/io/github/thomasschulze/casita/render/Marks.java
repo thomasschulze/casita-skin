@@ -70,6 +70,13 @@ final class Marks implements Painter {
         return marks;
     }
 
+    /** The marks of one kind, in the order drawn. */
+    List<Mark> of(String kind) {
+        List<Mark> marks = new ArrayList<>();
+        for (Mark mark : all) if (mark.kind.equals(kind)) marks.add(mark);
+        return marks;
+    }
+
     /** The marks that show on the screen. */
     List<Mark> visible() {
         List<Mark> visible = new ArrayList<>();
