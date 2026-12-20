@@ -5,6 +5,8 @@ package io.github.thomasschulze.casita.animation;
 public final class Easing {
     /** The frame length the per-frame rates refer to: 60 frames a second. */
     static final float REFERENCE_FRAME_SECONDS = 1f / 60f;
+    /** Penner's s for {@link #backOut}: the overshoot that passes the target by 10 %. */
+    private static final float BACK_OVERSHOOT = 1.70158f;
 
     private Easing() {}
 
@@ -48,6 +50,28 @@ public final class Easing {
     static float smooth(float progress) {
         float t = clamp01(progress);
         return t * t * (3 - 2 * t);
+    }
+
+    /**
+     * The value at {@code position} on a curve given as keys: {@code values[i]} at {@code at[i]}, {@code at} rising. It
+     * eases from one key to the next with {@link #smooth}, so it never jumps and rests a moment on every key; before
+     * the first key and after the last it holds their values.
+     */
+    static float keyed(float[] at, float[] values, float position) {
+        int next = 1;
+        while (next < at.length - 1 && at[next] < position) next++;
+        float share = (position - at[next - 1]) / (at[next] - at[next - 1]);
+        return mix(values[next - 1], values[next], smooth(share));
+    }
+
+    /**
+     * 0 to 1 over {@code progress} 0 to 1, passing the target by a tenth at about 0.58 and coming back to rest on it:
+     * an arrival that overshoots and settles, as follow-through has it. Robert Penner's back ease, out, with his
+     * s = 1.70158; held at 0 before and at 1 after.
+     */
+    static float backOut(float progress) {
+        float t = clamp01(progress) - 1;
+        return t * t * ((BACK_OVERSHOOT + 1) * t + BACK_OVERSHOOT) + 1;
     }
 
     /**

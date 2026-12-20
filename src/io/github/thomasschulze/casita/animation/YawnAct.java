@@ -14,7 +14,7 @@ final class YawnAct implements Act {
         float stretch = Easing.window(ms, STRETCH_UNTIL_MS, 1400, 800);
         float shake = Easing.settle(ms - STRETCH_UNTIL_MS, 3, 0.2f, 800);
         pose.tilt(pose.tilt() - 4 * stretch + shake);
-        pose.stretch(1 - 0.035f * stretch, 1 + 0.09f * stretch);
+        pose.squashOrStretch(0.08f * stretch);
         pose.look(pose.lookX(), Easing.mix(pose.lookY(), -0.4f, stretch));
         if (stretch > 0.1f) {
             pose.eyeOpenness(Math.min(pose.eyeOpenness(), 1 - stretch));

@@ -22,6 +22,7 @@ public final class CasitaAnimatorTest {
         mouthBabblesWithoutReactiveLevel();
         speakingNodsOnEmphasis();
         blinksWithinTheGap();
+        blinksAtANaturalRateAndWithLargeDarts();
         thinkingShowsBubblesAndHmm();
         sleepingIsGreyWithClosedEyes();
         gesturesOffStillsTheBody();
@@ -162,6 +163,28 @@ public final class CasitaAnimatorTest {
             if (animator.poseAt(ms, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL).eyeOpenness() < 0.3f) blinked = true;
         }
         assert blinked;
+    }
+
+    /**
+     * Idle, the house blinks 12 to 20 times a minute, as people at rest do: the blinks of its own clock, and those that
+     * come with its large darts of gaze. The dart blinks are laid over after the smoother, so they shut the eyes.
+     */
+    static void blinksAtANaturalRateAndWithLargeDarts() {
+        CasitaAnimator animator = new CasitaAnimator(new Random(3));
+        Glance glance = IdleGesture.GLANCE;
+        int blinks = 0, dartBlinksSeen = 0;
+        boolean shut = false;
+        for (long ms = 0; ms < 600_000; ms += 16) {
+            boolean nowShut = animator.poseAt(ms, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL).eyeOpenness() < 0.3f;
+            if (nowShut && !shut) {
+                blinks++;
+                if (glance.openness(Clock.seconds(ms)) < 0.5f) dartBlinksSeen++;
+            }
+            shut = nowShut;
+        }
+        float perMinute = blinks / 10f;
+        assert perMinute >= 12 && perMinute <= 20 : "blinks a minute: " + perMinute;
+        assert dartBlinksSeen > 5 : "blinks with darts that close the eyes: " + dartBlinksSeen;
     }
 
     static void thinkingShowsBubblesAndHmm() {

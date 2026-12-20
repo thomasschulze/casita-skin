@@ -16,14 +16,14 @@ the night through dawn, sunrise, noon and sunset to dusk, performs little acts n
 
 | Voice Satellite state | Casita |
 | --- | --- |
-| Wake word | hops up: crouches, stretches in the jump, lands squashed |
-| Listening (`listening`) | big eyes, a smile, tilts an "ear" to the side; sound waves left and right and Casita as a whole pulse with your voice. When the assistant asks you something back (say "Shall I tell you more about it?"), it visibly perks up the moment Voice Satellite listens again: a small hop, the "ear" twitches to the side, the eyes grow briefly, and the sound waves are there at once. Only then does the microphone pick up your answer |
+| Wake word | hops up in 450 ms: crouches, stretches in the jump, lands squashed and holds it for about 40 ms, so the landing reads as an impact |
+| Listening (`listening`) | big eyes, a smile, tilts an "ear" to the side; sound waves left and right and Casita as a whole pulse with your voice. When the assistant asks you something back (say "Shall I tell you more about it?"), it visibly perks up the moment Voice Satellite listens again: a small hop, the "ear" twitches to the side and swings back a little past where it was before it settles, the eyes grow briefly, and the sound waves are there at once. Only then does the microphone pick up your answer |
 | Thinking (`processing`) | looks up to the right, goes "hmm", sways slowly; three thought bubbles rise from the roof one after another |
 | Speaking (`responding`) | the mouth opens with every syllable of the answer and switches between wide and round; nods on stresses, sways and bounces along. It starts as soon as the voice level shows the answer is audible, even while Kiosk Satellite still reports `processing` |
-| Calm, overlay visible (`idle`, e.g. preview or an answer still fading out) | breathes, smiles, lets its eyes wander: they rest on one spot for 0.6 to 3 seconds, then dart to the next, now and then back to nearly straight ahead |
+| Calm, overlay visible (`idle`, e.g. preview or an answer still fading out) | breathes, smiles, lets its eyes wander: they rest on one spot for 0.6 to 3 seconds, then dart to the next, now and then back to nearly straight ahead. A dart is timed at 30 ms for a small step, up to 80 ms from one side to the other, which the eyes' easing rounds to 0.10 to 0.13 s on screen (90 % of the way), and about half the large darts come with a blink |
 | Voice Satellite is off (e.g. preview with Voice Satellite turned off) | sleeps: gray, eyes closed ("-  -"), a gentle smile, deep breaths, rising "z" |
 
-In every awake state it blinks every 2.5 to 6 seconds, about one blink in seven twice in a row; like a real eyelid, it shuts in 55 ms and opens in 105 ms. State changes blend smoothly and overlap: the eyes lead (90 % of the way in about 0.1 s), the face follows (0.13 s), then the body (0.2 s), and the sleepy gray settles last (0.4 s).
+In every awake state it blinks every 2.5 to 6 seconds, about one blink in seven twice in a row; like a real eyelid, it shuts in 55 ms and opens in 105 ms. With the blinks that come with its darts while calm, that makes about 12 to 20 blinks a minute, as people at rest blink. State changes blend smoothly and overlap: the eyes lead (90 % of the way in about 0.1 s), the face follows (0.13 s), then the body (0.2 s), and the sleepy gray settles last (0.4 s). The lean and the sideways slide gather speed out of the old pose and slow into the new one, without swinging past it.
 
 When the house leans or slides fast, or glides aside for a result panel and back, the tip of its roof lags a little
 behind, up to 3 % of the house's width (sideways only on a landscape screen, where the glide goes left), and it dips for
@@ -78,11 +78,11 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | Sneeze | leans back and draws a breath, sneezes forward with an "achoo!" and eyes squeezed shut, shakes itself off |
 | Dance | bobs and sways to the beat, eyes happily closed, music notes rise |
 | Yawn | stretches long with a big, round mouth and closed eyes, shakes off the tiredness |
-| Somersault | crouches, does a somersault around its middle and lands squashed |
+| Somersault | crouches and holds it, springs off stretched tall, rises, turns a somersault around its middle, drawn a little smaller in the air, and lands upright and squashed, holding it for a moment before it wobbles |
 | Wink | looks at you, winks with one eye and sends little hearts |
 | Shooting star | a shooting star crosses the sky, Casita follows it with big eyes and makes a wish with its eyes closed |
 | Hiccups | hops up suddenly a few times, with big eyes and a small "o" |
-| Wow | "Wow!": dips forward for an instant with narrowed eyes, then jerks back with a small hop, stretches up, makes huge eyes and a round mouth, golden sparkles twinkle around the roof, then it smiles happily |
+| Wow | "Wow!": dips forward for an instant with narrowed eyes, then jerks back with a small hop, stretches up, makes huge eyes that pop a little past their size and settle, and a round mouth, golden sparkles twinkle around the roof, then it smiles happily |
 | Ponder | thinks really hard: looks up with "hmm", squints, sways heavily, scrunches up, a drop of sweat runs down the wall, steam rises from the roof, the thought bubbles bob twice as fast, until a light bulb lights up above the roof: "Aha!" with big eyes, a grin and a hop |
 | Kickflip | jumps onto a skateboard that appears beneath it, rolls happily to the right and back, crouches and does a kickflip: the board spins a full turn beneath it, Casita watches it with big eyes, lands squashed on it and beams with golden sparkles; then it hops off and the board rolls away |
 | Ollie | jumps onto a skateboard, rolls happily to the left and back, crouches and pops an ollie: board and house tip nose up and jump high into the air together, the board as if glued to it, and level out again at the top; Casita lands squashed, winks with a grin, hops off, and the board rolls away to the left |
@@ -335,6 +335,10 @@ that they stay out of the package (needs Pillow).
 | `android` | `Painter` on an Android `Canvas`, the views and the two overlay looks, the screensaver's view |
 
 `CasitaPlugin` only wires the parts together. The tests under `tests/` run without a device.
+
+How the motion follows the craft of animation (squash that keeps the area, anticipation, holds, overshoot, slow in
+and slow out, eyes that lead) is in [docs/animation.md](docs/animation.md), with the research behind it in
+[docs/research/](docs/research/animation-principles.md) and the decisions in [docs/adr/](docs/adr/).
 
 ## Origin and license
 

@@ -49,7 +49,7 @@ public final class CasitaRendererTest {
         everyAccentStaysInsideTheFigure();
         drawsTheSkateboard();
         skateboardStaysInsideTheFigure();
-        skateboardActsStayInsideTheFigure();
+        actsThatLeaveTheFloorStayInsideTheFigure();
         drawsTheLegs();
         bodyFramePlacesPointsWhereItDrawsThem();
         fitsTheFigureInsideThePadding();
@@ -381,12 +381,12 @@ public final class CasitaRendererTest {
         public void fillVerticalGradient(float l, float t, float r, float bt, int topArgb, int bottomArgb) {}
     }
 
-    /** Riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
-    static void skateboardActsStayInsideTheFigure() {
+    /** Somersaulting, riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
+    static void actsThatLeaveTheFloorStayInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.of(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
-        for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK}) {
+        for (Trick trick : new Trick[] {Trick.FLIP, Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK}) {
             for (ShowFrame frame : new ActStage(trick, new Random(4), 16).act()) {
                 TurnedExtent extent = new TurnedExtent();
                 renderer.draw(extent, frame.pose(), style, 0, 0, 1);

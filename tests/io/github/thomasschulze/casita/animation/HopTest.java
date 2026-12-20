@@ -9,6 +9,7 @@ public final class HopTest {
         springsFromTheCrouchStraightIntoTheStretch();
         stretchesWhereItIsFastAndIsNaturalAtTheTop();
         squashesTheMomentItLands();
+        holdsTheLandingSquashForAFewFrames();
         neverJumps();
         startsAndEndsAtRest();
         System.out.println("HopTest passed");
@@ -49,6 +50,17 @@ public final class HopTest {
         float soonAfter = Hop.squash(Hop.TOUCH_DOWN + 0.08f);
         assert soonAfter < -0.09f : "squashed flat 36 ms after landing: " + soonAfter;
         assert hopAt((long) (Hop.TOUCH_DOWN * Hop.DURATION_MS) + 30, 1).offsetY() == 0 : "on the floor";
+    }
+
+    /** The impact reads as a blow: the house stays squashed for at least two frames before it lets go. */
+    static void holdsTheLandingSquashForAFewFrames() {
+        float deepest = 0;
+        for (float p = Hop.TOUCH_DOWN; p < 1; p += 0.001f) deepest = Math.min(deepest, Hop.squash(p));
+        long heldMs = 0;
+        for (long ms = (long) (Hop.TOUCH_DOWN * Hop.DURATION_MS); ms < Hop.DURATION_MS; ms++) {
+            if (Hop.squash(ms / (float) Hop.DURATION_MS) <= 0.9f * deepest) heldMs++;
+        }
+        assert heldMs >= 33 : "held squashed for " + heldMs + " ms";
     }
 
     static void neverJumps() {

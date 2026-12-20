@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "casita-skin",
   "name": "Casita",
-  "version": "3.5.1",
+  "version": "3.6.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
@@ -129,7 +129,7 @@
       "title": "Somersault",
       "group": "Screensaver",
       "default": true,
-      "description": "Crouches, does a somersault and lands squashed."
+      "description": "Crouches, springs off, does a somersault and lands squashed."
     },
     {
       "key": "actWink",

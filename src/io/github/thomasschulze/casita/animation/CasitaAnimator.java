@@ -119,7 +119,9 @@ public final class CasitaAnimator {
         // The smoother keeps the pose before blinking, the hop and the perk-up, so none of them lingers into the next
         // frame.
         smoother.follow(out, dt);
-        if (phase != Phase.SLEEPING) out.eyeOpenness(out.eyeOpenness() * blinker.openness(nowMillis));
+        if (phase != Phase.SLEEPING) {
+            out.eyeOpenness(out.eyeOpenness() * blinker.openness(nowMillis) * phase.gesture().blinkOpenness(moment));
+        }
         perkUp.applyToFace(nowMillis, out);
         if (bodyMotionEnabled) {
             hop.apply(nowMillis, out);

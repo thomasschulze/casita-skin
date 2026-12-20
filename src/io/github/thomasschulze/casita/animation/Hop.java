@@ -8,7 +8,8 @@ package io.github.thomasschulze.casita.animation;
  *
  * <p>The house squashes like something soft, keeping its area, and stretches where it moves fast: the crouch springs
  * straight into the stretch at take-off, the stretch melts away toward the slow top of the jump, builds again on the
- * way down and turns into the squash the moment the house lands.
+ * way down and turns into the squash the moment the house lands. It stays squashed for about 40 ms, so the landing
+ * reads as an impact, and lets go into its rest.
  */
 final class Hop {
     static final long DURATION_MS = 450;
@@ -18,10 +19,10 @@ final class Hop {
     static final float APEX = (TAKE_OFF + TOUCH_DOWN) / 2;
     /**
      * The squash's keys, as shares of the hop: at rest, crouched at take-off, sprung tall just after it, natural at the
-     * top, tall again as it touches down, squashed just after, and at rest.
+     * top, tall again as it touches down, squashed just after and held so, and at rest.
      */
-    private static final float[] SQUASH_AT = {0, TAKE_OFF, 0.3f, APEX, TOUCH_DOWN, 0.73f, 1};
-    private static final float[] SQUASH = {0, -0.12f, 0.08f, 0, 0.08f, -0.10f, 0};
+    private static final float[] SQUASH_AT = {0, TAKE_OFF, 0.3f, APEX, TOUCH_DOWN, 0.73f, 0.82f, 1};
+    private static final float[] SQUASH = {0, -0.12f, 0.08f, 0, 0.08f, -0.10f, -0.10f, 0};
     /** The wake-up hop's strength. */
     private static final float FULL_STRENGTH = 1;
     private long startedAt = Long.MIN_VALUE;
@@ -65,10 +66,7 @@ final class Hop {
      * squashed flat, positive stretched tall. It eases from one key to the next, so it never jumps.
      */
     static float squash(float p) {
-        int next = 1;
-        while (next < SQUASH_AT.length - 1 && SQUASH_AT[next] < p) next++;
-        float share = (p - SQUASH_AT[next - 1]) / (SQUASH_AT[next] - SQUASH_AT[next - 1]);
-        return Easing.mix(SQUASH[next - 1], SQUASH[next], Easing.smooth(share));
+        return Easing.keyed(SQUASH_AT, SQUASH, p);
     }
 
     /** How high the house is in the air at {@code p} of the way through, in house widths. */

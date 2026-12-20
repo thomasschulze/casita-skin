@@ -1,30 +1,44 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
-/** A somersault: crouches, jumps and turns a full circle about its middle in the air, lands squashed and wobbles. */
+/**
+ * A somersault: crouches and stays crouched until it springs off tall, turns a full circle about its middle in the
+ * air, lands squashed, holds it a moment as the impact, and wobbles.
+ */
 final class FlipAct implements Act {
-    static final long CROUCH_MS = 600;
+    /** How long the crouch takes to reach its deepest; it holds there until take-off. */
+    private static final long CROUCH_MS = 380;
     static final long TAKE_OFF_MS = 520;
     static final long AIR_MS = 1000;
     static final long LAND_MS = 380;
     static final float LIFT = 0.14f;
     /** The house draws itself a little smaller in the air, so its corners stay inside the figure's room as it turns. */
-    static final float AIR_SHRINK = 0.1f;
+    static final float AIR_SHRINK = 0.16f;
+    /** How long the shrink takes to come in after take-off and to go again before landing. */
+    private static final long SHRINK_EASE_MS = 250;
+    /** The share of the air at either end the house spends upright: it rises before it turns and lands after. */
+    private static final float TURN_MARGIN = 0.15f;
+    /**
+     * The squash's keys, in ms: crouched and held until take-off, sprung tall early in the air, natural at the top,
+     * tall again as it comes down, squashed just after landing and held so, and at rest.
+     */
+    private static final float[] SQUASH_AT = {
+        0, CROUCH_MS, TAKE_OFF_MS, TAKE_OFF_MS + 120, TAKE_OFF_MS + AIR_MS / 2, TAKE_OFF_MS + AIR_MS - 120, TAKE_OFF_MS + AIR_MS,
+        TAKE_OFF_MS + AIR_MS + 60, TAKE_OFF_MS + AIR_MS + 100, TAKE_OFF_MS + AIR_MS + LAND_MS};
+    private static final float[] SQUASH = {0, -0.13f, -0.13f, 0.07f, 0, 0, 0.05f, -0.12f, -0.12f, 0};
 
     @Override public long durationMillis() { return 2600; }
 
     @Override public void shape(long ms, Pose.Builder pose) {
-        float crouch = Easing.bump(ms / (float) CROUCH_MS);
         float air = (ms - TAKE_OFF_MS) / (float) AIR_MS;
         boolean flying = air > 0 && air < 1;
         float lift = flying ? LIFT * Easing.bump(air) : 0;
-        float shrink = flying ? AIR_SHRINK * Easing.bump(air) : 0;
-        float squash = Easing.bump((ms - TAKE_OFF_MS - AIR_MS) / (float) LAND_MS);
+        float shrink = AIR_SHRINK * Easing.window(ms - TAKE_OFF_MS, AIR_MS, SHRINK_EASE_MS, SHRINK_EASE_MS);
         float wobble = Easing.settle(ms - TAKE_OFF_MS - AIR_MS - LAND_MS, 3, 0.25f, 650);
-        float turn = flying ? 360 * Easing.smooth(air) : 0;
+        float turn = flying ? 360 * Easing.smooth((air - TURN_MARGIN) / (1 - 2 * TURN_MARGIN)) : 0;
 
         pose.tilt(pose.tilt() + turn + wobble);
-        pose.squashOrStretch(-0.13f * crouch - 0.12f * squash);
+        pose.squashOrStretch(Easing.keyed(SQUASH_AT, SQUASH, ms));
         pose.stretch(1 - shrink, 1 - shrink);
         // The drawing turns around the middle of the floor; shift it so the turn goes round the house's middle instead.
         double radians = Math.toRadians(turn);
