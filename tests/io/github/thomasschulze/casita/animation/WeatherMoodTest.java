@@ -17,6 +17,7 @@ public final class WeatherMoodTest {
         otherWeatherLeavesItAsItWas();
         moodsComeAndGoSmoothly();
         theMouthTurnsOnlyHalfWayIn();
+        moodsKeepTheArea();
         stormFlinchesWithTheLightning();
         lightningStrikesNowAndThen();
         onlyStormsHaveLightning();
@@ -142,6 +143,22 @@ public final class WeatherMoodTest {
         mood.follow(Weather.RAIN, 60);
         mood.shape(speaking, 0, 1, false);
         assert speaking.mouth() == MouthShape.OPEN && speaking.mouthOpenness() == 0.8f : "an act's own mouth stays";
+    }
+
+    /** Sagging with sadness, flinching at lightning or hopping for joy, awake or asleep, the house keeps its area. */
+    static void moodsKeepTheArea() {
+        for (Weather weather : new Weather[] {Weather.STORM, Weather.SUNNY}) {
+            MoodOverlay mood = new MoodOverlay();
+            mood.follow(weather, 60);
+            for (boolean asleep : new boolean[] {false, true}) {
+                for (float seconds = 0; seconds < 60; seconds += 0.01f) {
+                    Pose.Builder pose = new Pose.Builder();
+                    mood.shape(pose, seconds, 1, asleep);
+                    float area = pose.scaleX() * pose.scaleY();
+                    assert Math.abs(area - 1) < 1e-3f : weather + (asleep ? " asleep" : "") + " area at " + seconds + " s: " + area;
+                }
+            }
+        }
     }
 
     static void stormFlinchesWithTheLightning() {

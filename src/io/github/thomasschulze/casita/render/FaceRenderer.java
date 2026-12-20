@@ -10,7 +10,7 @@ import static io.github.thomasschulze.casita.render.CasitaGeometry.STROKE;
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Pose;
 
-/** Draws the eyes and the mouth in house units. */
+/** Draws the eyes and the mouth in house units, each riding the body where it sits on it (see {@link BodyFrame#enterAt}). */
 final class FaceRenderer {
     /** Below this openness the eyes are drawn as Casita's closed lines. */
     private static final float CLOSED_BELOW = 0.25f;
@@ -23,12 +23,15 @@ final class FaceRenderer {
     private static final float OPEN_MIN_DEPTH = 0.035f;
     private static final float OPEN_MAX_DEPTH = 0.17f;
 
-    void draw(Painter painter, Pose pose, int color) {
-        drawEyes(painter, pose, color);
+    /** Draws the face of {@code pose} in {@code color} on the body {@code frame}, already entered. */
+    void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
+        drawEyes(painter, pose, color, frame);
+        frame.enterAt(painter, 0, MOUTH_Y);
         drawMouth(painter, pose, color);
+        frame.leaveAt(painter);
     }
 
-    private void drawEyes(Painter painter, Pose pose, int color) {
+    private void drawEyes(Painter painter, Pose pose, int color, BodyFrame frame) {
         float y = EYE_Y + 0.03f * pose.lookY();
         float shift = 0.035f * pose.lookX();
         float radius = EYE_RADIUS * pose.eyeSize();
@@ -36,6 +39,7 @@ final class FaceRenderer {
             float x = side * EYE_X + shift;
             // A wink shuts the right eye only.
             float openness = side > 0 ? pose.eyeOpenness() * (1 - Easing.clamp01(pose.wink())) : pose.eyeOpenness();
+            frame.enterAt(painter, x, y);
             if (openness < CLOSED_BELOW) {
                 painter.fillRoundRect(x - 0.065f, y - 0.0225f, x + 0.065f, y + 0.0225f, 0.0225f, color);
             } else if (pose.eyeSmile() > ARCS_ABOVE) {
@@ -47,6 +51,7 @@ final class FaceRenderer {
                 float half = Math.max(0.03f, radius * openness * (1 - 0.4f * Easing.clamp01(pose.eyeSmile() / ARCS_ABOVE)));
                 painter.fillOval(x - radius, y - half, x + radius, y + half, color);
             }
+            frame.leaveAt(painter);
         }
     }
 

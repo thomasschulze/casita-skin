@@ -291,7 +291,7 @@ public final class ShowAnimatorTest {
                 : "dips forward with narrowed eyes before the gasp: " + dipping.tilt() + ", " + dipping.eyeOpenness();
         Pose.Builder gasping = new Pose.Builder();
         new WowAct().shape(WowAct.GASP_AT_MS + 150, gasping);
-        assert gasping.tilt() < -3 : "then the gasp jerks it back: " + gasping.tilt();
+        assert gasping.bend() < -8 && gasping.tilt() < -1 : "then the gasp whips its top back: " + gasping.bend() + ", " + gasping.tilt();
         assert Trick.WOW.settingsKey().equals("actWow") && !Trick.WOW.playsDuringNightRest();
     }
 
@@ -599,6 +599,14 @@ public final class ShowAnimatorTest {
         assert squeezed < 0.95f && squint < 0.5f : "it presses and squints: " + squeezed + ", " + squint;
         assert grinned : "aha: wide eyes and a grin";
         assert Trick.PONDER.act().phaseAt(0) == Phase.THINKING;
+        // Its own slow, heavy sway takes over from the thinking gesture's, in the bend as in the lean.
+        for (long ms : new long[] {1000, 1500, 2000}) {
+            Pose.Builder thinking = new Pose.Builder().tilt(1).bend(6);
+            new PonderAct().shape(ms, thinking);
+            float sway = Easing.wave(ms / 1000f, PonderAct.SWAY_SECONDS);
+            assert Math.abs(thinking.bend() - PonderAct.SWAY_BEND * sway) < 1e-4f && Math.abs(thinking.tilt() - PonderAct.SWAY_TILT * sway) < 1e-4f
+                    : "the heavy sway, not the gesture's, at " + ms + ": " + thinking.bend() + ", " + thinking.tilt();
+        }
     }
 
     static boolean asleep(Pose pose) { return pose.sleepiness() > 0.9f && pose.eyeOpenness() < 0.05f; }

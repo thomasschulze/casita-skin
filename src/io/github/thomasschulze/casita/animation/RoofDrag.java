@@ -3,8 +3,8 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * The roof's tip lagging behind the house (see {@link Pose#roofDragX()}). It follows the body's motion through a
- * spring, with no keyframes of its own: it trails sideways by how fast the tip moves sideways, as the house leans or
- * slides, and dips for a moment when the roof stops sharply on its way down, as the house lands or a squash ends,
+ * spring, with no keyframes of its own: it trails sideways by how fast the tip moves sideways, as the house leans,
+ * bends or slides, and dips for a moment when the roof stops sharply on its way down, as the house lands or a squash ends,
  * then settles back in about 150 ms. It is never more than {@link #CAP} either way and comes back to exactly 0, 0 at
  * rest.
  *
@@ -29,6 +29,11 @@ final class RoofDrag {
     private static final float TARGET_LIMIT = 2 * CAP;
     /** The tip's height above the floor's middle, where the body leans around. */
     private static final float TIP_HEIGHT = 2 * Pose.MIDDLE_ABOVE_FLOOR;
+    /**
+     * A pull smaller than this, in house widths, is no pull: the calm house's slow bend sway and other motions too
+     * slow to show leave the roof exactly in place. It is a fifth of the steps the drawn tip moves in.
+     */
+    static final float UNSEEN_PULL = 0.0005f;
     /** Below this the tip is at rest, so the exact resting shape comes back. */
     private static final float AT_REST = 1e-4f;
     /** The longest step the spring takes at once, so it stays stable however far apart the frames are. */
@@ -37,7 +42,7 @@ final class RoofDrag {
     private static final float MAX_STEP_SECONDS = 0.1f;
 
     private long lastFrameAt = Long.MIN_VALUE;
-    private float lastTilt, lastOffsetX, lastOffsetY, lastScaleY, lastDownSpeed;
+    private float lastTilt, lastBendShift, lastOffsetX, lastOffsetY, lastScaleY, lastDownSpeed;
     private float lastShiftX, lastShiftY;
     /** Whether the last frame's body was turned to its mirror side. */
     private boolean lastMirrored;
@@ -71,6 +76,7 @@ final class RoofDrag {
         }
         lastFrameAt = nowMillis;
         lastTilt = pose.tilt();
+        lastBendShift = bendShift(pose.bend());
         lastOffsetX = pose.offsetX();
         lastOffsetY = pose.offsetY();
         lastScaleY = pose.scaleY();
@@ -87,12 +93,13 @@ final class RoofDrag {
      */
     private void follow(Pose.Builder pose, float shiftedX, float shiftedY, float gap) {
         float turn = (float) Math.toRadians(wrapped(pose.tilt() - lastTilt)) / gap;
+        float bending = (bendShift(pose.bend()) - lastBendShift) / gap;
         float moveX = (pose.offsetX() - lastOffsetX + shiftedX) / gap, moveY = (pose.offsetY() - lastOffsetY + shiftedY) / gap;
         double tilt = Math.toRadians(pose.tilt());
         float cos = (float) Math.cos(tilt), sin = (float) Math.sin(tilt);
-        // The tip's speed in the body: the slide along the body's own x, plus the lean swinging the tip around the floor;
-        // down, the body's fall plus the squash, which brings the roof down toward the floor.
-        float across = moveX * cos + moveY * sin + turn * TIP_HEIGHT * pose.scaleY();
+        // The tip's speed in the body: the slide along the body's own x, plus the lean swinging the tip around the floor
+        // and the bend carrying it over; down, the body's fall plus the squash, which brings the roof down toward the floor.
+        float across = moveX * cos + moveY * sin + turn * TIP_HEIGHT * pose.scaleY() + bending * Math.abs(pose.scaleX());
         float down = -moveX * sin + moveY * cos - TIP_HEIGHT * (pose.scaleY() - lastScaleY) / gap;
         // Turned to its mirror side, the body's x runs the other way on screen; as it turns over, the tip stays where
         // it is on screen.
@@ -102,6 +109,7 @@ final class RoofDrag {
             xSpeed = -xSpeed;
         }
         float target = clamp(-LAG_SECONDS * across * (mirrored ? -1 : 1), TARGET_LIMIT);
+        if (Math.abs(target) < UNSEEN_PULL) target = 0;
 
         float lostDownSpeed = lastDownSpeed - Math.max(0, down);
         float beyondGentle = lostDownSpeed - SHARP_STOP * gap;
@@ -124,6 +132,15 @@ final class RoofDrag {
         }
         if (target == 0 && Math.abs(x) < AT_REST && Math.abs(xSpeed) < AT_REST * FREQUENCY) x = xSpeed = 0;
         if (Math.abs(y) < AT_REST && Math.abs(ySpeed) < AT_REST * FREQUENCY) y = ySpeed = 0;
+    }
+
+    /**
+     * How far a body bent {@code bendDegrees} carries its tip sideways, in house widths: along the bent spine, which
+     * keeps its length, the tip ends up (1 - cos bend) / bend of its height to the side.
+     */
+    static float bendShift(float bendDegrees) {
+        double bend = Math.toRadians(bendDegrees);
+        return bend == 0 ? 0 : (float) (TIP_HEIGHT * (1 - Math.cos(bend)) / bend);
     }
 
     /** {@code value} pressed softly into the cap: close to it for small values, never past it. */

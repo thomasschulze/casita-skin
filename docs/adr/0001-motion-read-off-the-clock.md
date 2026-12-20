@@ -1,0 +1,16 @@
+# Motion is read off the clock; only the animators keep state
+
+Gestures and acts are pure functions of the moment: a `Gesture` reads only its `Moment`, an `Act` only the milliseconds
+since it began, and irregular things (eye darts in `Glance`, tears and lightning through `Beats`) come from hashed noise
+on the clock rather than from a random generator. State lives only in the animators (`CasitaAnimator`, `ShowAnimator`)
+and the parts they own: the `PoseSmoother`'s current pose and speeds, the `Blinker`, the level envelope, the hop. We
+chose this so that one gesture instance can be shared by every animator, the sky and the house agree on a moment without
+talking to each other, the same moment always draws the same picture (which is what lets `/preview compare` prove a
+change left the drawing alone), and the tests can sample any moment without playing the frames before it.
+
+## Consequences
+
+- Anything that must react to what happened a moment ago (easing toward a new target, a spring, the roof's drag) goes
+  into an animator, not into a gesture or an act.
+- Variation is drawn from `Easing.noise` with a salt per use. A new kind of variation picks a salt of its own, or it
+  moves in lockstep with an existing one.

@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+import static io.github.thomasschulze.casita.animation.Easing.mix;
+
+public final class BentAxisTest {
+    private static final float FLOOR = CasitaGeometry.FLOOR_Y, TIP = CasitaGeometry.ROOF_TIP_Y;
+
+    public static void main(String[] args) {
+        straightLeavesEveryPointWhereItIs();
+        theFloorStaysWhereItIs();
+        bendsTheTopTowardItsTurn();
+        keepsTheAreaAtEveryBend();
+        theLocalFrameTurnsWithTheBodyAndStaysUpright();
+        System.out.println("BentAxisTest passed");
+    }
+
+    static void straightLeavesEveryPointWhereItIs() {
+        BentAxis straight = BentAxis.STRAIGHT;
+        assert straight.straight();
+        for (float y = TIP; y <= FLOOR; y += 0.1f) {
+            assert straight.x(0.3f, y) == 0.3f && straight.y(0.3f, y) == y && straight.turnDegrees(y) == 0;
+        }
+    }
+
+    static void theFloorStaysWhereItIs() {
+        BentAxis bent = new BentAxis(25);
+        for (float x = -0.5f; x <= 0.5f; x += 0.05f) {
+            assert Math.abs(bent.x(x, FLOOR) - x) < 1e-6f && Math.abs(bent.y(x, FLOOR) - FLOOR) < 1e-6f : "floor at " + x;
+        }
+    }
+
+    /** A positive bend turns the body clockwise, as a positive tilt does: the tip goes right and the body curves. */
+    static void bendsTheTopTowardItsTurn() {
+        BentAxis right = new BentAxis(20), left = new BentAxis(-20);
+        assert right.x(0, TIP) > 0.1f && Math.abs(left.x(0, TIP) + right.x(0, TIP)) < 1e-6f : "the tip moves: " + right.x(0, TIP);
+        assert Math.abs(right.turnDegrees(TIP) - 20) < 1e-4f && Math.abs(right.turnDegrees(0) - 10) < 1e-4f : "turning evenly up the body";
+        float spineLength = 0, px = right.x(0, FLOOR), py = right.y(0, FLOOR);
+        for (int i = 1; i <= 1000; i++) {
+            float y = FLOOR + (TIP - FLOOR) * i / 1000f, nx = right.x(0, y), ny = right.y(0, y);
+            spineLength += (float) Math.hypot(nx - px, ny - py);
+            px = nx;
+            py = ny;
+        }
+        assert Math.abs(spineLength - (FLOOR - TIP)) < 1e-4f : "the spine keeps its length: " + spineLength;
+    }
+
+    static void keepsTheAreaAtEveryBend() {
+        float rest = area(CasitaGeometry.HOUSE_POINTS, BentAxis.STRAIGHT);
+        for (float bend = -40; bend <= 40; bend += 1) {
+            float area = area(CasitaGeometry.HOUSE_POINTS, new BentAxis(bend));
+            assert Math.abs(area / rest - 1) < 1e-3f : "area at " + bend + "°: " + area / rest;
+        }
+    }
+
+    /** One step across in the local frame is one step across the bent body, and one step up is one step along it. */
+    static void theLocalFrameTurnsWithTheBodyAndStaysUpright() {
+        BentAxis bent = new BentAxis(30);
+        float y = 0.1f, h = 1e-3f, turn = (float) Math.toRadians(bent.turnDegrees(y));
+        float acrossX = (bent.x(h, y) - bent.x(-h, y)) / (2 * h), acrossY = (bent.y(h, y) - bent.y(-h, y)) / (2 * h);
+        assert Math.abs(acrossX - Math.cos(turn)) < 1e-3f && Math.abs(acrossY - Math.sin(turn)) < 1e-3f : acrossX + ", " + acrossY;
+    }
+
+    /** The area of the outline through {@code points} as {@code axis} bends it, each edge cut in 16 so the bent edges' curves count. */
+    private static float area(float[] points, BentAxis axis) {
+        double sum = 0;
+        int n = points.length / 2, cuts = 16;
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            for (int k = 0; k < cuts; k++) {
+                float x0 = mix(points[2 * i], points[2 * j], k / (float) cuts), y0 = mix(points[2 * i + 1], points[2 * j + 1], k / (float) cuts);
+                float x1 = mix(points[2 * i], points[2 * j], (k + 1) / (float) cuts), y1 = mix(points[2 * i + 1], points[2 * j + 1], (k + 1) / (float) cuts);
+                sum += (double) axis.x(x0, y0) * axis.y(x1, y1) - (double) axis.x(x1, y1) * axis.y(x0, y0);
+            }
+        }
+        return (float) Math.abs(sum / 2);
+    }
+
+}

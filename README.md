@@ -16,28 +16,39 @@ the night through dawn, sunrise, noon and sunset to dusk, performs little acts n
 
 | Voice Satellite state | Casita |
 | --- | --- |
-| Wake word | hops up: crouches, stretches in the jump, lands squashed |
-| Listening (`listening`) | big eyes, a smile, tilts an "ear" to the side; sound waves left and right and Casita as a whole pulse with your voice. When the assistant asks you something back (say "Shall I tell you more about it?"), it visibly perks up the moment Voice Satellite listens again: a small hop, the "ear" twitches to the side, the eyes grow briefly, and the sound waves are there at once. Only then does the microphone pick up your answer |
-| Thinking (`processing`) | looks up to the right, goes "hmm", sways slowly; three thought bubbles rise from the roof one after another |
-| Speaking (`responding`) | the mouth opens with every syllable of the answer and switches between wide and round; nods on stresses, sways and bounces along. It starts as soon as the voice level shows the answer is audible, even while Kiosk Satellite still reports `processing` |
-| Calm, overlay visible (`idle`, e.g. preview or an answer still fading out) | breathes, smiles, lets its eyes wander: they rest on one spot for 0.6 to 3 seconds, then dart to the next, now and then back to nearly straight ahead |
-| Voice Satellite is off (e.g. preview with Voice Satellite turned off) | sleeps: gray, eyes closed ("-  -"), a gentle smile, deep breaths, rising "z" |
+| Wake word | hops up in 450 ms: crouches, stretches in the jump, lands squashed and holds it for about 40 ms, so the landing reads as an impact |
+| Listening (`listening`) | big eyes, a smile, curls an "ear" toward the speaker, its body bending 10° along its spine and leaning 3°; sound waves left and right and Casita as a whole pulse with your voice. When the assistant asks you something back (say "Shall I tell you more about it?"), it visibly perks up the moment Voice Satellite listens again: a small hop, the "ear" twitches to the side and swings back a little past where it was before it settles, the eyes grow briefly, and the sound waves are there at once. Only then does the microphone pick up your answer |
+| Thinking (`processing`) | looks up to the right, goes "hmm", sways slowly, its top bending up to 6° from side to side; three thought bubbles rise from the roof one after another |
+| Speaking (`responding`) | the mouth opens with every syllable of the answer and switches between wide and round; nods on stresses, its top bending 4° into the nod, sways and bounces along. It starts as soon as the voice level shows the answer is audible, even while Kiosk Satellite still reports `processing` |
+| Calm, overlay visible (`idle`, e.g. preview or an answer still fading out) | breathes, smiles, bends up to 2.5° from side to side over 15.5 seconds, lets its eyes wander: they rest on one spot for 0.6 to 3 seconds, then dart to the next, now and then back to nearly straight ahead. A dart is timed at 30 ms for a small step, up to 80 ms from one side to the other, which the eyes' easing rounds to 0.10 to 0.13 s on screen (90 % of the way), and about half the large darts come with a blink |
+| Voice Satellite is off (e.g. preview with Voice Satellite turned off) | sleeps: gray, eyes closed ("-  -"), a gentle smile, its top drooping 6° to the left, deep breaths, rising "z" |
 
-In every awake state it blinks every 2.5 to 6 seconds, about one blink in seven twice in a row; like a real eyelid, it shuts in 55 ms and opens in 105 ms. State changes blend smoothly and overlap: the eyes lead (90 % of the way in about 0.1 s), the face follows (0.13 s), then the body (0.2 s), and the sleepy gray settles last (0.4 s).
+In every awake state it blinks every 2.5 to 6 seconds, about one blink in seven twice in a row; like a real eyelid, it shuts in 55 ms and opens in 105 ms. With the blinks that come with its darts while calm, that makes about 12 to 20 blinks a minute, as people at rest blink. State changes blend smoothly and overlap: the eyes lead (90 % of the way in about 0.1 s), the face follows (0.13 s), then the body (0.2 s), and the sleepy gray settles last (0.4 s). The lean, the bend and the sideways slide gather speed out of the old pose and slow into the new one, without swinging past it.
 
-When the house leans or slides fast, or glides aside for a result panel and back, the tip of its roof lags a little
+Casita bends like a drawn character: its body curves along its spine, the line from the middle of its floor up to its
+roof's tip, by up to 20° at the tip, while its floor stays planted and its area stays the same. The eyes, the mouth, the
+sound waves, the tear and the drop of sweat ride the curve, upright on the body where they sit, and the eyes stay round.
+When it squashes by more than 3 %, its walls bulge out, each by up to 3 % of the house's width at its middle, and it is
+drawn that much lower, so a squash still keeps its area. With **Gestures** off the voice skin stands straight.
+
+When the house leans, bends or slides fast, or glides aside for a result panel and back, the tip of its roof lags a little
 behind, up to 3 % of the house's width (sideways only on a landscape screen, where the glide goes left), and it dips for
 a moment when the roof stops sharply on its way down, as after the wake-up hop or as it arrives in the lower half of a
 portrait screen; then it settles back to its exact shape in about 150 ms. The eaves, walls and face never move with it;
 the thought bubbles go with the tip. With **Gestures** off the roof keeps its shape.
 
-With **Soft light** on, the default, a thin rim of warm white light runs along the edges that face the top right, as if
-the sun stood there: 2 % of the house's width on the roof's right slope, which faces the light squarely, about half
-that down the right wall, and none on the left slope, the left wall or the floor. It leans and squashes with the house, so
-the light keeps coming from the same place. The same light shades the whole body: Casita's color grows lighter toward
-the top right and darker toward the bottom left, mixed about 7 % toward white on the lit side and toward the dark of
-the legs on the far side, so it works for any color, the sleeping grey too. The light never tints Casita's own color,
-and its outline stays as it is; off, Casita is flat.
+With **Soft light** on, the default, a warm white light falls on Casita from the top right, as if the sun stood there,
+and tints and shades the whole body, as light does a painted surface: the tint and the shading are the light, with
+no rim over them. The shading leans, bends and squashes with the house, so the light keeps coming from the same
+place. Casita's color takes 80 % of the light's hue, taken relative to the light's own brightness, so the light's
+color moves the hue and leaves the brightness; no color channel drops below 60 % of what it was for it, so a warm or
+cool light leans the color and never replaces it. The legs take the same tint, and so do the sound waves, thought
+bubbles, "z" and music notes drawn in Casita's color. Then the color grows lighter toward the light and darker away
+from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
+the shade gives it, the blue `#9DB4E0` in the voice skin, then about 7 % toward the dark of the legs, so it works for
+any color, the sleeping grey and a blue in a blue sky too. In the
+voice skin's warm white the default blue keeps its brightness within 3 % and only warms a little. The off-white face keeps
+its color, as do the socks, the shoes and the accents with colors of their own; off, Casita is flat and untinted.
 
 The mouth follows the voice level that Kiosk Satellite also sends for its reactive bar (`voice.level`, about 30 times
 a second), opening quickly and closing a little more softly. If **Reactive activity bar** is turned off, Kiosk
@@ -75,14 +86,14 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | --- | --- |
 | Chat | hops as for the wake word, listens with sound waves, thinks with thought bubbles and chats with a nodding mouth, like a voice turn in the voice skin |
 | Nap | falls asleep gray with "z", dozes briefly with half-open eyes and wakes up with a hop |
-| Sneeze | leans back and draws a breath, sneezes forward with an "achoo!" and eyes squeezed shut, shakes itself off |
+| Sneeze | arches back 9° and draws a breath, sneezes forward with an "achoo!", its top whipping 14° ahead, eyes squeezed shut, shakes itself off |
 | Dance | bobs and sways to the beat, eyes happily closed, music notes rise |
-| Yawn | stretches long with a big, round mouth and closed eyes, shakes off the tiredness |
-| Somersault | crouches, does a somersault around its middle and lands squashed |
+| Yawn | stretches long, arching 8° to the left, with a big, round mouth and closed eyes, shakes off the tiredness |
+| Somersault | crouches and holds it, springs off stretched tall, rises, turns a somersault around its middle, drawn a little smaller in the air, and lands upright and squashed, holding it for a moment before it wobbles |
 | Wink | looks at you, winks with one eye and sends little hearts |
 | Shooting star | a shooting star crosses the sky, Casita follows it with big eyes and makes a wish with its eyes closed |
 | Hiccups | hops up suddenly a few times, with big eyes and a small "o" |
-| Wow | "Wow!": dips forward for an instant with narrowed eyes, then jerks back with a small hop, stretches up, makes huge eyes and a round mouth, golden sparkles twinkle around the roof, then it smiles happily |
+| Wow | "Wow!": dips forward for an instant with narrowed eyes, then jerks back with a small hop, its top whipping back 12°, stretches up, makes huge eyes that pop a little past their size and settle, and a round mouth, golden sparkles twinkle around the roof, then it smiles happily |
 | Ponder | thinks really hard: looks up with "hmm", squints, sways heavily, scrunches up, a drop of sweat runs down the wall, steam rises from the roof, the thought bubbles bob twice as fast, until a light bulb lights up above the roof: "Aha!" with big eyes, a grin and a hop |
 | Kickflip | jumps onto a skateboard that appears beneath it, rolls happily to the right and back, crouches and does a kickflip: the board spins a full turn beneath it, Casita watches it with big eyes, lands squashed on it and beams with golden sparkles; then it hops off and the board rolls away |
 | Ollie | jumps onto a skateboard, rolls happily to the left and back, crouches and pops an ollie: board and house tip nose up and jump high into the air together, the board as if glued to it, and level out again at the top; Casita lands squashed, winks with a grin, hops off, and the board rolls away to the left |
@@ -91,10 +102,11 @@ a row as long as there is more than one to choose from. The **Dance party** play
 
 ![Casita moonwalking in the screensaver](docs/screensaver.gif)
 
-In the screensaver the roof's tip lags behind every fast lean and slide of the acts in the same way, the flip's turn
-included, up to 3 % of the house's width, and dips when the roof stops sharply on its way down. What hangs on the roof
-goes with the tip: the steam, the light bulb, the thought bubbles and the glints of amazement; the music notes, hearts
-and the drop of sweat stay put. It needs no setting.
+In the screensaver the roof's tip lags behind every fast lean, bend and slide of the acts in the same way, the flip's
+turn and the sneeze's whip included, up to 3 % of the house's width, and dips when the roof stops sharply on its way
+down. What hangs on the roof goes with the tip and bends with the roof under it: the steam, the light bulb, the thought
+bubbles and the glints of amazement; the music notes and hearts
+stay put, and the drop of sweat stays on the wall, riding only the body's bend. It needs no setting.
 
 Against burn-in, the whole of Casita sways very slowly a little to the left and right, and the stars drift across once
 every ten minutes. Sun and moon stay in place, the sun apart from its slow climb and descent, but sway barely noticeably, and at random times, every 12 to 48 seconds
@@ -149,15 +161,20 @@ other day. The shooting star comes only once the stars are out, while the
 sun is 6° or more below the horizon and they shine at half strength or more. This has nothing to do with
 [night rest](#night-rest): that decides when Casita sleeps, not what the sky looks like.
 
-With **Soft light** on, this sky also lights Casita's rim and shading, from where the light really is: from the sun by
+With **Soft light** on, this sky also tints and shades Casita, from where the light really is: from the sun by
 day and from the moon by night, blended through twilight, so from the top right while they stand in their corner and
 from the lower right while a low sun sinks toward the bottom edge, more steeply on a portrait screen. By day it is a
-warm white; below 15° it warms toward the color of the low sky, most at the horizon, so the rim turns warmer at sunrise
+warm white; below 15° it warms toward the color of the low sky, most at the horizon, so Casita turns warmer at sunrise
 and sunset. By night it is a pale, cool moonlight, about two thirds as strong. Dense clouds, fog, rain, sleet, hail and
 snow make it greyer and fainter, to about 60 % of its strength and to about half in a downpour or a storm; light clouds
 dim it only a little, wind not at all. A flash of lightning makes it bright white for the length of the flash. The
 shading follows the light's strength: 8 % each way on a clear day, about 5 % by night or under dense clouds (about 3 %
-with both), about 4 % in a downpour or a storm, and never more than 8 %, not even in a flash.
+with both), about 4 % in a downpour or a storm, and never more than 8 %, not even in a flash. The tint follows the
+scene's brightness too: a clear night lets 60 % of the day's light reach Casita's color, dense clouds about 88 % and a
+downpour or a storm about 86 % (light clouds about 96 %), both together the product, and a flash of lightning brings it
+back to full. However dark the scene, Casita keeps at least 72 % of its own color's brightness, so a red house stays
+red under the moon, only darker and cooler. The side away from the light leans 35 % toward the color the top of
+the sky gives it, and not at all in a flash.
 
 The screensaver learns where the sun stands from the Home Assistant **Sun entity**, `sun.sun` by default, which Home
 Assistant creates by itself. It reads the entity's state (`above_horizon` or `below_horizon`) and its attributes: the
@@ -234,8 +251,8 @@ Under **Settings > Plugin Manager > Casita**:
 | Setting | Meaning |
 | --- | --- |
 | Casita's color | Default is the ESP32-S3-Box blue (`#18BCF2`). Casita turns gray while asleep. Applies to the voice skin and the screensaver. |
-| Gestures | Voice skin only: hopping, tilting, swaying, nodding, breathing and the roof's lag. When off, only eyes, mouth, thought bubbles, sound waves and "z" move. |
-| Soft light | On by default: a thin rim of light on the side the light comes from and the body shaded a little lighter toward it and darker away from it, warm white from the top right in the voice skin, from the sun or moon in the sky's colors in the screensaver (see [Day and night](#day-and-night)). When off, Casita is flat, as before 3.5.0. Applies to the voice skin and the screensaver. |
+| Gestures | Voice skin only: hopping, tilting, bending, swaying, nodding, breathing and the roof's lag. When off, only eyes, mouth, thought bubbles, sound waves and "z" move. |
+| Soft light | On by default: Casita's color tinted by the light and the body shaded a little lighter toward it and darker away from it, warm white from the top right in the voice skin, from the sun or moon in the sky's colors in the screensaver (see [Day and night](#day-and-night)): warmer at sunrise and sunset, darker and cooler by night, never below 72 % of its brightness. When off, Casita is flat, as before 3.5.0. Applies to the voice skin and the screensaver. |
 
 In the **Screensaver** group:
 
@@ -328,13 +345,17 @@ that they stay out of the package (needs Pillow).
 
 | Package | Job |
 | --- | --- |
-| `animation` | plain Java, without Android: states, gestures per state, blinking, hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables; `CasitaAnimator` yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent`, the skateboard a `Skateboard` and the legs it dances on `Legs` with a `Foot` each. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`; the acts switched on and the rest between them a `ShowProgram`), `ShowSchedule` for what plays when (rests and random acts, which acts the kind of show allows, the usual show, the dances to music or the night rest, and how long its rests last, the night rest's dozing, peeking and morning hop with `NightRest`, the sun's glide with `SunGlide` and the show's clock), `MusicRole` for whether an act is a dance or needs music, the dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`), the moonwalk's way (`MoonwalkRoute`: glides with `MoonwalkStep`, which says where each foot steps from its hip (`Stride`), spins with `SpinTurn`, a hold and a toe stand, shared by the moonwalk and the dance party) and `MusicBop` for bopping to the music between them, `MoodOverlay` for the mood per `Weather`, `SunPosition` for the sun's elevation and course and what follows from it (`Daylight` for day or night, the day's light, the starlight and whether the night sky is out for the shooting star), `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame from the schedule's cue, and `ActStage`, which plays one act on its own for the tests and the preview; `StepAside` lets the voice skin glide smoothly aside and back; `RoofDrag` lets the roof's tip lag behind fast motion in both looks |
-| `render` | `CasitaRenderer` draws a `Pose` through the `Painter` interface, independent of the drawing library, in a `HouseLight` when the `CasitaStyle` has a soft light (`SoftLight` fills the body: `Shading` shades it, `RimLight` lays the rim; `SkyLight` makes the screensaver's light from its sky), the outline with the roof's tip where the roof drag puts it (`HouseShape`), with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `LegsRenderer` draws the legs, socks and shoes under the house, a shoe up on its toe with the knee bent, the legs reaching up to their hips in the house's leaning, stretching body (`BodyFrame`, in which the house is drawn too); `ShowScene` draws the screensaver from its `ShowLayout` (where the house, the sun, the moon and the shooting star sit on the screen, clear of each other) with the sky by the sun's elevation (`SkyGradient`, colors in `TwilightPalette`), the stars (`StarField`), the sun (`Sun`) on its way up and down and the moon (`Moon`), both placed by `SkyBodyPlace`, and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
+| `animation` | plain Java, without Android: states, gestures per state, blinking (`GestureBlink` for the blinks that come with darts of the eyes), hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables; `CasitaAnimator` yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent`, the skateboard a `Skateboard` and the legs it dances on `Legs` with a `Foot` each. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`; the acts switched on and the rest between them a `ShowProgram`), `ShowSchedule` for what plays when (rests and random acts, which acts the kind of show allows, the usual show, the dances to music or the night rest, and how long its rests last, the night rest's dozing, peeking and morning hop with `NightRest`, the sun's glide with `SunGlide` and the show's clock), `MusicRole` for whether an act is a dance or needs music, the dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`), the moonwalk's way (`MoonwalkRoute`: glides with `MoonwalkStep`, which says where each foot steps from its hip (`Stride`), spins with `SpinTurn`, a hold and a toe stand, shared by the moonwalk and the dance party) and `MusicBop` for bopping to the music between them, `MoodOverlay` for the mood per `Weather`, `SunPosition` for the sun's elevation and course and what follows from it (`Daylight` for day or night, the day's light, the starlight and whether the night sky is out for the shooting star), `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame from the schedule's cue, and `ActStage`, which plays one act on its own for the tests and the preview; `StepAside` lets the voice skin glide smoothly aside and back; `RoofDrag` lets the roof's tip lag behind fast motion in both looks |
+| `render` | `CasitaRenderer` draws a `Pose` through the `Painter` interface, independent of the drawing library, in a `HouseLight` when the `CasitaStyle` has a soft light (`LightTint` tints the body's color by the light, `Shading` fills it shaded; `SkyLight` makes the screensaver's light from its sky), the outline with the roof's tip where the roof drag puts it, its walls bowed by a squash (`WallBulge`) and its body bent along its spine (`BentAxis`), all three in `HouseShape`, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `LegsRenderer` draws the legs, socks and shoes under the house, a shoe up on its toe with the knee bent, the legs reaching up to their hips in the house's leaning, bending, stretching body (`BodyFrame`, in which the house, its face and its accents are drawn too); `ShowScene` draws the screensaver from its `ShowLayout` (where the house, the sun, the moon and the shooting star sit on the screen, clear of each other) with the sky by the sun's elevation (`SkyGradient`, colors in `TwilightPalette`), the stars (`StarField`), the sun (`Sun`) on its way up and down and the moon (`Moon`), both placed by `SkyBodyPlace`, and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
 | `skin` | `VoiceSkinSession` follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SkinFrameSource` hands both looks the same house, its pose and how far it has stepped aside, so switching between them keeps it where it is; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelExpectation` decides in one place from the turn's events whether a result panel is expected; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color, gestures and soft light, and the color and soft light apply to the screensaver too |
 | `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `WeatherFeed`, `SunFeed` and `MusicFeed` follow the chosen weather entity, sun entity and media player (each named by an `EntityChoice`, which ignores entities of another domain; all through `EntityFeed`, which reads each state as an `EntityState`), `SunReading` holds what the sun entity says and places the sun at any moment by the day's course (`SolarCurve`, times read by `IsoInstant`), `SunPositionSource` decides where the sun stands, else between day and night, `ShowFrameSource` passes everything on to its animation |
 | `android` | `Painter` on an Android `Canvas`, the views and the two overlay looks, the screensaver's view |
 
 `CasitaPlugin` only wires the parts together. The tests under `tests/` run without a device.
+
+How the motion follows the craft of animation (squash that keeps the area, a body that bends, anticipation, holds,
+overshoot, slow in and slow out, eyes that lead) is in [docs/animation.md](docs/animation.md), with the research behind
+it in [docs/research/](docs/research/animation-principles.md) and the decisions in [docs/adr/](docs/adr/).
 
 ## Origin and license
 

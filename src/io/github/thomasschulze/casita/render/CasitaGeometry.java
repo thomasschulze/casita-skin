@@ -33,25 +33,37 @@ final class CasitaGeometry {
     /** How far along each edge the rounding of each corner starts, from the roof's tip around clockwise. */
     private static final float[] CORNER_CUTS = {0.075f, 0.09f, 0.075f, 0.075f, 0.09f};
     /** The house's outline: a pentagon with Casita's rounded corners. */
-    static final Outline HOUSE = house(0, 0);
+    static final Outline HOUSE = house(0, 0, 0);
 
     /**
      * Points along the house's outline, in order around it, as x, y pairs: eight along each rounded corner and at most
-     * {@link #POINT_STEP} apart along the edges, close enough that the rim ends near where an edge turns away.
+     * {@link #POINT_STEP} apart along the edges, close enough to find where the shading's blend starts and ends on a bent house.
      */
     static final float[] HOUSE_POINTS = points(HOUSE);
 
     /**
-     * The house's outline with only its roof's tip moved {@code tipX} to the right and {@code tipY} down, in house
-     * widths; the eaves, walls and floor stay where they are.
+     * The house's outline with its roof's tip moved {@code tipX} to the right and {@code tipY} down, in house widths,
+     * and its walls bowed out by {@code bow} at their middles (see {@link WallBulge}); the eaves and floor stay where
+     * they are.
      */
-    static Outline house(float tipX, float tipY) {
+    static Outline house(float tipX, float tipY, float bow) {
         return Outline.roundedPolygon(new float[] {tipX, ROOF_TIP_Y + tipY, HALF_WIDTH, EAVE_Y, HALF_WIDTH, FLOOR_Y,
-                -HALF_WIDTH, FLOOR_Y, -HALF_WIDTH, EAVE_Y}, CORNER_CUTS);
+                -HALF_WIDTH, FLOOR_Y, -HALF_WIDTH, EAVE_Y}, CORNER_CUTS, new float[] {0, 0, bow, 0, bow});
     }
 
     /** Points along {@code outline}, a house's, as {@link #HOUSE_POINTS} are along the resting one. */
     static float[] points(Outline outline) { return outline.points(8, POINT_STEP); }
+
+    /** The area inside {@code outline}, a house's, traced finely enough that its curves count. */
+    static float area(Outline outline) {
+        float[] p = outline.points(32, 0.005f);
+        double sum = 0;
+        for (int i = 0, n = p.length / 2; i < n; i++) {
+            int j = (i + 1) % n;
+            sum += (double) p[2 * i] * p[2 * j + 1] - (double) p[2 * j] * p[2 * i + 1];
+        }
+        return (float) Math.abs(sum / 2);
+    }
 
     private CasitaGeometry() {}
 

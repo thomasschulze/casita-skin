@@ -13,10 +13,13 @@ public final class Pose {
     public static final float MIDDLE_ABOVE_FLOOR = 0.4875f;
     /** The most the roof's tip lags either way, in house widths (see {@link #roofDragX()}). */
     public static final float MAX_ROOF_DRAG = 0.03f;
+    /** The most the body bends either way, in degrees at its roof's tip (see {@link #bend()}). */
+    public static final float MAX_BEND = 20f;
     /** The pose at rest: upright, eyes open, smiling, no decorations. */
     public static final Pose NEUTRAL = new Builder().build();
 
     private final float tilt;
+    private final float bend;
     private final float offsetX;
     private final float offsetY;
     private final float scaleX;
@@ -49,6 +52,7 @@ public final class Pose {
 
     private Pose(Builder b) {
         tilt = b.tilt;
+        bend = b.bend;
         offsetX = b.offsetX;
         offsetY = b.offsetY;
         scaleX = b.scaleX;
@@ -82,6 +86,12 @@ public final class Pose {
 
     /** Lean around the bottom center, in degrees. Positive leans right. */
     public float tilt() { return tilt; }
+    /**
+     * How far the body bends along its spine, from its floor up to its roof's tip, in degrees at the tip: a curve
+     * through the whole house, where {@link #tilt()} leans it straight. Positive bends right, as a positive lean does;
+     * the floor stays where it is. Drawn up to {@link #MAX_BEND} either way.
+     */
+    public float bend() { return bend; }
     /** Shift from the resting place, in house widths. */
     public float offsetX() { return offsetX; }
     /** Shift from the resting place, in house widths. Negative is up. */
@@ -90,6 +100,15 @@ public final class Pose {
     public float scaleX() { return scaleX; }
     /** Vertical stretch around the bottom center; 1 is the resting height. */
     public float scaleY() { return scaleY; }
+    /**
+     * How far the house is squashed or stretched, as {@code Builder.squashOrStretch} takes it: negative for flat and
+     * wide, positive for tall and slim, 0 when squeezed to nothing. A uniform change of size, or a mirror, is none.
+     */
+    public float squash() {
+        float width = Math.abs(scaleX);
+        if (!(width > 1e-3f) || !(scaleY > 0)) return 0;
+        return (float) Math.sqrt(scaleY / width) - 1;
+    }
     /** 0 draws the house in its own color, 1 in sleepy grey. */
     public float sleepiness() { return sleepiness; }
     /** 1 for open eyes, 0 for closed lines. */
@@ -149,7 +168,8 @@ public final class Pose {
 
     /**
      * This pose with the body at rest: no lean ({@link #tilt()}), no shift ({@link #offsetX()}, {@link #offsetY()})
-     * no squash or stretch ({@link #scaleX()}, {@link #scaleY()}) and no roof drag ({@link #roofDragX()}). The face and
+     * no bend ({@link #bend()}), no squash or stretch ({@link #scaleX()}, {@link #scaleY()}) and no roof drag
+     * ({@link #roofDragX()}). The face and
      * the accents stay as they are.
      */
     public Pose withoutBodyMotion() {
@@ -159,6 +179,7 @@ public final class Pose {
     /** Builds a {@link Pose}. Starts from the neutral pose. */
     public static final class Builder {
         private float tilt;
+        private float bend;
         private float offsetX;
         private float offsetY;
         private float scaleX;
@@ -196,6 +217,7 @@ public final class Pose {
         /** Back to the neutral pose, as a new builder starts. */
         Builder reset() {
             tilt = 0;
+            bend = 0;
             offsetX = 0;
             offsetY = 0;
             scaleX = 1;
@@ -231,6 +253,7 @@ public final class Pose {
         /** Takes every field of {@code p}. */
         Builder set(Pose p) {
             tilt = p.tilt;
+            bend = p.bend;
             offsetX = p.offsetX;
             offsetY = p.offsetY;
             scaleX = p.scaleX;
@@ -266,6 +289,7 @@ public final class Pose {
         /** Takes every field of {@code other}. */
         Builder set(Builder other) {
             tilt = other.tilt;
+            bend = other.bend;
             offsetX = other.offsetX;
             offsetY = other.offsetY;
             scaleX = other.scaleX;
@@ -299,9 +323,11 @@ public final class Pose {
         }
 
         /** Puts the body at rest, as {@link Pose#withoutBodyMotion()} says; the face and the accents stay. */
-        Builder withoutBodyMotion() { return tilt(0).offset(0, 0).scale(1, 1).roofDrag(0, 0); }
+        Builder withoutBodyMotion() { return tilt(0).bend(0).offset(0, 0).scale(1, 1).roofDrag(0, 0); }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
+        /** Bends the body, as {@link Pose#bend()} says. */
+        public Builder bend(float degrees) { bend = degrees; return this; }
         public Builder offset(float x, float y) { offsetX = x; offsetY = y; return this; }
         public Builder scale(float x, float y) { scaleX = x; scaleY = y; return this; }
         /** Squashes or stretches the house further: multiplies the scale it has so far by {@code x} and {@code y}. */
@@ -358,6 +384,7 @@ public final class Pose {
         }
 
         float tilt() { return tilt; }
+        float bend() { return bend; }
         float offsetX() { return offsetX; }
         float offsetY() { return offsetY; }
         float scaleX() { return scaleX; }

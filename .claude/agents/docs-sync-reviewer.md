@@ -41,8 +41,9 @@ Some sections are decided in places the map does not suggest:
 1. Go through every README section and every manifest text. For each concrete claim (a number, a default, a list, an order, an "only"/"always"/"never"),
    find the code that decides it. Do the arithmetic where needed, e.g. `TEAR_SLOT_SECONDS = 11.5f` with
    `TEAR_JITTER_SECONDS = 3.5f` gives "8 to 15 seconds".
-2. Check lists both ways: every act in `Trick` appears in the README table, the settings list and the manifest
-   `description`, in the same order, and nothing is listed that the code doesn't have.
+2. Check every list both ways: every act in `Trick` appears in the README table, the settings list and the manifest
+   `description`, in the same order; every value of `Weather` and `Mood` appears in its README table; and
+   nothing is listed that the code doesn't have.
 3. Claims about Kiosk Satellite itself (its menus, events, versions) are out of reach here; mention one only if the
    plugin code contradicts it.
 4. Count something as a mismatch only when you can point at the code line. If the code is ambiguous, list it under

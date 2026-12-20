@@ -29,14 +29,14 @@ final class PerkUp {
     /** Lays the eyes' pop and the sound waves at full strength over the pose; nothing outside the cue. */
     void applyToFace(long nowMillis, Pose.Builder pose) {
         if (!during(nowMillis)) return;
-        pose.eyeSize(pose.eyeSize() * (1 + EYE_POP * flick(nowMillis)));
+        pose.eyeSize(pose.eyeSize() * (1 + EYE_POP * flick(nowMillis, false)));
         pose.soundWaves(pose.soundWaves().withVisibility(1), pose.soundLevel());
     }
 
     /** Lays the little hop and the ear's flick over the pose; nothing outside the cue. */
     void applyToBody(long nowMillis, Pose.Builder pose) {
         if (!during(nowMillis)) return;
-        pose.tilt(pose.tilt() + EXTRA_TILT_DEGREES * flick(nowMillis));
+        pose.tilt(pose.tilt() + EXTRA_TILT_DEGREES * flick(nowMillis, true));
         Hop.shape(nowMillis - startedAt, HOP_STRENGTH, pose);
     }
 
@@ -44,9 +44,15 @@ final class PerkUp {
         return startedAt != Long.MIN_VALUE && nowMillis - startedAt >= 0 && nowMillis - startedAt < DURATION_MS;
     }
 
-    /** How far over the ear is, 0 to 1: quickly over, then settling back. */
-    private float flick(long nowMillis) {
+    /**
+     * How far the flick is over, 0 to 1: quickly over, then back. With {@code swingsPast}, as the ear does, it swings a
+     * tenth past where it came from on the way back, below 0, and settles there. The way back starts slowly either way,
+     * so the turn at the top has no jolt.
+     */
+    private float flick(long nowMillis, boolean swingsPast) {
         float p = (nowMillis - startedAt) / (float) DURATION_MS;
-        return p < FLICK_PEAK ? Easing.smooth(p / FLICK_PEAK) : 1 - Easing.smooth((p - FLICK_PEAK) / (1 - FLICK_PEAK));
+        if (p < FLICK_PEAK) return Easing.smooth(p / FLICK_PEAK);
+        float back = Easing.smooth((p - FLICK_PEAK) / (1 - FLICK_PEAK));
+        return 1 - (swingsPast ? Easing.backOut(back) : back);
     }
 }

@@ -22,8 +22,11 @@ public final class CasitaAnimatorTest {
         mouthBabblesWithoutReactiveLevel();
         speakingNodsOnEmphasis();
         blinksWithinTheGap();
+        blinksAtANaturalRateAndWithLargeDarts();
+        aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart();
         thinkingShowsBubblesAndHmm();
         sleepingIsGreyWithClosedEyes();
+        theBodyBendsWithEachGesture();
         gesturesOffStillsTheBody();
         sameSeedSamePoses();
         askingTwiceAdvancesNothing();
@@ -44,7 +47,8 @@ public final class CasitaAnimatorTest {
         assert widest > 1.03f : "it squashes: " + widest;
         Pose after = run(animator, 1600, 600, 60, Phase.LISTENING, 0, MouthDrive.VOICE_LEVEL);
         assert Math.abs(after.offsetY()) < 0.02f : after.offsetY();
-        assert after.soundWaves().visibility() > 0.9f && after.eyeSize() > 1.1f && after.tilt() < -4;
+        assert after.soundWaves().visibility() > 0.9f && after.eyeSize() > 1.1f
+                && after.bend() < -7 && after.tilt() < -2 : "curls an ear toward the speaker: " + after.bend() + ", " + after.tilt();
         // Listening on to thinking is no wake-up: no second hop.
         float lowestThinking = 0;
         for (long ms = 2216; ms < 2700; ms += 16) lowestThinking = Math.min(lowestThinking, animator.poseAt(ms, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL).offsetY());
@@ -164,10 +168,90 @@ public final class CasitaAnimatorTest {
         assert blinked;
     }
 
+    /**
+     * Idle, the house blinks 12 to 20 times a minute, as people at rest do: the blinks of its own clock, and those that
+     * come with its large darts of gaze. The dart blinks are laid over after the smoother, so they shut the eyes.
+     */
+    static void blinksAtANaturalRateAndWithLargeDarts() {
+        CasitaAnimator animator = new CasitaAnimator(new Random(3));
+        Glance glance = IdleGesture.GLANCE;
+        int blinks = 0, dartBlinksSeen = 0;
+        boolean shut = false;
+        for (long ms = 0; ms < 600_000; ms += 16) {
+            boolean nowShut = animator.poseAt(ms, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL).eyeOpenness() < 0.3f;
+            if (nowShut && !shut) {
+                blinks++;
+                if (glance.openness(Clock.seconds(ms)) < 0.5f) dartBlinksSeen++;
+            }
+            shut = nowShut;
+        }
+        float perMinute = blinks / 10f;
+        assert perMinute >= 12 && perMinute <= 20 : "blinks a minute: " + perMinute;
+        assert dartBlinksSeen > 5 : "blinks with darts that close the eyes: " + dartBlinksSeen;
+    }
+
+    /**
+     * A blink that came with a dart runs to its end when the house leaves the calm state, and the eyes never jump half
+     * shut on entering it in the middle of one. Frames 8 ms apart, so a blink's own closing moves less than 0.35 a frame.
+     */
+    static void aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart() {
+        Glance glance = IdleGesture.GLANCE;
+        int checked = 0;
+        for (long dartBlink = 2000; dartBlink < 900_000 && checked < 6; dartBlink += 8) {
+            boolean starts = glance.openness(Clock.seconds(dartBlink)) < 1 && glance.openness(Clock.seconds(dartBlink - 8)) == 1;
+            if (!starts) continue;
+            checked++;
+            CasitaAnimator leaving = new CasitaAnimator(new Random(9)), entering = new CasitaAnimator(new Random(9));
+            // The first frame sets the animators' clock to the glance's; then they pick up a second before the blink.
+            leaving.poseAt(0, Phase.IDLE);
+            entering.poseAt(0, Phase.LISTENING);
+            float leavingBefore = -1, enteringBefore = -1;
+            for (long ms = dartBlink - 1000; ms < dartBlink + 400; ms += 8) {
+                Phase leavingPhase = ms < dartBlink + 60 ? Phase.IDLE : Phase.LISTENING;
+                Phase enteringPhase = ms < dartBlink + 40 ? Phase.LISTENING : Phase.IDLE;
+                float left = leaving.poseAt(ms, leavingPhase, 0, MouthDrive.VOICE_LEVEL).eyeOpenness();
+                float entered = entering.poseAt(ms, enteringPhase, 0, MouthDrive.VOICE_LEVEL).eyeOpenness();
+                if (ms > dartBlink - 400) {
+                    assert Math.abs(left - leavingBefore) < 0.35f : "leaving at " + ms + ": " + leavingBefore + " to " + left;
+                    assert Math.abs(entered - enteringBefore) < 0.35f : "entering at " + ms + ": " + enteringBefore + " to " + entered;
+                }
+                leavingBefore = left;
+                enteringBefore = entered;
+            }
+        }
+        assert checked == 6 : "dart blinks found: " + checked;
+    }
+
     static void thinkingShowsBubblesAndHmm() {
         Pose pose = run(new CasitaAnimator(new Random(6)), 0, 800, 60, Phase.THINKING, 0, MouthDrive.VOICE_LEVEL);
         assert pose.mouth() == MouthShape.HMM && pose.thoughts().visibility() > 0.95f;
         assert pose.lookX() > 0.4f && pose.lookY() < -0.4f : "looks up and to the right";
+    }
+
+    /**
+     * Awake, the body bends a little from side to side over a long sway; thinking it sways further, bending more than it
+     * leans; asleep its top droops to the left.
+     */
+    static void theBodyBendsWithEachGesture() {
+        float least = 0, most = 0;
+        CasitaAnimator idle = new CasitaAnimator(new Random(3));
+        for (long ms = 0; ms < 20_000; ms += 16) {
+            float bend = idle.poseAt(ms, Phase.IDLE).bend();
+            least = Math.min(least, bend);
+            most = Math.max(most, bend);
+        }
+        assert least < -2 && most > 2 && least >= -IdleGesture.SWAY_BEND - 0.01f && most <= IdleGesture.SWAY_BEND + 0.01f
+                : "a gentle sway both ways: " + least + " to " + most;
+        float widest = 0;
+        CasitaAnimator thinking = new CasitaAnimator(new Random(3));
+        for (long ms = 0; ms < 6000; ms += 16) {
+            Pose pose = thinking.poseAt(ms, Phase.THINKING);
+            if (Math.abs(pose.bend()) > Math.abs(widest)) widest = pose.bend();
+            assert Math.abs(pose.bend()) >= 3 * Math.abs(pose.tilt()) : "bends more than it leans: " + pose.bend() + ", " + pose.tilt();
+        }
+        assert Math.abs(widest) > 5 : "thinking sways its top: " + widest;
+        Pose asleep = run(new CasitaAnimator(new Random(3)), 0, 3000, 60, Phase.SLEEPING, 0, MouthDrive.VOICE_LEVEL);
+        assert asleep.bend() < -5 && Math.abs(asleep.tilt()) < 1 : "its top droops: " + asleep.bend() + ", " + asleep.tilt();
     }
 
     static void sleepingIsGreyWithClosedEyes() {
@@ -182,7 +266,7 @@ public final class CasitaAnimatorTest {
         run(animator, 0, 300, 60, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL);
         for (long ms = 316; ms < 3000; ms += 16) {
             Pose pose = animator.poseAt(ms, ms < 1500 ? Phase.LISTENING : Phase.SPEAKING, 0.8f, MouthDrive.VOICE_LEVEL);
-            assert Math.abs(pose.tilt()) < 1e-3f && Math.abs(pose.offsetY()) < 1e-3f && Math.abs(pose.scaleY() - 1) < 1e-3f : ms;
+            assert Math.abs(pose.tilt()) < 1e-3f && Math.abs(pose.bend()) < 1e-3f && Math.abs(pose.offsetY()) < 1e-3f && Math.abs(pose.scaleY() - 1) < 1e-3f : ms;
         }
         assert animator.poseAt(3016, Phase.SPEAKING, 0.8f, MouthDrive.VOICE_LEVEL).mouthOpenness() > 0.5f : "the mouth still talks";
     }

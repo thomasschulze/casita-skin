@@ -22,6 +22,7 @@ public final class PoseTest {
         aBuilderTakesEveryFieldOfAPose();
         aBuilderTakesEveryFieldOfAnotherBuilder();
         aResetBuilderIsNeutral();
+        theSquashIsReadBackFromTheScales();
         everyAccentHasAGetterAndASetter();
         System.out.println("PoseTest passed");
     }
@@ -171,5 +172,16 @@ public final class PoseTest {
             fields.put(field.getName(), field);
         }
         return fields;
+    }
+
+    /** The squash a builder put in comes back out, whatever the house's size or side. */
+    static void theSquashIsReadBackFromTheScales() {
+        for (float amount : new float[] {-0.15f, -0.03f, 0, 0.07f}) {
+            Pose squashed = new Pose.Builder().squashOrStretch(amount).build();
+            assert Math.abs(squashed.squash() - amount) < 1e-5f : amount + ": " + squashed.squash();
+            Pose smallerAndMirrored = new Pose.Builder().squashOrStretch(amount).stretch(-0.8f, 0.8f).build();
+            assert Math.abs(smallerAndMirrored.squash() - amount) < 1e-5f : "mirrored and smaller, " + amount + ": " + smallerAndMirrored.squash();
+        }
+        assert new Pose.Builder().stretch(0, 0).build().squash() == 0 : "squeezed to nothing";
     }
 }

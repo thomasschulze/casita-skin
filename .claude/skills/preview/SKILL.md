@@ -53,6 +53,8 @@ What to check, in every picture you read:
 - an act is at rest in its first and last frame (the sheet's columns lie inside the act, so use the frames);
 - colours are readable on both day and night skies.
 
+Done when every picture the change touches passes all five.
+
 ## Compare
 
 ```bash

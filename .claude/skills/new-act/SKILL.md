@@ -67,7 +67,7 @@ is the order in the settings, the docs and the acts sheet, and the last act is t
 - Add the act at the end of the act list in the top-level `description`, moving the "and". KS refuses to install a
   plugin whose `description` exceeds 1000 characters, and this one is close: if the manifest test fails on it,
   shorten the text elsewhere.
-- Bump `version` by a minor step.
+- Leave `version` alone: `CLAUDE.md` says when it is raised.
 
 ## 6. README – `README.md`
 
@@ -91,5 +91,6 @@ every list.
    `new-acts-frames/` (the new act) and `screensaver-frames/` (the random choice now includes it). Find the cause of any
    other difference before committing.
 
-Then finish as `CLAUDE.md` describes under "Workflow", with the commit title `Screensaver: <Title> (<version>)`. The body
-says what the house does, names the new switch `act<Name>` (on by default) and what the tests measure.
+Then finish with `CLAUDE.md`'s "Workflow" order from `simplify` on (step 1 was the design, step 2 the tests), with
+the commit title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by
+default) and what the tests measure.

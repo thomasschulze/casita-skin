@@ -3,9 +3,12 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.Accent;
+import io.github.thomasschulze.casita.animation.CasitaAnimator;
 import io.github.thomasschulze.casita.animation.Foot;
 import io.github.thomasschulze.casita.animation.Legs;
+import io.github.thomasschulze.casita.animation.MouthDrive;
 import io.github.thomasschulze.casita.animation.MouthShape;
+import io.github.thomasschulze.casita.animation.Phase;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.PoseTest;
 import io.github.thomasschulze.casita.animation.ShowFrame;
@@ -49,29 +52,54 @@ public final class CasitaRendererTest {
         everyAccentStaysInsideTheFigure();
         drawsTheSkateboard();
         skateboardStaysInsideTheFigure();
-        skateboardActsStayInsideTheFigure();
+        actsThatLeaveTheFloorStayInsideTheFigure();
+        bendingActsStayWhereTheyFit();
+        gesturesBendOnlyWhereTheyFit();
         drawsTheLegs();
         bodyFramePlacesPointsWhereItDrawsThem();
+        theFaceRidesTheBend();
+        theThoughtsStayClearOfTheBentRoof();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
-        aFlatHouseIsFilledOnceAndALitOneGetsItsRim();
+        aFlatHouseIsFilledOnceAndALitOneIsShaded();
+        theLightTintsTheLegsAndAccentsButNotTheFace();
         mixesColors();
         System.out.println("CasitaRendererTest passed");
     }
 
-    /** Without a soft light the body is one fill, as it always was; with one, it is shaded and the rim goes over it in the light's color. */
-    static void aFlatHouseIsFilledOnceAndALitOneGetsItsRim() {
+    /**
+     * By moonlight the legs and what floats in the house's color take its tinted shade, as the body does; the face stays
+     * its own white. Without a soft light every color is the style's own.
+     */
+    static void theLightTintsTheLegsAndAccentsButNotTheFace() {
+        HouseLight moon = LightTintTest.moonlight(SkyLight.NIGHT_EXPOSURE);
+        Pose pose = Pose.NEUTRAL.toBuilder().legs(Legs.of(1, 1, Foot.AT_REST, Foot.AT_REST)).thoughts(1, 0.25f).build();
+        FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
+        CasitaStyle style = CasitaStyle.of(0xFFE94F37);
+        Recorder lit = new Recorder(), flat = new Recorder();
+        new CasitaRenderer().draw(lit, pose, style.withSoftLight(true), fit, moon);
+        new CasitaRenderer().draw(flat, pose, style, fit, moon);
+        int tinted = LightTint.lit(0xFFE94F37, moon);
+        assert lit.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(tinted))) : "tinted legs: " + lit.calls;
+        assert lit.calls.contains("circle " + Recorder.hex(tinted)) : "tinted thought bubbles: " + lit.calls;
+        assert lit.count("oval " + Recorder.hex(CasitaStyle.FEATURE_COLOR)) == 2 : "the eyes keep their white: " + lit.calls;
+        assert flat.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(style.bodyColorAt(0)))) && flat.calls.contains("circle FFE94F37") : "flat: " + flat.calls;
+    }
+
+    /** Without a soft light the body is one fill, as it always was; with one, it is one shaded fill in the light's tint. */
+    static void aFlatHouseIsFilledOnceAndALitOneIsShaded() {
         CasitaStyle flat = CasitaStyle.of(0xFF112233);
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
-        HouseLight light = HouseLight.toward(1, -1, 0xFFFFEEDD, 0.5f);
+        HouseLight light = HouseLight.toward(1, -1, 0xFFFFEEDD, 0.5f, 1, 0xFFFFFFFF);
         Recorder recorder = new Recorder();
         new CasitaRenderer().draw(recorder, Pose.NEUTRAL, flat, fit, light);
         assert recorder.calls.get(0).equals("outline FF112233") && !recorder.calls.get(1).startsWith("outline") : "the flat look is untouched";
         recorder = new Recorder();
         new CasitaRenderer().draw(recorder, Pose.NEUTRAL, flat.withSoftLight(true), fit, light);
-        assert recorder.calls.get(0).equals("shaded " + Recorder.hex(Colors.mix(0xFF112233, 0xFFFFFFFF, Shading.depth(light))) + " "
-                + Recorder.hex(Colors.mix(0xFF112233, Shading.SHADOW, Shading.depth(light)))) : "the shaded body first: " + recorder.calls.get(0);
-        assert recorder.calls.get(1).equals("outline " + Recorder.hex(light.rimColor(0xFF112233))) : "then the rim: " + recorder.calls.get(1);
+        int lit = LightTint.lit(0xFF112233, light);
+        assert recorder.calls.get(0).equals("shaded " + Recorder.hex(Shading.nearColor(lit, light)) + " "
+                + Recorder.hex(Shading.farColor(lit, light))) : "the shaded body first, tinted by the light: " + recorder.calls.get(0);
+        assert !recorder.calls.get(1).startsWith("outline") : "and no rim over it: " + recorder.calls.get(1);
         assert !flat.withSoftLight(true).withSoftLight(false).hasSoftLight() && flat.withSoftLight(false) == flat;
     }
 
@@ -282,7 +310,7 @@ public final class CasitaRendererTest {
                 .legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build();
         Recorder recorder = new Recorder();
         renderer.draw(recorder, standing, style, 0, 0, 10);
-        assert inColor(recorder, "line", style.legColorAt(0)) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;
+        assert inColor(recorder, "line", CasitaStyle.legColorOf(style.bodyColorAt(0))) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;
         assert inColor(recorder, "roundRect", CasitaStyle.SHOE_COLOR) == 2 : recorder.calls;
         assert recorder.calls.indexOf("outline FF112233") > recorder.calls.lastIndexOf("roundRect " + Recorder.hex(CasitaStyle.SHOE_COLOR)) : "behind the house";
         assert recorder.depth == 0;
@@ -292,33 +320,99 @@ public final class CasitaRendererTest {
         Recorder none = new Recorder();
         renderer.draw(none, Pose.NEUTRAL.toBuilder().legs(Legs.of(0.005f, 1, Foot.AT_REST, Foot.AT_REST)).build(), style, 0, 0, 10);
         assert none.calls.size() == 4 : "nothing for legs that are not showing: " + none.calls;
-        assert style.legColorAt(0) != style.bodyColorAt(0) && style.legColorAt(1) != style.legColorAt(0) : "a shade of the house, grey as it sleeps";
+        assert CasitaStyle.legColorOf(style.bodyColorAt(0)) != style.bodyColorAt(0)
+                && CasitaStyle.legColorOf(style.bodyColorAt(1)) != CasitaStyle.legColorOf(style.bodyColorAt(0)) : "a shade of the house, grey as it sleeps";
         // The toe stand lifts the house a little less than the drawn ankles rise, so the legs reach with soft knees.
         float rise = LegsRenderer.ankleRiseOnToes();
         assert rise >= Legs.TOE_STAND_RISE && rise < Legs.TOE_STAND_RISE + 0.01f
                 : "the drawn ankle rises a little more than the house on its toes, so the knees stay soft: " + rise + " against " + Legs.TOE_STAND_RISE;
     }
 
-    /** A point of the body lies in the scene just where the body draws it: the hips stay on the leaning, stretched floor. */
+    /**
+     * A point of the body lies in the scene just where the body draws it, bent, bowed or straight: the hips stay on the
+     * leaning, stretched floor, and a feature entered at its place sits on the bent body, turned as the body turns there.
+     */
     static void bodyFramePlacesPointsWhereItDrawsThem() {
-        Pose pose = Pose.NEUTRAL.toBuilder().tilt(12).offset(0.1f, -0.2f).scale(0.7f, 1.1f).build();
-        BodyFrame frame = new BodyFrame(pose, 3, 4, 2);
-        for (float[] point : new float[][] {{-Legs.HIP_X, Legs.HIP_UP}, {Legs.HIP_X, Legs.HIP_UP}, {0.4f, 0.5f}, {0, 0}}) {
-            float bodyX = point[0], aboveFloor = point[1];
-            TurnedExtent drawn = new TurnedExtent(), placed = new TurnedExtent();
-            frame.enter(drawn);
-            drawn.point(bodyX, CasitaGeometry.FLOOR_Y - aboveFloor);
-            frame.enterScene(placed);
-            placed.point(frame.sceneX(bodyX, aboveFloor), frame.sceneY(bodyX, aboveFloor));
-            assert Math.abs(drawn.left - placed.left) < 1e-4f && Math.abs(drawn.top - placed.top) < 1e-4f
-                    : "same place: " + drawn.left + ", " + drawn.top + " and " + placed.left + ", " + placed.top;
+        Pose straight = Pose.NEUTRAL.toBuilder().tilt(12).offset(0.1f, -0.2f).scale(0.7f, 1.1f).build();
+        Pose bent = straight.toBuilder().bend(-15).scale(1.3f, 0.6f).build();
+        for (Pose pose : new Pose[] {straight, bent}) {
+            BodyFrame frame = new BodyFrame(pose, 3, 4, 2);
+            BentAxis axis = frame.shape().axis();
+            for (float[] point : new float[][] {{-Legs.HIP_X, Legs.HIP_UP}, {Legs.HIP_X, Legs.HIP_UP}, {0.4f, 0.5f}, {0, 0}}) {
+                float bodyX = point[0], aboveFloor = point[1], y = CasitaGeometry.FLOOR_Y - aboveFloor;
+                TurnedExtent drawn = new TurnedExtent(), placed = new TurnedExtent(), riding = new TurnedExtent();
+                frame.enter(drawn);
+                drawn.point(axis.x(bodyX, y), axis.y(bodyX, y));
+                frame.enterScene(placed);
+                placed.point(frame.sceneX(bodyX, aboveFloor), frame.sceneY(bodyX, aboveFloor));
+                assert Math.abs(drawn.left - placed.left) < 1e-4f && Math.abs(drawn.top - placed.top) < 1e-4f
+                        : "same place: " + drawn.left + ", " + drawn.top + " and " + placed.left + ", " + placed.top;
+                frame.enter(riding);
+                frame.enterAt(riding, bodyX, y);
+                riding.point(bodyX, y);
+                assert Math.abs(drawn.left - riding.left) < 1e-4f && Math.abs(drawn.top - riding.top) < 1e-4f
+                        : "a feature sits on the bent body: " + drawn.left + ", " + drawn.top + " and " + riding.left + ", " + riding.top;
+                frame.leaveAt(riding);
+            }
         }
+        BodyFrame frame = new BodyFrame(bent, 0, 0, 1);
+        float heightScale = frame.shape().heightScale();
+        assert heightScale < 1 : "the squash bows the walls: " + heightScale;
+        TurnedExtent floor = new TurnedExtent(), tip = new TurnedExtent();
+        frame.enter(floor);
+        floor.point(0, CasitaGeometry.FLOOR_Y);
+        frame.enter(tip);
+        tip.point(0, CasitaGeometry.ROOF_TIP_Y);
+        float height = (float) Math.hypot(tip.left - floor.left, tip.top - floor.top);
+        assert Math.abs(height - BentAxis.LENGTH * 0.6f * heightScale) < 1e-4f : "the bowed house is that much lower: " + height;
         // The route puts the feet under the hips the drawing reaches up to.
         assert Legs.hipX(1, 0.7f) == Legs.hipBodyX(1) * 0.7f && Legs.hipX(-1, 1) == Legs.hipBodyX(-1) && Legs.hipBodyX(-1) == -Legs.HIP_X;
         assert Legs.liftAt(0) == 0 && Legs.liftAt(1) == Legs.STANDING_HEIGHT : "full legs lift the house to its standing height";
         boolean refused = false;
         try { Legs.hipX(0, 1); } catch (IllegalArgumentException expected) { refused = true; }
         assert refused : "a side is -1 or 1";
+    }
+
+    /** Bent, the eyes sit on the curved body where its spine carries them, each turned as far as the body turns there. */
+    static void theFaceRidesTheBend() {
+        Pose pose = Pose.NEUTRAL.toBuilder().tilt(5).bend(Pose.MAX_BEND).build();
+        TurnedExtent painter = new TurnedExtent();
+        new CasitaRenderer().draw(painter, pose, CasitaStyle.of(0xFF112233), 0, 0, 1);
+        BentAxis axis = HouseShape.of(pose).axis();
+        assert painter.ovals.size() == 2 : "two open eyes: " + painter.ovals.size();
+        for (int eye = 0; eye < 2; eye++) {
+            float x = (2 * eye - 1) * CasitaGeometry.EYE_X, y = CasitaGeometry.EYE_Y;
+            TurnedExtent expected = new TurnedExtent();
+            new BodyFrame(pose, 0, 0, 1).enter(expected);
+            expected.point(axis.x(x, y), axis.y(x, y));
+            float[] oval = painter.ovals.get(eye);
+            assert Math.abs(oval[0] - expected.left) < 1e-4f && Math.abs(oval[1] - expected.top) < 1e-4f
+                    : "eye " + eye + " on the bent body: " + oval[0] + ", " + oval[1] + " not " + expected.left + ", " + expected.top;
+            assert Math.abs(oval[2] - 5 - axis.turnDegrees(y)) < 1e-3f : "turned with the body: " + oval[2];
+        }
+        assert axis.x(CasitaGeometry.EYE_X, CasitaGeometry.EYE_Y) > CasitaGeometry.EYE_X + 0.01f : "the bend carries the face over";
+    }
+
+    /** However far the body bends either way, the thought bubbles hang off the roof and never sink into it. */
+    static void theThoughtsStayClearOfTheBentRoof() {
+        for (float bend = -Pose.MAX_BEND; bend <= Pose.MAX_BEND; bend += 2) {
+            Pose pose = Pose.NEUTRAL.toBuilder().bend(bend).thoughts(1, 0.25f).build();
+            TurnedExtent painter = new TurnedExtent();
+            new CasitaRenderer().draw(painter, pose, CasitaStyle.of(0xFF112233), 0, 0, 1);
+            float[] outline = HouseShape.of(pose).points();
+            assert painter.circles.size() == 3 : "three bubbles: " + painter.circles.size();
+            for (float[] bubble : painter.circles) assert !inside(outline, bubble[0], bubble[1]) : "bubble in the roof at bend " + bend + ": " + bubble[0] + ", " + bubble[1];
+        }
+    }
+
+    /** Whether x, y lies inside the polygon {@code outline}, as x, y pairs. */
+    private static boolean inside(float[] outline, float x, float y) {
+        boolean in = false;
+        for (int i = 0, n = outline.length / 2, j = n - 1; i < n; j = i++) {
+            float xi = outline[2 * i], yi = outline[2 * i + 1], xj = outline[2 * j], yj = outline[2 * j + 1];
+            if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
+        }
+        return in;
     }
 
     /** Upright the wheels stand on the floor; turning through a kickflip and rolled aside, the board stays in the figure's room. */
@@ -349,6 +443,10 @@ public final class CasitaRendererTest {
         // The transform maps x, y to a * x + c * y + tx, b * x + d * y + ty.
         private float a = 1, b, c, d = 1, tx, ty;
         private boolean houseDrawn;
+        /** For each oval filled: where its middle lands and how far it is turned, in degrees. */
+        final List<float[]> ovals = new ArrayList<>();
+        /** For each circle filled: where its middle lands. */
+        final List<float[]> circles = new ArrayList<>();
         public void save() { saved.push(new float[] {a, b, c, d, tx, ty}); }
         public void restore() { float[] t = saved.pop(); a = t[0]; b = t[1]; c = t[2]; d = t[3]; tx = t[4]; ty = t[5]; }
         public void translate(float dx, float dy) { tx += a * dx + c * dy; ty += b * dx + d * dy; }
@@ -370,8 +468,15 @@ public final class CasitaRendererTest {
         public void lineTo(float x, float y) { point(x, y); }
         public void quadTo(float controlX, float controlY, float x, float y) { point(controlX, controlY); point(x, y); }
         public void close() {}
-        public void fillCircle(float cx, float cy, float r, int argb) { box(cx - r, cy - r, cx + r, cy + r); }
-        public void fillOval(float l, float t, float r, float bt, int argb) { box(l, t, r, bt); }
+        public void fillCircle(float cx, float cy, float r, int argb) {
+            circles.add(new float[] {a * cx + c * cy + tx, b * cx + d * cy + ty});
+            box(cx - r, cy - r, cx + r, cy + r);
+        }
+        public void fillOval(float l, float t, float r, float bt, int argb) {
+            float x = (l + r) / 2, y = (t + bt) / 2;
+            ovals.add(new float[] {a * x + c * y + tx, b * x + d * y + ty, (float) Math.toDegrees(Math.atan2(b, a))});
+            box(l, t, r, bt);
+        }
         public void fillRoundRect(float l, float t, float r, float bt, float radius, int argb) { box(l, t, r, bt); }
         public void fillArc(float l, float t, float r, float bt, float start, float sweep, int argb) { box(l, t, r, bt); }
         public void strokeArc(float l, float t, float r, float bt, float start, float sweep, float w, int argb) { box(l - w, t - w, r + w, bt + w); }
@@ -381,12 +486,12 @@ public final class CasitaRendererTest {
         public void fillVerticalGradient(float l, float t, float r, float bt, int topArgb, int bottomArgb) {}
     }
 
-    /** Riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
-    static void skateboardActsStayInsideTheFigure() {
+    /** Somersaulting, riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
+    static void actsThatLeaveTheFloorStayInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.of(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
-        for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK}) {
+        for (Trick trick : new Trick[] {Trick.FLIP, Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK}) {
             for (ShowFrame frame : new ActStage(trick, new Random(4), 16).act()) {
                 TurnedExtent extent = new TurnedExtent();
                 renderer.draw(extent, frame.pose(), style, 0, 0, 1);
@@ -395,6 +500,44 @@ public final class CasitaRendererTest {
                         : trick + " inside up and down: " + extent.top + ", " + extent.bottom;
             }
         }
+    }
+
+    /** Wherever an act keeps the house in the figure's room standing straight, it keeps it there bent too. */
+    static void bendingActsStayWhereTheyFit() {
+        int bent = 0;
+        for (Trick trick : Trick.values()) {
+            for (ShowFrame frame : new ActStage(trick, new Random(4), 16).act()) {
+                if (frame.pose().bend() == 0) continue;
+                bent++;
+                fitsBentWhereItFitsStraight(trick.toString(), frame.pose());
+            }
+        }
+        assert bent > 100 : "the acts bend: " + bent;
+    }
+
+    /** Bending and swaying through every gesture, loud or quiet, the house stays in the figure's room where it did straight. */
+    static void gesturesBendOnlyWhereTheyFit() {
+        for (Phase phase : Phase.values()) {
+            for (float level : new float[] {0, 1}) {
+                CasitaAnimator animator = new CasitaAnimator(new Random(7));
+                for (long ms = 0; ms < 20_000; ms += 16) fitsBentWhereItFitsStraight(phase + " at " + ms, animator.poseAt(ms, phase, level, MouthDrive.VOICE_LEVEL));
+            }
+        }
+    }
+
+    /** On each side, the house in {@code pose} stays in the figure's room unless it already leaves it standing straight. */
+    private static void fitsBentWhereItFitsStraight(String what, Pose pose) {
+        float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2 + 1e-4f, top = -CasitaGeometry.FIGURE_DROP - CasitaGeometry.FIGURE_HEIGHT / 2 - 1e-4f;
+        float bottom = top + CasitaGeometry.FIGURE_HEIGHT + 2e-4f;
+        TurnedExtent curved = new TurnedExtent(), straight = new TurnedExtent();
+        CasitaRenderer renderer = new CasitaRenderer();
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
+        renderer.draw(curved, pose, style, 0, 0, 1);
+        renderer.draw(straight, pose.toBuilder().bend(0).build(), style, 0, 0, 1);
+        assert curved.left >= -halfWidth || straight.left < -halfWidth : what + " left: " + curved.left;
+        assert curved.right <= halfWidth || straight.right > halfWidth : what + " right: " + curved.right;
+        assert curved.top >= top || straight.top < top : what + " top: " + curved.top;
+        assert curved.bottom <= bottom || straight.bottom > bottom : what + " bottom: " + curved.bottom;
     }
 
     static void fitsTheFigureInsideThePadding() {
