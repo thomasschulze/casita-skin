@@ -84,7 +84,7 @@ public final class Easing {
 
     /**
      * A shake that dies away after something happened: a wave of {@code amplitude} and {@code periodSeconds} that
-     * fades out over {@code decayMs}, starting {@code afterMs} after the event; 0 before it.
+     * fades out over {@code decayMs}. It starts at the event, {@code afterMs} is the time since then; 0 before it.
      */
     static float settle(long afterMs, float amplitude, float periodSeconds, long decayMs) {
         if (afterMs <= 0) return 0;
