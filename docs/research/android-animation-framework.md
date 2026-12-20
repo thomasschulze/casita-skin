@@ -5,6 +5,9 @@ animation framework, and would that fit how Kiosk Satellite (KS) loads and hosts
 things, so six options are answered one by one. The last section, [Implications for Casita](#implications-for-casita),
 ranks what is worth taking.
 
+**Status.** The code builds item 1 of the implications: the full look is marked opaque while its backdrop is. The other
+items are not built. The rest of the note stays as written, a record of the research.
+
 Springs and flings, and AndroidX `dynamicanimation` as a source of them, are in
 [physics-based-animation.md](physics-based-animation.md) [P]. This note adds only how that library would load inside KS.
 

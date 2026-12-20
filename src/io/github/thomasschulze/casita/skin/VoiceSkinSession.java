@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import me.jxl.kiosk.plugins.OverlaySpec;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
@@ -35,6 +36,8 @@ public final class VoiceSkinSession {
     private boolean following;
     private String overlay = "hidden";
     private Look drawn;
+    /** Whether {@link #drawn} was shown as opaque. */
+    private boolean drawnOpaque;
     private String voiceState = "idle";
     private boolean satelliteEnabled = true;
     /** Counts events, so a read only applies what no newer event already said. */
@@ -94,7 +97,7 @@ public final class VoiceSkinSession {
                 return;
             case "ks.voice.appearance":
                 appearanceEvents++;
-                state.setAppearance(VoiceAppearance.from(payload));
+                applyAppearance(payload);
                 return;
             case "ks.voice.text":
                 state.setResultPanelExpected(resultPanel.onTextHeard(payload, drawn != null));
@@ -174,8 +177,13 @@ public final class VoiceSkinSession {
     private void readAppearance() {
         int current = generation, heard = appearanceEvents;
         read("getVoiceAppearance", data -> {
-            if (current == generation && heard == appearanceEvents) state.setAppearance(VoiceAppearance.from(data));
+            if (current == generation && heard == appearanceEvents) applyAppearance(data);
         });
+    }
+
+    private void applyAppearance(Map<?, ?> settings) {
+        state.setAppearance(VoiceAppearance.from(settings));
+        if (drawn != null) show(drawn);
     }
 
     private void read(String command, Consumer<Map<?, ?>> reply) {
@@ -205,14 +213,28 @@ public final class VoiceSkinSession {
     private void update() {
         state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.speechHeard()));
         Look want = selected ? Look.forOverlay(overlay) : null;
-        if (want == null) state.setResultPanelExpected(resultPanel.onOverlayGone());
-        if (want == drawn) return;
-        drawn = want;
-        if (want == null) {
-            host.hideOverlay(OVERLAY_KEY);
-            state.setLevel(0);
-        } else {
-            host.showOverlay(OVERLAY_KEY, looks.spec(want), looks.factory(want));
+        if (want != null) {
+            show(want);
+            return;
         }
+        state.setResultPanelExpected(resultPanel.onOverlayGone());
+        if (drawn == null) return;
+        drawn = null;
+        host.hideOverlay(OVERLAY_KEY);
+        state.setLevel(0);
+    }
+
+    /**
+     * Shows {@code look} unless it is on screen as it should be. Being opaque is part of the overlay, so when that
+     * changes the same look is shown again; it then swaps in place, without another entrance.
+     */
+    private void show(Look look) {
+        boolean opaque = look == Look.FULL && state.appearance().isBackdropOpaque();
+        if (look == drawn && opaque == drawnOpaque) return;
+        OverlaySpec spec = looks.spec(look, opaque);
+        if (look == drawn) spec.enter(OverlaySpec.NONE);
+        drawn = look;
+        drawnOpaque = opaque;
+        host.showOverlay(OVERLAY_KEY, spec, looks.factory(look));
     }
 }

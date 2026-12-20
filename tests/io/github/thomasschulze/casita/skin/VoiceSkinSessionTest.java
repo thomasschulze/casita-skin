@@ -52,17 +52,19 @@ public final class VoiceSkinSessionTest {
             shows++;
         }
         public void hideOverlay(String key) { overlays.remove(key); }
+        OverlaySpec shown() { return overlays.get(VoiceSkinSession.OVERLAY_KEY); }
         public void showWindow(String title, String message, String button) {}
         public void hideWindow() {}
         public void log(String message) { logs.add(message); }
         public void status(String message, boolean error) {}
     }
 
-    /** Hands out a distinct spec per look, so the test sees which look is shown. */
+    /** Hands out specs the test can tell apart: the look by its width, and whether it was asked to be opaque. */
     static final class Looks implements OverlayLooks {
-        final OverlaySpec full = OverlaySpec.fullScreen();
-        final OverlaySpec docked = OverlaySpec.at(OverlaySpec.BOTTOM);
-        public OverlaySpec spec(Look look) { return look == Look.FULL ? full : docked; }
+        public OverlaySpec spec(Look look, boolean opaque) {
+            OverlaySpec spec = look == Look.FULL ? OverlaySpec.fullScreen() : OverlaySpec.at(OverlaySpec.BOTTOM);
+            return spec.opaque(opaque).enter(OverlaySpec.FADE);
+        }
         public OverlayFactory factory(Look look) { return (context, theme) -> null; }
     }
 
@@ -75,6 +77,9 @@ public final class VoiceSkinSessionTest {
     public static void main(String[] args) {
         followsOnlyTheSkinUntilPicked();
         drawsTheLookKsAsksFor();
+        onlyAnOpaqueFullLookHidesTheDashboard();
+        showsTheLookAgainWhenItsBackdropTurnsSeeThrough();
+        anAppearanceReadLateStillCounts();
         followsTheTurnIntoPhases();
         speaksAsSoonAsTheAnswerIsAudible();
         theMicrophonesLastLevelIsNoAnswer();
@@ -127,18 +132,59 @@ public final class VoiceSkinSessionTest {
 
     static void drawsTheLookKsAsksFor() {
         Host host = new Host();
-        Looks looks = new Looks();
-        VoiceSkinSession session = picked(host, new LiveSkinState(), looks);
+        VoiceSkinSession session = picked(host, new LiveSkinState(), new Looks());
         assert host.overlays.isEmpty() : "nothing until the overlay shows";
         session.onEvent("ks.voice.overlay", map("overlay", "full"));
-        assert host.overlays.get(VoiceSkinSession.OVERLAY_KEY) == looks.full && session.drawnLook().get() == Look.FULL;
+        assert host.shown().width() == OverlaySpec.FILL && session.drawnLook().get() == Look.FULL;
         session.onEvent("ks.voice.overlay", map("overlay", "docked"));
-        assert host.overlays.get(VoiceSkinSession.OVERLAY_KEY) == looks.docked && session.drawnLook().get() == Look.DOCKED;
+        assert host.shown().width() == OverlaySpec.WRAP && session.drawnLook().get() == Look.DOCKED;
         int shows = host.shows;
         session.onEvent("ks.voice.overlay", map("overlay", "docked"));
         assert host.shows == shows : "the same look is not shown again";
         session.onEvent("ks.voice.overlay", map("overlay", "hidden"));
         assert host.overlays.isEmpty() && !session.drawnLook().isPresent();
+    }
+
+    static void onlyAnOpaqueFullLookHidesTheDashboard() {
+        Host host = new Host();
+        VoiceSkinSession session = picked(host, new LiveSkinState(), new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        assert host.shown().opaque() : "the skin's own backdrop is opaque";
+        assert host.shown().enter().equals(OverlaySpec.FADE) : "a look coming up makes its entrance";
+        session.onEvent("ks.voice.overlay", map("overlay", "docked"));
+        assert !host.shown().opaque() : "the docked card leaves the dashboard in view";
+        session.onEvent("ks.voice.overlay", map("overlay", "hidden"));
+        session.onEvent("ks.voice.appearance", map("theme", "auto", "background", 0.9, "reactive", true));
+        assert host.overlays.isEmpty() : "the appearance alone shows nothing";
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        assert !host.shown().opaque() : "the dashboard shows through";
+    }
+
+    static void showsTheLookAgainWhenItsBackdropTurnsSeeThrough() {
+        Host host = new Host();
+        VoiceSkinSession session = picked(host, new LiveSkinState(), new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        int shows = host.shows;
+        session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 1, "reactive", true));
+        assert host.shows == shows : "still opaque, so nothing to show again";
+        session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 0.5, "reactive", true));
+        assert host.shows == shows + 1 && !host.shown().opaque() : "the dashboard is needed again";
+        assert host.shown().enter().equals(OverlaySpec.NONE) : "it swaps in place, without another entrance";
+        session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 0.4, "reactive", true));
+        assert host.shows == shows + 1 : "still see-through";
+        session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 1, "reactive", true));
+        assert host.shows == shows + 2 && host.shown().opaque();
+        session.onEvent("ks.voice.overlay", map("overlay", "docked"));
+        session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 0.5, "reactive", true));
+        assert host.shows == shows + 3 : "docked, the backdrop does not matter";
+    }
+
+    static void anAppearanceReadLateStillCounts() {
+        Host host = new Host();
+        VoiceSkinSession session = picked(host, new LiveSkinState(), new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        host.reads.get("getVoiceAppearance").onResult(true, map("theme", "auto", "background", 0.5, "reactive", true), null);
+        assert !host.shown().opaque() : "the read came after the look, which was shown as opaque";
     }
 
     static void followsTheTurnIntoPhases() {

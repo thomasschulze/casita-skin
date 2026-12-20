@@ -31,13 +31,14 @@ public final class CasitaOverlayLooks implements OverlayLooks {
         this.frames = frames;
     }
 
-    @Override public OverlaySpec spec(Look look) {
+    @Override public OverlaySpec spec(Look look, boolean opaque) {
         if (look == Look.DOCKED) {
             OverlaySpec spec = OverlaySpec.at(OverlaySpec.BOTTOM).inset(DOCKED_INSET).size(DOCKED_SIZE, DOCKED_SIZE)
                     .onTop(true).touchable(false).closeOnBack(false);
             return animated(spec, OverlaySpec.SLIDE, 250);
         }
-        return animated(OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false), OverlaySpec.FADE, 300);
+        OverlaySpec spec = OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false);
+        return animated(hiding(spec, opaque), OverlaySpec.FADE, 300);
     }
 
     @Override public OverlayFactory factory(Look look) {
@@ -50,6 +51,18 @@ public final class CasitaOverlayLooks implements OverlayLooks {
                 ((CasitaSkinView) view).setKsTheme(theme);
             }
         };
+    }
+
+    /**
+     * An opaque look lets KS stop drawing the dashboard under it, which can keep the animation smoother on a slow
+     * tablet. That came with Kiosk Satellite 2026.12.27; older hosts go on drawing the dashboard.
+     */
+    private static OverlaySpec hiding(OverlaySpec spec, boolean opaque) {
+        try {
+            return spec.opaque(opaque);
+        } catch (LinkageError olderHost) {
+            return spec;
+        }
     }
 
     /** Transitions came with native overlays' later releases; older hosts show and hide at once. */

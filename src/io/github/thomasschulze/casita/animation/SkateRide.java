@@ -91,7 +91,7 @@ final class SkateRide {
         pose.offset(pose.offsetX() + x(ms), pose.offsetY() - lift);
     }
 
-    /** 1 while it rolls out and back, easing in and out. */
+    /** 1 while it rolls to either side and back to the middle, easing in and out. */
     float cruising(long ms) { return Easing.window(ms - RIDE_AT_MS, rideMs, 300, 300); }
 
     /** 1 from the crouch for the trick until the landing. */

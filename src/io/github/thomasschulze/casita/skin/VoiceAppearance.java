@@ -40,6 +40,9 @@ public final class VoiceAppearance {
         return background == null ? DEFAULT_BACKDROP_OPACITY : Easing.clamp01(background);
     }
 
+    /** Whether nothing under the full screen backdrop shows through. */
+    boolean isBackdropOpaque() { return backdropOpacity() >= 1; }
+
     /** The voice level drives the mouth, unless Reactive activity bar is off: KS then sends no level, so it babbles. */
     public MouthDrive mouthDrive() { return reactive ? MouthDrive.VOICE_LEVEL : MouthDrive.BABBLE; }
 }

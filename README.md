@@ -270,6 +270,11 @@ Casita also follows **Voice Satellite > Appearance**: *Theme* (Auto, Light, Dark
 full-screen background; the skin's default is opaque, as with Voice Only), *Overlay mode* (full screen or docked) and
 *Reactive activity bar*. *Text size* plays no part because the skin shows no text.
 
+In full screen with *Background* at 100 % or the skin's default, Kiosk Satellite 2026.12.27 and newer stop drawing the
+dashboard under Casita once it has faded in, which can make the animation smoother on slow tablets. The dashboard stays
+loaded and is back as Casita fades out. With a lower *Background*, in the docked look and on older versions, it is drawn
+all along.
+
 Select the skin under **Voice Satellite > Appearance > Skin for assistant 1** (or 2): Casita is listed there after the
 built-in skins. **Preview** shows it for five seconds.
 
