@@ -5,9 +5,8 @@ import io.github.thomasschulze.casita.animation.Easing;
 
 /**
  * The soft light on the house: where it comes from, its color, how strong it is, how bright the scene is and what color
- * fills the side away from it. It tints the house's color (see {@link LightTint}), gives the house a thin rim of light
- * on its side (see {@link RimLight}) and shades its body lighter toward it and cooler away from it (see {@link
- * Shading}). Immutable.
+ * fills the side away from it. It tints the house's color (see {@link LightTint}) and shades its body lighter toward it
+ * and darker and cooler away from it (see {@link Shading}). Immutable.
  */
 final class HouseLight {
     /** A warm white, the light of a clear day. */
@@ -34,7 +33,7 @@ final class HouseLight {
 
     /**
      * A light that comes from {@code dx}, {@code dy} (on screen, y down; any length but 0) as seen from the house, of
-     * {@code color}, lighting the rim {@code strength} of the way from the house's color to its own, 0 to 1, in a scene as
+     * {@code color}, shading the house as a light {@code strength} strong (0 to 1, see {@link Shading}), in a scene as
      * bright as a clear day, its far side filled by white light, which leaves it the lit color.
      */
     static HouseLight toward(float dx, float dy, int color, float strength) {
@@ -55,13 +54,10 @@ final class HouseLight {
     float towardX() { return towardX; }
     float towardY() { return towardY; }
 
-    /** The color of the rim on a house that shows {@code body} in this light. */
-    int rimColor(int body) { return Colors.mix(body, color, strength); }
-
     /** The light's own color, for the tests. */
     int color() { return color; }
 
-    /** How strong the light is, 0 to 1: how far it lights the rim toward its color, and how far it shades the body. */
+    /** How strong the light is, 0 to 1: how far it shades the body. */
     float strength() { return strength; }
 
     /** How bright the scene is, 0 to 1: 1 by a clear day and in the voice skin, less by night and under clouds. */

@@ -8,7 +8,7 @@ import java.util.Map;
  * The house's outline in a pose: its roof's tip where the roof drag puts it (see {@link Pose#roofDragX()}), its walls
  * bowed by a squash (see {@link WallBulge}) and its body bent along its spine (see {@link Pose#bend()}, {@link
  * BentAxis}). Each moves in small steps up to its cap, about 1.5 px on a large screen for the tip, so a motion meets the
- * same shapes again and each is made once: Android's path cache, which works on whole outlines, and the rim's crescents
+ * same shapes again and each is made once: Android's path cache, which works on whole outlines, and the shading's ends
  * keep working. Without drag, bend or bow it is the resting {@link CasitaGeometry#HOUSE} itself, always kept; of the
  * others the last {@link #KEPT} drawn are kept, so a kiosk that shows the house for weeks does not gather them without
  * end. Immutable; {@link #of} is for the main thread only.

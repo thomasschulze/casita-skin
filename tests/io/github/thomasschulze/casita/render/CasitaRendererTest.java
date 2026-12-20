@@ -61,7 +61,7 @@ public final class CasitaRendererTest {
         theThoughtsStayClearOfTheBentRoof();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
-        aFlatHouseIsFilledOnceAndALitOneGetsItsRim();
+        aFlatHouseIsFilledOnceAndALitOneIsShaded();
         theLightTintsTheLegsAndAccentsButNotTheFace();
         mixesColors();
         System.out.println("CasitaRendererTest passed");
@@ -86,8 +86,8 @@ public final class CasitaRendererTest {
         assert flat.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(style.bodyColorAt(0)))) && flat.calls.contains("circle FFE94F37") : "flat: " + flat.calls;
     }
 
-    /** Without a soft light the body is one fill, as it always was; with one, it is shaded and the rim goes over it in the light's color. */
-    static void aFlatHouseIsFilledOnceAndALitOneGetsItsRim() {
+    /** Without a soft light the body is one fill, as it always was; with one, it is one shaded fill in the light's tint. */
+    static void aFlatHouseIsFilledOnceAndALitOneIsShaded() {
         CasitaStyle flat = CasitaStyle.of(0xFF112233);
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
         HouseLight light = HouseLight.toward(1, -1, 0xFFFFEEDD, 0.5f);
@@ -99,7 +99,7 @@ public final class CasitaRendererTest {
         int lit = LightTint.lit(0xFF112233, light);
         assert recorder.calls.get(0).equals("shaded " + Recorder.hex(Colors.mix(lit, 0xFFFFFFFF, Shading.depth(light))) + " "
                 + Recorder.hex(Shading.farColor(lit, light))) : "the shaded body first, tinted by the light: " + recorder.calls.get(0);
-        assert recorder.calls.get(1).equals("outline " + Recorder.hex(light.rimColor(lit))) : "then the rim: " + recorder.calls.get(1);
+        assert !recorder.calls.get(1).startsWith("outline") : "and no rim over it: " + recorder.calls.get(1);
         assert !flat.withSoftLight(true).withSoftLight(false).hasSoftLight() && flat.withSoftLight(false) == flat;
     }
 

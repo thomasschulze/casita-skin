@@ -6,7 +6,7 @@ import io.github.thomasschulze.casita.animation.Pose;
 public final class SoftLightTest {
     public static void main(String[] args) {
         followsTheLightThroughTheLeanAndSquash();
-        shadesTheBodyThenLaysTheRim();
+        shadesTheBodyAndLaysNoRim();
         aFlatBodyIsFilledPlain();
         System.out.println("SoftLightTest passed");
     }
@@ -22,12 +22,11 @@ public final class SoftLightTest {
         assert SoftLight.degreesInBody(body(Pose.NEUTRAL.toBuilder().scale(0, 0).build()), right) == -1;
     }
 
-    static void shadesTheBodyThenLaysTheRim() {
+    /** The tint and the shading are the light; nothing is laid over the body. */
+    static void shadesTheBodyAndLaysNoRim() {
         CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
         new SoftLight().fill(recorder, body(Pose.NEUTRAL), 0xFF336699, HouseLight.TOP_RIGHT);
-        assert recorder.calls.size() == 2 : recorder.calls;
-        assert recorder.calls.get(0).startsWith("shaded ") : "the shading first: " + recorder.calls;
-        assert recorder.calls.get(1).equals("outline " + CasitaRendererTest.Recorder.hex(HouseLight.TOP_RIGHT.rimColor(0xFF336699))) : "then the rim";
+        assert recorder.calls.size() == 1 && recorder.calls.get(0).startsWith("shaded ") : "one shaded fill: " + recorder.calls;
     }
 
     /** Squeezed flat, the body has no direction to be lit from: one plain fill, as without a soft light. */

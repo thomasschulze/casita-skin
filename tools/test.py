@@ -40,7 +40,6 @@ tests = [
     'io.github.thomasschulze.casita.animation.SkyBodyMotionTest',
     'io.github.thomasschulze.casita.animation.SunPositionTest',
     'io.github.thomasschulze.casita.render.CasitaRendererTest',
-    'io.github.thomasschulze.casita.render.RimLightTest',
     'io.github.thomasschulze.casita.render.ShadingTest',
     'io.github.thomasschulze.casita.render.LightTintTest',
     'io.github.thomasschulze.casita.render.HouseShapeTest',

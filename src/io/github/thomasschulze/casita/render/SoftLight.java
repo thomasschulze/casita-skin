@@ -2,17 +2,16 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * Fills the house's body in a {@link HouseLight}: first the {@link Shading} across the whole body, then the
- * {@link RimLight rim} over it on the side the light comes from. Both follow the light's direction in the body in whole
- * degrees, so what they draw for a direction can be made once and kept. Main thread only.
+ * Fills the house's body in a {@link HouseLight}: its color, already tinted by the light (see {@link LightTint#lit}),
+ * shaded across the whole body (see {@link Shading}) along the light's direction in the body, in whole degrees, so
+ * what is drawn for a direction can be made once and kept. Main thread only.
  */
 final class SoftLight {
     private final Shading shading = new Shading();
-    private final RimLight rim = new RimLight();
 
     /**
-     * Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), showing {@code body} in the light (see {@link LightTint#lit}) and lit by
-     * {@code light}.
+     * Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), showing {@code body} in the light and
+     * lit by {@code light}.
      */
     void fill(Painter painter, BodyFrame frame, int body, HouseLight light) {
         HouseShape shape = frame.shape();
@@ -22,7 +21,6 @@ final class SoftLight {
             return;
         }
         shading.fill(painter, degrees, body, light, shape);
-        rim.lay(painter, degrees, body, light, shape);
     }
 
     /**

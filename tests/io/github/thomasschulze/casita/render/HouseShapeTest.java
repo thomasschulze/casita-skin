@@ -13,7 +13,6 @@ public class HouseShapeTest {
         atRestItIsTheRestingHouse();
         theTipMovesInStepsUpToItsCap();
         onlyTheRoofMovesWhenDragged();
-        theRimFollowsTheDraggedRoof();
         bendsInStepsUpToItsCap();
         aBentOrBowedHouseKeepsItsAreaAndItsFloor();
         aBentHouseStaysOneClosedOutline();
@@ -60,11 +59,6 @@ public class HouseShapeTest {
         float highest = Float.MAX_VALUE, highestX = 0;
         for (int i = 0; i < moved.length; i += 2) if (moved[i + 1] < highest) { highest = moved[i + 1]; highestX = moved[i]; }
         assert highest > CasitaGeometry.ROOF_TIP_Y + 0.02f && highestX > 0.01f : "the tip moved right and down: " + highestX + ", " + highest;
-    }
-
-    static void theRimFollowsTheDraggedRoof() {
-        float[] rest = RimLight.crescent(315), moved = RimLight.crescent(dragged(-0.03f, 0).points(), 315);
-        assert rest.length != moved.length || !Arrays.equals(rest, moved) : "a dragged roof has its own rim";
     }
 
     static void bendsInStepsUpToItsCap() {

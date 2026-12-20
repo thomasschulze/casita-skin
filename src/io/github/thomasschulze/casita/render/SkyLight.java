@@ -18,7 +18,7 @@ final class SkyLight {
     static final int MOONLIGHT = 0xFFDCE6FF;
     /** The soft, neutral light of an overcast sky. */
     static final int OVERCAST = 0xFFE4E8EE;
-    /** How strong the light is by a clear day and a clear night: how bright its rim is and how far it shades. */
+    /** How strong the light is by a clear day and a clear night: how far it shades. */
     static final float DAY_STRENGTH = 0.55f, NIGHT_STRENGTH = 0.35f;
     /** How bright the scene is by a clear night, and how much of that an overcast sky leaves, against a clear day's 1. */
     static final float NIGHT_EXPOSURE = 0.6f, OVERCAST_EXPOSURE = 0.82f;

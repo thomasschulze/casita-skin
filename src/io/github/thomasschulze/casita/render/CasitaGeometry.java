@@ -37,7 +37,7 @@ final class CasitaGeometry {
 
     /**
      * Points along the house's outline, in order around it, as x, y pairs: eight along each rounded corner and at most
-     * {@link #POINT_STEP} apart along the edges, close enough that the rim ends near where an edge turns away.
+     * {@link #POINT_STEP} apart along the edges, close enough to find where the shading's blend starts and ends on a bent house.
      */
     static final float[] HOUSE_POINTS = points(HOUSE);
 
