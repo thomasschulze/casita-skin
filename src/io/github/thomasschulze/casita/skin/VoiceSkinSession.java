@@ -142,18 +142,22 @@ public final class VoiceSkinSession {
             forgetTurn();
             return;
         }
-        readVoiceState();
+        // The appearance may have changed while another skin was picked. Forgotten only now, as a look still fading out
+        // draws with it; read first, as a look that is up already needs it.
+        state.setAppearance(VoiceAppearance.DEFAULT);
         readAppearance();
+        readVoiceState();
     }
 
     /**
      * Forgets the overlay and the turn once their events are no longer followed, so picking the skin again waits for
      * a fresh read or event instead of showing what was true back then. Counts as an event, so an older read that is
-     * still on its way does not bring them back.
+     * still on its way does not bring them back, nor an old appearance.
      */
     private void forgetTurn() {
         overlayEvents++;
         stateEvents++;
+        appearanceEvents++;
         overlay = "hidden";
         voiceState = "idle";
         onset.reset();

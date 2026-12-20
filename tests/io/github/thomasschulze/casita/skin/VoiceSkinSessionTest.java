@@ -95,6 +95,7 @@ public final class VoiceSkinSessionTest {
         sleepsWhileVoiceSatelliteIsOff();
         stepsAsideWhenAnotherSkinIsPicked();
         pickedAgainWaitsForTheOverlay();
+        pickedAgainForgetsTheOldBackground();
         olderHostsNeverDraw();
         stepsAsideForAResultPanel();
         theResultPanelStaysUntilTheOverlayHides();
@@ -536,6 +537,22 @@ public final class VoiceSkinSessionTest {
         session.onEvent("ks.voice.skin", map("selected", true));
         session.onEvent("ks.voice.overlay", map("overlay", "full"));
         assert session.drawnLook().get() == Look.FULL && !state.isResultPanelExpected() : "picked again, it starts in place";
+    }
+
+    /** Background may have changed while another skin was picked; a look once see-through would stay so on screen. */
+    static void pickedAgainForgetsTheOldBackground() {
+        Host host = new Host();
+        LiveSkinState state = new LiveSkinState();
+        VoiceSkinSession session = picked(host, state, new Looks());
+        PluginHost.CommandCallback oldRead = host.reads.get("getVoiceAppearance");
+        session.onEvent("ks.voice.appearance", map("theme", "auto", "background", 0.5, "reactive", true));
+        session.onEvent("ks.voice.skin", map("selected", false));
+        assert state.appearance().backdropOpacity() == 0.5f : "a look fading out keeps its appearance";
+        session.onEvent("ks.voice.skin", map("selected", true));
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        oldRead.onResult(true, map("theme", "auto", "background", 0.5, "reactive", true), null);
+        host.reads.get("getVoiceAppearance").onResult(true, map("theme", "auto", "background", 1, "reactive", true), null);
+        assert host.shown().opaque() : "Background is at 100 % by now";
     }
 
     static void pickedAgainWaitsForTheOverlay() {
