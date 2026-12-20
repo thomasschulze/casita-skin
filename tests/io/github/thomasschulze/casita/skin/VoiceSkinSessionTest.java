@@ -84,6 +84,7 @@ public final class VoiceSkinSessionTest {
         drawsTheLookKsAsksFor();
         onlyAnOpaqueFullLookHidesTheDashboard();
         showsTheLookAgainWhenItsBackdropTurnsSeeThrough();
+        aLookOnceSeeThroughStaysSoWhileOnScreen();
         theViewIsAsOpaqueAsItsOverlay();
         anAppearanceReadLateStillCounts();
         followsTheTurnIntoPhases();
@@ -178,11 +179,27 @@ public final class VoiceSkinSessionTest {
         assert host.shown().enter().equals(OverlaySpec.NONE) : "it swaps in place, without another entrance";
         session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 0.4, "reactive", true));
         assert host.shows == shows + 1 : "still see-through";
-        session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 1, "reactive", true));
-        assert host.shows == shows + 2 && host.shown().opaque();
         session.onEvent("ks.voice.overlay", map("overlay", "docked"));
+        session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 1, "reactive", true));
         session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 0.5, "reactive", true));
-        assert host.shows == shows + 3 : "docked, the backdrop does not matter";
+        assert host.shows == shows + 2 : "docked, the backdrop does not matter";
+    }
+
+    /** KS stops a plugin that changes its overlays more than eight times a second, which a slider could bring about. */
+    static void aLookOnceSeeThroughStaysSoWhileOnScreen() {
+        Host host = new Host();
+        VoiceSkinSession session = picked(host, new LiveSkinState(), new Looks());
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        int shows = host.shows;
+        for (int i = 0; i < 20; i++) {
+            session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 0.99, "reactive", true));
+            session.onEvent("ks.voice.appearance", map("theme", "dark", "background", 1, "reactive", true));
+        }
+        assert host.shows == shows + 1 : "shown again once, not at every crossing, but " + (host.shows - shows);
+        assert !host.shown().opaque();
+        session.onEvent("ks.voice.overlay", map("overlay", "hidden"));
+        session.onEvent("ks.voice.overlay", map("overlay", "full"));
+        assert host.shown().opaque() : "coming up again, it hides the dashboard again";
     }
 
     /** KS draws nothing under an opaque overlay, so its view must not turn see-through before another takes over. */

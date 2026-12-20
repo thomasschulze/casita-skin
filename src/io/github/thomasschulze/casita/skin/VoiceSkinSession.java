@@ -225,12 +225,14 @@ public final class VoiceSkinSession {
     }
 
     /**
-     * Shows {@code look} unless it is on screen as it should be. Being opaque is part of the overlay, so when that
-     * changes the same look is shown again; it then swaps in place, without another entrance.
+     * Shows {@code look} unless it is on screen already. Being opaque is part of the overlay, so a look that turns
+     * see-through is shown again; it then swaps in place, without another entrance. It is not shown again to turn
+     * opaque: a see-through view draws an opaque backdrop just as well, and KS stops a plugin that changes its
+     * overlays more than eight times a second, as a Background moving back and forth across 100 % otherwise could.
      */
     private void show(Look look) {
         boolean opaque = look == Look.FULL && state.appearance().isBackdropOpaque();
-        if (look == drawn && opaque == drawnOpaque) return;
+        if (look == drawn && (opaque || !drawnOpaque)) return;
         OverlaySpec spec = looks.spec(look, opaque);
         if (look == drawn) spec.enter(OverlaySpec.NONE);
         drawn = look;

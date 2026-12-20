@@ -273,7 +273,8 @@ full-screen background; the skin's default is opaque, as with Voice Only), *Over
 In full screen with *Background* at 100 % or the skin's default, Kiosk Satellite 2026.12.27 and newer stop drawing the
 dashboard under Casita once it has faded in, which can make the animation smoother on slow tablets. The dashboard stays
 loaded and is back as Casita fades out. With a lower *Background*, in the docked look and on older versions, it is drawn
-all along.
+all along. Lowering *Background* while Casita is on screen brings the dashboard back at once; raising it to 100 % again
+takes the dashboard away only the next time Casita comes up or switches to full screen.
 
 Select the skin under **Voice Satellite > Appearance > Skin for assistant 1** (or 2): Casita is listed there after the
 built-in skins. **Preview** shows it for five seconds.
