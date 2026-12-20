@@ -8,10 +8,10 @@ drawn entirely in code. README.md is the user-facing spec; read the relevant sec
 - `python3 tools/test.py` – the full suite: every Java test, then the Python tests of the tools. Needs a JDK and an
   Android platform.
 - `python3 tools/lint.py` – Checkstyle over our Java, Ruff over our Python. Needs Java 21 and
-  `pip install -r requirements-lint.txt`; the first run downloads Checkstyle. Rules: `config/checkstyle/`, `ruff.toml`.
+  `pip install -r requirements-lint.txt`; the first run downloads Checkstyle.
 - `python3 tools/build.py` – packages `dist/casita-skin-<version>.zip` for a local check. Also needs build-tools.
-- `python3 tools/render_preview.py` – draws the figure with a JDK and Pillow alone. Run it through `/preview`, which
-  says how to read the pictures; `/preview compare` proves a change left every picture identical.
+- `python3 tools/render_preview.py` – draws the figure with a JDK and Pillow alone. Run it through the `preview`
+  skill.
 
 The scripts find the Android SDK under `ANDROID_HOME`, else `~/android-sdk`.
 
@@ -38,7 +38,9 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 
 ## Code
 
-- **Java 8** language and library everywhere: no `var`, records, switch expressions, `List.of`, text blocks.
+- **Java 8 on Android 7.** Write the Java 8 language and only library classes that API 24 (`minAndroidSdk`) has.
+  `--release 8` rejects newer Java, but nothing rejects a class Android added later, such as `java.util.Base64`
+  (API 26).
 - **Layers.** `animation/` and `render/` are plain Java, so the preview can compile them alone; they draw through the
   `Painter` interface. `android/` is the only package that imports `android.*`. `skin/` and `screensaver/` reach the app
   through the SDK interfaces in `me.jxl.kiosk.plugins`. `CasitaPlugin` only wires parts together.
@@ -46,12 +48,11 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
   `src/` uses `java.util` alone. The lint enforces all this, for imports only.
 - **`sdk/` is vendored**, byte for byte from KS (`tools/check-sdk.py`); a hook blocks edits to it. SDK changes go
   upstream. Another hook compiles `animation/` and `render/` for Java 8 after each edit and reports errors at once.
-- **Tests are plain `main` methods with `assert`**, no JUnit. Add each new test class to the `tests` list in
-  `tools/test.py`, or it silently never runs.
+- **Tests are plain `main` methods with `assert`**, no JUnit. Add each new test, a Java class or a `tools/test_*.py`
+  script, to its list in `tools/test.py`, or it silently never runs.
 - **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.gif`) come from `render_preview.py`; regenerate them
   there. `assets/` ships in the package, `docs/` stays out.
 - Classes are small, single-purpose and named for what they are (`StepAside`, `SunFeed`, `WeatherTint`).
-- Every Java file starts with `// SPDX-License-Identifier: Apache-2.0`.
 
 ## Texts
 
@@ -75,11 +76,8 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 ## Workflow
 
 - **Build a feature in this order**: design it with the `Plan` agent when it adds or reshapes a class, write each test
-  before its code, run `simplify` on the changed code, run `tools/lint.py` and `tools/test.py`, commit, run
-  `code-review` on the session's commits, and commit any fixes on top.
-- **Use Claude Code's built-in tooling** beside the project's own: `Plan`, `simplify` and `code-review` are the built-in
-  ones.
-- **GitHub goes through `gh api` (REST)**: cloud sessions refuse `gh issue`, `gh pr` and GraphQL.
+  before its code, run the built-in `simplify` on the changed code, run `tools/lint.py` and `tools/test.py` until both
+  are green, commit, run the built-in `code-review` on the session's commits, and commit any fixes on top.
 - **Commit title**: short summary, e.g. `Screensaver: Ollie on a skateboard`, with the new version in parentheses only
   on the commit that raises it. The body explains the behaviour in prose.
 

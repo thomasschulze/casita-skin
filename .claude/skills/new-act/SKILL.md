@@ -91,5 +91,6 @@ every list.
    `new-acts-frames/` (the new act) and `screensaver-frames/` (the random choice now includes it). Find the cause of any
    other difference before committing.
 
-Then finish as `CLAUDE.md` describes under "Workflow", with the commit title `Screensaver: <Title>`. The body
-says what the house does, names the new switch `act<Name>` (on by default) and what the tests measure.
+Then finish with `CLAUDE.md`'s "Workflow" order from `simplify` on (step 1 was the design, step 2 the tests), with
+the commit title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by
+default) and what the tests measure.
