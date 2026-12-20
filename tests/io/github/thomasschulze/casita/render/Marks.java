@@ -123,6 +123,11 @@ final class Marks implements Painter {
         cost.fillOutlineGradient(outline, fromX, fromY, fromArgb, toX, toY, toArgb);
         outline("shaded", outline, fromArgb);
     }
+    @Override
+    public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+        cost.fillOutlineGradient(outline, fromX, fromY, toX, toY, argbs, shares);
+        outline("shaded", outline, argbs[0]);
+    }
     private void outline(String kind, Outline outline, int argb) {
         float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
         float[] points = outline.points(4, Float.MAX_VALUE);

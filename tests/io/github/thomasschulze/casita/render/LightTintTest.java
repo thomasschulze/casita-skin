@@ -12,6 +12,7 @@ public final class LightTintTest {
         theLightsHueMovesTheColorOnlySoFar();
         theLightsColorSetsTheHueNotTheBrightness();
         theShadowSideTakesTheFillsCoolColor();
+        underTheSheenACoolColorKeepsItsOwnHue();
         System.out.println("LightTintTest passed");
     }
 
@@ -79,6 +80,28 @@ public final class LightTintTest {
         assert blue(shadow) / (float) blue(body) > red(shadow) / (float) Math.max(1, red(body)) - 1e-3f : "cooler: " + Integer.toHexString(shadow);
         assert shadow != body;
     }
+
+    /**
+     * The sheen carries a low sun's warmth to a blue, so its orange light no longer turns the whole house teal; a red or
+     * a yellow glows in that light as before, and the scene dims either.
+     */
+    static void underTheSheenACoolColorKeepsItsOwnHue() {
+        HouseLight plain = sunset(0), sheen = sunset(1);
+        int blue = CasitaStyle.DEFAULT_BODY_COLOR, lit = LightTint.lit(blue, sheen);
+        assert Math.abs(blue(lit) / (float) green(lit) - blue(blue) / (float) green(blue)) < 0.05f && red(lit) < red(blue) + 8 : "its own blue: " + Integer.toHexString(lit);
+        assert Math.abs(Colors.luminance(lit) - 0.85f * Colors.luminance(blue)) < 0.02f : "as dim as the scene: " + Integer.toHexString(lit);
+        assert blue(LightTint.lit(blue, plain)) < green(LightTint.lit(blue, plain)) : "and teal without the sheen";
+        for (int warm : new int[] {RED, 0xFFF4C430}) {
+            assert apart(LightTint.lit(warm, sheen), LightTint.lit(warm, plain)) <= 6 : "glowing as before: " + Integer.toHexString(warm);
+        }
+        HouseLight half = sunset(0.5f);
+        int between = LightTint.lit(blue, half), teal = LightTint.lit(blue, plain);
+        assert apart(between, teal) > 10 && apart(between, lit) > 10 : "half way with half a sheen";
+    }
+
+    private static HouseLight sunset(float sheen) { return HouseLight.toward(1, -1, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, 0xFFFDC070, sheen); }
+
+    private static int apart(int a, int b) { return Math.abs(red(a) - red(b)) + Math.abs(green(a) - green(b)) + Math.abs(blue(a) - blue(b)); }
 
     /** The moon's light from the top right, in a scene {@code exposure} bright, the night sky filling its shade. */
     static HouseLight moonlight(float exposure) {

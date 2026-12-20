@@ -10,7 +10,9 @@ import io.github.thomasschulze.casita.animation.Easing;
  * it, by night and under clouds. The side away from the light leans toward the color the light that fills it gives it
  * ({@link HouseLight#fill()}), the sky's. Two caps keep the color a person chose for the house recognizable:
  * the light's hue takes no channel below {@link #TINT_FLOOR} of what it was, and the house stays at least
- * {@link #MIN_LUMINANCE} as bright as its own color. Stateless.
+ * {@link #MIN_LUMINANCE} as bright as its own color. Under a low sun's sheen ({@link HouseLight#sheen()}), which carries
+ * the light's warmth onto the lit side, a color with little red ({@link #redless}) takes that much less of the light's
+ * hue, so the orange light does not turn a blue house teal underneath the gold. Stateless.
  */
 final class LightTint {
     /** How much of the light's hue colors the house; the rest of the light is white. */
@@ -21,6 +23,8 @@ final class LightTint {
     static final float MIN_LUMINANCE = 0.72f;
     /** How far the side away from the light moves toward the fill light's color. */
     static final float FILL_SHARE = 0.35f;
+    /** How much more than its share of missing red counts in {@link #redless}, so a blue with a little red still counts fully. */
+    private static final float REDLESS_GAIN = 1.25f;
 
     private LightTint() {}
 
@@ -28,16 +32,26 @@ final class LightTint {
     static int lit(int body, HouseLight light) {
         int color = light.color();
         float luminance = Colors.luminance(color), exposure = light.exposure();
-        int lit = Colors.scaled(body, tint(color, 16, luminance) * exposure, tint(color, 8, luminance) * exposure,
-                tint(color, 0, luminance) * exposure);
+        float share = TINT_SHARE * (1 - light.sheen() * redless(body));
+        int lit = Colors.scaled(body, tint(color, 16, luminance, share) * exposure, tint(color, 8, luminance, share) * exposure,
+                tint(color, 0, luminance, share) * exposure);
         float floor = MIN_LUMINANCE * Colors.luminance(body), seen = Colors.luminance(lit);
         return seen < floor && seen > 0 ? Colors.scaled(lit, floor / seen) : lit;
     }
 
     /** How much of one channel of the body, at {@code shift} in its ARGB, the light of {@code color} lets through. */
-    private static float tint(int color, int shift, float luminance) {
+    private static float tint(int color, int shift, float luminance, float share) {
         float hue = luminance > 0 ? ((color >>> shift) & 0xFF) / 255f / luminance : 1;
-        return Math.max(TINT_FLOOR, Easing.mix(1, hue, TINT_SHARE));
+        return Math.max(TINT_FLOOR, Easing.mix(1, hue, share));
+    }
+
+    /**
+     * How little red {@code argb} has against its brightest channel, 0 to 1: 0 for a red, orange, yellow, grey or white,
+     * which a low sun's red light warms, and 1 for a blue or green with hardly any red, which it would only grey.
+     */
+    static float redless(int argb) {
+        int red = (argb >>> 16) & 0xFF, brightest = Math.max(red, Math.max((argb >>> 8) & 0xFF, argb & 0xFF));
+        return brightest == 0 ? 0 : Math.min(1, REDLESS_GAIN * (1 - red / (float) brightest));
     }
 
     /** The shade of {@code lit}, the house's color in {@code light}, on its side away from the light. */

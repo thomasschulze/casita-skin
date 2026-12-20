@@ -4,9 +4,10 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 
 /**
- * The night's crescent moon, a ball in a cool halo: its limb toward the house brightly lit and shading softly to silver
- * blue, three gentle maria on it, and earthshine on the dark part, which is a disc of its own, so no star shines through. As it
- * moves, it rocks a little one way and back and swells a little. Clouds, fog or rain dim it like the stars. Immutable.
+ * The night's crescent moon, a ball in a faint cream glow: its limb toward the house a light warm cream shading softly to
+ * honey, three gentle grey-beige maria on it, and a cool earthshine on the dark part, which is a disc of its own, so no star
+ * shines through. As it moves, it rocks a little one way and back and swells a little. Clouds, fog or rain dim it like
+ * the stars. Immutable.
  */
 final class Moon {
     /** How far the crescent rocks at a full swing, in degrees. */
@@ -30,8 +31,8 @@ final class Moon {
     /** The maria: x and y from the moon's middle with its lit limb to the right, and radius, in disc radii. */
     private static final float[][] MARIA = {{0.72f, -0.3f, 0.17f}, {0.7f, 0.12f, 0.24f}, {0.36f, 0.72f, 0.14f}};
     private static final float MARIA_OPACITY = 0.5f;
-    /** How far the halo and the glow within it reach, in disc radii, and how strong they are. */
-    private static final float HALO = 5.5f, HALO_OPACITY = 0.2f, GLOW = 2.1f, GLOW_OPACITY = 0.34f;
+    /** How far the halo and the glow within it reach, in disc radii, and how strong: faint, with the rose in {@link NightPalette#MOON_HALO}, so the night stays blue. */
+    private static final float HALO = 5.5f, HALO_OPACITY = 0.12f, GLOW = 2.1f, GLOW_OPACITY = 0.26f;
 
     /**
      * Draws the moon in its place.

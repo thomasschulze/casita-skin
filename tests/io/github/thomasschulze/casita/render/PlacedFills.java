@@ -102,6 +102,10 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
         super.fillVerticalGradient(left, top, right, bottom, argbs, shares);
         add(Kind.GRADIENT, new float[] {left, top, right, top, right, bottom, left, bottom}, argbs[0], argbs[argbs.length - 1]);
     }
+    @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+        super.fillOutlineGradient(outline, fromX, fromY, toX, toY, argbs, shares);
+        add(Kind.SHADED, outline.points(8, Float.MAX_VALUE), argbs[0], argbs[argbs.length - 1]);
+    }
     @Override public void fillCircle(float cx, float cy, float radius, int argb) {
         super.fillCircle(cx, cy, radius, argb);
         add(Kind.CIRCLE, disc(cx, cy, radius), argb, argb);

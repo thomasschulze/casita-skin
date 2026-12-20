@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Easing;
+
 /**
  * Fills the house's body in a {@link HouseLight}: across the whole body its color, already tinted by the light, grows
  * a little lighter toward the light and, away from it, leans toward the fill light's color ({@link LightTint#shadow})
  * and grows a little darker, so it works for any color the house is painted, the sleeping grey too. The blend runs
  * straight across the body along the light's direction in it, from the body's farthest point toward the light to its
  * farthest point away from it, so it leans and squashes with the house. How far it lightens and darkens follows the
- * light's strength: fully by the light of a clear day, less by night and under clouds, never more. Main thread only.
+ * light's strength: fully by the light of a clear day, less by night and under clouds, never more.
+ *
+ * <p>A low sun lays a golden sheen over the lit side in the same fill ({@link HouseLight#sheen()}): from the far point
+ * toward the light it fades along a smooth curve to nothing a little past the middle of the house, from the light's color
+ * through a pale rose, so a blue under it passes through lilac and never through grey or green. A red, orange or
+ * yellow house glows in the low sun already and takes little of it ({@link #sheenShare}). Main thread only.
  */
 final class Shading {
     /** How far the lit side is mixed toward white, and the far side toward a deep shadow, at the most. */
@@ -17,10 +24,31 @@ final class Shading {
     /** What the far side is mixed toward: the deep shadow the legs are shaded with. */
     static final int SHADOW = CasitaStyle.LEG_SHADOW;
     private static final int LIGHT = 0xFFFFFFFF;
+    /** How far the sheen reaches across the blend at its full, as a share of the way; a fainter one keeps nearer the light. */
+    static final float SHEEN_REACH = 0.55f;
+    /** How much of a full sheen lies over a cool color at the far point toward the light. */
+    static final float SHEEN_OPACITY = 0.9f;
+    /** The pale rose the sheen's color turns to where it is faint, at its reach and while it comes and goes. */
+    static final int SHEEN_EDGE = 0xFFFFB4BA;
+    /** How much of the sheen a color without any blue or green takes: a red, an orange, a yellow, a grey. */
+    static final float WARM_SHEEN_SHARE = 0.15f;
+    /**
+     * Into how many pieces the sheen's reach at its full is cut, each a straight blend: fine enough that no corner shows,
+     * a fainter, shorter sheen too. The pieces stay where they are, so a sheen that comes and goes changes only colors.
+     */
+    private static final int SHEEN_PIECES = 12;
+    /** Where the blend's colors sit with a sheen, as shares of the way: along the sheen's full reach, then the far end. */
+    private static final float[] SHEEN_SHARES = new float[SHEEN_PIECES + 2];
+    static {
+        for (int i = 0; i <= SHEEN_PIECES; i++) SHEEN_SHARES[i] = SHEEN_REACH * i / SHEEN_PIECES;
+        SHEEN_SHARES[SHEEN_PIECES + 1] = 1;
+    }
     /** For each whole degree of light direction in the body, where the blend starts and ends: from x, y, to x, y. */
     private static final float[] ENDS = ends(CasitaGeometry.HOUSE_POINTS);
     /** The ends of the blend for the frame being drawn. */
     private final float[] bentEnds = new float[4];
+    /** The colors of the blend with a sheen, written anew for each frame. */
+    private final int[] sheenColors = new int[SHEEN_PIECES + 2];
 
     /**
      * Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), showing {@code body} in the light (see
@@ -35,8 +63,27 @@ final class Shading {
             return;
         }
         float[] ends = ends(shape, degrees, bentEnds);
-        painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], nearColor(body, light), ends[2], ends[3], farColor(body, light));
+        int near = nearColor(body, light), far = farColor(body, light);
+        float full = light.sheen(), opacity = SHEEN_OPACITY * sheenShare(body);
+        if (full <= 0) {
+            painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], near, ends[2], ends[3], far);
+            return;
+        }
+        // The sheen withdraws toward the light as it fades, so a faint one is a small one and never a grey veil.
+        float reach = SHEEN_REACH * Easing.mix(0.45f, 1, full);
+        for (int i = 0; i <= SHEEN_PIECES + 1; i++) {
+            float share = SHEEN_SHARES[i], strength = full * (1 - Easing.smooth(Easing.clamp01(share / reach)));
+            int color = Colors.mix(SHEEN_EDGE, light.sheenColor(), strength * strength);
+            sheenColors[i] = Colors.mix(Colors.mix(near, far, share), color, opacity * strength);
+        }
+        painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], ends[2], ends[3], sheenColors, SHEEN_SHARES);
     }
+
+    /**
+     * How much of the low sun's sheen a house showing {@code body} takes, from {@link #WARM_SHEEN_SHARE} to 1: the less
+     * red it has against its brightest channel, the more, as the low sun's red light would otherwise only grey it.
+     */
+    static float sheenShare(int body) { return Easing.mix(WARM_SHEEN_SHARE, 1, LightTint.redless(body)); }
 
     /**
      * The light's direction in the body {@code frame}, in whole degrees from 0 to 359 (0 is right, 90 down), or -1 if

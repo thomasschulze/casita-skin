@@ -10,7 +10,10 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * low sun sinks toward the horizon, more steeply on a portrait screen. Its color, strength and the scene's brightness
  * follow the hour (see {@link HourLight}); clouds, fog and rain make it softer, fainter and greyer and the scene dimmer;
  * a flash of lightning makes both bright for the length of the flash. The top of the sky fills the house's side away
- * from it. Pure: the same sky gives the same light.
+ * from it. A low sun lays the same golden sheen as in the voice skin ({@link HourLight#sheen}), from where it stands:
+ * while the sheen glows the light keeps to the sun, and turns to the moon only as it fades. Clouds take the sheen away
+ * by the sky light they leave, from {@link #SHEEN_GONE_AT_SKY_LIGHT} down none, and a flash is white, not gold. Pure:
+ * the same sky gives the same light.
  */
 final class SkyLight {
     /** The soft, neutral light of an overcast sky. */
@@ -22,6 +25,8 @@ final class SkyLight {
     /** The light at the height of a lightning flash. */
     private static final int FLASH_WHITE = 0xFFFFFFFF;
     private static final float FLASH_STRENGTH = 0.9f;
+    /** The sky light at and below which clouds leave no sheen; above it the sheen grows to its full under a clear sky. */
+    static final float SHEEN_GONE_AT_SKY_LIGHT = 0.35f;
 
     private SkyLight() {}
 
@@ -32,7 +37,9 @@ final class SkyLight {
      */
     static HouseLight at(SunPosition sun, ShowLayout layout, FigureFit house, SkyGradient sky, float skyLight, float flash) {
         float[] toSun = toward(layout.sunAt(sun), house), toMoon = toward(layout.moon(), house);
-        float day = sun.dayness();
+        float sheen = HourLight.sheen(sun);
+        // While the low sun's sheen glows the light keeps to the sun, so the sheen lies on the side facing it.
+        float day = Easing.mix(sun.dayness(), 1, sheen);
         float dx = Easing.mix(toMoon[0], toSun[0], day), dy = Easing.mix(toMoon[1], toSun[1], day);
         // Should the house ever stand on a disc, or the two blend away to nothing, the light keeps to its corner.
         if (!(Math.hypot(dx, dy) > 1e-4)) {
@@ -51,11 +58,12 @@ final class SkyLight {
         color = Colors.mix(color, FLASH_WHITE, flash);
         strength = Math.max(strength, FLASH_STRENGTH * flash);
         exposure = Easing.mix(exposure, 1, flash);
-        return HouseLight.toward(dx, dy, color, strength, exposure, Colors.mix(sky.top(), FLASH_WHITE, flash));
+        sheen *= Easing.clamp01((skyLight - SHEEN_GONE_AT_SKY_LIGHT) / (1 - SHEEN_GONE_AT_SKY_LIGHT)) * (1 - Easing.clamp01(flash));
+        return HouseLight.toward(dx, dy, color, strength, exposure, Colors.mix(sky.top(), FLASH_WHITE, flash), HourLight.sheenColor(sky), sheen);
     }
 
     /** The direction from the house's middle to the middle of {@code place}, a unit vector, or 0, 0 on top of it. */
-    private static float[] toward(SkyBodyPlace place, FigureFit house) {
+    static float[] toward(SkyBodyPlace place, FigureFit house) {
         float dx = place.centerX() - house.centerX(), dy = place.centerY() - house.centerY();
         float length = (float) Math.hypot(dx, dy);
         return length > 0 ? new float[] {dx / length, dy / length} : new float[] {0, 0};

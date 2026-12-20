@@ -60,14 +60,25 @@ final class CanvasPainter implements Painter {
     @Override public void fillOutline(Outline outline, int argb) { canvas.drawPath(path(outline), fill(argb)); }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
-        float dx = toX - fromX, dy = toY - fromY;
-        if (dx == 0 && dy == 0) {
+        if (toX == fromX && toY == fromY) {
             fillOutline(outline, fromArgb);
             return;
         }
-        Shader blend = blends.outline(fromX, fromY, fromArgb, toX, toY, toArgb);
+        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(fromX, fromY, fromArgb, toX, toY, toArgb));
+    }
+
+    @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+        if (toX == fromX && toY == fromY) {
+            fillOutline(outline, argbs[0]);
+            return;
+        }
+        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(fromX, fromY, toX, toY, argbs, shares));
+    }
+
+    /** Fills {@code outline} with {@code blend}, the one last asked for, laid from y 0 at the first point to y 1 at the second. */
+    private void fillAlong(Outline outline, float fromX, float fromY, float toX, float toY, Shader blend) {
         // Turns y 1 onto the blend's length and direction: the rotation's sine and cosine, scaled by that length.
-        outlineEnds.setSinCos(-dx, dy);
+        outlineEnds.setSinCos(-(toX - fromX), toY - fromY);
         outlineEnds.postTranslate(fromX, fromY);
         blend.setLocalMatrix(outlineEnds);
         canvas.drawPath(path(outline), blended(blend));

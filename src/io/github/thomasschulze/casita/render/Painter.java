@@ -19,6 +19,12 @@ public interface Painter {
      * it stays that point's color.
      */
     void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb);
+    /**
+     * Fills the outline with a smooth blend through several colors along the line from {@code fromX}, {@code fromY} to
+     * {@code toX}, {@code toY}: {@code argbs[i]} at {@code shares[i]} of the way, and beyond either point that end's
+     * color. At least two stops, the shares rising from 0 to 1. The painter keeps neither array.
+     */
+    void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares);
     void fillCircle(float cx, float cy, float radius, int argb);
     void fillOval(float left, float top, float right, float bottom, int argb);
     void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb);

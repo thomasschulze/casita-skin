@@ -73,6 +73,9 @@ public final class SkyBudgetTest {
 
         public void fillOutline(Outline outline, int argb) { fillOutlineGradient(outline, 0, 0, argb, 0, 1, argb); }
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+            fillOutlineGradient(outline, fromX, fromY, toX, toY, new int[] {fromArgb, toArgb}, new float[] {0, 1});
+        }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
             float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
             float[] points = outline.points(8, Float.MAX_VALUE);
             double twiceArea = 0;
@@ -83,7 +86,7 @@ public final class SkyBudgetTest {
                 bottom = Math.max(bottom, points[i + 1]);
                 twiceArea += (double) points[before] * points[i + 1] - (double) points[i] * points[before + 1];
             }
-            fill(left, top, right, bottom, Math.abs(twiceArea) / 2, fromArgb, toArgb);
+            fill(left, top, right, bottom, Math.abs(twiceArea) / 2, argbs);
         }
         public void fillCircle(float cx, float cy, float r, int argb) { fill(cx - r, cy - r, cx + r, cy + r, Math.PI * r * r, argb); }
         public void fillOval(float l, float t, float r, float bt, int argb) { fill(l, t, r, bt, Math.PI / 4 * (r - l) * (bt - t), argb); }
@@ -140,7 +143,7 @@ public final class SkyBudgetTest {
                         Meter meter = new Meter(width, height);
                         new Clouds().draw(meter, width, height, seconds, look, light);
                         new CloudBank().draw(meter, width, height, seconds, look, light);
-                        if (look.fog) for (Layer layer : Layer.values()) new FogBands().draw(meter, width, height, seconds, layer, light, ShowLayout.of(width, height).houseAt(0).floorY());
+                        if (look.fog) new FogBands().draw(meter, width, height, seconds, light);
                         assert meter.calls <= 150 && meter.cover() <= 2 : weather + " with the sun at " + sun.elevation() + " on " + width + "x" + height + ": "
                                 + meter.calls + " calls, " + meter.cover() + " screens";
                     }

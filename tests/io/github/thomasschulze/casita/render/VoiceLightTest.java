@@ -11,7 +11,10 @@ public final class VoiceLightTest {
         aClearDayKeepsTheWarmWhite();
         itAlwaysComesFromTheTopRight();
         itWarmsTowardSunsetAndGlowsThroughTwilight();
+        theSettingSunIsOrangeNotYellow();
         itDimsAndCoolsByNight();
+        theLowSunLaysAGoldenSheen();
+        theSheenComesAndGoesWithoutAJump();
         everyHourShowsOnTheHouseAtAGlance();
         theHouseKeepsAColorOneRecognizes();
         itNeverJumps();
@@ -44,6 +47,45 @@ public final class VoiceLightTest {
         assert warmth(SunPosition.rising(-6)) < warmth(SunPosition.setting(-6)) : "cooler than the evening";
     }
 
+    /** The sky is yellow only on the horizon itself; a light that yellow would turn the default blue a sea green. */
+    static void theSettingSunIsOrangeNotYellow() {
+        float hue = hue(VoiceLight.at(SunPosition.setting(0)).color());
+        assert hue > 18 && hue < 32 : "degrees from red, 30 an orange and 60 a yellow: " + hue;
+    }
+
+    /** None by day or by night; full at sunset, a little softer and rosier at sunrise, a honey gold, fading through dusk. */
+    static void theLowSunLaysAGoldenSheen() {
+        for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(15), SunPosition.rising(15), SunPosition.setting(-12), SunPosition.TYPICAL_NIGHT}) {
+            assert VoiceLight.at(sun).sheen() == 0 : "no sheen at " + sun;
+        }
+        HouseLight sunset = VoiceLight.at(SunPosition.setting(0)), sunrise = VoiceLight.at(SunPosition.rising(0));
+        assert sunset.sheen() > 0.95f && sunrise.sheen() < sunset.sheen() && sunrise.sheen() > 0.7f : sunset.sheen() + ", " + sunrise.sheen();
+        float dusk = VoiceLight.at(SunPosition.setting(-6)).sheen(), late = VoiceLight.at(SunPosition.setting(-10)).sheen();
+        assert dusk > 0.5f && dusk < sunset.sheen() && late < 0.3f && late > 0 : "fading through dusk: " + dusk + ", " + late;
+        assert VoiceLight.at(SunPosition.setting(10)).sheen() > 0.2f && VoiceLight.at(SunPosition.setting(10)).sheen() < 0.7f : "growing from 15 degrees down";
+        float evening = hue(sunset.sheenColor()), morning = hue(sunrise.sheenColor());
+        assert evening > 30 && evening < 50 && Colors.luminance(sunset.sheenColor()) > 0.75f : "a light honey gold: " + Integer.toHexString(sunset.sheenColor());
+        assert morning < evening : "rosier in the morning: " + Integer.toHexString(sunrise.sheenColor());
+    }
+
+    /** A tenth of a degree changes the sheen by at most 3 % of its full strength, and its color by at most 3 steps. */
+    static void theSheenComesAndGoesWithoutAJump() {
+        for (boolean rising : new boolean[] {true, false}) {
+            HouseLight last = VoiceLight.at(SunPosition.of(-25, rising));
+            for (int tenth = -249; tenth <= 250; tenth++) {
+                HouseLight next = VoiceLight.at(SunPosition.of(tenth / 10f, rising));
+                assert Math.abs(next.sheen() - last.sheen()) <= 0.03f : "at " + tenth / 10f;
+                if (next.sheen() > 0 && last.sheen() > 0) {
+                    for (int shift = 0; shift <= 16; shift += 8) assert Math.abs(channel(next.sheenColor(), shift) - channel(last.sheenColor(), shift)) <= 3 : "at " + tenth / 10f;
+                }
+                last = next;
+            }
+        }
+    }
+
+    /** How far from red toward yellow, in degrees, a warm color's hue lies. */
+    private static float hue(int warm) { return 60f * (channel(warm, 8) - channel(warm, 0)) / (channel(warm, 16) - channel(warm, 0)); }
+
     static void itDimsAndCoolsByNight() {
         HouseLight day = VoiceLight.at(SunPosition.TYPICAL_DAY), dusk = VoiceLight.at(SunPosition.setting(-4)), night = VoiceLight.at(SunPosition.TYPICAL_NIGHT);
         assert night.color() == 0xFFDCE6FF : "pale moonlight";
@@ -52,12 +94,13 @@ public final class VoiceLightTest {
         assert night.fill() == SkyGradient.at(SunPosition.TYPICAL_NIGHT, 1).top() : "the night sky fills the shade";
     }
 
+    /** Between any two of day, sunset, dusk and night the house's color, or the light at its top right, differs at a glance. */
     static void everyHourShowsOnTheHouseAtAGlance() {
         SunPosition[] hours = {SunPosition.TYPICAL_DAY, SunPosition.setting(0), SunPosition.setting(-6), SunPosition.TYPICAL_NIGHT};
         for (int body : BODIES) {
             for (int i = 0; i < hours.length; i++) {
                 for (int j = 0; j < i; j++) {
-                    int apart = apart(lit(body, hours[i]), lit(body, hours[j]));
+                    int apart = Math.max(apart(lit(body, hours[i]), lit(body, hours[j])), apart(top(body, hours[i]), top(body, hours[j])));
                     assert apart >= 24 : String.format("%08X looks alike at %s and %s: %d", body, hours[i], hours[j], apart);
                 }
             }
@@ -99,6 +142,11 @@ public final class VoiceLightTest {
     }
 
     private static int lit(int body, SunPosition sun) { return LightTint.lit(body, VoiceLight.at(sun)); }
+
+    /** The color at the top right of the resting house, where the light, and a low sun's sheen, falls. */
+    private static int top(int body, SunPosition sun) {
+        return ShadingTest.blend(lit(body, sun), VoiceLight.at(sun)).argbs[0];
+    }
 
     private static int warmth(SunPosition sun) { return SkyLightTest.warmth(VoiceLight.at(sun).color()); }
 

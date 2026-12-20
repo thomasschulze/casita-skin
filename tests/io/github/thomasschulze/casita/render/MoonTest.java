@@ -1,20 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.green;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.saturation;
+
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.render.PlacedFills.Fill;
 import io.github.thomasschulze.casita.render.PlacedFills.Kind;
 import java.util.List;
 
-/** The crescent moon as a ball: a lit, shaded limb, earthshine on its dark part, a few soft maria and a cool halo. */
+/** The crescent moon as a ball: a lit, shaded limb, earthshine on its dark part, a few soft maria and a cream halo. */
 public final class MoonTest {
     private static final SkyBodyPlace PLACE = SkyBodyPlace.inCorner(1280, 800);
 
     public static void main(String[] args) {
         itsDarkPartIsADiscOfItsOwn();
         itsLimbIsLitAndShadesTowardTheDark();
+        itsMariaAreAWarmGreyBeige();
         nothingWithAnEdgeLeavesTheDisc();
-        aWideCoolHaloSurroundsIt();
+        aWideCreamHaloSurroundsIt();
         itRocksAndSwellsInItsPlace();
         weatherDimsIt();
         System.out.println("MoonTest passed");
@@ -32,6 +38,12 @@ public final class MoonTest {
     /** The side the moon's light falls on: the crescent's layers, the widest first. */
     private static List<Fill> crescents(PlacedFills moon) { return moon.of(Kind.SHADED); }
 
+    /** The crescent's last, opaque layer, brightest at the limb. */
+    private static Fill brightestCrescent() {
+        List<Fill> crescents = crescents(moon());
+        return crescents.get(crescents.size() - 1);
+    }
+
     /** Earthshine: the whole disc, a little lighter than the night around it and opaque, so no star shines through. */
     static void itsDarkPartIsADiscOfItsOwn() {
         Fill disc = moon().only(Kind.BALL);
@@ -46,8 +58,18 @@ public final class MoonTest {
             assert crescent.left < PLACE.centerX() - 0.95f * PLACE.radius() && crescent.bottom > PLACE.centerY() + 0.9f * PLACE.radius() : "the limb faces the house: " + crescent;
             assert Colors.luminance(crescent.from) * crescent.alpha() > Colors.luminance(crescent.to) * (crescent.to >>> 24) / 255 : "brightest at the limb: " + crescent;
         }
-        Fill bright = crescents(moon()).get(crescents(moon()).size() - 1);
-        assert Colors.luminance(bright.from) > 0.9f && (bright.to & 0xFF) > ((bright.to >> 16) & 0xFF) : "silver, its shade cool: " + bright;
+        Fill bright = brightestCrescent();
+        assert Colors.luminance(bright.from) > 0.85f && warm(bright.from) : "a light cream at the limb: " + bright;
+        assert warm(bright.to) && Colors.luminance(bright.to) < Colors.luminance(bright.from) - 0.1f : "shading to a deeper honey cream: " + bright;
+        assert saturation(bright.from) < 0.3f && saturation(bright.to) < 0.45f : "cream, not as yellow as the sun: " + bright;
+    }
+
+    /** The maria: a soft warm grey-beige, darker than the limb they lie on. */
+    static void itsMariaAreAWarmGreyBeige() {
+        float limb = Colors.luminance(brightestCrescent().from);
+        for (Fill mare : moon().of(Kind.GLOW)) {
+            if (mare.width() < PLACE.radius()) assert warm(mare.from) && saturation(mare.from) < 0.25f && Colors.luminance(mare.from) < limb : "warm grey-beige: " + mare;
+        }
     }
 
     static void nothingWithAnEdgeLeavesTheDisc() {
@@ -64,10 +86,10 @@ public final class MoonTest {
         }
     }
 
-    static void aWideCoolHaloSurroundsIt() {
+    static void aWideCreamHaloSurroundsIt() {
         Fill halo = moon().of(Kind.GLOW).get(0);
         assert halo.x() == PLACE.centerX() && halo.width() > 6 * PLACE.radius() && halo.alpha() < 0.4f : "wide and faint: " + halo;
-        assert (halo.from & 0xFF) > ((halo.from >> 16) & 0xFF) + 20 : "cool: " + halo;
+        assert warm(halo.from) && saturation(halo.from) < 0.4f : "a faint cream glow: " + halo;
     }
 
     static void itRocksAndSwellsInItsPlace() {
@@ -87,4 +109,7 @@ public final class MoonTest {
     }
 
     private static boolean near(float a, float b) { return Math.abs(a - b) < 0.5f; }
+
+    /** Warm: more red than green, more green than blue, as cream and honey are. */
+    private static boolean warm(int color) { return red(color) > green(color) && green(color) > blue(color); }
 }
