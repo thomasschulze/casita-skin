@@ -23,6 +23,7 @@ public final class CasitaAnimatorTest {
         speakingNodsOnEmphasis();
         blinksWithinTheGap();
         blinksAtANaturalRateAndWithLargeDarts();
+        aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart();
         thinkingShowsBubblesAndHmm();
         sleepingIsGreyWithClosedEyes();
         gesturesOffStillsTheBody();
@@ -185,6 +186,38 @@ public final class CasitaAnimatorTest {
         float perMinute = blinks / 10f;
         assert perMinute >= 12 && perMinute <= 20 : "blinks a minute: " + perMinute;
         assert dartBlinksSeen > 5 : "blinks with darts that close the eyes: " + dartBlinksSeen;
+    }
+
+    /**
+     * A blink that came with a dart runs to its end when the house leaves the calm state, and the eyes never jump half
+     * shut on entering it in the middle of one. Frames 8 ms apart, so a blink's own closing moves less than 0.35 a frame.
+     */
+    static void aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart() {
+        Glance glance = IdleGesture.GLANCE;
+        int checked = 0;
+        for (long dartBlink = 2000; dartBlink < 900_000 && checked < 6; dartBlink += 8) {
+            boolean starts = glance.openness(Clock.seconds(dartBlink)) < 1 && glance.openness(Clock.seconds(dartBlink - 8)) == 1;
+            if (!starts) continue;
+            checked++;
+            CasitaAnimator leaving = new CasitaAnimator(new Random(9)), entering = new CasitaAnimator(new Random(9));
+            // The first frame sets the animators' clock to the glance's; then they pick up a second before the blink.
+            leaving.poseAt(0, Phase.IDLE);
+            entering.poseAt(0, Phase.LISTENING);
+            float leavingBefore = -1, enteringBefore = -1;
+            for (long ms = dartBlink - 1000; ms < dartBlink + 400; ms += 8) {
+                Phase leavingPhase = ms < dartBlink + 60 ? Phase.IDLE : Phase.LISTENING;
+                Phase enteringPhase = ms < dartBlink + 40 ? Phase.LISTENING : Phase.IDLE;
+                float left = leaving.poseAt(ms, leavingPhase, 0, MouthDrive.VOICE_LEVEL).eyeOpenness();
+                float entered = entering.poseAt(ms, enteringPhase, 0, MouthDrive.VOICE_LEVEL).eyeOpenness();
+                if (ms > dartBlink - 400) {
+                    assert Math.abs(left - leavingBefore) < 0.35f : "leaving at " + ms + ": " + leavingBefore + " to " + left;
+                    assert Math.abs(entered - enteringBefore) < 0.35f : "entering at " + ms + ": " + enteringBefore + " to " + entered;
+                }
+                leavingBefore = left;
+                enteringBefore = entered;
+            }
+        }
+        assert checked == 6 : "dart blinks found: " + checked;
     }
 
     static void thinkingShowsBubblesAndHmm() {

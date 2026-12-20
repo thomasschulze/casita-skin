@@ -4,7 +4,10 @@ Large shifts of gaze often come with a blink, so `Glance` closes the eyes on abo
 160 ms long; set in the gesture's pose, it would pass through `PoseSmoother`, whose face rate (a time constant of about
 60 ms) would swallow it and close the eyes only halfway. So `Gesture` has a second method, `blinkOpenness(Moment)`,
 which `CasitaAnimator` multiplies into the eyes after the smoother, next to the `Blinker`. It stays a function of the
-moment (see 0001), so `Glance` decides from the clock alone which dart blinks.
+moment (see 0001), so `Glance` decides from the clock alone which dart blinks. Because the gesture belongs to a phase,
+`GestureBlink` in the animator plays what it asks for: a blink starts only when the gesture asks for it while its phase
+lasts, and runs to its end through a change of phase, so the eyes neither snap open on waking nor drop half shut on
+calming down in the middle of one.
 
 ## Considered options
 

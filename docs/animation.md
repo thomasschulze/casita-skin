@@ -13,8 +13,8 @@ trade-offs are in [adr/](adr/).
 2. **`PoseSmoother`**: eases from the last frame's pose toward it. The eyes lead, the face follows, the body follows the
    face, the sleepy grey settles last (overlapping action). The lean and the sideways slide ride a critically damped
    spring, so they ease out of the old pose as well as into the new (ADR 0002).
-3. **Blinks**, the `Blinker`'s and the gesture's own (ADR 0005), then the **hop** and the **perk-up**, laid over the
-   eased pose so none of them lingers.
+3. **Blinks**, the `Blinker`'s and the gesture's own, which `GestureBlink` plays to their end across a change of phase
+   (ADR 0005), then the **hop** and the **perk-up**, laid over the eased pose so none of them lingers.
 4. In the screensaver, the **act** shapes the pose after that, then the weather's **mood**.
 5. The renderer adds the **roof drag**, a spring on the roof's tip driven by the finished pose (follow-through).
 
@@ -30,7 +30,7 @@ trade-offs are in [adr/](adr/).
 | Overlapping action | `PoseSmoother`'s staggered rates: eyes 90 % in about 0.09 s, face 0.13 s, body 0.19 s, grey 0.36 s | `PoseSmootherTest.theEyesLeadTheBodyFollowsAndTheGreySettlesLast` |
 | Staging and silhouette | each act's key pose changes the outline: a lean, a squash, an offset; the somersault turns near the top of its jump and lands upright, inside the figure's room | `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault and board tricks) |
 | Eyes: saccades | `Glance` rests 0.6 to 3 s, then darts in 30 ms for a small step, up to 80 ms from one side to the other; through the eyes' easing that shows as 0.10 to 0.13 s | `GlanceTest.restsThenDarts`, `GlanceTest.dartsTakeLongerTheFurtherTheyGo` |
-| Eyes: blinks | `Blinker` shuts in 55 ms and opens in 105 ms every 2.5 to 6 s; `Glance` adds a blink to about half its large darts, for 12 to 20 a minute in all | `BlinkerTest`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts` |
+| Eyes: blinks | `Blinker` shuts in 55 ms and opens in 105 ms every 2.5 to 6 s; `Glance` adds a blink to about half its large darts, for 12 to 20 a minute in all | `BlinkerTest`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts`, `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart` |
 | The moving hold | breath, sway and the wandering eyes keep every gesture alive at rest | `CasitaAnimatorTest.breathesSmoothlyAfterWeeks` |
 | Exaggeration | the wow's eyes grow by half, the perk-up's by 15 %; the sneeze shakes itself off | `ShowAnimatorTest` |
 

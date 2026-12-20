@@ -21,6 +21,7 @@ public final class CasitaAnimator {
     private final LevelEnvelope envelope = new LevelEnvelope();
     private final PoseSmoother smoother = new PoseSmoother();
     private final Blinker blinker;
+    private final GestureBlink gestureBlink = new GestureBlink();
     private final Babble babble;
     private final Hop hop = new Hop();
     private final PerkUp perkUp = new PerkUp();
@@ -100,9 +101,11 @@ public final class CasitaAnimator {
         if (fresh) {
             this.phase = null;
             smoother.reset();
+            gestureBlink.reset();
         }
         float dt = fresh ? 0 : Math.max(0, Math.min(MAX_STEP_SECONDS, (nowMillis - lastFrameAt) / 1000f));
         lastFrameAt = nowMillis;
+        boolean samePhase = phase == this.phase;
         enter(phase, nowMillis);
 
         boolean voiced = drive == MouthDrive.VOICE_LEVEL;
@@ -120,7 +123,8 @@ public final class CasitaAnimator {
         // frame.
         smoother.follow(out, dt);
         if (phase != Phase.SLEEPING) {
-            out.eyeOpenness(out.eyeOpenness() * blinker.openness(nowMillis) * phase.gesture().blinkOpenness(moment));
+            float gesture = gestureBlink.openness(phase.gesture().blinkOpenness(moment), samePhase, nowMillis);
+            out.eyeOpenness(out.eyeOpenness() * blinker.openness(nowMillis) * gesture);
         }
         perkUp.applyToFace(nowMillis, out);
         if (bodyMotionEnabled) {
