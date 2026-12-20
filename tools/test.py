@@ -46,8 +46,10 @@ tests = [
     'io.github.thomasschulze.casita.render.HouseShapeTest',
     'io.github.thomasschulze.casita.render.BentAxisTest',
     'io.github.thomasschulze.casita.render.WallBulgeTest',
+    'io.github.thomasschulze.casita.render.KeptBlendsTest',
     'io.github.thomasschulze.casita.render.SkyLightTest',
     'io.github.thomasschulze.casita.render.ShowSceneTest',
+    'io.github.thomasschulze.casita.render.SkyBudgetTest',
     'io.github.thomasschulze.casita.render.PanelClearanceTest',
     'io.github.thomasschulze.casita.screensaver.ShowScreensaverTest',
     'io.github.thomasschulze.casita.screensaver.ShowSettingsTest',
@@ -67,6 +69,7 @@ tests = [
     'io.github.thomasschulze.casita.skin.ResultPanelForecastTest',
     'io.github.thomasschulze.casita.skin.ResultPanelExpectationTest',
     'io.github.thomasschulze.casita.skin.SkinFrameSourceTest',
+    'io.github.thomasschulze.casita.preview.Java2DPainterTest',
     'io.github.thomasschulze.casita.preview.VoiceTurnScriptTest',
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:

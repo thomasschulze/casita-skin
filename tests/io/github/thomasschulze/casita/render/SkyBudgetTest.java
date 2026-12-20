@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.SkyBodyMotion;
+import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.Weather;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+/** The screensaver animates all day on slow wall tablets, so what a frame of its sky and weather may cost is capped here. */
+public final class SkyBudgetTest {
+    /** The most calls of the painter a frame's sky and weather may make, those that only move the canvas included. */
+    static final int MOST_CALLS = 420;
+    /** How many times over a frame's translucent fills together may cover the screen. */
+    static final float MOST_COVER = 5;
+
+    private static final float[][] SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 480}};
+    private static final SunPosition[] SUNS = {SunPosition.TYPICAL_DAY, SunPosition.setting(3), SunPosition.rising(0), SunPosition.setting(-4),
+        SunPosition.rising(-9), SunPosition.TYPICAL_NIGHT};
+    private static final float[] MOMENTS = {0, 7.3f, 61, 1234.5f, 40_000};
+
+    public static void main(String[] args) {
+        theMeterMeasuresWhatItCovers();
+        String most = everySkyStaysWithinItsBudget();
+        System.out.println("SkyBudgetTest passed: at most " + most);
+    }
+
+    /** Counts every call and adds up how much of the screen the translucent fills cover, what lies off the screen left out. */
+    static final class Meter implements Painter {
+        private final float width, height;
+        private final Deque<AffineTransform> saved = new ArrayDeque<>();
+        private AffineTransform canvas = new AffineTransform();
+        int calls;
+        /** The translucent fills' area in pixels. */
+        private double area;
+
+        Meter(float width, float height) {
+            this.width = width;
+            this.height = height;
+        }
+
+        /** How many times over the translucent fills cover the screen. */
+        double cover() { return area / (width * height); }
+
+        public void save() { calls++; saved.push(new AffineTransform(canvas)); }
+        public void restore() { calls++; canvas = saved.pop(); }
+        public void translate(float dx, float dy) { calls++; canvas.translate(dx, dy); }
+        public void rotate(float degrees) { calls++; canvas.rotate(Math.toRadians(degrees)); }
+        public void scale(float sx, float sy) { calls++; canvas.scale(sx, sy); }
+
+        /** A fill of {@code shapeArea} in the box, in the canvas's units; of one partly off the screen, the share its box has on it. */
+        private void fill(float left, float top, float right, float bottom, double shapeArea, int... argbs) {
+            calls++;
+            boolean translucent = false;
+            for (int argb : argbs) translucent |= argb >>> 24 < 255;
+            if (!translucent) return;
+            Rectangle2D box = canvas.createTransformedShape(new Rectangle2D.Float(left, top, right - left, bottom - top)).getBounds2D();
+            area += shapeArea * Math.abs(canvas.getDeterminant()) * shareWithin(box.getMinX(), box.getMaxX(), width) * shareWithin(box.getMinY(), box.getMaxY(), height);
+        }
+
+        private static double shareWithin(double from, double to, double size) {
+            return to <= from ? 0 : Math.max(0, Math.min(to, size) - Math.max(from, 0)) / (to - from);
+        }
+
+        public void fillOutline(Outline outline, int argb) { fillOutlineGradient(outline, 0, 0, argb, 0, 1, argb); }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+            float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
+            float[] points = outline.points(8, Float.MAX_VALUE);
+            double twiceArea = 0;
+            for (int i = 0, before = points.length - 2; i < points.length; before = i, i += 2) {
+                left = Math.min(left, points[i]);
+                right = Math.max(right, points[i]);
+                top = Math.min(top, points[i + 1]);
+                bottom = Math.max(bottom, points[i + 1]);
+                twiceArea += (double) points[before] * points[i + 1] - (double) points[i] * points[before + 1];
+            }
+            fill(left, top, right, bottom, Math.abs(twiceArea) / 2, fromArgb, toArgb);
+        }
+        public void fillCircle(float cx, float cy, float r, int argb) { fill(cx - r, cy - r, cx + r, cy + r, Math.PI * r * r, argb); }
+        public void fillOval(float l, float t, float r, float bt, int argb) { fill(l, t, r, bt, Math.PI / 4 * (r - l) * (bt - t), argb); }
+        public void fillRoundRect(float l, float t, float r, float bt, float radius, int argb) { fill(l, t, r, bt, (r - l) * (bt - t) - (4 - Math.PI) * radius * radius, argb); }
+        public void fillArc(float l, float t, float r, float bt, float start, float sweep, int argb) { fill(l, t, r, bt, Math.PI / 4 * (r - l) * (bt - t) * Math.abs(sweep) / 360, argb); }
+        public void strokeArc(float l, float t, float r, float bt, float start, float sweep, float w, int argb) {
+            fill(l - w / 2, t - w / 2, r + w / 2, bt + w / 2, Math.PI * (r - l + bt - t) / 2 * Math.abs(sweep) / 360 * w, argb);
+        }
+        public void strokeLine(float x1, float y1, float x2, float y2, float w, int argb) {
+            fill(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.max(x1, x2) + w / 2, Math.max(y1, y2) + w / 2,
+                    Math.hypot(x2 - x1, y2 - y1) * w + Math.PI / 4 * w * w, argb);
+        }
+        public void fillVerticalGradient(float l, float t, float r, float bt, int[] argbs, float[] shares) { fill(l, t, r, bt, (r - l) * (bt - t), argbs); }
+        public void fillGlow(float cx, float cy, float r, int argb) { fill(cx - r, cy - r, cx + r, cy + r, Math.PI * r * r, argb, 0); }
+        public void fillBall(float cx, float cy, float r, float lightX, float lightY, int litArgb, int shadeArgb) {
+            fill(cx - r, cy - r, cx + r, cy + r, Math.PI * r * r, litArgb, shadeArgb);
+        }
+    }
+
+    static void theMeterMeasuresWhatItCovers() {
+        Meter meter = new Meter(100, 100);
+        meter.fillRoundRect(0, 0, 100, 100, 0, 0xFF000000);
+        meter.fillVerticalGradient(0, 0, 100, 100, new int[] {0xFF000000, 0xFFFFFFFF}, new float[] {0, 1});
+        assert meter.calls == 2 && meter.cover() == 0 : "opaque fills cost a call and no blending";
+        meter.fillRoundRect(0, 0, 100, 50, 0, 0x80000000);
+        assert Math.abs(meter.cover() - 0.5) < 1e-6 : "half the screen: " + meter.cover();
+        meter.fillGlow(0, 50, 10, 0xFFFFFFFF);
+        assert Math.abs(meter.cover() - 0.5 - Math.PI * 100 / 2 / 1e4) < 1e-6 : "half a glow on the screen, half off it: " + meter.cover();
+        meter.fillBall(500, 50, 10, 1, 0, 0x80FFFFFF, 0xFFFFFFFF);
+        assert Math.abs(meter.cover() - 0.5 - Math.PI * 100 / 2 / 1e4) < 1e-6 : "nothing off the screen";
+        Meter moved = new Meter(100, 100);
+        moved.save();
+        moved.translate(50, 50);
+        moved.rotate(90);
+        moved.scale(20, 10);
+        moved.fillVerticalGradient(-1, -1, 1, 1, new int[] {0xFF000000, 0}, new float[] {0, 1});
+        moved.restore();
+        moved.strokeLine(0, 99, 100, 99, 2, 0x80FFFFFF);
+        assert moved.calls == 7 && Math.abs(moved.cover() - 0.08 - 0.02) < 1e-3 : "moved, turned and stretched: " + moved.cover();
+        Meter outlined = new Meter(100, 100);
+        outlined.fillOutline(Outline.roundedPolygon(new float[] {0, 0, 40, 0, 0, 50}, new float[] {0, 0, 0}), 0x80000000);
+        assert Math.abs(outlined.cover() - 0.1) < 1e-6 : "half of a box 40 by 50: " + outlined.cover();
+    }
+
+    /**
+     * Over all weathers, times of day, screens and moments, with a shooting star and lightning, what a frame draws besides
+     * the house. Returns the most it found, to see how near the cap a change comes.
+     */
+    static String everySkyStaysWithinItsBudget() {
+        int mostCalls = 0;
+        double mostCover = 0;
+        for (float[] screen : SCREENS) {
+            float width = screen[0], height = screen[1];
+            ShowScene scene = new ShowScene();
+            for (Weather weather : Weather.values()) {
+                for (SunPosition sun : SUNS) {
+                    for (float seconds : MOMENTS) {
+                        ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).seconds(seconds)
+                                .skyBodyMotion(SkyBodyMotion.of(1, 1)).shootingStar(0.5f).lightning(weather == Weather.STORM ? 1 : 0, 3).build();
+                        Meter all = new Meter(width, height), house = new Meter(width, height);
+                        scene.draw(all, frame, ShowSceneTest.STYLE, width, height);
+                        new CasitaRenderer().draw(house, frame.pose(), ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(frame.sway()));
+                        int calls = all.calls - house.calls;
+                        double cover = all.cover() - house.cover();
+                        String where = weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height;
+                        assert calls <= MOST_CALLS : where + ": " + calls + " calls";
+                        assert cover <= MOST_COVER : where + ": the translucent fills cover the screen " + cover + " times";
+                        mostCalls = Math.max(mostCalls, calls);
+                        mostCover = Math.max(mostCover, cover);
+                    }
+                }
+            }
+        }
+        return mostCalls + " calls and " + Math.round(100 * mostCover) / 100.0 + " screens of translucent fills";
+    }
+}

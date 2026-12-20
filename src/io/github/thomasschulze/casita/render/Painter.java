@@ -26,6 +26,22 @@ public interface Painter {
     void fillArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, int argb);
     void strokeArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, float width, int argb);
     void strokeLine(float x1, float y1, float x2, float y2, float width, int argb);
-    /** Fills the box with a smooth blend from {@code topArgb} along its top edge to {@code bottomArgb} along its bottom edge. */
-    void fillVerticalGradient(float left, float top, float right, float bottom, int topArgb, int bottomArgb);
+    /**
+     * Fills the box with a smooth blend down through several colors: {@code argbs[i]} at {@code shares[i]} of the way
+     * from its top edge, 0, to its bottom edge, 1. At least two stops, the shares rising from 0 to 1. The painter keeps
+     * neither array, so they may be written anew for the next frame.
+     */
+    void fillVerticalGradient(float left, float top, float right, float bottom, int[] argbs, float[] shares);
+    /**
+     * A disc of light: {@code argb} in the middle, fading out to nothing at {@code radius} along one smooth curve, flat
+     * in the middle and at the rim, so neither a core nor a rim shows. Half way out it is half as strong.
+     */
+    void fillGlow(float cx, float cy, float radius, int argb);
+    /**
+     * A disc shaded as a ball or a puff: {@code litArgb} where the light falls, blending smoothly to {@code shadeArgb} on
+     * the far rim. {@code lightX}, {@code lightY} is where the light stands as seen from the middle, up to a length of 1
+     * for a light from the side; the shorter it is, the more the light comes from the front, at 0 with the whole rim in
+     * the shade. Both colors may be translucent.
+     */
+    void fillBall(float cx, float cy, float radius, float lightX, float lightY, int litArgb, int shadeArgb);
 }

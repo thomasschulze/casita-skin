@@ -42,12 +42,14 @@ final class SkyGradient {
         new Stop(50, TwilightPalette.NOON_SKY, TwilightPalette.NOON_SKY_LOW, TwilightPalette.NOON_SKY_LOW),
     };
 
-    private final int top;
-    private final int bottom;
+    /** Where the sky's colors sit, as shares of the way down the screen. */
+    private static final float[] SHARES = {0, 1};
+
+    /** The sky's colors, from the top down, at {@link #SHARES}. */
+    private final int[] colors;
 
     private SkyGradient(int top, int bottom) {
-        this.top = top;
-        this.bottom = bottom;
+        colors = new int[] {top, bottom};
     }
 
     /** The sky with the sun at {@code sun}; {@code skyLight}, 0 to 1, is how much of the sky's light the weather lets through. */
@@ -72,17 +74,17 @@ final class SkyGradient {
     }
 
     /** The color at the top of the screen. */
-    int top() { return top; }
+    int top() { return colors[0]; }
 
     /** The color at the bottom of the screen. */
-    int bottom() { return bottom; }
+    int bottom() { return colors[1]; }
 
     /** The color {@code share} of the way down the screen, 0 (top) to 1 (bottom). */
-    int colorAt(float share) { return Colors.mix(top, bottom, share); }
+    int colorAt(float share) { return Colors.mix(top(), bottom(), share); }
 
     /** Fills the screen from 0, 0 to {@code width}, {@code height} with the sky; one color without a gradient where it is all one. */
     void draw(Painter painter, float width, float height) {
-        if (top == bottom) painter.fillRoundRect(0, 0, width, height, 0, top);
-        else painter.fillVerticalGradient(0, 0, width, height, top, bottom);
+        if (top() == bottom()) painter.fillRoundRect(0, 0, width, height, 0, top());
+        else painter.fillVerticalGradient(0, 0, width, height, colors, SHARES);
     }
 }
