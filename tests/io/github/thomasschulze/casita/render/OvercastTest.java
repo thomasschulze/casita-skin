@@ -135,14 +135,19 @@ public final class OvercastTest {
         }
     }
 
-    /** How much redder than blue the ceiling's lowest billows are, on average. */
+    /** How much redder than blue the ceiling's lowest billows are on average, on the left half of the screen, away from the sun. */
     static float warmth(List<PlacedFills.Fill> ceiling) {
         float sum = 0;
-        for (PlacedFills.Fill fill : ceiling) sum += CloudsTest.red(fill.from) - CloudsTest.blue(fill.from);
-        return sum / ceiling.size();
+        int count = 0;
+        for (PlacedFills.Fill fill : ceiling) {
+            if (fill.x() > 640) continue;
+            sum += CloudsTest.red(fill.from) - CloudsTest.blue(fill.from);
+            count++;
+        }
+        return sum / count;
     }
 
-    /** At sunset the ceiling's underside catches the low sun's color, more than in the afternoon. */
+    /** At sunset the ceiling's underside catches the low sun's color, even far from it, more than in the afternoon. */
     static void theLowSunWarmsTheCeilingsUnderside() {
         for (Weather weather : new Weather[] {Weather.CLOUDY, Weather.RAIN, Weather.SNOW}) {
             float sunset = warmth(ceiling(weather, SunPosition.setting(1))), afternoon = warmth(ceiling(weather, SunPosition.setting(20)));

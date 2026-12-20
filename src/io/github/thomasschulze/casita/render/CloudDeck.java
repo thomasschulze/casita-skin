@@ -18,15 +18,15 @@ final class CloudDeck {
         final float spacing;
         /** The seconds it takes to drift one spacing on. */
         final float spacingSeconds;
-        /** How much light the row's lowest billows and its top catch, against the shade of the deck's body. */
-        final float tip, top;
+        /** How much light the row's lowest billows catch against the shade of the deck's body, and how much air lies over its body's shade. */
+        final float tip, air;
 
-        Row(float spacing, float spacingSeconds, float tip, float top, CloudLobe... shapes) {
+        Row(float spacing, float spacingSeconds, float tip, float air, CloudLobe... shapes) {
             this.shapes = shapes;
             this.spacing = spacing;
             this.spacingSeconds = spacingSeconds;
             this.tip = tip;
-            this.top = top;
+            this.air = air;
         }
 
         /** How far the widest shape reaches from its middle, in the deck's heights. */
@@ -39,15 +39,15 @@ final class CloudDeck {
 
     /** The far row first. A mound is its middle, how far down it hangs and half its width, in the deck's heights. */
     private static final Row[] ROWS = {
-        new Row(4.0f, 240, 0.95f, 0.5f,
+        new Row(4.0f, 240, 0.95f, 1,
                 CloudLobe.mounds(0.8f, 0.86f, 1.1f, 2.4f, 0.74f, 0.9f, 3.8f, 0.9f, 1.0f),
                 CloudLobe.mounds(0.7f, 0.78f, 0.9f, 2.2f, 0.92f, 1.2f, 3.8f, 0.7f, 0.9f),
                 CloudLobe.mounds(0.9f, 0.84f, 1.2f, 2.6f, 0.68f, 0.8f, 3.9f, 0.88f, 1.0f)),
-        new Row(3.6f, 160, 0.85f, 0.3f,
+        new Row(3.6f, 160, 0.85f, 0.5f,
                 CloudLobe.mounds(0.7f, 0.75f, 1.0f, 2.0f, 0.52f, 0.7f, 3.3f, 0.86f, 1.1f),
                 CloudLobe.mounds(0.8f, 0.62f, 0.9f, 2.3f, 0.82f, 1.2f, 3.6f, 0.5f, 0.6f),
                 CloudLobe.mounds(0.6f, 0.55f, 0.7f, 1.8f, 0.8f, 1.0f, 3.3f, 0.66f, 1.0f)),
-        new Row(4.6f, 110, 0.7f, 0.1f,
+        new Row(4.6f, 110, 0.7f, 0,
                 CloudLobe.mounds(1.0f, 1.0f, 1.3f, 2.5f, 0.7f, 0.7f),
                 CloudLobe.mounds(0.9f, 0.75f, 0.9f, 2.3f, 1.05f, 1.2f),
                 CloudLobe.mounds(1.2f, 0.9f, 1.4f)),
@@ -67,7 +67,8 @@ final class CloudDeck {
         // A unit across is wider than one down, so the billows hang as broad, flattened bases.
         float unit = look.ceiling * Math.min(width, height), across = unit / FLAT, scale = across / CloudLobe.DRAWN;
         // Lit by the clouds' lit side and the glow of the sky low down, which warms it at sunset; a storm's keeps its cold.
-        int shade = light.shade(1, 0), lit = light.underside(look.storm ? STORM_GLOW : HORIZON_GLOW);
+        int shade = light.shade(1, 0), airy = light.shade(0, 0);
+        float glow = look.storm ? STORM_GLOW : HORIZON_GLOW;
         for (int r = 0; r < ROWS.length; r++) {
             Row row = ROWS[r];
             float spacing = row.spacing * across, reach = row.reach() * across;
@@ -75,7 +76,7 @@ final class CloudDeck {
             int count = (int) Math.ceil((width + 2 * reach) / spacing);
             float track = count * spacing, drift = seconds * look.cloudPace * spacing / row.spacingSeconds;
             float breath = 1 - BREATH * (0.5f + 0.5f * Easing.wave(seconds, 29 + 11 * r));
-            int tip = Colors.mix(shade, lit, row.tip), top = Colors.mix(shade, lit, row.top);
+            int top = Colors.mix(shade, airy, row.air);
             painter.save();
             // The base above the top edge, so the billows' ends curl into it out of sight.
             painter.translate(0, -BASE_ABOVE * unit);
@@ -83,9 +84,12 @@ final class CloudDeck {
             float at = 0;
             for (int i = 0; i < count; i++) {
                 float x = Easing.fraction((i * spacing + drift) / track) * track - reach;
+                CloudLobe shape = row.shapes[i % row.shapes.length];
+                // Brighter and warmer where the sun stands behind it.
+                int tip = Colors.mix(shade, light.underside(glow, light.nearSun(x, unit / 2, shape.half * across)), row.tip);
                 painter.translate((x - at) / scale, 0);
                 at = x;
-                row.shapes[i % row.shapes.length].fillDown(painter, tip, top);
+                shape.fillDown(painter, tip, top);
             }
             painter.restore();
         }

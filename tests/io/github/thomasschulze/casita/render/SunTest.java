@@ -25,6 +25,7 @@ public final class SunTest {
         underDenseCloudItMeltsIntoThem();
         itsLightLiesOverTheCloudsBeforeIt();
         aLowSunBehindCloudsStaysWarm();
+        overDenseCloudItsLightLeansToPeachNotYellow();
         System.out.println("SunTest passed");
     }
 
@@ -183,6 +184,20 @@ public final class SunTest {
         Fill high = brightest(sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 0.35f));
         for (Fill glow : sun(SunPosition.setting(2), SkyBodyMotion.REST, 0.35f).of(Kind.GLOW)) {
             assert green(glow.from) < green(high.from) - 10 && blue(glow.from) < blue(high.from) - 30 : "golden, as the clear low sun: " + glow;
+        }
+    }
+
+    /**
+     * Over the dark teal and blue-grey of dense cloud a yellow light would turn olive, so what of the sun lies over
+     * them there leans to a peach cream instead: no more green over blue than red over green, and still warm.
+     */
+    static void overDenseCloudItsLightLeansToPeachNotYellow() {
+        SkyBodyPlace place = SkyBodyPlace.ofSun(1280, 800, SunPosition.TYPICAL_DAY);
+        PlacedFills over = new PlacedFills();
+        new Sun().drawThroughClouds(over, place, SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 800, 0.2f);
+        for (Fill glow : over.of(Kind.GLOW)) {
+            int r = red(glow.from), g = green(glow.from), b = blue(glow.from);
+            assert g - b <= r - g && r - b >= 25 : "peach, not yellow: " + glow;
         }
     }
 

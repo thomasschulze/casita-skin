@@ -101,7 +101,7 @@ final class Sun {
         if (veil > 0) drawBloom(painter, place, lowness, veil, melted, 1 + GLOW_SWELL * motion.flare(), risen(place, height));
         if (place.centerY() - place.radius() * CORE >= height) return;
         // The denser the clouds, the more of the corona's gold the sheen takes.
-        int sheen = Colors.mix(core(lowness, veil), corona(lowness, veil), melted);
+        int sheen = meltedInto(Colors.mix(core(lowness, veil), corona(lowness, veil), melted), lowness, melted);
         float radius = veiled(CORE, SHEEN, MELTED_SHEEN, veil, melted), opacity = veiled(shown, SHEEN_OPACITY, MELTED_SHEEN_OPACITY, veil, melted);
         painter.fillGlow(place.centerX(), place.centerY(), place.radius() * radius, Colors.fade(sheen, opacity));
     }
@@ -110,7 +110,7 @@ final class Sun {
     static int veiledLight(float lowness) { return core(lowness, 1); }
 
     private static void drawBloom(Painter painter, SkyBodyPlace place, float lowness, float veil, float melted, float swell, float strength) {
-        int bloom = color(SunPalette.BLOOM, SunPalette.LOW_BLOOM, SunPalette.VEILED_GLOW, SunPalette.LOW_VEILED_GLOW, lowness, veil);
+        int bloom = meltedInto(color(SunPalette.BLOOM, SunPalette.LOW_BLOOM, SunPalette.VEILED_GLOW, SunPalette.LOW_VEILED_GLOW, lowness, veil), lowness, melted);
         float opacity = veiled(BLOOM_OPACITY, VEILED_BLOOM_OPACITY, MELTED_BLOOM_OPACITY, veil, melted);
         float radius = place.radius() * Easing.mix(BLOOM, LOW_BLOOM, lowness) * veiled(1, VEILED_BLOOM, MELTED_BLOOM, veil, melted) * swell;
         painter.fillGlow(place.centerX(), place.centerY(), radius, Colors.fade(bloom, opacity * strength));
@@ -118,6 +118,11 @@ final class Sun {
 
     /** The clear sun's {@code clear}, mixed by {@code veil} into its value behind clouds, which goes from {@code veiled} to {@code melted} as it melts into them. */
     private static float veiled(float clear, float veiled, float melted, float veil, float melting) { return Easing.mix(clear, Easing.mix(veiled, melted, melting), veil); }
+
+    /** {@code color} turned, as far as the sun has {@code melted} into dense clouds, to the peach cream of its light over them. */
+    private static int meltedInto(int color, float lowness, float melted) {
+        return Colors.mix(color, Colors.mix(SunPalette.MELTED_GLOW, SunPalette.LOW_MELTED_GLOW, lowness), melted);
+    }
 
     private static int core(float lowness, float veil) { return color(SunPalette.CORE, SunPalette.LOW_CORE, SunPalette.VEILED_CORE, SunPalette.LOW_VEILED_CORE, lowness, veil); }
 
