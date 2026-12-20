@@ -8,10 +8,10 @@ package io.github.thomasschulze.casita.render;
  */
 final class WeatherLayers {
     /** Each kind of falling thing has its own pattern, so in sleet the rain and the snow do not fall together. */
-    private static final long RAIN_SEED = 1, SNOW_SEED = 2, HAIL_SEED = 3;
+    private static final long SNOW_SEED = 2, HAIL_SEED = 3;
 
     private final Clouds clouds = new Clouds();
-    private final Precipitation rain = new Precipitation(RAIN_SEED);
+    private final Rain rain = new Rain();
     private final Precipitation snow = new Precipitation(SNOW_SEED);
     private final Precipitation hail = new Precipitation(HAIL_SEED);
     private final FogBands fog = new FogBands();
@@ -31,7 +31,7 @@ final class WeatherLayers {
     /** What falls or drifts on {@code layer}'s side of the house; in front, a flash of lightning lights the house too. */
     void drawAround(Painter painter, WeatherLook look, Layer layer, float lightningFlash, float width, float height, float seconds) {
         WeatherTint tint = look.tint;
-        if (look.rainStreaks > 0) rain.drawRain(painter, width, height, seconds, look.rainStreaks, look.rainfall, layer, tint.rain);
+        if (look.rainfall != Rainfall.NONE) rain.draw(painter, width, height, seconds, look.rainfall, layer, tint.rain);
         if (look.snowflakes > 0) snow.drawSnow(painter, width, height, seconds, look.snowflakes, layer, tint.snow);
         if (look.hailstones > 0) hail.drawHail(painter, width, height, seconds, look.hailstones, layer, tint.hail);
         if (look.fog) fog.draw(painter, width, height, seconds, layer, tint.fog);

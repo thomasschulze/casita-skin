@@ -14,8 +14,7 @@ import java.util.Map;
  * comes from the frame, so the house flinches at the same flash. Immutable.
  */
 final class WeatherLook {
-    /** How many of each falls: rain streaks by how hard it rains, snowflakes and hailstones. */
-    static final int RAIN_STREAKS = 70, POURING_STREAKS = 150, STORM_STREAKS = 110, SLEET_STREAKS = 45;
+    /** How many of each falls: snowflakes and hailstones. */
     static final int SNOWFLAKES = 90, SLEET_SNOWFLAKES = 45, HAILSTONES = 70;
 
     /**
@@ -33,11 +32,11 @@ final class WeatherLook {
         looks.put(Weather.CLOUDY, sky().skyLight(0.35f).clouds(Clouds.MAX, 1, CloudTone.HEAVY));
         looks.put(Weather.FOG, sky().skyLight(0.35f).fog());
         looks.put(Weather.WINDY, sky().clouds(2, 4, CloudTone.LIGHT).wind());
-        looks.put(Weather.RAIN, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT, RAIN_STREAKS));
-        looks.put(Weather.POURING, sky().skyLight(0.2f).clouds(Clouds.MAX, 1, CloudTone.HEAVY).rain(Rainfall.HEAVY, POURING_STREAKS));
-        looks.put(Weather.STORM, sky().skyLight(0.2f).clouds(Clouds.MAX, 1.5f, CloudTone.STORM).rain(Rainfall.HEAVY, STORM_STREAKS));
+        looks.put(Weather.RAIN, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT));
+        looks.put(Weather.POURING, sky().skyLight(0.2f).clouds(Clouds.MAX, 1, CloudTone.HEAVY).rain(Rainfall.HEAVY));
+        looks.put(Weather.STORM, sky().skyLight(0.2f).clouds(Clouds.MAX, 1.5f, CloudTone.STORM).rain(Rainfall.DRIVEN));
         looks.put(Weather.HAIL, sky().skyLight(0.35f).clouds(Clouds.MAX, 1, CloudTone.HEAVY).hail(HAILSTONES));
-        looks.put(Weather.SLEET, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).rain(Rainfall.LIGHT, SLEET_STREAKS).snow(SLEET_SNOWFLAKES));
+        looks.put(Weather.SLEET, sky().skyLight(0.35f).clouds(5, 1, CloudTone.HEAVY).rain(Rainfall.THIN).snow(SLEET_SNOWFLAKES));
         looks.put(Weather.SNOW, sky().skyLight(0.35f).clouds(4, 1, CloudTone.LIGHT).snow(SNOWFLAKES));
         if (looks.size() != Weather.values().length) throw new IllegalStateException("Every weather needs a look");
         RECIPES = Collections.unmodifiableMap(looks);
@@ -54,7 +53,6 @@ final class WeatherLook {
     final float cloudPace;
     final int cloudColor;
     final Rainfall rainfall;
-    final int rainStreaks;
     final int snowflakes;
     final int hailstones;
     final boolean fog;
@@ -67,7 +65,6 @@ final class WeatherLook {
         cloudPace = b.cloudPace;
         cloudColor = tint.cloud(b.cloudTone);
         rainfall = b.rainfall;
-        rainStreaks = b.rainStreaks;
         snowflakes = b.snowflakes;
         hailstones = b.hailstones;
         fog = b.fog;
@@ -98,8 +95,7 @@ final class WeatherLook {
         private int clouds;
         private float cloudPace = 1;
         private CloudTone cloudTone = CloudTone.LIGHT;
-        private Rainfall rainfall = Rainfall.LIGHT;
-        private int rainStreaks;
+        private Rainfall rainfall = Rainfall.NONE;
         private int snowflakes;
         private int hailstones;
         private boolean fog;
@@ -107,7 +103,7 @@ final class WeatherLook {
 
         Builder skyLight(float amount) { skyLight = amount; return this; }
         Builder clouds(int count, float pace, CloudTone tone) { clouds = count; cloudPace = pace; cloudTone = tone; return this; }
-        Builder rain(Rainfall how, int streaks) { rainfall = how; rainStreaks = streaks; return this; }
+        Builder rain(Rainfall how) { rainfall = how; return this; }
         Builder snow(int flakes) { snowflakes = flakes; return this; }
         Builder hail(int stones) { hailstones = stones; return this; }
         Builder fog() { fog = true; return this; }

@@ -379,12 +379,12 @@ public final class ShowSceneTest {
             assert night.count("gradient") == 0 && inColor(night, "circle", NightPalette.STAR) == StarField.STAR_COUNT : w + " at night: the stars";
             assert inColor(night, "circle", WeatherPalette.SUN) == 0 : w + " at night: no sun";
             WeatherLook byDay = WeatherLook.of(w, SunPosition.TYPICAL_DAY), atNight = WeatherLook.of(w, SunPosition.TYPICAL_NIGHT);
-            assert byDay.tint == WeatherTint.DAY && atNight.tint == WeatherTint.NIGHT && byDay.rainStreaks == atNight.rainStreaks && byDay.snowflakes == atNight.snowflakes
+            assert byDay.tint == WeatherTint.DAY && atNight.tint == WeatherTint.NIGHT && byDay.rainfall == atNight.rainfall && byDay.snowflakes == atNight.snowflakes
                     && byDay.hailstones == atNight.hailstones && byDay.fog == atNight.fog && byDay.wind == atNight.wind && byDay.clouds == atNight.clouds
                     : w + " falls and drifts the same by day";
         }
         Recorder rainyDay = draw(weather(Weather.RAIN, Daylight.DAY, 0, 3));
-        assert inColor(rainyDay, "line", WeatherPalette.DAY_RAIN) == WeatherLook.RAIN_STREAKS : "rain falls by day too, darker to show";
+        assert inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 50 : "rain falls by day too, darker to show";
         assert inColor(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), "circle", WeatherPalette.DAY_HAIL) == WeatherLook.HAILSTONES : "hail by day";
         assert inColor(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), "circle", WeatherPalette.DAY_SNOW) == WeatherLook.SNOWFLAKES : "snow by day";
         assert inColor(draw(weather(Weather.FOG, Daylight.DAY, 0, 3)), "roundRect", WeatherPalette.DAY_FOG) == FogBands.BANDS * FogBands.PILLS : "fog by day";
@@ -410,17 +410,15 @@ public final class ShowSceneTest {
     static void rainFallsBehindAndInFrontOfTheHouse() {
         for (Weather rainy : new Weather[] {Weather.RAIN, Weather.POURING, Weather.STORM, Weather.SLEET}) {
             Recorder rain = draw(weather(rainy, 0, 3));
-            long streaks = inColor(rain, "line", WeatherPalette.RAIN);
-            int expected = WeatherLook.of(rainy, SunPosition.TYPICAL_NIGHT).rainStreaks;
-            assert streaks == expected : rainy + ": " + streaks;
+            long streaks = inColor(rain, "oval", WeatherPalette.RAIN);
             int house = rain.calls.indexOf("outline FF112233");
-            long behind = rain.calls.subList(0, house).stream().filter(c -> c.startsWith("line") && c.endsWith("A9C8F0")).count();
+            long behind = rain.calls.subList(0, house).stream().filter(c -> c.startsWith("oval") && c.endsWith(Recorder.hex(WeatherPalette.RAIN).substring(2))).count();
             assert behind > 0 && behind < streaks : "most behind the house, some in front: " + behind;
             assert inColor(rain, "circle", NightPalette.STAR) == StarField.STAR_COUNT : "the stars still there";
         }
         Recorder rain = draw(weather(Weather.RAIN, 0, 3)), clear = draw(weather(Weather.CLEAR_NIGHT, 0, 3));
         assert brightness(rain, NightPalette.MOON) < brightness(clear, NightPalette.MOON) : "dimmer behind the rain";
-        assert inColor(clear, "line", WeatherPalette.RAIN) == 0 && clear.calls.size() == draw(weather(Weather.UNKNOWN, 0, 3)).calls.size()
+        assert inColor(clear, "oval", WeatherPalette.RAIN) == 0 && clear.calls.size() == draw(weather(Weather.UNKNOWN, 0, 3)).calls.size()
                 : "a clear night is the plain night sky";
     }
 

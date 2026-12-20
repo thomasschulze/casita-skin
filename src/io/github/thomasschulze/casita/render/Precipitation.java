@@ -35,21 +35,6 @@ final class Precipitation {
     /** The side of the house the {@code i}th falls on. */
     static Layer layerOf(int i) { return i % FRONT_EVERY == 0 ? Layer.IN_FRONT : Layer.BEHIND_HOUSE; }
 
-    /** Of {@code count} rain streaks in {@code rainColor}, those on {@code layer}'s side of the house. */
-    void drawRain(Painter painter, float width, float height, float seconds, int count, Rainfall rainfall, Layer layer, int rainColor) {
-        float side = Math.min(width, height);
-        boolean front = layer == Layer.IN_FRONT;
-        float length = rainfall.length * side, stroke = Math.max(1, rainfall.width * side);
-        for (int i = 0; i < Math.min(count, MAX); i++) {
-            if (layerOf(i) != layer) continue;
-            float fall = Easing.fraction(y[i] + seconds * RAIN_SPEED * pace[i]);
-            float headY = fall * (height + length);
-            float headX = Easing.fraction(x[i] - RAIN_SLANT * fall * height / width) * width;
-            int color = Colors.fade(rainColor, (0.55f + 0.45f * size[i]) * (front ? 0.8f : 1));
-            painter.strokeLine(headX, headY, headX + RAIN_SLANT * length, headY - length, stroke, color);
-        }
-    }
-
     /** Of {@code count} snowflakes in {@code snowColor}, those on {@code layer}'s side of the house; those in front are a little larger. */
     void drawSnow(Painter painter, float width, float height, float seconds, int count, Layer layer, int snowColor) {
         float side = Math.min(width, height);

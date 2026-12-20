@@ -16,7 +16,7 @@ final class WeatherPalette {
     static final int DAY_LIGHT_CLOUD = 0xFFF7F9FC;
     static final int DAY_HEAVY_CLOUD = 0xFF8D97A6;
     static final int DAY_STORM_CLOUD = 0xFF5D6677;
-    static final int DAY_RAIN = 0xCC3F5F86;
+    static final int DAY_RAIN = 0xF2F1F8FF;
     static final int DAY_SNOW = 0xFFFFFFFF;
     static final int DAY_HAIL = 0xFF52698A;
     static final int DAY_FOG = 0xFFF4F6F9;
@@ -26,7 +26,7 @@ final class WeatherPalette {
     static final int HEAVY_CLOUD = 0xFF262E44;
     static final int STORM_CLOUD = 0xFF1E2436;
     static final int FOG = 0xFFA4ADBF;
-    static final int RAIN = 0xA6A9C8F0;
+    static final int RAIN = 0xCCA9C8F0;
     static final int SNOW = 0xF2F4F7FF;
     static final int HAIL = 0xFFDCE6F4;
     static final int WIND = 0xFFC9D5EE;
