@@ -2,15 +2,16 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * The ride the skateboard tricks share: a board pops up under the house as it hops on, it rolls out to one side and
- * back, crouches for its trick, lands squashed on the board and wobbles, then hops off while the board rolls away.
- * Each trick adds its own jump, board and face. Offsets are in house widths; negative y is up.
+ * The ride the skateboard tricks share: a board pops up under the house as it hops on, it rolls out to one side, across
+ * to the other and back to the middle, crouches for its trick, lands squashed on the board and wobbles, then hops off
+ * while the board rolls away. Each trick adds its own jump, board and face. Offsets are in house widths; negative y is
+ * up.
  */
 final class SkateRide {
     /** Hopping on: crouches and jumps, the board pops up under it once it is high enough, and it lands on the board. */
     static final long HOP_ON_AT_MS = 300, HOP_ON_MS = 400;
     static final long BOARD_IN_AT_MS = 450, BOARD_IN_MS = 120;
-    /** Rolling out to one side and back to the middle. */
+    /** Rolling out to one side, across to the other and back to the middle. */
     static final long RIDE_AT_MS = 900;
     /** Hopping off: the board shoots off the way it rode and fades while the house is still above it. */
     static final long HOP_OFF_MS = 400, BOARD_OUT_AFTER_MS = 20, BOARD_OUT_MS = 160;
@@ -29,7 +30,7 @@ final class SkateRide {
 
     /**
      * @param direction 1 to ride to the right first, -1 to the left
-     * @param rideX how far it rolls out
+     * @param rideX how far it rolls out to either side
      * @param landingSquash how hard it lands after the trick
      */
     SkateRide(int direction, long rideMs, float rideX, long crouchAtMs, long popAtMs, long airMs, long hopOffAtMs, float landingSquash) {
@@ -90,7 +91,7 @@ final class SkateRide {
         pose.offset(pose.offsetX() + x(ms), pose.offsetY() - lift);
     }
 
-    /** 1 while it rolls out and back, easing in and out. */
+    /** 1 while it rolls to either side and back to the middle, easing in and out. */
     float cruising(long ms) { return Easing.window(ms - RIDE_AT_MS, rideMs, 300, 300); }
 
     /** 1 from the crouch for the trick until the landing. */

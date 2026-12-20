@@ -23,6 +23,8 @@ final class CasitaSkinView extends View {
     private static final float CARD_RADIUS_DP = 28;
 
     private final Look look;
+    /** KS draws nothing under an opaque overlay, so its backdrop stays opaque until another view takes over. */
+    private final boolean opaque;
     private final LiveSkinState state;
     private final SkinFrameSource frames;
     private final CasitaRenderer renderer;
@@ -36,10 +38,12 @@ final class CasitaSkinView extends View {
     /** How far the full screen house's middle moves once fully aside, in house widths (see PanelClearance). */
     private float asideX, asideY;
 
-    CasitaSkinView(Context context, KsTheme theme, Look look, LiveSkinState state, SkinFrameSource frames, CasitaRenderer renderer) {
+    CasitaSkinView(Context context, KsTheme theme, Look look, boolean opaque, LiveSkinState state, SkinFrameSource frames,
+            CasitaRenderer renderer) {
         super(context);
         this.theme = theme;
         this.look = look;
+        this.opaque = opaque;
         this.state = state;
         this.frames = frames;
         this.renderer = renderer;
@@ -77,7 +81,7 @@ final class CasitaSkinView extends View {
     /** The full screen backdrop and where the house sits, stepped aside as far as the frame says. */
     private FigureFit drawBackdrop(Canvas canvas, float amountAside) {
         int width = getWidth(), height = getHeight();
-        background.drawBackdrop(canvas, width, height, isDark(), state.appearance().backdropOpacity());
+        background.drawBackdrop(canvas, width, height, isDark(), opaque ? 1 : state.appearance().backdropOpacity());
         // The context's density includes the kiosk's UI scale, as KS's own panel does.
         float pixelsPerDp = getResources().getDisplayMetrics().density;
         return PanelClearance.fullScreenFit(width, height, pixelsPerDp, amountAside);

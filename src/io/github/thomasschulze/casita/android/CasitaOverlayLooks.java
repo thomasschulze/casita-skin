@@ -31,19 +31,20 @@ public final class CasitaOverlayLooks implements OverlayLooks {
         this.frames = frames;
     }
 
-    @Override public OverlaySpec spec(Look look) {
+    @Override public OverlaySpec spec(Look look, boolean opaque) {
         if (look == Look.DOCKED) {
             OverlaySpec spec = OverlaySpec.at(OverlaySpec.BOTTOM).inset(DOCKED_INSET).size(DOCKED_SIZE, DOCKED_SIZE)
                     .onTop(true).touchable(false).closeOnBack(false);
-            return animated(spec, OverlaySpec.SLIDE, 250);
+            return spec.enter(OverlaySpec.SLIDE).exit(OverlaySpec.SLIDE).transitionDuration(250);
         }
-        return animated(OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false), OverlaySpec.FADE, 300);
+        OverlaySpec spec = OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false);
+        return hiding(spec, opaque).enter(OverlaySpec.FADE).exit(OverlaySpec.FADE).transitionDuration(300);
     }
 
-    @Override public OverlayFactory factory(Look look) {
+    @Override public OverlayFactory factory(Look look, boolean opaque) {
         return new OverlayFactory() {
             @Override public View create(Context context, KsTheme theme) {
-                return new CasitaSkinView(context, theme, look, state, frames, renderer);
+                return new CasitaSkinView(context, theme, look, opaque, state, frames, renderer);
             }
 
             @Override public void onThemeChanged(View view, KsTheme theme) {
@@ -52,10 +53,13 @@ public final class CasitaOverlayLooks implements OverlayLooks {
         };
     }
 
-    /** Transitions came with native overlays' later releases; older hosts show and hide at once. */
-    private static OverlaySpec animated(OverlaySpec spec, String transition, int ms) {
+    /**
+     * An opaque look lets KS stop drawing the dashboard under it, which can keep the animation smoother on a slow
+     * tablet. That came with Kiosk Satellite 2026.12.27; older hosts go on drawing the dashboard.
+     */
+    private static OverlaySpec hiding(OverlaySpec spec, boolean opaque) {
         try {
-            return spec.enter(transition).exit(transition).transitionDuration(ms);
+            return spec.opaque(opaque);
         } catch (LinkageError olderHost) {
             return spec;
         }

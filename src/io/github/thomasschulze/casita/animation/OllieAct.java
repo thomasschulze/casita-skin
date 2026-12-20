@@ -2,13 +2,14 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * An ollie: a skateboard pops up under the house as it hops on, it rolls happily to the left and back, crouches and
- * snaps the tail down, so board and house tip nose up and leap together, the board stuck to its floor. High in the
- * air the board levels out, it lands squashed on it and winks with a grin, then hops off and the board rolls away.
+ * An ollie: a skateboard pops up under the house as it hops on, it rolls happily to the left, across to the right and
+ * back to the middle, crouches and snaps the tail down, so board and house tip nose up and leap together, the board
+ * stuck to its floor. High in the air the board levels out, it lands squashed on it and winks with a grin, then hops
+ * off and the board rolls away.
  */
 final class OllieAct implements Act {
     static final long DURATION_MS = 5000;
-    /** Rolling to the left and back to the middle, the other way than the kickflip. */
+    /** Rolling to the left, across to the right and back to the middle, the other way round than the kickflip. */
     static final long RIDE_MS = 1400;
     static final float RIDE_X = 0.15f;
     /** Crouching for the trick, then the pop and the leap. */

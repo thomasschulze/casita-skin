@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import me.jxl.kiosk.plugins.OverlaySpec;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
@@ -35,6 +36,8 @@ public final class VoiceSkinSession {
     private boolean following;
     private String overlay = "hidden";
     private Look drawn;
+    /** Whether {@link #drawn} was shown as opaque. */
+    private boolean drawnOpaque;
     private String voiceState = "idle";
     private boolean satelliteEnabled = true;
     /** Counts events, so a read only applies what no newer event already said. */
@@ -94,7 +97,7 @@ public final class VoiceSkinSession {
                 return;
             case "ks.voice.appearance":
                 appearanceEvents++;
-                state.setAppearance(VoiceAppearance.from(payload));
+                applyAppearance(payload);
                 return;
             case "ks.voice.text":
                 state.setResultPanelExpected(resultPanel.onTextHeard(payload, drawn != null));
@@ -139,18 +142,22 @@ public final class VoiceSkinSession {
             forgetTurn();
             return;
         }
-        readVoiceState();
+        // The appearance may have changed while another skin was picked. Forgotten only now, as a look still fading out
+        // draws with it; read first, as a look that is up already needs it.
+        state.setAppearance(VoiceAppearance.DEFAULT);
         readAppearance();
+        readVoiceState();
     }
 
     /**
      * Forgets the overlay and the turn once their events are no longer followed, so picking the skin again waits for
      * a fresh read or event instead of showing what was true back then. Counts as an event, so an older read that is
-     * still on its way does not bring them back.
+     * still on its way does not bring them back, nor an old appearance.
      */
     private void forgetTurn() {
         overlayEvents++;
         stateEvents++;
+        appearanceEvents++;
         overlay = "hidden";
         voiceState = "idle";
         onset.reset();
@@ -174,8 +181,13 @@ public final class VoiceSkinSession {
     private void readAppearance() {
         int current = generation, heard = appearanceEvents;
         read("getVoiceAppearance", data -> {
-            if (current == generation && heard == appearanceEvents) state.setAppearance(VoiceAppearance.from(data));
+            if (current == generation && heard == appearanceEvents) applyAppearance(data);
         });
+    }
+
+    private void applyAppearance(Map<?, ?> settings) {
+        state.setAppearance(VoiceAppearance.from(settings));
+        if (drawn != null) show(drawn);
     }
 
     private void read(String command, Consumer<Map<?, ?>> reply) {
@@ -205,14 +217,30 @@ public final class VoiceSkinSession {
     private void update() {
         state.setPhase(VoicePhases.of(voiceState, satelliteEnabled, onset.speechHeard()));
         Look want = selected ? Look.forOverlay(overlay) : null;
-        if (want == null) state.setResultPanelExpected(resultPanel.onOverlayGone());
-        if (want == drawn) return;
-        drawn = want;
-        if (want == null) {
-            host.hideOverlay(OVERLAY_KEY);
-            state.setLevel(0);
-        } else {
-            host.showOverlay(OVERLAY_KEY, looks.spec(want), looks.factory(want));
+        if (want != null) {
+            show(want);
+            return;
         }
+        state.setResultPanelExpected(resultPanel.onOverlayGone());
+        if (drawn == null) return;
+        drawn = null;
+        host.hideOverlay(OVERLAY_KEY);
+        state.setLevel(0);
+    }
+
+    /**
+     * Shows {@code look} unless it is on screen already. Being opaque is part of the overlay, so a look that turns
+     * see-through is shown again; it then swaps in place, without another entrance. It is not shown again to turn
+     * opaque: a see-through view draws an opaque backdrop just as well, and KS stops a plugin that changes its
+     * overlays more than eight times a second, as a Background moving back and forth across 100 % otherwise could.
+     */
+    private void show(Look look) {
+        boolean opaque = look == Look.FULL && state.appearance().isBackdropOpaque();
+        if (look == drawn && (opaque || !drawnOpaque)) return;
+        OverlaySpec spec = looks.spec(look, opaque);
+        if (look == drawn) spec.enter(OverlaySpec.NONE);
+        drawn = look;
+        drawnOpaque = opaque;
+        host.showOverlay(OVERLAY_KEY, spec, looks.factory(look, opaque));
     }
 }
