@@ -10,7 +10,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * Tells where the screensaver's sun stands, from the best it knows: the sun entity if it says (see {@link
+ * Tells where the sun stands, for the screensaver's sky and the voice skin's light, from the best it knows: the sun entity if it says (see {@link
  * SunReading}), else the weather if it gives away day or night (sunny or clear at night), else the device's clock, by
  * which it is dark from {@link #DUSK_HOUR} until {@link #DAWN_HOUR}. Without the sun entity the sun is the {@link
  * SunPosition#typical typical} one of a day or a night. Reads its sources each time it is asked.

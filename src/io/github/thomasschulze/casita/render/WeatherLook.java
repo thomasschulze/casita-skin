@@ -56,6 +56,8 @@ final class WeatherLook {
     final boolean hail;
     final boolean fog;
     final boolean wind;
+    /** Whether the sky behind the clouds is a storm's rather than an overcast one. */
+    final boolean storm;
 
     private WeatherLook(Builder b, WeatherTint tint) {
         this.tint = tint;
@@ -69,6 +71,7 @@ final class WeatherLook {
         hail = b.hail;
         fog = b.fog;
         wind = b.wind;
+        storm = b.cloudTone == CloudTone.STORM;
     }
 
     /**

@@ -5,9 +5,9 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.os.SystemClock;
 import android.view.View;
-import io.github.thomasschulze.casita.render.CasitaRenderer;
 import io.github.thomasschulze.casita.render.FigureFit;
 import io.github.thomasschulze.casita.render.PanelClearance;
+import io.github.thomasschulze.casita.render.VoiceHouse;
 import io.github.thomasschulze.casita.skin.LiveSkinState;
 import io.github.thomasschulze.casita.skin.Look;
 import io.github.thomasschulze.casita.skin.SkinFrame;
@@ -27,7 +27,7 @@ final class CasitaSkinView extends View {
     private final boolean opaque;
     private final LiveSkinState state;
     private final SkinFrameSource frames;
-    private final CasitaRenderer renderer;
+    private final VoiceHouse house;
     private final CanvasPainter painter = new CanvasPainter();
     private final SkinBackground background = new SkinBackground();
     private final HouseStyle houseStyle = new HouseStyle();
@@ -39,14 +39,14 @@ final class CasitaSkinView extends View {
     private float asideX, asideY;
 
     CasitaSkinView(Context context, KsTheme theme, Look look, boolean opaque, LiveSkinState state, SkinFrameSource frames,
-            CasitaRenderer renderer) {
+            VoiceHouse house) {
         super(context);
         this.theme = theme;
         this.look = look;
         this.opaque = opaque;
         this.state = state;
         this.frames = frames;
-        this.renderer = renderer;
+        this.house = house;
     }
 
     void setKsTheme(KsTheme theme) {
@@ -66,7 +66,7 @@ final class CasitaSkinView extends View {
             frame = frames.frameAt(now, asideX, asideY);
             fit = drawBackdrop(canvas, frame.amountAside());
         }
-        renderer.draw(painter.on(canvas), frame.pose(), houseStyle.of(state.settings()), fit);
+        house.draw(painter.on(canvas), frame.pose(), houseStyle.of(state.settings()), fit, frame.sun());
         // Draws again next frame while it is attached; KS removes the view when the overlay hides.
         if (isAttachedToWindow()) postInvalidateOnAnimation();
     }

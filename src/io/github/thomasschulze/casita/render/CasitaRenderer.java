@@ -11,14 +11,6 @@ public final class CasitaRenderer {
     private final LegsRenderer legs = new LegsRenderer();
     private final Shading shading = new Shading();
 
-    /**
-     * Draws the house where {@code fit} places it, such as {@code FigureFit.within(0, 0, width, height,
-     * FigureFit.FULL_SCREEN_PADDING)}. If the style has a soft light, it comes from the top right.
-     */
-    public void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit) {
-        draw(painter, pose, style, fit, HouseLight.TOP_RIGHT);
-    }
-
     /** Draws the house where {@code fit} places it. If the style has a soft light, it is {@code light}. */
     void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, HouseLight light) {
         paint(painter, pose, style, fit.centerX(), fit.centerY(), fit.houseWidth(), light);
@@ -27,7 +19,8 @@ public final class CasitaRenderer {
     /**
      * Draws the house with its middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide, leaving out
      * the room the figure's accents need. The pose's lean, bend, squash and stretch turn around the middle of the
-     * floor, so the house stays planted while it moves. If the style has a soft light, it comes from the top right.
+     * floor, so the house stays planted while it moves. If the style has a soft light, it is that of a clear day, from the
+     * top right.
      */
     public void draw(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth) {
         paint(painter, pose, style, centerX, centerY, houseWidth, HouseLight.TOP_RIGHT);

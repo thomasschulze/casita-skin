@@ -16,7 +16,6 @@ public final class ShowSceneTest {
         final List<float[]> circles = new ArrayList<>();
         final List<Integer> circleColors = new ArrayList<>();
         final List<float[]> ovals = new ArrayList<>();
-        float[] firstRect;
         @Override public void fillCircle(float cx, float cy, float radius, int argb) {
             super.fillCircle(cx, cy, radius, argb);
             if (depth == 0) {
@@ -27,10 +26,6 @@ public final class ShowSceneTest {
         @Override public void fillOval(float left, float top, float right, float bottom, int argb) {
             super.fillOval(left, top, right, bottom, argb);
             if (depth == 0) ovals.add(new float[] {left, top, right, bottom});
-        }
-        @Override public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) {
-            super.fillRoundRect(left, top, right, bottom, radius, argb);
-            if (firstRect == null) firstRect = new float[] {left, top, right, bottom};
         }
     }
 
@@ -46,7 +41,6 @@ public final class ShowSceneTest {
         sunAndMoonStayPut();
         sunAndMoonShareOnePlace();
         sunAndMoonMoveAsTheFrameSays();
-        theSunsRaysStayOnTheScreen();
         sunAndMoonClearTheRoofAndTheShootingStar();
         sunshineIsADaySkyWithTheSun();
         theSkyFollowsTheTimeOfDayWhateverTheWeather();
@@ -64,7 +58,7 @@ public final class ShowSceneTest {
         theLowSunTurnsOrange();
         starsAndMoonFadeInWithTwilight();
         twilightCloudsGreyTheSkyDarker();
-        theTypicalSunIsTheOldDayAndNight();
+        theTypicalSunIsThePlainDayAndTheDarkNight();
         theWeathersColorsBlendThroughTwilight();
         theHouseIsLitByTheSkyWithASoftLight();
         System.out.println("ShowSceneTest passed");
@@ -81,8 +75,8 @@ public final class ShowSceneTest {
             Recorder recorder = new Recorder();
             new ShowScene().draw(recorder, frame, lit, 800, 480);
             int body = -1;
-            for (int i = 0; i < recorder.calls.size() && body < 0; i++) if (recorder.calls.get(i).startsWith("shaded ")) body = i;
-            assert body >= 0 : "the house's shaded body";
+            for (int i = 0; i < recorder.calls.size(); i++) if (recorder.calls.get(i).startsWith("shaded ")) body = i;
+            assert body >= 0 : "the house's shaded body, drawn after the moon";
             ShowLayout layout = ShowLayout.of(800, 480);
             WeatherLook look = WeatherLook.of(frame.weather(), frame.sun());
             HouseLight expected = SkyLight.at(frame.sun(), layout, layout.houseAt(frame.sway()), SkyGradient.at(frame.sun(), look.skyLight),
@@ -104,11 +98,9 @@ public final class ShowSceneTest {
         Recorder recorder = new Recorder();
         new ShowScene().draw(recorder, frame(Pose.NEUTRAL, 0, -1, 1), STYLE, 800, 480);
         assert recorder.depth == 0 : "every save is restored";
-        assert recorder.calls.get(0).equals("roundRect " + CasitaRendererTest.Recorder.hex(NightPalette.SKY)) : recorder.calls.get(0);
-        assert recorder.firstRect[0] == 0 && recorder.firstRect[1] == 0 && recorder.firstRect[2] == 800 && recorder.firstRect[3] == 480;
-        assert recorder.circles.size() == StarField.STAR_COUNT + 2 : "stars, then the moon and its shadow: " + recorder.circles.size();
-        int last = recorder.circleColors.size() - 1;
-        assert recorder.circleColors.get(last) == NightPalette.SKY && recorder.circleColors.get(last - 1) == NightPalette.MOON : "a crescent";
+        assert recorder.calls.get(0).startsWith("gradient " + CasitaRendererTest.Recorder.hex(SkyPalette.NIGHT[0])) : recorder.calls.get(0);
+        assert recorder.circles.size() == stars(recorder) && stars(recorder) > 40 : "a sky full of stars: " + recorder.circles.size();
+        assert moons(recorder) == 1 && inColor(recorder, "ball", SunPalette.RIM) == 0 : "the moon, no sun";
         for (float[] star : recorder.circles) assert star[0] >= 0 && star[0] <= 800 && star[1] >= 0 && star[1] <= 480 : "inside";
         assert recorder.count("outline FF112233") == 1 : "the awake house in its own color";
     }
@@ -133,28 +125,51 @@ public final class ShowSceneTest {
             ShowLayout layout = ShowLayout.of(w, h);
             for (float sway : new float[] {-1, 0.4f}) {
                 Recorder night = drawAt(frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h);
+                PlacedFills.Fill body = body(new ShowScene(), frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h);
                 FigureFit house = layout.houseAt(sway);
-                assert near(night.firstX, house.centerX()) && near(night.firstY, house.centerY() + CasitaGeometry.FLOOR_Y * house.houseWidth())
-                        : "the house where the layout puts it: " + night.firstX + ", " + night.firstY;
-                assert java.util.Arrays.equals(circle(night, NightPalette.MOON), place(layout.moon())) : "the moon in its place";
+                assert near(body.x(), house.centerX()) && near(body.bottom, house.centerY() + CasitaGeometry.FLOOR_Y * house.houseWidth())
+                        : "the house where the layout puts it: " + body;
+                assert isAt(disc(frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h), layout.moon()) : "the moon in its place";
                 float[] head = circle(night, NightPalette.SHOOTING_STAR);
                 ShowLayout.Spot spot = layout.shootingStarAt(0.5f);
                 assert head[0] == spot.x() && head[1] == spot.y() : "the shooting star's head on its path";
-                Recorder day = drawAt(new ShowFrame.Builder().pose(Pose.NEUTRAL).sway(sway).weather(Weather.SUNNY).daylight(Daylight.DAY).build(), w, h);
-                assert java.util.Arrays.equals(circle(day, WeatherPalette.SUN), place(layout.sunAt(SunPosition.TYPICAL_DAY))) : "the sun in its corner";
+                ShowFrame day = new ShowFrame.Builder().pose(Pose.NEUTRAL).sway(sway).weather(Weather.SUNNY).daylight(Daylight.DAY).build();
+                assert isAt(disc(day, w, h), layout.sunAt(SunPosition.TYPICAL_DAY)) : "the sun in its corner";
                 // Below its corner, so a sun drawn in the moon's place shows.
                 SunPosition low = SunPosition.rising(Sun.YELLOW_DEGREES);
-                float[] lowDisc = circle(drawAt(atSun(low, Weather.UNKNOWN), w, h), WeatherPalette.SUN);
-                assert lowDisc[1] > layout.moon().centerY() && java.util.Arrays.equals(lowDisc, place(layout.sunAt(low))) : "the low sun in its place";
+                PlacedFills.Fill lowDisc = disc(atSun(low, Weather.UNKNOWN), w, h);
+                assert lowDisc.y() > layout.moon().centerY() && isAt(lowDisc, layout.sunAt(low)) : "the low sun in its place";
             }
         }
         ShowScene scene = new ShowScene();
         for (float[] size : new float[][] {{1280, 800}, {800, 1280}, {1280, 800}}) {
-            Recorder recorder = new Recorder();
-            scene.draw(recorder, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, size[0], size[1]);
-            assert near(recorder.firstX, ShowLayout.of(size[0], size[1]).houseAt(0).centerX()) : "one scene follows the screen's size: " + recorder.firstX;
+            PlacedFills.Fill body = body(scene, frame(Pose.NEUTRAL, 0, -1, 0), size[0], size[1]);
+            assert near(body.x(), ShowLayout.of(size[0], size[1]).houseAt(0).centerX()) : "one scene follows the screen's size: " + body;
         }
     }
+
+    /** The house's body as {@code scene} draws it. */
+    static PlacedFills.Fill body(ShowScene scene, ShowFrame frame, float width, float height) {
+        PlacedFills painter = new PlacedFills();
+        scene.draw(painter, frame, STYLE, width, height);
+        return painter.fills.stream().filter(fill -> fill.kind == PlacedFills.Kind.OUTLINE && fill.from == 0xFF112233).findFirst().get();
+    }
+
+    /** The disc of the sun or the moon in a clear sky, whichever stands there, or null. */
+    static PlacedFills.Fill disc(ShowFrame frame, float width, float height) {
+        PlacedFills painter = new PlacedFills();
+        new ShowScene().draw(painter, frame, STYLE, width, height);
+        List<PlacedFills.Fill> balls = painter.of(PlacedFills.Kind.BALL);
+        assert balls.size() <= 1 : "one at a time: " + balls;
+        return balls.isEmpty() ? null : balls.get(0);
+    }
+
+    static boolean isAt(PlacedFills.Fill disc, SkyBodyPlace place) {
+        return Math.abs(disc.x() - place.centerX()) < 0.1f && Math.abs(disc.y() - place.centerY()) < 0.1f && Math.abs(disc.width() / 2 - place.radius()) < 0.1f;
+    }
+
+    /** How many moons the frame has: a moon is the one ball in earthshine. */
+    static long moons(Recorder recorder) { return inColor(recorder, "ball", NightPalette.EARTHSHINE_SHADE); }
 
     /** A place as {@link #circle} gives a circle: its middle and its radius. */
     static float[] place(SkyBodyPlace place) {
@@ -166,10 +181,8 @@ public final class ShowSceneTest {
             Recorder recorder = draw(weather(w, 0, 5));
             assert recorder.ovals.isEmpty() : w + ": no hill and no shadow, " + recorder.ovals.size();
         }
-        Recorder resting = new Recorder(), up = new Recorder();
-        new ShowScene().draw(resting, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
-        new ShowScene().draw(up, frame(Pose.NEUTRAL.toBuilder().offset(0, -0.2f).build(), 0, -1, 0), STYLE, 1280, 800);
-        assert up.firstY < resting.firstY && up.calls.size() == resting.calls.size() : "it rises as in the voice skin, nothing else changes";
+        ShowFrame resting = frame(Pose.NEUTRAL, 0, -1, 0), up = frame(Pose.NEUTRAL.toBuilder().offset(0, -0.2f).build(), 0, -1, 0);
+        assert body(new ShowScene(), up, 1280, 800).y() < body(new ShowScene(), resting, 1280, 800).y() && draw(up).calls.size() == draw(resting).calls.size() : "it rises as in the voice skin, nothing else changes";
     }
 
     static void drawsAShootingStarOnlyWhileOneCrosses() {
@@ -177,7 +190,7 @@ public final class ShowSceneTest {
         new ShowScene().draw(none, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
         new ShowScene().draw(star, frame(Pose.NEUTRAL, 0, 0.5f, 0), STYLE, 1280, 800);
         String head = "circle " + CasitaRendererTest.Recorder.hex(NightPalette.SHOOTING_STAR);
-        assert none.count("line") == star.count("line") - 8 : "a tail of eight pieces";
+        assert star.count("shaded") > none.count("shaded") : "a tail";
         assert star.count(head) == 1 && none.count(head) == 0;
         Recorder clear = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).weather(Weather.CLEAR_NIGHT).build());
         Recorder cloudy = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).weather(Weather.POURING).build());
@@ -188,9 +201,9 @@ public final class ShowSceneTest {
         Recorder a = new Recorder(), b = new Recorder();
         new ShowScene().draw(a, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 800, 480);
         new ShowScene().draw(b, frame(Pose.NEUTRAL, 0, -1, 1.5f), STYLE, 800, 480);
-        int twinkled = 0;
-        for (int i = 0; i < StarField.STAR_COUNT; i++) if (!a.circleColors.get(i).equals(b.circleColors.get(i))) twinkled++;
-        assert twinkled > StarField.STAR_COUNT / 2 : "stars twinkle: " + twinkled;
+        int twinkled = 0, stars = Math.min(a.circles.size(), b.circles.size());
+        for (int i = 0; i < stars; i++) if (!a.circleColors.get(i).equals(b.circleColors.get(i))) twinkled++;
+        assert twinkled > stars / 2 : "stars twinkle: " + twinkled;
         assert a.circles.get(0)[0] != b.circles.get(0)[0] : "the stars move";
         assert a.circles.get(0)[1] == b.circles.get(0)[1] : "sideways only";
     }
@@ -198,19 +211,12 @@ public final class ShowSceneTest {
     /** Built for a chosen moment, a frame has the sun and the moon at rest: they stay put whatever the time. */
     static void sunAndMoonStayPut() {
         for (Weather weather : new Weather[] {Weather.CLEAR_NIGHT, Weather.SUNNY}) {
-            Recorder first = draw(weather(weather, 0, 0));
-            for (float seconds : new float[] {1.5f, 45, 300, 3000, 60000}) {
-                Recorder later = draw(weather(weather, 0, seconds));
-                int body = weather == Weather.SUNNY ? WeatherPalette.SUN : NightPalette.MOON;
-                assert circle(first, body) != null && java.util.Arrays.equals(circle(first, body), circle(later, body)) : weather + " at " + seconds;
-                assert lines(first).equals(lines(later)) : "the rays stay still too";
+            SkyBodyPlace corner = SkyBodyPlace.inCorner(1280, 800);
+            for (float seconds : new float[] {0, 1.5f, 45, 300, 3000, 60000}) {
+                assert isAt(disc(weather(weather, 0, seconds), 1280, 800), corner) : weather + " at " + seconds;
             }
-            Recorder night = draw(weather(Weather.CLEAR_NIGHT, 0, 300));
-            int last = night.circleColors.size() - 1;
-            float[] moon = night.circles.get(last - 1), cut = night.circles.get(last);
-            assert night.circleColors.get(last) == NightPalette.SKY && cut[0] > moon[0] && cut[1] < moon[1] && cut[2] < moon[2]
-                    : "the crescent's cut stays on the upper right";
         }
+        assert draw(weather(Weather.SUNNY, 0, 0)).calls.equals(draw(weather(Weather.SUNNY, 0, 300)).calls) : "the rays stay still too";
     }
 
     /** The sun's disc and the moon are the same size in the same place, as far from the top edge as from the right one. */
@@ -225,65 +231,20 @@ public final class ShowSceneTest {
         }
     }
 
-    /** As the frame's motion says, the sun turns and stretches its rays and swells its glow, and the moon rocks and swells. */
+    /** The frame's motion reaches the sun by day and the moon at night; how each moves, SunTest and MoonTest say. */
     static void sunAndMoonMoveAsTheFrameSays() {
         ShowFrame.Builder sunny = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.SUNNY).daylight(Daylight.DAY);
-        Recorder still = draw(sunny.build()), moving = draw(sunny.skyBodyMotion(SkyBodyMotion.of(1, 1)).build());
-        assert java.util.Arrays.equals(circle(still, WeatherPalette.SUN), circle(moving, WeatherPalette.SUN)) : "the disc stays put";
-        assert circle(moving, WeatherPalette.SUN_GLOW)[2] > circle(still, WeatherPalette.SUN_GLOW)[2] : "the glow swells";
-        float[] stillRay = firstRay(sunny.skyBodyMotion(SkyBodyMotion.REST).build()), movingRay = firstRay(sunny.skyBodyMotion(SkyBodyMotion.of(1, 1)).build());
-        assert inColor(moving, "line", WeatherPalette.SUN_RAY) == Sun.RAYS && Math.abs(stillRay[1] - movingRay[1]) > 1 : "the rays turn";
-        assert Math.hypot(movingRay[0] - stillRay[2], movingRay[1] - stillRay[3]) > Math.hypot(stillRay[0] - stillRay[2], stillRay[1] - stillRay[3])
-                : "and reach further";
+        float still = widestGlow(sunny.build()), moving = widestGlow(sunny.skyBodyMotion(SkyBodyMotion.of(1, 1)).build());
+        assert moving > still : "the sun's glow swells: " + still + " to " + moving;
         ShowFrame.Builder night = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.CLEAR_NIGHT);
-        Recorder calm = draw(night.build()), rocking = draw(night.skyBodyMotion(SkyBodyMotion.of(1, 1)).build());
-        int last = rocking.circles.size() - 1;
-        float[] moon = rocking.circles.get(last - 1), cut = rocking.circles.get(last);
-        float[] restingMoon = calm.circles.get(calm.circles.size() - 2), restingCut = calm.circles.get(calm.circles.size() - 1);
-        assert moon[0] == restingMoon[0] && moon[1] == restingMoon[1] && moon[2] > restingMoon[2] : "the moon swells in its place";
-        float distance = (float) Math.hypot(cut[0] - moon[0], cut[1] - moon[1]), restingDistance = (float) Math.hypot(restingCut[0] - moon[0], restingCut[1] - moon[1]);
-        assert near(distance / moon[2], restingDistance / restingMoon[2]) && Math.abs(Math.atan2(cut[1] - moon[1], cut[0] - moon[0])
-                - Math.atan2(restingCut[1] - moon[1], restingCut[0] - moon[0])) > 0.1 : "the crescent rocks about the moon's middle";
+        PlacedFills.Fill calm = disc(night.build(), 1280, 800), swollen = disc(night.skyBodyMotion(SkyBodyMotion.of(1, 1)).build(), 1280, 800);
+        assert swollen.width() > calm.width() && near(swollen.x(), calm.x()) && near(swollen.y(), calm.y()) : "the moon swells in its place";
     }
 
-    /** The sun's rays, turned and stretched as far as they go, stay on every usual screen. */
-    static void theSunsRaysStayOnTheScreen() {
-        int[][] screens = {{1280, 800}, {800, 480}, {1920, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280}, {1080, 1920}, {600, 1024}};
-        for (int[] screen : screens) {
-            for (float swing : new float[] {-1, -0.5f, 0, 0.5f, 1}) {
-                Recorder recorder = new Recorder() {
-                    @Override public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) {
-                        super.strokeLine(x1, y1, x2, y2, width, argb);
-                        if ((argb & 0xFFFFFF) != (WeatherPalette.SUN_RAY & 0xFFFFFF)) return;
-                        assert x2 + width / 2 <= screen[0] && y2 - width / 2 >= 0 : "a ray leaves the screen at " + screen[0] + "x" + screen[1];
-                    }
-                };
-                new ShowScene().draw(recorder, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.SUNNY).daylight(Daylight.DAY)
-                        .skyBodyMotion(SkyBodyMotion.of(swing, 1)).build(), STYLE, screen[0], screen[1]);
-            }
-        }
-    }
-
-    /** The first ray's far end and the sun's middle: x, y, middle x, middle y. */
-    static float[] firstRay(ShowFrame frame) {
-        float[] ray = new float[2];
-        boolean[] seen = {false};
-        Recorder recorder = new Recorder() {
-            @Override public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) {
-                super.strokeLine(x1, y1, x2, y2, width, argb);
-                if (seen[0] || (argb & 0xFFFFFF) != (WeatherPalette.SUN_RAY & 0xFFFFFF)) return;
-                seen[0] = true;
-                ray[0] = x2;
-                ray[1] = y2;
-            }
-        };
-        new ShowScene().draw(recorder, frame, STYLE, 1280, 800);
-        float[] sun = circle(recorder, WeatherPalette.SUN);
-        return new float[] {ray[0], ray[1], sun[0], sun[1]};
-    }
-
-    static List<String> lines(Recorder recorder) {
-        return recorder.calls.stream().filter(c -> c.startsWith("line")).collect(java.util.stream.Collectors.toList());
+    private static float widestGlow(ShowFrame frame) {
+        PlacedFills painter = new PlacedFills();
+        new ShowScene().draw(painter, frame, STYLE, 1280, 800);
+        return (float) painter.of(PlacedFills.Kind.GLOW).stream().mapToDouble(PlacedFills.Fill::width).max().orElse(0);
     }
 
     /** At every usual screen shape, the sun with its rays, the moon and the shooting star keep off the roof, also as the house sways, and the shooting star off the moon. */
@@ -298,7 +259,7 @@ public final class ShowSceneTest {
                 assert offTheRoof(fit, sun[0], sun[1]) > sun[2] * Sun.farthestReach() : "the sun's rays clear the roof at " + w + "x" + h;
                 assert offTheRoof(fit, moon[0], moon[1]) > moon[2] : "the moon clears the roof at " + w + "x" + h;
             }
-            float headRadius = ShowScene.STAR_HEAD * Math.min(w, h);
+            float headRadius = ShootingStar.HEAD * Math.min(w, h);
             for (int step = 0; step <= 50; step++) {
                 ShowLayout.Spot head = layout.shootingStarAt(step / 50f);
                 for (float sway : new float[] {-1, 0, 1}) {
@@ -332,6 +293,14 @@ public final class ShowSceneTest {
         return null;
     }
 
+    /** The {@code n}th circle drawn in {@code color}, from 0, whatever its opacity. */
+    static float[] nth(Recorder recorder, int color, int n) {
+        for (int i = 0; i < recorder.circles.size(); i++) {
+            if ((recorder.circleColors.get(i) & 0xFFFFFF) == (color & 0xFFFFFF) && n-- == 0) return recorder.circles.get(i);
+        }
+        throw new AssertionError("not drawn");
+    }
+
     /** {@code weather} in the sky it tells, sunny by day, and at night otherwise. */
     static ShowFrame weather(Weather weather, float lightning, float seconds) {
         return weather(weather, weather.daylight().orElse(Daylight.NIGHT), lightning, seconds);
@@ -360,11 +329,9 @@ public final class ShowSceneTest {
 
     static void sunshineIsADaySkyWithTheSun() {
         Recorder day = draw(weather(Weather.SUNNY, 0, 10));
-        assert day.calls.get(0).equals("gradient " + CasitaRendererTest.Recorder.hex(WeatherPalette.DAY_SKY) + " "
-                + CasitaRendererTest.Recorder.hex(WeatherPalette.DAY_SKY_LOW)) : "one smooth blue: " + day.calls.get(0);
-        assert day.count("gradient") == 1;
-        assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "line", WeatherPalette.SUN_RAY) == Sun.RAYS : "the sun and its rays";
-        assert inColor(day, "circle", NightPalette.STAR) == 0 && inColor(day, "circle", NightPalette.MOON) == 0 : "no stars, no moon";
+        assert day.calls.get(0).startsWith("gradient ") && day.count("gradient") == 1 : "one smooth blue: " + day.calls.get(0);
+        assert inColor(day, "ball", SunPalette.RIM) == 1 && inColor(day, "glow", SunPalette.RAY) == Sun.RAYS : "the sun and its rays";
+        assert stars(day) == 0 && moons(day) == 0 : "no stars, no moon";
         assert day.count("outline FF112233") == 1 : "the house";
         Recorder star = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).seconds(10).weather(Weather.SUNNY).daylight(Daylight.DAY).build());
         assert inColor(star, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star by day";
@@ -374,17 +341,17 @@ public final class ShowSceneTest {
     static void theSkyFollowsTheTimeOfDayWhateverTheWeather() {
         for (Weather w : Weather.values()) {
             Recorder day = draw(weather(w, Daylight.DAY, 0, 10)), night = draw(weather(w, Daylight.NIGHT, 0, 10));
-            assert day.calls.get(0).startsWith("gradient ") && inColor(day, "circle", NightPalette.STAR) == 0 : w + " by day: a day sky, no stars";
-            assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "circle", NightPalette.MOON) == 0 : w + " by day: the sun, no moon";
-            assert night.count("gradient") == 0 && inColor(night, "circle", NightPalette.STAR) == StarField.STAR_COUNT : w + " at night: the stars";
-            assert inColor(night, "circle", WeatherPalette.SUN) == 0 : w + " at night: no sun";
+            assert light(skyOf(day)[0]) > light(skyOf(night)[0]) + 100 && stars(day) == 0 : w + " by day: a day sky, no stars";
+            assert cornerAlpha(weather(w, Daylight.DAY, 0, 10)) > 0 && moons(day) == 0 : w + " by day: the sun, no moon";
+            assert stars(night) == stars(draw(weather(Weather.CLEAR_NIGHT, Daylight.NIGHT, 0, 10))) : w + " at night: the stars";
+            assert cornerAlpha(weather(w, Daylight.NIGHT, 0, 10)) > 0 && moons(night) == 1 : w + " at night: the moon in its place";
             WeatherLook byDay = WeatherLook.of(w, SunPosition.TYPICAL_DAY), atNight = WeatherLook.of(w, SunPosition.TYPICAL_NIGHT);
             assert byDay.tint == WeatherTint.DAY && atNight.tint == WeatherTint.NIGHT && byDay.rainfall == atNight.rainfall && byDay.snow == atNight.snow && byDay.sleet == atNight.sleet
                     && byDay.hail == atNight.hail && byDay.fog == atNight.fog && byDay.wind == atNight.wind && byDay.clouds == atNight.clouds
                     : w + " falls and drifts the same by day";
         }
         Recorder rainyDay = draw(weather(Weather.RAIN, Daylight.DAY, 0, 3));
-        assert inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 50 : "rain falls by day too, darker to show";
+        assert inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 50 : "rain falls by day too";
         assert flakes(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), WeatherPalette.DAY_HAIL) > 20 : "hail by day";
         assert flakes(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), WeatherPalette.DAY_SNOW) > 20 : "snow by day";
         assert inColor(draw(weather(Weather.FOG, Daylight.DAY, 0, 3)), "roundRect", WeatherPalette.DAY_FOG) == FogBands.BANDS * FogBands.PILLS : "fog by day";
@@ -392,14 +359,14 @@ public final class ShowSceneTest {
         Recorder stormyDay = draw(weather(Weather.STORM, Daylight.DAY, 1, 12));
         assert inColor(stormyDay, "outline", WeatherPalette.BOLT) > 1 : "and lightning strikes";
         Recorder clearNight = draw(weather(Weather.SUNNY, Daylight.NIGHT, 0, 3));
-        assert inColor(clearNight, "circle", NightPalette.MOON) == 1 : "a sunny report after sunset shows the clear night";
+        assert moons(clearNight) == 1 : "a sunny report after sunset shows the clear night";
     }
 
     static void cloudsGreyTheDayAndHideTheSun() {
         Recorder clear = draw(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)), rain = draw(weather(Weather.POURING, Daylight.DAY, 0, 20));
         assert clear.calls.get(0).equals(draw(weather(Weather.SUNNY, 0, 20)).calls.get(0)) : "a clear day is the sunny blue";
         assert !rain.calls.get(0).equals(clear.calls.get(0)) : "pouring rain greys the sky: " + rain.calls.get(0);
-        assert brightness(rain, WeatherPalette.SUN) < brightness(clear, WeatherPalette.SUN) : "and hides the sun";
+        assert cornerAlpha(weather(Weather.POURING, Daylight.DAY, 0, 20)) < cornerAlpha(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)) && inColor(rain, "glow", SunPalette.RAY) == 0 : "and hides the sun and its rays";
         Recorder cloudy = draw(weather(Weather.CLOUDY, Daylight.DAY, 0, 20)), partly = draw(weather(Weather.PARTLY_CLOUDY, Daylight.DAY, 0, 20));
         assert inColor(cloudy, "circle", WeatherPalette.DAY_HEAVY_CLOUD) > 0 && inColor(cloudy, "circle", WeatherPalette.HEAVY_CLOUD) == 0 : "grey day clouds";
         assert inColor(partly, "circle", WeatherPalette.DAY_LIGHT_CLOUD) > 0 : "white ones when partly cloudy";
@@ -414,10 +381,10 @@ public final class ShowSceneTest {
             int house = rain.calls.indexOf("outline FF112233");
             long behind = rain.calls.subList(0, house).stream().filter(c -> c.startsWith("oval") && c.endsWith(Recorder.hex(WeatherPalette.RAIN).substring(2))).count();
             assert behind > 0 && behind < streaks : "most behind the house, some in front: " + behind;
-            assert inColor(rain, "circle", NightPalette.STAR) == StarField.STAR_COUNT : "the stars still there";
+            assert stars(rain) == stars(draw(weather(Weather.CLEAR_NIGHT, 0, 3))) : "the stars still there";
         }
         Recorder rain = draw(weather(Weather.RAIN, 0, 3)), clear = draw(weather(Weather.CLEAR_NIGHT, 0, 3));
-        assert brightness(rain, NightPalette.MOON) < brightness(clear, NightPalette.MOON) : "dimmer behind the rain";
+        assert cornerAlpha(weather(Weather.RAIN, 0, 3)) < cornerAlpha(weather(Weather.CLEAR_NIGHT, 0, 3)) : "dimmer behind the rain";
         assert inColor(clear, "oval", WeatherPalette.RAIN) == 0 && clear.calls.size() == draw(weather(Weather.UNKNOWN, 0, 3)).calls.size()
                 : "a clear night is the plain night sky";
     }
@@ -447,9 +414,9 @@ public final class ShowSceneTest {
         assert few > 0 && many > 2 * few : "cloudy has more clouds: " + few + " vs " + many;
         assert inColor(cloudy, "circle", WeatherPalette.LIGHT_CLOUD) == 0 : "and darker ones";
         Recorder later = draw(weather(Weather.CLOUDY, 0, 40));
-        int firstCloud = StarField.STAR_COUNT + 2;
-        assert cloudy.circles.get(firstCloud)[0] != later.circles.get(firstCloud)[0] : "they drift";
-        assert cloudy.circles.get(firstCloud)[1] == later.circles.get(firstCloud)[1] : "sideways";
+        float[] cloud = nth(cloudy, WeatherPalette.HEAVY_CLOUD, 0), drifted = nth(later, WeatherPalette.HEAVY_CLOUD, 0);
+        assert cloud[0] != drifted[0] : "they drift";
+        assert cloud[1] == drifted[1] : "sideways";
     }
 
     static void aStormLightsUpWithItsLightning() {
@@ -492,10 +459,14 @@ public final class ShowSceneTest {
 
     /** The sky's top and bottom colors with the sun at {@code sun}, from the first call that paints it. */
     static int[] skyAt(SunPosition sun, Weather weather) {
-        String first = draw(atSun(sun, weather)).calls.get(0);
-        String[] parts = first.split(" ");
-        int top = (int) Long.parseLong(parts[1], 16);
-        return new int[] {top, parts[0].equals("gradient") ? (int) Long.parseLong(parts[2], 16) : top};
+        return skyOf(draw(atSun(sun, weather)));
+    }
+
+    /** The top and bottom colors of the sky a frame paints first. */
+    static int[] skyOf(Recorder recorder) {
+        String[] parts = recorder.calls.get(0).split(" ");
+        assert parts[0].equals("gradient") : "the sky first: " + recorder.calls.get(0);
+        return new int[] {(int) Long.parseLong(parts[1], 16), (int) Long.parseLong(parts[parts.length - 1], 16)};
     }
 
     static int light(int argb) { return ((argb >> 16) & 0xFF) + ((argb >> 8) & 0xFF) + (argb & 0xFF); }
@@ -503,7 +474,7 @@ public final class ShowSceneTest {
     /** The morning's and the evening's sun at {@code elevation}. */
     static SunPosition[] bothWays(float elevation) { return new SunPosition[] {SunPosition.rising(elevation), SunPosition.setting(elevation)}; }
 
-    /** From the deep night up to the plain day sky, the sky only brightens; it is the old night and day at either end. */
+    /** From the deep night up to the plain day sky, the sky only brightens. */
     static void theSkyLightensAndDarkensWithTheSun() {
         for (int way = 0; way < 2; way++) {
             int last = 0;
@@ -512,22 +483,21 @@ public final class ShowSceneTest {
                 assert light(top) >= last : "the top only lightens as the sun climbs, at " + e;
                 last = light(top);
             }
-            assert java.util.Arrays.equals(skyAt(bothWays(-18)[way], Weather.UNKNOWN), new int[] {NightPalette.SKY, NightPalette.SKY}) : "the night";
-            assert java.util.Arrays.equals(skyAt(bothWays(12)[way], Weather.UNKNOWN), new int[] {WeatherPalette.DAY_SKY, WeatherPalette.DAY_SKY_LOW})
-                    : "the day";
-            assert java.util.Arrays.equals(skyAt(bothWays(60)[way], Weather.UNKNOWN), new int[] {TwilightPalette.NOON_SKY, TwilightPalette.NOON_SKY_LOW})
-                    : "noon";
+            assert java.util.Arrays.equals(skyAt(bothWays(-18)[way], Weather.UNKNOWN), ends(SkyPalette.NIGHT)) : "the night";
+            assert java.util.Arrays.equals(skyAt(bothWays(12)[way], Weather.UNKNOWN), ends(SkyPalette.DAY)) : "the day";
+            assert java.util.Arrays.equals(skyAt(bothWays(60)[way], Weather.UNKNOWN), ends(SkyPalette.NOON)) : "noon";
         }
-        assert draw(atSun(SunPosition.rising(-25), Weather.UNKNOWN)).calls.get(0).equals("roundRect " + CasitaRendererTest.Recorder.hex(NightPalette.SKY))
-                : "the deep night is one color, as before";
-        assert light(TwilightPalette.NOON_SKY) < light(WeatherPalette.DAY_SKY) : "a high sun deepens the blue";
+        assert light(SkyPalette.NOON[0]) < light(SkyPalette.DAY[0]) : "a high sun deepens the blue";
     }
 
-    /** The typical sun of a day or a night, as frames without a sun entity have it, is exactly the old day and night. */
-    static void theTypicalSunIsTheOldDayAndNight() {
+    /** The first and the last of a sky's colors. */
+    static int[] ends(int[] colors) { return new int[] {colors[0], colors[colors.length - 1]}; }
+
+    /** The typical sun of a day or a night, as frames without a sun entity have it, is exactly the plain day's and the dark night's. */
+    static void theTypicalSunIsThePlainDayAndTheDarkNight() {
         SkyGradient day = SkyGradient.at(SunPosition.TYPICAL_DAY, 1), night = SkyGradient.at(SunPosition.TYPICAL_NIGHT, 1);
-        assert day.top() == WeatherPalette.DAY_SKY && day.bottom() == WeatherPalette.DAY_SKY_LOW : "the plain day sky";
-        assert night.top() == NightPalette.SKY && night.bottom() == NightPalette.SKY : "the flat night sky";
+        assert day.top() == SkyPalette.DAY[0] && day.bottom() == SkyPalette.DAY[4] : "the plain day sky";
+        assert night.top() == SkyPalette.NIGHT[0] && night.bottom() == SkyPalette.NIGHT[4] : "the dark night sky";
         for (float[] screen : new float[][] {{1280, 800}, {800, 1280}}) {
             SkyBodyPlace corner = SkyBodyPlace.inCorner(screen[0], screen[1]), sun = SkyBodyPlace.ofSun(screen[0], screen[1], SunPosition.TYPICAL_DAY);
             assert sun.centerX() == corner.centerX() && sun.centerY() == corner.centerY() && sun.radius() == corner.radius() : "the sun in its corner";
@@ -547,14 +517,14 @@ public final class ShowSceneTest {
             assert light(dawn[1]) > light(dawn[0]) : "brighter at the horizon at " + e;
         }
         int[] sunset = skyAt(SunPosition.setting(0), Weather.UNKNOWN);
-        assert sunset[1] == TwilightPalette.HORIZON_LOW_EVENING && skyAt(SunPosition.rising(0), Weather.UNKNOWN)[1] == TwilightPalette.HORIZON_LOW_MORNING;
+        assert sunset[1] == SkyPalette.SUNSET[4] && skyAt(SunPosition.rising(0), Weather.UNKNOWN)[1] == SkyPalette.SUNRISE[4];
         assert ((sunset[1] >> 16) & 0xFF) > (sunset[1] & 0xFF) : "the evening's glow is warm";
     }
 
-    /** The morning sun's disc at {@code elevation}, drawn in its color there, or null if it is not drawn. */
+    /** The morning sun's disc at {@code elevation}, as {@link #place} gives it, or null if it is not drawn. */
     static float[] sunDisc(float elevation, float width, float height) {
-        int color = Colors.mix(WeatherPalette.SUN, TwilightPalette.SUN_LOW, Sun.lowness(elevation));
-        return circle(drawAt(atSun(SunPosition.rising(elevation), Weather.UNKNOWN), width, height), color);
+        PlacedFills.Fill disc = disc(atSun(SunPosition.rising(elevation), Weather.UNKNOWN), width, height);
+        return disc == null ? null : new float[] {disc.x(), disc.y(), disc.width() / 2};
     }
 
     static void theSunClimbsFromTheHorizonToItsCorner() {
@@ -572,11 +542,11 @@ public final class ShowSceneTest {
             }
             for (float e : new float[] {SkyBodyPlace.SUN_IN_CORNER_DEGREES, 45, 89}) {
                 float[] disc = sunDisc(e, w, h);
-                assert disc[0] == corner.centerX() && disc[1] == corner.centerY() : "in its corner from 30 degrees on: " + e;
+                assert near(disc[0], corner.centerX()) && near(disc[1], corner.centerY()) : "in its corner from 30 degrees on: " + e;
             }
             for (float e : new float[] {-4, -10, -60}) {
                 Recorder below = drawAt(atSun(SunPosition.setting(e), Weather.UNKNOWN), w, h);
-                assert inColor(below, "circle", TwilightPalette.SUN_LOW) == 0 && inColor(below, "line", TwilightPalette.SUN_LOW_RAY) == 0 : "set at " + e;
+                assert inColor(below, "ball", SunPalette.LOW_RIM) == 0 && inColor(below, "glow", SunPalette.LOW_RAY) == 0 : "set at " + e;
                 assert !Sun.reachesScreen(SkyBodyPlace.ofSun(w, h, SunPosition.setting(e)), h);
             }
             assert Sun.reachesScreen(SkyBodyPlace.ofSun(w, h, SunPosition.setting(-1)), h) : "its rays still show just after sunset";
@@ -609,25 +579,28 @@ public final class ShowSceneTest {
 
     static void theLowSunTurnsOrange() {
         Recorder sunrise = draw(atSun(SunPosition.rising(0), Weather.UNKNOWN)), day = draw(atSun(SunPosition.rising(Sun.YELLOW_DEGREES), Weather.UNKNOWN));
-        assert inColor(sunrise, "circle", TwilightPalette.SUN_LOW) == 1 && inColor(sunrise, "line", TwilightPalette.SUN_LOW_RAY) == Sun.RAYS
-                : "orange on the horizon";
-        assert inColor(day, "circle", WeatherPalette.SUN) == 1 && inColor(day, "line", WeatherPalette.SUN_RAY) == Sun.RAYS : "yellow from 10 degrees";
-        assert Sun.lowness(5) > 0 && Sun.lowness(5) < 1;
+        assert inColor(sunrise, "ball", SunPalette.LOW_RIM) == 1 && inColor(sunrise, "glow", SunPalette.LOW_RAY) > 0 : "orange on the horizon";
+        assert inColor(day, "ball", SunPalette.RIM) == 1 && inColor(day, "glow", SunPalette.RAY) == Sun.RAYS : "golden from 10 degrees";
     }
 
+    /** How many stars a frame has, of every color. */
     static long stars(Recorder recorder) {
-        return recorder.calls.stream().filter(c -> c.startsWith("circle ") && c.endsWith(CasitaRendererTest.Recorder.hex(NightPalette.STAR).substring(2))).count();
+        return inColor(recorder, "circle", NightPalette.WHITE_STAR) + inColor(recorder, "circle", NightPalette.BLUE_STAR) + inColor(recorder, "circle", NightPalette.WARM_STAR);
+    }
+
+    /** How opaque the sun or the moon is in the corner of a 1280 by 800 screen in {@code frame}, 0 (none there) to 1. */
+    static float cornerAlpha(ShowFrame frame) {
+        PlacedFills painter = new PlacedFills();
+        new ShowScene().draw(painter, frame, STYLE, 1280, 800);
+        SkyBodyPlace corner = SkyBodyPlace.inCorner(1280, 800);
+        return (float) painter.of(PlacedFills.Kind.BALL).stream().filter(ball -> isAt(ball, corner)).mapToDouble(PlacedFills.Fill::alpha).sum();
     }
 
     static void starsAndMoonFadeInWithTwilight() {
         assert stars(draw(atSun(SunPosition.setting(-1), Weather.UNKNOWN))) == 0 : "no stars at sunset";
-        assert stars(draw(atSun(SunPosition.setting(-12), Weather.UNKNOWN))) == StarField.STAR_COUNT : "all of them at nightfall";
         Recorder dusk = draw(atSun(SunPosition.setting(-6), Weather.UNKNOWN)), night = draw(atSun(SunPosition.setting(-20), Weather.UNKNOWN));
-        assert stars(dusk) == StarField.STAR_COUNT && brightness(dusk, NightPalette.MOON) < brightness(night, NightPalette.MOON) : "fainter at dusk";
-        int last = dusk.circleColors.size() - 1;
-        SkyBodyPlace corner = SkyBodyPlace.inCorner(1280, 800);
-        int sky = SkyGradient.at(SunPosition.setting(-6), 1).colorAt(corner.centerY() / 800);
-        assert dusk.circleColors.get(last) == sky : "the crescent's cut in the sky's color at the moon's height";
+        assert stars(draw(atSun(SunPosition.setting(-12), Weather.UNKNOWN))) == stars(night) : "all of them at nightfall";
+        assert stars(dusk) > 0.9f * stars(night) && cornerAlpha(atSun(SunPosition.setting(-6), Weather.UNKNOWN)) < cornerAlpha(atSun(SunPosition.setting(-20), Weather.UNKNOWN)) : "fainter at dusk";
         Recorder wish = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).seconds(10).sun(SunPosition.setting(-1)).build());
         assert inColor(wish, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star while the sky is still light";
     }
@@ -637,7 +610,8 @@ public final class ShowSceneTest {
         int[] clearDusk = skyAt(SunPosition.setting(-6), Weather.UNKNOWN);
         assert light(cloudyDusk[0]) < light(cloudyDay[0]) && light(cloudyDusk[1]) < light(cloudyDay[1]) : "an overcast dusk is darker than an overcast day";
         assert cloudyDusk[1] != clearDusk[1] : "and greys the glow";
-        assert java.util.Arrays.equals(skyAt(SunPosition.setting(-25), Weather.CLOUDY), new int[] {NightPalette.SKY, NightPalette.SKY}) : "the night stays dark";
+        int[] cloudyNight = skyAt(SunPosition.setting(-25), Weather.CLOUDY), clearNight = skyAt(SunPosition.setting(-25), Weather.UNKNOWN);
+        assert light(cloudyNight[0]) < light(clearNight[0]) + 20 && light(cloudyNight[1]) < light(clearNight[1]) + 20 : "the night stays dark";
     }
 
     /** Through twilight the clouds and what falls turn smoothly from the day's colors to the night's, as the sky does. */

@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.android;
 
 import io.github.thomasschulze.casita.animation.CasitaAnimator;
+import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.skin.LiveSkinState;
 import io.github.thomasschulze.casita.skin.Look;
 import io.github.thomasschulze.casita.skin.SkinFrameSource;
@@ -12,7 +13,7 @@ import me.jxl.kiosk.plugins.OverlaySpec;
 public final class CasitaOverlayLooksTest {
     private static final LiveSkinState STATE = new LiveSkinState();
     private static final CasitaOverlayLooks LOOKS =
-            new CasitaOverlayLooks(STATE, new SkinFrameSource(STATE, new CasitaAnimator(new Random(1))));
+            new CasitaOverlayLooks(STATE, new SkinFrameSource(STATE, () -> SunPosition.TYPICAL_DAY, new CasitaAnimator(new Random(1))));
 
     public static void main(String[] args) {
         theFullLookIsOpaqueWhenAsked();

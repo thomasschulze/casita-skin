@@ -40,9 +40,9 @@ public final class ShadingTest {
     }
 
     static void aClearDayShadesFullyAndNothingShadesMore() {
-        assert Shading.depth(light(SkyLight.DAY_STRENGTH)) == Shading.DEPTH : "a clear day shades fully";
+        assert Shading.depth(light(HourLight.DAY_STRENGTH)) == Shading.DEPTH : "a clear day shades fully";
         assert Shading.depth(light(0.9f)) == Shading.DEPTH : "a lightning flash shades no more";
-        float night = Shading.depth(light(SkyLight.NIGHT_STRENGTH));
+        float night = Shading.depth(light(HourLight.NIGHT_STRENGTH));
         assert night > 0.6f * Shading.DEPTH && night < 0.7f * Shading.DEPTH : "about two thirds by night: " + night;
         assert Shading.depth(light(0)) == 0;
     }
@@ -51,10 +51,10 @@ public final class ShadingTest {
         // A blue in a blue fill too: the fill alone would leave its blue channel, so the far side must still darken.
         for (int body : new int[] {0xFF336699, CasitaStyle.SLEEPING_BODY_COLOR, 0xFFF0F0F0, 0xFF0000FF, 0xFF2040FF}) {
             CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
-            new Shading().fill(recorder, frame(Pose.NEUTRAL), body, light(SkyLight.DAY_STRENGTH));
+            new Shading().fill(recorder, frame(Pose.NEUTRAL), body, light(HourLight.DAY_STRENGTH));
             String[] call = recorder.calls.get(0).split(" ");
             int lit = (int) Long.parseLong(call[1], 16), far = (int) Long.parseLong(call[2], 16);
-            assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == Shading.farColor(body, light(SkyLight.DAY_STRENGTH)) : recorder.calls;
+            assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == Shading.farColor(body, light(HourLight.DAY_STRENGTH)) : recorder.calls;
             assert brightness(lit) > brightness(body) && brightness(far) < brightness(body) : "lighter toward the light, darker away: " + recorder.calls;
         }
     }

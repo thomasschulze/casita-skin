@@ -18,8 +18,12 @@ public final class SkyBudgetTest {
     /** How many times over a frame's translucent fills together may cover the screen. */
     static final float MOST_COVER = 5;
 
+    /** What the clear sky alone, its sun, moon, stars and a shooting star, may take of that, so the weather has the rest. */
+    static final int MOST_CLEAR_CALLS = 150;
+    static final float MOST_CLEAR_COVER = 2;
+
     private static final float[][] SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 480}};
-    private static final SunPosition[] SUNS = {SunPosition.TYPICAL_DAY, SunPosition.setting(3), SunPosition.rising(0), SunPosition.setting(-4),
+    private static final SunPosition[] SUNS = {SunPosition.TYPICAL_DAY, SunPosition.setting(3), SunPosition.rising(0), SunPosition.setting(-2.5f), SunPosition.setting(-3), SunPosition.setting(-3.5f), SunPosition.setting(-4),
         SunPosition.rising(-9), SunPosition.TYPICAL_NIGHT};
     private static final float[] MOMENTS = {0, 7.3f, 61, 1234.5f, 40_000};
 
@@ -140,11 +144,12 @@ public final class SkyBudgetTest {
                                 .skyBodyMotion(SkyBodyMotion.of(1, 1)).shootingStar(0.5f).lightning(weather == Weather.STORM ? 1 : 0, 3).build();
                         Meter all = new Meter(width, height), house = new Meter(width, height);
                         scene.draw(all, frame, ShowSceneTest.STYLE, width, height);
-                        new CasitaRenderer().draw(house, frame.pose(), ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(frame.sway()));
+                        new CasitaRenderer().draw(house, frame.pose(), ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(frame.sway()), HouseLight.TOP_RIGHT);
                         int calls = all.calls - house.calls;
                         double cover = all.cover() - house.cover();
                         String where = weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height;
                         assert calls <= MOST_CALLS : where + ": " + calls + " calls";
+                        assert weather != Weather.UNKNOWN || calls <= MOST_CLEAR_CALLS && cover <= MOST_CLEAR_COVER : where + ": " + calls + " calls, " + cover + " screens";
                         assert cover <= MOST_COVER : where + ": the translucent fills cover the screen " + cover + " times";
                         mostCalls = Math.max(mostCalls, calls);
                         mostCover = Math.max(mostCover, cover);

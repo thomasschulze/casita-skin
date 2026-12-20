@@ -5,7 +5,9 @@ import io.github.thomasschulze.casita.animation.CasitaAnimator;
 import io.github.thomasschulze.casita.animation.Phase;
 import io.github.thomasschulze.casita.animation.PoseTest;
 import io.github.thomasschulze.casita.animation.StepAside;
+import io.github.thomasschulze.casita.animation.SunPosition;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicReference;
 
 public final class SkinFrameSourceTest {
     public static void main(String[] args) {
@@ -14,12 +16,15 @@ public final class SkinFrameSourceTest {
         aLaterViewCarriesOnMidGlide();
         theGlideAsideDragsTheRoof();
         switchingLooksMidAsideMovesNothing();
+        theSunStandsWhereItShouldAtOnce();
+        aSunThatJumpsGlides();
+        afterAGapTheSunStandsThereAtOnce();
         System.out.println("SkinFrameSourceTest passed");
     }
 
     static void anExpectedPanelGlidesTheHouseAside() {
         LiveSkinState state = new LiveSkinState();
-        SkinFrameSource source = new SkinFrameSource(state, new CasitaAnimator(new Random(1)));
+        SkinFrameSource source = source(state, 1);
         assert source.frameAt(1000).amountAside() == 0 : "it starts in place";
         state.setResultPanelExpected(true);
         float previous = 0;
@@ -38,7 +43,7 @@ public final class SkinFrameSourceTest {
         LiveSkinState state = new LiveSkinState();
         state.setPhase(Phase.THINKING);
         state.setResultPanelExpected(true);
-        SkinFrameSource source = new SkinFrameSource(state, new CasitaAnimator(new Random(2)));
+        SkinFrameSource source = source(state, 2);
         CasitaAnimator animator = new CasitaAnimator(new Random(2));
         animator.setBodyMotionEnabled(state.settings().isBodyMotionEnabled());
         StepAside stepAside = new StepAside();
@@ -53,8 +58,8 @@ public final class SkinFrameSourceTest {
     /** Gliding left full screen, the roof trails to the right; docked, where the house stays put, it does not drag. */
     static void theGlideAsideDragsTheRoof() {
         LiveSkinState state = new LiveSkinState();
-        SkinFrameSource full = new SkinFrameSource(state, new CasitaAnimator(new Random(4)));
-        SkinFrameSource docked = new SkinFrameSource(state, new CasitaAnimator(new Random(4)));
+        SkinFrameSource full = source(state, 4);
+        SkinFrameSource docked = source(state, 4);
         full.frameAt(0, -0.6f, 0);
         docked.frameAt(0);
         state.setResultPanelExpected(true);
@@ -73,7 +78,7 @@ public final class SkinFrameSourceTest {
     static void switchingLooksMidAsideMovesNothing() {
         LiveSkinState state = new LiveSkinState();
         state.setResultPanelExpected(true);
-        SkinFrameSource source = new SkinFrameSource(state, new CasitaAnimator(new Random(5)));
+        SkinFrameSource source = source(state, 5);
         long t = 0;
         for (; t <= StepAside.DURATION_MS + 500; t += 16) source.frameAt(t, -0.6f, 0);
         assert source.frameAt(t, -0.6f, 0).pose().roofDragX() == 0 : "settled aside";
@@ -93,12 +98,54 @@ public final class SkinFrameSourceTest {
     static void aLaterViewCarriesOnMidGlide() {
         LiveSkinState state = new LiveSkinState();
         state.setResultPanelExpected(true);
-        SkinFrameSource source = new SkinFrameSource(state, new CasitaAnimator(new Random(3)));
+        SkinFrameSource source = source(state, 3);
         source.frameAt(0);
         float halfway = source.frameAt(StepAside.DURATION_MS / 2).amountAside();
         assert halfway == 0.5f : "the first view saw the house glide halfway: " + halfway;
         // The next frame comes from another view, docked or a new full screen one, a frame later.
         float next = source.frameAt(StepAside.DURATION_MS / 2 + 16).amountAside();
         assert next > halfway && next < 0.6f : "it carries on from halfway: " + next;
+    }
+
+    /** The skin comes up lit by the hour, in both looks; it does not fade in from some other light. */
+    static void theSunStandsWhereItShouldAtOnce() {
+        SunPosition sunset = SunPosition.setting(1);
+        assert source(new AtomicReference<>(sunset)).frameAt(1000).sun().equals(sunset) : "docked";
+        assert source(new AtomicReference<>(sunset)).frameAt(1000, -0.6f, 0).sun().equals(sunset) : "full screen";
+    }
+
+    /** Such as when Home Assistant's first reading replaces the guess by the clock while the house shows. */
+    static void aSunThatJumpsGlides() {
+        AtomicReference<SunPosition> sun = new AtomicReference<>(SunPosition.TYPICAL_DAY);
+        SkinFrameSource source = source(sun);
+        source.frameAt(0);
+        sun.set(SunPosition.TYPICAL_NIGHT);
+        float previous = SunPosition.TYPICAL_DAY.elevation();
+        for (long t = 16; t <= 1000; t += 16) {
+            float elevation = source.frameAt(t).sun().elevation();
+            assert elevation < previous && previous - elevation < 2 : "a small step down at " + t + ": " + previous + " to " + elevation;
+            previous = elevation;
+        }
+        assert previous < 0 && previous > -25 : "under way after a second: " + previous;
+        for (long t = 1016; t <= 12_000; t += 16) previous = source.frameAt(t).sun().elevation();
+        assert Math.abs(previous + 30) < 0.1f : "there within seconds: " + previous;
+    }
+
+    /** While no view draws, the sun moves on; the next turn comes up in the light of its own hour. */
+    static void afterAGapTheSunStandsThereAtOnce() {
+        AtomicReference<SunPosition> sun = new AtomicReference<>(SunPosition.TYPICAL_DAY);
+        SkinFrameSource source = source(sun);
+        source.frameAt(0);
+        source.frameAt(16);
+        sun.set(SunPosition.setting(-4));
+        assert source.frameAt(5000).sun().equals(SunPosition.setting(-4)) : "no glide through the gap's hours";
+    }
+
+    private static SkinFrameSource source(LiveSkinState state, long seed) {
+        return new SkinFrameSource(state, () -> SunPosition.TYPICAL_DAY, new CasitaAnimator(new Random(seed)));
+    }
+
+    private static SkinFrameSource source(AtomicReference<SunPosition> sun) {
+        return new SkinFrameSource(new LiveSkinState(), sun::get, new CasitaAnimator(new Random(6)));
     }
 }

@@ -37,7 +37,7 @@ a moment when the roof stops sharply on its way down, as after the wake-up hop o
 portrait screen; then it settles back to its exact shape in about 150 ms. The eaves, walls and face never move with it;
 the thought bubbles go with the tip. With **Gestures** off the roof keeps its shape.
 
-With **Soft light** on, the default, a warm white light falls on Casita from the top right, as if the sun stood there,
+With **Soft light** on, the default, a light falls on Casita from the top right, as if the sun or the moon stood there,
 and tints and shades the whole body, as light does a painted surface: the tint and the shading are the light, with
 no rim over them. The shading leans, bends and squashes with the house, so the light keeps coming from the same
 place. Casita's color takes 80 % of the light's hue, taken relative to the light's own brightness, so the light's
@@ -45,10 +45,28 @@ color moves the hue and leaves the brightness; no color channel drops below 60 %
 cool light leans the color and never replaces it. The legs take the same tint, and so do the sound waves, thought
 bubbles, "z" and music notes drawn in Casita's color. Then the color grows lighter toward the light and darker away
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
-the shade gives it, the blue `#9DB4E0` in the voice skin, then about 7 % toward the dark of the legs, so it works for
-any color, the sleeping grey and a blue in a blue sky too. In the
-voice skin's warm white the default blue keeps its brightness within 3 % and only warms a little. The off-white face keeps
+the shade gives it, the blue `#9DB4E0` in the voice skin by day, then about 7 % toward the dark of the legs, so it works for
+any color, the sleeping grey and a blue in a blue sky too. The off-white face keeps
 its color, as do the socks, the shoes and the accents with colors of their own; off, Casita is flat and untinted.
+
+In the voice skin, full screen and docked, this light follows the time of day, by the same sun as the screensaver's
+sky (see [Day and night](#day-and-night)), while the backdrop and the card stay as they are:
+
+| Sun's elevation | Light on Casita |
+| --- | --- |
+| 15° and above | the plain warm white of the day, at full brightness; the default blue keeps its brightness within 3 % and only warms a little |
+| 15° to 0° | warmer and warmer toward sunset or sunrise; from 6° down also dimmer |
+| 0° to −6° | at its warmest at the horizon, then cooling slowly: from orange to ember in the evening, from peach to rose in the morning |
+| −6° to −12° | the glow fades into the night |
+| −12° and below | a pale, cool moonlight, two thirds as strong, that shades about 5 % each way instead of 7 %; Casita at 72 % of its own color's brightness |
+
+With no sky around to show the sunset, the light takes more of the low sky's color than in the screensaver: at the
+horizon and down to −6° it goes half of the rest of the way to it. A red or yellow Casita glows in it; the default
+blue, with hardly any red to light up, turns teal. The color of the clear sky's top gradually replaces the cool blue
+in the shade from 6° down. Clouds and lightning do not count here; the weather only tells day from night where the sun
+entity does not. The light keeps coming from the top right. When Casita appears, the light is at once that of the
+hour; should the sun jump while it shows, as when Home Assistant's first state arrives, the light glides there within
+a few seconds.
 
 The mouth follows the voice level that Kiosk Satellite also sends for its reactive bar (`voice.level`, about 30 times
 a second), opening quickly and closing a little more softly. If **Reactive activity bar** is turned off, Kiosk
@@ -192,7 +210,7 @@ If the sun entity is empty, unreachable or has no state, the screensaver goes by
 the time of day (`sunny` only by day, `clear-night` only by night), and otherwise by the device's clock: day from 7:00
 to 19:00, again with the plain day sky or the deep night. When the sun jumps, as when Home Assistant's first state
 arrives, it glides to its new place within a few seconds (two thirds of the way in one second); when the screensaver
-starts, it stands there at once.
+starts, it stands there at once. The same sun lights Casita in the voice skin.
 
 ### Weather
 
@@ -252,7 +270,7 @@ Under **Settings > Plugin Manager > Casita**:
 | --- | --- |
 | Casita's color | Default is the ESP32-S3-Box blue (`#18BCF2`). Casita turns gray while asleep. Applies to the voice skin and the screensaver. |
 | Gestures | Voice skin only: hopping, tilting, bending, swaying, nodding, breathing and the roof's lag. When off, only eyes, mouth, thought bubbles, sound waves and "z" move. |
-| Soft light | On by default: Casita's color tinted by the light and the body shaded a little lighter toward it and darker away from it, warm white from the top right in the voice skin, from the sun or moon in the sky's colors in the screensaver (see [Day and night](#day-and-night)): warmer at sunrise and sunset, darker and cooler by night, never below 72 % of its brightness. When off, Casita is flat, as before 3.5.0. Applies to the voice skin and the screensaver. |
+| Soft light | On by default: Casita's color tinted by the light and the body shaded a little lighter toward it and darker away from it, from the top right in the voice skin, from the sun or moon in the screensaver. In both it follows the time of day: a warm white by day, warmer at sunrise and sunset, darker and cooler by night, never below 72 % of its brightness (see [Day and night](#day-and-night)); clouds and lightning change it only in the screensaver. When off, Casita is flat, as before 3.5.0. Applies to the voice skin and the screensaver. |
 
 In the **Screensaver** group:
 
@@ -263,7 +281,7 @@ In the **Screensaver** group:
 | Night rest starts at, Night rest ends at | an hour of the day from 0 to 23 on the device's clock, by default 22 (22:00) and 7 (7:00). Night rest may span midnight; equal hours mean no night rest. |
 | Chat, Nap, Sneeze, Dance, Yawn, Somersault, Wink, Shooting star, Hiccups, Wow, Ponder, Kickflip, Ollie, Dance party, Moonwalk | one switch each, all on. The screensaver picks at random among those that are on; if all are off, Casita just stands calmly. Changes apply at once; an act in progress still plays to the end. |
 | Weather entity | Optional, empty by default. A Home Assistant `weather` entity whose weather the screensaver shows (see [Weather](#weather)). The picker shows only weather entities (older Kiosk Satellite versions show all; anything other than `weather.*` is ignored). |
-| Sun entity | `sun.sun` by default. A Home Assistant `sun` entity whose elevation and times of dawn, sunrise, noon, sunset and dusk set the screensaver's sky and the sun's height (see [Day and night](#day-and-night)). Empty: day or night by the weather and the device's clock. |
+| Sun entity | `sun.sun` by default. A Home Assistant `sun` entity whose elevation and times of dawn, sunrise, noon, sunset and dusk set the screensaver's sky and the sun's height, and the soft light on Casita in the voice skin (see [Day and night](#day-and-night)). Empty: day or night by the weather and the device's clock. |
 | Music player | Optional, empty by default. A Home Assistant `media_player` entity; while it plays, Casita dances (see [Music](#music)). The picker shows only media players (older Kiosk Satellite versions show all; anything other than `media_player.*` is ignored). |
 
 Casita also follows **Voice Satellite > Appearance**: *Theme* (Auto, Light, Dark), *Background* (opacity of the
@@ -288,8 +306,8 @@ Conversation** shows those lines. Of that, the plugin looks only at the names of
 the command or the answer, keeps nothing and writes nothing to the log. It sends nothing and needs no network. For the
 screensaver it asks for `screensaver`: it draws it, nothing more. Also with `host.read`, through Kiosk Satellite's
 connection to Home Assistant, it reads the state and attributes of exactly the chosen sun entity (such as
-`below_horizon` with its elevation and the times of sunrise and sunset) and, if
-chosen, the weather entity (such as `rainy`) and the state of the music player (such as `playing`), and nothing else from Home Assistant; it calls no services and writes nothing
+`below_horizon` with its elevation and the times of sunrise and sunset), for the screensaver's sky and for the light on
+Casita in the voice skin, and, if chosen, the weather entity (such as `rainy`) and the state of the music player (such as `playing`), and nothing else from Home Assistant; it calls no services and writes nothing
 it reads from them to the log.
 
 ## Installation
@@ -336,8 +354,8 @@ python3 -m pip install -r requirements-lint.txt
 python3 tools/lint.py
 ```
 
-`tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states and a GIF of a
-whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and the icon `assets/icon.png`. For
+`tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states, one of the voice
+skin's light through the day (`dist/preview/voice-light.png`) and a GIF of a whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and the icon `assets/icon.png`. For
 the screensaver it adds a contact sheet of all acts with a last row for night rest (`dist/preview/screensaver-acts.png`),
 a still of the screensaver (`dist/preview/screensaver.png`), one of all weathers with Casita's mood
 (`dist/preview/screensaver-weather.png`), one of the sun and moon in motion in
@@ -352,9 +370,9 @@ that they stay out of the package (needs Pillow).
 | Package | Job |
 | --- | --- |
 | `animation` | plain Java, without Android: states, gestures per state, blinking (`GestureBlink` for the blinks that come with darts of the eyes), hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables, the voice of a pretend answer in the chat act and the GIF above (`PretendVoice`); `CasitaAnimator` yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent`, the skateboard a `Skateboard` and the legs it dances on `Legs` with a `Foot` each. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`; the acts switched on and the rest between them a `ShowProgram`), `ShowSchedule` for what plays when (rests and random acts, which acts the kind of show allows, the usual show, the dances to music or the night rest, and how long its rests last, the night rest's dozing, peeking and morning hop with `NightRest`, the sun's glide with `SunGlide` and the show's clock), `MusicRole` for whether an act is a dance or needs music, the dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`), the moonwalk's way (`MoonwalkRoute`: glides with `MoonwalkStep`, which says where each foot steps from its hip (`Stride`), spins with `SpinTurn`, a hold and a toe stand, shared by the moonwalk and the dance party) and `MusicBop` for bopping to the music between them, `MoodOverlay` for the mood per `Weather`, `SunPosition` for the sun's elevation and course and what follows from it (`Daylight` for day or night, the day's light, the starlight and whether the night sky is out for the shooting star), `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame from the schedule's cue, and `ActStage`, which plays one act on its own for the tests and the preview; `StepAside` lets the voice skin glide smoothly aside and back; `RoofDrag` lets the roof's tip lag behind fast motion in both looks |
-| `render` | `CasitaRenderer` draws a `Pose` through the `Painter` interface, independent of the drawing library, in a `HouseLight` when the `CasitaStyle` has a soft light (`LightTint` tints the body's color by the light, `Shading` fills it shaded; `SkyLight` makes the screensaver's light from its sky), the outline with the roof's tip where the roof drag puts it, its walls bowed by a squash (`WallBulge`) and its body bent along its spine (`BentAxis`), all three in `HouseShape`, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `LegsRenderer` draws the legs, socks and shoes under the house, a shoe up on its toe with the knee bent, the legs reaching up to their hips in the house's leaning, bending, stretching body (`BodyFrame`, in which the house, its face and its accents are drawn too); `ShowScene` draws the screensaver from its `ShowLayout` (where the house, the sun, the moon and the shooting star sit on the screen, clear of each other) with the sky by the sun's elevation (`SkyGradient`, colors in `TwilightPalette`), the stars (`StarField`), the sun (`Sun`) on its way up and down and the moon (`Moon`), both placed by `SkyBodyPlace`, and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
-| `skin` | `VoiceSkinSession` follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SkinFrameSource` hands both looks the same house, its pose and how far it has stepped aside, so switching between them keeps it where it is; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelExpectation` decides in one place from the turn's events whether a result panel is expected; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color, gestures and soft light, and the color and soft light apply to the screensaver too |
-| `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `WeatherFeed`, `SunFeed` and `MusicFeed` follow the chosen weather entity, sun entity and media player (each named by an `EntityChoice`, which ignores entities of another domain; all through `EntityFeed`, which reads each state as an `EntityState`), `SunReading` holds what the sun entity says and places the sun at any moment by the day's course (`SolarCurve`, times read by `IsoInstant`), `SunPositionSource` decides where the sun stands, else between day and night, `ShowFrameSource` passes everything on to its animation |
+| `render` | `CasitaRenderer` draws a `Pose` through the `Painter` interface, independent of the drawing library, in a `HouseLight` when the `CasitaStyle` has a soft light (`LightTint` tints the body's color by the light, `Shading` fills it shaded; `HourLight` is the key light by the sun's elevation, from which `SkyLight` makes the screensaver's light in its sky and weather and `VoiceLight` the voice skin's), the outline with the roof's tip where the roof drag puts it, its walls bowed by a squash (`WallBulge`) and its body bent along its spine (`BentAxis`), all three in `HouseShape`, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `LegsRenderer` draws the legs, socks and shoes under the house, a shoe up on its toe with the knee bent, the legs reaching up to their hips in the house's leaning, bending, stretching body (`BodyFrame`, in which the house, its face and its accents are drawn too); `VoiceHouse` draws the voice skin's house in the light of the hour; `ShowScene` draws the screensaver from its `ShowLayout` (where the house, the sun, the moon and the shooting star sit on the screen, clear of each other) with the sky by the sun's elevation (`SkyGradient`, colors in `TwilightPalette`), the stars (`StarField`), the sun (`Sun`) on its way up and down and the moon (`Moon`), both placed by `SkyBodyPlace`, and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
+| `skin` | `VoiceSkinSession` follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SkinFrameSource` hands both looks the same house, its pose, how far it has stepped aside and the sun that lights it, so switching between them keeps it where it is; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelExpectation` decides in one place from the turn's events whether a result panel is expected; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color, gestures and soft light, and the color and soft light apply to the screensaver too |
+| `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `WeatherFeed`, `SunFeed` and `MusicFeed` follow the chosen weather entity, sun entity and media player (each named by an `EntityChoice`, which ignores entities of another domain; all through `EntityFeed`, which reads each state as an `EntityState`), `SunReading` holds what the sun entity says and places the sun at any moment by the day's course (`SolarCurve`, times read by `IsoInstant`), `SunPositionSource` decides where the sun stands, for the screensaver and for the voice skin's light, else between day and night, `ShowFrameSource` passes everything on to its animation |
 | `android` | `Painter` on an Android `Canvas`, the views and the two overlay looks, the screensaver's view |
 
 `CasitaPlugin` only wires the parts together. The tests under `tests/` run without a device.
