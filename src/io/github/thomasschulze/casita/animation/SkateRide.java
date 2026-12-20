@@ -67,8 +67,8 @@ final class SkateRide {
 
     /**
      * Carries the house through the ride on top of the pose: up on the board, the hops on and off with their crouches
-     * and landings, the roll and its lean, the wobble after the trick, plus the trick's own {@code jump} height and
-     * {@code tilt} in degrees.
+     * and landings, the roll and its lean, the wobble from the trick's touchdown on, plus the trick's own {@code jump}
+     * height and {@code tilt} in degrees.
      */
     void carry(long ms, Pose.Builder pose, float jump, float tilt) {
         float hopOn = (ms - HOP_ON_AT_MS) / (float) HOP_ON_MS;
@@ -82,7 +82,7 @@ final class SkateRide {
         float squash = 0.12f * crouch + 0.1f * landing(ms - HOP_ON_AT_MS - HOP_ON_MS) + landingSquash * landing(ms - landedAtMs())
                 + 0.1f * landing(ms - hopOffAtMs - HOP_OFF_MS);
         float shrink = flying(air) ? AIR_SHRINK * Easing.bump(air) : 0;
-        float wobble = Easing.settle(ms - landedAtMs() - 220, 3, 0.25f, 600);
+        float wobble = Easing.settle(ms - landedAtMs(), 3, 0.25f, 600);
 
         pose.tilt(pose.tilt() + 4 * heading(ms) + tilt + wobble);
         pose.squashOrStretch(-squash);

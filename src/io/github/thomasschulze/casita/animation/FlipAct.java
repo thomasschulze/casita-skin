@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * A somersault: crouches and stays crouched until it springs off tall, turns a full circle about its middle in the
- * air, lands squashed, holds it a moment as the impact, and wobbles.
+ * air, lands squashed, holds it a moment as the impact, and wobbles from the touchdown on.
  */
 final class FlipAct implements Act {
     /** How long the crouch takes to reach its deepest; it holds there until take-off. */
@@ -34,7 +34,7 @@ final class FlipAct implements Act {
         boolean flying = air > 0 && air < 1;
         float lift = flying ? LIFT * Easing.bump(air) : 0;
         float shrink = AIR_SHRINK * Easing.window(ms - TAKE_OFF_MS, AIR_MS, SHRINK_EASE_MS, SHRINK_EASE_MS);
-        float wobble = Easing.settle(ms - TAKE_OFF_MS - AIR_MS - LAND_MS, 3, 0.25f, 650);
+        float wobble = Easing.settle(ms - TAKE_OFF_MS - AIR_MS, 3, 0.25f, 650);
         float turn = flying ? 360 * Easing.smooth((air - TURN_MARGIN) / (1 - 2 * TURN_MARGIN)) : 0;
 
         pose.tilt(pose.tilt() + turn + wobble);
