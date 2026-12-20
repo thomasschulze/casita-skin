@@ -2,9 +2,9 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * Draws a {@link WeatherLook} around the house in three layers: in the sky (lightning, clouds, the far cloud bank on the
- * horizon and wind), behind the house (rain, snow, hail and fog) and a little in front of it (all but the fog).
- * Everything is worked out from the clock and allocates nothing per frame. Main thread only.
+ * Draws a {@link WeatherLook} around the house in three layers: in the sky (lightning and clouds, then the far cloud
+ * bank on the horizon and wind), behind the house (rain, snow, hail and fog) and a little in front of it (all but the
+ * fog). Everything is worked out from the clock and allocates nothing per frame. Main thread only.
  */
 final class WeatherLayers {
     private final Clouds clouds = new Clouds();
@@ -18,13 +18,14 @@ final class WeatherLayers {
     private final Leaves leaves = new Leaves();
     private final LightningBolt lightning = new LightningBolt();
 
-    /**
-     * Lightning, clouds, the far cloud bank and wind in the sky. The flash and its bolt light the sky behind the clouds;
-     * {@code lightningStrike} picks the bolt's shape.
-     */
-    void drawSky(Painter painter, WeatherLook look, CloudLight cloudLight, float lightningFlash, int lightningStrike, float width, float height, float seconds) {
+    /** Lightning and the clouds in the sky. The flash and its bolt light the sky behind the clouds; {@code lightningStrike} picks the bolt's shape. */
+    void drawClouds(Painter painter, WeatherLook look, CloudLight cloudLight, float lightningFlash, int lightningStrike, float width, float height, float seconds) {
         lightning.drawSky(painter, width, height, lightningFlash, lightningStrike);
         if (look.clouds > 0) clouds.draw(painter, width, height, seconds, look, cloudLight);
+    }
+
+    /** The far cloud bank on the horizon and wind, drawn after the clouds and the sun's light over them, which so stays behind these. */
+    void drawBankAndWind(Painter painter, WeatherLook look, CloudLight cloudLight, float width, float height, float seconds) {
         bank.draw(painter, width, height, seconds, look, cloudLight);
         if (look.wind) wind.draw(painter, width, height, seconds, look.tint.wind);
     }

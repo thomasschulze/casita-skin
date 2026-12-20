@@ -45,6 +45,7 @@ public final class ShowSceneTest {
         sunshineIsADaySkyWithTheSun();
         theSkyFollowsTheTimeOfDayWhateverTheWeather();
         cloudsGreyTheDayAndHideTheSun();
+        theSunShinesOverTheCloudsBeforeIt();
         rainFallsBehindAndInFrontOfTheHouse();
         snowFalls();
         cloudsDriftAcross();
@@ -346,7 +347,7 @@ public final class ShowSceneTest {
         for (Weather w : Weather.values()) {
             Recorder day = draw(weather(w, Daylight.DAY, 0, 10)), night = draw(weather(w, Daylight.NIGHT, 0, 10));
             assert light(skyOf(day)[0]) > light(skyOf(night)[0]) + 100 && stars(day) == 0 : w + " by day: a day sky, no stars";
-            assert cornerAlpha(weather(w, Daylight.DAY, 0, 10)) > 0 && moons(day) == 0 : w + " by day: the sun, no moon";
+            assert sunshine(weather(w, Daylight.DAY, 0, 10)) > 0.3f && moons(day) == 0 : w + " by day: the sun, no moon";
             assert stars(night) == stars(draw(weather(Weather.CLEAR_NIGHT, Daylight.NIGHT, 0, 10))) : w + " at night: the stars";
             assert cornerAlpha(weather(w, Daylight.NIGHT, 0, 10)) > 0 && moons(night) == 1 : w + " at night: the moon in its place";
             WeatherLook byDay = WeatherLook.of(w, SunPosition.TYPICAL_DAY), atNight = WeatherLook.of(w, SunPosition.TYPICAL_NIGHT);
@@ -373,9 +374,34 @@ public final class ShowSceneTest {
         Recorder clear = draw(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)), rain = draw(weather(Weather.POURING, Daylight.DAY, 0, 20));
         assert clear.calls.get(0).equals(draw(weather(Weather.SUNNY, 0, 20)).calls.get(0)) : "a clear day is the sunny blue";
         assert !rain.calls.get(0).equals(clear.calls.get(0)) : "pouring rain greys the sky: " + rain.calls.get(0);
-        assert cornerAlpha(weather(Weather.POURING, Daylight.DAY, 0, 20)) < cornerAlpha(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)) && inColor(rain, "glow", SunPalette.RAY) == 0 : "and hides the sun and its rays";
+        assert sunshine(weather(Weather.POURING, Daylight.DAY, 0, 20)) < sunshine(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)) - 0.3f && inColor(rain, "glow", SunPalette.RAY) == 0 : "and hides the sun and its rays";
         Recorder cloudy = draw(weather(Weather.CLOUDY, Daylight.DAY, 0, 20)), partly = draw(weather(Weather.PARTLY_CLOUDY, Daylight.DAY, 0, 20));
         assert billows(cloudy) > billows(partly) && billows(partly) > billows(clear) && billows(clear) > 0 : "more clouds the worse it gets, and a bank of them always";
+    }
+
+    /**
+     * The sun's light lies over the clouds that drift before it, so one never cuts it into a crescent; the far cloud bank
+     * stays before it, as under a clear sky, where nothing of the sun comes after any cloud.
+     */
+    static void theSunShinesOverTheCloudsBeforeIt() {
+        SkyBodyPlace corner = SkyBodyPlace.inCorner(1280, 800);
+        for (Weather w : new Weather[] {Weather.PARTLY_CLOUDY, Weather.CLOUDY, Weather.RAIN, Weather.STORM, Weather.SUNNY}) {
+            PlacedFills painter = new PlacedFills();
+            new ShowScene().draw(painter, weather(w, Daylight.DAY, 0, 150), STYLE, 1280, 800);
+            List<PlacedFills.Fill> fills = painter.fills;
+            int firstBillow = -1, lastSunlight = -1, firstBank = -1;
+            for (int i = 0; i < fills.size(); i++) {
+                PlacedFills.Fill fill = fills.get(i);
+                if (fill.kind == PlacedFills.Kind.SHADED && firstBillow < 0) firstBillow = i;
+                if (fill.kind == PlacedFills.Kind.SHADED && fill.top > 0.8f * 800 && firstBank < 0) firstBank = i;
+                if (fill.kind == PlacedFills.Kind.GLOW && near(fill.x(), corner.centerX()) && near(fill.y(), corner.centerY())) lastSunlight = i;
+            }
+            if (w == Weather.SUNNY) {
+                assert lastSunlight < firstBillow : "under a clear sky, all of the sun behind the cloud bank";
+            } else {
+                assert firstBillow < lastSunlight && lastSunlight < firstBank : w + ": the sun's light over the clouds, under the far bank";
+            }
+        }
     }
 
     static void rainFallsBehindAndInFrontOfTheHouse() {
@@ -593,6 +619,15 @@ public final class ShowSceneTest {
     /** How many stars a frame has, of every color. */
     static long stars(Recorder recorder) {
         return inColor(recorder, "circle", NightPalette.WHITE_STAR) + inColor(recorder, "circle", NightPalette.BLUE_STAR) + inColor(recorder, "circle", NightPalette.WARM_STAR);
+    }
+
+    /** How strongly the sun shines in its corner of a 1280 by 800 screen: its strongest glow there. */
+    static float sunshine(ShowFrame frame) {
+        PlacedFills painter = new PlacedFills();
+        new ShowScene().draw(painter, frame, STYLE, 1280, 800);
+        SkyBodyPlace corner = SkyBodyPlace.inCorner(1280, 800);
+        return (float) painter.of(PlacedFills.Kind.GLOW).stream().filter(glow -> near(glow.x(), corner.centerX()) && near(glow.y(), corner.centerY()))
+                .mapToDouble(PlacedFills.Fill::alpha).max().orElse(0);
     }
 
     /** How opaque the sun or the moon is in the corner of a 1280 by 800 screen in {@code frame}, 0 (none there) to 1. */
