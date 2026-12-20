@@ -55,6 +55,15 @@ final class Java2DPainter implements Painter {
         graphics.fill(path(outline));
     }
 
+    @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+        if (toX == fromX && toY == fromY) {
+            fillOutline(outline, argbs[0]);
+            return;
+        }
+        graphics.setPaint(new LinearGradientPaint(fromX, fromY, toX, toY, shares, colors(argbs)));
+        graphics.fill(path(outline));
+    }
+
     @Override public void fillCircle(float cx, float cy, float radius, int argb) {
         fill(new Ellipse2D.Float(cx - radius, cy - radius, 2 * radius, 2 * radius), argb);
     }

@@ -25,9 +25,10 @@ final class VoiceLight {
         if (sun.elevation() >= HourLight.WARM_FROM_DEGREES) return day;
         SkyGradient sky = SkyGradient.at(sun, 1);
         float glow = GLOW_SHARE * HourLight.lowSun(sun) * Easing.clamp01(sun.dayness() / GLOW_FULL_DAYNESS);
-        int color = Colors.mix(HourLight.color(sun, sky), sky.bottom(), glow);
+        int color = Colors.mix(HourLight.color(sun, sky), HourLight.lowSky(sky), glow);
         float strength = day.strength() * HourLight.strength(sun) / HourLight.DAY_STRENGTH;
         int fill = Colors.mix(sky.top(), day.fill(), sun.dayness());
-        return HouseLight.toward(day.towardX(), day.towardY(), color, strength, HourLight.exposure(sun), fill);
+        return HouseLight.toward(day.towardX(), day.towardY(), color, strength, HourLight.exposure(sun), fill)
+                .withSheen(HourLight.sheenColor(sky), HourLight.sheen(sun));
     }
 }

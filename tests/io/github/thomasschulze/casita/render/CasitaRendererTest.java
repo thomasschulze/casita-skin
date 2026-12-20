@@ -33,6 +33,17 @@ public final class CasitaRendererTest {
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
             calls.add("shaded " + hex(fromArgb) + " " + hex(toArgb));
         }
+        /** Recorded as "shaded" and its colors, with each stop's share after the first and before the last: "shaded A 0.3 B C". */
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+            assert argbs.length >= 2 && argbs.length == shares.length && shares[0] == 0 && shares[shares.length - 1] == 1 : "stops from one end to the other";
+            StringBuilder call = new StringBuilder("shaded");
+            for (int i = 0; i < argbs.length; i++) {
+                assert i == 0 || shares[i] > shares[i - 1] : "shares rise: " + shares[i];
+                if (i > 0 && i < argbs.length - 1) call.append(' ').append(shares[i]);
+                call.append(' ').append(hex(argbs[i]));
+            }
+            calls.add(call.toString());
+        }
         public void fillCircle(float cx, float cy, float radius, int argb) { calls.add("circle " + hex(argb)); }
         public void fillOval(float left, float top, float right, float bottom, int argb) { calls.add("oval " + hex(argb)); }
         public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) { calls.add("roundRect " + hex(argb)); }
@@ -239,6 +250,7 @@ public final class CasitaRendererTest {
         // A stamped shape reaches at most 1.25 units from its middle; the house itself is not an accent.
         public void fillOutline(Outline outline, int argb) { if (house) house = false; else cover(-1, -1.25f, 1, 1.25f); }
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { fillOutline(outline, fromArgb); }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) { fillOutline(outline, argbs[0]); }
         public void fillCircle(float cx, float cy, float r, int argb) { cover(cx - r, cy - r, cx + r, cy + r); }
         public void fillOval(float l, float t, float r, float b, int argb) { cover(l, t, r, b); }
         public void fillRoundRect(float l, float t, float r, float b, float radius, int argb) { cover(l, t, r, b); }
@@ -479,6 +491,7 @@ public final class CasitaRendererTest {
         void box(float l, float t, float r, float bt) { point(l, t); point(r, t); point(l, bt); point(r, bt); }
         public void fillOutline(Outline outline, int argb) { if (!houseDrawn) outline.trace(this); houseDrawn = true; }
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { fillOutline(outline, fromArgb); }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) { fillOutline(outline, argbs[0]); }
         public void moveTo(float x, float y) { point(x, y); }
         public void lineTo(float x, float y) { point(x, y); }
         public void quadTo(float controlX, float controlY, float x, float y) { point(controlX, controlY); point(x, y); }

@@ -37,7 +37,7 @@ public final class KeptBlends<S> {
      * anew each frame, needs only a few.
      */
     private static final int ALPHA_STEP = 3;
-    private static final int GLOW = 1, BALL = 2, DOWN = 3, OUTLINE = 4;
+    private static final int GLOW = 1, BALL = 2, DOWN = 3, OUTLINE = 4, OUTLINE_STOPS = 5;
 
     private final Maker<S> maker;
     private final Map<Key, S> blends = new KeptMap<>(KEPT);
@@ -69,10 +69,20 @@ public final class KeptBlends<S> {
     }
 
     /** The blend of {@link Painter#fillVerticalGradient} for the box from y 0 to y 1. */
-    public S down(int[] argbs, float[] shares) {
+    public S down(int[] argbs, float[] shares) { return stops(DOWN, argbs, shares); }
+
+    /**
+     * The blend of {@link Painter#fillOutlineGradient} through several colors, from y 0 to y 1; with two, the same as
+     * {@link #outline(int, int)}'s.
+     */
+    public S outline(int[] argbs, float[] shares) {
+        return argbs.length == 2 && shares[0] == 0 && shares[1] == 1 ? outline(argbs[0], argbs[1]) : stops(OUTLINE_STOPS, argbs, shares);
+    }
+
+    private S stops(int kind, int[] argbs, float[] shares) {
         alpha = 0;
         for (int argb : argbs) alpha = Math.max(alpha, argb >>> 24);
-        asked.start(DOWN);
+        asked.start(kind);
         for (int i = 0; i < argbs.length; i++) asked.add(full(argbs[i])).add(Float.floatToIntBits(shares[i]));
         S kept = blends.get(asked);
         if (kept != null) return kept;

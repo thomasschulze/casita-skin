@@ -65,9 +65,21 @@ final class CanvasPainter implements Painter {
             fillOutline(outline, fromArgb);
             return;
         }
-        Shader blend = blends.outline(fromArgb, toArgb);
+        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(fromArgb, toArgb));
+    }
+
+    @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+        if (toX == fromX && toY == fromY) {
+            fillOutline(outline, argbs[0]);
+            return;
+        }
+        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(argbs, shares));
+    }
+
+    /** Fills {@code outline} with {@code blend}, the one last asked for, laid from y 0 at the first point to y 1 at the second. */
+    private void fillAlong(Outline outline, float fromX, float fromY, float toX, float toY, Shader blend) {
         // Turns y 1 onto the blend's length and direction: the rotation's sine and cosine, scaled by that length.
-        outlineEnds.setSinCos(-dx, dy);
+        outlineEnds.setSinCos(-(toX - fromX), toY - fromY);
         outlineEnds.postTranslate(fromX, fromY);
         blend.setLocalMatrix(outlineEnds);
         canvas.drawPath(path(outline), blended(blend));

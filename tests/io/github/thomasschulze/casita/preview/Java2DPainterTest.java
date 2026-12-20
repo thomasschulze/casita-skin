@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.preview;
 
+import io.github.thomasschulze.casita.render.Outline;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -11,6 +12,7 @@ public final class Java2DPainterTest {
 
     public static void main(String[] args) {
         aVerticalGradientPassesThroughItsStops();
+        anOutlinePassesThroughItsStopsAlongItsLine();
         aGlowFallsOffSmoothlyToNothing();
         aGlowLiesOverWhatIsBehindIt();
         aBallIsLitFromWhereTheLightIs();
@@ -41,6 +43,15 @@ public final class Java2DPainterTest {
         assert near(red(sky, 50, 50), 200) : "the middle color a quarter of the way down: " + red(sky, 50, 50);
         assert near(red(sky, 50, 125), 150) && near(red(sky, 50, SIZE - 1), 100) : "and from there to the last";
         assert red(sky, 50, 50) == red(sky, SIZE - 1, 50) && red(sky, 10, 50) == 0 : "the same all across its box, nothing beside it";
+    }
+
+    /** From one point to the other through the stops, the same across the line and beyond either end that end's color. */
+    static void anOutlinePassesThroughItsStopsAlongItsLine() {
+        Outline square = Outline.roundedPolygon(new float[] {0, 0, SIZE, 0, SIZE, SIZE, 0, SIZE}, new float[] {0, 0, 0, 0});
+        BufferedImage house = draw(p -> p.fillOutlineGradient(square, 180, 100, 20, 100, new int[] {0xFF000000, 0xFFC80000, 0xFF640000}, new float[] {0, 0.25f, 1}));
+        assert near(red(house, 190, 50), 0) && near(red(house, 180, 150), 0) : "the first color from the first point on";
+        assert near(red(house, 140, 20), 200) && near(red(house, 80, 120), 150) : "the second a quarter of the way, then on to the last: " + red(house, 80, 120);
+        assert near(red(house, 20, 100), 100) && near(red(house, 5, 199), 100) : "the last from the second point on";
     }
 
     static void aGlowFallsOffSmoothlyToNothing() {
