@@ -45,14 +45,14 @@ final class HouseLight {
      * {@code exposure} bright (0 to 1, 1 by a clear day), its far side filled by light of {@code fill}.
      */
     static HouseLight toward(float dx, float dy, int color, float strength, float exposure, int fill) {
-        float length = (float) Math.hypot(dx, dy);
-        if (!(length > 0)) throw new IllegalArgumentException("a light needs a direction");
-        return new HouseLight(dx / length, dy / length, color, Easing.clamp01(strength), Easing.clamp01(exposure), fill, color, 0);
+        return toward(dx, dy, color, strength, exposure, fill, color, 0);
     }
 
-    /** This light with a low sun's sheen of {@code color} on the house's side facing it, {@code amount} strong (0 for none to 1). */
-    HouseLight withSheen(int color, float amount) {
-        return new HouseLight(towardX, towardY, this.color, strength, exposure, fill, color, Easing.clamp01(amount));
+    /** The same light with a low sun's sheen of {@code sheenColor} on the house's side facing it, {@code sheen} strong (0 for none to 1). */
+    static HouseLight toward(float dx, float dy, int color, float strength, float exposure, int fill, int sheenColor, float sheen) {
+        float length = (float) Math.hypot(dx, dy);
+        if (!(length > 0)) throw new IllegalArgumentException("a light needs a direction");
+        return new HouseLight(dx / length, dy / length, color, Easing.clamp01(strength), Easing.clamp01(exposure), fill, sheenColor, Easing.clamp01(sheen));
     }
 
     /** The direction toward the light on screen, a unit vector, y down. */

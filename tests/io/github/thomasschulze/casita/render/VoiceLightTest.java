@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
-import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.SunPosition;
 
 public final class VoiceLightTest {
@@ -50,8 +49,7 @@ public final class VoiceLightTest {
 
     /** The sky is yellow only on the horizon itself; a light that yellow would turn the default blue a sea green. */
     static void theSettingSunIsOrangeNotYellow() {
-        int light = VoiceLight.at(SunPosition.setting(0)).color();
-        float hue = 60f * (channel(light, 8) - channel(light, 0)) / (channel(light, 16) - channel(light, 0));
+        float hue = hue(VoiceLight.at(SunPosition.setting(0)).color());
         assert hue > 18 && hue < 32 : "degrees from red, 30 an orange and 60 a yellow: " + hue;
     }
 
@@ -147,9 +145,7 @@ public final class VoiceLightTest {
 
     /** The color at the top right of the resting house, where the light, and a low sun's sheen, falls. */
     private static int top(int body, SunPosition sun) {
-        CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
-        new Shading().fill(recorder, new BodyFrame(Pose.NEUTRAL, 0, 0, 1), lit(body, sun), VoiceLight.at(sun));
-        return (int) Long.parseLong(recorder.calls.get(0).split(" ")[1], 16);
+        return ShadingTest.blend(lit(body, sun), VoiceLight.at(sun)).argbs[0];
     }
 
     private static int warmth(SunPosition sun) { return SkyLightTest.warmth(VoiceLight.at(sun).color()); }

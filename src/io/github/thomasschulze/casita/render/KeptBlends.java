@@ -75,11 +75,10 @@ public final class KeptBlends<S> {
     }
 
     /**
-     * The blend of {@link Painter#fillOutlineGradient} through several colors, from y 0 to y 1, for those ends; with two
-     * colors, the same as {@link #outline(float, float, int, float, float, int)}'s.
+     * The blend of {@link Painter#fillOutlineGradient} through several colors, from y 0 to y 1, for those ends, as
+     * {@link #outline(float, float, int, float, float, int)}'s is for two.
      */
     public S outline(float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
-        if (argbs.length == 2 && shares[0] == 0 && shares[1] == 1) return outline(fromX, fromY, argbs[0], toX, toY, argbs[1]);
         askStops(OUTLINE_STOPS, argbs, shares);
         asked.add(Float.floatToIntBits(fromX)).add(Float.floatToIntBits(fromY)).add(Float.floatToIntBits(toX)).add(Float.floatToIntBits(toY));
         return stops(argbs, shares);

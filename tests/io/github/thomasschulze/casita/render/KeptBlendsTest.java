@@ -165,7 +165,6 @@ public final class KeptBlendsTest {
         assert blends.down(colors, shares) != lit : "not shared with a box";
         colors[0] = 0xFFFFC070;
         assert blends.outline(0, 0, 1, 1, colors, shares) != lit && lit.argbs[0] == 0xFFFFD080 : "another sheen, another blend, the first untouched";
-        assert blends.outline(0, 0, 1, 1, new int[] {0xFFFFFFFF, 0xFF000000}, new float[] {0, 1}) == blends.outline(0, 0, 0xFFFFFFFF, 1, 1, 0xFF000000) : "two colors are the plain blend";
     }
 
     /** A kiosk shows the sky for weeks: the colors of skies gone by do not pile up, and those in use stay. */

@@ -32,15 +32,23 @@ final class Shading {
     static final int SHEEN_EDGE = 0xFFFFB4BA;
     /** How much of the sheen a color without any blue or green takes: a red, an orange, a yellow, a grey. */
     static final float WARM_SHEEN_SHARE = 0.15f;
-    /** Into how many pieces the sheen's curve is cut, each a straight blend: fine enough that no corner shows. */
-    private static final int SHEEN_PIECES = 8;
+    /**
+     * Into how many pieces the sheen's reach at its full is cut, each a straight blend: fine enough that no corner shows,
+     * a fainter, shorter sheen too. The pieces stay where they are, so a sheen that comes and goes changes only colors.
+     */
+    private static final int SHEEN_PIECES = 12;
+    /** Where the blend's colors sit with a sheen, as shares of the way: along the sheen's full reach, then the far end. */
+    private static final float[] SHEEN_SHARES = new float[SHEEN_PIECES + 2];
+    static {
+        for (int i = 0; i <= SHEEN_PIECES; i++) SHEEN_SHARES[i] = SHEEN_REACH * i / SHEEN_PIECES;
+        SHEEN_SHARES[SHEEN_PIECES + 1] = 1;
+    }
     /** For each whole degree of light direction in the body, where the blend starts and ends: from x, y, to x, y. */
     private static final float[] ENDS = ends(CasitaGeometry.HOUSE_POINTS);
     /** The ends of the blend for the frame being drawn. */
     private final float[] bentEnds = new float[4];
-    /** The colors and shares of the blend with a sheen, written anew for each frame. */
+    /** The colors of the blend with a sheen, written anew for each frame. */
     private final int[] sheenColors = new int[SHEEN_PIECES + 2];
-    private final float[] sheenShares = new float[SHEEN_PIECES + 2];
 
     /**
      * Fills the body {@code frame}, already entered (see {@link BodyFrame#enter}), showing {@code body} in the light (see
@@ -56,22 +64,19 @@ final class Shading {
         }
         float[] ends = ends(shape, degrees, bentEnds);
         int near = nearColor(body, light), far = farColor(body, light);
-        float sheen = light.sheen() * sheenShare(body);
-        if (sheen <= 0) {
+        float full = light.sheen(), opacity = SHEEN_OPACITY * sheenShare(body);
+        if (full <= 0) {
             painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], near, ends[2], ends[3], far);
             return;
         }
         // The sheen withdraws toward the light as it fades, so a faint one is a small one and never a grey veil.
-        float reach = SHEEN_REACH * Easing.mix(0.45f, 1, light.sheen());
-        for (int i = 0; i <= SHEEN_PIECES; i++) {
-            float share = reach * i / SHEEN_PIECES, strength = light.sheen() * (1 - Easing.smooth(share / reach));
+        float reach = SHEEN_REACH * Easing.mix(0.45f, 1, full);
+        for (int i = 0; i <= SHEEN_PIECES + 1; i++) {
+            float share = SHEEN_SHARES[i], strength = full * (1 - Easing.smooth(Easing.clamp01(share / reach)));
             int color = Colors.mix(SHEEN_EDGE, light.sheenColor(), strength * strength);
-            sheenShares[i] = share;
-            sheenColors[i] = Colors.mix(Colors.mix(near, far, share), color, SHEEN_OPACITY * sheenShare(body) * strength);
+            sheenColors[i] = Colors.mix(Colors.mix(near, far, share), color, opacity * strength);
         }
-        sheenShares[SHEEN_PIECES + 1] = 1;
-        sheenColors[SHEEN_PIECES + 1] = far;
-        painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], ends[2], ends[3], sheenColors, sheenShares);
+        painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], ends[2], ends[3], sheenColors, SHEEN_SHARES);
     }
 
     /**

@@ -85,7 +85,7 @@ public final class SkyLightTest {
             for (SunPosition sun : new SunPosition[] {SunPosition.setting(3), SunPosition.setting(0), SunPosition.rising(1)}) {
                 HouseLight light = SkyLight.at(sun, layout, layout.houseAt(0), SkyGradient.at(sun, 1), 1, 0);
                 assert light.sheen() == HourLight.sheen(sun) && light.sheenColor() == HourLight.sheenColor(SkyGradient.at(sun, 1)) : "the hour's sheen at " + sun;
-                float[] toSun = toward(layout.sunAt(sun), layout.houseAt(0));
+                float[] toSun = SkyLight.toward(layout.sunAt(sun), layout.houseAt(0));
                 assert light.towardX() * toSun[0] + light.towardY() * toSun[1] > 0.99f : "facing the sun at " + sun + " on " + screen[0] + "x" + screen[1];
             }
             HouseLight sunset = SkyLight.at(SunPosition.setting(0), layout, layout.houseAt(0), SkyGradient.at(SunPosition.setting(0), 1), 1, 0);
@@ -109,7 +109,7 @@ public final class SkyLightTest {
                 double angle = Math.toDegrees(Math.atan2(light.towardY(), light.towardX()));
                 assert Double.isNaN(last) || Math.abs(angle - last) < 7 : "a step at " + sun + ": " + last + " to " + angle;
                 last = angle;
-                float[] toSun = toward(layout.sunAt(sun), house);
+                float[] toSun = SkyLight.toward(layout.sunAt(sun), house);
                 if (light.sheen() > 0.7f) assert light.towardX() * toSun[0] + light.towardY() * toSun[1] > 0.9f : "the sheen faces the sun at " + sun;
             }
         }
@@ -122,12 +122,6 @@ public final class SkyLightTest {
         assert partly > 0.5f * clear && partly < 0.85f * clear : "a few clouds: " + partly;
         assert light(sun, 0.35f, 0).sheen() < 0.1f * clear && light(sun, 0.2f, 0).sheen() == 0 : "dense clouds, rain, a storm";
         assert light(sun, 1, 1).sheen() == 0 && Math.abs(light(sun, 1, 0.5f).sheen() - clear / 2) < 0.01f : "lightning";
-    }
-
-    /** The direction from the house's middle to the middle of {@code place}, a unit vector. */
-    private static float[] toward(SkyBodyPlace place, FigureFit house) {
-        float dx = place.centerX() - house.centerX(), dy = place.centerY() - house.centerY(), length = (float) Math.hypot(dx, dy);
-        return new float[] {dx / length, dy / length};
     }
 
     private static HouseLight light(SunPosition sun, float skyLight, float flash) {

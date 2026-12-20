@@ -60,8 +60,7 @@ final class CanvasPainter implements Painter {
     @Override public void fillOutline(Outline outline, int argb) { canvas.drawPath(path(outline), fill(argb)); }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
-        float dx = toX - fromX, dy = toY - fromY;
-        if (dx == 0 && dy == 0) {
+        if (toX == fromX && toY == fromY) {
             fillOutline(outline, fromArgb);
             return;
         }

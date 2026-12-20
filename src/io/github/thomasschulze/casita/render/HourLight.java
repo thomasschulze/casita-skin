@@ -61,7 +61,7 @@ final class HourLight {
      */
     static float sheen(SunPosition sun) {
         float elevation = sun.elevation();
-        float rise = Easing.smooth(1 - Easing.clamp01(elevation / WARM_FROM_DEGREES));
+        float rise = Easing.smooth(warmth(sun));
         float fall = Easing.smooth(Easing.clamp01((elevation - SunPosition.DARK_DEGREES) / (SHEEN_FULL_DOWN_TO_DEGREES - SunPosition.DARK_DEGREES)));
         float share = Math.min(rise, fall);
         return (1 - (1 - share) * (1 - share)) * (sun.isRising() ? MORNING_SHEEN : 1);
@@ -72,7 +72,10 @@ final class HourLight {
 
     /** How low the sun is: 0 from {@link #WARM_FROM_DEGREES} up, growing ever faster to 1 at the horizon and below. */
     static float lowSun(SunPosition sun) {
-        float warmth = 1 - Easing.clamp01(sun.elevation() / WARM_FROM_DEGREES);
+        float warmth = warmth(sun);
         return warmth * warmth;
     }
+
+    /** How far the sun has sunk from {@link #WARM_FROM_DEGREES} to the horizon, 0 to 1. */
+    private static float warmth(SunPosition sun) { return 1 - Easing.clamp01(sun.elevation() / WARM_FROM_DEGREES); }
 }

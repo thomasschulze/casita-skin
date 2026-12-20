@@ -86,7 +86,7 @@ public final class LightTintTest {
      * a yellow glows in that light as before, and the scene dims either.
      */
     static void underTheSheenACoolColorKeepsItsOwnHue() {
-        HouseLight plain = HouseLight.toward(1, -1, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2), sheen = plain.withSheen(0xFFFDC070, 1);
+        HouseLight plain = sunset(0), sheen = sunset(1);
         int blue = CasitaStyle.DEFAULT_BODY_COLOR, lit = LightTint.lit(blue, sheen);
         assert Math.abs(blue(lit) / (float) green(lit) - blue(blue) / (float) green(blue)) < 0.05f && red(lit) < red(blue) + 8 : "its own blue: " + Integer.toHexString(lit);
         assert Math.abs(Colors.luminance(lit) - 0.85f * Colors.luminance(blue)) < 0.02f : "as dim as the scene: " + Integer.toHexString(lit);
@@ -94,10 +94,12 @@ public final class LightTintTest {
         for (int warm : new int[] {RED, 0xFFF4C430}) {
             assert apart(LightTint.lit(warm, sheen), LightTint.lit(warm, plain)) <= 6 : "glowing as before: " + Integer.toHexString(warm);
         }
-        HouseLight half = plain.withSheen(0xFFFDC070, 0.5f);
+        HouseLight half = sunset(0.5f);
         int between = LightTint.lit(blue, half), teal = LightTint.lit(blue, plain);
         assert apart(between, teal) > 10 && apart(between, lit) > 10 : "half way with half a sheen";
     }
+
+    private static HouseLight sunset(float sheen) { return HouseLight.toward(1, -1, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, 0xFFFDC070, sheen); }
 
     private static int apart(int a, int b) { return Math.abs(red(a) - red(b)) + Math.abs(green(a) - green(b)) + Math.abs(blue(a) - blue(b)); }
 

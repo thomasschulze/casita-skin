@@ -157,7 +157,7 @@ public final class ShadingTest {
             int inside = 0, changed = 0, kept = 0;
             for (float x = -0.5f; x <= 0.5f; x += 0.01f) {
                 for (float y = -0.5f; y <= 0.5f; y += 0.01f) {
-                    if (!inside(outline, x, y)) continue;
+                    if (!CasitaRendererTest.inside(outline, x, y)) continue;
                     float share = Easing.clamp01(((x - ends[0]) * dx + (y - ends[1]) * dy) / length2);
                     int apart = apart(blend.at(share), Colors.mix(near, far, share));
                     inside++;
@@ -169,29 +169,20 @@ public final class ShadingTest {
         }
     }
 
-    private static boolean inside(float[] outline, float x, float y) {
-        boolean in = false;
-        for (int i = 0, n = outline.length / 2, j = n - 1; i < n; j = i++) {
-            float xi = outline[2 * i], yi = outline[2 * i + 1], xj = outline[2 * j], yj = outline[2 * j + 1];
-            if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
-        }
-        return in;
-    }
-
     /** A low sun's light from the top right, its sheen {@code sheen} strong. */
     private static HouseLight sunset(float sheen) {
-        return HouseLight.toward(1, -1.25f, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2).withSheen(SUNSET_GOLD, sheen);
+        return HouseLight.toward(1, -1.25f, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, SUNSET_GOLD, sheen);
     }
 
     /** The colors and shares of the one blend {@link Shading#fill} lays on a resting house showing {@code body} in {@code light}. */
-    private static Blend blend(int body, HouseLight light) {
+    static Blend blend(int body, HouseLight light) {
         Blend blend = new Blend();
         new Shading().fill(blend, frame(Pose.NEUTRAL), body, light);
         return blend;
     }
 
     /** Keeps the colors and shares of every blend laid on an outline. */
-    private static final class Blend extends CasitaRendererTest.Recorder {
+    static final class Blend extends CasitaRendererTest.Recorder {
         int[] argbs;
         float[] shares;
         int calls;

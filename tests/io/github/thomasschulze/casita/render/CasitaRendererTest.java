@@ -433,7 +433,7 @@ public final class CasitaRendererTest {
     }
 
     /** Whether x, y lies inside the polygon {@code outline}, as x, y pairs. */
-    private static boolean inside(float[] outline, float x, float y) {
+    static boolean inside(float[] outline, float x, float y) {
         boolean in = false;
         for (int i = 0, n = outline.length / 2, j = n - 1; i < n; j = i++) {
             float xi = outline[2 * i], yi = outline[2 * i + 1], xj = outline[2 * j], yj = outline[2 * j + 1];
