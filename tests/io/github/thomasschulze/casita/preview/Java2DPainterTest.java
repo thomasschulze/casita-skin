@@ -13,6 +13,8 @@ public final class Java2DPainterTest {
     public static void main(String[] args) {
         aVerticalGradientPassesThroughItsStops();
         anOutlinePassesThroughItsStopsAlongItsLine();
+        anOutlineBlendLiesAlongItsLineAnyWayRound();
+        endsInOnePlaceFillTheFirstColor();
         aGlowFallsOffSmoothlyToNothing();
         aGlowLiesOverWhatIsBehindIt();
         aBallIsLitFromWhereTheLightIs();
@@ -52,6 +54,35 @@ public final class Java2DPainterTest {
         assert near(red(house, 190, 50), 0) && near(red(house, 180, 150), 0) : "the first color from the first point on";
         assert near(red(house, 140, 20), 200) && near(red(house, 80, 120), 150) : "the second a quarter of the way, then on to the last: " + red(house, 80, 120);
         assert near(red(house, 20, 100), 100) && near(red(house, 5, 199), 100) : "the last from the second point on";
+    }
+
+    /**
+     * Two colors or several, from one point to the other whichever way the line runs, also on a canvas moved and
+     * scaled, and fading where their colors do.
+     */
+    static void anOutlineBlendLiesAlongItsLineAnyWayRound() {
+        Outline square = Outline.roundedPolygon(new float[] {0, 0, 100, 0, 100, 100, 0, 100}, new float[] {0, 0, 0, 0});
+        BufferedImage two = draw(p -> {
+            p.translate(10, 10);
+            p.scale(1.8f, 1.8f);
+            p.fillOutlineGradient(square, 20, 20, 0xFFC80000, 80, 80, 0x00C80000);
+        });
+        // On the screen the line runs from 46, 46 to 154, 154.
+        assert near(red(two, 30, 30), 200) && near(red(two, 160, 40), 100) && near(red(two, 40, 160), 100) : "full before the first point, half across the middle: " + red(two, 160, 40);
+        assert near(red(two, 100, 100), 100) && red(two, 170, 170) <= 1 : "fading to nothing at the second point: " + red(two, 100, 100);
+        BufferedImage stops = draw(p -> p.fillOutlineGradient(square, 0, 100, 100, 0, new int[] {0xFF640000, 0xFFC80000, 0xFF000000}, new float[] {0, 0.5f, 1}));
+        assert near(red(stops, 0, 99), 100) && near(red(stops, 50, 50), 200) && near(red(stops, 0, 0), 200) && near(red(stops, 75, 25), 100)
+                : "up to the right through the middle color: " + red(stops, 50, 50);
+    }
+
+    /** With both ends in one place there is no line to lie along: the outline takes its first color, as on the kiosk. */
+    static void endsInOnePlaceFillTheFirstColor() {
+        Outline square = Outline.roundedPolygon(new float[] {0, 0, 100, 0, 100, 100, 0, 100}, new float[] {0, 0, 0, 0});
+        BufferedImage two = draw(p -> p.fillOutlineGradient(square, 50, 50, 0xFFC80000, 50, 50, 0xFF00C800));
+        BufferedImage stops = draw(p -> p.fillOutlineGradient(square, 50, 50, 50, 50, new int[] {0xFFC80000, 0xFF00C800}, new float[] {0, 1}));
+        for (BufferedImage image : new BufferedImage[] {two, stops}) {
+            assert red(image, 10, 50) == 200 && red(image, 90, 50) == 200 && green(image, 90, 50) == 0 : "one flat color: " + red(image, 90, 50) + " " + green(image, 90, 50);
+        }
     }
 
     static void aGlowFallsOffSmoothlyToNothing() {
@@ -106,6 +137,7 @@ public final class Java2DPainterTest {
             p.fillGlow(150, 150, 20, 0x20FFFFFF);
             p.fillBall(150, 150, 20, 0, 1, 0x20FFFFFF, 0x20FFFFFF);
             p.fillVerticalGradient(130, 130, 170, 170, new int[] {0x20FFFFFF, 0}, new float[] {0, 1});
+            p.fillOutlineGradient(Outline.roundedPolygon(new float[] {120, 120, 180, 120, 180, 180}, new float[] {0, 0, 0}), 120, 120, 0x20FFFFFF, 180, 180, 0x10FFFFFF);
             p.fillCircle(40, 50, 10, 0xFFFFFFFF);
             p.restore();
         });

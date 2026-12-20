@@ -9,7 +9,6 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
-import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.LinearGradientPaint;
 import java.awt.Paint;
@@ -19,6 +18,7 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.awt.geom.NoninvertibleTransformException;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
@@ -51,8 +51,11 @@ final class Java2DPainter implements Painter {
     @Override public void fillOutline(Outline outline, int argb) { fill(path(outline), argb); }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
-        graphics.setPaint(new GradientPaint(fromX, fromY, new Color(fromArgb, true), toX, toY, new Color(toArgb, true)));
-        graphics.fill(path(outline));
+        if (toX == fromX && toY == fromY) {
+            fillOutline(outline, fromArgb);
+            return;
+        }
+        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(fromArgb, toArgb));
     }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
@@ -60,8 +63,28 @@ final class Java2DPainter implements Painter {
             fillOutline(outline, argbs[0]);
             return;
         }
-        graphics.setPaint(new LinearGradientPaint(fromX, fromY, toX, toY, shares, colors(argbs)));
-        graphics.fill(path(outline));
+        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(argbs, shares));
+    }
+
+    /**
+     * Fills {@code outline} with {@code blend}, the one last asked for, laid from y 0 at the first point to y 1 at the
+     * second, as the kiosk's canvas lays it. Java2D cannot move a paint on its own, so the canvas moves onto the blend's
+     * line and the outline back by as much.
+     */
+    private void fillAlong(Outline outline, float fromX, float fromY, float toX, float toY, Paint blend) {
+        float dx = toX - fromX, dy = toY - fromY;
+        // Turns y 1 onto the line's length and direction, x 1 square to it, then moves 0, 0 to the first point.
+        AffineTransform ontoLine = new AffineTransform(dy, -dx, dx, dy, fromX, fromY);
+        Shape onBlend;
+        try {
+            onBlend = ontoLine.createInverse().createTransformedShape(path(outline));
+        } catch (NoninvertibleTransformException e) {
+            throw new AssertionError("a line between two points apart turns into a transform", e);
+        }
+        AffineTransform before = graphics.getTransform();
+        graphics.transform(ontoLine);
+        fillBlended(blend, onBlend);
+        graphics.setTransform(before);
     }
 
     @Override public void fillCircle(float cx, float cy, float radius, int argb) {
@@ -96,15 +119,20 @@ final class Java2DPainter implements Painter {
     /** Fills {@code shape} with {@code blend}, as opaque as it was last asked for, both moved, stretched and turned onto the picture. */
     private void fillBlend(Paint blend, Shape shape, double dx, double dy, double sx, double sy, double radians) {
         AffineTransform before = graphics.getTransform();
-        Composite composite = graphics.getComposite();
         graphics.translate(dx, dy);
         graphics.scale(sx, sy);
         graphics.rotate(radians);
+        fillBlended(blend, shape);
+        graphics.setTransform(before);
+    }
+
+    /** Fills {@code shape} with {@code blend}, as opaque as it was last asked for. */
+    private void fillBlended(Paint blend, Shape shape) {
+        Composite composite = graphics.getComposite();
         graphics.setPaint(blend);
         graphics.setComposite(AlphaComposite.SrcOver.derive(blends.alpha() / 255f));
         graphics.fill(shape);
         graphics.setComposite(composite);
-        graphics.setTransform(before);
     }
 
     private static Color[] colors(int[] argbs) {
