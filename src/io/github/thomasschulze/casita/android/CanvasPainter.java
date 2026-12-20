@@ -64,7 +64,7 @@ final class CanvasPainter implements Painter {
             fillOutline(outline, fromArgb);
             return;
         }
-        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(fromX, fromY, fromArgb, toX, toY, toArgb));
+        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(fromArgb, toArgb));
     }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
@@ -72,7 +72,7 @@ final class CanvasPainter implements Painter {
             fillOutline(outline, argbs[0]);
             return;
         }
-        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(fromX, fromY, toX, toY, argbs, shares));
+        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(argbs, shares));
     }
 
     /** Fills {@code outline} with {@code blend}, the one last asked for, laid from y 0 at the first point to y 1 at the second. */

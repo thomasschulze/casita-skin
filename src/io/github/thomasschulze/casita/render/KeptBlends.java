@@ -74,13 +74,9 @@ public final class KeptBlends<S> {
         return stops(argbs, shares);
     }
 
-    /**
-     * The blend of {@link Painter#fillOutlineGradient} through several colors, from y 0 to y 1, for those ends, as
-     * {@link #outline(float, float, int, float, float, int)}'s is for two.
-     */
-    public S outline(float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+    /** The blend of {@link Painter#fillOutlineGradient} through several colors, from y 0 to y 1, as {@link #outline(int, int)}'s is for two. */
+    public S outline(int[] argbs, float[] shares) {
         askStops(OUTLINE_STOPS, argbs, shares);
-        asked.add(Float.floatToIntBits(fromX)).add(Float.floatToIntBits(fromY)).add(Float.floatToIntBits(toX)).add(Float.floatToIntBits(toY));
         return stops(argbs, shares);
     }
 
@@ -102,13 +98,14 @@ public final class KeptBlends<S> {
     }
 
     /**
-     * The blend of {@link Painter#fillOutlineGradient} from y 0 to y 1. No other shape and no other ends get the same one,
-     * so a painter may lay it over an outline by moving the blend itself, and need not move it again in the next frame.
+     * The blend of {@link Painter#fillOutlineGradient} from y 0 to y 1. No other shape gets the same one, so a painter
+     * may lay it over an outline by moving the blend itself onto the outline's ends, at every draw: ends that move each
+     * frame, as a bending house's, or that differ, as the lobes of clouds in one light, share it.
      */
-    public S outline(float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+    public S outline(int fromArgb, int toArgb) {
         alpha = Math.max(fromArgb >>> 24, toArgb >>> 24);
         int from = full(fromArgb), to = full(toArgb);
-        asked.start(OUTLINE).add(from).add(to).add(Float.floatToIntBits(fromX)).add(Float.floatToIntBits(fromY)).add(Float.floatToIntBits(toX)).add(Float.floatToIntBits(toY));
+        asked.start(OUTLINE).add(from).add(to);
         S kept = blends.get(asked);
         return kept != null ? kept : keep(maker.down(new int[] {from, to}, new float[] {0, 1}));
     }
