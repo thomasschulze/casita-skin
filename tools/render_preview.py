@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 
 from android_sdk import java_tool as tool
+from javac import compile_java
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -18,7 +19,7 @@ base = ROOT / 'src/io/github/thomasschulze/casita'
 # The animation and drawing code have no Android dependency, so plain Java renders them.
 sources = [*sorted((base / 'animation').rglob('*.java')), *sorted((base / 'render').rglob('*.java')), *sorted((ROOT / 'tools/preview').rglob('*.java'))]
 with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
-    subprocess.run([tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-d', classes, *map(str, sources)], check=True)
+    compile_java(sources, classes)
     frames = out / 'frames'
     shutil.rmtree(frames, ignore_errors=True)
     shutil.rmtree(out / 'screensaver-frames', ignore_errors=True)

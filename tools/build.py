@@ -10,6 +10,7 @@ import tempfile
 import zipfile
 
 from android_sdk import android_platform, java_tool, sdk_root
+from javac import compile_java
 from plugin_manifest import build_manifest
 from plugin_assets import asset_files, MAX_PACKAGE_BYTES
 
@@ -46,13 +47,13 @@ with tempfile.TemporaryDirectory(prefix='kiosk-plugin-') as temp:
     for folder in (sdk_classes, classes, dex):
         folder.mkdir()
     # The overlay classes use Android views, so the SDK compiles against the platform too.
-    subprocess.run([java_tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', str(platform), '-d', str(sdk_classes), *map(str, sorted((ROOT / 'sdk/src').rglob('*.java')))], check=True)
+    compile_java(sorted((ROOT / 'sdk/src').rglob('*.java')), sdk_classes, [platform])
     sdk_jar = out / 'kiosk-plugin-sdk-1.jar'
     subprocess.run([java_tool('jar'), 'cf', str(sdk_jar), '-C', str(sdk_classes), '.'], check=True)
     # A plugin without an entry class has no code: its package is the manifest, the license and its assets.
     code = 'entryClass' in manifest
     if code:
-        subprocess.run([java_tool('javac'), '-encoding', 'UTF-8', '--release', '8', '-cp', os.pathsep.join([str(sdk_jar), str(platform)]), '-d', str(classes), *map(str, sorted((plugin / 'src').rglob('*.java')))], check=True)
+        compile_java(sorted((plugin / 'src').rglob('*.java')), classes, [sdk_jar, platform])
         # One jar instead of every class file: Windows limits how long d8.bat's command line may be.
         classes_jar = temp / 'classes.jar'
         subprocess.run([java_tool('jar'), 'cf', str(classes_jar), '-C', str(classes), '.'], check=True)
