@@ -48,7 +48,13 @@ final class CloudLight {
     private static final float DENSE_SKY = 0.2f, VEILED_SKY = 0.35f;
     private static final int SUN_STEPS = 12;
 
+    /** How far the moon's light reaches on a ceiling before it, as a share of the screen's shorter side, and how strong it is at most. */
+    private static final float MOON_PATCH = 0.3f, MOON_PATCH_STRENGTH = 0.3f;
+    /** How much of the clouds' own lit color lies in the glow on a ceiling's underside, the rest being the horizon's, and how much of the low sun's light it takes at most. */
+    private static final float UNDERSIDE_GLOW = 0.6f, UNDERSIDE_SUN = 0.6f;
+
     private final SkyGradient sky;
+    private final float moonX, moonY, moonlight;
     private final float keyX, keyY, sunX, sunY, side, sunReach, sunShows;
     private final int crown, shade, rim, gleam, lowSun, sunGlow;
     private final float gleamStrength, afterglow, behind, fogGlow, flash, sunlitEdge;
@@ -67,6 +73,10 @@ final class CloudLight {
         keyX = Easing.mix(sunPlace.centerX(), moonPlace.centerX(), night);
         keyY = Easing.mix(sunPlace.centerY(), moonPlace.centerY(), night);
         sunX = sunPlace.centerX();
+        moonX = moonPlace.centerX();
+        moonY = moonPlace.centerY();
+        // A flash outshines it.
+        moonlight = night * (1 - flash);
         // Once it has set, its afterglow stays on the horizon.
         sunY = Math.min(sunPlace.centerY(), layout.horizon());
         int own = look.fog ? look.tint.fog : look.tint.cloud(look.cloudTone), light = HourLight.color(sun, sky), key = Colors.mix(light, Colors.normalized(light), day);
@@ -139,6 +149,17 @@ final class CloudLight {
     /** The low sun's light through what lies before it, reaching {@code reach} of the screen's shorter side, {@code strength} strong at most. */
     void shineLow(Painter painter, float reach, float strength) {
         if (behind > 0.01f) painter.fillGlow(sunX, sunY, reach * side, Colors.fade(lowSun, behind * strength));
+    }
+
+    /**
+     * The light on the underside of a closed sky's ceiling: the clouds' lit side with {@code glow} of the glow of the sky
+     * low down, which the low sun warms further.
+     */
+    int underside(float glow) { return Colors.mix(Colors.mix(crown, farCrown(UNDERSIDE_GLOW), glow), lowSun, UNDERSIDE_SUN * afterglow); }
+
+    /** The moon behind a closed sky's ceiling, a faint, wide patch of its light on it. */
+    void shineThroughCeiling(Painter painter) {
+        if (moonlight > 0.01f) painter.fillGlow(moonX, moonY, MOON_PATCH * side, Colors.fade(gleam, MOON_PATCH_STRENGTH * moonlight));
     }
 
     /** The sun or the moon as a wide, soft glow in the fog. */

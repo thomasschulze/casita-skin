@@ -31,7 +31,7 @@ final class SkyPalette {
     static final int[] NOON = {0xFF2488DE, 0xFF4FA6EA, 0xFF85CBF3, 0xFFB4E4F3, 0xFFDDF3EC};
 
     /** What clouds, fog or rain make of the sky by day, blue-grey with a little warmth low down, and by night. */
-    static final int[] OVERCAST_DAY = {0xFF6E7E9C, 0xFF8793AC, 0xFFA8B0C2, 0xFFCDCACD, 0xFFEBDBC6};
+    static final int[] OVERCAST_DAY = {0xFF7C86A4, 0xFF9CA2B9, 0xFFB7BAC8, 0xFFD6D0D0, 0xFFEEDCC6};
     static final int[] OVERCAST_NIGHT = {0xFF0A1029, 0xFF0F1734, 0xFF172041, 0xFF20294E, 0xFF2B3158};
     /** What a storm makes of it: teal and indigo under a pale, uneasy light far off. */
     static final int[] STORM_DAY = {0xFF27365A, 0xFF33506E, 0xFF4A6F82, 0xFF76949A, 0xFFC2BC9C};

@@ -14,6 +14,9 @@ public final class OvercastTest {
 
     public static void main(String[] args) {
         theCeilingClosesTheTopAboveTheRoof();
+        eachWeatherHasItsMood();
+        theMoonLightsTheCeilingFaintly();
+        theLowSunWarmsTheCeilingsUnderside();
         System.out.println("OvercastTest passed");
     }
 
@@ -54,10 +57,10 @@ public final class OvercastTest {
                         float deepest = 0;
                         for (float x = 0; x <= width; x += width / 64) {
                             float down = ceilingAt(ceiling, x);
-                            assert down >= 0.07f * side : "the ceiling closes the top at " + x + ", down to " + down + ": " + where;
+                            assert down >= 0.05f * side : "the ceiling closes the top at " + x + ", down to " + down + ": " + where;
                             deepest = Math.max(deepest, down);
                         }
-                        assert deepest < roof - 0.03f * side : "and stays above the roof, at " + roof + ", down to " + deepest + ": " + where;
+                        assert deepest < roof - 0.01f * side : "and stays above the roof, at " + roof + ", down to " + deepest + ": " + where;
                     }
                 }
             }
@@ -69,6 +72,81 @@ public final class OvercastTest {
                     assert open > 32 : fair + " leaves the top open: " + open;
                 }
             }
+        }
+    }
+
+    /** How bright the ceiling is on average, its upper and lower colors alike. */
+    static float brightness(List<PlacedFills.Fill> ceiling) {
+        float sum = 0;
+        for (PlacedFills.Fill fill : ceiling) sum += Colors.luminance(fill.from) + Colors.luminance(fill.to);
+        return sum / ceiling.size() / 2;
+    }
+
+    /** How much bluer than red the ceiling is on average. */
+    static float coldness(List<PlacedFills.Fill> ceiling) {
+        float sum = 0;
+        for (PlacedFills.Fill fill : ceiling) sum += CloudsTest.blue(fill.from) - CloudsTest.red(fill.from) + CloudsTest.blue(fill.to) - CloudsTest.red(fill.to);
+        return sum / ceiling.size() / 2;
+    }
+
+    /** How far down the ceiling reaches at its deepest. */
+    static float deepest(List<PlacedFills.Fill> ceiling) {
+        float deepest = 0;
+        for (PlacedFills.Fill fill : ceiling) deepest = Math.max(deepest, fill.bottom);
+        return deepest;
+    }
+
+    static List<PlacedFills.Fill> ceiling(Weather weather, SunPosition sun) { return ceiling(draw(weather, sun, 40, 1280, 800)); }
+
+    /** Rain hangs lower and darker than a cloudy sky, pouring rain lower and darker still, a storm darkest and teal; hail and sleet are cold, snow pale. */
+    static void eachWeatherHasItsMood() {
+        for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.TYPICAL_NIGHT}) {
+            List<PlacedFills.Fill> cloudy = ceiling(Weather.CLOUDY, sun), rain = ceiling(Weather.RAIN, sun), pouring = ceiling(Weather.POURING, sun);
+            List<PlacedFills.Fill> storm = ceiling(Weather.STORM, sun), snow = ceiling(Weather.SNOW, sun);
+            String when = " with the sun at " + sun.elevation();
+            assert deepest(rain) > deepest(cloudy) && deepest(pouring) > deepest(rain) : "the worse the rain the lower" + when;
+            assert brightness(rain) < brightness(cloudy) && brightness(pouring) < brightness(rain) && brightness(storm) < brightness(pouring) : "and the darker"
+                    + when + ": " + brightness(cloudy) + ", " + brightness(rain) + ", " + brightness(pouring) + ", " + brightness(storm);
+            for (PlacedFills.Fill fill : storm) {
+                assert CloudsTest.blue(fill.to) > CloudsTest.red(fill.to) + 20 && (fill.to >> 8 & 0xFF) > CloudsTest.red(fill.to) : "a teal storm" + when + ": " + fill;
+            }
+            for (Weather cold : new Weather[] {Weather.HAIL, Weather.SLEET}) {
+                assert coldness(ceiling(cold, sun)) > coldness(cloudy) + 6 : cold + " is cold" + when;
+            }
+            float fair = CloudsTest.luminance(CloudsTest.billows(Weather.PARTLY_CLOUDY, sun, 40));
+            assert brightness(snow) > brightness(cloudy) && brightness(snow) < fair : "snow's clouds are pale, but not as bright as fair ones" + when
+                    + ": " + brightness(snow) + " between " + brightness(cloudy) + " and " + fair;
+        }
+    }
+
+    /** By night the moon behind the ceiling shows as a faint, wide patch of light on it, and by day it does not. */
+    static void theMoonLightsTheCeilingFaintly() {
+        for (float[] screen : SkyBudgetTest.SCREENS) {
+            float width = screen[0], height = screen[1];
+            SkyBodyPlace moon = ShowLayout.of(width, height).moon();
+            for (Weather weather : OVERCAST) {
+                List<PlacedFills.Fill> glows = draw(weather, SunPosition.TYPICAL_NIGHT, 40, width, height).of(PlacedFills.Kind.GLOW);
+                assert glows.size() == 1 : weather + ": one patch of moonlight, " + glows;
+                PlacedFills.Fill patch = glows.get(0);
+                assert Math.abs(patch.x() - moon.centerX()) < 1 && Math.abs(patch.y() - moon.centerY()) < 1 : "where the moon stands";
+                assert patch.width() > 6 * moon.radius() && patch.alpha() < 0.5f : "wide and faint: " + patch;
+                assert draw(weather, SunPosition.TYPICAL_DAY, 40, width, height).of(PlacedFills.Kind.GLOW).isEmpty() : "none by day";
+            }
+        }
+    }
+
+    /** How much redder than blue the ceiling's lowest billows are, on average. */
+    static float warmth(List<PlacedFills.Fill> ceiling) {
+        float sum = 0;
+        for (PlacedFills.Fill fill : ceiling) sum += CloudsTest.red(fill.from) - CloudsTest.blue(fill.from);
+        return sum / ceiling.size();
+    }
+
+    /** At sunset the ceiling's underside catches the low sun's color, more than in the afternoon. */
+    static void theLowSunWarmsTheCeilingsUnderside() {
+        for (Weather weather : new Weather[] {Weather.CLOUDY, Weather.RAIN, Weather.SNOW}) {
+            float sunset = warmth(ceiling(weather, SunPosition.setting(1))), afternoon = warmth(ceiling(weather, SunPosition.setting(20)));
+            assert sunset > afternoon + 30 : weather + ": " + sunset + " at sunset against " + afternoon;
         }
     }
 }

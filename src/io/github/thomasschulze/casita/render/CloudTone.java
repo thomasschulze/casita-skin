@@ -5,8 +5,14 @@ package io.github.thomasschulze.casita.render;
 enum CloudTone {
     /** Thin clouds. */
     LIGHT,
-    /** Rain clouds. */
+    /** Snow clouds: pale and soft. */
+    SNOW,
+    /** A grey sky's. */
     HEAVY,
+    /** Rain clouds, darker. */
+    RAIN,
+    /** Hail and sleet clouds: cold. */
+    COLD,
     /** Thunderclouds, the darkest. */
     STORM
 }

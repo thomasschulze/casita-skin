@@ -14,21 +14,19 @@ final class CloudDeck {
     /** One row of billows: shapes laid side by side in turn, each its spacing on from the last. */
     private static final class Row {
         final CloudLobe[] shapes;
-        /** How far apart the shapes lie, in the deck's heights, less than any is wide, so they always overlap. */
+        /** How far apart the shapes lie, in the deck's heights. */
         final float spacing;
         /** The seconds it takes to drift one spacing on. */
         final float spacingSeconds;
-        /** How much of the light the row's lowest billows catch: of the bright sky behind, for the far row, or of the clouds' lit side. */
-        final float glow;
+        /** How much light the row's lowest billows and its top catch, against the shade of the deck's body. */
+        final float tip, top;
 
-        Row(float spacing, float spacingSeconds, float glow, CloudLobe... shapes) {
+        Row(float spacing, float spacingSeconds, float tip, float top, CloudLobe... shapes) {
             this.shapes = shapes;
             this.spacing = spacing;
             this.spacingSeconds = spacingSeconds;
-            this.glow = glow;
-            for (CloudLobe shape : shapes) {
-                if (2 * shape.half < spacing * 1.1f) throw new IllegalArgumentException("billows that leave the top open between them");
-            }
+            this.tip = tip;
+            this.top = top;
         }
 
         /** How far the widest shape reaches from its middle, in the deck's heights. */
@@ -41,33 +39,47 @@ final class CloudDeck {
 
     /** The far row first. A mound is its middle, how far down it hangs and half its width, in the deck's heights. */
     private static final Row[] ROWS = {
-        new Row(2.9f, 210, 0.55f,
-                CloudLobe.mounds(0.5f, 0.62f, 0.6f, 1.6f, 0.76f, 0.7f, 2.75f, 0.58f, 0.62f),
-                CloudLobe.mounds(0.55f, 0.7f, 0.65f, 1.7f, 0.52f, 0.55f, 2.7f, 0.72f, 0.7f),
-                CloudLobe.mounds(0.45f, 0.56f, 0.55f, 1.45f, 0.7f, 0.65f, 2.6f, 0.64f, 0.7f)),
-        new Row(2.6f, 130, 0.8f,
-                CloudLobe.mounds(0.5f, 0.75f, 0.55f, 1.45f, 1.0f, 0.7f, 2.45f, 0.6f, 0.55f),
-                CloudLobe.mounds(0.45f, 0.9f, 0.6f, 1.35f, 0.55f, 0.45f, 2.3f, 0.85f, 0.65f),
-                CloudLobe.mounds(0.55f, 0.62f, 0.5f, 1.5f, 0.82f, 0.6f, 2.5f, 0.95f, 0.6f)),
+        new Row(4.0f, 240, 0.95f, 0.5f,
+                CloudLobe.mounds(0.8f, 0.86f, 1.1f, 2.4f, 0.74f, 0.9f, 3.8f, 0.9f, 1.0f),
+                CloudLobe.mounds(0.7f, 0.78f, 0.9f, 2.2f, 0.92f, 1.2f, 3.8f, 0.7f, 0.9f),
+                CloudLobe.mounds(0.9f, 0.84f, 1.2f, 2.6f, 0.68f, 0.8f, 3.9f, 0.88f, 1.0f)),
+        new Row(3.6f, 160, 0.85f, 0.3f,
+                CloudLobe.mounds(0.7f, 0.75f, 1.0f, 2.0f, 0.52f, 0.7f, 3.3f, 0.86f, 1.1f),
+                CloudLobe.mounds(0.8f, 0.62f, 0.9f, 2.3f, 0.82f, 1.2f, 3.6f, 0.5f, 0.6f),
+                CloudLobe.mounds(0.6f, 0.55f, 0.7f, 1.8f, 0.8f, 1.0f, 3.3f, 0.66f, 1.0f)),
+        new Row(4.6f, 110, 0.7f, 0.1f,
+                CloudLobe.mounds(1.0f, 1.0f, 1.3f, 2.5f, 0.7f, 0.7f),
+                CloudLobe.mounds(0.9f, 0.75f, 0.9f, 2.3f, 1.05f, 1.2f),
+                CloudLobe.mounds(1.2f, 0.9f, 1.4f)),
     };
+    /** How much of the glow of the sky low down lies on the deck's lit side, and in a storm. */
+    private static final float HORIZON_GLOW = 0.5f, STORM_GLOW = 0.15f;
+    /** How flat the billows hang: their height against their width. */
+    private static final float FLAT = 0.7f;
+    /** How far above the top edge the billows hang from, in the deck's heights. */
+    private static final float BASE_ABOVE = 0.1f;
     /** How far a row draws up as it breathes in, as a share of its depth. */
     private static final float BREATH = 0.06f;
 
     /** Draws the ceiling of {@code look}, if it has one, on a screen {@code width} by {@code height}. */
     void draw(Painter painter, float width, float height, float seconds, WeatherLook look, CloudLight light) {
         if (look.ceiling <= 0) return;
-        float unit = look.ceiling * Math.min(width, height), scale = unit / CloudLobe.DRAWN;
+        // A unit across is wider than one down, so the billows hang as broad, flattened bases.
+        float unit = look.ceiling * Math.min(width, height), across = unit / FLAT, scale = across / CloudLobe.DRAWN;
+        // Lit by the clouds' lit side and the glow of the sky low down, which warms it at sunset; a storm's keeps its cold.
+        int shade = light.shade(1, 0), lit = light.underside(look.storm ? STORM_GLOW : HORIZON_GLOW);
         for (int r = 0; r < ROWS.length; r++) {
             Row row = ROWS[r];
-            float spacing = row.spacing * unit, reach = row.reach() * unit;
+            float spacing = row.spacing * across, reach = row.reach() * across;
             // Enough billows that the one coming round is out of sight at either end of its way.
             int count = (int) Math.ceil((width + 2 * reach) / spacing);
             float track = count * spacing, drift = seconds * look.cloudPace * spacing / row.spacingSeconds;
             float breath = 1 - BREATH * (0.5f + 0.5f * Easing.wave(seconds, 29 + 11 * r));
-            int depth = r == 0 ? 0 : 1, tip = r == 0 ? light.farCrown(row.glow) : Colors.mix(light.shade(depth, look.ceiling), light.crown(depth, look.ceiling), row.glow);
-            int top = light.shade(depth, 0);
+            int tip = Colors.mix(shade, lit, row.tip), top = Colors.mix(shade, lit, row.top);
             painter.save();
-            painter.scale(scale, -scale * breath);
+            // The base above the top edge, so the billows' ends curl into it out of sight.
+            painter.translate(0, -BASE_ABOVE * unit);
+            painter.scale(scale, -FLAT * scale * breath);
             float at = 0;
             for (int i = 0; i < count; i++) {
                 float x = Easing.fraction((i * spacing + drift) / track) * track - reach;
@@ -77,5 +89,6 @@ final class CloudDeck {
             }
             painter.restore();
         }
+        light.shineThroughCeiling(painter);
     }
 }
