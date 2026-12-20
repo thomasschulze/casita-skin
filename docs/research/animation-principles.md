@@ -58,8 +58,8 @@ changes for the classes under `src/io/github/thomasschulze/casita/animation/`.
 5. **Squash and stretch keeps the volume** [2], and anticipation readies the audience for an action, more of it for
    faster or heavier actions [2]. Robots and procedural characters that follow these rules are measurably easier to
    read [27][29].
-6. Casita already did several of these well before version 3.6.0: staggered blend rates, the roof spring, the
-   asymmetric blink, the saccade-like glance, and the area-keeping hop. Its main gaps were the following; 3.6.0 closed
+6. Casita already did several of these well before this work: staggered blend rates, the roof spring, the
+   asymmetric blink, the saccade-like glance, and the area-keeping hop. Its main gaps were the following; ADRs 0001 to 0005 closed
    all but the periodic idle loops, as the [status table](#status-in-the-code) shows:
    - Every blend *starts* at full speed, because `PoseSmoother` is first-order.
    - The somersault's crouch has let go before take-off, and the house never stretches in the air.
@@ -75,14 +75,14 @@ Frank Thomas and Ollie Johnston set out Disney's twelve basic principles in *The
 book could not be read for this note, so the list and the short definitions follow secondary summaries [36][37]
 except where Lasseter's paper [2], which carried the principles into computer animation at Pixar, is quoted.
 
-| Principle | What it means concretely | Casita (3.6.0) |
+| Principle | What it means concretely | Casita (now) |
 | --- | --- | --- |
-| **Squash and stretch** | The shape deforms to show weight and flexibility, and its volume stays constant however far it squashes or stretches [2]. It also tells what the material is: rigid or soft [2]. Pixar teaches it as the first animation-variable exercise on the bouncing ball [7]. | `Pose.Builder.squashOrStretch` keeps the area. Since 3.6.0 every act and mood squashes through it, with uniform scales only where `ActAreaTest` lists them (ADR 0003); before, several acts used the plain `stretch` (see §9, item 5). |
+| **Squash and stretch** | The shape deforms to show weight and flexibility, and its volume stays constant however far it squashes or stretches [2]. It also tells what the material is: rigid or soft [2]. Pixar teaches it as the first animation-variable exercise on the bouncing ball [7]. | `Pose.Builder.squashOrStretch` keeps the area. Now every act and mood squashes through it, with uniform scales only where `ActAreaTest` lists them (ADR 0003); before, several acts used the plain `stretch` (see §9, item 5). |
 | **Anticipation** | A preparatory move, usually opposite to the action, that "catch[es] the audience's eye, to prepare them for the next movement". Without it "many actions are abrupt, stiff and unnatural" [2]. "The amount of anticipation used considerably affects the speed of the action which follows it", and "in a slow action the anticipation is often minimized" [2]. Anticipation can also emphasize heavy weight, as in a deep bend before lifting something heavy [2]. | `Hop`: 90 ms crouch. `Nod` lifts before it dips. `SneezeAct`: a 1.5 s inhale before a snap of about 120 ms. `WowAct` dips forward before jerking back. `FlipAct` holds its crouch until take-off (3.6.0). |
 | **Staging** | Present one idea so that it is unmistakably clear. Animators test a pose by its silhouette, because a pose that reads in solid black reads at any size [37]. | Gestures lean, squash and move the eyes. The acts that leave the floor are checked to stay inside the figure's room; legibility at small sizes (the docked card) has not been checked. |
 | **Straight ahead and pose to pose** | Drawing frame by frame versus planning the key poses first and filling in between. Computer keyframing is pose to pose by nature [36]. | Acts are pose to pose: piecewise functions of `ms`. |
-| **Follow through and overlapping action** | Loose parts keep moving after the body stops and are pulled back. Parts move on different timings. Thomas and Johnston list the *moving hold* in this family [1 via 36]. | `RoofDrag` (an underdamped spring on the roof tip) and `PoseSmoother`'s staggered rates (eyes, then face, then body, then grey). Since 3.6.0 `WowAct` and `PerkUp` overshoot with `Easing.backOut` (ADR 0004). |
-| **Slow in and slow out** | More frames near the extremes and fewer in the middle, so motion accelerates out of one pose and decelerates into the next [36]. Pixar shows it as Bézier curves replacing linear interpolation in the graph editor [7]. | `Easing.smooth` and `Easing.keyed` in the acts. Since 3.6.0 `PoseSmoother` moves the lean and the sideways slide on a critically damped spring, so they ease out of the old pose too (ADR 0002); before, it eased into the new pose only (see §9, item 2). |
+| **Follow through and overlapping action** | Loose parts keep moving after the body stops and are pulled back. Parts move on different timings. Thomas and Johnston list the *moving hold* in this family [1 via 36]. | `RoofDrag` (an underdamped spring on the roof tip) and `PoseSmoother`'s staggered rates (eyes, then face, then body, then grey). Now `WowAct` and `PerkUp` overshoot with `Easing.backOut` (ADR 0004). |
+| **Slow in and slow out** | More frames near the extremes and fewer in the middle, so motion accelerates out of one pose and decelerates into the next [36]. Pixar shows it as Bézier curves replacing linear interpolation in the graph editor [7]. | `Easing.smooth` and `Easing.keyed` in the acts. Now `PoseSmoother` moves the lean and the sideways slide on a critically damped spring, so they ease out of the old pose too (ADR 0002); before, it eased into the new pose only (see §9, item 2). |
 | **Arcs** | Natural motion follows curved paths, not straight lines [36]. | Leans rotate around the floor, which makes arcs. Offsets driven by the same curve on x and y (`SneezeAct`) move in straight lines. |
 | **Secondary action** | A smaller action that supports the main one without competing with it [36]. | Thought bubbles, sparkles, steam and notes. The roof carries what hangs on it. |
 | **Timing** | The number of drawings, and so the time, an action takes. It defines weight, size and meaning: "Two objects, identical in size and shape, can appear to be two vastly different weights by manipulating timing alone" and "A giant ... moves more slowly" [2]. | Durations are constants in every act. `Hop` and `FlipAct` hold the landing squash about 40 ms (3.6.0). |
@@ -200,7 +200,7 @@ application of all of the principles" [2].
   error [8, preprint p. 12]. So for eye contact the gaze arrives a beat after the pose and lingers after the pose
   changes. Item 8 below, where the body follows a dart, suits idle glances, not looking at the user.
 - **Idle gaze wanders.** Improv's noise-driven gaze wandering [9] and Eyes Alive's statistical saccade model [11]
-  are the two procedural precedents. Casita's `Glance` is in the second camp: it rests 0.6 to 3 s, and since 3.6.0
+  are the two procedural precedents. Casita's `Glance` is in the second camp: it rests 0.6 to 3 s, and now
   its darts take 30 to 80 ms by distance (60 ms fixed before).
 
 ## 6. Follow-through and overlapping action in procedural systems
@@ -237,7 +237,7 @@ application of all of the principles" [2].
 
 ## 7. Timing numbers the sources give
 
-| What | Number | Source | Casita (3.6.0) |
+| What | Number | Source | Casita (now) |
 | --- | --- | --- | --- |
 | Film frame rate, ones and twos | 24 fps; ones = 24 drawings/s (41.7 ms each), twos = 12/s (83 ms) | Williams [5] via excerpts; ms computed here | renders every frame at 30–60 fps |
 | Spacing scale | 0 inbetweens: "hit by a tremendous force"; 1 inbetween: "hit by a brick" | Lasseter [2] after Whitaker & Halas [6], not checked against the full text | `Glance` darts in 30–80 ms (≈ 0.7–1.9 film frames; 60 ms before 3.6.0) |
@@ -276,25 +276,25 @@ version bump, and `/preview` to check the new pictures. `/preview compare` is ex
 
 ### Status in the code
 
-This note was written against the code before version 3.6.0, and the observations of the code in the ranked items
+This note was written against the code of version 3.5.1, and the observations of the code in the ranked items
 below describe it as it was then. The table says what has been built since, where it lives and which test holds it, as
-of version 3.7.0; [../animation.md](../animation.md) maps every principle onto the code, and [../adr/](../adr/) records
-the decisions (ADRs 0001 to 0007). Version 3.7.0 also gave the house a bend along its spine and walls that bow on a
+the code stands now; [../animation.md](../animation.md) maps every principle onto the code, and [../adr/](../adr/) records
+the decisions (ADRs 0001 to 0007). The same work also gave the house a bend along its spine and walls that bow on a
 squash, which this ranking did not cover; [bending-body.md](bending-body.md) has that research.
 
 | # | Practice | Status | Where, and the test that holds it |
 | --- | --- | --- | --- |
-| 1 | Crouch loads into a stretch | Done in 3.6.0, somersault only | `FlipAct`: crouch (−13 %) held to take-off at 520 ms, +7 % stretch 120 ms into the air; `FlipActTest.staysCrouchedUntilItTakesOff`, `FlipActTest.springsIntoAStretchEarlyInTheAir`. The board tricks' take-offs (`SkateRide`) are unchanged. The somersault also turns only between 15 % and 85 % of its flight and draws itself 16 % smaller in the air, so it stays in the figure's room (`CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure`, `ActAreaTest.theAirShrinkIsTheOnlyChangeOfSizeInTheAir`). |
-| 2 | Ease out of a pose as well as into it | Done in 3.6.0 | `PoseSmoother`: the lean, the sideways offset and, since 3.7.0, the bend on a critically damped spring (ω = 20 rad/s, 90 % in about 0.19 s), updated exactly so 30 and 60 fps agree; the squash and the lift stay first-order so the bounce keeps step with the voice, and the eyes, face and grey stay first-order too (ADR 0002); `PoseSmootherTest.theLeanEasesOutOfItsOldPoseAndIntoTheNew`, `PoseSmootherTest.theLeanSettlesWithoutOvershootAtAnyFrameRate`. |
-| 3 | Overshoot and settle | Done in 3.6.0 | `Easing.backOut` (s = 1.70158, 10 % past at 58 % of the way) on `WowAct`'s eyes and stretch and `PerkUp`'s swing back to the listening lean; not in the smoother or the glide aside, and never through `mix` or `window`, which clamp it (ADR 0004); `EasingTest`, `WowActTest`, `PerkUpTest`. `ListeningGesture`'s lean, named in item 3, does not overshoot. |
-| 4 | Hold at impact | Done in 3.6.0 | `Hop` (still 450 ms in all) and `FlipAct` hold the landing squash about 40 ms; `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash`. `SkateRide` landings unchanged. |
-| 5 | Keep the volume when acts squash | Done in 3.6.0 | `squashOrStretch` in the sneeze, wow (stretch trimmed to 7 %), yawn (8 %), ponder (6 %), shooting star and `MoodOverlay`'s sad and flinching moods; the uniform scales (the air shrink, the dance party's spin, the moonwalk) are listed with their reasons (ADR 0003); `ActAreaTest.everyActKeepsTheAreaAsItSquashes`, `WeatherMoodTest.moodsKeepTheArea`. |
+| 1 | Crouch loads into a stretch | Done, somersault only | `FlipAct`: crouch (−13 %) held to take-off at 520 ms, +7 % stretch 120 ms into the air; `FlipActTest.staysCrouchedUntilItTakesOff`, `FlipActTest.springsIntoAStretchEarlyInTheAir`. The board tricks' take-offs (`SkateRide`) are unchanged. The somersault also turns only between 15 % and 85 % of its flight and draws itself 16 % smaller in the air, so it stays in the figure's room (`CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure`, `ActAreaTest.theAirShrinkIsTheOnlyChangeOfSizeInTheAir`). |
+| 2 | Ease out of a pose as well as into it | Done | `PoseSmoother`: the lean, the sideways offset and the bend on a critically damped spring (ω = 20 rad/s, 90 % in about 0.19 s), updated exactly so 30 and 60 fps agree; the squash and the lift stay first-order so the bounce keeps step with the voice, and the eyes, face and grey stay first-order too (ADR 0002); `PoseSmootherTest.theLeanEasesOutOfItsOldPoseAndIntoTheNew`, `PoseSmootherTest.theLeanSettlesWithoutOvershootAtAnyFrameRate`. |
+| 3 | Overshoot and settle | Done | `Easing.backOut` (s = 1.70158, 10 % past at 58 % of the way) on `WowAct`'s eyes and stretch and `PerkUp`'s swing back to the listening lean; not in the smoother or the glide aside, and never through `mix` or `window`, which clamp it (ADR 0004); `EasingTest`, `WowActTest`, `PerkUpTest`. `ListeningGesture`'s lean, named in item 3, does not overshoot. |
+| 4 | Hold at impact | Done | `Hop` (still 450 ms in all) and `FlipAct` hold the landing squash about 40 ms; `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash`. `SkateRide` landings unchanged. |
+| 5 | Keep the volume when acts squash | Done | `squashOrStretch` in the sneeze, wow (stretch trimmed to 7 %), yawn (8 %), ponder (6 %), shooting star and `MoodOverlay`'s sad and flinching moods; the uniform scales (the air shrink, the dance party's spin, the moonwalk) are listed with their reasons (ADR 0003); `ActAreaTest.everyActKeepsTheAreaAsItSquashes`, `WeatherMoodTest.moodsKeepTheArea`. |
 | 6 | Coherent noise on the idle loops | Not yet | Perlin's standing pose [8] and Improv's octave noise [9], read in full since, back it (§4). |
-| 7 | Saccades by distance, blinks with large shifts | Done in 3.6.0 | `Glance`: 30 ms + 25 ms per reach, so 30 to 80 ms; about half the darts over 1.2 reaches blink, laid over after the smoother through `Gesture.blinkOpenness` (ADR 0005), and `GestureBlink` plays each such 160 ms blink to its end across a change of phase; `GlanceTest.dartsTakeLongerTheFurtherTheyGo`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts` (12 to 20 a minute in all), `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart`. The eyes' easing shows the darts as 0.10 to 0.13 s. |
+| 7 | Saccades by distance, blinks with large shifts | Done | `Glance`: 30 ms + 25 ms per reach, so 30 to 80 ms; about half the darts over 1.2 reaches blink, laid over after the smoother through `Gesture.blinkOpenness` (ADR 0005), and `GestureBlink` plays each such 160 ms blink to its end across a change of phase; `GlanceTest.dartsTakeLongerTheFurtherTheyGo`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts` (12 to 20 a minute in all), `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart`. The eyes' easing shows the darts as 0.10 to 0.13 s. |
 | 8 | Eyes lead, the body follows | Not yet | Perlin's gaze that outlasts the body (§5) argues for it on idle glances only. |
 | 9 | Curved paths | Not yet | |
 | 10 | Ballistic jump | Not yet | |
-| 11 | Silhouette check of key poses | Partly | Only the figure-room check of the acts that leave the floor (the somersault and the board tricks), and since 3.7.0 a check that bending never takes an act or gesture out of the figure's room where it fits standing straight (`CasitaRendererTest.bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit`). |
+| 11 | Silhouette check of key poses | Partly | Only the figure-room check of the acts that leave the floor (the somersault and the board tricks), and a check that bending never takes an act or gesture out of the figure's room where it fits standing straight (`CasitaRendererTest.bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit`). |
 
 [../animation.md](../animation.md) also names two deeper changes that are not in this ranking: laying fast, voice- or
 clock-driven effects (the darts, the nod) over the pose after the smoother, as the blinks already are, and a uniform

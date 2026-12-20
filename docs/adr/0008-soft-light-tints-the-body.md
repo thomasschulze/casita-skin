@@ -1,6 +1,6 @@
 # The soft light tints the body, within caps that keep the chosen color
 
-Until 3.8.0 the soft light only laid a rim and shaded the body toward white and toward the legs' dark. Its color, warm at
+Until now the soft light only laid a rim and shaded the body toward white and toward the legs' dark. Its color, warm at
 sunset, cool under the moon, showed on the rim alone, so Casita looked painted onto the sky rather than standing in its
 light. Production renderers multiply a surface's color by the light's, with the light's color divided by its luminance
 so that color sets the hue and intensity the brightness, and the side away from the key light takes the color of the
@@ -35,7 +35,7 @@ light that fills it, in daylight the blue of the sky (see `docs/research/shading
   voice skin's `TOP_RIGHT` names its own; the four-argument `HouseLight.toward` is neutral, exposure 1 and a white fill
   that leaves the far side the lit color.
 - The rim is laid over the tinted color, so its blend toward the light's color starts from what the house shows.
-- 3.9.0 removed the rim altogether (ADR 0009): with the body tinted and shaded, the rim only doubled the light.
+- ADR 0009 later removed the rim altogether: with the body tinted and shaded, the rim only doubled the light.
 
 ## Considered options
 

@@ -473,7 +473,7 @@ here, by replicating its Java):
   it is a stronger cool shift than item 2's 0.15 of a luminance-normalized one.
 - **Kept white face, tinted legs and accents.** This matches items 1 and 4.
 
-**As built (3.8.0, ADR 0008).** The draft was kept with item 1's normalization by luminance, so the light's color moves
+**As built (ADR 0008).** The draft was kept with item 1's normalization by luminance, so the light's color moves
 the hue and only the exposure dims: the default blue shows as `#19BBDF` in the voice skin. Its channel floor, luminance
 floor, exposures and 35 % max-normalized fill stay as drawn; linear-light arithmetic and the hue cap were not taken.
 

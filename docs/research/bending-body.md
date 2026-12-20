@@ -6,7 +6,7 @@ and a roof that curve, a curved line of action through the whole body, smears an
 flexibility and secondary jiggle. It should also move more overall and still stay appealing and readable. The last
 section, [Implications for Casita](#implications-for-casita), ranks a concrete design for `animation/` and `render/`.
 
-**Status.** Version 3.7.0 builds items 1, 3, 4 and 6 of the implications: a constant-curvature bend capped at 20°
+**Status.** The code builds items 1, 3, 4 and 6 of the implications: a constant-curvature bend capped at 20°
 rather than 30°, the gestures' and acts' leans split into tilt and bend, walls that bow on a squash, and an idle bend
 sway (ADRs 0006 and 0007). What hangs on the roof rides the bend at its own place, and the existing roof drag feeds on
 the bend as on the lean. Items 2, 5 and 7, and the curvature profile of item 1, are not built yet. The rest of the

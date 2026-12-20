@@ -38,8 +38,8 @@ portrait screen; then it settles back to its exact shape in about 150 ms. The ea
 the thought bubbles go with the tip. With **Gestures** off the roof keeps its shape.
 
 With **Soft light** on, the default, a warm white light falls on Casita from the top right, as if the sun stood there,
-and tints and shades the whole body, as light does a painted surface. It has no rim: since 3.9.0 the tint and the
-shading are the light. The shading leans, bends and squashes with the house, so the light keeps coming from the same
+and tints and shades the whole body, as light does a painted surface: the tint and the shading are the light, with
+no rim over them. The shading leans, bends and squashes with the house, so the light keeps coming from the same
 place. Casita's color takes 80 % of the light's hue, taken relative to the light's own brightness, so the light's
 color moves the hue and leaves the brightness; no color channel drops below 60 % of what it was for it, so a warm or
 cool light leans the color and never replaces it. The legs take the same tint, and so do the sound waves, thought
