@@ -20,6 +20,7 @@ public final class ShowAnimatorTest {
         theStagePlaysAnyActOnItsOwn();
         flipTurnsAFullCircleAboutTheMiddle();
         chatListensThinksAndTalks();
+        chatOpensItsMouthForWholeSyllablesUntilTheLast();
         napSleepsDozesAndWakesWithAHop();
         shootingStarCrossesAndTheEyesFollow();
         winkShutsOneEyeAndSendsHearts();
@@ -225,6 +226,25 @@ public final class ShowAnimatorTest {
         boolean opened = false;
         for (ShowFrame frame : play(Trick.CHAT)) opened |= frame.pose().mouth() == MouthShape.OPEN && frame.pose().mouthOpenness() > 0.4f;
         assert opened : "the mouth moves";
+    }
+
+    /** A mouth that twitches a little, again and again, does not look like talking. */
+    static void chatOpensItsMouthForWholeSyllablesUntilTheLast() {
+        List<ShowFrame> frames = play(Trick.CHAT);
+        int syllables = 0;
+        float before = 0, last = 0;
+        for (int i = 0; i < frames.size(); i++) {
+            Pose pose = frames.get(i).pose();
+            float openness = pose.mouth() == MouthShape.OPEN ? pose.mouthOpenness() : 0;
+            if (last > before && last >= openness) {
+                syllables++;
+                assert last > 0.4f : "a whole syllable, no twitch, at " + (i - 1) * 16 + ": " + last;
+            }
+            if (last > 0 && openness == 0) assert last < 0.1f : "the mouth closes before it smiles: " + last;
+            before = last;
+            last = openness;
+        }
+        assert syllables >= 8 : "it talks a while: " + syllables;
     }
 
     static void napSleepsDozesAndWakesWithAHop() {
