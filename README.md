@@ -198,7 +198,8 @@ starts, it stands there at once.
 
 If you pick a Home Assistant **Weather entity** in the settings (say `weather.forecast_home`), the current weather
 appears in the screensaver's sky, and Casita reacts to it. Without an entity, while Home Assistant is unreachable or the
-entity has no state, the day or night sky stays without weather. Every weather appears in both the day and the night sky:
+entity has no state or one not listed here (such as `exceptional`), the day or night sky stays without weather. Every
+weather appears in both the day and the night sky:
 
 | Weather in Home Assistant | Sky | Casita |
 | --- | --- | --- |
@@ -284,13 +285,14 @@ built-in skins. **Preview** shows it for five seconds.
 With `host.read` the plugin reads only Voice Satellite's state, the voice level and the appearance settings; with
 `voice.skin` and `overlay` it draws the voice skin. It gets no audio. For [room for results](#room-for-results) it asks
 for `voice.text`: with it, Kiosk Satellite also sends it what was said and answered, as far as **Voice Satellite >
-Conversation** shows those lines. Of that, the plugin looks only at the names of the tools called; it does not read
-the command or the answer, keeps nothing and writes nothing to the log. It sends nothing and needs no network. For the
-screensaver it asks for `screensaver`: it draws it, nothing more. Also with `host.read`, through Kiosk Satellite's
-connection to Home Assistant, it reads the state and attributes of exactly the chosen sun entity (such as
-`below_horizon` with its elevation and the times of sunrise and sunset) and, if
-chosen, the weather entity (such as `rainy`) and the state of the music player (such as `playing`), and nothing else from Home Assistant; it calls no services and writes nothing
-it reads from them to the log.
+Conversation** shows those lines. Of that, the plugin looks only at the names of the tools called and at whether the
+text is an announcement; it does not read the command or the answer, keeps nothing and writes nothing to the log. It
+sends nothing and needs no network. For the screensaver it asks for `screensaver`: it draws it, nothing more. Also with
+`host.read`, through Kiosk Satellite's connection to Home Assistant, it reads the state and attributes of exactly the
+chosen sun entity (such as `below_horizon` with its elevation and the times of sunrise and sunset) and, if chosen, the
+state of the weather entity (such as `rainy`) and of the music player (such as `playing`), each with the time of its
+last update, and nothing else from Home Assistant; it calls no services and writes nothing it reads from them to the
+log.
 
 ## Installation
 

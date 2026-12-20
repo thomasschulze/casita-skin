@@ -74,8 +74,8 @@ final class SunReading {
      * Where the sun stands at {@code wallMillis}, milliseconds since 1970 UTC: by the day's curve, corrected by the
      * last elevation reported, with the day's noon elevation; by that elevation alone where there is no curve or it
      * strays too far, with the curve's noon if there is one; by the typical sun of a day or a night with
-     * only the state; and empty when nothing is known. A course the entity does not tell, with no curve to read it
-     * from, counts as setting, as the typical sun's does.
+     * only the state; and empty when nothing is known. A course the entity does not tell, with no trusted
+     * curve to read it from, counts as setting, as the typical sun's does.
      */
     Optional<SunPosition> positionAt(long wallMillis) {
         if (curve.isPresent()) {

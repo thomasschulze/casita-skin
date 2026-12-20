@@ -6,9 +6,9 @@ import java.util.function.Function;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
- * Follows the entity the user chose in one {@link EntityChoice} through Kiosk Satellite's entity events and keeps
- * what its latest state says, such as the weather. It reads that one entity's state and attributes and nothing else. Its calls come
- * on the plugin's worker; {@link #current()} may be read from any thread.
+ * Follows the entity the user chose in one {@link EntityChoice} through Kiosk Satellite's entity events and keeps what
+ * its latest state says, such as the weather. It reads that one entity's state and attributes and when they were last
+ * updated, and nothing else. Its calls come on the plugin's worker; {@link #current()} may be read from any thread.
  *
  * @param <T> what a state says
  */
