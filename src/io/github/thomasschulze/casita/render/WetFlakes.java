@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Easing;
 
 /**
- * Sleet's wet snow: heavy, clotted flakes over many small ones far off, that drop in the rain rather than drift, leaning with it and trailing water.
+ * Sleet's wet snow: heavy, clotted flakes over many small ones far off, that drop in the rain rather than drift, leaning with it.
  * Worked out from the clock alone. Main thread only.
  */
 final class WetFlakes {
@@ -14,9 +14,6 @@ final class WetFlakes {
     private static final float SPECK_PACE = 0.2f, PACE = 0.3f, NEAR_PACE = 0.42f;
     /** The smallest and largest radius, as shares of the screen's shorter side. */
     private static final float SMALLEST = 0.005f, LARGEST = 0.0108f, NEAR_SMALLEST = 0.0115f, NEAR_LARGEST = 0.016f;
-    /** How long the water trails, in radii. */
-    private static final float TRAIL = 7;
-    private static final Tail TAIL = new Tail(TRAIL);
 
     private final PatchField specks = PatchField.ofDots(1.35f, 120, 0.0029f, 73);
     private final LeaningFall falls = new LeaningFall();
@@ -33,13 +30,12 @@ final class WetFlakes {
         for (int k = 0; k < (near ? NEAR_FLAKES : FLAKES); k++) {
             int i = near ? -1 - k : k;
             float size = Easing.noise(i, SIZE_SALT), radius = side * (near ? Easing.mix(NEAR_SMALLEST, NEAR_LARGEST, size) : Easing.mix(SMALLEST, LARGEST, size));
-            falls.place(i, near ? NEAR_PACE : PACE, (TRAIL + 3) * radius);
+            falls.place(i, near ? NEAR_PACE : PACE, 3 * radius);
             // The clot hangs to one side of the flake and slowly rolls around it.
-            float turn = 6.28f * (Easing.noise(i, TURN_SALT) + 0.25f * seconds), unit = Tail.UNITS;
-            falls.standAtThing(painter, 1.5f * radius, radius / unit);
-            TAIL.draw(painter, Colors.fade(color, 0.26f));
-            painter.fillCircle(0.72f * unit * (float) Math.cos(turn), 0.72f * unit * (float) Math.sin(turn), 0.62f * unit, shade);
-            painter.fillBall(0, 0, unit, Snow.LIGHT_X, Snow.LIGHT_Y, color, shade);
+            float turn = 6.28f * (Easing.noise(i, TURN_SALT) + 0.25f * seconds);
+            falls.standAtThing(painter, 1.5f * radius, 1);
+            painter.fillCircle(0.72f * radius * (float) Math.cos(turn), 0.72f * radius * (float) Math.sin(turn), 0.62f * radius, shade);
+            painter.fillBall(0, 0, radius, Snow.LIGHT_X, Snow.LIGHT_Y, color, shade);
         }
         painter.restore();
     }

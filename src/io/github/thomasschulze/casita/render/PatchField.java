@@ -71,14 +71,17 @@ final class PatchField {
     }
 
     /** A field of round specks, {@code specks} of about {@code radius} patches in each of its two patches, whose pattern {@code salt} picks. */
-    static PatchField ofDots(float size, int specks, float radius, int salt) {
-        // Around eight corners and back to the first, so the way in from the thread and out again leaves no notch.
-        float[] dot = new float[18];
-        for (int k = 0; k <= 8; k++) {
-            dot[2 * k] = radius * (float) Math.cos(Math.PI * k / 4);
-            dot[2 * k + 1] = radius * (float) Math.sin(Math.PI * k / 4);
+    static PatchField ofDots(float size, int specks, float radius, int salt) { return new PatchField(size, specks, oval(radius, radius, 8), 0.5f, 1.4f, salt, 2); }
+
+    /** A speck's shape for {@link #PatchField}: an oval {@code wide} across and {@code tall} high around its middle, of {@code corners}. */
+    static float[] oval(float wide, float tall, int corners) {
+        // Around the corners and back to the first, so the way in from the thread and out again leaves no notch.
+        float[] oval = new float[2 * corners + 2];
+        for (int k = 0; k <= corners; k++) {
+            oval[2 * k] = wide * (float) Math.cos(2 * Math.PI * k / corners);
+            oval[2 * k + 1] = tall * (float) Math.sin(2 * Math.PI * k / corners);
         }
-        return new PatchField(size, specks, dot, 0.5f, 1.4f, salt, 2);
+        return oval;
     }
 
     /**

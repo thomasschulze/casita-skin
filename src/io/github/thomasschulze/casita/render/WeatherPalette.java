@@ -23,10 +23,7 @@ final class WeatherPalette {
     static final int RAIN_LOW = 0xFF7796C2;
     /** A snowflake's halo, and its side away from the light, by day and at night. */
     static final int SNOW_SHADE = 0xFF7F9CCB;
-    static final int HAIL = 0xFFDCE6F4;
-    /** A hailstone's glassy far side and the bright spot on it, by day and at night. */
-    static final int HAIL_SHADE = 0xFF6D93C8;
-    static final int HAIL_HIGHLIGHT = 0xF2FFFFFF;
+    static final int HAIL = 0xFFA9B8D6;
     static final int WIND = 0xFFC9D5EE;
     /** The leaves and the petal the wind carries, lit and in the shade, by daylight, and the light on them at night. */
     static final int[] LEAVES = {0xFFF2A93B, 0xFFA9C25B, 0xFFE0703F, 0xFFF7B7C5};

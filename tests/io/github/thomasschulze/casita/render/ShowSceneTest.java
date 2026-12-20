@@ -356,7 +356,7 @@ public final class ShowSceneTest {
         }
         Recorder rainyDay = draw(weather(Weather.RAIN, Daylight.DAY, 0, 3));
         assert rainyDay.count("oval ") > 30 && inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 5 : "rain falls by day too, bluer low down";
-        assert flakes(draw(weather(Weather.HAIL, Daylight.DAY, 0, 3)), WeatherPalette.DAY_HAIL) > 20 : "hail by day";
+        assert stones(Daylight.DAY, 3) > 20 : "hail by day";
         assert flakes(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), WeatherPalette.DAY_SNOW) > 20 : "snow by day";
         assert draw(weather(Weather.FOG, Daylight.DAY, 0, 3)).count("glow") > 0 : "fog by day";
         assert inColor(draw(weather(Weather.WINDY, Daylight.DAY, 0, 36)), "outline", WeatherPalette.DAY_WIND) > 0 : "wind by day";
@@ -411,6 +411,11 @@ public final class ShowSceneTest {
         return recorder.calls.stream().filter(c -> c.startsWith("ball ") && c.startsWith(rgb, 7)).count();
     }
 
+    /** How many hailstones show at {@code seconds}: they take the clouds' light, so they are the balls hail draws over a cloudy sky's. */
+    static long stones(Daylight daylight, float seconds) {
+        return draw(weather(Weather.HAIL, daylight, 0, seconds)).count("ball ") - draw(weather(Weather.CLOUDY, daylight, 0, seconds)).count("ball ");
+    }
+
     static void cloudsDriftAcross() {
         PlacedFills now = new PlacedFills(), later = new PlacedFills();
         new ShowScene().draw(now, weather(Weather.CLOUDY, Daylight.DAY, 0, 20), STYLE, 1280, 800);
@@ -435,8 +440,7 @@ public final class ShowSceneTest {
         int house = fog.calls.indexOf("outline FF112233");
         long behind = fog.calls.subList(0, house).stream().filter(c -> c.startsWith("glow ")).count(), before = fog.count("glow ") - behind;
         assert before > 0 && behind > before : "soft banks of fog behind the house and a few before it: " + behind + ", " + before;
-        Recorder hail = draw(weather(Weather.HAIL, 0, 30));
-        assert flakes(hail, WeatherPalette.HAIL) > 20 : "hailstones";
+        assert stones(Daylight.NIGHT, 30) > 20 : "hailstones";
         Recorder wind = draw(weather(Weather.WINDY, 0, 36));
         assert inColor(wind, "outline", WeatherPalette.WIND) > 0 && wind.count("shaded") > 2 : "ribbons of wind, and leaves in it";
     }

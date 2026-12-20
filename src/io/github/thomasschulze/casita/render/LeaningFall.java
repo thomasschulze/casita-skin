@@ -12,7 +12,7 @@ import io.github.thomasschulze.casita.animation.Easing;
 final class LeaningFall {
     private static final int X_SALT = 21, START_SALT = 22, PACE_SALT = 23;
 
-    private float width, height, lean, gust, cos, sin, x, footX, footY, down, standX, standY, standScale;
+    private float width, height, lean, gust, cos, sin, x, footX, footY, down, standX, standY, standStretch;
     private double seconds, blownBy;
 
     /** Turns the canvas as things fall that lean {@code lean} to the left for every step down, and up to {@code gust} more or less as the wind pulls. */
@@ -28,7 +28,7 @@ final class LeaningFall {
         sin = (float) Math.sin(turn);
         standX = 0;
         standY = 0;
-        standScale = 1;
+        standStretch = 1;
         painter.save();
         painter.rotate((float) Math.toDegrees(turn));
     }
@@ -49,15 +49,16 @@ final class LeaningFall {
 
     /**
      * Moves the turned canvas so that the thing last placed is drawn around 0, 0, {@code up} above its foot and
-     * {@code scale} times its size, from wherever the canvas stood for the thing before: that takes no save and restore for each.
+     * {@code stretch} times as long along its path as across, from wherever the canvas stood for the thing before: that
+     * takes no save and restore for each, and things alike take one move each.
      */
-    void standAtThing(Painter painter, float up, float scale) {
-        float toX = footX, toY = footY - up, factor = scale / standScale;
-        painter.translate((toX - standX) / standScale, (toY - standY) / standScale);
-        painter.scale(factor, factor);
+    void standAtThing(Painter painter, float up, float stretch) {
+        float toX = footX, toY = footY - up;
+        painter.translate(toX - standX, (toY - standY) / standStretch);
+        if (stretch != standStretch) painter.scale(1, stretch / standStretch);
         standX = toX;
         standY = toY;
-        standScale = scale;
+        standStretch = stretch;
     }
 
     /** How far a thing falling at {@code speed} has blown to the left in the last {@code since} seconds, in {@code speed}'s unit. */
