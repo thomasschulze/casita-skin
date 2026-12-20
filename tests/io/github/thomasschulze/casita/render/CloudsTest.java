@@ -22,6 +22,7 @@ public final class CloudsTest {
         cloudsBeforeTheSunCatchItsWarmLight();
         farCloudsAreSmallerPalerAndSlower();
         theBillowsSwellEachAtItsPace();
+        aCloudKeepsItsColorsAsItBobs();
         theWindDrivesTheClouds();
         cloudsComeRoundOffTheScreen();
         cloudsLeaveTheHorizonToTheBank();
@@ -202,6 +203,27 @@ public final class CloudsTest {
             if (most / least > 1.02) swelled++;
         }
         assert swelled > first.size() / 2 : "each against its neighbour: " + swelled;
+    }
+
+    /**
+     * A cloud's colors come from the height of its base, not from where it bobs to, so the blends drawn with them stay
+     * the same as it floats up and down: at dusk, under a sky whose colors change quickly with the height, and with
+     * the sun out of sight, whose warm light would follow it.
+     */
+    static void aCloudKeepsItsColorsAsItBobs() {
+        SunPosition dusk = SunPosition.setting(-3);
+        List<PlacedFills.Fill> first = billows(Weather.PARTLY_CLOUDY, dusk, 0);
+        boolean bobbed = false;
+        for (float seconds = 1; seconds < 40; seconds += 1) {
+            List<PlacedFills.Fill> then = billows(Weather.PARTLY_CLOUDY, dusk, seconds);
+            for (int i = 0; i < first.size(); i++) {
+                PlacedFills.Fill was = first.get(i), is = then.get(i);
+                assert is.from == was.from && is.to == was.to : "billow " + i + " at " + seconds + " s: " + Integer.toHexString(is.from) + " " + Integer.toHexString(is.to)
+                        + " against " + Integer.toHexString(was.from) + " " + Integer.toHexString(was.to);
+                bobbed |= Math.abs(is.bottom - was.bottom) > 2;
+            }
+        }
+        assert bobbed : "the clouds did bob";
     }
 
     static void theWindDrivesTheClouds() {

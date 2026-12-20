@@ -117,7 +117,8 @@ final class Clouds {
         float y = base + 0.04f * size * Easing.wave(seconds, 31 + 5 * index);
         int depth = place.depth, facing = place.facing;
         boolean rimmed = open && depth > 0;
-        float down = y / height, middle = y - 0.4f * size, scale = size / CloudLobe.DRAWN;
+        // Its colors by its base, not where it bobs to, so they and the blends drawn with them stay as it floats.
+        float down = base / height, middle = y - 0.4f * size, scale = size / CloudLobe.DRAWN;
         double toward = Math.toRadians(light.degreesToward(x, middle));
         float dx = facing * (float) Math.cos(toward), dy = (float) Math.sin(toward);
         int shade = light.shade(depth, down);
