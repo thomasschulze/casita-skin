@@ -6,22 +6,31 @@ import io.github.thomasschulze.casita.animation.SunPosition;
 
 /**
  * The screensaver's sky by the sun's elevation: five colors from the top of the screen down to the horizon at its
- * bottom edge, as the {@link SkyPalette} has them, joined along a smooth curve and blended between fixed steps of the elevation. At -18 degrees and
- * below it is the deep blue night; it lightens through nautical twilight (-12), dawn or dusk (-6), sunrise or sunset
- * (0) and the golden hour (6) to the day from 12 degrees, which deepens toward a high noon sun at 50. The morning glows
- * cooler and pinker than the evening. Clouds, fog or rain turn it toward an overcast sky and a storm toward a teal one,
+ * bottom edge, as the {@link SkyPalette} has them, joined along a smooth curve and blended between fixed steps of the
+ * elevation. At -18 degrees and below it is the deep blue night; it lightens through nautical twilight (-12), dawn or
+ * dusk (-6), sunrise or sunset (0) and the golden hour (6) to the day from 12 degrees, which deepens toward a high noon
+ * sun at 50. The morning glows cooler and pinker than the evening. Clouds, fog or rain turn it toward an overcast sky and a storm toward a teal one,
  * each from its night's to its day's colors by the sun's {@link SunPosition#dayness() dayness}. Immutable.
  */
 final class SkyGradient {
-    /** One step of the sky: the elevation in degrees and the colors there by morning and by evening. */
+    /** Where the colors of the {@link SkyPalette} sit, as shares of the way down the screen: closer together near the horizon, where it glows. */
+    private static final float[] PALETTE_SHARES = {0, 0.34f, 0.62f, 0.84f, 1};
+    /** Into how many pieces the curve through them is cut, so no crease shows where one color gives way to the next. */
+    private static final int PIECES = 12;
+    private static final float[] SHARES = new float[PIECES + 1];
+    static {
+        for (int i = 0; i <= PIECES; i++) SHARES[i] = i / (float) PIECES;
+    }
+
+    /** One step of the sky: the elevation in degrees and the colors there by morning and by evening, at the {@link #SHARES}. */
     private static final class Step {
         final float degrees;
         final int[] morning, evening;
 
         Step(float degrees, int[] morning, int[] evening) {
             this.degrees = degrees;
-            this.morning = morning;
-            this.evening = evening;
+            this.morning = spread(morning);
+            this.evening = spread(evening);
         }
 
         int[] colors(boolean rising) { return rising ? morning : evening; }
@@ -40,19 +49,8 @@ final class SkyGradient {
         new Step(50, SkyPalette.NOON, SkyPalette.NOON),
     };
 
-    /** Where a step's colors sit, as shares of the way down the screen: closer together near the horizon, where it glows. */
-    private static final float[] STEP_SHARES = {0, 0.34f, 0.62f, 0.84f, 1};
-    /** Into how many pieces the curve through a step's colors is cut, so no crease shows where one color gives way to the next. */
-    private static final int PIECES = 12;
-    private static final float[] SHARES = new float[PIECES + 1];
-    /** How much of each of a step's colors goes into the one at each of the {@link #SHARES}. */
-    private static final float[][] WEIGHTS = new float[PIECES + 1][];
-    static {
-        for (int i = 0; i <= PIECES; i++) {
-            SHARES[i] = i / (float) PIECES;
-            WEIGHTS[i] = weightsAt(SHARES[i]);
-        }
-    }
+    private static final int[] OVERCAST_NIGHT = spread(SkyPalette.OVERCAST_NIGHT), OVERCAST_DAY = spread(SkyPalette.OVERCAST_DAY);
+    private static final int[] STORM_NIGHT = spread(SkyPalette.STORM_NIGHT), STORM_DAY = spread(SkyPalette.STORM_DAY);
 
     /** The sky's colors, from the top down, at {@link #SHARES}. */
     private final int[] colors;
@@ -70,51 +68,44 @@ final class SkyGradient {
         Step low = STEPS[Math.max(0, above - 1)], high = STEPS[above];
         float share = above == 0 ? 1 : (elevation - low.degrees) / (high.degrees - low.degrees);
         int[] from = low.colors(sun.isRising()), to = high.colors(sun.isRising());
-        int[] night = stormy ? SkyPalette.STORM_NIGHT : SkyPalette.OVERCAST_NIGHT, day = stormy ? SkyPalette.STORM_DAY : SkyPalette.OVERCAST_DAY;
-        int[] step = new int[STEP_SHARES.length];
-        for (int i = 0; i < step.length; i++) {
-            step[i] = Colors.mix(Colors.mix(from[i], to[i], share), Colors.mix(night[i], day[i], dayness), 1 - skyLight);
-        }
+        int[] night = stormy ? STORM_NIGHT : OVERCAST_NIGHT, day = stormy ? STORM_DAY : OVERCAST_DAY;
         int[] colors = new int[SHARES.length];
-        for (int i = 0; i < colors.length; i++) colors[i] = weighted(step, WEIGHTS[i]);
+        for (int i = 0; i < colors.length; i++) {
+            colors[i] = Colors.mix(Colors.mix(from[i], to[i], share), Colors.mix(night[i], day[i], dayness), 1 - skyLight);
+        }
         return new SkyGradient(colors);
     }
 
-    /** The colors together, each as much as its weight; opaque. */
-    private static int weighted(int[] colors, float[] weights) {
+    /** The colors of one sky of the palette at each of the {@link #SHARES}. */
+    private static int[] spread(int[] palette) {
+        int[] colors = new int[SHARES.length];
+        for (int i = 0; i < colors.length; i++) colors[i] = onCurve(palette, SHARES[i]);
+        return colors;
+    }
+
+    /**
+     * The color {@code share} of the way down one sky of the palette, on a curve that runs through its colors without a
+     * corner: a cubic whose slope at each color is that from the one before to the one after.
+     */
+    private static int onCurve(int[] palette, float share) {
+        int below = 1;
+        while (below < PALETTE_SHARES.length - 1 && PALETTE_SHARES[below] < share) below++;
+        float gap = PALETTE_SHARES[below] - PALETTE_SHARES[below - 1], t = (share - PALETTE_SHARES[below - 1]) / gap;
         int argb = 0xFF000000;
         for (int shift = 0; shift <= 16; shift += 8) {
-            float channel = 0;
-            for (int i = 0; i < colors.length; i++) channel += weights[i] * ((colors[i] >>> shift) & 0xFF);
-            argb |= Math.max(0, Math.min(255, Math.round(channel))) << shift;
+            float from = channel(palette, below - 1, shift), to = channel(palette, below, shift);
+            float value = from + (to - from) * Easing.smooth(t) + gap * t * (1 - t) * ((1 - t) * slope(palette, below - 1, shift) - t * slope(palette, below, shift));
+            argb |= Math.max(0, Math.min(255, Math.round(value))) << shift;
         }
         return argb;
     }
 
-    /**
-     * How much of each of a step's colors shows {@code share} of the way down: on its own place all of that color, and in
-     * between a blend along a curve that runs through them without a corner (a cubic whose slope at each color is that
-     * from the one before to the one after).
-     */
-    private static float[] weightsAt(float share) {
-        int count = STEP_SHARES.length, below = 1;
-        while (below < count - 1 && STEP_SHARES[below] < share) below++;
-        float gap = STEP_SHARES[below] - STEP_SHARES[below - 1], t = (share - STEP_SHARES[below - 1]) / gap;
-        float[] weights = new float[count];
-        weights[below - 1] += (1 + 2 * t) * (1 - t) * (1 - t);
-        weights[below] += t * t * (3 - 2 * t);
-        addSlope(weights, below - 1, gap * t * (1 - t) * (1 - t));
-        addSlope(weights, below, gap * t * t * (t - 1));
-        return weights;
+    private static float slope(int[] palette, int at, int shift) {
+        int before = Math.max(0, at - 1), after = Math.min(palette.length - 1, at + 1);
+        return (channel(palette, after, shift) - channel(palette, before, shift)) / (PALETTE_SHARES[after] - PALETTE_SHARES[before]);
     }
 
-    /** Adds {@code amount} times the curve's slope at the color {@code at} to the weights. */
-    private static void addSlope(float[] weights, int at, float amount) {
-        int before = Math.max(0, at - 1), after = Math.min(weights.length - 1, at + 1);
-        float slope = amount / (STEP_SHARES[after] - STEP_SHARES[before]);
-        weights[after] += slope;
-        weights[before] -= slope;
-    }
+    private static int channel(int[] palette, int at, int shift) { return (palette[at] >>> shift) & 0xFF; }
 
     /** The color at the top of the screen. */
     int top() { return colors[0]; }

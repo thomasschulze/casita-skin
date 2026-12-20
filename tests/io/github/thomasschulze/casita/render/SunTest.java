@@ -20,6 +20,7 @@ public final class SunTest {
         theRaysTurnAndReachAsItMoves();
         theRaysStayOnTheScreen();
         aLowSunIsRedderAndGlowsWider();
+        itsGlowSetsWithIt();
         behindCloudsItIsAPaleDiscWithAHalo();
         System.out.println("SunTest passed");
     }
@@ -103,6 +104,18 @@ public final class SunTest {
         assert green(lowDisc.to) < green(highDisc.to) - 60 && red(lowDisc.to) > 230 : "deep orange: " + lowDisc;
         assert blue(lowDisc.from) < blue(highDisc.from) : "red gold within: " + lowDisc;
         assert Sun.lowness(SunPosition.TYPICAL_DAY.elevation()) == 0 && Sun.lowness(0) == 1 && Sun.lowness(5) > 0 && Sun.lowness(5) < 1;
+    }
+
+    /** The glow is much wider than the sun, so it must be gone by the time the sun is, not vanish with it. */
+    static void itsGlowSetsWithIt() {
+        float last = 0;
+        for (float e = -5; e <= 1; e += 0.05f) {
+            float glow = 0;
+            for (Fill fill : sun(SunPosition.setting(e), SkyBodyMotion.REST, 1).of(Kind.GLOW)) if (fill.isRound() && fill.width() > 4 * radius()) glow = Math.max(glow, fill.alpha());
+            assert Math.abs(glow - last) < 0.06f : "no jump at " + e + ": " + last + " to " + glow;
+            last = glow;
+        }
+        assert last > 0.4f : "full above the horizon: " + last;
     }
 
     static void behindCloudsItIsAPaleDiscWithAHalo() {

@@ -23,7 +23,7 @@ public final class SkyBudgetTest {
     static final float MOST_CLEAR_COVER = 2;
 
     private static final float[][] SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 480}};
-    private static final SunPosition[] SUNS = {SunPosition.TYPICAL_DAY, SunPosition.setting(3), SunPosition.rising(0), SunPosition.setting(-2.5f), SunPosition.setting(-3), SunPosition.setting(-4),
+    private static final SunPosition[] SUNS = {SunPosition.TYPICAL_DAY, SunPosition.setting(3), SunPosition.rising(0), SunPosition.setting(-2.5f), SunPosition.setting(-3), SunPosition.setting(-3.5f), SunPosition.setting(-4),
         SunPosition.rising(-9), SunPosition.TYPICAL_NIGHT};
     private static final float[] MOMENTS = {0, 7.3f, 61, 1234.5f, 40_000};
 

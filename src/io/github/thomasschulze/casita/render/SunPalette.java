@@ -11,7 +11,7 @@ final class SunPalette {
     static final int CORONA = 0xFFFFF9E2, BLOOM = 0xFFFFFCF0;
     static final int LOW_CORONA = 0xFFFFB656, LOW_BLOOM = 0xFFFF9C4E;
     static final int VEILED_GLOW = 0xFFFFFAEE;
-    /** The rays, from the disc to their tips. */
+    /** The rays. */
     static final int RAY = 0xFFFFE58A, LOW_RAY = 0xFFFFDC8C;
 
     private SunPalette() {}

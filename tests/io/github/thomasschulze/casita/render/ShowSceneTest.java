@@ -169,7 +169,7 @@ public final class ShowSceneTest {
     }
 
     /** How many moons the frame has: a moon is the one ball in earthshine. */
-    static long moons(Recorder recorder) { return recorder.count("ball ") == 0 ? 0 : inColor(recorder, "ball", NightPalette.EARTHSHINE_SHADE); }
+    static long moons(Recorder recorder) { return inColor(recorder, "ball", NightPalette.EARTHSHINE_SHADE); }
 
     /** A place as {@link #circle} gives a circle: its middle and its radius. */
     static float[] place(SkyBodyPlace place) {
@@ -190,7 +190,7 @@ public final class ShowSceneTest {
         new ShowScene().draw(none, frame(Pose.NEUTRAL, 0, -1, 0), STYLE, 1280, 800);
         new ShowScene().draw(star, frame(Pose.NEUTRAL, 0, 0.5f, 0), STYLE, 1280, 800);
         String head = "circle " + CasitaRendererTest.Recorder.hex(NightPalette.SHOOTING_STAR);
-        assert star.count("shaded") == none.count("shaded") + 1 : "one tail";
+        assert star.count("shaded") > none.count("shaded") : "a tail";
         assert star.count(head) == 1 && none.count(head) == 0;
         Recorder clear = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).weather(Weather.CLEAR_NIGHT).build());
         Recorder cloudy = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).weather(Weather.POURING).build());

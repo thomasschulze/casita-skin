@@ -19,7 +19,7 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
         final Kind kind;
         final float left, top, right, bottom;
         final int from, to;
-        /** How far from {@code x}, {@code y} its points reach on the screen. */
+        /** Points along its edge on the screen, as x, y pairs. */
         private final float[] points;
 
         private Fill(Kind kind, AffineTransform canvas, float[] points, int from, int to) {

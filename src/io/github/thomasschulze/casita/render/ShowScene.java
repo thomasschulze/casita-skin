@@ -7,8 +7,8 @@ import io.github.thomasschulze.casita.animation.SunPosition;
 /**
  * Draws the screensaver's show: the sky as the sun's elevation colors it (see {@link SkyGradient}), from the dark
  * night through dawn, sunrise, day and noon to sunset and dusk; the sun climbing from the bottom edge to its place top
- * right and sinking again, red gold near the horizon, where its light spreads wide; at night and late in twilight the stars, the moon top right and now
- * and then a shooting star; and the house floating in it just as large and in the same place as the voice skin draws
+ * right and sinking again, red gold near the horizon, where its light spreads wide (see {@link HorizonGlow}); at night
+ * and late in twilight the stars, the moon top right and now and then a shooting star; and the house floating in it just as large and in the same place as the voice skin draws
  * it full screen, lit by its sky if the style has a soft light (see {@link SkyLight}). The sky shows the weather as
  * its {@link WeatherLook} says: clouds, fog, rain, snow, hail, wind or a storm, which grey the day and dim the night. Where each sits comes from its {@link ShowLayout}, kept until the
  * screen's size changes. Main thread only.

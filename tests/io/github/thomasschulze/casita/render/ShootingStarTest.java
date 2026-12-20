@@ -47,10 +47,17 @@ public final class ShootingStarTest {
 
     static void oneTailTapersAwayBehindIt() {
         PlacedFills star = star(0.5f, 1);
-        Fill tail = star.only(Kind.SHADED), head = head(star);
-        assert tail.from >>> 24 > 0x80 && tail.to >>> 24 == 0 : "fades to nothing: " + tail;
-        assert tail.right > head.x() + 0.2f * HEIGHT && tail.top < head.y() - 0.02f * HEIGHT : "trails up and back to the right: " + tail;
-        assert tail.left > head.left - 1 && tail.bottom < head.bottom + 1 : "nothing of it runs ahead: " + tail;
+        Fill head = head(star);
+        float widest = Float.MAX_VALUE, faintest = 0;
+        for (Fill layer : star.of(Kind.SHADED)) {
+            assert layer.to >>> 24 == 0 : "fades to nothing: " + layer;
+            assert layer.right > head.x() + 0.2f * HEIGHT && layer.top < head.y() - 0.02f * HEIGHT : "trails up and back to the right: " + layer;
+            assert layer.left > head.left - head.width() && layer.bottom < head.bottom + head.width() : "nothing of it runs ahead: " + layer;
+            assert layer.height() < widest && layer.alpha() > faintest : "the slimmer the brighter, so its edge is soft: " + layer;
+            widest = layer.height();
+            faintest = layer.alpha();
+        }
+        assert faintest > 0.5f : "bright at the head: " + faintest;
     }
 
     static void aFewSparksFallBehind() {

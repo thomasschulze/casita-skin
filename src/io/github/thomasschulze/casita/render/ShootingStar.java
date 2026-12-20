@@ -11,12 +11,10 @@ import io.github.thomasschulze.casita.animation.Easing;
 final class ShootingStar {
     /** The head's radius and how long the tail is, as shares of the screen's shorter side, and the glow in head radii. */
     static final float HEAD = 0.006f;
-    private static final float TAIL = 0.42f, GLOW = 7f, GLOW_OPACITY = 0.55f, TAIL_OPACITY = 0.85f;
-    /** The tail along x, from the round head at 0 to its tip at 1, in lengths of the tail; nearly as wide as the head where it starts. */
-    private static final float TAIL_HALF_WIDTH = 0.8f * HEAD / TAIL;
-    private static final Outline TAPER = Outline.roundedPolygon(
-            new float[] {-TAIL_HALF_WIDTH, -TAIL_HALF_WIDTH, 0.25f, -0.8f * TAIL_HALF_WIDTH, 1, 0, 0.25f, 0.8f * TAIL_HALF_WIDTH, -TAIL_HALF_WIDTH, TAIL_HALF_WIDTH},
-            new float[] {TAIL_HALF_WIDTH, 0.2f, 0.001f, 0.2f, TAIL_HALF_WIDTH});
+    private static final float TAIL = 0.42f, GLOW = 7f, GLOW_OPACITY = 0.55f;
+    /** The tail, a wide faint layer and a slim bright one in it, so its edge is soft: half their widths in head radii and their strength. */
+    private static final Outline[] TAPERS = {taper(1.7f), taper(1.15f), taper(0.7f)};
+    private static final float[] TAPER_OPACITIES = {0.16f, 0.3f, 0.8f};
 
     private static final int SPARKS = 5;
     /** When the first spark leaves the head, how long after it each next one does and how long each lives, as shares of the crossing. */
@@ -33,13 +31,15 @@ final class ShootingStar {
         float side = Math.min(width, height), shown = starlight * (float) Math.sqrt(Easing.bump(progress));
         ShowLayout.Spot head = layout.shootingStarAt(progress);
         drawSparks(painter, layout, progress, starlight, side);
+        painter.fillGlow(head.x(), head.y(), GLOW * HEAD * side, Colors.fade(NightPalette.SHOOTING_STAR_TAIL, GLOW_OPACITY * shown));
         painter.save();
         painter.translate(head.x(), head.y());
         painter.rotate((float) Math.toDegrees(Math.atan2(-layout.shootingStarRunY(), -layout.shootingStarRunX())));
         painter.scale(TAIL * side, TAIL * side);
-        painter.fillOutlineGradient(TAPER, 0, 0, Colors.fade(NightPalette.SHOOTING_STAR, TAIL_OPACITY * shown), 1, 0, NightPalette.SHOOTING_STAR_TAIL & 0xFFFFFF);
+        for (int i = 0; i < TAPERS.length; i++) {
+            painter.fillOutlineGradient(TAPERS[i], 0, 0, Colors.fade(NightPalette.SHOOTING_STAR, TAPER_OPACITIES[i] * shown), 1, 0, NightPalette.SHOOTING_STAR_TAIL & 0xFFFFFF);
+        }
         painter.restore();
-        painter.fillGlow(head.x(), head.y(), GLOW * HEAD * side, Colors.fade(NightPalette.SHOOTING_STAR_TAIL, GLOW_OPACITY * shown));
         painter.fillCircle(head.x(), head.y(), HEAD * side, Colors.fade(NightPalette.SHOOTING_STAR, shown));
     }
 
@@ -52,7 +52,14 @@ final class ShootingStar {
             ShowLayout.Spot from = layout.shootingStarAt(left);
             float x = from.x() + layout.shootingStarRunX() * flown, y = from.y() + layout.shootingStarRunY() * flown + SPARK_FALL * side * age * age;
             float size = HEAD * (0.75f - 0.12f * (i % 3)) * (1 - 0.5f * age);
-            painter.fillCircle(x, y, size * side, Colors.fade(NightPalette.SPARK, starlight * Easing.smooth(8 * age) * spent));
+            painter.fillCircle(x, y, size * side, Colors.fade(NightPalette.SPARK, starlight * Easing.smooth(8 * age) * (1 - age * age)));
         }
+    }
+
+    /** A tail along x, from its round end at 0, where it is widest, to its tip at 1, in lengths of the tail. */
+    private static Outline taper(float halfWidthInHeads) {
+        float half = halfWidthInHeads * HEAD / TAIL;
+        return Outline.roundedPolygon(new float[] {-half, -half, 0.2f, -0.72f * half, 1, 0, 0.2f, 0.72f * half, -half, half},
+                new float[] {half, 0.2f, 0.001f, 0.2f, half});
     }
 }

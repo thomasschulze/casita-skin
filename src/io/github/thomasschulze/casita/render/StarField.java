@@ -64,6 +64,7 @@ final class StarField {
     /** Below this a star is not worth drawing: some three steps of color. */
     private static final float INVISIBLE = 0.012f;
 
+    private static final Depth[] DEPTHS = Depth.values();
     private static final int STARS = Depth.FAR.stars + Depth.MIDDLE.stars + Depth.NEAR.stars;
 
     /** Each star's way along its track and down the screen, radius, strongest light, color, twinkle period in seconds and phase as a share of it. */
@@ -127,8 +128,6 @@ final class StarField {
             }
         }
     }
-
-    private static final Depth[] DEPTHS = Depth.values();
 
     /** The faint light behind the far stars, drifting with them. */
     private static void drawBand(Painter painter, float width, float height, float seconds, float starlight) {

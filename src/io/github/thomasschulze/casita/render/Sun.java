@@ -16,7 +16,7 @@ import io.github.thomasschulze.casita.animation.SunPosition;
 final class Sun {
     static final int RAYS = 12;
     /** How far the rays turn at a full swing, in degrees: half the gap between two rays. */
-    static final float RAY_TURN_DEGREES = 15f;
+    private static final float RAY_TURN_DEGREES = 15f;
     /** How much longer the rays reach at most and how much wider the glow swells at a full flare, as a share of their rest size. */
     private static final float RAY_REACH = 0.14f, GLOW_SWELL = 0.12f;
     /** Where the longest ray ends at rest, in disc radii. */
@@ -27,6 +27,8 @@ final class Sun {
     private static final float[] RAY_OFFSETS = {0, 2.5f, -2, 1.5f, 3, -2.5f, 1, -1.5f, 2, -3, 0.5f, -1};
     /** Where a ray starts, under the disc, and how wide it is to either side, as shares of its length: a streak of light without an edge. */
     private static final float RAY_START = 0.3f, RAY_HALF_WIDTH = 0.12f;
+    /** How much of a ray's length can be seen before it has faded out. */
+    private static final float RAY_SHOWS = 0.95f;
     /** How far the hot core shines, a little past the disc's edge, in disc radii. */
     private static final float CORE = 1.25f;
     /** How far the corona and the bloom reach, in disc radii, and how strong they are; the low sun's bloom is wider. */
@@ -36,8 +38,8 @@ final class Sun {
     static final float ORANGE_DEGREES = 0f, YELLOW_DEGREES = 10f;
     /** How much sunlight leaves the sun its rays and its gold, and below how much it has lost both. */
     private static final float CLEAR_LIGHT = 0.8f, VEILED_LIGHT = 0.4f;
-    /** How much stronger the disc shows behind clouds than the light they let through. */
-    private static final float DISC_SHOWS = 1.8f;
+    /** How the disc shows behind clouds: this many times the light they let through, less what the thickest keep to themselves. */
+    private static final float DISC_SHOWS = 2, DISC_HIDDEN = 0.12f;
 
     /** How far the rays reach at most, flare included, in disc radii. */
     static float farthestReach() { return LONGEST_RAY * (1 + RAY_REACH); }
@@ -62,15 +64,18 @@ final class Sun {
         if (sunlight <= 0 || !reachesScreen(place, height)) return;
         float lowness = lowness(sun.elevation()), veil = 1 - Easing.smooth((sunlight - VEILED_LIGHT) / (CLEAR_LIGHT - VEILED_LIGHT));
         float r = place.radius(), cx = place.centerX(), cy = place.centerY();
-        float shown = Math.min(1, DISC_SHOWS * sunlight), swell = 1 + GLOW_SWELL * motion.flare();
+        float shown = Easing.clamp01(DISC_SHOWS * sunlight - DISC_HIDDEN), swell = 1 + GLOW_SWELL * motion.flare();
+        // The glow is wider than the rays, so it goes down to nothing as the last of them does.
+        float risen = Easing.smooth((height - cy) / (r * farthestReach()) + 1), halo = shown * risen;
         int bloom = color(SunPalette.BLOOM, SunPalette.LOW_BLOOM, lowness, SunPalette.VEILED_GLOW, veil);
-        painter.fillGlow(cx, cy, r * Easing.mix(BLOOM, LOW_BLOOM, lowness) * swell, Colors.fade(bloom, BLOOM_OPACITY * shown));
+        painter.fillGlow(cx, cy, r * Easing.mix(BLOOM, LOW_BLOOM, lowness) * swell, Colors.fade(bloom, BLOOM_OPACITY * halo));
         int corona = color(SunPalette.CORONA, SunPalette.LOW_CORONA, lowness, SunPalette.VEILED_GLOW, veil);
-        painter.fillGlow(cx, cy, r * CORONA * swell, Colors.fade(corona, CORONA_OPACITY * shown));
+        painter.fillGlow(cx, cy, r * CORONA * swell, Colors.fade(corona, CORONA_OPACITY * halo));
         if (veil < 1) drawRays(painter, cx, cy, r, motion, Colors.fade(Colors.mix(SunPalette.RAY, SunPalette.LOW_RAY, lowness), 1 - veil), height);
-        painter.fillBall(cx, cy, r, 0, 0, Colors.fade(color(SunPalette.CORE, SunPalette.LOW_CORE, lowness, SunPalette.VEILED_CORE, veil), shown),
-                Colors.fade(color(SunPalette.RIM, SunPalette.LOW_RIM, lowness, SunPalette.VEILED_RIM, veil), shown));
-        painter.fillGlow(cx, cy, r * CORE, Colors.fade(color(SunPalette.CORE, SunPalette.LOW_CORE, lowness, SunPalette.VEILED_CORE, veil), shown));
+        if (cy - r * CORE >= height) return;
+        int core = Colors.fade(color(SunPalette.CORE, SunPalette.LOW_CORE, lowness, SunPalette.VEILED_CORE, veil), shown);
+        painter.fillBall(cx, cy, r, 0, 0, core, Colors.fade(color(SunPalette.RIM, SunPalette.LOW_RIM, lowness, SunPalette.VEILED_RIM, veil), shown));
+        painter.fillGlow(cx, cy, r * CORE, core);
     }
 
     private static int color(int high, int low, float lowness, int veiled, float veil) { return Colors.mix(Colors.mix(high, low, lowness), veiled, veil); }
@@ -79,10 +84,10 @@ final class Sun {
     private static void drawRays(Painter painter, float cx, float cy, float r, SkyBodyMotion motion, int color, float height) {
         for (int i = 0; i < RAYS; i++) {
             float degrees = 360f * i / RAYS + RAY_OFFSETS[i] + RAY_TURN_DEGREES * motion.swing();
-            // Each ray reaches out in its own measure, and with the slow sway a little shorter or longer than its neighbours.
+            // Each ray reaches out in its own measure.
             float breath = motion.flare() * (0.65f + 0.35f * Easing.noise(i, RAYS)) * RAY_REACH;
             float length = r * LONGEST_RAY * RAY_LENGTHS[i] * (1 + breath);
-            if (cy + Math.min(0, length * (float) Math.sin(Math.toRadians(degrees))) > height) continue;
+            if (cy + RAY_SHOWS * length * (float) Math.sin(Math.toRadians(degrees)) > height && cy > height) continue;
             painter.save();
             painter.translate(cx, cy);
             painter.rotate(degrees);

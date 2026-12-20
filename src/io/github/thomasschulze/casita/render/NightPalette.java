@@ -12,7 +12,7 @@ final class NightPalette {
     /** Earthshine on the moon's dark part, and where it ends in the shade. */
     static final int EARTHSHINE = 0xFF33437A, EARTHSHINE_SHADE = 0xFF1E2A5A;
     static final int MOON_HALO = 0xFF8FA9FF;
-    static final int SHOOTING_STAR = 0xFFFFFBEA, SHOOTING_STAR_TAIL = 0xFFA9C4FF, SPARK = 0xFFFFE2A8;
+    static final int SHOOTING_STAR = 0xFFFFFBEA, SHOOTING_STAR_TAIL = 0xFFA9C4FF, SPARK = 0xFFFFD68A;
 
     private NightPalette() {}
 }
