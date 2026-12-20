@@ -3,8 +3,8 @@ package io.github.thomasschulze.casita.render;
 
 /**
  * Draws a {@link WeatherLook} around the house in three layers: in the sky (lightning, clouds, the far cloud bank on the
- * horizon and wind), behind the house (rain, snow, hail and fog) and a little in front of it. Everything is worked out
- * from the clock and allocates nothing per frame. Main thread only.
+ * horizon and wind), behind the house (rain, snow, hail and fog) and a little in front of it (all but the fog).
+ * Everything is worked out from the clock and allocates nothing per frame. Main thread only.
  */
 final class WeatherLayers {
     private final Clouds clouds = new Clouds();
@@ -29,15 +29,15 @@ final class WeatherLayers {
         if (look.wind) wind.draw(painter, width, height, seconds, look.tint.wind);
     }
 
-    /** What falls or drifts on {@code layer}'s side of the house, which stands on {@code floorY}; in front, a flash of lightning lights the house too. */
-    void drawAround(Painter painter, WeatherLook look, CloudLight cloudLight, Layer layer, float floorY, float lightningFlash, int lightningStrike, float width, float height, float seconds) {
+    /** What falls or drifts on {@code layer}'s side of the house; in front, a flash of lightning lights the house too. */
+    void drawAround(Painter painter, WeatherLook look, CloudLight cloudLight, Layer layer, float lightningFlash, int lightningStrike, float width, float height, float seconds) {
         WeatherTint tint = look.tint;
         if (look.rainfall != Rainfall.NONE) rain.draw(painter, width, height, seconds, look.rainfall, layer, tint.rain);
         if (look.snow) snow.draw(painter, width, height, seconds, layer, tint.snow);
         if (look.sleet()) wetFlakes.draw(painter, width, height, seconds, look.rainfall, layer, tint.snow);
         if (look.hail) hail.draw(painter, width, height, seconds, layer, tint.hail);
         if (look.wind) leaves.draw(painter, width, height, seconds, layer, tint.leafLight);
-        if (look.fog) fog.draw(painter, width, height, seconds, layer, cloudLight, floorY);
+        if (look.fog && layer == Layer.BEHIND_HOUSE) fog.draw(painter, width, height, seconds, cloudLight);
         if (layer == Layer.IN_FRONT) lightning.drawFront(painter, width, height, lightningFlash, lightningStrike);
     }
 }

@@ -434,7 +434,7 @@ public final class ShowSceneTest {
         Recorder fog = draw(weather(Weather.FOG, 0, 30));
         int house = fog.calls.indexOf("outline FF112233");
         long behind = fog.calls.subList(0, house).stream().filter(c -> c.startsWith("glow ")).count(), before = fog.count("glow ") - behind;
-        assert before > 0 && behind > before : "soft banks of fog behind the house and a few before it: " + behind + ", " + before;
+        assert behind > 0 && before == 0 : "soft banks of fog, all behind the house: " + behind + ", " + before;
         Recorder hail = draw(weather(Weather.HAIL, 0, 30));
         assert flakes(hail, WeatherPalette.HAIL) > 20 : "hailstones";
         Recorder wind = draw(weather(Weather.WINDY, 0, 36));
