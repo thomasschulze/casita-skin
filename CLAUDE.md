@@ -70,13 +70,15 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 - **Use Claude Code's built-in tooling** beside the project's own: `Plan`, `simplify` and `code-review` are the built-in
   ones.
 - **GitHub goes through `gh api` (REST)**: cloud sessions refuse `gh issue`, `gh pr` and GraphQL.
-- **Commit title**: short summary, with the new version in parentheses when it changes, e.g.
-  `Screensaver: Ollie on a skateboard (2.3.0)`. The body explains the behaviour in prose.
+- **Commit title**: short summary, e.g. `Screensaver: Ollie on a skateboard`, with the new version in parentheses only
+  on the commit that raises it. The body explains the behaviour in prose.
 
 ## Versions and releases
 
-- The version lives only in `kiosk-satellite-plugin.json`. Bump it with each user-visible change: minor for a new
-  feature or act, patch for a fix.
+- The version lives only in `kiosk-satellite-plugin.json`. **Never raise it on your own**, not per feature, act or
+  fix. Ask the user when to raise it, e.g. before a release or a package for their device, and propose the step: minor
+  if the unreleased changes add a feature or act, patch if they only fix. One raise covers everything since the last
+  release. Docs name a version only once it is raised.
 - **Whenever something is merged into `main`, ask the user whether to publish a release**, and show the draft release
   notes (English) with the question. Publish only after a yes to that question.
 - A release is a GitHub release on tag `v<version>` from `main`, matching the manifest version. Publishing it makes
