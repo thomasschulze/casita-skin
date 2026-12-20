@@ -6,8 +6,10 @@ import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import io.github.thomasschulze.casita.render.KeptBlends;
 import io.github.thomasschulze.casita.render.Outline;
 import io.github.thomasschulze.casita.render.Painter;
 import io.github.thomasschulze.casita.render.PathSink;
@@ -18,19 +20,19 @@ import java.util.WeakHashMap;
 final class CanvasPainter implements Painter {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint gradient = new Paint();
-    /** The last gradient's shader and what it was made for, so a sky that stays the same is not made anew each frame. */
-    private float gradientTop = Float.NaN, gradientBottom = Float.NaN;
-    private int gradientTopArgb, gradientBottomArgb;
-    /**
-     * Fills an outline with a blend, dithered so a faint one shows no bands. The blend runs from x 0 to x 1 and is turned
-     * and stretched onto each fill's ends by a matrix, so a new one is made only when its colors change, not each time
-     * the house leans.
-     */
-    private final Paint shaded = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-    private final Matrix shadedEnds = new Matrix();
-    private Shader shadedBlend;
-    private int shadedFromArgb, shadedToArgb;
+    /** Fills with a blend of colors, dithered so a faint one, such as a night sky, shows no bands. */
+    private final Paint blended = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+    /** The shaders, each made once for a unit shape that the canvas lays where it goes, and once for all fades of it. */
+    private final KeptBlends<Shader> blends = new KeptBlends<>(new KeptBlends.Maker<Shader>() {
+        @Override public Shader down(int[] argbs, float[] shares) {
+            return new LinearGradient(0, 0, 0, 1, argbs, shares, Shader.TileMode.CLAMP);
+        }
+        @Override public Shader around(float centerX, float radius, int[] argbs, float[] shares) {
+            return new RadialGradient(centerX, 0, radius, argbs, shares, Shader.TileMode.CLAMP);
+        }
+    });
+    /** Turns and stretches an outline's blend onto its ends, as the outline itself stays where it is. */
+    private final Matrix outlineEnds = new Matrix();
     private final RectF box = new RectF();
     /** Outlines are immutable and few, so each becomes an Android path once. */
     private final Map<Outline, Path> paths = new WeakHashMap<>();
@@ -41,7 +43,7 @@ final class CanvasPainter implements Painter {
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeCap(Paint.Cap.ROUND);
         stroke.setStrokeJoin(Paint.Join.ROUND);
-        shaded.setStyle(Paint.Style.FILL);
+        blended.setStyle(Paint.Style.FILL);
     }
 
     CanvasPainter on(Canvas canvas) {
@@ -63,17 +65,12 @@ final class CanvasPainter implements Painter {
             fillOutline(outline, fromArgb);
             return;
         }
-        if (shadedBlend == null || fromArgb != shadedFromArgb || toArgb != shadedToArgb) {
-            shadedBlend = new LinearGradient(0, 0, 1, 0, fromArgb, toArgb, Shader.TileMode.CLAMP);
-            shaded.setShader(shadedBlend);
-            shadedFromArgb = fromArgb;
-            shadedToArgb = toArgb;
-        }
-        // Turns x 1 onto the blend's length and direction: the rotation's sine and cosine, scaled by that length.
-        shadedEnds.setSinCos(dy, dx);
-        shadedEnds.postTranslate(fromX, fromY);
-        shadedBlend.setLocalMatrix(shadedEnds);
-        canvas.drawPath(path(outline), shaded);
+        Shader blend = blends.outline(fromArgb, toArgb);
+        // Turns y 1 onto the blend's length and direction: the rotation's sine and cosine, scaled by that length.
+        outlineEnds.setSinCos(-dx, dy);
+        outlineEnds.postTranslate(fromX, fromY);
+        blend.setLocalMatrix(outlineEnds);
+        canvas.drawPath(path(outline), blended(blend));
     }
 
     @Override public void fillCircle(float cx, float cy, float radius, int argb) { canvas.drawCircle(cx, cy, radius, fill(argb)); }
@@ -102,15 +99,37 @@ final class CanvasPainter implements Painter {
         canvas.drawLine(x1, y1, x2, y2, stroke(width, argb));
     }
 
-    @Override public void fillVerticalGradient(float left, float top, float right, float bottom, int topArgb, int bottomArgb) {
-        if (top != gradientTop || bottom != gradientBottom || topArgb != gradientTopArgb || bottomArgb != gradientBottomArgb) {
-            gradient.setShader(new LinearGradient(0, top, 0, bottom, topArgb, bottomArgb, Shader.TileMode.CLAMP));
-            gradientTop = top;
-            gradientBottom = bottom;
-            gradientTopArgb = topArgb;
-            gradientBottomArgb = bottomArgb;
-        }
-        canvas.drawRect(left, top, right, bottom, gradient);
+    @Override public void fillVerticalGradient(float left, float top, float right, float bottom, int[] argbs, float[] shares) {
+        Shader blend = blends.down(argbs, shares);
+        canvas.save();
+        canvas.translate(0, top);
+        canvas.scale(1, bottom - top);
+        canvas.drawRect(left, 0, right, 1, blended(blend));
+        canvas.restore();
+    }
+
+    @Override public void fillGlow(float cx, float cy, float radius, int argb) {
+        fillUnitDisc(cx, cy, radius, 0, blends.glow(argb));
+    }
+
+    @Override public void fillBall(float cx, float cy, float radius, float lightX, float lightY, int litArgb, int shadeArgb) {
+        fillUnitDisc(cx, cy, radius, (float) Math.toDegrees(Math.atan2(lightY, lightX)), blends.ball(lightX, lightY, litArgb, shadeArgb));
+    }
+
+    private void fillUnitDisc(float cx, float cy, float radius, float degrees, Shader blend) {
+        canvas.save();
+        canvas.translate(cx, cy);
+        canvas.rotate(degrees);
+        canvas.scale(radius, radius);
+        canvas.drawCircle(0, 0, 1, blended(blend));
+        canvas.restore();
+    }
+
+    /** The paint for {@code blend}, the one last asked for. */
+    private Paint blended(Shader blend) {
+        blended.setShader(blend);
+        blended.setAlpha(blends.alpha());
+        return blended;
     }
 
     private Paint fill(int argb) {
