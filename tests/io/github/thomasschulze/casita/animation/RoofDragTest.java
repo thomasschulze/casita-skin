@@ -16,6 +16,8 @@ public class RoofDragTest {
         afterAGapItStartsAtRest();
         aStalledFrameDoesNotKick();
         turningOverKeepsTheTipWhereItIs();
+        theTipLagsBehindAFastBend();
+        aSwayTooSlowToShowLeavesTheRoofExact();
         System.out.println("RoofDragTest passed");
     }
 
@@ -36,6 +38,27 @@ public class RoofDragTest {
         assert pose.roofDragX() < -0.01f : "lags left: " + pose.roofDragX();
         for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(10_000 + ms, pose.reset().tilt(-0.06f * ms));
         assert pose.roofDragX() > 0.01f : "leaning left it lags right: " + pose.roofDragX();
+    }
+
+    /** Whipping its top right, as the sneeze does, the bent body swings its tip right, and the tip trails to the left. */
+    static void theTipLagsBehindAFastBend() {
+        RoofDrag drag = new RoofDrag();
+        Pose.Builder pose = new Pose.Builder();
+        for (long ms = 0; ms <= 128; ms += FRAME_MS) drag.apply(ms, pose.reset().bend(0.11f * ms));
+        assert pose.roofDragX() < -0.01f : "lags left: " + pose.roofDragX();
+        for (long ms = 0; ms <= 128; ms += FRAME_MS) drag.apply(10_000 + ms, pose.reset().bend(-0.11f * ms));
+        assert pose.roofDragX() > 0.01f : "bending left it lags right: " + pose.roofDragX();
+    }
+
+    /** The calm house's 2.5 degree bend sway over 15.5 s, or a lean as slow, pulls the tip too little to show: none at all. */
+    static void aSwayTooSlowToShowLeavesTheRoofExact() {
+        RoofDrag drag = new RoofDrag();
+        Pose.Builder pose = new Pose.Builder();
+        for (long ms = 0; ms < 20_000; ms += FRAME_MS) {
+            float sway = Easing.wave(ms / 1000f, 15.5345f);
+            drag.apply(ms, pose.reset().bend(2.5f * sway).tilt(0.5f * sway));
+            assert pose.roofDragX() == 0 && pose.roofDragY() == 0 : "still at " + ms + ": " + pose.roofDragX();
+        }
     }
 
     static void theTipLagsBehindASlideAndAMirroredOneTheOtherWay() {

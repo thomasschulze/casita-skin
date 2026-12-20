@@ -599,6 +599,14 @@ public final class ShowAnimatorTest {
         assert squeezed < 0.95f && squint < 0.5f : "it presses and squints: " + squeezed + ", " + squint;
         assert grinned : "aha: wide eyes and a grin";
         assert Trick.PONDER.act().phaseAt(0) == Phase.THINKING;
+        // Its own slow, heavy sway takes over from the thinking gesture's, in the bend as in the lean.
+        for (long ms : new long[] {1000, 1500, 2000}) {
+            Pose.Builder thinking = new Pose.Builder().tilt(1).bend(6);
+            new PonderAct().shape(ms, thinking);
+            float sway = Easing.wave(ms / 1000f, PonderAct.SWAY_SECONDS);
+            assert Math.abs(thinking.bend() - PonderAct.SWAY_BEND * sway) < 1e-4f && Math.abs(thinking.tilt() - PonderAct.SWAY_TILT * sway) < 1e-4f
+                    : "the heavy sway, not the gesture's, at " + ms + ": " + thinking.bend() + ", " + thinking.tilt();
+        }
     }
 
     static boolean asleep(Pose pose) { return pose.sleepiness() > 0.9f && pose.eyeOpenness() < 0.05f; }

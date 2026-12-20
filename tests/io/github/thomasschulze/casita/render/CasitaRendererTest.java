@@ -58,6 +58,7 @@ public final class CasitaRendererTest {
         drawsTheLegs();
         bodyFramePlacesPointsWhereItDrawsThem();
         theFaceRidesTheBend();
+        theThoughtsStayClearOfTheBentRoof();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
         aFlatHouseIsFilledOnceAndALitOneGetsItsRim();
@@ -370,6 +371,28 @@ public final class CasitaRendererTest {
         assert axis.x(CasitaGeometry.EYE_X, CasitaGeometry.EYE_Y) > CasitaGeometry.EYE_X + 0.01f : "the bend carries the face over";
     }
 
+    /** However far the body bends either way, the thought bubbles hang off the roof and never sink into it. */
+    static void theThoughtsStayClearOfTheBentRoof() {
+        for (float bend = -Pose.MAX_BEND; bend <= Pose.MAX_BEND; bend += 2) {
+            Pose pose = Pose.NEUTRAL.toBuilder().bend(bend).thoughts(1, 0.25f).build();
+            TurnedExtent painter = new TurnedExtent();
+            new CasitaRenderer().draw(painter, pose, CasitaStyle.of(0xFF112233), 0, 0, 1);
+            float[] outline = HouseShape.of(pose).points();
+            assert painter.circles.size() == 3 : "three bubbles: " + painter.circles.size();
+            for (float[] bubble : painter.circles) assert !inside(outline, bubble[0], bubble[1]) : "bubble in the roof at bend " + bend + ": " + bubble[0] + ", " + bubble[1];
+        }
+    }
+
+    /** Whether x, y lies inside the polygon {@code outline}, as x, y pairs. */
+    private static boolean inside(float[] outline, float x, float y) {
+        boolean in = false;
+        for (int i = 0, n = outline.length / 2, j = n - 1; i < n; j = i++) {
+            float xi = outline[2 * i], yi = outline[2 * i + 1], xj = outline[2 * j], yj = outline[2 * j + 1];
+            if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
+        }
+        return in;
+    }
+
     /** Upright the wheels stand on the floor; turning through a kickflip and rolled aside, the board stays in the figure's room. */
     static void skateboardStaysInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
@@ -400,6 +423,8 @@ public final class CasitaRendererTest {
         private boolean houseDrawn;
         /** For each oval filled: where its middle lands and how far it is turned, in degrees. */
         final List<float[]> ovals = new ArrayList<>();
+        /** For each circle filled: where its middle lands. */
+        final List<float[]> circles = new ArrayList<>();
         public void save() { saved.push(new float[] {a, b, c, d, tx, ty}); }
         public void restore() { float[] t = saved.pop(); a = t[0]; b = t[1]; c = t[2]; d = t[3]; tx = t[4]; ty = t[5]; }
         public void translate(float dx, float dy) { tx += a * dx + c * dy; ty += b * dx + d * dy; }
@@ -421,7 +446,10 @@ public final class CasitaRendererTest {
         public void lineTo(float x, float y) { point(x, y); }
         public void quadTo(float controlX, float controlY, float x, float y) { point(controlX, controlY); point(x, y); }
         public void close() {}
-        public void fillCircle(float cx, float cy, float r, int argb) { box(cx - r, cy - r, cx + r, cy + r); }
+        public void fillCircle(float cx, float cy, float r, int argb) {
+            circles.add(new float[] {a * cx + c * cy + tx, b * cx + d * cy + ty});
+            box(cx - r, cy - r, cx + r, cy + r);
+        }
         public void fillOval(float l, float t, float r, float bt, int argb) {
             float x = (l + r) / 2, y = (t + bt) / 2;
             ovals.add(new float[] {a * x + c * y + tx, b * x + d * y + ty, (float) Math.toDegrees(Math.atan2(b, a))});

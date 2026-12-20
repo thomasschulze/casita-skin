@@ -15,7 +15,8 @@ import io.github.thomasschulze.casita.animation.Pose;
  * stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
  * music notes, which rise about 0.009 house widths above it just before each third of their cycle: they play only in
  * the screensaver, which has room around the figure. What hangs on the roof, the thought bubbles, steam, glints and
- * the bulb, moves with its tip as the roof drags and the body bends (see {@link HouseShape}). What sits on the body,
+ * the bulb, moves with the roof's tip as the roof drags (see {@link HouseShape}) and rides the bend as the points of the
+ * roof under it do, so it hangs off the roof as it does at rest. What sits on the body,
  * the sound waves at its walls, the tear and the drop of sweat, rides the bend with it (see {@link BodyFrame#enterAt});
  * the rest stays put.
  */
@@ -57,7 +58,7 @@ final class AccentRenderer {
         HouseShape shape = frame.shape();
         if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color, frame);
         if (pose.thoughts().showing() && onRoof(painter, shape)) {
-            drawThoughts(painter, pose.thoughts(), color);
+            drawThoughts(painter, pose.thoughts(), color, frame);
             offRoof(painter, shape);
         }
         if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
@@ -65,25 +66,29 @@ final class AccentRenderer {
         if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
         if (pose.tear().showing()) drawTear(painter, pose, frame);
         if (pose.steam().showing() && onRoof(painter, shape)) {
-            drawSteam(painter, pose.steam());
+            drawSteam(painter, pose.steam(), frame);
             offRoof(painter, shape);
         }
         if (pose.sweat().showing()) drawSweat(painter, pose.sweat(), frame);
         if (pose.sparkles().showing() && onRoof(painter, shape)) {
-            drawSparkles(painter, pose.sparkles());
+            drawSparkles(painter, pose.sparkles(), frame);
             offRoof(painter, shape);
         }
         if (pose.bulb().showing() && onRoof(painter, shape)) {
-            drawBulb(painter, pose.bulb());
+            drawBulb(painter, pose.bulb(), frame);
             offRoof(painter, shape);
         }
     }
 
-    /** Moves the painter along with the roof's dragged tip, for what hangs on the roof; always true. */
+    /**
+     * Moves the painter along with the roof drag, for what hangs on the roof; each piece then rides the bend at its own
+     * place ({@link BodyFrame#enterAt}), as a point of the body would, so it hangs off the roof as it does at rest.
+     * Always true.
+     */
     private static boolean onRoof(Painter painter, HouseShape shape) {
         if (shape != HouseShape.REST) {
             painter.save();
-            painter.translate(shape.tipX(), shape.tipY());
+            painter.translate(shape.dragX(), shape.dragY());
         }
         return true;
     }
@@ -109,14 +114,16 @@ final class AccentRenderer {
     }
 
     /** The bubbles pop in one after another, then bob gently. */
-    private void drawThoughts(Painter painter, Accent thoughts, int color) {
+    private void drawThoughts(Painter painter, Accent thoughts, int color, BodyFrame frame) {
         for (int i = 0; i < BUBBLES.length; i++) {
             float grown = clamp01(thoughts.visibility() * BUBBLES.length - i);
             if (grown <= 0) continue;
             double angle = 2 * Math.PI * (thoughts.cycle() - i * 0.2f);
             float bob = -0.015f * (float) Math.sin(angle);
             float radius = BUBBLES[i][2] * grown * (1 + 0.08f * (float) Math.sin(angle));
+            frame.enterAt(painter, BUBBLES[i][0], BUBBLES[i][1]);
             painter.fillCircle(BUBBLES[i][0], BUBBLES[i][1] + bob, radius, color);
+            frame.leaveAt(painter);
         }
     }
 
@@ -198,18 +205,20 @@ final class AccentRenderer {
     }
 
     /** Soft puffs of steam rise from the roof's tip, swaying, growing and fading. */
-    private void drawSteam(Painter painter, Accent steam) {
+    private void drawSteam(Painter painter, Accent steam, BodyFrame frame) {
         for (int i = 0; i < STEAM_PUFFS; i++) {
             float progress = fraction(steam.cycle() + i / (float) STEAM_PUFFS);
             float x = (i % 2 == 0 ? 1 : -1) * 0.05f * progress + 0.025f * wave(progress + i * 0.37f, 1);
             float y = CasitaGeometry.ROOF_TIP_Y + 0.02f - 0.12f * progress;
             float radius = 0.03f + 0.045f * progress;
+            frame.enterAt(painter, x, y);
             painter.fillCircle(x, y, radius, Colors.fade(CasitaStyle.STEAM_COLOR, 0.95f * steam.visibility() * (float) Math.sqrt(bump(progress))));
+            frame.leaveAt(painter);
         }
     }
 
     /** Glints pop out one after another from above the roof, fly outward and fade. */
-    private void drawSparkles(Painter painter, Accent sparkles) {
+    private void drawSparkles(Painter painter, Accent sparkles, BodyFrame frame) {
         for (int i = 0; i < SPARKLE_ANGLES.length; i++) {
             float p = clamp01((sparkles.cycle() - 0.05f * i) / 0.7f);
             if (p <= 0) continue;
@@ -220,17 +229,20 @@ final class AccentRenderer {
             // Popping big at once, then shrinking as it fades; every other glint a little smaller.
             float half = (i % 2 == 0 ? 0.07f : 0.052f) * Math.min(clamp01(p / 0.12f), 1 - 0.5f * p);
             float alpha = sparkles.visibility() * (1 - clamp01((p - 0.55f) / 0.45f));
+            frame.enterAt(painter, x, y);
             stamp(painter, GLINT, x, y, half, Colors.fade(CasitaStyle.SPARKLE_COLOR, alpha));
+            frame.leaveAt(painter);
         }
     }
 
     /** The bulb pops up with a little overshoot, flashes a few rays and glows. */
-    private void drawBulb(Painter painter, Accent bulb) {
+    private void drawBulb(Painter painter, Accent bulb, BodyFrame frame) {
         float p = clamp01(bulb.cycle()), seen = bulb.visibility();
         float pop = clamp01(p / 0.12f);
         // Overshoots to 1.15 at about two thirds of the pop, then settles at 1.
         float size = pop < 1 ? pop * (1 + 0.45f * (1 - pop)) : 1;
         float r = BULB_RADIUS * size, cx = BULB_X, cy = BULB_Y;
+        frame.enterAt(painter, cx, cy);
         painter.fillCircle(cx, cy, BULB_GLOW_RADIUS * size, Colors.fade(CasitaStyle.BULB_GLOW, 0.4f * seen));
         float rays = seen * (1 - clamp01((p - 0.35f) / 0.25f));
         if (rays > 0.01f) {
@@ -244,5 +256,6 @@ final class AccentRenderer {
         painter.fillRoundRect(cx - 0.042f * size, cy + r * 0.7f, cx + 0.042f * size, cy + r * 0.7f + 0.055f * size, 0.015f * size,
                 Colors.fade(CasitaStyle.BULB_BASE, seen));
         painter.fillCircle(cx, cy, r, Colors.fade(CasitaStyle.BULB_COLOR, seen));
+        frame.leaveAt(painter);
     }
 }

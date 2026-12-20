@@ -19,14 +19,20 @@ The face and the accents that sit on the body do not bend. Each eye, the mouth, 
 and the drop of sweat is drawn in a rigid frame at its own anchor (`BodyFrame.enterAt`). That frame is carried to where
 the spine takes the anchor and turned as far as the body turns there. So the eyes stay round and the smile stays an
 arc, and they sit on the curve. The legs' hips go through the same map, by `BodyFrame.sceneX` and `sceneY`. What hangs
-on the roof moves with the bent tip, without turning.
+on the roof, the thought bubbles, steam, glints and bulb, rides the bend the same way, each piece at its own place,
+then moves with the roof drag. The map keeps every point on its own side of the outline, so a bubble that hangs just
+off the roof at rest still hangs just off it at any bend.
 
 ## Consequences
 
 - The gestures and acts split their old leans into a smaller tilt and a bend. Listening: −3° tilt and −10° bend.
   Thinking: a 6° bend sway with 1° of tilt. Speaking: a 4° bend on the nod. Sleeping: −6° bend. Dozing: a 4° bend
-  sway. Wow: a −12° bend on the gasp. Yawn: −8° bend. Sneeze: −9° bend breathing in and 14° in the snap. Idle adds a
-  2.5° bend sway over 15.5 s.
+  sway. Wow: a −12° bend on the gasp. Yawn: −8° bend. Sneeze: −9° bend breathing in and 14° in the snap. Ponder: an
+  8° bend sway over 3.6 s with 2° of tilt, which replaces the thinking gesture's sway. Idle adds a 2.5° bend sway over
+  15.5 s.
+- The roof drag (`RoofDrag`) feeds on the bend as on the lean: a fast bend carries the tip sideways by (1 − cos θ) / θ
+  of its height, and the tip trails that motion. A pull under 0.0005 house widths, a fifth of a drawn step, is ignored,
+  so the calm house's slow sway leaves the roof exactly in place.
 - The bend rides the lean's spring in `PoseSmoother` (ADR 0002).
 - The shading's ends come from the bent outline whenever the house bends, measured once a frame. The light's direction
   in the body ignores the bend: the bend turns the top of the house, not the bulk of it.
@@ -43,7 +49,9 @@ on the roof moves with the bent tip, without turning.
 - **Bending the face with the body, by mapping its shapes.** Rejected: a bent eye stops reading as an eye, and every
   circle, arc and round rectangle would turn into a path to cache. Characters drawn this way keep their features rigid
   and move them with the body.
-- **Turning what hangs on the roof with the tip.** Rejected for now. The bubbles, glints, steam and bulb sit above the
-  roof and read as floating. Turned, they would swing wide at the edges of the figure's room.
+- **Moving what hangs on the roof with the bent tip, turned or not.** Rejected: the roof under the smallest thought
+  bubble moves and turns less than the tip, so the bubble sank into the roof at a 6° bend one way, or at a 20° bend the
+  other way when turned with the tip. The code review found it, and `CasitaRendererTest.theThoughtsStayClearOfTheBentRoof`
+  holds the fix.
 - **A lattice or skinning deformer.** Rejected: both cost more, and neither keeps the area by construction, as the
   spine map does.

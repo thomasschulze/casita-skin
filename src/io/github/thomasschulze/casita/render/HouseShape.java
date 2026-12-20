@@ -33,19 +33,22 @@ final class HouseShape {
     /** For each step of bow, {@link #heightScale()}, found the first time it is needed; 0 until then. */
     private static final float[] HEIGHT_SCALES = new float[MAX_BOW_STEPS + 1];
     /** The resting house. */
-    static final HouseShape REST = new HouseShape(key(0, 0, 0, 0), 0, 0, 1, BentAxis.STRAIGHT, CasitaGeometry.HOUSE,
+    static final HouseShape REST = new HouseShape(key(0, 0, 0, 0), 0, 0, 0, 0, 1, BentAxis.STRAIGHT, CasitaGeometry.HOUSE,
             CasitaGeometry.HOUSE_POINTS);
 
     private final int key;
-    private final float tipX, tipY, heightScale;
+    private final float tipX, tipY, dragX, dragY, heightScale;
     private final BentAxis axis;
     private final Outline outline;
     private float[] points;
 
-    private HouseShape(int key, float tipX, float tipY, float heightScale, BentAxis axis, Outline outline, float[] points) {
+    private HouseShape(int key, float tipX, float tipY, float dragX, float dragY, float heightScale, BentAxis axis, Outline outline,
+            float[] points) {
         this.key = key;
         this.tipX = tipX;
         this.tipY = tipY;
+        this.dragX = dragX;
+        this.dragY = dragY;
         this.heightScale = heightScale;
         this.axis = axis;
         this.outline = outline;
@@ -80,6 +83,9 @@ final class HouseShape {
     /** How far the roof's tip has moved from its resting place, dragged and bent, in house widths: to the right and down. */
     float tipX() { return tipX; }
     float tipY() { return tipY; }
+    /** How far the roof drag alone moves the bent tip, in house widths: to the right and down. */
+    float dragX() { return dragX; }
+    float dragY() { return dragY; }
     /** How the body bends: where its points go. */
     BentAxis axis() { return axis; }
     /** How much lower the house is drawn than the pose says, so the walls' bow costs no area: 1 with straight walls. */
@@ -100,7 +106,8 @@ final class HouseShape {
         float tipY = CasitaGeometry.ROOF_TIP_Y + dragY;
         Outline flat = CasitaGeometry.house(dragX, dragY, bows * BOW_STEP);
         Outline outline = axis.straight() ? flat : flat.mapped(axis);
-        return new HouseShape(key, axis.x(dragX, tipY), axis.y(dragX, tipY) - CasitaGeometry.ROOF_TIP_Y, heightScale(bows), axis, outline, null);
+        float x = axis.x(dragX, tipY), y = axis.y(dragX, tipY), rest = CasitaGeometry.ROOF_TIP_Y;
+        return new HouseShape(key, x, y - rest, x - axis.x(0, rest), y - axis.y(0, rest), heightScale(bows), axis, outline, null);
     }
 
     /** How much lower a house with walls bowed by {@code bows} steps is drawn to keep its area. */

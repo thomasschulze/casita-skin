@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * Very hard thinking, the voice skin's thinking pushed further: it looks up with a "hmm", squints and sways slowly
- * and heavily, then strains, pressing itself down in pulses while a drop of sweat runs down its wall, steam puffs
+ * and heavily, bending far over from side to side, then strains, pressing itself down in pulses while a drop of sweat runs down its wall, steam puffs
  * from the roof and the thought bubbles bob faster. Then "Aha!": a light bulb pops up over the roof, the eyes open
  * wide, it grins and hops, and the bulb fades.
  */
@@ -18,6 +18,11 @@ final class PonderAct implements Act {
     static final float STEAM_SECONDS = 1.4f;
     /** One bob of the thought bubbles while thinking calmly; straining makes them about twice as fast. */
     static final float THOUGHT_SECONDS = 1.8f;
+    /**
+     * The slow, heavy sway that takes over from the thinking gesture's: its period in seconds, and how far it bends and
+     * leans at most, in degrees.
+     */
+    static final float SWAY_SECONDS = 3.6f, SWAY_BEND = 8, SWAY_TILT = 2;
 
     @Override public long durationMillis() { return DURATION_MS; }
 
@@ -32,9 +37,10 @@ final class PonderAct implements Act {
         long sinceAha = ms - AHA_AT_MS;
         float aha = Easing.window(sinceAha, 2000, 120, 600);
 
-        // Slow and heavy sway, with a tremble while it strains.
-        float heavy = 6 * Easing.wave(seconds, 3.6f) + 0.8f * strain * Easing.wave(seconds, 0.09f);
-        pose.tilt(Easing.mix(pose.tilt(), heavy, think));
+        // Slow and heavy sway, mostly a bend, with a tremble while it strains.
+        float sway = Easing.wave(seconds, SWAY_SECONDS);
+        pose.tilt(Easing.mix(pose.tilt(), SWAY_TILT * sway + 0.8f * strain * Easing.wave(seconds, 0.09f), think));
+        pose.bend(Easing.mix(pose.bend(), SWAY_BEND * sway, think));
         // Pressing: the house squeezes itself down in pulses.
         float press = strain * (0.5f + 0.5f * Easing.wave(seconds, 0.75f));
         pose.squashOrStretch(-0.06f * press);

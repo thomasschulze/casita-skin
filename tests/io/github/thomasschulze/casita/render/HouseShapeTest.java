@@ -123,6 +123,12 @@ public class HouseShapeTest {
         float dragX = 8 * HouseShape.STEP, dragY = 4 * HouseShape.STEP;
         assert Math.abs(shape.tipX() - axis.x(dragX, CasitaGeometry.ROOF_TIP_Y + dragY)) < 1e-6f;
         assert Math.abs(shape.tipY() - (axis.y(dragX, CasitaGeometry.ROOF_TIP_Y + dragY) - CasitaGeometry.ROOF_TIP_Y)) < 1e-6f;
+        // The drag's own share of that, for what hangs on the roof and rides the bend by itself: none when only bent.
+        assert Math.abs(shape.dragX() - (shape.tipX() - axis.x(0, CasitaGeometry.ROOF_TIP_Y))) < 1e-6f;
+        assert Math.abs(shape.dragY() - (shape.tipY() + CasitaGeometry.ROOF_TIP_Y - axis.y(0, CasitaGeometry.ROOF_TIP_Y))) < 1e-6f;
+        HouseShape bentOnly = bent(12), draggedOnly = dragged(0.02f, 0.01f);
+        assert bentOnly.dragX() == 0 && bentOnly.dragY() == 0 : bentOnly.dragX() + ", " + bentOnly.dragY();
+        assert draggedOnly.dragX() == draggedOnly.tipX() && draggedOnly.dragY() == draggedOnly.tipY();
     }
 
     /** Drawn mirrored, as in the spin, the body bends the other way in its own frame, so on screen it bends as asked. */

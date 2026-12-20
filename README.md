@@ -31,7 +31,7 @@ sound waves, the tear and the drop of sweat ride the curve, upright on the body 
 When it squashes by more than 3 %, its walls bulge out, each by up to 3 % of the house's width at its middle, and it is
 drawn that much lower, so a squash still keeps its area. With **Gestures** off the voice skin stands straight.
 
-When the house leans or slides fast, or glides aside for a result panel and back, the tip of its roof lags a little
+When the house leans, bends or slides fast, or glides aside for a result panel and back, the tip of its roof lags a little
 behind, up to 3 % of the house's width (sideways only on a landscape screen, where the glide goes left), and it dips for
 a moment when the roof stops sharply on its way down, as after the wake-up hop or as it arrives in the lower half of a
 portrait screen; then it settles back to its exact shape in about 150 ms. The eaves, walls and face never move with it;
@@ -97,9 +97,10 @@ a row as long as there is more than one to choose from. The **Dance party** play
 
 ![Casita moonwalking in the screensaver](docs/screensaver.gif)
 
-In the screensaver the roof's tip lags behind every fast lean and slide of the acts in the same way, the flip's turn
-included, up to 3 % of the house's width, and dips when the roof stops sharply on its way down. What hangs on the roof
-goes with the tip: the steam, the light bulb, the thought bubbles and the glints of amazement; the music notes and hearts
+In the screensaver the roof's tip lags behind every fast lean, bend and slide of the acts in the same way, the flip's
+turn and the sneeze's whip included, up to 3 % of the house's width, and dips when the roof stops sharply on its way
+down. What hangs on the roof goes with the tip and bends with the roof under it: the steam, the light bulb, the thought
+bubbles and the glints of amazement; the music notes and hearts
 stay put, and the drop of sweat stays on the wall, riding only the body's bend. It needs no setting.
 
 Against burn-in, the whole of Casita sways very slowly a little to the left and right, and the stars drift across once
