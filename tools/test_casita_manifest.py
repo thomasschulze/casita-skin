@@ -19,10 +19,7 @@ def java_constant(path, name):
 
 
 SHOW = 'screensaver/ShowSettings.java'
-WEATHER = 'screensaver/WeatherFeed.java'
-SUN = 'screensaver/SunFeed.java'
-MUSIC = 'screensaver/MusicFeed.java'
-SUN_POSITION = 'screensaver/SunPositionSource.java'
+SURROUNDINGS = 'screensaver/Surroundings.java'
 # The settings group that holds everything of the screensaver, as Kiosk Satellite shows it.
 SCREENSAVER_GROUP = 'Screensaver'
 
@@ -43,8 +40,8 @@ class ManifestTests(unittest.TestCase):
     def test_declares_exactly_the_keys_the_code_reads(self):
         keys = {java_constant('skin/SkinSettings.java', 'HOUSE_COLOR_KEY'), java_constant('skin/SkinSettings.java', 'BODY_MOTION_KEY'),
                 java_constant('skin/SkinSettings.java', 'SOFT_LIGHT_KEY'),
-                java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(WEATHER, 'ENTITY_KEY'), java_constant(SUN, 'ENTITY_KEY'),
-                java_constant(MUSIC, 'ENTITY_KEY'),
+                java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(SURROUNDINGS, 'WEATHER_ENTITY_KEY'), java_constant(SURROUNDINGS, 'SUN_ENTITY_KEY'),
+                java_constant(SURROUNDINGS, 'MUSIC_ENTITY_KEY'),
                 java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY')}
         self.assertEqual(set(self.settings), keys)
 
@@ -74,22 +71,22 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual((self.settings['nightFrom']['default'], self.settings['nightUntil']['default']), (22, 7))
 
     def test_weather_entity_picks_only_weather_entities(self):
-        setting = self.settings[java_constant(WEATHER, 'ENTITY_KEY')]
+        setting = self.settings[java_constant(SURROUNDINGS, 'WEATHER_ENTITY_KEY')]
         self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', SCREENSAVER_GROUP))
         self.assertEqual(setting['domains'], ['weather'])
         self.assertIn('host.read', self.manifest['capabilities'], 'reading an entity needs host.read')
 
     def test_sun_entity_picks_sun_entities_and_starts_on_sun_sun(self):
-        setting = self.settings[java_constant(SUN, 'ENTITY_KEY')]
-        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', java_constant(SUN, 'DEFAULT_ENTITY_ID'), SCREENSAVER_GROUP))
+        setting = self.settings[java_constant(SURROUNDINGS, 'SUN_ENTITY_KEY')]
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', java_constant(SURROUNDINGS, 'DEFAULT_SUN_ENTITY_ID'), SCREENSAVER_GROUP))
         self.assertEqual(setting['default'], 'sun.sun')
         self.assertEqual(setting['domains'], ['sun'])
         hours = re.search(r'day from (\d+):00 to (\d+):00', setting['description'])
         self.assertIsNotNone(hours, 'the description names the clock fallback')
-        self.assertEqual((int(hours.group(1)), int(hours.group(2))), (java_constant(SUN_POSITION, 'DAWN_HOUR'), java_constant(SUN_POSITION, 'DUSK_HOUR')))
+        self.assertEqual((int(hours.group(1)), int(hours.group(2))), (java_constant(SURROUNDINGS, 'DAWN_HOUR'), java_constant(SURROUNDINGS, 'DUSK_HOUR')))
 
     def test_music_entity_picks_only_media_players(self):
-        setting = self.settings[java_constant(MUSIC, 'ENTITY_KEY')]
+        setting = self.settings[java_constant(SURROUNDINGS, 'MUSIC_ENTITY_KEY')]
         self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', SCREENSAVER_GROUP))
         self.assertEqual(setting['domains'], ['media_player'])
         rest = re.search(r'a quarter as long \(at least (\d+) seconds on average\)', setting['description'])

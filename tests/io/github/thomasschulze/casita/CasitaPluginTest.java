@@ -94,6 +94,8 @@ public final class CasitaPluginTest {
         plugin.start(host, settings());
         plugin.stop();
         assert host.calls.equals(STARTED) : "Kiosk Satellite ends the subscriptions itself: " + host.calls;
+        plugin.configure(new HashMap<>());
+        assert host.calls.equals(STARTED) : "a stopped plugin asks nothing more of its old host: " + host.calls;
         Host again = new Host();
         plugin.start(again, settings());
         assert again.calls.equals(STARTED) : again.calls;

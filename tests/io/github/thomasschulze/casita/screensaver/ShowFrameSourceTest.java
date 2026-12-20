@@ -7,6 +7,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Trick;
 import io.github.thomasschulze.casita.animation.Weather;
+import io.github.thomasschulze.casita.screensaver.SurroundingsTest.Told;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -24,6 +25,18 @@ public final class ShowFrameSourceTest {
         System.out.println("ShowFrameSourceTest passed");
     }
 
+    /** The frames of a show in the surroundings {@code told}, at noon and with the default settings. */
+    static ShowFrameSource noonFrames(Told told, int seed) {
+        return new ShowFrameSource(() -> ShowSettings.DEFAULT, told.surroundings, () -> NOON, new ShowAnimator(new Random(seed)));
+    }
+
+    /** Surroundings in which the sun entity says {@code sun}, such as above_horizon, and the others say nothing yet. */
+    static Told told(String sun) {
+        Told told = new Told();
+        told.sun(sun);
+        return told;
+    }
+
     static void appliesChangedSettingsAtOnce() {
         Map<String, Object> onlyFlips = new HashMap<>();
         for (Trick act : Trick.values()) onlyFlips.put(act.settingsKey(), false);
@@ -33,7 +46,7 @@ public final class ShowFrameSourceTest {
         none.put(Trick.FLIP.settingsKey(), false);
 
         ShowSettings[] settings = {ShowSettings.from(onlyFlips)};
-        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], () -> Weather.UNKNOWN, () -> SunPosition.TYPICAL_DAY, () -> false, () -> NOON, new ShowAnimator(new Random(3)));
+        ShowFrameSource frames = new ShowFrameSource(() -> settings[0], told("above_horizon").surroundings, () -> NOON, new ShowAnimator(new Random(3)));
         int flips = 0;
         long ms = 0;
         for (; ms < 60_000; ms += 16) {
@@ -49,19 +62,19 @@ public final class ShowFrameSourceTest {
     }
 
     static void showsTheWeatherAsItChanges() {
-        Weather[] weather = {Weather.UNKNOWN};
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> weather[0], () -> SunPosition.TYPICAL_NIGHT, () -> false, () -> NOON, new ShowAnimator(new Random(4)));
+        Told told = told("below_horizon");
+        ShowFrameSource frames = noonFrames(told, 4);
         assert frames.frameAt(0).weather() == Weather.UNKNOWN;
-        weather[0] = Weather.SNOW;
+        told.weather("snowy");
         assert frames.frameAt(16).weather() == Weather.SNOW : "the next frame shows it";
     }
 
     static void showsTheDaysOrTheNightsSky() {
-        SunPosition[] sun = {SunPosition.TYPICAL_DAY};
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.CLOUDY, () -> sun[0], () -> false, () -> NOON,
-                new ShowAnimator(new Random(4)));
+        Told told = told("above_horizon");
+        told.weather("cloudy");
+        ShowFrameSource frames = noonFrames(told, 4);
         assert frames.frameAt(0).daylight() == Daylight.DAY : "a cloudy morning is still day";
-        sun[0] = SunPosition.TYPICAL_NIGHT;
+        told.sun("below_horizon");
         assert frames.frameAt(16).sun().elevation() < SunPosition.TYPICAL_DAY.elevation() : "from the next frame on the sun sets";
         ShowFrame frame = null;
         for (long ms = 32; ms <= 8000; ms += 16) frame = frames.frameAt(ms);
@@ -70,14 +83,13 @@ public final class ShowFrameSourceTest {
     }
 
     static void dancesWhileTheMusicPlays() {
-        boolean[] music = {false};
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.DEFAULT, () -> Weather.UNKNOWN, () -> SunPosition.TYPICAL_DAY, () -> music[0], () -> NOON,
-                new ShowAnimator(new Random(6)));
+        Told told = told("above_horizon");
+        ShowFrameSource frames = noonFrames(told, 6);
         java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
         long ms = 0;
         for (; ms < 20 * 60_000L; ms += 50) frames.frameAt(ms).trick().ifPresent(played::add);
         assert !played.contains(Trick.DANCE_PARTY) && played.size() > 5 : "no dance party without music: " + played;
-        music[0] = true;
+        told.music("playing");
         // Whatever act was under way ends first.
         for (long end = ms + 20_000; ms < end; ms += 50) frames.frameAt(ms);
         played.clear();
@@ -101,7 +113,9 @@ public final class ShowFrameSourceTest {
     static void sleepsInTheNightHours() {
         int[] minute = {23 * 60};
         Map<String, Object> settings = new HashMap<>();
-        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), () -> Weather.CLEAR_NIGHT, () -> SunPosition.TYPICAL_NIGHT, () -> false, () -> minute[0], new ShowAnimator(new Random(5)));
+        Told told = told("below_horizon");
+        told.weather("clear-night");
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), told.surroundings, () -> minute[0], new ShowAnimator(new Random(5)));
         java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
         float night = sleeping(frames, 0, 30, played);
         assert night > 0.8f : "at 23 o'clock it mostly sleeps: " + night;

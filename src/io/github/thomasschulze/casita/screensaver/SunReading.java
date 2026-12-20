@@ -15,9 +15,9 @@ import java.util.OptionalLong;
  * sun moves on smoothly between Home Assistant's updates, a few minutes apart; the elevation the entity last reported
  * corrects that curve. Immutable.
  */
-public final class SunReading {
+final class SunReading {
     /** Nothing known: no entity, before its first state or when it has none. */
-    public static final SunReading UNKNOWN = new SunReading(Optional.<Daylight>empty(), OptionalDouble.empty(), OptionalLong.empty(),
+    static final SunReading UNKNOWN = new SunReading(Optional.<Daylight>empty(), OptionalDouble.empty(), OptionalLong.empty(),
             Optional.<Boolean>empty(), Optional.<SolarCurve>empty());
     /** The elevation at dawn and at dusk, the bounds of civil twilight, in degrees, as Home Assistant reckons them. */
     static final double CIVIL_TWILIGHT_DEGREES = -6;
@@ -78,7 +78,7 @@ public final class SunReading {
      * only the state; and empty when nothing is known. A course the entity does not tell, with no curve to read it
      * from, counts as setting, as the typical sun's does.
      */
-    public Optional<SunPosition> positionAt(long wallMillis) {
+    Optional<SunPosition> positionAt(long wallMillis) {
         if (curve.isPresent()) {
             SolarCurve day = curve.get();
             double correction = elevation.isPresent() && elevationReadAtMillis.isPresent()
