@@ -64,11 +64,13 @@ With no sky around to show the sunset, the light takes more of the low sky's col
 horizon and down to −6° it goes half of the rest of the way to it. The low sky's color is taken just above the
 horizon, 92 % of the way down the sky, where its gold meets the ember, rose or orange band over it. A red or yellow
 Casita glows in it. A blue one, with hardly any red to light up, would only turn teal, so the low sun lays a soft
-golden sheen on the side facing the light instead: strongest at the top right of the roof and fading along a smooth
-curve to nothing a little past the middle of the house, from the low sky's color lifted halfway to a light honey,
-`#FFE08A`, through a pale rose, so the blue under it turns lilac on the way and never grey or green. A fainter sheen,
+golden sheen on the side facing the light instead: strongest at the top right of the roof and fading along a wide
+curve, flat at the top and flatter still where it starts, so it shows strongly on about a quarter of the house and
+rises out of the blue with no line, gone a little past the middle. Its color is the low sky's lifted halfway to a light
+honey, `#FFE08A`, then a fifth of the way to a warm white, `#FFF8F0`, a pale gold, through a pale rose, so the blue
+under it turns lilac on the way and never grey or green. A fainter sheen,
 as it comes and goes, keeps closer to the top right. It grows from 15° down, is nearly full by 3°, full down to −2°
-and gone by −12°; a rising sun's is at most 85 % as strong and its color peach rather than honey. It lies at most 90 %
+and gone by −12°; a rising sun's is at most 85 % as strong and its color peach rather than honey. It lies at most 85 %
 over the color, in the same fill as the shading, under the face, and it leans, bends and squashes with the house.
 A color takes as much of it as it has little red: the default blue, a navy or a green all of it, a violet about
 half (a blue violet such as `#7A4FD0`; a pink violet, whose red is its brightest channel, as little as a red), and a
