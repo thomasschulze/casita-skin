@@ -19,7 +19,8 @@ def compile_java(sources, classes, classpath=()):
     with tempfile.TemporaryDirectory(prefix='javac-') as folder:
         argfile = Path(folder) / 'sources.txt'
         argfile.write_text(argfile_text(sources), encoding='utf-8')
-        command = [java_tool('javac'), '-encoding', 'UTF-8', '--release', '8']
+        # javac reads the file in its JVM's default charset, which is UTF-8 only from JDK 18 on.
+        command = [java_tool('javac'), '-J-Dfile.encoding=UTF-8', '-encoding', 'UTF-8', '--release', '8']
         if classpath:
             command += ['-cp', os.pathsep.join(map(str, classpath))]
         subprocess.run([*command, '-d', str(classes), f'@{argfile}'], check=True)

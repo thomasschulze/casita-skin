@@ -3,6 +3,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from javac import argfile_text, compile_java
 
@@ -27,6 +28,17 @@ class JavacTests(unittest.TestCase):
             self.assertGreater(len(subprocess.list2cmdline(map(str, files))), WINDOWS_LIMIT)
             compile_java(files, classes)
             self.assertEqual(sorted(path.name for path in classes.iterdir()), sorted(f'{name}.class' for name in names))
+
+    def test_javac_reads_the_file_in_utf8_whatever_its_default_charset(self):
+        # Before JDK 18 javac read the file in the platform's charset, windows-1252 on a German or English Windows.
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.dict('os.environ', {'JAVA_TOOL_OPTIONS': '-Dfile.encoding=COMPAT'}):
+            sources, classes = Path(directory) / 'Jörg', Path(directory) / 'classes'
+            sources.mkdir()
+            classes.mkdir()
+            (sources / 'Umlaut.java').write_text('class Umlaut {}\n', encoding='utf-8')
+            compile_java([sources / 'Umlaut.java'], classes)
+            self.assertTrue((classes / 'Umlaut.class').is_file())
 
 
 if __name__ == '__main__':
