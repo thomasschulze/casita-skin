@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
 
-/** The finest snow far off: two {@link PatchField}s of specks, the farther one slower and paler, drifting on a faint breeze. Immutable. */
+/** The finest snow far off: two {@link PatchField}s of specks, the farther one slower and paler, drifting on a faint breeze. Main thread only. */
 final class SnowDust {
     private static final int SPECKS = 66;
     /** A patch's side as a share of the screen's shorter side, farther and nearer. */

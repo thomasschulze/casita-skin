@@ -13,7 +13,7 @@ final class LeaningFall {
     private static final int X_SALT = 21, START_SALT = 22, PACE_SALT = 23;
 
     private float width, height, lean, gust, cos, sin, x, footX, footY, down, standX, standY, standScale;
-    private double seconds;
+    private double seconds, blownBy;
 
     /** Turns the canvas as things fall that lean {@code lean} to the left for every step down, and up to {@code gust} more or less as the wind pulls. */
     void enter(Painter painter, float width, float height, double seconds, float lean, float gust) {
@@ -22,6 +22,7 @@ final class LeaningFall {
         this.seconds = seconds;
         this.lean = lean;
         this.gust = gust;
+        blownBy = Gusts.blown(seconds);
         double turn = Math.atan(lean + gust * Gusts.at(seconds));
         cos = (float) Math.cos(turn);
         sin = (float) Math.sin(turn);
@@ -60,7 +61,13 @@ final class LeaningFall {
     }
 
     /** How far a thing falling at {@code speed} has blown to the left in the last {@code since} seconds, in {@code speed}'s unit. */
-    double blown(double speed, double since) { return speed * (lean * since + gust * Gusts.blownOver(since, seconds)); }
+    double blown(double speed, double since) { return speed * (lean * since + gust * (float) (blownBy - Gusts.blown(seconds - since))); }
+
+    /** Draws {@code field} falling about {@code pace} screen heights a second, leaning as all here do, and thinned out by {@code sheets} between two {@link RainSheets}. */
+    void drawField(Painter painter, PatchField field, float pace, float sheets, int color) {
+        double speed = pace * height;
+        field.draw(painter, width, height, -blown(speed, seconds), speed * seconds, cos, sin, sheets, seconds, color);
+    }
 
     /** Where the thing is across the screen, 0 (left) to 1. */
     float across() { return x / width; }

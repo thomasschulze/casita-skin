@@ -23,7 +23,7 @@ final class Hail {
     /** The grains far off: a little drop of a shape each, its foot round, in patches. */
     private static final float[] GRAIN = {0.0016f, 0.0078f, 0.0012f, 0.0102f, 0, 0.011f, -0.0012f, 0.0102f, -0.0016f, 0.0078f};
 
-    private final PatchField grains = new PatchField(1.25f, 0.015f, PatchField.patch(63, 90, GRAIN, 0.6f, 1.3f), PatchField.patch(64, 90, GRAIN, 0.6f, 1.3f));
+    private final PatchField grains = new PatchField(1.25f, 90, GRAIN, 0.6f, 1.3f, 63, 2);
     private final LeaningFall falls = new LeaningFall();
 
     /** The hail on {@code layer}'s side of the house, in {@code color}. */
@@ -33,8 +33,7 @@ final class Hail {
         if (layer == Layer.IN_FRONT) {
             for (int i = 0; i < NEAR_STONES; i++) drawStone(painter, seconds, -1 - i, NEAR_PACE, side * Easing.mix(NEAR_SMALLEST, NEAR_LARGEST, Easing.noise(-1 - i, SIZE_SALT)), color);
         } else {
-            double speed = GRAIN_PACE * height;
-            grains.draw(painter, width, height, -falls.blown(speed, seconds), speed * seconds, falls.cos(), falls.sin(), 0, seconds, Colors.fade(color, 0.55f));
+            falls.drawField(painter, grains, GRAIN_PACE, 0, Colors.fade(color, 0.55f));
             for (int i = 0; i < STONES; i++) drawStone(painter, seconds, i, PACE, side * Easing.mix(SMALLEST, LARGEST, Easing.noise(i, SIZE_SALT)), color);
         }
         painter.restore();
@@ -45,7 +44,7 @@ final class Hail {
         float quiver = 1 + QUIVER * Easing.wave(seconds * QUIVERS + Easing.noise(i, QUIVER_SALT), 1);
         falls.standAtThing(painter, full * (1 + QUIVER), full / Tail.UNITS);
         TAIL.draw(painter, Colors.fade(color, TRAIL_STRENGTH));
-        painter.fillBall(0, 0, quiver * Tail.UNITS, 0.45f, -0.6f, color, WeatherPalette.HAIL_SHADE);
+        painter.fillBall(0, 0, quiver * Tail.UNITS, Snow.LIGHT_X, Snow.LIGHT_Y, color, WeatherPalette.HAIL_SHADE);
         if (i < 0) painter.fillCircle(0.34f * Tail.UNITS, -0.4f * Tail.UNITS, 0.24f * Tail.UNITS, WeatherPalette.HAIL_HIGHLIGHT);
     }
 }

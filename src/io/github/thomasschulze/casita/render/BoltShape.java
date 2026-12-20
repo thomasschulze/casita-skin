@@ -40,9 +40,11 @@ final class BoltShape {
         halo = tapered(trunk, HALO * WIDTH * side);
         for (int i = 0; i < BRANCHES; i++) {
             // Forks in the trunk's upper two thirds, to alternating sides, the higher the longer.
-            int at = 3 + (int) ((i + noise(i, FORK_SALT)) * (TRUNK * 0.6f / BRANCHES));
-            float away = (i % 2 == 0 ? 1 : -1) * (noise(1, FORK_SALT) < 0.5f ? 1 : -1), length = (0.3f - 0.045f * i) * (0.7f + 0.6f * noise(i, LENGTH_SALT + 1)) * height;
-            float steep = 0.55f + 0.5f * noise(i, LEAN_SALT + 2);
+            // One draw places the fork and sets the branch's length and steepness with it.
+            float fork = noise(i, FORK_SALT);
+            int at = 3 + (int) ((i + fork) * (TRUNK * 0.6f / BRANCHES));
+            float away = (i % 2 == 0 ? 1 : -1) * (noise(1, FORK_SALT) < 0.5f ? 1 : -1), length = (0.3f - 0.045f * i) * (0.7f + 0.6f * fork) * height;
+            float steep = 0.55f + 0.5f * fork;
             float[] branch = jagged(trunk[2 * at], trunk[2 * at + 1], away * length * (float) Math.cos(steep), length * (float) Math.sin(steep), BRANCH, 200 + 50 * i);
             branches[i] = tapered(branch, BRANCH_WIDTH * side);
         }

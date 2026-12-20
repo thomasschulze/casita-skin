@@ -15,7 +15,7 @@ final class RainSheets {
     static void draw(Painter painter, float width, float height, double seconds, Rainfall rainfall, int color, LeaningFall falls) {
         double passed = seconds * A_SECOND + 0.5;
         passed -= Math.floor(passed);
-        for (int k = 0; k <= Math.ceil(ACROSS) + 1; k++) {
+        for (int k = 0; k <= Math.ceil(ACROSS); k++) {
             float x = (float) ((k - passed) / ACROSS) * width, y = 0.45f * height;
             painter.save();
             painter.translate(x * falls.cos() + y * falls.sin(), y * falls.cos() - x * falls.sin());
@@ -27,7 +27,6 @@ final class RainSheets {
 
     /** How dense the rain is {@code across} the screen, 0 (left) to 1: 1 in a sheet, and thinner by {@code sheets} between two. */
     static float densityAt(double across, double seconds, float sheets) {
-        double wave = 0.5 - 0.5 * Math.cos(2 * Math.PI * (across * ACROSS + seconds * A_SECOND));
-        return 1 - sheets * (1 - (float) wave);
+        return 1 - sheets * (0.5f + 0.5f * (float) Math.cos(2 * Math.PI * (across * ACROSS + seconds * A_SECOND)));
     }
 }

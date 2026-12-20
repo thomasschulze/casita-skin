@@ -346,7 +346,7 @@ public final class ShowSceneTest {
             assert stars(night) == stars(draw(weather(Weather.CLEAR_NIGHT, Daylight.NIGHT, 0, 10))) : w + " at night: the stars";
             assert cornerAlpha(weather(w, Daylight.NIGHT, 0, 10)) > 0 && moons(night) == 1 : w + " at night: the moon in its place";
             WeatherLook byDay = WeatherLook.of(w, SunPosition.TYPICAL_DAY), atNight = WeatherLook.of(w, SunPosition.TYPICAL_NIGHT);
-            assert byDay.tint == WeatherTint.DAY && atNight.tint == WeatherTint.NIGHT && byDay.rainfall == atNight.rainfall && byDay.snow == atNight.snow && byDay.sleet == atNight.sleet
+            assert byDay.tint == WeatherTint.DAY && atNight.tint == WeatherTint.NIGHT && byDay.rainfall == atNight.rainfall && byDay.snow == atNight.snow
                     && byDay.hail == atNight.hail && byDay.fog == atNight.fog && byDay.wind == atNight.wind && byDay.clouds == atNight.clouds
                     : w + " falls and drifts the same by day";
         }

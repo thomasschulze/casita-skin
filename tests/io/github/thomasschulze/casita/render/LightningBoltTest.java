@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Easing;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -20,15 +22,11 @@ public final class LightningBoltTest {
     }
 
     private static Marks sky(float flash, int strike, float width, float height) {
-        Marks marks = new Marks(width, height);
-        new LightningBolt().drawSky(marks, width, height, flash, strike);
-        return marks;
+        return Marks.of((painter, seconds) -> new LightningBolt().drawSky(painter, width, height, flash, strike), 0, width, height);
     }
 
     private static Marks front(float flash, int strike, float width, float height) {
-        Marks marks = new Marks(width, height);
-        new LightningBolt().drawFront(marks, width, height, flash, strike);
-        return marks;
+        return Marks.of((painter, seconds) -> new LightningBolt().drawFront(painter, width, height, flash, strike), 0, width, height);
     }
 
     /** The bolt itself, the first and broadest of its outlines. */
@@ -65,7 +63,7 @@ public final class LightningBoltTest {
             float radius = glow.wide() / 2;
             if (radius < least) continue;
             double out = Math.min(1, Math.hypot(x - glow.x, y - glow.y) / radius);
-            dark *= 1 - glow.alpha() * (1 - out * out * (3 - 2 * out));
+            dark *= 1 - glow.alpha() * (1 - Easing.smooth((float) out));
         }
         return 1 - dark;
     }

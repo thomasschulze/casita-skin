@@ -5,23 +5,39 @@ import io.github.thomasschulze.casita.animation.Easing;
 
 /**
  * A field of fine things far off, such as rain or snow dust: a few patches, each one outline of many specks, side by side
- * over the whole screen and sliding along together. So hundreds of specks cost a few dozen calls. Immutable.
+ * over the whole screen and sliding along together. So hundreds of specks cost a few dozen calls. Main thread only.
  */
 final class PatchField {
     /** A patch's outline spans this many units, about a tablet's pixels, so a painter that makes it an image makes a sharp one. */
     static final float UNITS = 800;
 
-    /** The patches take turns, so no two next to each other are alike. */
-    private final Outline[] patches;
     /** A patch's side as a share of the screen's shorter side. */
     private final float size;
+    /** How many specks a patch holds, a speck's corners as in {@link #patch}, and from how small to how large they are drawn. */
+    private final int specks;
+    private final float[] shape;
+    private final float smallest, largest;
     /** How far specks hang out below their patch, in patches. */
     private final float overhang;
+    /** The patches take turns, so no two next to each other are alike; made on the first draw, as most weathers never need them. */
+    private final Outline[] patches;
+    private final int firstSalt;
 
-    PatchField(float size, float overhang, Outline... patches) {
+    /**
+     * A field of {@code size} with {@code count} patches of {@code specks}, whose patterns the salts from {@code firstSalt} on pick;
+     * {@code shape}, {@code smallest} and {@code largest} as in {@link #patch}.
+     */
+    PatchField(float size, int specks, float[] shape, float smallest, float largest, int firstSalt, int count) {
         this.size = size;
-        this.overhang = overhang;
-        this.patches = patches;
+        this.specks = specks;
+        this.shape = shape;
+        this.smallest = smallest;
+        this.largest = largest;
+        this.firstSalt = firstSalt;
+        patches = new Outline[count];
+        float lowest = 0;
+        for (int k = 1; k < shape.length; k += 2) lowest = Math.max(lowest, shape[k]);
+        overhang = largest * lowest;
     }
 
     /**
@@ -33,15 +49,18 @@ final class PatchField {
         float side = size * Math.min(width, height), unit = side / UNITS, lastX = 0, lastY = 0, lean = Math.abs(sin);
         int firstColumn = (int) Math.floor(-right / side - 1 - lean), lastColumn = (int) Math.floor((width - right) / side + (1 + overhang) * lean);
         int firstRow = (int) Math.floor(-down / side - 1 - overhang - lean), lastRow = (int) Math.floor((height - down) / side + lean);
+        if (patches[0] == null) {
+            for (int k = 0; k < patches.length; k++) patches[k] = patch(firstSalt + k, specks, shape, smallest, largest);
+        }
         painter.save();
         painter.scale(unit, unit);
         for (int column = firstColumn; column <= lastColumn; column++) {
+            int shown = Colors.fade(color, RainSheets.densityAt((column * (double) side + right + side / 2) / width, seconds, sheets));
             for (int row = firstRow; row <= lastRow; row++) {
                 float x = (float) (column * (double) side + right), y = (float) (row * (double) side + down);
                 float turnedX = (x * cos + y * sin) / unit, turnedY = (y * cos - x * sin) / unit;
                 painter.translate(turnedX - lastX, turnedY - lastY);
-                painter.fillOutline(patches[Math.floorMod(column + 2 * row, patches.length)],
-                        Colors.fade(color, RainSheets.densityAt((x + side / 2) / width, seconds, sheets)));
+                painter.fillOutline(patches[Math.floorMod(column + 2 * row, patches.length)], shown);
                 lastX = turnedX;
                 lastY = turnedY;
             }
@@ -57,15 +76,14 @@ final class PatchField {
             dot[2 * k] = radius * (float) Math.cos(Math.PI * k / 4);
             dot[2 * k + 1] = radius * (float) Math.sin(Math.PI * k / 4);
         }
-        float largest = 1.4f;
-        return new PatchField(size, largest * radius, patch(salt, specks, dot, 0.5f, largest), patch(salt + 1, specks, dot, 0.5f, largest));
+        return new PatchField(size, specks, dot, 0.5f, 1.4f, salt, 2);
     }
 
     /**
      * A patch of {@code specks}, spread unevenly but with no large gaps. {@code shape} holds a speck's corners as x, y
      * pairs in patches, around the point it hangs on; each is drawn from {@code smallest} to {@code largest} times that.
      */
-    static Outline patch(int salt, int specks, float[] shape, float smallest, float largest) {
+    private static Outline patch(int salt, int specks, float[] shape, float smallest, float largest) {
         float[] xy = new float[2 * specks], scales = new float[specks];
         for (int i = 0; i < specks; i++) {
             xy[2 * i] = (i + Easing.noise(i, salt)) / specks * UNITS;

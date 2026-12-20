@@ -33,7 +33,7 @@ final class Leaves {
             int i = near ? -1 - k : k;
             float size = side * (near ? NEAR : Easing.mix(SMALLEST, LARGEST, Easing.noise(i, SIZE_SALT))), run = width + 4 * size;
             // The larger, so the nearer, the faster.
-            double trips = Easing.noise(i, START_SALT) + k / (double) (near ? BEFORE : BEHIND) + seconds * size / (0.04 * side) * side / (SECONDS * run);
+            double trips = Easing.noise(i, START_SALT) + k / (double) (near ? BEFORE : BEHIND) + seconds * size / (0.04 * SECONDS * run);
             int trip = (int) Math.floor(trips);
             float along = (float) (trips - trip), lane = Easing.noise(7919 * i + trip, LANE_SALT);
             float swing = 6.28f * (along * run / (0.42f * side) + Easing.noise(i, TUMBLE_SALT)), arc = side * (near ? NEAR_ARC : ARC);

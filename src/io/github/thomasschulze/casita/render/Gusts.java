@@ -17,10 +17,8 @@ final class Gusts {
         return (float) ((Math.sin(LONG * seconds) + SHORT_SHARE * Math.sin(SHORT * seconds)) / (1 + SHORT_SHARE));
     }
 
-    /** How far a wind of {@link #at} has blown in the {@code since} seconds before {@code seconds}, in seconds of a full gust. */
-    static float blownOver(double since, double seconds) { return (float) (blown(seconds) - blown(seconds - since)); }
-
-    private static double blown(double seconds) {
+    /** How far a wind of {@link #at} has blown by {@code seconds}, in seconds of a full gust, from a fixed start: the difference of two is how far it blew between them. */
+    static double blown(double seconds) {
         return -(Math.cos(LONG * seconds) / LONG + SHORT_SHARE * Math.cos(SHORT * seconds) / SHORT) / (1 + SHORT_SHARE);
     }
 }

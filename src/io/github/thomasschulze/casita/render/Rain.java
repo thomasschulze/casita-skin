@@ -27,7 +27,7 @@ final class Rain {
             for (int i = 0; i < rainfall.near; i++) drawNearDrop(painter, side, seconds, rainfall, -1 - i, color);
         } else {
             if (rainfall.sheets > 0.5f) RainSheets.draw(painter, width, height, seconds, rainfall, color, falls);
-            veil.draw(painter, width, height, seconds, rainfall, color, falls);
+            veil.draw(painter, rainfall, color, falls);
             for (int i = 0; i < rainfall.drops; i++) drawDrop(painter, side, seconds, rainfall, i, color);
         }
         painter.restore();

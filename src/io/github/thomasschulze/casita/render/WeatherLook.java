@@ -50,9 +50,8 @@ final class WeatherLook {
     final float cloudPace;
     final int cloudColor;
     final Rainfall rainfall;
-    /** Snow, the wet flakes of sleet in its rain, and hail. */
+    /** Snow and hail. */
     final boolean snow;
-    final boolean sleet;
     final boolean hail;
     final boolean fog;
     final boolean wind;
@@ -67,12 +66,14 @@ final class WeatherLook {
         cloudColor = tint.cloud(b.cloudTone);
         rainfall = b.rainfall;
         snow = b.snow;
-        sleet = b.sleet;
         hail = b.hail;
         fog = b.fog;
         wind = b.wind;
         storm = b.cloudTone == CloudTone.STORM;
     }
+
+    /** Whether wet flakes of snow fall in the rain: sleet is the only weather with its thin rain. */
+    boolean sleet() { return rainfall == Rainfall.THIN; }
 
     /**
      * How {@code weather} looks with the sun at {@code sun}: in the day's colors from {@link
@@ -100,7 +101,6 @@ final class WeatherLook {
         private CloudTone cloudTone = CloudTone.LIGHT;
         private Rainfall rainfall = Rainfall.NONE;
         private boolean snow;
-        private boolean sleet;
         private boolean hail;
         private boolean fog;
         private boolean wind;
@@ -108,7 +108,7 @@ final class WeatherLook {
         Builder skyLight(float amount) { skyLight = amount; return this; }
         Builder clouds(int count, float pace, CloudTone tone) { clouds = count; cloudPace = pace; cloudTone = tone; return this; }
         Builder rain(Rainfall how) { rainfall = how; return this; }
-        Builder sleet() { sleet = true; return rain(Rainfall.THIN); }
+        Builder sleet() { return rain(Rainfall.THIN); }
         Builder snow() { snow = true; return this; }
         Builder hail() { hail = true; return this; }
         Builder fog() { fog = true; return this; }

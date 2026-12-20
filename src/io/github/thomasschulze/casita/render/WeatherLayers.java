@@ -32,7 +32,7 @@ final class WeatherLayers {
         WeatherTint tint = look.tint;
         if (look.rainfall != Rainfall.NONE) rain.draw(painter, width, height, seconds, look.rainfall, layer, tint.rain);
         if (look.snow) snow.draw(painter, width, height, seconds, layer, tint.snow);
-        if (look.sleet) wetFlakes.draw(painter, width, height, seconds, look.rainfall, layer, tint.snow);
+        if (look.sleet()) wetFlakes.draw(painter, width, height, seconds, look.rainfall, layer, tint.snow);
         if (look.hail) hail.draw(painter, width, height, seconds, layer, tint.hail);
         if (look.wind) leaves.draw(painter, width, height, seconds, layer, tint.leafLight);
         if (look.fog) fog.draw(painter, width, height, seconds, layer, tint.fog);

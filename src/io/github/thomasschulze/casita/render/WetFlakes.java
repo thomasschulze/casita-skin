@@ -25,11 +25,10 @@ final class WetFlakes {
     void draw(Painter painter, float width, float height, float seconds, Rainfall rainfall, Layer layer, int color) {
         boolean near = layer == Layer.IN_FRONT;
         float side = Math.min(width, height);
-        int shade = Colors.mix(color, WeatherPalette.SNOW_SHADE, 0.6f);
+        int shade = Snow.shadeOf(color);
         falls.enter(painter, width, height, seconds, rainfall.lean, rainfall.gust);
         if (!near) {
-            double speed = SPECK_PACE * height;
-            specks.draw(painter, width, height, -falls.blown(speed, seconds), speed * seconds, falls.cos(), falls.sin(), 0, seconds, Colors.fade(color, 0.6f));
+            falls.drawField(painter, specks, SPECK_PACE, 0, Colors.fade(color, 0.6f));
         }
         for (int k = 0; k < (near ? NEAR_FLAKES : FLAKES); k++) {
             int i = near ? -1 - k : k;
@@ -40,7 +39,7 @@ final class WetFlakes {
             falls.standAtThing(painter, 1.5f * radius, radius / unit);
             TAIL.draw(painter, Colors.fade(color, 0.26f));
             painter.fillCircle(0.72f * unit * (float) Math.cos(turn), 0.72f * unit * (float) Math.sin(turn), 0.62f * unit, shade);
-            painter.fillBall(0, 0, unit, 0.45f, -0.6f, color, shade);
+            painter.fillBall(0, 0, unit, Snow.LIGHT_X, Snow.LIGHT_Y, color, shade);
         }
         painter.restore();
     }

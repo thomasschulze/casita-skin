@@ -26,7 +26,7 @@ final class WindPath {
 
     /** How far the path runs, how high its wave is and where in the wave it starts; where it curls, 0 for nowhere, and the curl's radius; in shorter sides. */
     private final float length, wave, phase, curlAt, curl;
-    private final Outline[] ribbons = new Outline[STEPS + 1];
+    private final Outline[] ribbons = new Outline[STEPS];
 
     private WindPath(float length, float wave, float phase, float curlAt, float curl) {
         this.length = length;
@@ -70,7 +70,7 @@ final class WindPath {
     }
 
     /** How far around the curl the path is {@code at} its length, 0 before it to 1 after it. */
-    private float around(float at) { return curl == 0 ? 0 : Easing.smooth((at - curlAt) / CURL_SHARE + 0.5f); }
+    private float around(float at) { return Easing.smooth((at - curlAt) / CURL_SHARE + 0.5f); }
 
     private float x(float at) {
         double turn = 2 * Math.PI * around(at);

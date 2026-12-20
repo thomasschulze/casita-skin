@@ -11,13 +11,13 @@ final class SnowCrystal {
 
     private SnowCrystal() {}
 
-    /** Draws a crystal of {@code radius} around {@code cx}, {@code cy}, turned by {@code degrees}. The halo's color sets it off from a light sky and glows in a dark one. */
-    static void draw(Painter painter, float cx, float cy, float radius, float degrees, int color, int haloColor) {
+    /** Draws a crystal of {@code radius} around {@code cx}, {@code cy}, turned by {@code degrees}, in a halo of snow's shade that sets it off from a light sky and glows in a dark one. */
+    static void draw(Painter painter, float cx, float cy, float radius, float degrees, int color) {
         painter.save();
         painter.translate(cx, cy);
         painter.rotate(degrees);
         painter.scale(radius / UNITS, radius / UNITS);
-        painter.fillGlow(0, 0, 1.35f * UNITS, Colors.fade(haloColor, 0.5f));
+        painter.fillGlow(0, 0, 1.35f * UNITS, Colors.fade(WeatherPalette.SNOW_SHADE, 0.5f));
         painter.fillOutline(CRYSTAL, color);
         painter.restore();
     }

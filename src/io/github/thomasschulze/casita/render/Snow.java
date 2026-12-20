@@ -21,7 +21,7 @@ final class Snow {
     private static final float SMALLEST = 0.0036f, LARGEST = 0.0115f, SWAY = 0.022f;
     private static final float NEAR_SMALLEST = 0.013f, NEAR_LARGEST = 0.03f, NEAR_SWAY = 0.034f;
     /** Where the light on the flakes comes from: the sun's and the moon's corner. */
-    private static final float LIGHT_X = 0.45f, LIGHT_Y = -0.6f;
+    static final float LIGHT_X = 0.45f, LIGHT_Y = -0.6f;
 
     private final SnowDust dust = new SnowDust();
     private FaceClearance face;
@@ -32,7 +32,8 @@ final class Snow {
         float side = Math.min(width, height);
         boolean near = layer == Layer.IN_FRONT;
         if (!near) dust.draw(painter, width, height, seconds, color);
-        int shade = Colors.mix(color, WeatherPalette.SNOW_SHADE, 0.6f);
+        int shade = shadeOf(color);
+        float breeze = SnowDust.breeze(seconds) * side;
         for (int i = 0; i < (near ? NEAR_FLAKES : FLAKES); i++) {
             int flake = near ? -1 - i : i;
             float size = Easing.noise(flake, SIZE_SALT), phase = Easing.noise(flake, SWAY_SALT);
@@ -44,7 +45,7 @@ final class Snow {
             // Slower at the ends of its sway and faster through the middle, as a light thing rocks down.
             float swing = (float) (2 * Math.PI * (seconds / (5 + 4 * phase) + phase));
             float y = (float) ((falls - fall) * run) - reach + lift * (float) Math.sin(2 * swing);
-            float home = Easing.noise(flake * 7919 + fall, X_SALT) * width, x = home + sway * ((float) Math.sin(swing) + 0.35f * (float) Math.sin(2.3f * swing + 5 * phase)) + SnowDust.breeze(seconds) * side;
+            float home = Easing.noise(flake * 7919 + fall, X_SALT) * width, x = home + sway * ((float) Math.sin(swing) + 0.35f * (float) Math.sin(2.3f * swing + 5 * phase)) + breeze;
             if (!near) {
                 painter.fillBall(x, y, radius, LIGHT_X, LIGHT_Y, Colors.fade(color, 0.7f + 0.3f * size), Colors.fade(shade, 0.7f + 0.3f * size));
                 continue;
@@ -53,7 +54,10 @@ final class Snow {
             if (i % BLUR_EVERY == 0) {
                 painter.fillGlow(x, y, BLUR * radius, Colors.fade(shade, 0.4f));
                 painter.fillGlow(x, y, 1.15f * radius, Colors.fade(color, 0.75f));
-            } else SnowCrystal.draw(painter, x, y, CRYSTAL * radius, 360 * phase + (phase < 0.5f ? 1 : -1) * 14 * seconds % 360, color, WeatherPalette.SNOW_SHADE);
+            } else SnowCrystal.draw(painter, x, y, CRYSTAL * radius, 360 * phase + (phase < 0.5f ? 1 : -1) * 14 * seconds % 360, color);
         }
     }
+
+    /** The shaded side of a flake in {@code color}. */
+    static int shadeOf(int color) { return Colors.mix(color, WeatherPalette.SNOW_SHADE, 0.6f); }
 }
