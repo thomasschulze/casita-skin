@@ -11,9 +11,12 @@ import io.github.thomasschulze.casita.animation.Easing;
 final class HouseLight {
     /** A warm white, the light of a clear day. */
     static final int WARM_WHITE = 0xFFFFF3DC;
-    /** The soft, cool light of the sky that fills the voice skin's house on its side away from the light. */
+    /** The soft, cool light of the sky that fills the voice skin's house by day on its side away from the light. */
     static final int VOICE_FILL = 0xFF9DB4E0;
-    /** A warm white light from the top right, where the screensaver's sun and moon sit. */
+    /**
+     * The voice skin's light by a clear day (see {@link VoiceLight} for the other hours): a warm white from the top
+     * right, where the screensaver's sun and moon sit.
+     */
     static final HouseLight TOP_RIGHT = toward(1, -1.25f, WARM_WHITE, 0.5f, 1, VOICE_FILL);
 
     private final float towardX, towardY;
@@ -52,9 +55,9 @@ final class HouseLight {
     /** How strong the light is, 0 to 1: how far it shades the body. */
     float strength() { return strength; }
 
-    /** How bright the scene is, 0 to 1: 1 by a clear day and in the voice skin, less by night and under clouds. */
+    /** How bright the scene is, 0 to 1: 1 by a clear day, less by night and under clouds. */
     float exposure() { return exposure; }
 
-    /** The color of the light that fills the house's side away from this one: the top of the sky. */
+    /** The color of the light that fills the house's side away from this one: the sky's. */
     int fill() { return fill; }
 }

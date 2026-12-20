@@ -85,7 +85,7 @@ public final class CasitaRendererTest {
      * its own white. Without a soft light every color is the style's own.
      */
     static void theLightTintsTheLegsAndAccentsButNotTheFace() {
-        HouseLight moon = LightTintTest.moonlight(SkyLight.NIGHT_EXPOSURE);
+        HouseLight moon = LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE);
         Pose pose = Pose.NEUTRAL.toBuilder().legs(Legs.of(1, 1, Foot.AT_REST, Foot.AT_REST)).thoughts(1, 0.25f).build();
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
         CasitaStyle style = CasitaStyle.of(0xFFE94F37);
@@ -578,7 +578,7 @@ public final class CasitaRendererTest {
         }
 
         Recorder fitted = new Recorder();
-        new CasitaRenderer().draw(fitted, Pose.NEUTRAL, CasitaStyle.of(0xFF000000), wide);
+        new CasitaRenderer().draw(fitted, Pose.NEUTRAL, CasitaStyle.of(0xFF000000), wide, HouseLight.TOP_RIGHT);
         assert near(fitted.firstX, wide.centerX()) && near(fitted.firstY, wide.centerY() + CasitaGeometry.FLOOR_Y * wide.houseWidth());
     }
 

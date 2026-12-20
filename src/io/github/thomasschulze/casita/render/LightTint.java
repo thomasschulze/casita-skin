@@ -8,7 +8,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  * of it so the house keeps its own color. As in a renderer, that color is first divided by its own luminance, so it
  * moves the house's hue and leaves its brightness; the scene's brightness ({@link HouseLight#exposure()}) alone dims
  * it, by night and under clouds. The side away from the light leans toward the color the light that fills it gives it
- * ({@link HouseLight#fill()}), the top of the sky. Two caps keep the color a person chose for the house recognizable:
+ * ({@link HouseLight#fill()}), the sky's. Two caps keep the color a person chose for the house recognizable:
  * the light's hue takes no channel below {@link #TINT_FLOOR} of what it was, and the house stays at least
  * {@link #MIN_LUMINANCE} as bright as its own color. Stateless.
  */

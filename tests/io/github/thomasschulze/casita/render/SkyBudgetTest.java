@@ -144,7 +144,7 @@ public final class SkyBudgetTest {
                                 .skyBodyMotion(SkyBodyMotion.of(1, 1)).shootingStar(0.5f).lightning(weather == Weather.STORM ? 1 : 0, 3).build();
                         Meter all = new Meter(width, height), house = new Meter(width, height);
                         scene.draw(all, frame, ShowSceneTest.STYLE, width, height);
-                        new CasitaRenderer().draw(house, frame.pose(), ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(frame.sway()));
+                        new CasitaRenderer().draw(house, frame.pose(), ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(frame.sway()), HouseLight.TOP_RIGHT);
                         int calls = all.calls - house.calls;
                         double cover = all.cover() - house.cover();
                         String where = weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height;

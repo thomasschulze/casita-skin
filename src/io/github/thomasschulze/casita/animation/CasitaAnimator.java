@@ -17,7 +17,7 @@ public final class CasitaAnimator {
      * afresh: it takes its new pose at once and wakes with a hop if the turn begins with listening, whatever phase
      * the last frame before the gap showed.
      */
-    static final long FRESH_START_AFTER_MS = 1000;
+    public static final long FRESH_START_AFTER_MS = 1000;
     private final LevelEnvelope envelope = new LevelEnvelope();
     private final PoseSmoother smoother = new PoseSmoother();
     private final Blinker blinker;

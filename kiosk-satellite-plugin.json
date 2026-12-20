@@ -39,7 +39,7 @@
       "type": "boolean",
       "title": "Soft light",
       "default": true,
-      "description": "A soft light tints Casita's color and shades it lighter toward the light, darker away. In the voice skin a warm white from the top right; in the screensaver the sun or moon in the sky's colors: warmer at sunrise and sunset, darker and cooler at night, softer under clouds, bright at lightning. The color stays recognizable. Off keeps the flat look."
+      "description": "A soft light tints Casita's color and shades it lighter toward the light, darker away. It follows the time of day by the Sun entity: warm white by day, warmer at sunrise and sunset, darker and cooler at night. In the voice skin it comes from the top right; in the screensaver from the sun or moon, softer under clouds, bright at lightning. The color stays recognizable. Off keeps the flat look."
     },
     {
       "key": "saverPause",
@@ -223,7 +223,7 @@
       "domains": [
         "sun"
       ],
-      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows the sun's elevation: night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12, a deeper noon blue from 50. The sun reaches its corner at 30 degrees or a lower noon and moves smoothly. Without it, the sky follows the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
+      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows its elevation: night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12, a deeper noon blue from 50. It also sets the soft light on Casita in the voice skin. Without it, both go by the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
     },
     {
       "key": "musicEntity",
