@@ -8,7 +8,7 @@ import io.github.thomasschulze.casita.render.PlacedFills.Kind;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** A luminous sun with soft, uneven rays, low and orange at the horizon, pale behind clouds. */
+/** A luminous sun with soft, uneven rays, low and orange at the horizon, a warm glow behind clouds. */
 public final class SunTest {
     private static final int[][] SCREENS = {{1280, 800}, {800, 480}, {1920, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280}, {1080, 1920}, {600, 1024}};
     private static final SunPosition LOW = SunPosition.setting(0);
@@ -21,7 +21,10 @@ public final class SunTest {
         theRaysStayOnTheScreen();
         aLowSunIsRedderAndGlowsWider();
         itsGlowSetsWithIt();
-        behindCloudsItIsAPaleDiscWithAHalo();
+        behindCloudsItIsAWarmGlowWithoutAnEdge();
+        underDenseCloudItMeltsIntoThem();
+        itsLightLiesOverTheCloudsBeforeIt();
+        aLowSunBehindCloudsStaysWarm();
         System.out.println("SunTest passed");
     }
 
@@ -29,7 +32,9 @@ public final class SunTest {
 
     private static PlacedFills sun(SunPosition at, SkyBodyMotion motion, float sunlight, float width, float height) {
         PlacedFills painter = new PlacedFills();
-        new Sun().draw(painter, SkyBodyPlace.ofSun(width, height, at), at, motion, width, height, sunlight);
+        SkyBodyPlace place = SkyBodyPlace.ofSun(width, height, at);
+        new Sun().draw(painter, place, at, motion, width, height, sunlight);
+        new Sun().drawThroughClouds(painter, place, at, motion, height, sunlight);
         assert painter.depth == 0 : "every save is restored";
         return painter;
     }
@@ -39,7 +44,7 @@ public final class SunTest {
 
     /** The round glows behind the disc, the widest first. */
     private static List<Fill> halos(PlacedFills sun) {
-        return sun.of(Kind.GLOW).stream().filter(glow -> glow.isRound() && glow.width() > 1.5f * sun.only(Kind.BALL).width()).collect(Collectors.toList());
+        return sun.of(Kind.GLOW).stream().filter(glow -> glow.isRound() && glow.width() > 3 * radius()).sorted((a, b) -> Float.compare(b.width(), a.width())).collect(Collectors.toList());
     }
 
     private static PlacedFills day() { return sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 1); }
@@ -118,21 +123,72 @@ public final class SunTest {
         assert last > 0.4f : "full above the horizon: " + last;
     }
 
-    static void behindCloudsItIsAPaleDiscWithAHalo() {
-        PlacedFills veiled = sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 0.35f), closed = sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 0.2f);
-        Fill disc = veiled.only(Kind.BALL);
-        assert rays(veiled).isEmpty() : "no rays through the clouds";
-        assert red(disc.to) - blue(disc.to) < 60 : "pale, not yellow: " + disc;
-        assert disc.alpha() < 0.8f && disc.alpha() > 0.3f && closed.only(Kind.BALL).alpha() < disc.alpha() : "fainter the thicker the clouds: " + disc;
-        assert !halos(veiled).isEmpty() && !halos(closed).isEmpty() : "with a halo";
+    /** Thin clouds and haze take the sun's rays and its edge, never its warmth: more glow than disc, nothing like the moon. */
+    static void behindCloudsItIsAWarmGlowWithoutAnEdge() {
+        PlacedFills veiled = sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 0.35f);
+        assert rays(veiled).isEmpty() && veiled.of(Kind.BALL).isEmpty() : "no rays and no hard rim: " + veiled.fills;
+        for (Fill glow : veiled.of(Kind.GLOW)) assert red(glow.from) - blue(glow.from) >= 25 : "warm, not cool: " + glow;
+        Fill core = brightest(veiled);
+        assert core.alpha() > 0.9f && core.width() / 2 < 2 * radius() && Colors.luminance(core.from) > 0.9f : "a bright, warm white core: " + core;
+        assert halos(veiled).get(0).width() / 2 > 4 * radius() : "in a wide glow";
         assert sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 0).fills.isEmpty() : "gone behind a closed sky";
-        float last = 1.01f;
+        float lastRays = 1.01f, lastDisc = 1.01f;
         for (float light = 1; light >= 0.05f; light -= 0.05f) {
-            List<Fill> rays = rays(sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, light));
-            float alpha = rays.isEmpty() ? 0 : rays.get(0).alpha();
-            assert alpha <= last && last - alpha < 0.25f : "the rays go smoothly at " + light;
-            last = alpha;
+            PlacedFills at = sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, light);
+            List<Fill> rays = rays(at), disc = at.of(Kind.BALL);
+            float alpha = rays.isEmpty() ? 0 : rays.get(0).alpha(), edge = disc.isEmpty() ? 0 : disc.get(0).alpha();
+            assert alpha <= lastRays && lastRays - alpha < 0.25f : "the rays go smoothly at " + light;
+            assert edge <= lastDisc && lastDisc - edge < 0.3f : "the edge melts smoothly at " + light + ": " + lastDisc + " to " + edge;
+            lastRays = alpha;
+            lastDisc = edge;
         }
+    }
+
+    /** The denser the cloud, the more the disc melts, until only a brighter patch shows where the sun stands. */
+    static void underDenseCloudItMeltsIntoThem() {
+        Fill veiled = brightest(sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 0.35f)), dense = brightest(sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 0.2f));
+        assert dense.alpha() < 0.6f && dense.alpha() < veiled.alpha() - 0.3f : "no disc left: " + dense;
+        for (Fill glow : sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 0.2f).of(Kind.GLOW)) {
+            assert glow.width() / 2 > 2 * radius() : "only a wide, soft patch: " + glow;
+            assert red(glow.from) - blue(glow.from) >= 25 : "and warm: " + glow;
+        }
+    }
+
+    /**
+     * What clouds pass before, the sun's light lies over: the clear sun's hot core, behind thicker ones its bloom and a
+     * sheen of its light. Split so, the clear sun is the same as before, its hot core drawn last.
+     */
+    static void itsLightLiesOverTheCloudsBeforeIt() {
+        for (float light : new float[] {1, 0.8f, 0.35f, 0.2f}) {
+            for (SunPosition at : new SunPosition[] {SunPosition.TYPICAL_DAY, LOW}) {
+                SkyBodyPlace place = SkyBodyPlace.ofSun(1280, 800, at);
+                PlacedFills behind = new PlacedFills(), over = new PlacedFills();
+                new Sun().draw(behind, place, at, SkyBodyMotion.REST, 1280, 800, light);
+                new Sun().drawThroughClouds(over, place, at, SkyBodyMotion.REST, 800, light);
+                Fill sheen = brightest(over);
+                assert sheen.kind == Kind.GLOW && near(sheen.x(), place.centerX()) && near(sheen.y(), place.centerY()) && sheen.width() / 2 > place.radius()
+                        : "over the clouds, a glow round the sun wider than its disc at " + light + ": " + sheen;
+                Fill last = over.fills.get(over.fills.size() - 1);
+                assert last.width() / 2 > place.radius() && last.width() / 2 < 4 * place.radius() : "its hot core or sheen last, over all else: " + last;
+                if (light >= 0.8f) {
+                    assert over.fills.size() == 1 && !behind.of(Kind.BALL).isEmpty() : "the clear sun's disc and bloom behind the clouds, only its core over them";
+                } else {
+                    assert halos(over).get(0).width() / 2 > 4 * radius() && halos(behind).stream().noneMatch(glow -> glow.width() / 2 > 4 * radius()) : "behind them, its bloom over them";
+                }
+            }
+        }
+    }
+
+    static void aLowSunBehindCloudsStaysWarm() {
+        Fill high = brightest(sun(SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 0.35f));
+        for (Fill glow : sun(SunPosition.setting(2), SkyBodyMotion.REST, 0.35f).of(Kind.GLOW)) {
+            assert green(glow.from) < green(high.from) - 10 && blue(glow.from) < blue(high.from) - 30 : "golden, as the clear low sun: " + glow;
+        }
+    }
+
+    /** The strongest glow round the sun. */
+    private static Fill brightest(PlacedFills sun) {
+        return sun.of(Kind.GLOW).stream().filter(Fill::isRound).max((a, b) -> Float.compare(a.alpha(), b.alpha())).get();
     }
 
     private static float radius() { return SkyBodyPlace.RADIUS * 800; }

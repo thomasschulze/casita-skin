@@ -6,11 +6,13 @@ final class SunPalette {
     /** The disc, from its hot core to its rim. */
     static final int CORE = 0xFFFFFBE3, RIM = 0xFFFFD24F;
     static final int LOW_CORE = 0xFFFFF0B6, LOW_RIM = 0xFFFF8C38;
-    static final int VEILED_CORE = 0xFFFFFDF6, VEILED_RIM = 0xFFF2EADC;
+    /** Behind clouds: the soft core, by day and low. */
+    static final int VEILED_CORE = 0xFFFFF7E0, LOW_VEILED_CORE = 0xFFFFE6B0;
     /** The light around it: the tight corona and the wide bloom. */
     static final int CORONA = 0xFFFFF9E2, BLOOM = 0xFFFFFCF0;
     static final int LOW_CORONA = 0xFFFFB656, LOW_BLOOM = 0xFFFF9C4E;
-    static final int VEILED_GLOW = 0xFFFFFAEE;
+    /** Behind clouds: the light around it, by day and low. */
+    static final int VEILED_GLOW = 0xFFFFE9B8, LOW_VEILED_GLOW = 0xFFFFB86A;
     /** The rays. */
     static final int RAY = 0xFFFFE58A, LOW_RAY = 0xFFFFDC8C;
 

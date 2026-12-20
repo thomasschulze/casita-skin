@@ -99,7 +99,9 @@ final class Clouds {
             painter.translate(x + facing * lobe.middle * size, y);
             painter.scale(facing * scale * swell, scale * swell);
             if (i == 0 && rimmed) lobe.rim(painter, dx, dy, light.rim(depth, down));
-            lobe.fill(painter, dx, dy, i == 0 ? light.crown(depth, down) : light.billow(depth, down), shade);
+            // About the billow's middle.
+            float nearSun = light.nearSun(x + facing * lobe.middle * size, y - 0.3f * size, lobe.half * size);
+            lobe.fill(painter, dx, dy, i == 0 ? light.crown(depth, down, nearSun) : light.billow(depth, down, nearSun), shade);
             // The far ones are too small and pale for it to show.
             if (i == 0 && depth > 0) lobe.gleam(painter, dx, dy, light.gleam(depth, down));
             painter.restore();
