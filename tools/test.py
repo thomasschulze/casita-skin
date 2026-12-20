@@ -47,6 +47,8 @@ tests = [
     'io.github.thomasschulze.casita.render.BentAxisTest',
     'io.github.thomasschulze.casita.render.WallBulgeTest',
     'io.github.thomasschulze.casita.render.SkyLightTest',
+    'io.github.thomasschulze.casita.render.VoiceLightTest',
+    'io.github.thomasschulze.casita.render.VoiceHouseTest',
     'io.github.thomasschulze.casita.render.ShowSceneTest',
     'io.github.thomasschulze.casita.render.PanelClearanceTest',
     'io.github.thomasschulze.casita.screensaver.ShowScreensaverTest',

@@ -35,6 +35,7 @@ light that fills it, in daylight the blue of the sky (see `docs/research/shading
   voice skin's `TOP_RIGHT` names its own; the four-argument `HouseLight.toward` is neutral, exposure 1 and a white fill
   that leaves the far side the lit color.
 - The rim is laid over the tinted color, so its blend toward the light's color starts from what the house shows.
+- ADR 0010 later let the voice skin's light follow the time of day; its values above are now those of a clear day.
 - ADR 0009 later removed the rim altogether: with the body tinted and shaded, the rim only doubled the light.
 
 ## Considered options

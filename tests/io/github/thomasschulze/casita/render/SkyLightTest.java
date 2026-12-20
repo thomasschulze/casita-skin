@@ -29,8 +29,8 @@ public final class SkyLightTest {
         HouseLight noon = light(SunPosition.TYPICAL_DAY, 1, 0), sunset = light(SunPosition.setting(1), 1, 0), night = light(SunPosition.TYPICAL_NIGHT, 1, 0);
         assert noon.color() == HouseLight.WARM_WHITE : "a warm white by day";
         assert warmth(sunset.color()) > warmth(noon.color()) + 30 : "warmer at sunset: " + Integer.toHexString(sunset.color());
-        assert night.color() == SkyLight.MOONLIGHT && night.strength() < noon.strength() : "pale moonlight, fainter";
-        assert noon.strength() == SkyLight.DAY_STRENGTH && night.strength() == SkyLight.NIGHT_STRENGTH;
+        assert night.color() == HourLight.MOONLIGHT && night.strength() < noon.strength() : "pale moonlight, fainter";
+        assert noon.strength() == HourLight.DAY_STRENGTH && night.strength() == HourLight.NIGHT_STRENGTH;
     }
 
     static void cloudsSoftenItAndLightningBrightensIt() {
@@ -42,15 +42,15 @@ public final class SkyLightTest {
 
     static void itDimsByNightAndUnderCloudsAndTheSkyFillsTheShadow() {
         assert light(SunPosition.TYPICAL_DAY, 1, 0).exposure() == 1 : "full by a clear day";
-        assert Math.abs(light(SunPosition.TYPICAL_NIGHT, 1, 0).exposure() - SkyLight.NIGHT_EXPOSURE) < 1e-6f : "dimmer by night";
+        assert Math.abs(light(SunPosition.TYPICAL_NIGHT, 1, 0).exposure() - HourLight.NIGHT_EXPOSURE) < 1e-6f : "dimmer by night";
         float overcastNight = light(SunPosition.TYPICAL_NIGHT, 0, 0).exposure();
-        assert Math.abs(overcastNight - SkyLight.NIGHT_EXPOSURE * SkyLight.OVERCAST_EXPOSURE) < 1e-6f : "dimmer still under clouds: " + overcastNight;
+        assert Math.abs(overcastNight - HourLight.NIGHT_EXPOSURE * SkyLight.OVERCAST_EXPOSURE) < 1e-6f : "dimmer still under clouds: " + overcastNight;
         HouseLight flash = light(SunPosition.TYPICAL_NIGHT, 0, 1);
         assert flash.exposure() == 1 && flash.fill() == 0xFFFFFFFF : "a flash lights it fully";
         for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(1), SunPosition.TYPICAL_NIGHT}) {
             assert light(sun, 0.7f, 0).fill() == SkyGradient.at(sun, 0.7f).top() : "the shadow side takes the top of the sky";
         }
-        assert SkyLight.NIGHT_EXPOSURE < SkyLight.OVERCAST_EXPOSURE && SkyLight.OVERCAST_EXPOSURE < 1;
+        assert HourLight.NIGHT_EXPOSURE < SkyLight.OVERCAST_EXPOSURE && SkyLight.OVERCAST_EXPOSURE < 1;
     }
 
     /** On a landscape or portrait screen, a house in any place, even on the sun's disc, gets a light, at any hour. */
@@ -77,5 +77,5 @@ public final class SkyLightTest {
     }
 
     /** Red minus blue: how warm a color is. */
-    private static int warmth(int argb) { return ((argb >> 16) & 0xFF) - (argb & 0xFF); }
+    static int warmth(int argb) { return ((argb >> 16) & 0xFF) - (argb & 0xFF); }
 }

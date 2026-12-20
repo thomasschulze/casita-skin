@@ -6,7 +6,7 @@ import me.jxl.kiosk.plugins.PluginHost;
 
 /**
  * Follows Home Assistant's sun entity, sun.sun unless the user chose another or none, through Kiosk Satellite's entity
- * events and keeps what it says for the screensaver's sky (see {@link SunReading}): whether the sun is up, its
+ * events and keeps what it says for the screensaver's sky and the voice skin's light (see {@link SunReading}): whether the sun is up, its
  * elevation and the day's times of dawn, sunrise, noon, sunset, dusk and midnight. It reads that one entity's state
  * and attributes and nothing else. Its calls come on the plugin's worker; {@link #current()} may be read from any thread.
  */
@@ -18,7 +18,7 @@ public final class SunFeed {
     private static final EntityChoice CHOICE = new EntityChoice(ENTITY_KEY, "sun", DEFAULT_ENTITY_ID);
 
     private final EntityFeed<SunReading> feed = new EntityFeed<>(CHOICE, SunReading::of, SunReading.UNKNOWN,
-            "This Kiosk Satellite cannot follow the sun entity, so the screensaver tells day from night by the weather or the clock.");
+            "This Kiosk Satellite cannot follow the sun entity, so the screensaver and the voice skin's light tell day from night by the weather or the clock.");
 
     /** What the sun entity last said; {@link SunReading#UNKNOWN} with no entity, before its first state or when it has none. */
     public SunReading current() { return feed.current(); }

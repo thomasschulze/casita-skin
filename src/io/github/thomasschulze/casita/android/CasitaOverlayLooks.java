@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.android;
 
 import android.content.Context;
 import android.view.View;
-import io.github.thomasschulze.casita.render.CasitaRenderer;
+import io.github.thomasschulze.casita.render.VoiceHouse;
 import io.github.thomasschulze.casita.skin.LiveSkinState;
 import io.github.thomasschulze.casita.skin.Look;
 import io.github.thomasschulze.casita.skin.OverlayLooks;
@@ -24,7 +24,7 @@ public final class CasitaOverlayLooks implements OverlayLooks {
 
     private final LiveSkinState state;
     private final SkinFrameSource frames;
-    private final CasitaRenderer renderer = new CasitaRenderer();
+    private final VoiceHouse house = new VoiceHouse();
 
     public CasitaOverlayLooks(LiveSkinState state, SkinFrameSource frames) {
         this.state = state;
@@ -44,7 +44,7 @@ public final class CasitaOverlayLooks implements OverlayLooks {
     @Override public OverlayFactory factory(Look look, boolean opaque) {
         return new OverlayFactory() {
             @Override public View create(Context context, KsTheme theme) {
-                return new CasitaSkinView(context, theme, look, opaque, state, frames, renderer);
+                return new CasitaSkinView(context, theme, look, opaque, state, frames, house);
             }
 
             @Override public void onThemeChanged(View view, KsTheme theme) {

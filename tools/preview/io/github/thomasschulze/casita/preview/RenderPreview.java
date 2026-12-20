@@ -18,10 +18,12 @@ import io.github.thomasschulze.casita.render.CasitaStyle;
 import io.github.thomasschulze.casita.render.FigureFit;
 import io.github.thomasschulze.casita.render.ShowScene;
 import io.github.thomasschulze.casita.render.SkinPalette;
+import io.github.thomasschulze.casita.render.VoiceHouse;
 import java.awt.Color;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -36,7 +38,7 @@ import java.util.function.Predicate;
 import javax.imageio.ImageIO;
 
 /**
- * Renders the skin off the kiosk: a contact sheet of every phase, an animation's frames, the skin picker thumbnail
+ * Renders the skin off the kiosk: a contact sheet of every phase, a sheet of its light by the hour, an animation's frames, the skin picker thumbnail
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of the
  * sun and the moon moving, a sheet of the sky through the sun's states from night to noon and back, the frames of a
  * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Trick},
@@ -48,8 +50,11 @@ public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
     /** The house as users see it by default: its own blue, with the soft light on. */
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
+    /** The docked card's corner radius, as CasitaSkinView has it. */
+    private static final float CARD_RADIUS = 28;
     /** The flat house, the original look, for the plugin icon. */
     private static final CasitaStyle FLAT_STYLE = STYLE.withSoftLight(false);
+    private static final VoiceHouse VOICE = new VoiceHouse();
     private static final ShowScene SHOW = new ShowScene();
     /** The screensaver's seed for the GIF, its rests and the acts it plays, and how many acts the GIF shows. */
     private static final long SHOW_SEED = 7;
@@ -65,6 +70,7 @@ public final class RenderPreview {
         new File(previews, "frames").mkdirs();
         writeFrames(new File(previews, "frames"));
         writeSheet(new File(previews, "casita-sheet.png"));
+        writeVoiceLightSheet(new File(previews, "voice-light.png"));
         ImageIO.write(thumbnail(), "png", new File(previews, "skin.png"));
         ImageIO.write(icon(), "png", new File(assets, "icon.png"));
         new File(previews, "screensaver-frames").mkdirs();
@@ -389,6 +395,36 @@ public final class RenderPreview {
         ImageIO.write(sheet, "png", file);
     }
 
+    /** The house's colors the voice light sheet shows: the default blue, a red and a yellow. */
+    private static final int[] LIT_COLORS = {CasitaStyle.DEFAULT_BODY_COLOR, 0xFFE94F37, 0xFFF4C430};
+
+    /**
+     * The voice skin by the hour, a column for each of {@link #SUN_STATES}, as the screensaver's sun sheet has them. For
+     * the default blue, a red and a yellow in turn a row on the dark backdrop, one on the light backdrop and one docked,
+     * its card dark in the left half of the columns' cells and light in the right.
+     */
+    private static void writeVoiceLightSheet(File file) throws IOException {
+        int width = 240, height = 150, card = 112;
+        BufferedImage sheet = new BufferedImage(width * SUN_STATES.length, 3 * height * LIT_COLORS.length, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = sheet.createGraphics();
+        int y = 0;
+        for (int color : LIT_COLORS) {
+            CasitaStyle style = CasitaStyle.of(color).withSoftLight(true);
+            for (int column = 0; column < SUN_STATES.length; column++) {
+                SunPosition sun = SUN_STATES[column];
+                int x = column * width;
+                for (int i = 0; i < 2; i++) {
+                    boolean dark = i == 0;
+                    g.drawImage(screen(width, height, Pose.NEUTRAL, style, dark, sun), x, y + i * height, null);
+                    g.drawImage(docked(card, style, dark, sun), x + i * width / 2 + (width / 2 - card) / 2, y + 2 * height + (height - card) / 2, null);
+                }
+            }
+            y += 3 * height;
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", file);
+    }
+
     /** 640 by 400, the full screen look while it answers. */
     private static BufferedImage thumbnail() {
         CasitaAnimator animator = new CasitaAnimator(new Random(11));
@@ -406,8 +442,13 @@ public final class RenderPreview {
         return image;
     }
 
-    /** The full screen look: the backdrop and the figure with Voice Only's padding, as the kiosk draws it. */
+    /** The full screen look by a clear day, in the default blue. */
     private static BufferedImage screen(int width, int height, Pose pose, boolean dark) {
+        return screen(width, height, pose, STYLE, dark, SunPosition.TYPICAL_DAY);
+    }
+
+    /** The full screen look: the backdrop and the figure with Voice Only's padding, as the kiosk draws it. */
+    private static BufferedImage screen(int width, int height, Pose pose, CasitaStyle style, boolean dark, SunPosition sun) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
         if (dark) {
@@ -416,7 +457,21 @@ public final class RenderPreview {
             g.setPaint(new GradientPaint(0, 0, new Color(SkinPalette.LIGHT_BACKDROP_TOP, true), 0, height, new Color(SkinPalette.LIGHT_BACKDROP_BOTTOM, true)));
         }
         g.fillRect(0, 0, width, height);
-        RENDERER.draw(new Java2DPainter(g), pose, STYLE, FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING));
+        VOICE.draw(new Java2DPainter(g), pose, style, FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING), sun);
+        g.dispose();
+        return image;
+    }
+
+    /** The docked look: the card, {@code size} square, and the resting house in it, as the kiosk draws it. */
+    private static BufferedImage docked(int size, CasitaStyle style, boolean dark, SunPosition sun) {
+        BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = graphics(image);
+        RoundRectangle2D card = new RoundRectangle2D.Float(0.5f, 0.5f, size - 1, size - 1, 2 * CARD_RADIUS, 2 * CARD_RADIUS);
+        g.setColor(new Color(dark ? SkinPalette.DARK_CARD : SkinPalette.LIGHT_CARD, true));
+        g.fill(card);
+        g.setColor(new Color(dark ? SkinPalette.DARK_CARD_EDGE : SkinPalette.LIGHT_CARD_EDGE, true));
+        g.draw(card);
+        VOICE.draw(new Java2DPainter(g), Pose.NEUTRAL, style, FigureFit.within(0, 0, size, size, FigureFit.DOCKED_PADDING), sun);
         g.dispose();
         return image;
     }
