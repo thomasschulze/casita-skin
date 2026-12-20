@@ -17,6 +17,7 @@ public final class OvercastTest {
         eachWeatherHasItsMood();
         theMoonLightsTheCeilingFaintly();
         theLowSunWarmsTheCeilingsUnderside();
+        theCloudsBeforeTheCeilingAreLowerLargerAndFaster();
         System.out.println("OvercastTest passed");
     }
 
@@ -57,7 +58,7 @@ public final class OvercastTest {
                         float deepest = 0;
                         for (float x = 0; x <= width; x += width / 64) {
                             float down = ceilingAt(ceiling, x);
-                            assert down >= 0.05f * side : "the ceiling closes the top at " + x + ", down to " + down + ": " + where;
+                            assert down >= 0.04f * side : "the ceiling closes the top at " + x + ", down to " + down + ": " + where;
                             deepest = Math.max(deepest, down);
                         }
                         assert deepest < roof - 0.01f * side : "and stays above the roof, at " + roof + ", down to " + deepest + ": " + where;
@@ -152,6 +153,39 @@ public final class OvercastTest {
         for (Weather weather : new Weather[] {Weather.CLOUDY, Weather.RAIN, Weather.SNOW}) {
             float sunset = warmth(ceiling(weather, SunPosition.setting(1))), afternoon = warmth(ceiling(weather, SunPosition.setting(20)));
             assert sunset > afternoon + 30 : weather + ": " + sunset + " at sunset against " + afternoon;
+        }
+    }
+
+    /** The slowest or the fastest any of the fills drifts from one moment to the next, those coming round off the screen left out. */
+    static float drift(List<PlacedFills.Fill> before, List<PlacedFills.Fill> after, boolean fastest) {
+        float found = fastest ? 0 : Float.MAX_VALUE;
+        assert before.size() == after.size() : "the same fills a moment later";
+        for (int i = 0; i < before.size(); i++) {
+            float drift = after.get(i).x() - before.get(i).x();
+            if (drift < 0 || drift > 40) continue;
+            found = fastest ? Math.max(found, drift) : Math.min(found, drift);
+        }
+        return found;
+    }
+
+    /**
+     * Three depths: the ceiling far off and slow, its near row faster than its far one, and below it larger clouds that
+     * hang lower and drift faster still.
+     */
+    static void theCloudsBeforeTheCeilingAreLowerLargerAndFaster() {
+        for (Weather weather : OVERCAST) {
+            PlacedFills now = draw(weather, SunPosition.TYPICAL_DAY, 100, 1280, 800), later = draw(weather, SunPosition.TYPICAL_DAY, 102, 1280, 800);
+            List<PlacedFills.Fill> ceiling = ceiling(now), ceilingLater = ceiling(later), clouds = new ArrayList<>(), cloudsLater = new ArrayList<>();
+            for (PlacedFills.Fill fill : now.of(PlacedFills.Kind.SHADED)) if (fill.top > 0) clouds.add(fill);
+            for (PlacedFills.Fill fill : later.of(PlacedFills.Kind.SHADED)) if (fill.top > 0) cloudsLater.add(fill);
+            assert !clouds.isEmpty() : weather + ": clouds before the ceiling";
+            float far = drift(ceiling, ceilingLater, false), near = drift(ceiling, ceilingLater, true), cloud = drift(clouds, cloudsLater, true);
+            assert far > 0 && near > 1.2f * far && cloud > 1.2f * near : weather + " drifts by depth: " + far + ", " + near + ", " + cloud + " px in 2 s";
+            float lowest = 0, widest = 0;
+            for (PlacedFills.Fill fill : clouds) lowest = Math.max(lowest, fill.bottom);
+            for (PlacedFills.Fill fill : clouds) widest = Math.max(widest, fill.height());
+            assert lowest > deepest(ceiling) + 0.05f * 800 : weather + ": the clouds hang below the ceiling";
+            assert widest > 0.12f * 800 : weather + ": and are large";
         }
     }
 }

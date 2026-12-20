@@ -5,10 +5,10 @@ import io.github.thomasschulze.casita.animation.Easing;
 
 /**
  * Rounded, shaded clouds drifting slowly across the sky at three depths and coming round again off the screen: the far
- * ones small, pale and slow. In fair weather a few of them leave the sky open; under an overcast sky they hang large
- * and low from the top, and in a storm thunderheads tower up behind them. Each floats up and down a little and its
- * billows swell and settle, each at a pace of its own. They are opaque, lit by the frame's {@link CloudLight}. The same
- * clouds every time. Immutable.
+ * ones small, pale and slow. In fair weather a few of them leave the sky open; an overcast sky closes with a ceiling
+ * ({@link CloudDeck}), below which a few larger clouds hang lower, darker and faster, and in a storm thunderheads tower
+ * up into it. Each floats up and down a little and its billows swell and settle, each at a pace of its own. They are
+ * opaque, lit by the frame's {@link CloudLight}. The same clouds every time. Immutable.
  */
 final class Clouds {
     /** One cloud's place: where it starts on its track, its base's height and its size as shares of the screen and of its shorter side. */
@@ -49,9 +49,9 @@ final class Clouds {
     };
     /** A storm's: thunderheads towering up into a low, dark ceiling, and heavy clouds before it. */
     private static final Place[] STORM = {
-        new Place(CloudShape.TOWER, 1, 1, 0.12f, 0.16f, 0.2f),
-        new Place(CloudShape.HEAP, 2, -1, 0.44f, 0.12f, 0.30f),
-        new Place(CloudShape.TOWER, 1, -1, 0.70f, 0.13f, 0.18f),
+        new Place(CloudShape.TOWER, 1, 1, 0.12f, 0.17f, 0.19f),
+        new Place(CloudShape.HEAP, 2, -1, 0.44f, 0.16f, 0.30f),
+        new Place(CloudShape.TOWER, 1, -1, 0.70f, 0.15f, 0.17f),
         new Place(CloudShape.LONG, 2, 1, 0.90f, 0.06f, 0.30f),
     };
     /** The most clouds a fair, an overcast and a stormy sky has. */

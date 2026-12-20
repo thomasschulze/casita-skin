@@ -39,21 +39,23 @@ final class CloudDeck {
 
     /** The far row first. A mound is its middle, how far down it hangs and half its width, in the deck's heights. */
     private static final Row[] ROWS = {
-        new Row(4.0f, 240, 0.95f, 1,
+        new Row(4.0f, 420, 0.95f, 1,
                 CloudLobe.mounds(0.8f, 0.86f, 1.1f, 2.4f, 0.74f, 0.9f, 3.8f, 0.9f, 1.0f),
                 CloudLobe.mounds(0.7f, 0.78f, 0.9f, 2.2f, 0.92f, 1.2f, 3.8f, 0.7f, 0.9f),
                 CloudLobe.mounds(0.9f, 0.84f, 1.2f, 2.6f, 0.68f, 0.8f, 3.9f, 0.88f, 1.0f)),
-        new Row(3.6f, 160, 0.85f, 0.5f,
+        new Row(3.6f, 300, 0.85f, 0.5f,
                 CloudLobe.mounds(0.7f, 0.75f, 1.0f, 2.0f, 0.52f, 0.7f, 3.3f, 0.86f, 1.1f),
                 CloudLobe.mounds(0.8f, 0.62f, 0.9f, 2.3f, 0.82f, 1.2f, 3.6f, 0.5f, 0.6f),
                 CloudLobe.mounds(0.6f, 0.55f, 0.7f, 1.8f, 0.8f, 1.0f, 3.3f, 0.66f, 1.0f)),
-        new Row(4.6f, 110, 0.7f, 0,
+        new Row(4.6f, 210, 0.7f, 0,
                 CloudLobe.mounds(1.0f, 1.0f, 1.3f, 2.5f, 0.7f, 0.7f),
                 CloudLobe.mounds(0.9f, 0.75f, 0.9f, 2.3f, 1.05f, 1.2f),
                 CloudLobe.mounds(1.2f, 0.9f, 1.4f)),
     };
     /** How much of the glow of the sky low down lies on the deck's lit side, and in a storm. */
     private static final float HORIZON_GLOW = 0.5f, STORM_GLOW = 0.15f;
+    /** How much of its light a storm's deck catches, as it hangs heavier and darker. */
+    private static final float STORM_LIGHT = 0.55f;
     /** How flat the billows hang: their height against their width. */
     private static final float FLAT = 0.7f;
     /** How far above the top edge the billows hang from, in the deck's heights. */
@@ -68,7 +70,7 @@ final class CloudDeck {
         float unit = look.ceiling * Math.min(width, height), across = unit / FLAT, scale = across / CloudLobe.DRAWN;
         // Lit by the clouds' lit side and the glow of the sky low down, which warms it at sunset; a storm's keeps its cold.
         int shade = light.shade(1, 0), airy = light.shade(0, 0);
-        float glow = look.storm ? STORM_GLOW : HORIZON_GLOW;
+        float glow = look.storm ? STORM_GLOW : HORIZON_GLOW, lightness = look.storm ? STORM_LIGHT : 1;
         for (int r = 0; r < ROWS.length; r++) {
             Row row = ROWS[r];
             float spacing = row.spacing * across, reach = row.reach() * across;
@@ -86,7 +88,7 @@ final class CloudDeck {
                 float x = Easing.fraction((i * spacing + drift) / track) * track - reach;
                 CloudLobe shape = row.shapes[i % row.shapes.length];
                 // Brighter and warmer where the sun stands behind it.
-                int tip = Colors.mix(shade, light.underside(glow, light.nearSun(x, unit / 2, shape.half * across)), row.tip);
+                int tip = Colors.mix(shade, light.underside(glow, light.nearSun(x, unit / 2, shape.half * across)), lightness * row.tip);
                 painter.translate((x - at) / scale, 0);
                 at = x;
                 shape.fillDown(painter, tip, top);
