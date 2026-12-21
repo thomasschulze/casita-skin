@@ -12,6 +12,10 @@ public final class BentAxisTest {
         bendsTheTopTowardItsTurn();
         keepsTheAreaAtEveryBend();
         theLocalFrameTurnsWithTheBodyAndStaysUpright();
+        aBodyWithoutCounterBendIsTheEvenCurveToTheBit();
+        theCounterBendCurvesTheBodyIntoAnS();
+        anUnevenSpineIsAsLongAndRunsWhereItsTurnsTakeIt();
+        keepsTheAreaAtEveryCounterBend();
         System.out.println("BentAxisTest passed");
     }
 
@@ -50,6 +54,59 @@ public final class BentAxisTest {
         for (float bend = -40; bend <= 40; bend += 1) {
             float area = area(CasitaGeometry.HOUSE_POINTS, new BentAxis(bend));
             assert Math.abs(area / rest - 1) < 1e-3f : "area at " + bend + "°: " + area / rest;
+        }
+    }
+
+    static void aBodyWithoutCounterBendIsTheEvenCurveToTheBit() {
+        for (float bend = -20; bend <= 20; bend += 2.5f) {
+            BentAxis even = new BentAxis(bend), same = new BentAxis(bend, 0);
+            assert even.straight() == same.straight();
+            for (float y = TIP; y <= FLOOR; y += 0.05f) {
+                assert even.x(0.3f, y) == same.x(0.3f, y) && even.y(0.3f, y) == same.y(0.3f, y) && even.turnDegrees(y) == same.turnDegrees(y);
+            }
+        }
+    }
+
+    /** Upright at the floor and at the tip, turned a quarter of the counter bend half way up. */
+    static void theCounterBendCurvesTheBodyIntoAnS() {
+        BentAxis s = new BentAxis(0, 20);
+        assert !s.straight();
+        assert s.turnDegrees(FLOOR) == 0 && Math.abs(s.turnDegrees(TIP)) < 1e-4f && Math.abs(s.turnDegrees((FLOOR + TIP) / 2) - 5) < 1e-4f;
+        assert s.x(0, TIP) > 0.04f && Math.abs(new BentAxis(0, -20).x(0, TIP) + s.x(0, TIP)) < 1e-6f : "carried to the side it curves to first: " + s.x(0, TIP);
+        BentAxis both = new BentAxis(12, 8);
+        assert Math.abs(both.turnDegrees(TIP) - 12) < 1e-4f && Math.abs(both.turnDegrees((FLOOR + TIP) / 2) - 8) < 1e-4f : "added to a bend";
+        for (float x = -0.5f; x <= 0.5f; x += 0.05f) {
+            assert Math.abs(both.x(x, FLOOR) - x) < 1e-6f && Math.abs(both.y(x, FLOOR) - FLOOR) < 1e-6f : "floor at " + x;
+        }
+    }
+
+    /** Against a spine walked in 4000 small steps, each the way the body turns there, also above the tip, where glints and steam ride. */
+    static void anUnevenSpineIsAsLongAndRunsWhereItsTurnsTakeIt() {
+        float length = FLOOR - TIP;
+        for (float bend : new float[] {-20, 0, 7, 20}) {
+            for (float counterBend : new float[] {-20, -3, 20}) {
+                BentAxis axis = new BentAxis(bend, counterBend);
+                double x = 0, up = 0, step = 1.2 * length / 4000;
+                for (int i = 1; i <= 4000; i++) {
+                    double turn = Math.toRadians(axis.turnDegrees((float) (FLOOR - (i - 0.5) * step)));
+                    x += Math.sin(turn) * step;
+                    up += Math.cos(turn) * step;
+                    if (i % 400 != 0) continue;
+                    float y = (float) (FLOOR - i * step);
+                    assert Math.abs(axis.x(0, y) - x) < 1e-5 && Math.abs(FLOOR - axis.y(0, y) - up) < 1e-5
+                            : bend + "°, " + counterBend + "° at " + y + ": " + axis.x(0, y) + " for " + x;
+                }
+            }
+        }
+    }
+
+    static void keepsTheAreaAtEveryCounterBend() {
+        float rest = area(CasitaGeometry.HOUSE_POINTS, BentAxis.STRAIGHT);
+        for (float bend = -20; bend <= 20; bend += 5) {
+            for (float counterBend = -20; counterBend <= 20; counterBend += 5) {
+                float area = area(CasitaGeometry.HOUSE_POINTS, new BentAxis(bend, counterBend));
+                assert Math.abs(area / rest - 1) < 1e-3f : "area at " + bend + "°, " + counterBend + "°: " + area / rest;
+            }
         }
     }
 

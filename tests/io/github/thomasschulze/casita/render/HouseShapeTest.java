@@ -19,6 +19,8 @@ public class HouseShapeTest {
         theEyesStayInsideTheBentHouse();
         theTipIsWhereTheBendAndTheDragTakeIt();
         aMirroredHouseBendsTheSameWayOnScreen();
+        anSCurveKeepsTheHouseWhole();
+        everyChannelHasShapesOfItsOwn();
         shapesComeBackAlikeAfterBeingLetGo();
         System.out.println("HouseShapeTest passed");
     }
@@ -88,14 +90,18 @@ public class HouseShapeTest {
     static void aBentHouseStaysOneClosedOutline() {
         for (float bend : new float[] {-Pose.MAX_BEND, Pose.MAX_BEND}) {
             Pose pose = squashed(-0.3f).toBuilder().bend(bend).roofDrag(Pose.MAX_ROOF_DRAG, -Pose.MAX_ROOF_DRAG).build();
-            float[] p = HouseShape.of(pose).points();
-            int n = p.length / 2;
-            assert Math.hypot(p[0] - p[2 * n - 2], p[1] - p[2 * n - 1]) < 0.05f : "closed: it ends near where it starts";
-            for (int i = 0; i < n; i++) {
-                for (int j = i + 2; j < n; j++) {
-                    if (i == 0 && j == n - 1) continue;
-                    assert !crosses(p, i, (i + 1) % n, j, (j + 1) % n) : "edges " + i + " and " + j + " cross at " + bend + "°";
-                }
+            assertSimple(HouseShape.of(pose).points(), bend + "°");
+        }
+    }
+
+    /** The outline through {@code p} is closed and runs once around without crossing itself. */
+    private static void assertSimple(float[] p, String at) {
+        int n = p.length / 2;
+        assert Math.hypot(p[0] - p[2 * n - 2], p[1] - p[2 * n - 1]) < 0.05f : "closed: it ends near where it starts, at " + at;
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 2; j < n; j++) {
+                if (i == 0 && j == n - 1) continue;
+                assert !crosses(p, i, (i + 1) % n, j, (j + 1) % n) : "edges " + i + " and " + j + " cross at " + at;
             }
         }
     }
@@ -129,6 +135,49 @@ public class HouseShapeTest {
     static void aMirroredHouseBendsTheSameWayOnScreen() {
         HouseShape mirrored = HouseShape.of(Pose.NEUTRAL.toBuilder().turnWidth(-1).bend(10).build());
         assert mirrored == bent(-10) : "mirrored, the bend turns over";
+        Pose curved = Pose.NEUTRAL.toBuilder().bend(10).counterBend(6).build();
+        assert HouseShape.of(curved.toBuilder().turnWidth(-1).build()) == HouseShape.of(curved.toBuilder().bend(-10).counterBend(-6).build())
+                : "and so does the counter bend";
+    }
+
+    /** Over all of both bends, bowed or not: its area and one closed outline, with the eyes well inside. */
+    static void anSCurveKeepsTheHouseWhole() {
+        float rest = area(HouseShape.REST);
+        for (float bend = -Pose.MAX_BEND; bend <= Pose.MAX_BEND; bend += 10) {
+            for (float counterBend = -Pose.MAX_COUNTER_BEND; counterBend <= Pose.MAX_COUNTER_BEND; counterBend += 5) {
+                for (float squash : new float[] {0, -0.3f}) {
+                    String at = bend + "°, " + counterBend + "°, squash " + squash;
+                    HouseShape shape = HouseShape.of(squashed(squash).toBuilder().bend(bend).counterBend(counterBend).build());
+                    float area = area(shape) * shape.heightScale();
+                    assert Math.abs(area / rest - 1) < 1e-3f : "area at " + at + ": " + area / rest;
+                    if (!shape.axis().straight()) assertSimple(shape.points(), at);
+                    for (float side : new float[] {-1, 1}) {
+                        float eyeX = side * CasitaGeometry.EYE_X, x = shape.axis().x(eyeX, CasitaGeometry.EYE_Y), y = shape.axis().y(eyeX, CasitaGeometry.EYE_Y);
+                        assert distanceToOutline(shape.points(), x, y) > CasitaGeometry.EYE_RADIUS + CasitaGeometry.STROKE : "eye at " + at;
+                    }
+                }
+            }
+        }
+        HouseShape far = HouseShape.of(Pose.NEUTRAL.toBuilder().counterBend(100).build());
+        assert far == HouseShape.of(Pose.NEUTRAL.toBuilder().counterBend(Pose.MAX_COUNTER_BEND).build()) : "capped at the most it curves back";
+        assert HouseShape.of(Pose.NEUTRAL.toBuilder().counterBend(0.2f).build()) == HouseShape.REST : "less than half a step is rest";
+    }
+
+    /** At the ends of every channel at once, so no two poses share a place among the kept shapes. */
+    static void everyChannelHasShapesOfItsOwn() {
+        java.util.Set<HouseShape> shapes = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        int poses = 0;
+        for (float bend : new float[] {-Pose.MAX_BEND, 0.25f, Pose.MAX_BEND}) {
+            for (float counterBend : new float[] {-Pose.MAX_COUNTER_BEND, 0.5f, Pose.MAX_COUNTER_BEND}) {
+                for (float drag : new float[] {-Pose.MAX_ROOF_DRAG, HouseShape.STEP, Pose.MAX_ROOF_DRAG}) {
+                    for (float squash : new float[] {0, -0.3f}) {
+                        shapes.add(HouseShape.of(squashed(squash).toBuilder().bend(bend).counterBend(counterBend).roofDrag(drag, -drag).build()));
+                        poses++;
+                    }
+                }
+            }
+        }
+        assert shapes.size() == poses : shapes.size() + " shapes for " + poses + " poses";
     }
 
     static void shapesComeBackAlikeAfterBeingLetGo() {

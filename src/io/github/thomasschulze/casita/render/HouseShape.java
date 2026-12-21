@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * The house's outline in a pose: its roof's tip where the roof drag puts it (see {@link Pose#roofDragX()}), its walls
  * bowed by a squash (see {@link WallBulge}) and its body bent along its spine (see {@link Pose#bend()}, {@link
- * BentAxis}). Each moves in small steps up to its cap, about 1.5 px on a large screen for the tip, so a motion meets the
+ * Pose#counterBend()}, {@link BentAxis}). Each moves in small steps up to its cap, about 1.5 px on a large screen for the tip, so a motion meets the
  * same shapes again and each is made once: Android's path cache, which works on whole outlines, and the shading's ends
  * keep working. Without drag, bend or bow it is the resting {@link CasitaGeometry#HOUSE} itself, always kept; of the
  * others the last {@link #KEPT} drawn are kept, so a kiosk that shows the house for weeks does not gather them without
@@ -21,6 +21,9 @@ final class HouseShape {
     /** How far apart the bends are, in degrees: about 0.002 house widths at the tip. */
     private static final float BEND_STEP = 0.25f;
     private static final int MAX_BEND_STEPS = Math.round(Pose.MAX_BEND / BEND_STEP);
+    /** How far apart the counter bends are, in degrees: about 0.0015 house widths at the tip. */
+    private static final float COUNTER_BEND_STEP = 0.5f;
+    private static final int MAX_COUNTER_BEND_STEPS = Math.round(Pose.MAX_COUNTER_BEND / COUNTER_BEND_STEP);
     /** How far apart the walls' bows are, in house widths. */
     private static final float BOW_STEP = 0.0025f;
     private static final int MAX_BOW_STEPS = Math.round(WallBulge.MAX / BOW_STEP);
@@ -29,7 +32,8 @@ final class HouseShape {
      * screensaver's acts, which bend, drag and bow at once, meet most of their shapes again.
      */
     static final int KEPT = 1024;
-    private static final int DRAG_SIDE = 2 * MAX_STEPS + 1, BEND_SIDE = 2 * MAX_BEND_STEPS + 1;
+    private static final int DRAG_SIDE = 2 * MAX_STEPS + 1, BEND_SIDE = 2 * MAX_BEND_STEPS + 1,
+            COUNTER_BEND_SIDE = 2 * MAX_COUNTER_BEND_STEPS + 1;
     private static final Map<Integer, HouseShape> SHAPES = new KeptMap<Integer, HouseShape>(KEPT);
     /** The resting house's area, which a bowed house keeps. */
     private static final float REST_AREA = CasitaGeometry.area(CasitaGeometry.HOUSE);
@@ -38,7 +42,7 @@ final class HouseShape {
     /** The shape drawn last, as most frames draw the same shape as the one before. */
     private static HouseShape last;
     /** The resting house. */
-    static final HouseShape REST = new HouseShape(key(0, 0, 0, 0), 0, 0, 0, 0, 1, BentAxis.STRAIGHT, CasitaGeometry.HOUSE,
+    static final HouseShape REST = new HouseShape(key(0, 0, 0, 0, 0), 0, 0, 0, 0, 1, BentAxis.STRAIGHT, CasitaGeometry.HOUSE,
             CasitaGeometry.HOUSE_POINTS);
 
     private final int key;
@@ -65,15 +69,16 @@ final class HouseShape {
      * side, the body bends the other way in its own frame, so on screen it bends as the pose says.
      */
     static HouseShape of(Pose pose) {
-        float bend = pose.turnWidth() < 0 ? -pose.bend() : pose.bend();
+        int side = pose.turnWidth() < 0 ? -1 : 1;
         int dragX = steps(pose.roofDragX(), STEP, MAX_STEPS), dragY = steps(pose.roofDragY(), STEP, MAX_STEPS);
-        int bends = steps(bend, BEND_STEP, MAX_BEND_STEPS), bows = steps(WallBulge.of(pose), BOW_STEP, MAX_BOW_STEPS);
-        if (dragX == 0 && dragY == 0 && bends == 0 && bows == 0) return REST;
-        int key = key(dragX, dragY, bends, bows);
+        int bends = steps(side * pose.bend(), BEND_STEP, MAX_BEND_STEPS), bows = steps(WallBulge.of(pose), BOW_STEP, MAX_BOW_STEPS);
+        int counterBends = steps(side * pose.counterBend(), COUNTER_BEND_STEP, MAX_COUNTER_BEND_STEPS);
+        if (dragX == 0 && dragY == 0 && bends == 0 && counterBends == 0 && bows == 0) return REST;
+        int key = key(dragX, dragY, bends, counterBends, bows);
         if (last != null && last.key == key) return last;
         HouseShape shape = SHAPES.get(key);
         if (shape == null) {
-            shape = make(key, dragX * STEP, dragY * STEP, bends * BEND_STEP, bows);
+            shape = make(key, dragX * STEP, dragY * STEP, bends * BEND_STEP, counterBends * COUNTER_BEND_STEP, bows);
             SHAPES.put(key, shape);
         }
         last = shape;
@@ -101,12 +106,13 @@ final class HouseShape {
         return Math.max(-max, Math.min(max, Math.round(value / step)));
     }
 
-    private static int key(int dragX, int dragY, int bends, int bows) {
-        return ((bows * BEND_SIDE + bends + MAX_BEND_STEPS) * DRAG_SIDE + dragY + MAX_STEPS) * DRAG_SIDE + dragX + MAX_STEPS;
+    private static int key(int dragX, int dragY, int bends, int counterBends, int bows) {
+        int curve = (bows * COUNTER_BEND_SIDE + counterBends + MAX_COUNTER_BEND_STEPS) * BEND_SIDE + bends + MAX_BEND_STEPS;
+        return (curve * DRAG_SIDE + dragY + MAX_STEPS) * DRAG_SIDE + dragX + MAX_STEPS;
     }
 
-    private static HouseShape make(int key, float dragX, float dragY, float bend, int bows) {
-        BentAxis axis = bend == 0 ? BentAxis.STRAIGHT : new BentAxis(bend);
+    private static HouseShape make(int key, float dragX, float dragY, float bend, float counterBend, int bows) {
+        BentAxis axis = bend == 0 && counterBend == 0 ? BentAxis.STRAIGHT : new BentAxis(bend, counterBend);
         float tipY = CasitaGeometry.ROOF_TIP_Y + dragY;
         Outline flat = CasitaGeometry.house(dragX, dragY, bows * BOW_STEP);
         Outline outline = axis.straight() ? flat : flat.mapped(axis);
