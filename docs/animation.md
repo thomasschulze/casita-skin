@@ -20,9 +20,10 @@ checked, are in [research/animation-principles.md](research/animation-principles
 4. In the screensaver, the **act** shapes the pose after that, then the **weather** makes it flinch at
    lightning or, as far as the act lets it, follow the snowflakes with its eyes (`WeatherOverlay`, ADR 0015), then it bops to
    music (`MusicBop`).
-5. The animator adds the **roof drag** (`RoofDrag`) last, a spring on the roof's tip driven by the finished pose
-   (follow-through).
-6. The renderer draws the pose: it puts the roof's tip where the drag has it, bends the outline along the spine, bows the
+5. The animator adds the follow-through last, driven by the finished pose: the **body trail** (`BodyTrail`), two springs
+   that bend the body back against fast motion (ADR 0020), and the **roof drag** (`RoofDrag`), a spring that dips the
+   roof's tip on a hard stop.
+6. The renderer draws the pose: it puts the roof's tip where the dip has it, bends the outline along the spine, bows the
    walls by the squash, and carries the face and the accents on the body along the bend (ADR 0006, ADR 0007).
 
 ## Principle by principle
@@ -30,13 +31,13 @@ checked, are in [research/animation-principles.md](research/animation-principles
 | Principle | In Casita | Guarded by |
 | --- | --- | --- |
 | Squash and stretch, keeping the volume | `Pose.Builder.squashOrStretch`; every act and the flinch at lightning use it (ADR 0003); a smaller house and a spin are `size` and `turnWidth`, apart from the squash (ADR 0016). A squash past 3 % bows each wall out up to 0.03 house widths at its middle, and the house is drawn that much lower to keep its area (ADR 0007) | `HopTest.keepsItsAreaThroughout`, `ActAreaTest`, `WeatherOverlayTest.flinchesKeepTheArea`, `WallBulgeTest`, `HouseShapeTest.aBentOrBowedHouseKeepsItsAreaAndItsFloor` |
-| A curved line of action | `Pose.bend`, up to 20° at the tip: the house curves along its spine, its floor planted and its area kept exactly. Listening curls 10° toward the speaker, thinking sways 6°, sleeping droops 6°, idle sways 2.5° over about 15.5 s; the wow, yawn and sneeze arch and curl (ADR 0006) | `BentAxisTest`, `HouseShapeTest`, `CasitaAnimatorTest.theBodyBendsWithEachGesture`, `CasitaRendererTest.theFaceRidesTheBend` |
+| A curved line of action | `Pose.bend`, up to 20° at the tip: the house curves along its spine, its floor planted and its area kept exactly. Listening curls 10° toward the speaker, thinking sways 6°, sleeping droops 6°, idle sways 2.5° over about 15.5 s; the wow, yawn and sneeze arch and curl (ADR 0006). `Pose.counterBend` moves the curve between the halves, for an S | `BentAxisTest`, `HouseShapeTest`, `CasitaAnimatorTest.theBodyBendsWithEachGesture`, `CasitaRendererTest.theFaceRidesTheBend` |
 | Anticipation | `Hop`'s crouch, `Nod`'s lift before the dip, `SneezeAct`'s 1.5 s breath before a 120 ms snap, `WowAct`'s forward dip, `FlipAct`'s crouch held until take-off | `HopTest.springsFromTheCrouchStraightIntoTheStretch`, `FlipActTest.staysCrouchedUntilItTakesOff`, `CasitaAnimatorTest.speakingNodsOnEmphasis` |
 | Timing and holds for impact | `Hop` and `FlipAct` hold the deepest landing squash about 40 ms before letting go | `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash` |
 | Slow in and slow out | `Easing.smooth` and `Easing.keyed` in the acts; the spring in `PoseSmoother`; every jump flies on a parabola, `Easing.arc`, slowest at the top and at full speed as it leaves and lands; a hiccup is a jolt, not a jump, and keeps the eased `bump` | `EasingTest.keyedEasesFromKeyToKey`, `JumpTest`, `PoseSmootherTest.theLeanEasesOutOfItsOldPoseAndIntoTheNew` |
 | Arcs | the sneeze throws the house forward and, 110 ms later, down, so its way bows by a fifth of its length | `SneezeActTest` |
 | Eyes lead, the body follows | calm, a look past 60 % of the reach to one side that rests there for at least 1.8 s draws a lean of up to 1.5° after it, about four times a minute, about 150 ms behind the eyes, but not while an act plays (`Glance.farX`, ADR 0019) | `CasitaAnimatorTest.theBodyLeansAfterAFarLook`, `ShowAnimatorTest.anActTakesNoLeanFromTheIdleGaze`, `GlanceTest.onlyAFarLookThatRestsCountsAsFar` |
-| Follow-through: overshoot and settle | `Easing.backOut` (10 % past at 58 % of the way) on the wow's eyes and the perk-up's swing back; `Easing.settle` for the shake after a sneeze, a yawn and the wow, and for the wobble from the touchdown on after the somersault and the board tricks; the roof drag (ADR 0004) | `EasingTest`, `LandingWobbleTest`, `WowActTest`, `PerkUpTest`, `RoofDragTest` |
+| Follow-through: overshoot and settle | `Easing.backOut` (10 % past at 58 % of the way) on the wow's eyes and the perk-up's swing back; `Easing.settle` for the shake after a sneeze, a yawn and the wow, and for the wobble from the touchdown on after the somersault and the board tricks (ADR 0004); the body bending back against fast motion by up to 4°, its lower half later than its upper, so it passes through an S and past its pose once, still within 0.4 s (ADR 0020); the roof's dip on a hard stop | `EasingTest`, `LandingWobbleTest`, `WowActTest`, `PerkUpTest`, `BodyTrailTest`, `RoofDragTest` |
 | Overlapping action | `PoseSmoother`'s staggered rates: eyes 90 % in about 0.09 s, face 0.13 s, body 0.19 s, grey 0.36 s | `PoseSmootherTest.theEyesLeadTheBodyFollowsAndTheGreySettlesLast` |
 | Staging and silhouette | each act's key pose changes the outline: a lean, a bend, a squash, an offset; the somersault turns near the top of its jump, up to 16 % smaller while it is turned, and lands upright, inside the figure's room | `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault and board tricks), `bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit` |
 | Eyes: saccades | `Glance` rests 0.6 to 3 s, then darts in 30 ms for a small step, up to 80 ms from one side to the other, and shows just so (ADR 0017) | `GlanceTest.restsThenDarts`, `GlanceTest.dartsTakeLongerTheFurtherTheyGo`, `CasitaAnimatorTest.theDartsShowExactlyAsTheyAreSet`, `CasitaAnimatorTest.theGazeNeverJumpsAtAChangeOfPhase` |
@@ -82,7 +83,5 @@ moves or lights against the house (ADR 0012).
 
 ## Not done yet
 
-The bending-body research ranks more that is not built: a follow-through spring that drives the bend, so the top trails
-the body's motion and passes through an S; a curvature profile, so the lower body can bend more than the top; smears on
-fast motion; and S curves for the dance and the board. The principles research ranks one more practice that is not
-in the code: a silhouette check of every act's key poses.
+The bending-body research ranks more that is not built: smears on fast motion, and S curves for the dance and the board.
+The principles research ranks one more practice that is not in the code: a silhouette check of every act's key poses.

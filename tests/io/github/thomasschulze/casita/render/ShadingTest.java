@@ -27,11 +27,11 @@ public final class ShadingTest {
 
     /**
      * It starts at the body's farthest point toward the light and ends at its farthest point away, along the light, the
-     * body standing straight or bent either way.
+     * body standing straight, bent either way or in an S.
      */
     static void theBlendRunsAcrossTheWholeHouseTowardTheLight() {
-        for (float bend : new float[] {0, 18, -18}) {
-            HouseShape shape = HouseShape.of(Pose.NEUTRAL.toBuilder().bend(bend).build());
+        for (float[] bends : new float[][] {{0, 0}, {18, 0}, {-18, 0}, {0, 18}, {-10, 14}}) {
+            HouseShape shape = HouseShape.of(Pose.NEUTRAL.toBuilder().bend(bends[0]).counterBend(bends[1]).build());
             float[] outline = shape.points();
             for (int degrees = 0; degrees < 360; degrees++) {
                 double r = Math.toRadians(degrees);
@@ -41,7 +41,7 @@ public final class ShadingTest {
                 assert Math.abs(ends[0] * dy - ends[1] * dx) < 1e-5f && Math.abs(ends[2] * dy - ends[3] * dx) < 1e-5f : "along the light through the middle, for " + degrees;
                 for (int i = 0; i < outline.length; i += 2) {
                     float along = outline[i] * dx + outline[i + 1] * dy;
-                    assert along <= from + 1e-5f && along >= to - 1e-5f : "the whole house lies between the ends, for " + degrees + " bent " + bend;
+                    assert along <= from + 1e-5f && along >= to - 1e-5f : "the whole house lies between the ends, for " + degrees + " bent " + bends[0] + ", " + bends[1];
                 }
                 assert from - to > 0.9f : "across the whole house, for " + degrees + ": " + (from - to);
             }

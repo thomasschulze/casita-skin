@@ -30,9 +30,8 @@ off the roof at rest still hangs just off it at any bend.
   sway. Wow: a −12° bend on the gasp. Yawn: −8° bend. Sneeze: −9° bend breathing in and 14° in the snap. Ponder: an
   8° bend sway over 3.6 s with 2° of tilt, which replaces the thinking gesture's sway. Idle adds a 2.5° bend sway over
   about 15.5 s (uneven since ADR 0018).
-- The roof drag (`RoofDrag`) feeds on the bend as on the lean: a fast bend carries the tip sideways by (1 − cos θ) / θ
-  of its height, and the tip trails that motion. A pull under 0.0005 house widths, a fifth of a drawn step, is ignored,
-  so the calm house's slow sway leaves the roof exactly in place. Its lean after a far look (ADR 0019) does move it.
+- Follow-through feeds on the bend as on the lean: a fast bend carries the tip sideways by (1 − cos θ) / θ of its height.
+  It was the roof's tip that trailed that motion; since ADR 0020 the whole body does.
 - The bend rides the lean's spring in `PoseSmoother` (ADR 0002).
 - The shading's ends come from the bent outline whenever the house bends, measured once a frame. The light's direction
   in the body ignores the bend: the bend turns the top of the house, not the bulk of it.
@@ -42,8 +41,8 @@ off the roof at rest still hangs just off it at any bend.
 ## Considered options
 
 - **A curvature profile (`bendShape`), so the lower body can bend more than the top.** Left for later. One constant
-  curvature already gives the C the gestures need. An S belongs to a follow-through spring that drives the bend, which
-  is not built yet.
+  curvature already gives the C the gestures need. Built since as `Pose.counterBend`, an angle of its own rather than a
+  share of the bend, so there can be an S without a bend (ADR 0020).
 - **A cap of 30°.** Rejected for 20°. That covers the largest sum the acts reach over a gesture, and it keeps the eyes
   well inside the outline.
 - **Bending the face with the body, by mapping its shapes.** Rejected: a bent eye stops reading as an eye, and every
