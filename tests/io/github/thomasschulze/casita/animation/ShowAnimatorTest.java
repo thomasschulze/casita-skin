@@ -313,7 +313,7 @@ public final class ShowAnimatorTest {
         float notes = 0, lean = 0;
         for (ShowFrame frame : play(Trick.DANCE)) {
             notes = Math.max(notes, frame.pose().notes().visibility());
-            lean = Math.max(lean, Math.abs(frame.pose().tilt()));
+            lean = Math.max(lean, Math.abs(frame.pose().tilt() + frame.pose().bend()));
         }
         assert notes > 0.9f && lean > 8 : notes + ", " + lean;
     }
@@ -438,7 +438,8 @@ public final class ShowAnimatorTest {
             s[0] = Math.min(s[0], p.offsetX());
             s[1] = Math.max(s[1], p.offsetX());
             s[2] = Math.max(s[2], -p.offsetY());
-            s[3] = Math.max(s[3], Math.abs(p.tilt()));
+            // The furthest the body turns, at its middle or its top.
+            s[3] = Math.max(s[3], Math.max(Math.abs(p.tilt() + p.bend()), Math.abs(p.tilt() + p.bend() / 2 + p.counterBend() / 4)));
             s[4] = Math.min(s[4], p.drawnScaleX());
             s[5] = Math.min(s[5], p.scaleY());
             s[6] = Math.max(s[6], p.sparkles().visibility());
@@ -448,7 +449,7 @@ public final class ShowAnimatorTest {
             assert Math.abs(p.offsetX()) < 0.2f && p.offsetY() > -0.25f && Math.abs(p.tilt()) < 20 : "stays in its frame at " + ms;
         }
         assert seen.get(DanceMove.STEP_TOUCH)[0] < -0.06f && seen.get(DanceMove.STEP_TOUCH)[1] > 0.06f : "steps to both sides";
-        assert seen.get(DanceMove.TWIST)[3] > 12 && seen.get(DanceMove.TWIST)[5] < 0.96f : "twists low";
+        assert seen.get(DanceMove.TWIST)[3] > 8.5f && seen.get(DanceMove.TWIST)[5] < 0.96f : "twists low";
         assert seen.get(DanceMove.SPIN)[4] < 0 : "turns all the way round, mirror side to the front";
         assert seen.get(DanceMove.MOONWALK)[0] < -0.08f && seen.get(DanceMove.MOONWALK)[1] < 0.01f : "glides back to the left";
         assert seen.get(DanceMove.JUMP)[2] > 0.1f : "jumps: " + seen.get(DanceMove.JUMP)[2];

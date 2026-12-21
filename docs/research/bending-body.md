@@ -9,7 +9,8 @@ section, [Implications for Casita](#implications-for-casita), ranks a concrete d
 **Status.** The code builds items 1, 3, 4 and 6 of the implications: a constant-curvature bend capped at 20°
 rather than 30°, the gestures' and acts' leans split into tilt and bend, walls that bow on a squash, and an idle bend
 sway (ADRs 0006 and 0007). What hangs on the roof rides the bend at its own place. Item 2 is built as `BodyTrail`, and
-the curvature profile of item 1 as an angle of its own, `Pose.counterBend` (ADR 0020). Items 5 and 7 are not built yet.
+the curvature profile of item 1 as an angle of its own, `Pose.counterBend` (ADR 0020). Item 7 is built too (ADR 0021).
+Item 5, the smears, was dropped.
 The rest of the note stays as written, a record of the research.
 
 This note builds on [animation-principles.md](animation-principles.md), cited here as [E]. [E] covers timing,

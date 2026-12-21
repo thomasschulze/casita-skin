@@ -18,6 +18,11 @@ final class SkateRide {
     static final float ROLL_AWAY_X = 0.2f;
     /** The house draws itself a little smaller in the air, so its roof stays inside the figure's room. */
     static final float AIR_SHRINK = 0.1f;
+    /**
+     * Leaning into the roll, in degrees: an S, its floor flat on the deck, its middle over the way it rolls and its top
+     * nearly upright again.
+     */
+    static final float ROLL_BEND = 2, ROLL_COUNTER_BEND = 16;
 
     private final float direction;
     private final long rideMs;
@@ -68,8 +73,8 @@ final class SkateRide {
 
     /**
      * Carries the house through the ride on top of the pose: up on the board, the hops on and off with their crouches
-     * and landings, the roll and its lean, the wobble from the trick's touchdown on, plus the trick's own {@code jump}
-     * height and {@code tilt} in degrees.
+     * and landings, the roll with an S into it, the wobble from the trick's touchdown on, plus the trick's own {@code jump}
+     * height and {@code tilt} in degrees, by which its floor tips.
      */
     void carry(long ms, Pose.Builder pose, float jump, float tilt) {
         float hopOn = (ms - HOP_ON_AT_MS) / (float) HOP_ON_MS;
@@ -86,7 +91,9 @@ final class SkateRide {
         float shrink = flying(air) ? AIR_SHRINK * Easing.bump(air) : 0;
         float wobble = Easing.settle(ms - landedAtMs(), 3, 0.25f, 600);
 
-        pose.tilt(pose.tilt() + 4 * heading(ms) + tilt + wobble);
+        float heading = heading(ms);
+        pose.tilt(pose.tilt() + tilt + wobble);
+        pose.bend(pose.bend() + ROLL_BEND * heading).counterBend(pose.counterBend() + ROLL_COUNTER_BEND * heading);
         pose.squashOrStretch(-squash);
         pose.size(pose.size() * (1 - shrink));
         pose.offset(pose.offsetX() + x(ms), pose.offsetY() - lift);

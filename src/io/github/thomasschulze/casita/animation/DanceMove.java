@@ -8,24 +8,26 @@ package io.github.thomasschulze.casita.animation;
  * is up.
  */
 enum DanceMove {
-    /** Steps to one side and then the other, bouncing on every beat and leaning into the step, eyes happily shut. */
+    /** Steps to one side and then the other, bouncing on every beat and curving into the step hips first, eyes happily shut. */
     STEP_TOUCH {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
             float side = (float) Math.sin(Math.PI * intoBeats / 2);
             float bounce = Math.abs((float) Math.sin(Math.PI * intoBeats));
-            pose.tilt(pose.tilt() + 9 * strength * side);
+            float hips = (float) Math.cos(Math.PI * intoBeats / 2);
+            sway(pose, strength * side, 3, 8, strength * hips, 12);
             pose.offset(pose.offsetX() + 0.07f * strength * side, pose.offsetY() - 0.035f * strength * bounce);
             pose.squashOrStretch(-0.04f * strength * (1 - bounce));
             pose.look(Easing.mix(pose.lookX(), 0.6f * side, strength), pose.lookY());
             if (showsFace(strength)) pose.eyeOpenness(0).mouth(MouthShape.SMILE);
         }
     },
-    /** Twists low and fast, tipping from side to side twice a beat while it sinks a little, with a round "ooh". */
+    /** Twists low and fast, swinging its middle from side to side twice a beat under a steadier top while it sinks a little, with a round "ooh". */
     TWIST {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
             float twist = (float) Math.sin(2 * Math.PI * intoBeats);
             float low = Math.abs(twist);
-            pose.tilt(pose.tilt() + 14 * strength * twist);
+            // The whole curve at once: its middle goes out and its top comes back, an S.
+            sway(pose, strength * twist, 5, 0, strength * twist, 16);
             pose.offset(pose.offsetX(), pose.offsetY() + 0.02f * strength * low);
             pose.squashOrStretch(-0.06f * strength * low);
             pose.look(Easing.mix(pose.lookX(), -0.7f * twist, strength), pose.lookY());
@@ -79,11 +81,12 @@ enum DanceMove {
             if (showsFace(strength)) pose.eyeOpenness(0).mouth(MouthShape.OPEN).mouthOpenness(0.8f).mouthWidth(0.8f);
         }
     },
-    /** Leans far over to the right and then to the left, in slow motion, standing tall and following with its eyes. */
+    /** Leans far over to the right and then to the left, hips first and in slow motion, curving all the way up, standing tall and following with its eyes. */
     LEAN {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
             float lean = (float) Math.sin(2 * Math.PI * intoBeats / BEATS_PER_MOVE);
-            pose.tilt(pose.tilt() + 18 * strength * lean);
+            float hips = (float) Math.cos(2 * Math.PI * intoBeats / BEATS_PER_MOVE);
+            sway(pose, strength * lean, 6, 14, strength * hips, 12);
             pose.offset(pose.offsetX() + 0.04f * strength * lean, pose.offsetY());
             pose.squashOrStretch(0.05f * strength * Math.abs(lean));
             pose.look(Easing.mix(pose.lookX(), 0.8f * lean, strength), pose.lookY());
@@ -141,6 +144,16 @@ enum DanceMove {
      * {@code strength}: 1 for the whole move, 0 for none of it.
      */
     abstract void shape(float intoBeats, float strength, Pose.Builder pose);
+
+    /**
+     * Sways the body {@code side}, -1 to 1: its floor tips {@code tips} degrees and its top curves {@code bends} degrees
+     * further. {@code hips}, -1 to 1, is how far the lower half swings out on its own, curving by {@code swings} degrees;
+     * a quarter of a sway ahead of the top, it makes the hips lead and the body pass through an S.
+     */
+    static void sway(Pose.Builder pose, float side, float tips, float bends, float hips, float swings) {
+        pose.tilt(pose.tilt() + tips * side);
+        pose.bend(pose.bend() + bends * side).counterBend(pose.counterBend() + swings * hips);
+    }
 
     /** Whether a move at {@code strength} shows its own face. */
     private static boolean showsFace(float strength) { return strength > FACE_FROM_STRENGTH; }

@@ -20,11 +20,15 @@ own sideways lag is gone; its dip on a hard stop stays, and `RoofDrag`, which di
 - A body turning faster than 200° a second tumbles rather than leans: the trail fades and is gone at 300°, so the
   somersault does not curl up.
 - The springs are solved exactly (`Spring`), so the trail does not depend on the frame rate.
-- No act draws more new shapes a second than before, but the dance: 45 instead of 44.
+- The outline changes no more often in any act than before, but in the dance: 45 times a second instead of 44. ADR 0021
+  has since raised that.
 - With Gestures off nothing trails, and when they come back it starts at rest.
 
 ## Considered options
 
+- **A looser body**, `LOOSENESS` 1. Rejected by the user, who compared both strengths side by side.
+- **Smears on the fastest motion** (the research's item 5). Dropped by the user after seeing the body trail, which already
+  softens the sneeze's snap and the wow's jerk.
 - **Keeping the roof's sideways lag as well.** Rejected: the tip would lag twice.
 - **One spring for the whole body.** Rejected: both halves would swing in step, a C and never an S.
 - **Trailing every motion, however slow.** Rejected: the calm house would never be still, and the user had already found a

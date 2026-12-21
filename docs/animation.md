@@ -31,7 +31,7 @@ checked, are in [research/animation-principles.md](research/animation-principles
 | Principle | In Casita | Guarded by |
 | --- | --- | --- |
 | Squash and stretch, keeping the volume | `Pose.Builder.squashOrStretch`; every act and the flinch at lightning use it (ADR 0003); a smaller house and a spin are `size` and `turnWidth`, apart from the squash (ADR 0016). A squash past 3 % bows each wall out up to 0.03 house widths at its middle, and the house is drawn that much lower to keep its area (ADR 0007) | `HopTest.keepsItsAreaThroughout`, `ActAreaTest`, `WeatherOverlayTest.flinchesKeepTheArea`, `WallBulgeTest`, `HouseShapeTest.aBentOrBowedHouseKeepsItsAreaAndItsFloor` |
-| A curved line of action | `Pose.bend`, up to 20° at the tip: the house curves along its spine, its floor planted and its area kept exactly. Listening curls 10° toward the speaker, thinking sways 6°, sleeping droops 6°, idle sways 2.5° over about 15.5 s; the wow, yawn and sneeze arch and curl (ADR 0006). `Pose.counterBend` moves the curve between the halves, for an S | `BentAxisTest`, `HouseShapeTest`, `CasitaAnimatorTest.theBodyBendsWithEachGesture`, `CasitaRendererTest.theFaceRidesTheBend` |
+| A curved line of action | `Pose.bend`, up to 20° at the tip: the house curves along its spine, its floor planted and its area kept exactly. Listening curls 10° toward the speaker, thinking sways 6°, sleeping droops 6°, idle sways 2.5° over about 15.5 s; the wow, yawn and sneeze arch and curl (ADR 0006). `Pose.counterBend` moves the curve between the halves, for an S: rolling on the board the floor stays flat while the body leans in, and in the dances the hips lead the top by a quarter of a sway (ADR 0021) | `BentAxisTest`, `HouseShapeTest`, `SCurveTest`, `CasitaAnimatorTest.theBodyBendsWithEachGesture`, `CasitaRendererTest.theFaceRidesTheBend` |
 | Anticipation | `Hop`'s crouch, `Nod`'s lift before the dip, `SneezeAct`'s 1.5 s breath before a 120 ms snap, `WowAct`'s forward dip, `FlipAct`'s crouch held until take-off | `HopTest.springsFromTheCrouchStraightIntoTheStretch`, `FlipActTest.staysCrouchedUntilItTakesOff`, `CasitaAnimatorTest.speakingNodsOnEmphasis` |
 | Timing and holds for impact | `Hop` and `FlipAct` hold the deepest landing squash about 40 ms before letting go | `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash` |
 | Slow in and slow out | `Easing.smooth` and `Easing.keyed` in the acts; the spring in `PoseSmoother`; every jump flies on a parabola, `Easing.arc`, slowest at the top and at full speed as it leaves and lands; a hiccup is a jolt, not a jump, and keeps the eased `bump` | `EasingTest.keyedEasesFromKeyToKey`, `JumpTest`, `PoseSmootherTest.theLeanEasesOutOfItsOldPoseAndIntoTheNew` |
@@ -83,5 +83,5 @@ moves or lights against the house (ADR 0012).
 
 ## Not done yet
 
-The bending-body research ranks more that is not built: smears on fast motion, and S curves for the dance and the board.
-The principles research ranks one more practice that is not in the code: a silhouette check of every act's key poses.
+The principles research ranks one more practice that is not in the code: a silhouette check of every act's key poses. The
+bending-body research also ranks smears on fast motion; they were dropped once the body trailed its motion (ADR 0020).
