@@ -70,7 +70,7 @@ is the order in the settings, the docs and the acts sheet, and the last act is t
 
 - Add a setting after the last `act…` entry, copying its shape, with a `description` of one or two sentences in the
   style of the others.
-- Leave the top-level `description` alone: it names only a few acts as examples.
+- Name the act in the top-level `description` if it is important for someone choosing the plugin.
 - Leave `version` alone: `CLAUDE.md` says when it is raised.
 
 ## 6. Docs – `docs/`

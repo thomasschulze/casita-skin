@@ -44,7 +44,7 @@ Some sections are decided in places the map does not suggest:
    find the code that decides it. Do the arithmetic where needed, e.g. `TEAR_AT_MS = 2000` with
    `TEAR_MS = 2600` gives "from 2 to 4.6 seconds".
 2. Check every list both ways: every act in `Trick` appears in the table in `screensaver.md` and the list in `settings.md`, in the same
-   order, while the manifest's top-level `description` names only a few as examples; every value of `Weather`, and every `Mood` but `NEUTRAL`, appears in its table in `sky.md`; and
+   order (the manifest's top-level `description` names the important ones); every value of `Weather`, and every `Mood` but `NEUTRAL`, appears in its table in `sky.md`; and
    nothing is listed that the code doesn't have.
 3. Claims about Kiosk Satellite itself (its menus, events, versions) are out of reach here; mention one only if the
    plugin code contradicts it.
