@@ -70,8 +70,7 @@ is the order in the settings, the docs and the acts sheet, and the last act is t
 
 - Add a setting after the last `act…` entry, copying its shape, with a `description` of one or two sentences in the
   style of the others.
-- Add the act at the end of the act list in the top-level `description`, moving the "and". It is close to its
-  length limit: if the manifest test fails on it, shorten the text elsewhere.
+- Leave the top-level `description` alone: it names only a few acts as examples.
 - Leave `version` alone: `CLAUDE.md` says when it is raised.
 
 ## 6. Docs – `docs/`
