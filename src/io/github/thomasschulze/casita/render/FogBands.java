@@ -44,16 +44,17 @@ final class FogBands {
     private final int[] colors = new int[THICKENS_AT.length];
 
     /** Draws the banks, behind the house. */
-    void draw(Painter painter, float width, float height, float seconds, CloudLight light) {
+    void draw(Painter painter, Screen screen, float seconds, CloudLight light) {
         for (int i = 0; i < colors.length; i++) colors[i] = Colors.fade(light.fog(THICKENS_AT[i]), THICKNESS[i]);
-        painter.fillVerticalGradient(0, TOP * height, width, height, colors, THICKENS_AT);
+        painter.fillVerticalGradient(0, TOP * screen.height, screen.width, screen.height, colors, THICKENS_AT);
         for (int i = 0; i < BANKS.length; i++) {
-            drawBank(painter, BANKS[i], width, height, seconds, light.fog(i / (BANKS.length - 1f)));
+            drawBank(painter, BANKS[i], screen, seconds, light.fog(i / (BANKS.length - 1f)));
         }
         light.shineThroughFog(painter);
     }
 
-    private static void drawBank(Painter painter, Bank bank, float width, float height, float seconds, int color) {
+    private static void drawBank(Painter painter, Bank bank, Screen screen, float seconds, int color) {
+        float width = screen.width, height = screen.height;
         float half = bank.length * width, breath = 1 + BREATH * Easing.wave(seconds + 40 * bank.start, 17 + 9 * bank.length);
         painter.save();
         painter.translate(Easing.fraction(bank.start + seconds / bank.lapSeconds) * (width + 2 * half) - half,

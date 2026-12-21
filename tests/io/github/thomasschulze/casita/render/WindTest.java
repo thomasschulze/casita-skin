@@ -19,11 +19,11 @@ public final class WindTest {
     }
 
     private static Marks ribbons(float seconds, float width, float height) {
-        return Marks.of((painter, s) -> new WindRibbons().draw(painter, width, height, s, COLOR), seconds, width, height);
+        return Marks.of((painter, s) -> new WindRibbons().draw(painter, Screen.of(width, height), s, COLOR), seconds, width, height);
     }
 
     private static Marks leaves(Layer layer, float seconds, float width, float height, int light) {
-        return Marks.of((painter, s) -> new Leaves().draw(painter, width, height, s, layer, light), seconds, width, height);
+        return Marks.of((painter, s) -> new Leaves().draw(painter, Screen.of(width, height), s, layer, light), seconds, width, height);
     }
 
     /** A ribbon is never cut on or off: from nothing it grows long, then shrinks to nothing. */
@@ -32,7 +32,7 @@ public final class WindTest {
         float before = 0, longest = 0;
         for (float seconds = 0; seconds < 40; seconds += 0.02f) {
             float wide = 0;
-            for (Marks.Mark mark : Marks.of((painter, s) -> ribbons.draw(painter, 1280, 800, s, COLOR), seconds, 1280, 800).all) wide += mark.wide() * mark.alpha();
+            for (Marks.Mark mark : Marks.of((painter, s) -> ribbons.draw(painter, Screen.of(1280, 800), s, COLOR), seconds, 1280, 800).all) wide += mark.wide() * mark.alpha();
             assert Math.abs(wide - before) < 90 || seconds == 0 : "grows and shrinks smoothly, after " + seconds + " s from " + before + " to " + wide;
             before = wide;
             longest = Math.max(longest, wide);
@@ -83,10 +83,10 @@ public final class WindTest {
 
     static void nothingJumps() {
         WindRibbons ribbons = new WindRibbons();
-        Marks.assertNothingJumps("wind", (painter, s) -> ribbons.draw(painter, 1280, 800, s, COLOR), 100, 30, 24, 1280, 800);
+        Marks.assertNothingJumps("wind", (painter, s) -> ribbons.draw(painter, Screen.of(1280, 800), s, COLOR), 100, 30, 24, 1280, 800);
         for (Layer layer : Layer.values()) {
             Leaves leaves = new Leaves();
-            Marks.assertNothingJumps("leaves " + layer, (painter, s) -> leaves.draw(painter, 1280, 800, s, layer, 0xFFFFFFFF), 100, 40, 6, 1280, 800);
+            Marks.assertNothingJumps("leaves " + layer, (painter, s) -> leaves.draw(painter, Screen.of(1280, 800), s, layer, 0xFFFFFFFF), 100, 40, 6, 1280, 800);
         }
     }
 

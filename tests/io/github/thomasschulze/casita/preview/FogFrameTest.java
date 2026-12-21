@@ -30,7 +30,7 @@ public final class FogFrameTest {
         CasitaStyle style = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
         for (int[] screen : SCREENS) {
             FigureFit house = FigureFit.within(0, 0, screen[0], screen[1], FigureFit.FULL_SCREEN_PADDING);
-            float size = house.houseWidth(), floor = house.floorY();
+            float size = house.houseWidth(), floor = house.centerY() + Pose.MIDDLE_ABOVE_FLOOR * house.houseWidth();
             BufferedImage image = new BufferedImage(screen[0], screen[1], BufferedImage.TYPE_INT_RGB);
             Graphics2D g = image.createGraphics();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

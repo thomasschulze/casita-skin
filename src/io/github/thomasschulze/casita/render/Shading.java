@@ -67,7 +67,7 @@ final class Shading {
         }
         float[] ends = ends(shape, degrees, bentEnds);
         int near = nearColor(body, light), far = farColor(body, light);
-        float full = light.sheen(), opacity = SHEEN_OPACITY * sheenShare(body);
+        float full = light.sheen().strength(), opacity = SHEEN_OPACITY * sheenShare(body);
         if (full <= 0) {
             painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], near, ends[2], ends[3], far);
             return;
@@ -76,7 +76,7 @@ final class Shading {
         float reach = SHEEN_REACH * Easing.mix(0.45f, 1, full);
         for (int i = 0; i <= SHEEN_PIECES + 1; i++) {
             float share = SHEEN_SHARES[i], strength = full * sheenFade(Easing.clamp01(share / reach));
-            int color = Colors.mix(SHEEN_EDGE, light.sheenColor(), strength * strength);
+            int color = Colors.mix(SHEEN_EDGE, light.sheen().color(), strength * strength);
             sheenColors[i] = Colors.mix(Colors.mix(near, far, share), color, opacity * strength);
         }
         painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], ends[2], ends[3], sheenColors, SHEEN_SHARES);

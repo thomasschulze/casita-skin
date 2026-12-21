@@ -9,20 +9,20 @@ final class FaceClearance {
     /** The face's middle below the house's, and the room kept free to either side and above and below it, in house widths. */
     private static final float MIDDLE_Y = 0.12f, HALF_WIDTH = 0.42f, HALF_HEIGHT = 0.34f;
 
-    private final float width, height, centerX, centerY, aside, halfHeight;
+    private final Screen screen;
+    private final float centerX, centerY, aside, halfHeight;
 
-    FaceClearance(float width, float height) {
-        this.width = width;
-        this.height = height;
-        FigureFit house = ShowLayout.of(width, height).houseAt(0);
+    FaceClearance(Screen screen) {
+        this.screen = screen;
+        FigureFit house = ShowLayout.of(screen).houseAt(0);
         centerX = house.centerX();
         centerY = house.centerY() + MIDDLE_Y * house.houseWidth();
         aside = HALF_WIDTH * house.houseWidth();
         halfHeight = HALF_HEIGHT * house.houseWidth();
     }
 
-    /** Whether this is the clearance on a screen {@code width} by {@code height}. */
-    boolean isFor(float width, float height) { return this.width == width && this.height == height; }
+    /** Whether this is the clearance on {@code screen}. */
+    boolean isFor(Screen screen) { return screen == this.screen; }
 
     /**
      * Where a thing on its way down at {@code x} is at {@code y}, led around the face on the side of {@code homeX}, which

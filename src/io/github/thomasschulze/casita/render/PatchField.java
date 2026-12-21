@@ -22,6 +22,7 @@ final class PatchField {
     /** The patches take turns, so no two next to each other are alike; made on the first draw, as most weathers never need them. */
     private final Outline[] patches;
     private final int firstSalt;
+    private final Standpoint stands = new Standpoint();
 
     /**
      * A field of {@code size} with {@code count} patches of {@code specks}, whose patterns the salts from {@code firstSalt} on pick;
@@ -45,8 +46,8 @@ final class PatchField {
      * {@code cos} and {@code sin}, up to a quarter turn clockwise: the patches stand in rows on the screen and each leans with the canvas. It thins out by
      * {@code sheets} between two {@link RainSheets}, 0 for an even field.
      */
-    void draw(Painter painter, float width, float height, double right, double down, float cos, float sin, float sheets, double seconds, int color) {
-        float side = size * Math.min(width, height), unit = side / UNITS, lastX = 0, lastY = 0;
+    void draw(Painter painter, Screen screen, double right, double down, float cos, float sin, float sheets, double seconds, int color) {
+        float width = screen.width, height = screen.height, side = size * screen.side, unit = side / UNITS;
         // A patch leans about its top left corner, so it reaches cos to the right and sin down from there, and its specks
         // (1 + overhang) times as far down and to the left: only those that reach into the screen are drawn.
         int firstColumn = (int) Math.floor(-right / side - cos), lastColumn = (int) Math.floor((width - right) / side + (1 + overhang) * sin);
@@ -56,15 +57,13 @@ final class PatchField {
         }
         painter.save();
         painter.scale(unit, unit);
+        stands.start(1, 1);
         for (int column = firstColumn; column <= lastColumn; column++) {
             int shown = Colors.fade(color, RainSheets.densityAt((column * (double) side + right + side / 2) / width, seconds, sheets));
             for (int row = firstRow; row <= lastRow; row++) {
                 float x = (float) (column * (double) side + right), y = (float) (row * (double) side + down);
-                float turnedX = (x * cos + y * sin) / unit, turnedY = (y * cos - x * sin) / unit;
-                painter.translate(turnedX - lastX, turnedY - lastY);
+                stands.moveTo(painter, (x * cos + y * sin) / unit, (y * cos - x * sin) / unit);
                 painter.fillOutline(patches[Math.floorMod(column + 2 * row, patches.length)], shown);
-                lastX = turnedX;
-                lastY = turnedY;
             }
         }
         painter.restore();

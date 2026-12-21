@@ -14,13 +14,14 @@ final class LeaningFall {
     /** Of things that keep apart, how much of each one's share of the width is left free, and how far the shares travel in a second, in shares. */
     private static final float APART_GAP = 0.4f, APART_DRIFT = 0.024f;
 
-    private float width, height, lean, gust, cos, sin, x, footX, footY, down, standX, standY, standStretch;
+    private final Standpoint stands = new Standpoint();
+    private Screen screen;
+    private float lean, gust, cos, sin, x, footX, footY, down;
     private double seconds, blownBy;
 
     /** Turns the canvas as things fall that lean {@code lean} to the left for every step down, and up to {@code gust} more or less as the wind pulls. */
-    void enter(Painter painter, float width, float height, double seconds, float lean, float gust) {
-        this.width = width;
-        this.height = height;
+    void enter(Painter painter, Screen screen, double seconds, float lean, float gust) {
+        this.screen = screen;
         this.seconds = seconds;
         this.lean = lean;
         this.gust = gust;
@@ -28,9 +29,7 @@ final class LeaningFall {
         double turn = Math.atan(lean + gust * Gusts.at(seconds));
         cos = (float) Math.cos(turn);
         sin = (float) Math.sin(turn);
-        standX = 0;
-        standY = 0;
-        standStretch = 1;
+        stands.start(1, 1);
         painter.save();
         painter.rotate((float) Math.toDegrees(turn));
     }
@@ -47,6 +46,7 @@ final class LeaningFall {
 
     /** Places the {@code i}th thing within the middle of the {@code k}th of {@code few} shares of the width, leaving {@code gap} of it free, the shares travelling {@code drift} shares a second. */
     private void place(int i, int k, int few, float gap, float drift, float pace, float length) {
+        float width = screen.width, height = screen.height;
         double speed = pace * (0.85 + 0.3 * Easing.noise(i, PACE_SALT)) * height, run = height + length, start = Easing.noise(i, START_SALT);
         double falls = start + seconds * speed / run;
         int fall = (int) Math.floor(falls);
@@ -67,12 +67,8 @@ final class LeaningFall {
      * takes no save and restore for each, and things alike take one move each.
      */
     void standAtThing(Painter painter, float up, float stretch) {
-        float toX = footX, toY = footY - up;
-        painter.translate(toX - standX, (toY - standY) / standStretch);
-        if (stretch != standStretch) painter.scale(1, stretch / standStretch);
-        standX = toX;
-        standY = toY;
-        standStretch = stretch;
+        stands.moveTo(painter, footX, footY - up);
+        stands.stretchDown(painter, stretch);
     }
 
     /** How far a thing falling at {@code speed} has blown to the left in the last {@code since} seconds, in {@code speed}'s unit. */
@@ -80,12 +76,12 @@ final class LeaningFall {
 
     /** Draws {@code field} falling about {@code pace} screen heights a second, leaning as all here do, and thinned out by {@code sheets} between two {@link RainSheets}. */
     void drawField(Painter painter, PatchField field, float pace, float sheets, int color) {
-        double speed = pace * height;
-        field.draw(painter, width, height, -blown(speed, seconds), speed * seconds, cos, sin, sheets, seconds, color);
+        double speed = pace * screen.height;
+        field.draw(painter, screen, -blown(speed, seconds), speed * seconds, cos, sin, sheets, seconds, color);
     }
 
     /** Where the thing is across the screen, 0 (left) to 1. */
-    float across() { return x / width; }
+    float across() { return x / screen.width; }
     /** How far down the screen the thing's foot is, 0 (top) to 1. */
     float down() { return down; }
     /** The thing's foot on the turned canvas. */

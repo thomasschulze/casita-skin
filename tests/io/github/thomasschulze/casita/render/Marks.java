@@ -6,9 +6,7 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RectangularShape;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 
 /** Records where on the screen each thing is drawn, whatever moves and turns of the canvas lead there, with what it costs. */
@@ -54,8 +52,7 @@ final class Marks implements Painter {
     final List<Mark> all = new ArrayList<>();
     final SkyBudgetTest.Meter cost;
     private final float width, height;
-    private final Deque<AffineTransform> saved = new ArrayDeque<>();
-    private AffineTransform canvas = new AffineTransform();
+    private final MovedCanvas canvas = new MovedCanvas();
 
     Marks(float width, float height) {
         this.width = width;
@@ -66,7 +63,7 @@ final class Marks implements Painter {
     static Marks of(Scene scene, float seconds, float width, float height) {
         Marks marks = new Marks(width, height);
         scene.draw(marks, seconds);
-        assert marks.saved.isEmpty() : "every save is restored";
+        assert marks.canvas.isAllRestored() : "every save is restored";
         return marks;
     }
 
@@ -107,12 +104,12 @@ final class Marks implements Painter {
         return false;
     }
 
-    private void mark(String kind, float left, float top, float right, float bottom, int argb) { all.add(new Mark(kind, canvas, left, top, right, bottom, argb)); }
+    private void mark(String kind, float left, float top, float right, float bottom, int argb) { all.add(new Mark(kind, canvas.toScreen(), left, top, right, bottom, argb)); }
 
-    public void save() { cost.save(); saved.push(new AffineTransform(canvas)); }
-    public void restore() { cost.restore(); canvas = saved.pop(); }
+    public void save() { cost.save(); canvas.save(); }
+    public void restore() { cost.restore(); canvas.restore(); }
     public void translate(float dx, float dy) { cost.translate(dx, dy); canvas.translate(dx, dy); }
-    public void rotate(float degrees) { cost.rotate(degrees); canvas.rotate(Math.toRadians(degrees)); }
+    public void rotate(float degrees) { cost.rotate(degrees); canvas.rotate(degrees); }
     public void scale(float sx, float sy) { cost.scale(sx, sy); canvas.scale(sx, sy); }
 
     public void fillOutline(Outline outline, int argb) {

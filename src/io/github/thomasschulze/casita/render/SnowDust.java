@@ -13,10 +13,10 @@ final class SnowDust {
 
     private final PatchField far = PatchField.ofDots(FAR_PATCH, SPECKS, RADIUS, 51), near = PatchField.ofDots(PATCH, SPECKS, RADIUS, 53);
 
-    void draw(Painter painter, float width, float height, double seconds, int color) {
-        float side = Math.min(width, height), breeze = breeze((float) seconds) * side;
-        far.draw(painter, width, height, 0.5 * breeze, FAR_SPEED * side * seconds, 1, 0, 0, seconds, Colors.fade(color, 0.5f));
-        near.draw(painter, width, height, breeze, SPEED * side * seconds, 1, 0, 0, seconds, Colors.fade(color, 0.75f));
+    void draw(Painter painter, Screen screen, double seconds, int color) {
+        float side = screen.side, breeze = breeze((float) seconds) * side;
+        far.draw(painter, screen, 0.5 * breeze, FAR_SPEED * side * seconds, 1, 0, 0, seconds, Colors.fade(color, 0.5f));
+        near.draw(painter, screen, breeze, SPEED * side * seconds, 1, 0, 0, seconds, Colors.fade(color, 0.75f));
     }
 
     /** How far a faint breeze carries all the snow to the right, to and fro, as a share of the screen's shorter side. */

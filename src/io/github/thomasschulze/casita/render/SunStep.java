@@ -21,6 +21,9 @@ final class SunStep {
         return stepSun != null && of(sun) == of(stepSun) && sun.onSameCourse(stepSun);
     }
 
+    /** {@code stepSun} itself while {@code sun} still stands at its step, else the sun at the step {@code sun} has come to. */
+    static SunPosition follow(SunPosition stepSun, SunPosition sun) { return holds(stepSun, sun) ? stepSun : sun(of(sun), sun); }
+
     /** The sun at {@code step}, on {@code sun}'s course and with its noon. */
     static SunPosition sun(int step, SunPosition sun) { return sun.atElevation(step / PER_DEGREE); }
 }

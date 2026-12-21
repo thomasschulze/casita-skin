@@ -22,7 +22,7 @@ public final class RainTest {
     }
 
     static Marks rain(Rainfall rainfall, Layer layer, float seconds, float width, float height) {
-        return Marks.of((painter, s) -> new Rain().draw(painter, width, height, s, rainfall, layer, COLOR), seconds, width, height);
+        return Marks.of((painter, s) -> new Rain().draw(painter, Screen.of(width, height), s, rainfall, layer, COLOR), seconds, width, height);
     }
 
     private static double averageTall(List<Marks.Mark> marks) { return marks.stream().mapToDouble(Marks.Mark::tall).average().orElse(0); }
@@ -80,7 +80,7 @@ public final class RainTest {
                 for (float[] screen : new float[][] {{1280, 800}, {800, 1280}, {480, 480}}) {
                     float width = screen[0], height = screen[1];
                     Rain rain = new Rain();
-                    Marks.assertNothingJumps(rainfall + " rain " + layer, (painter, s) -> rain.draw(painter, width, height, s, rainfall, layer, COLOR),
+                    Marks.assertNothingJumps(rainfall + " rain " + layer, (painter, s) -> rain.draw(painter, Screen.of(width, height), s, rainfall, layer, COLOR),
                             500, 4, 0.03f * height, width, height);
                 }
             }

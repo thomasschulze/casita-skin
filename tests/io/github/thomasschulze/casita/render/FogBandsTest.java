@@ -18,7 +18,7 @@ public final class FogBandsTest {
 
     static PlacedFills draw(SunPosition sun, float seconds, float width, float height) {
         PlacedFills recorder = new PlacedFills();
-        new FogBands().draw(recorder, width, height, seconds, CloudsTest.light(Weather.FOG, sun, 0, width, height));
+        new FogBands().draw(recorder, Screen.of(width, height), seconds, CloudsTest.light(Weather.FOG, sun, 0, width, height));
         return recorder;
     }
 

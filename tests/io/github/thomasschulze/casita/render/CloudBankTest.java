@@ -24,7 +24,7 @@ public final class CloudBankTest {
 
     static PlacedFills draw(Weather weather, SunPosition sun, float seconds, float width, float height) {
         PlacedFills recorder = new PlacedFills();
-        new CloudBank().draw(recorder, width, height, seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
+        new CloudBank().draw(recorder, Screen.of(width, height), seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
         return recorder;
     }
 

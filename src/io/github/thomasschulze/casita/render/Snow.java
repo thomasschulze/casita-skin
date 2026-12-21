@@ -20,22 +20,20 @@ final class Snow {
     /** A flake's smallest and largest radius and its sway to either side, as shares of the screen's shorter side. */
     private static final float SMALLEST = 0.0036f, LARGEST = 0.0115f, SWAY = 0.022f;
     private static final float NEAR_SMALLEST = 0.013f, NEAR_LARGEST = 0.03f, NEAR_SWAY = 0.034f;
-    /** Where the light on the flakes comes from: the sun's and the moon's corner. */
-    static final float LIGHT_X = 0.45f, LIGHT_Y = -0.6f;
 
     private final SnowDust dust = new SnowDust();
     private FaceClearance face;
 
     /** The snow on {@code layer}'s side of the house, in {@code color}. */
-    void draw(Painter painter, float width, float height, float seconds, Layer layer, int color) {
-        if (face == null || !face.isFor(width, height)) face = new FaceClearance(width, height);
-        float side = Math.min(width, height);
+    void draw(Painter painter, Screen screen, float seconds, Layer layer, int color) {
+        if (face == null || !face.isFor(screen)) face = new FaceClearance(screen);
+        float width = screen.width, height = screen.height, side = screen.side;
         boolean near = layer == Layer.IN_FRONT;
-        if (!near) dust.draw(painter, width, height, seconds, color);
-        int shade = shadeOf(color);
+        if (!near) dust.draw(painter, screen, seconds, color);
+        int shade = IceLight.shadeOf(color);
         float breeze = SnowDust.breeze(seconds) * side;
         for (int i = 0; i < (near ? NEAR_FLAKES : FLAKES); i++) {
-            int flake = near ? -1 - i : i;
+            int flake = layer.numbered(i);
             float size = Easing.noise(flake, SIZE_SALT), phase = Easing.noise(flake, SWAY_SALT);
             float radius = side * (near ? Easing.mix(NEAR_SMALLEST, NEAR_LARGEST, size) : Easing.mix(SMALLEST, LARGEST, size * size));
             float sway = (near ? NEAR_SWAY : SWAY) * side, lift = 0.3f * sway, reach = BLUR * radius + lift;
@@ -47,7 +45,7 @@ final class Snow {
             float y = (float) ((falls - fall) * run) - reach + lift * (float) Math.sin(2 * swing);
             float home = Easing.noise(flake * 7919 + fall, X_SALT) * width, x = home + sway * ((float) Math.sin(swing) + 0.35f * (float) Math.sin(2.3f * swing + 5 * phase)) + breeze;
             if (!near) {
-                painter.fillBall(x, y, radius, LIGHT_X, LIGHT_Y, Colors.fade(color, 0.7f + 0.3f * size), Colors.fade(shade, 0.7f + 0.3f * size));
+                painter.fillBall(x, y, radius, IceLight.FLAKES_X, IceLight.FLAKES_Y, Colors.fade(color, 0.7f + 0.3f * size), Colors.fade(shade, 0.7f + 0.3f * size));
                 continue;
             }
             x = face.around(home, x, y);
@@ -57,7 +55,4 @@ final class Snow {
             } else SnowCrystal.draw(painter, x, y, CRYSTAL * radius, 360 * phase + (phase < 0.5f ? 1 : -1) * 14 * seconds % 360, color);
         }
     }
-
-    /** The shaded side of a flake in {@code color}. */
-    static int shadeOf(int color) { return Colors.mix(color, WeatherPalette.SNOW_SHADE, 0.6f); }
 }

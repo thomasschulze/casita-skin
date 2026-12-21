@@ -26,11 +26,11 @@ final class Leaves {
     private static final Outline PETAL = shape(new float[] {-0.45f, 0, -0.1f, -0.3f, 0.3f, -0.3f, 0.44f, -0.1f, 0.34f, 0, 0.44f, 0.1f, 0.3f, 0.3f, -0.1f, 0.3f});
 
     /** The leaves on {@code layer}'s side of the house; {@code light} falls on them, white by day and dim at night. */
-    void draw(Painter painter, float width, float height, float seconds, Layer layer, int light) {
+    void draw(Painter painter, Screen screen, float seconds, Layer layer, int light) {
         boolean near = layer == Layer.IN_FRONT;
-        float side = Math.min(width, height);
+        float width = screen.width, height = screen.height, side = screen.side;
         for (int k = 0; k < (near ? BEFORE : BEHIND); k++) {
-            int i = near ? -1 - k : k;
+            int i = layer.numbered(k);
             float size = side * (near ? NEAR : Easing.mix(SMALLEST, LARGEST, Easing.noise(i, SIZE_SALT))), run = width + 4 * size;
             // The larger, so the nearer, the faster.
             double trips = Easing.noise(i, START_SALT) + k / (double) (near ? BEFORE : BEHIND) + seconds * size / (0.04 * SECONDS * run);

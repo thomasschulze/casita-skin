@@ -6,10 +6,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
-import java.util.ArrayDeque;
-import java.util.Deque;
 
 /** The screensaver animates all day on slow wall tablets, so what a frame of its sky and weather may cost is capped here. */
 public final class SkyBudgetTest {
@@ -37,8 +34,7 @@ public final class SkyBudgetTest {
     /** Counts every call and adds up how much of the screen the translucent fills cover, what lies off the screen left out. */
     static final class Meter implements Painter {
         private final float width, height;
-        private final Deque<AffineTransform> saved = new ArrayDeque<>();
-        private AffineTransform canvas = new AffineTransform();
+        private final MovedCanvas canvas = new MovedCanvas();
         int calls;
         /** The translucent fills' area in pixels. */
         private double area;
@@ -51,10 +47,10 @@ public final class SkyBudgetTest {
         /** How many times over the translucent fills cover the screen. */
         double cover() { return area / (width * height); }
 
-        public void save() { calls++; saved.push(new AffineTransform(canvas)); }
-        public void restore() { calls++; canvas = saved.pop(); }
+        public void save() { calls++; canvas.save(); }
+        public void restore() { calls++; canvas.restore(); }
         public void translate(float dx, float dy) { calls++; canvas.translate(dx, dy); }
-        public void rotate(float degrees) { calls++; canvas.rotate(Math.toRadians(degrees)); }
+        public void rotate(float degrees) { calls++; canvas.rotate(degrees); }
         public void scale(float sx, float sy) { calls++; canvas.scale(sx, sy); }
 
         /** A fill of {@code shapeArea} in the box, in the canvas's units; of one partly off the screen, the share its box has on it. */
@@ -63,8 +59,8 @@ public final class SkyBudgetTest {
             boolean translucent = false;
             for (int argb : argbs) translucent |= argb >>> 24 < 255;
             if (!translucent) return;
-            Rectangle2D box = canvas.createTransformedShape(new Rectangle2D.Float(left, top, right - left, bottom - top)).getBounds2D();
-            area += shapeArea * Math.abs(canvas.getDeterminant()) * shareWithin(box.getMinX(), box.getMaxX(), width) * shareWithin(box.getMinY(), box.getMaxY(), height);
+            Rectangle2D box = canvas.toScreen().createTransformedShape(new Rectangle2D.Float(left, top, right - left, bottom - top)).getBounds2D();
+            area += shapeArea * Math.abs(canvas.toScreen().getDeterminant()) * shareWithin(box.getMinX(), box.getMaxX(), width) * shareWithin(box.getMinY(), box.getMaxY(), height);
         }
 
         private static double shareWithin(double from, double to, double size) {
@@ -141,9 +137,9 @@ public final class SkyBudgetTest {
                     WeatherLook look = WeatherLook.of(weather, sun);
                     for (float seconds : MOMENTS) {
                         Meter meter = new Meter(width, height);
-                        new Clouds().draw(meter, width, height, seconds, look, light);
-                        new CloudBank().draw(meter, width, height, seconds, look, light);
-                        if (look.fog) new FogBands().draw(meter, width, height, seconds, light);
+                        new Clouds().draw(meter, Screen.of(width, height), seconds, look, light);
+                        new CloudBank().draw(meter, Screen.of(width, height), seconds, look, light);
+                        if (look.fog) new FogBands().draw(meter, Screen.of(width, height), seconds, light);
                         assert meter.calls <= 150 && meter.cover() <= 2 : weather + " with the sun at " + sun.elevation() + " on " + width + "x" + height + ": "
                                 + meter.calls + " calls, " + meter.cover() + " screens";
                     }
@@ -176,7 +172,7 @@ public final class SkyBudgetTest {
                         assert calls <= MOST_CALLS : where + ": " + calls + " calls";
                         if (weather == Weather.UNKNOWN) {
                             Meter bank = new Meter(width, height);
-                            new CloudBank().draw(bank, width, height, seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
+                            new CloudBank().draw(bank, Screen.of(width, height), seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
                             assert calls - bank.calls <= MOST_CLEAR_CALLS && cover - bank.cover() <= MOST_CLEAR_COVER : where + ": " + (calls - bank.calls) + " calls, " + (cover - bank.cover()) + " screens";
                         }
                         assert cover <= MOST_COVER : where + ": the translucent fills cover the screen " + cover + " times";

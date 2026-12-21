@@ -19,11 +19,11 @@ final class LightningBolt {
     private BoltShape bolt;
 
     /** The light on the sky and the bolt of {@code strike}, behind the clouds and the house. */
-    void drawSky(Painter painter, float width, float height, float flash, int strike) {
+    void drawSky(Painter painter, Screen screen, float flash, int strike) {
         if (flash <= 0.01f) return;
-        BoltShape bolt = boltOf(strike, width, height);
+        BoltShape bolt = boltOf(strike, screen);
         float apart = (bolt.y(1) - bolt.y(0)) / LIGHTS;
-        painter.fillGlow(bolt.x(0.2f), bolt.y(0.2f), SKY_REACH * (float) Math.sqrt(width * height), Colors.fade(WeatherPalette.LIGHTNING_SKY, SKY_LIGHT * flash));
+        painter.fillGlow(bolt.x(0.2f), bolt.y(0.2f), SKY_REACH * (float) Math.sqrt(screen.width * screen.height), Colors.fade(WeatherPalette.LIGHTNING_SKY, SKY_LIGHT * flash));
         for (int i = 0; i < LIGHTS; i++) {
             float share = i / (float) LIGHTS;
             painter.fillGlow(bolt.x(share), bolt.y(share), (1 - 0.35f * share) * LIGHT_REACH * apart, Colors.fade(WeatherPalette.BOLT_GLOW, (1 - 0.75f * share) * LIGHT * flash));
@@ -35,14 +35,14 @@ final class LightningBolt {
     }
 
     /** A fainter light over everything, the house included, from the same place. */
-    void drawFront(Painter painter, float width, float height, float flash, int strike) {
+    void drawFront(Painter painter, Screen screen, float flash, int strike) {
         if (flash <= 0.01f) return;
-        BoltShape bolt = boltOf(strike, width, height);
-        painter.fillGlow(bolt.x(0.35f), bolt.y(0.35f), FRONT_REACH * (float) Math.sqrt(width * height), Colors.fade(WeatherPalette.LIGHTNING_SKY, FRONT_LIGHT * flash));
+        BoltShape bolt = boltOf(strike, screen);
+        painter.fillGlow(bolt.x(0.35f), bolt.y(0.35f), FRONT_REACH * (float) Math.sqrt(screen.width * screen.height), Colors.fade(WeatherPalette.LIGHTNING_SKY, FRONT_LIGHT * flash));
     }
 
-    private BoltShape boltOf(int strike, float width, float height) {
-        if (bolt == null || !bolt.isFor(strike, width, height)) bolt = new BoltShape(strike, width, height);
+    private BoltShape boltOf(int strike, Screen screen) {
+        if (bolt == null || !bolt.isFor(strike, screen)) bolt = new BoltShape(strike, screen);
         return bolt;
     }
 }

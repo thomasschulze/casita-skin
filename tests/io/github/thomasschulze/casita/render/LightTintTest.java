@@ -104,7 +104,7 @@ public final class LightTintTest {
         assert apart(between, teal) > 10 && apart(between, lit) > 10 : "half way with half a sheen";
     }
 
-    private static HouseLight sunset(float sheen) { return HouseLight.toward(1, -1, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, 0xFFFDC070, sheen); }
+    private static HouseLight sunset(float sheen) { return HouseLight.toward(1, -1, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, Sheen.of(0xFFFDC070, sheen)); }
 
 
     /** The moon's light from the top right, in a scene {@code exposure} bright, the night sky filling its shade. */

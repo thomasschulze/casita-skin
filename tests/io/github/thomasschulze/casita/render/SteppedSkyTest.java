@@ -29,6 +29,8 @@ public final class SteppedSkyTest {
                 : "another step, the other course, or none yet";
         assert !SunStep.holds(step, SunPosition.setting(2).withNoonElevation(15)) && SunStep.holds(step.withNoonElevation(15), SunPosition.setting(2.01f).withNoonElevation(15))
                 : "a day with another noon, whose sun stands elsewhere";
+        assert SunStep.follow(step, SunPosition.setting(2.02f)) == step : "the very same sun within the step";
+        assert SunStep.follow(step, SunPosition.setting(2.04f)).equals(SunPosition.setting(2.05f)) && SunStep.follow(null, SunPosition.setting(2.01f)).equals(step) : "else the sun of the new step";
     }
 
     /** A sun a hundredth of a degree on makes nothing new: the look, the sky and the cloud light are the same objects. */

@@ -23,12 +23,12 @@ final class ShootingStar {
     private static final float SPARK_FLIGHT = 0.1f, SPARK_FALL = 0.06f;
 
     /**
-     * Draws it {@code progress} of the way along its path on a screen {@code width} by {@code height}, 0 to 1.
+     * Draws it {@code progress} of the way along its path, 0 to 1, on the screen of {@code layout}.
      *
      * @param starlight how much of it shows through the weather and the twilight, 0 to 1
      */
-    void draw(Painter painter, ShowLayout layout, float progress, float starlight, float width, float height) {
-        float side = Math.min(width, height), shown = starlight * (float) Math.sqrt(Easing.bump(progress));
+    void draw(Painter painter, ShowLayout layout, float progress, float starlight) {
+        float side = layout.screen().side, shown = starlight * (float) Math.sqrt(Easing.bump(progress));
         ShowLayout.Spot head = layout.shootingStarAt(progress);
         drawSparks(painter, layout, progress, starlight, side);
         painter.fillGlow(head.x(), head.y(), GLOW * HEAD * side, Colors.fade(NightPalette.SHOOTING_STAR_TAIL, GLOW_OPACITY * shown));

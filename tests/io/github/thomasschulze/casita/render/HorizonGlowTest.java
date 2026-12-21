@@ -16,7 +16,7 @@ public final class HorizonGlowTest {
 
     private static List<PlacedFills.Fill> glows(SunPosition sun, float skyLight, float width, float height) {
         PlacedFills painter = new PlacedFills();
-        new HorizonGlow().draw(painter, ShowLayout.of(width, height).sunAt(sun), sun, width, height, skyLight);
+        new HorizonGlow().draw(painter, ShowLayout.of(width, height).sunAt(sun), sun, Screen.of(width, height), skyLight);
         assert painter.depth == 0 : "every save is restored";
         return painter.fills;
     }

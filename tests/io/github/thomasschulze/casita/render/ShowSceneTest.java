@@ -126,7 +126,7 @@ public final class ShowSceneTest {
                 Recorder night = drawAt(frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h);
                 PlacedFills.Fill body = body(new ShowScene(), frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h);
                 FigureFit house = layout.houseAt(sway);
-                assert near(body.x(), house.centerX()) && near(body.bottom, house.floorY())
+                assert near(body.x(), house.centerX()) && near(body.bottom, house.centerY() + Pose.MIDDLE_ABOVE_FLOOR * house.houseWidth())
                         : "the house where the layout puts it: " + body;
                 assert isAt(disc(frame(Pose.NEUTRAL, sway, 0.5f, 0), w, h), layout.moon()) : "the moon in its place";
                 float[] head = circle(night, NightPalette.SHOOTING_STAR);
@@ -135,7 +135,7 @@ public final class ShowSceneTest {
                 ShowFrame day = new ShowFrame.Builder().pose(Pose.NEUTRAL).sway(sway).weather(Weather.SUNNY).daylight(Daylight.DAY).build();
                 assert isAt(disc(day, w, h), layout.sunAt(SunPosition.TYPICAL_DAY)) : "the sun in its corner";
                 // Below its corner, so a sun drawn in the moon's place shows.
-                SunPosition low = SunPosition.rising(Sun.YELLOW_DEGREES);
+                SunPosition low = SunPosition.rising(VeiledSun.YELLOW_DEGREES);
                 PlacedFills.Fill lowDisc = disc(atSun(low, Weather.UNKNOWN), w, h);
                 assert lowDisc.y() > layout.moon().centerY() && isAt(lowDisc, layout.sunAt(low)) : "the low sun in its place";
             }
@@ -531,7 +531,7 @@ public final class ShowSceneTest {
         assert java.util.Arrays.equals(skyAt(sun, Weather.UNKNOWN), skyAt(on, Weather.UNKNOWN))
                 && java.util.Arrays.equals(skyAt(on, Weather.UNKNOWN), new int[] {stepSky.top(), stepSky.bottom()}) : "the step's sky";
         PlacedFills.Fill disc = disc(atSun(on, Weather.UNKNOWN), 1280, 800);
-        assert isAt(disc, SkyBodyPlace.ofSun(1280, 800, on)) && !isAt(disc, SkyBodyPlace.ofSun(1280, 800, step)) : "the sun itself, not its step: " + disc;
+        assert isAt(disc, ShowLayout.of(1280, 800).sunAt(on)) && !isAt(disc, ShowLayout.of(1280, 800).sunAt(step)) : "the sun itself, not its step: " + disc;
     }
 
     /** The first and the last of a sky's colors. */
@@ -543,10 +543,10 @@ public final class ShowSceneTest {
         assert day.top() == SkyPalette.DAY[0] && day.bottom() == SkyPalette.DAY[4] : "the plain day sky";
         assert night.top() == SkyPalette.NIGHT[0] && night.bottom() == SkyPalette.NIGHT[4] : "the dark night sky";
         for (float[] screen : new float[][] {{1280, 800}, {800, 1280}}) {
-            SkyBodyPlace corner = SkyBodyPlace.inCorner(screen[0], screen[1]), sun = SkyBodyPlace.ofSun(screen[0], screen[1], SunPosition.TYPICAL_DAY);
+            SkyBodyPlace corner = SkyBodyPlace.inCorner(screen[0], screen[1]), sun = ShowLayout.of(screen[0], screen[1]).sunAt(SunPosition.TYPICAL_DAY);
             assert sun.centerX() == corner.centerX() && sun.centerY() == corner.centerY() && sun.radius() == corner.radius() : "the sun in its corner";
         }
-        assert SunPosition.TYPICAL_DAY.starlight() == 0 && SunPosition.TYPICAL_DAY.dayness() == 1 && Sun.lowness(SunPosition.TYPICAL_DAY.elevation()) == 0
+        assert SunPosition.TYPICAL_DAY.starlight() == 0 && SunPosition.TYPICAL_DAY.dayness() == 1 && VeiledSun.lowness(SunPosition.TYPICAL_DAY.elevation()) == 0
                 : "no stars, the day's colors, a yellow sun";
         assert SunPosition.TYPICAL_NIGHT.starlight() == 1 && SunPosition.TYPICAL_NIGHT.dayness() == 0 : "every star, the night's colors";
         for (Weather w : Weather.values()) {
@@ -591,9 +591,9 @@ public final class ShowSceneTest {
             for (float e : new float[] {-4, -10, -60}) {
                 Recorder below = drawAt(atSun(SunPosition.setting(e), Weather.UNKNOWN), w, h);
                 assert inColor(below, "ball", SunPalette.LOW_RIM) == 0 && inColor(below, "glow", SunPalette.LOW_RAY) == 0 : "set at " + e;
-                assert !Sun.reachesScreen(SkyBodyPlace.ofSun(w, h, SunPosition.setting(e)), h);
+                assert !Sun.reachesScreen(ShowLayout.of(w, h).sunAt(SunPosition.setting(e)), h);
             }
-            assert Sun.reachesScreen(SkyBodyPlace.ofSun(w, h, SunPosition.setting(-1)), h) : "its rays still show just after sunset";
+            assert Sun.reachesScreen(ShowLayout.of(w, h).sunAt(SunPosition.setting(-1)), h) : "its rays still show just after sunset";
         }
     }
 
@@ -603,26 +603,26 @@ public final class ShowSceneTest {
             float w = screen[0], h = screen[1];
             SkyBodyPlace corner = SkyBodyPlace.inCorner(w, h);
             float noon = 15.6f;
-            SkyBodyPlace atNoon = SkyBodyPlace.ofSun(w, h, SunPosition.setting(noon).withNoonElevation(noon));
+            SkyBodyPlace atNoon = ShowLayout.of(w, h).sunAt(SunPosition.setting(noon).withNoonElevation(noon));
             assert atNoon.centerX() == corner.centerX() && atNoon.centerY() == corner.centerY() : "in its corner at a winter noon";
-            SkyBodyPlace morning = SkyBodyPlace.ofSun(w, h, SunPosition.rising(4.8f).withNoonElevation(noon));
-            SkyBodyPlace unknownNoon = SkyBodyPlace.ofSun(w, h, SunPosition.rising(4.8f));
+            SkyBodyPlace morning = ShowLayout.of(w, h).sunAt(SunPosition.rising(4.8f).withNoonElevation(noon));
+            SkyBodyPlace unknownNoon = ShowLayout.of(w, h).sunAt(SunPosition.rising(4.8f));
             assert morning.centerY() < unknownNoon.centerY() : "higher at 9 in the morning than by the 30 degrees of an unknown day";
             assert (h - morning.centerY()) / (h - corner.centerY()) > 0.4f : "nearly half way up an hour after sunrise";
-            assert near(SkyBodyPlace.ofSun(w, h, SunPosition.rising(0).withNoonElevation(noon)).centerY(), h) : "sunrise stays on the bottom edge";
+            assert near(ShowLayout.of(w, h).sunAt(SunPosition.rising(0).withNoonElevation(noon)).centerY(), h) : "sunrise stays on the bottom edge";
             for (float e : new float[] {-1, -3, -8}) {
-                assert SkyBodyPlace.ofSun(w, h, SunPosition.setting(e).withNoonElevation(noon)).centerY() == SkyBodyPlace.ofSun(w, h, SunPosition.setting(e)).centerY()
+                assert ShowLayout.of(w, h).sunAt(SunPosition.setting(e).withNoonElevation(noon)).centerY() == ShowLayout.of(w, h).sunAt(SunPosition.setting(e)).centerY()
                         : "it sets out of sight as on any day, at " + e;
             }
-            SkyBodyPlace summer = SkyBodyPlace.ofSun(w, h, SunPosition.rising(20).withNoonElevation(62));
-            assert summer.centerY() == SkyBodyPlace.ofSun(w, h, SunPosition.rising(20)).centerY() : "a high noon changes nothing: the corner at 30 degrees";
+            SkyBodyPlace summer = ShowLayout.of(w, h).sunAt(SunPosition.rising(20).withNoonElevation(62));
+            assert summer.centerY() == ShowLayout.of(w, h).sunAt(SunPosition.rising(20)).centerY() : "a high noon changes nothing: the corner at 30 degrees";
         }
         assert SkyBodyPlace.cornerDegrees(SunPosition.rising(1).withNoonElevation(2)) == SkyBodyPlace.SUN_LOWEST_CORNER_DEGREES : "a noon barely up";
         assert SkyBodyPlace.cornerDegrees(SunPosition.TYPICAL_DAY) == SkyBodyPlace.SUN_IN_CORNER_DEGREES : "an unknown noon";
     }
 
     static void theLowSunTurnsOrange() {
-        Recorder sunrise = draw(atSun(SunPosition.rising(0), Weather.UNKNOWN)), day = draw(atSun(SunPosition.rising(Sun.YELLOW_DEGREES), Weather.UNKNOWN));
+        Recorder sunrise = draw(atSun(SunPosition.rising(0), Weather.UNKNOWN)), day = draw(atSun(SunPosition.rising(VeiledSun.YELLOW_DEGREES), Weather.UNKNOWN));
         assert inColor(sunrise, "ball", SunPalette.LOW_RIM) == 1 && inColor(sunrise, "glow", SunPalette.LOW_RAY) > 0 : "orange on the horizon";
         assert inColor(day, "ball", SunPalette.RIM) == 1 && inColor(day, "glow", SunPalette.RAY) == Sun.RAYS : "golden from 10 degrees";
     }

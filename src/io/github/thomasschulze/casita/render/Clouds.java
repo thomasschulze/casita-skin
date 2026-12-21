@@ -83,23 +83,23 @@ final class Clouds {
     private final CloudDeck deck = new CloudDeck();
 
     /** Draws the ceiling of an overcast sky and as many clouds as {@code look} has before it, drifting at its pace. */
-    void draw(Painter painter, float width, float height, float seconds, WeatherLook look, CloudLight light) {
-        deck.draw(painter, width, height, seconds, look, light);
+    void draw(Painter painter, Screen screen, float seconds, WeatherLook look, CloudLight light) {
+        deck.draw(painter, screen, seconds, look, light);
         // Under a closed sky the clouds hang below its ceiling, measured in the shorter side, as large as they are; on a
         // tall screen from where the ceiling ends on a wide one, so the deck, hanging deeper there, overlaps their crowns.
         boolean closed = look.ceiling > 0;
         Place[] places = look.storm ? STORM : closed ? COVER : FAIR;
-        float side = Math.min(width, height), ceiling = look.ceiling * side, taller = closed ? height - side : 0;
+        float height = screen.height, side = screen.side, ceiling = look.ceiling * side, taller = closed ? height - side : 0;
         boolean tall = taller > TALL_FROM * side;
         for (int depth = 0; depth < CloudLight.DEPTHS; depth++) {
             for (int i = 0; i < look.clouds; i++) {
                 Place place = places[i];
-                if (place.depth == depth) drawCloud(painter, place, i, ceiling + TALL_DROP[depth] * taller + place.y * (closed ? side : height), side, width, height, seconds, look.cloudPace, light, !closed);
+                if (place.depth == depth) drawCloud(painter, place, i, ceiling + TALL_DROP[depth] * taller + place.y * (closed ? side : height), screen, seconds, look.cloudPace, light, !closed);
             }
             if (!tall) continue;
             // Counted on from the most clouds any sky has, so they keep their pace when the rain grows heavier.
             for (int k = 0; k < TALL.length; k++) {
-                if (TALL[k].depth == depth) drawCloud(painter, TALL[k], COVER_MAX + k, TALL[k].y * height, side, width, height, seconds, look.cloudPace, light, !closed);
+                if (TALL[k].depth == depth) drawCloud(painter, TALL[k], COVER_MAX + k, TALL[k].y * height, screen, seconds, look.cloudPace, light, !closed);
             }
         }
     }
@@ -110,15 +110,14 @@ final class Clouds {
      * under a closed one the light comes from everywhere, so no edge catches it, and its lit side is dimmer, so it stands
      * darker before the ceiling.
      */
-    private static void drawCloud(Painter painter, Place place, int index, float base, float side, float width, float height, float seconds, float pace,
-            CloudLight light, boolean open) {
-        float size = place.size * side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[place.depth] * (1 + 0.06f * index);
-        float x = Easing.fraction(place.start + seconds * pace / lap) * (width + 2 * reach) - reach;
+    private static void drawCloud(Painter painter, Place place, int index, float base, Screen screen, float seconds, float pace, CloudLight light, boolean open) {
+        float size = place.size * screen.side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[place.depth] * (1 + 0.06f * index);
+        float x = Easing.fraction(place.start + seconds * pace / lap) * (screen.width + 2 * reach) - reach;
         float y = base + 0.04f * size * Easing.wave(seconds, 31 + 5 * index);
         int depth = place.depth, facing = place.facing;
         boolean rimmed = open && depth > 0;
         // Its colors by its base, not where it bobs to, so they and the blends drawn with them stay as it floats.
-        float down = base / height, middle = y - 0.4f * size, scale = size / CloudLobe.DRAWN;
+        float down = base / screen.height, middle = y - 0.4f * size, scale = size / CloudLobe.DRAWN;
         double toward = Math.toRadians(light.degreesToward(x, middle));
         float dx = facing * (float) Math.cos(toward), dy = (float) Math.sin(toward);
         int shade = light.shade(depth, down);

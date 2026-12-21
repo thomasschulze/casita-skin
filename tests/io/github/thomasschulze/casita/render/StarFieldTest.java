@@ -30,7 +30,7 @@ public final class StarFieldTest {
 
     private static PlacedFills stars(float seconds, float starlight) {
         PlacedFills painter = new PlacedFills();
-        STARS.draw(painter, WIDTH, HEIGHT, seconds, starlight, SkyBodyPlace.inCorner(WIDTH, HEIGHT));
+        STARS.draw(painter, Screen.of(WIDTH, HEIGHT), seconds, starlight, SkyBodyPlace.inCorner(WIDTH, HEIGHT));
         assert painter.depth == 0 : "every save is restored";
         return painter;
     }

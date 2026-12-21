@@ -22,16 +22,16 @@ final class WindRibbons {
     private static final int PLACE_SALT = 81, HEIGHT_SALT = 82, SHAPE_SALT = 83;
 
     /** Draws the gusts of the moment in {@code color}. */
-    void draw(Painter painter, float width, float height, float seconds, int color) {
-        float side = Math.min(width, height);
+    void draw(Painter painter, Screen screen, float seconds, int color) {
+        float side = screen.side;
         for (int lane = 0; lane < EVERY.length; lane++) {
             double turns = ((double) seconds + EVERY[lane] - START[lane]) / EVERY[lane];
             int gust = (int) Math.floor(turns) * EVERY.length + lane;
             float through = (float) (turns - Math.floor(turns)) * EVERY[lane] / BLOWS[lane];
             if (through >= 1 + LATER) continue;
             WindPath path = WindPath.pick(Easing.noise(gust, SHAPE_SALT));
-            float x = Easing.mix(LEFTMOST, RIGHTMOST, Easing.noise(gust, PLACE_SALT)) * width + DRIFT * side * through;
-            float y = Easing.mix(HIGHEST, LOWEST, Easing.noise(gust, HEIGHT_SALT)) * height;
+            float x = Easing.mix(LEFTMOST, RIGHTMOST, Easing.noise(gust, PLACE_SALT)) * screen.width + DRIFT * side * through;
+            float y = Easing.mix(HIGHEST, LOWEST, Easing.noise(gust, HEIGHT_SALT)) * screen.height;
             drawRibbon(painter, path, x, y, side, through, Colors.fade(color, STRENGTH));
             drawRibbon(painter, path, x - 0.05f * side, y - ABOVE * side, THIN * side, through - LATER, Colors.fade(color, STRENGTH * THIN_STRENGTH));
         }

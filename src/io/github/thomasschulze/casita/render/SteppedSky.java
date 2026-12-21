@@ -21,9 +21,10 @@ final class SteppedSky {
 
     /** Brings the colors up to the sun at {@code sun} in {@code weather}, on a screen laid out as {@code layout}, with a lightning flash of {@code flash}, 0 to 1. */
     void update(SunPosition sun, Weather weather, ShowLayout layout, float flash) {
-        boolean newColors = !SunStep.holds(this.sun, sun) || weather != this.weather;
+        SunPosition stepSun = SunStep.follow(this.sun, sun);
+        boolean newColors = stepSun != this.sun || weather != this.weather;
         if (newColors) {
-            this.sun = SunStep.sun(SunStep.of(sun), sun);
+            this.sun = stepSun;
             this.weather = weather;
             look = WeatherLook.of(weather, this.sun);
             sky = SkyGradient.at(this.sun, look.skyLight, look.storm);

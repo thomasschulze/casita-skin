@@ -20,17 +20,16 @@ final class BoltShape {
     private static final int SIDE_SALT = 11, PLACE_SALT = 12, JAG_SALT = 13, LEAN_SALT = 14, LENGTH_SALT = 15, FORK_SALT = 16;
 
     private final int strike;
-    private final float width, height;
+    private final Screen screen;
     /** The trunk's corners as x, y pairs from its top. */
     private final float[] trunk;
     private final Outline core, halo;
     private final Outline[] branches = new Outline[BRANCHES];
 
-    BoltShape(int strike, float width, float height) {
+    BoltShape(int strike, Screen screen) {
         this.strike = strike;
-        this.width = width;
-        this.height = height;
-        float side = Math.min(width, height), place = noise(0, PLACE_SALT);
+        this.screen = screen;
+        float width = screen.width, height = screen.height, side = screen.side, place = noise(0, PLACE_SALT);
         boolean left = noise(0, SIDE_SALT) < 0.5f;
         float x = (left ? 0.07f + 0.16f * place : 0.77f + 0.16f * place) * width, y = TOP * height;
         // It leans away from the house as often as toward it, but never in front of it.
@@ -50,8 +49,8 @@ final class BoltShape {
         }
     }
 
-    /** Whether this is the bolt of {@code strike} on a screen {@code width} by {@code height}. */
-    boolean isFor(int strike, float width, float height) { return this.strike == strike && this.width == width && this.height == height; }
+    /** Whether this is the bolt of {@code strike} on {@code screen}. */
+    boolean isFor(int strike, Screen screen) { return this.strike == strike && screen == this.screen; }
 
     /** The trunk, and the same one broader for the light around it. */
     Outline core() { return core; }

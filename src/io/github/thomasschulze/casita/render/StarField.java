@@ -106,15 +106,15 @@ final class StarField {
     private static float bandY(float along) { return BAND_Y + BAND_SWING * Easing.wave(along + BAND_TURN, 1); }
 
     /**
-     * Draws the stars on a screen from 0, 0 to {@code width}, {@code height}.
+     * Draws the stars on {@code screen}.
      *
      * @param starlight how much of them shows through the weather and the twilight, 0 to 1
      * @param moon where the moon stands, around which they fade
      */
-    void draw(Painter painter, float width, float height, float seconds, float starlight, SkyBodyPlace moon) {
+    void draw(Painter painter, Screen screen, float seconds, float starlight, SkyBodyPlace moon) {
         if (starlight <= 0) return;
-        drawBand(painter, width, height, seconds, starlight);
-        float side = Math.min(width, height);
+        drawBand(painter, screen, seconds, starlight);
+        float width = screen.width, height = screen.height, side = screen.side;
         int star = 0;
         for (Depth depth : DEPTHS) {
             for (int i = 0; i < depth.stars; i++, star++) {
@@ -133,7 +133,8 @@ final class StarField {
     }
 
     /** The faint light behind the far stars, drifting with them. */
-    private static void drawBand(Painter painter, float width, float height, float seconds, float starlight) {
+    private static void drawBand(Painter painter, Screen screen, float seconds, float starlight) {
+        float width = screen.width, height = screen.height;
         painter.save();
         painter.scale(1, CLOUD_FLATNESS);
         for (int i = 0; i < BAND_CLOUDS; i++) {

@@ -16,19 +16,20 @@ final class Rain {
     /** A near drop's heavy head: this much of its length. */
     private static final float HEAD_SHARE = 0.42f;
 
+    private final RainSheets sheets = new RainSheets();
     private final RainVeil veil = new RainVeil();
     private final LeaningFall falls = new LeaningFall();
 
     /** Of {@code rainfall} in {@code color}, what falls on {@code layer}'s side of the house. */
-    void draw(Painter painter, float width, float height, float seconds, Rainfall rainfall, Layer layer, int color) {
-        float side = Math.min(width, height);
-        falls.enter(painter, width, height, seconds, rainfall.lean, rainfall.gust);
+    void draw(Painter painter, Screen screen, float seconds, Rainfall rainfall, Layer layer, int color) {
+        float side = screen.side;
+        falls.enter(painter, screen, seconds, rainfall.lean, rainfall.gust);
         if (layer == Layer.IN_FRONT) {
-            for (int i = 0; i < rainfall.near; i++) drawNearDrop(painter, side, seconds, rainfall, -1 - i, color);
+            for (int i = 0; i < rainfall.near; i++) drawNearDrop(painter, side, seconds, rainfall, layer.numbered(i), color);
         } else {
-            if (rainfall.sheets > 0.5f) RainSheets.draw(painter, width, height, seconds, rainfall, color, falls);
+            if (rainfall.sheets > 0.5f) sheets.draw(painter, screen, seconds, rainfall, color, falls);
             veil.draw(painter, rainfall, color, falls);
-            for (int i = 0; i < rainfall.drops; i++) drawDrop(painter, side, seconds, rainfall, i, color);
+            for (int i = 0; i < rainfall.drops; i++) drawDrop(painter, side, seconds, rainfall, layer.numbered(i), color);
         }
         painter.restore();
     }

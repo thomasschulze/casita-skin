@@ -20,19 +20,19 @@ final class HorizonGlow {
     private static final float BELT_OPACITY = 0.5f, CORE_OPACITY = 0.6f;
 
     /**
-     * Draws the light of {@code sun}, which stands in {@code place}, on a screen from 0, 0 to {@code width}, {@code height}.
+     * Draws the light of {@code sun}, which stands in {@code place}, on {@code screen}.
      *
      * @param skyLight how much of the sky's light the weather lets through, 0 to 1
      */
-    void draw(Painter painter, SkyBodyPlace place, SunPosition sun, float width, float height, float skyLight) {
+    void draw(Painter painter, SkyBodyPlace place, SunPosition sun, Screen screen, float skyLight) {
         float strength = strength(sun.elevation()) * skyLight;
         if (strength <= 0) return;
         float gold = Easing.smooth((sun.elevation() - AFTERGLOW_DEGREES) / (GOLD_DEGREES - AFTERGLOW_DEGREES));
         int belt = sun.isRising() ? Colors.mix(SkyPalette.DAWN_BELT, SkyPalette.SUNRISE_BELT, gold) : Colors.mix(SkyPalette.DUSK_BELT, SkyPalette.SUNSET_BELT, gold);
         int core = sun.isRising() ? Colors.mix(SkyPalette.DAWN_CORE, SkyPalette.SUNRISE_CORE, gold) : Colors.mix(SkyPalette.DUSK_CORE, SkyPalette.SUNSET_CORE, gold);
         painter.save();
-        painter.translate(place.centerX(), height);
-        painter.scale(BELT_WIDTH * width, BELT_HEIGHT * height);
+        painter.translate(place.centerX(), screen.height);
+        painter.scale(BELT_WIDTH * screen.width, BELT_HEIGHT * screen.height);
         painter.fillGlow(0, 0, 1, Colors.fade(belt, BELT_OPACITY * strength));
         painter.scale(CORE_WIDTH / BELT_WIDTH, CORE_HEIGHT / BELT_HEIGHT);
         painter.fillGlow(0, 0, 1, Colors.fade(core, CORE_OPACITY * strength));
