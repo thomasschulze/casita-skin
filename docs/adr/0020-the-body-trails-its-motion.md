@@ -10,12 +10,12 @@ own sideways lag is gone; its dip on a hard stop stays, and `RoofDrag`, which di
 
 ## Consequences
 
-- `BodyTrail.LOOSENESS` is the one number that says how loose Casita is. At 0.5 each fast motion bends the body by up to 4°
+- `BodyTrail.LOOSENESS` is the one number that says how loose Casita is. At 0.5 each fast motion bends the body by up to about 4°
   back against it, and the tip travels about as far as it did when only the tip lagged.
 - Only what moves the tip faster than 0.5 house widths a second is felt. The breath, the sways, the lean after a far look,
   the nod and the bop to music are slower, so they leave the body exactly as they set it.
 - After the motion ends the body swings past its pose once, a little, and is exactly in it within 0.4 s.
-- Gliding aside for a result panel it trails by at most 1.35°, a third of the usual cap, and hardly swings past, so it does
+- Gliding aside for a result panel it trails by at most about 1.4°, a third of the usual, and hardly swings past, so it does
   not wobble toward the panel. That keeps to ADR 0004.
 - A body turning faster than 200° a second tumbles rather than leans: the trail fades and is gone at 300°, so the
   somersault does not curl up.

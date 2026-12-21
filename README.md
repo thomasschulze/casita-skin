@@ -34,9 +34,9 @@ When it squashes by more than 3 %, its walls bulge out, each by up to 3 % of the
 drawn that much lower, so a squash still keeps its area. With **Gestures** off the voice skin stands straight.
 
 When the house leans, bends or slides fast, its top is left behind, as in a soft body: the body bends back against the
-motion by up to 4°, the lower half later than the upper, so on the way back it stands in a slight S, swings just past its
+motion by up to about 4°, the lower half later than the upper, so on the way back it stands in a slight S, swings just past its
 pose once and is exactly in it again within 0.4 s. Gliding aside for a result panel and back on a landscape screen it
-trails by at most 1.35°. What moves the roof's tip slower than half the house's width a second, such as its breath, its
+trails by at most about 1.4°. What moves the roof's tip slower than half the house's width a second, such as its breath, its
 sway and its nod, leaves the body as it is. The tip of the roof dips by up to 3 % of the house's width for a moment when
 the roof stops sharply on its way down, as after the wake-up hop or as it arrives in the lower half of a portrait screen,
 and settles back in about 150 ms; the eaves, walls and face do not move with the dip, but the thought bubbles do. With

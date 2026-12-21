@@ -2,7 +2,8 @@
 
 A drawn character's line of action curves through its whole body, but Casita could only lean, a straight line of
 action. A `bend` channel in `Pose` now curves the house along its spine, the line from the middle of its floor up to its
-roof's tip ([research/bending-body.md](../research/bending-body.md), item 1). The spine bends with constant curvature,
+roof's tip ([research/bending-body.md](../research/bending-body.md), item 1). The spine bends with constant curvature
+(uneven only while there is a counter bend, ADR 0020),
 by `bend` degrees at the tip, at most `Pose.MAX_BEND` (20°). Every point keeps its distance from the spine, measured
 across it, and the spine keeps its length. So the floor stays where it is, and the area stays exactly as it was
 however far the house bends. The map's Jacobian is 1 − κx, and the house is the same on both sides of its spine, so
@@ -11,8 +12,8 @@ what one side gains the other loses. `BentAxis` holds the map, in `render/`: the
 
 The outline is bent by mapping each of its segments to a quadratic with the same ends whose middle lands on the mapped
 middle. `HouseShape` puts the bend on steps of 0.25°, about 0.002 house widths at the tip, and keeps the last 1024 shapes
-drawn in a bounded LRU along with the roof's dip and the walls' bow (ADR 0007), so Android's path cache and the shading's
-ends still meet each shape again (the rim's crescents did too, until ADR 0009 removed the rim). At no bend, dip or bow it returns the resting outline itself, so a house
+drawn in a bounded LRU along with the counter bend's, the roof's dip and the walls' bow (ADR 0007), so Android's path cache and the shading's
+ends still meet each shape again (the rim's crescents did too, until ADR 0009 removed the rim). At no bend, counter bend, dip or bow it returns the resting outline itself, so a house
 standing straight draws exactly as before.
 
 The face and the accents that sit on the body do not bend. Each eye, the mouth, the sound waves at the walls, the tear
