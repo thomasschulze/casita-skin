@@ -62,6 +62,8 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   `ShowScreensaver.TITLE`, the mode's name in KS's screensaver list. Log notes stay next to the code that writes them.
   KS refuses to install a plugin whose texts are too long: the top-level `description` is at most 1000 characters,
   each setting's `description` at most 400. `tools/test_casita_manifest.py` checks them.
+- **Terms come from `GLOSSARY.md`.** Read it before naming a class, a setting or a behaviour, or writing a text, and
+  avoid the words it lists under _Avoid_. Older code still says `Trick` for an act and "rest" for a pause.
 - **Docs describe behaviour in numbers.** README and manifest state durations, defaults and the lists of acts and
   weathers. Update them with every behaviour change, then have the `docs-sync-reviewer` agent check them.
 - **Decisions and research.** A design decision gets an ADR, `docs/adr/NNNN-<decision>.md`: the context, then

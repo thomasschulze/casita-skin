@@ -335,10 +335,10 @@ Reference colors for the numbers below: the default blue `#18BCF2`, the sleeping
   `CasitaStyle.legColorOf(int body)`, as the working tree's draft already has).
 - **Formula** (§5): `T = lin(light)/Y(lin(light))`, then `tinted = enc(lin(body) × (1 + k(T − 1)))`. Decode through
   a 256-entry `float` table built once and encode with `Math.pow`. That is about a dozen `pow` calls per frame.
-- **One share for both looks:** `SHARE = 0.75`. The voice skin's `TOP_RIGHT` light and the screensaver's clear-day
-  light are the same `WARM_WHITE`. One share keeps the house the same color when the kiosk switches between the two
-  looks, as `SkinFrameSource` already keeps its place. The per-state differences come from the colors `SkyLight.at` already computes, so no new
-  per-state constant is needed.
+- **One share for the voice skin and the screensaver:** `SHARE = 0.75`. The voice skin's `TOP_RIGHT` light and the
+  screensaver's clear-day light are the same `WARM_WHITE`. One share keeps the house the same color when the kiosk
+  switches between the two, as `SkinFrameSource` already keeps its place. The per-state differences come from the colors
+  `SkyLight.at` already computes, so no new per-state constant is needed.
 - **The cap (a design value, not from a source).** Find the largest `k ≤ SHARE` (12 bisection steps) for which
   - the hue moves at most `MAX_HUE_SHIFT = 10°`, weighted by saturation: `|Δhue| · min(1, saturation / 0.2) ≤ 10°`.
     Greys have no hue to protect. The weighting keeps the tint continuous while the house fades to the sleeping grey.

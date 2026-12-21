@@ -7,7 +7,7 @@
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.casita.CasitaPlugin",
-  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a softly painted sky that follows Home Assistant's sun: stars and moon at night, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each of which can be turned off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie, dance party and moonwalk. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy about sun and snow. With a media player, Casita dances while music plays. At night it mostly sleeps.",
+  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a softly painted sky that follows Home Assistant's sun: stars and moon at night, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each of which can be turned off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie, dance party and moonwalk. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy about sun and snow. With a media player, Casita dances while music plays. During night rest it mostly sleeps.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -59,7 +59,7 @@
       "title": "Night rest",
       "group": "Screensaver",
       "default": true,
-      "description": "At night Casita mostly sleeps and wakes only rarely and briefly: to yawn, for a shooting star or to look around sleepily. The pauses are then four times as long, but at least one minute on average. In the morning it wakes up with a hop."
+      "description": "During night rest Casita mostly sleeps and wakes only rarely and briefly: to yawn, for a shooting star or to look around sleepily. The pauses are then four times as long, but at least one minute on average. In the morning it wakes up with a hop."
     },
     {
       "key": "nightFrom",
@@ -223,7 +223,7 @@
       "domains": [
         "sun"
       ],
-      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows its elevation: night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12, a deeper noon blue from 50. It also sets the soft light on Casita in the voice skin. Without it, both go by the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
+      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows its elevation: deep night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12, a deeper noon blue from 50. It also sets the soft light on Casita in the voice skin. Without it, both go by the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
     },
     {
       "key": "musicEntity",
@@ -234,7 +234,7 @@
       "domains": [
         "media_player"
       ],
-      "description": "Optional. A Home Assistant media player, such as media_player.living_room. While it is playing, Casita dances: the dance party, the dance and the moonwalk take turns, the pauses are a quarter as long (at least 2 seconds on average), and in between Casita bops to the beat. During night rest it sleeps through the music. Leave empty for no dance party."
+      "description": "Optional. A Home Assistant media player, such as media_player.living_room. While it is playing, Casita dances: the acts Dance party, Dance and Moonwalk take turns, the pauses are a quarter as long (at least 2 seconds on average), and in between Casita bops to the beat. During night rest it sleeps through the music. Leave empty for no dance party."
     }
   ]
 }

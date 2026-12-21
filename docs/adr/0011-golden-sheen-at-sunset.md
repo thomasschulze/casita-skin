@@ -22,8 +22,8 @@ such a control: laid over the color on the lit side, while the rest of the house
   the lead. Where the sheen is faint it turns to a pale rose, `#FFB4BA`, by the square of its
   strength, so over a blue it passes through lilac on its way to gold.
 - **When.** By the sun's elevation (`HourLight.sheen`): none from 15° up, growing along a smooth curve to nearly full
-  by 3°, full down to −2° and fading out by −12°; a rising sun's at most 85 %. One rule for both looks, the voice skin's
-  light and the screensaver's.
+  by 3°, full down to −2° and fading out by −12°; a rising sun's at most 85 %. One rule for the voice skin's light
+  and the screensaver's.
 - **For which colors.** As much as the color has little red against its brightest channel, times 1.25, from 15 % for a
   red, orange, yellow, grey or white to all of it for a blue, navy or green; a blue violet such as `#7A4FD0` takes
   about half. It is measured on the color as the light shows it.
