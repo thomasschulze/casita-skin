@@ -37,6 +37,7 @@ public final class IdeaTest {
         theBulbLightsTheRoofBesideIt();
         theBubblesAreInkedInAnyLight();
         theSteamIsInkedInAnyLight();
+        theInkFadesBeforeTheWhite();
         System.out.println("IdeaTest passed");
     }
 
@@ -242,5 +243,32 @@ public final class IdeaTest {
         PlacedFills.Fill ink = burst.fills.get(0), puff = burst.fills.get(1);
         assert ink.isIn(CasitaStyle.COMIC_INK) && puff.isIn(CasitaStyle.COMIC_FILL) : "white on black ink: " + burst.fills;
         assert ink.width() > puff.width() && !puff.isRound() : "inked all round, with a scalloped edge: " + burst.fills;
+    }
+
+    /**
+     * As the large bubble clears into the bulb's glass, and as a burst of steam dissolves, the ink fades faster than the
+     * white, so they go pale rather than grey over the glass and the sky.
+     */
+    static void theInkFadesBeforeTheWhite() {
+        boolean cleared = false;
+        for (int ms = LETS_GO; ms < AHA; ms += 10) {
+            PlacedFills fills = new PlacedFills();
+            Pose pose = poseAt(ms);
+            new ThoughtBubbles().draw(fills, pose, frame(pose));
+            if (fills.fills.isEmpty()) continue;
+            float ink = 0, white = 0;
+            for (PlacedFills.Fill fill : fills.of(PlacedFills.Kind.OUTLINE)) {
+                if (fill.isIn(CasitaStyle.COMIC_INK)) ink = fill.alpha();
+                if (fill.isIn(CasitaStyle.COMIC_FILL)) white = fill.alpha();
+            }
+            if (white > 0.2f && white < 0.8f) {
+                assert ink < 0.6f * white : "the cloud's ink goes first, at " + ms + ": " + ink + " under " + white;
+                cleared = true;
+            }
+        }
+        assert cleared : "the cloud clears before the idea";
+        PlacedFills dissolving = steam(1.5f / Idea.STEAM_PRESSES);
+        PlacedFills.Fill ink = dissolving.fills.get(0), puff = dissolving.fills.get(1);
+        assert puff.alpha() > 0.2f && puff.alpha() < 0.8f && ink.alpha() < 0.6f * puff.alpha() : "the puff's ink goes first: " + dissolving.fills;
     }
 }

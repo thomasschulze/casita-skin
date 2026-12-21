@@ -9,14 +9,19 @@ The thought bubbles and the steam are now drawn as the "z" are:
 
 - **White, inked in black, in any light.** `InkedShape` holds a shape's white and its ink, the same shape grown all
   round, as one outline each: a polygon pushed out for the "z", a cloud's bumps grown for the large thought bubble and
-  the steam. It also draws the small bubbles, as a white circle on a larger one of ink, as plain circles need no outline. It draws the ink first and the white on top, and fades both together, so a fading
-  shape still reads on a white card as on the night sky (as the "z" do since they were made easier to read on the white
-  card). The "z" are drawn through it too, unchanged.
+  the steam. It also draws the small bubbles, as a white circle on a larger one of ink, as plain circles need no
+  outline. It draws the ink first and the white on top, each with a strength of its own. The "z" are drawn through it
+  too, unchanged: their ink and white fade together, so a fading "z" still reads on a white card.
+- **Ink ahead of the white where they clear.** With the white on the ink, a shape whose two fade together lets the black
+  through and greys before it is gone. The large bubble did so over the bulb's glass, the steam against the sky. So their
+  ink starts to fade first, as fast as the white but ahead of it: the bubbles' from 0.35 of the gathering, the white
+  from 0.5; a puff's from 0.26 of its life, its white from 0.38. They go pale, not grey. Fading faster instead was
+  rejected: the bubbles clear in 200 ms, and a steeper ink jumped from frame to frame.
 - **The thought bubbles.** The two small ones are white circles on a black ring 0.012 house widths thick at their size.
   The large one is a cloud, a ring of seven round bumps that meet in sharp notches, and rocks up to 4° as it bobs. Its
   ink is the same bumps grown by the same 0.012, so the line runs as thick into the notches as round the bumps. When an
   idea comes, the timing stays as it was: the small ones drift into the large one, which swells to the bulb's glass and
-  fades, ink and white together, as the glass shows.
+  fades, its ink first, as the glass shows.
 - **The steam.** Each burst is one white puff of six round bumps, inked a seventh of its reach thick, that turns as it
   curls. A solid puff, unlike a glow, has an edge that must stay in the figure's room. So a burst now grows to 0.056 instead of a
   glow of 0.09, and rises as far as the room above the roof's tip leaves for its grown puff, ink and all, with 0.004

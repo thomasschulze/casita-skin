@@ -20,6 +20,8 @@ final class ThoughtBubbles {
     /** By how much of the gathering each small bubble has reached the large one, and from when on that one clears to glass. */
     private static final float[] JOINED = {0.72f, 0.56f};
     private static final float CLEARS_FROM = 0.5f;
+    /** From when on in the gathering their ink clears, as fast but ahead of the white, so they go pale, not grey, over the glass. */
+    private static final float INK_CLEARS_FROM = 0.35f;
     /** How thick the ink runs round each bubble at its size, in house widths, and how far the large one rocks either way as it bobs, in degrees. */
     private static final float INK = 0.012f, ROCK = 4;
     /** The large one's edge: seven bumps, its ink as thick as the small ones'. */
@@ -35,6 +37,7 @@ final class ThoughtBubbles {
         float largeX = IdeaBulb.x(pose.bulb(), body), largeY = IdeaBulb.y(pose.bulb(), body);
         // As it clears to glass, what is left of the others clears with it.
         float seen = 1 - Easing.smooth((gathered - CLEARS_FROM) / (1 - CLEARS_FROM));
+        float inked = 1 - Easing.smooth((gathered - INK_CLEARS_FROM) / (1 - CLEARS_FROM));
         if (seen <= 0) return;
         painter.save();
         body.enterScene(painter);
@@ -55,8 +58,8 @@ final class ThoughtBubbles {
             radius *= grown * (1 + 0.08f * bob);
             y -= 0.015f * bob;
             // The ink keeps its share of the bubble as it grows, swells and shrinks.
-            if (i == LARGE) CLOUD.draw(painter, x, y, radius, ROCK * bob, seen);
-            else InkedShape.drawDisc(painter, x, y, radius, radius * INK / BUBBLES[i][2], seen);
+            if (i == LARGE) CLOUD.draw(painter, x, y, radius, ROCK * bob, seen, inked);
+            else InkedShape.drawDisc(painter, x, y, radius, radius * INK / BUBBLES[i][2], seen, inked);
         }
         painter.restore();
     }

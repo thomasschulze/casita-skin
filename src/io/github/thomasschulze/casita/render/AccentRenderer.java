@@ -100,7 +100,8 @@ final class AccentRenderer {
             float seen = snore.visibility() * smooth(progress / 0.08f) * (1 - smooth((progress - 0.7f) / 0.3f));
             if (seen <= 0) continue;
             float x = 0.27f + 0.3f * progress + 0.02f * wave(progress, 0.5f), y = -0.27f - 0.29f * progress;
-            LETTER_Z.draw(painter, x, y, LETTER * letterSize(progress), LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f), seen);
+            // Ink and white fade together, so a fading z still reads on a white card as on the night sky.
+            LETTER_Z.draw(painter, x, y, LETTER * letterSize(progress), LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f), seen, seen);
         }
     }
 

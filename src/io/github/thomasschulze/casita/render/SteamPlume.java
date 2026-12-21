@@ -41,7 +41,9 @@ final class SteamPlume {
     }
 
     private static void drawBurst(Painter painter, int burst, float age, float visibility, BodyFrame body) {
-        float seen = visibility * Easing.smooth(age / 0.16f) * (1 - Easing.smooth((age - 0.38f) / 0.62f));
+        // It comes out with its ink, quickly. As it dissolves its ink goes ahead of its white, so it goes pale rather than grey.
+        float comes = visibility * Easing.smooth(age / 0.16f);
+        float seen = comes * (1 - Easing.smooth((age - 0.38f) / 0.62f)), inked = comes * (1 - Easing.smooth((age - 0.26f) / 0.62f));
         if (seen < 0.004f) return;
         // The first presses are gentle, so their bursts are small.
         float strength = Math.min(1, 0.72f + 0.14f * burst), left = 1 - age;
@@ -51,6 +53,6 @@ final class SteamPlume {
         float x = Easing.mix(body.hungX(0, CasitaGeometry.ROOF_TIP_Y), body.floorX(), free) - CURL * age * age * strength
                 + 0.022f * side * (float) Math.sin(Math.PI * 1.5 * age);
         float y = Easing.mix(body.hungY(0, CasitaGeometry.ROOF_TIP_Y), CasitaGeometry.ROOF_TIP_Y, free) + BEHIND - (RISE + BEHIND) * strength * up;
-        PUFF.draw(painter, x, y, reach, side * 25 + TURN * age, seen);
+        PUFF.draw(painter, x, y, reach, side * 25 + TURN * age, seen, inked);
     }
 }

@@ -6,8 +6,9 @@ import java.util.Arrays;
 /**
  * A comic shape: white, inked in black all round, as the sleeping house's z's, the thought bubbles and the steam are. It
  * keeps its colors in any light, so it reads on the light and dark backdrops, a white card and the night sky. Its white
- * and its ink are one outline each, made once at about their size on the screen, so a fading shape shows no seams; the
- * two fade together. Immutable.
+ * and its ink are one outline each, made once at about their size on the screen, so a fading shape shows no seams. The
+ * ink lies under the white, so where both fade together the black shows through and the shape greys as it goes; what
+ * should go pale instead starts fading its ink ahead of its white. Immutable.
  */
 final class InkedShape {
     /** How many points each bump of a cloud is traced through, from the notch before it. */
@@ -68,22 +69,28 @@ final class InkedShape {
         return Outline.roundedPolygon(points, cuts);
     }
 
-    /** Draws it with its middle at {@code x}, {@code y}, {@code size} times its units, turned {@code degrees} clockwise, seen {@code seen}. */
-    void draw(Painter painter, float x, float y, float size, float degrees, float seen) {
+    /**
+     * Draws it with its middle at {@code x}, {@code y}, {@code size} times its units, turned {@code degrees} clockwise, its
+     * white seen {@code seen} and its ink {@code inked}.
+     */
+    void draw(Painter painter, float x, float y, float size, float degrees, float seen, float inked) {
         if (seen <= 0 || size <= 0) return;
         painter.save();
         painter.translate(x, y);
         painter.rotate(degrees);
         painter.scale(size / drawn, size / drawn);
-        painter.fillOutline(ink, Colors.fade(CasitaStyle.COMIC_INK, seen));
+        painter.fillOutline(ink, Colors.fade(CasitaStyle.COMIC_INK, inked));
         painter.fillOutline(fill, Colors.fade(CasitaStyle.COMIC_FILL, seen));
         painter.restore();
     }
 
-    /** A white disc of {@code radius} round {@code x}, {@code y} on a ring of ink {@code inkWidth} thick, seen {@code seen}: plain circles need no outline. */
-    static void drawDisc(Painter painter, float x, float y, float radius, float inkWidth, float seen) {
+    /**
+     * A white disc of {@code radius} round {@code x}, {@code y} on a ring of ink {@code inkWidth} thick, its white seen
+     * {@code seen} and its ink {@code inked}: plain circles need no outline.
+     */
+    static void drawDisc(Painter painter, float x, float y, float radius, float inkWidth, float seen, float inked) {
         if (seen <= 0 || radius <= 0) return;
-        painter.fillCircle(x, y, radius + inkWidth, Colors.fade(CasitaStyle.COMIC_INK, seen));
+        painter.fillCircle(x, y, radius + inkWidth, Colors.fade(CasitaStyle.COMIC_INK, inked));
         painter.fillCircle(x, y, radius, Colors.fade(CasitaStyle.COMIC_FILL, seen));
     }
 }
