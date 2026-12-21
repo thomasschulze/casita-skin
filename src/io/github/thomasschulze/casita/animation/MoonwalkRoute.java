@@ -78,7 +78,8 @@ final class MoonwalkRoute {
      * Legs#hipX}); motion laid on afterwards moves the hips, not the planted feet.
      */
     private static Foot onFloor(Stride stride, int side, float strength, Pose.Builder pose) {
-        return Foot.of(pose.offsetX() + Legs.hipX(side, pose.drawnScaleX()) + strength * stride.fromHip, strength * stride.heelLift);
+        return Foot.of(pose.offsetX() + Legs.hipX(side, pose.drawnScaleX()) + strength * stride.fromHip, strength * stride.heelLift,
+                strength * stride.onTip);
     }
 
     /**
@@ -177,7 +178,8 @@ final class MoonwalkRoute {
 
         @Override Placement placeAt(float intoBeats) {
             float toes = toes(intoBeats);
-            return Placement.standing(fromX, facing, 1, toes, Legs.TOE_STAND_RISE * toes);
+            Stride stride = new Stride(0, toes, toes);
+            return new Placement(fromX, facing, 1, 0, Legs.TOE_STAND_RISE * toes, stride, stride);
         }
 
         /** The face follows the feet up onto the toes and down again. */

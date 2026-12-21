@@ -55,6 +55,8 @@ public final class CasitaStyle {
     public static final int SHOE_COLOR = 0xFF14161B;
     public static final int SHOE_RIM = 0xFF7A8396;
     public static final int SHOE_SHINE = 0xFF8C95A8;
+    /** The shoe's leather where the light falls on it. */
+    static final int SHOE_LEATHER = 0xFF3B414D;
     /** The music notes: black, with a thin grey rim as the shoes have, so they show on the night sky too. */
     public static final int NOTE_COLOR = SHOE_COLOR, NOTE_RIM = SHOE_RIM;
     /** The legs themselves are the house's color, shaded this much toward a deep shadow. */

@@ -106,10 +106,24 @@ public final class CasitaRendererTest {
         new CasitaRenderer().draw(lit, pose, style.withSoftLight(true), fit, moon);
         new CasitaRenderer().draw(flat, pose, style, fit, moon);
         int tinted = LightTint.lit(0xFFE94F37, moon);
-        assert lit.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(tinted))) : "tinted legs: " + lit.calls;
+        int leg = CasitaStyle.legColorOf(style.bodyColorAt(0));
+        assert shadedLegs(lit, PropLight.of(style.withSoftLight(true), moon), leg) == 2 : "tinted legs: " + lit.calls;
         assert lit.count("ball " + Recorder.hex(tinted)) == 3 : "tinted thought bubbles: " + lit.calls;
         assert lit.count("oval " + Recorder.hex(CasitaStyle.FEATURE_COLOR)) == 2 : "the eyes keep their white: " + lit.calls;
-        assert flat.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(style.bodyColorAt(0)))) && flat.count("ball FFE94F37") == 3 : "flat: " + flat.calls;
+        assert shadedLegs(flat, PropLight.of(style, moon), leg) == 2 && flat.count("ball FFE94F37") == 3 : "flat: " + flat.calls;
+    }
+
+    /** How many legs {@code recorder} drew in {@code leg}, shaded across between its lit side and its shade in {@code light}. */
+    static long shadedLegs(Recorder recorder, PropLight light, int leg) {
+        java.util.Set<String> shades = new java.util.HashSet<>();
+        int lit = light.lit(leg), shade = light.shade(leg);
+        for (int step = 0; step <= 16; step++) {
+            shades.add(Recorder.hex(Colors.mix(shade, lit, step / 16f)));
+        }
+        return recorder.calls.stream().filter(c -> {
+            String[] parts = c.split(" ");
+            return parts.length == 3 && parts[0].equals("shaded") && shades.contains(parts[1]) && shades.contains(parts[2]) && !parts[1].equals(parts[2]);
+        }).count();
     }
 
     /** Without a soft light the body is one fill, as it always was; with one, it is one shaded fill in the light's tint. */
@@ -370,8 +384,8 @@ public final class CasitaRendererTest {
     }
 
     /**
-     * The legs: two legs with white socks behind the house, two black shoes on the resting floor while the house stands
-     * on them, and a shoe up on its toe reaches above the floor; nothing without legs.
+     * The legs: two shaded legs with white socks behind the house, two black shoes with a grey sole on the resting floor
+     * while the house stands on them; nothing without legs.
      */
     static void drawsTheLegs() {
         CasitaRenderer renderer = new CasitaRenderer();
@@ -380,9 +394,15 @@ public final class CasitaRendererTest {
                 .legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build();
         Recorder recorder = new Recorder();
         renderer.draw(recorder, standing, style, 0, 0, 10);
-        assert inColor(recorder, "line", CasitaStyle.legColorOf(style.bodyColorAt(0))) == 4 && inColor(recorder, "line", CasitaStyle.SOCK_COLOR) == 2 : recorder.calls;
-        assert inColor(recorder, "roundRect", CasitaStyle.SHOE_COLOR) == 2 : recorder.calls;
-        assert recorder.calls.indexOf("outline FF112233") > recorder.calls.lastIndexOf("roundRect " + Recorder.hex(CasitaStyle.SHOE_COLOR)) : "behind the house";
+        PropLight light = PropLight.of(style, HouseLight.TOP_RIGHT);
+        assert shadedLegs(recorder, light, CasitaStyle.legColorOf(style.bodyColorAt(0))) == 2 : "two legs in the house's color: " + recorder.calls;
+        String sock = "shaded " + Recorder.hex(CasitaStyle.SOCK_COLOR), rim = "shaded " + Recorder.hex(CasitaStyle.SHOE_RIM);
+        String leather = Recorder.hex(light.shade(CasitaStyle.SHOE_COLOR));
+        assert recorder.count(sock) == 2 && recorder.count(rim) == 2 : "white socks, a grey sole and rim: " + recorder.calls;
+        assert recorder.calls.stream().filter(c -> c.startsWith("shaded ") && c.endsWith(" " + leather)).count() == 2 : "black leather: " + recorder.calls;
+        int house = recorder.calls.indexOf("outline FF112233");
+        assert house > 0 : "the house is drawn: " + recorder.calls;
+        for (int i = house; i < recorder.calls.size(); i++) assert !recorder.calls.get(i).startsWith("shaded") : "all of it behind the house: " + recorder.calls;
         assert recorder.depth == 0;
         Extent flat = new Extent();
         renderer.draw(flat, standing, style, 0, 0, 1);

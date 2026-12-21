@@ -40,7 +40,7 @@ public final class CasitaRenderer {
         BodyFrame frame = new BodyFrame(pose, centerX, centerY, houseWidth);
         // The steam rises from behind the roof.
         steam.draw(painter, pose.steam(), frame, props);
-        if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, CasitaStyle.legColorOf(body));
+        if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, CasitaStyle.legColorOf(own), props);
         painter.save();
         frame.enter(painter);
         if (style.hasSoftLight()) shading.fill(painter, frame, body, light);
