@@ -21,26 +21,31 @@ public final class ShowSettings {
     public static final String NIGHT_UNTIL_KEY = "nightUntil";
     public static final int DEFAULT_NIGHT_FROM_HOUR = 22;
     public static final int DEFAULT_NIGHT_UNTIL_HOUR = 7;
+    /** The manifest key of the switch that shows the moon as it is seen south of the equator. */
+    public static final String SOUTHERN_HEMISPHERE_KEY = "southernHemisphere";
 
     /**
-     * Every act on and the default pause, the same program as {@link ShowProgram#DEFAULT}, and the night rest from
-     * 22 until 7 o'clock: what an empty settings map gives.
+     * Every act on and the default pause, the same program as {@link ShowProgram#DEFAULT}, the night rest from 22 until
+     * 7 o'clock and the moon as the north sees it: what an empty settings map gives.
      */
     public static final ShowSettings DEFAULT = from(Collections.<String, Object>emptyMap());
 
     private final ShowProgram program;
     private final NightHours nightRest;
+    private final boolean southernHemisphere;
 
-    private ShowSettings(ShowProgram program, NightHours nightRest) {
+    private ShowSettings(ShowProgram program, NightHours nightRest, boolean southernHemisphere) {
         this.program = program;
         this.nightRest = nightRest;
+        this.southernHemisphere = southernHemisphere;
     }
 
     /**
      * From the settings map KS passes to {@code start} and {@code configure}. A missing or bad pause keeps the
      * default and one out of range is held to the range; an act is on unless its switch, under
      * {@link Trick#settingsKey()}, is false. The night rest is on unless switched off; a missing or bad hour keeps
-     * its default, and a fraction is rounded. No map at all, {@code null}, gives {@link #DEFAULT}.
+     * its default, and a fraction is rounded. The moon is seen from the north unless the switch for the south is true. No
+     * map at all, {@code null}, gives {@link #DEFAULT}.
      */
     public static ShowSettings from(Map<String, Object> settings) {
         if (settings == null) return DEFAULT;
@@ -50,7 +55,8 @@ public final class ShowSettings {
         }
         NightHours nightRest = Boolean.FALSE.equals(settings.get(NIGHT_REST_KEY)) ? NightHours.NONE
                 : NightHours.between(hour(settings.get(NIGHT_FROM_KEY), DEFAULT_NIGHT_FROM_HOUR), hour(settings.get(NIGHT_UNTIL_KEY), DEFAULT_NIGHT_UNTIL_HOUR));
-        return new ShowSettings(new ShowProgram(tricks, pauseSeconds(settings.get(PAUSE_KEY)) * 1000L), nightRest);
+        return new ShowSettings(new ShowProgram(tricks, pauseSeconds(settings.get(PAUSE_KEY)) * 1000L), nightRest,
+                Boolean.TRUE.equals(settings.get(SOUTHERN_HEMISPHERE_KEY)));
     }
 
     /** What the screensaver may play: the acts that are on and the rest between them. */
@@ -58,6 +64,9 @@ public final class ShowSettings {
 
     /** The hours of the night rest, when the house mostly sleeps: {@link NightHours#NONE} with the night rest off. */
     public NightHours nightRest() { return nightRest; }
+
+    /** Whether the moon is shown as it is seen south of the equator. */
+    public boolean southernHemisphere() { return southernHemisphere; }
 
     private static int hour(Object value, int fallback) {
         if (!(value instanceof Number)) return fallback;

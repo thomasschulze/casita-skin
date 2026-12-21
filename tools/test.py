@@ -80,6 +80,7 @@ tests = [
     'io.github.thomasschulze.casita.screensaver.WeatherConditionsTest',
     'io.github.thomasschulze.casita.screensaver.SunReadingTest',
     'io.github.thomasschulze.casita.screensaver.SolarCurveTest',
+    'io.github.thomasschulze.casita.screensaver.LunarCurveTest',
     'io.github.thomasschulze.casita.screensaver.IsoInstantTest',
     'io.github.thomasschulze.casita.android.CasitaOverlayLooksTest',
     'io.github.thomasschulze.casita.skin.VoiceSkinSessionTest',

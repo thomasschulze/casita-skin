@@ -15,6 +15,7 @@ public final class ShowSettingsTest {
         holdsThePauseToItsRange();
         readsTheNightsRest();
         nightHoursMayWrapMidnight();
+        seesTheMoonFromTheNorthUnlessSwitched();
         System.out.println("ShowSettingsTest passed");
     }
 
@@ -62,6 +63,14 @@ public final class ShowSettingsTest {
                 : "bad hours keep their defaults";
         assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, -1, ShowSettings.NIGHT_UNTIL_KEY, Double.NaN)).nightRest().equals(NightHours.between(22, 7));
         assert ShowSettings.from(map(ShowSettings.NIGHT_FROM_KEY, 5, ShowSettings.NIGHT_UNTIL_KEY, 5)).nightRest() == NightHours.NONE : "the same hour twice: no night";
+    }
+
+    static void seesTheMoonFromTheNorthUnlessSwitched() {
+        assert !ShowSettings.DEFAULT.southernHemisphere() && !ShowSettings.from(null).southernHemisphere();
+        assert ShowSettings.from(map(ShowSettings.SOUTHERN_HEMISPHERE_KEY, true)).southernHemisphere();
+        for (Object other : new Object[] {false, null, "true", 1, "nonsense"}) {
+            assert !ShowSettings.from(map(ShowSettings.SOUTHERN_HEMISPHERE_KEY, other)).southernHemisphere() : "only true turns it on, not " + other;
+        }
     }
 
     static void nightHoursMayWrapMidnight() {
