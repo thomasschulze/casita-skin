@@ -13,6 +13,7 @@ public final class PoseSmootherTest {
         resetForgetsTheLeansSpeed();
         theBendRidesTheLeansSpring();
         theSizeEasesWithTheSquash();
+        theGazeEasesOnlyAfterItIsRetargeted();
         System.out.println("PoseSmootherTest passed");
     }
 
@@ -27,6 +28,7 @@ public final class PoseSmootherTest {
         PoseSmoother smoother = new PoseSmoother();
         smoother.follow(new Pose.Builder(), FRAME);
         Pose.Builder pose = moved();
+        smoother.retarget();
         smoother.follow(pose, FRAME);
         float look = pose.lookX(), face = (pose.eyeSize() - 1) / 0.5f, mass = (pose.scaleY() - 1) / 0.1f, grey = pose.sleepiness();
         assert look > face && face > mass && mass > grey : look + " " + face + " " + mass + " " + grey;
@@ -43,6 +45,8 @@ public final class PoseSmootherTest {
         atSixty.follow(new Pose.Builder(), FRAME);
         atThirty.follow(new Pose.Builder(), FRAME);
         Pose.Builder sixty = null, thirty = null;
+        atSixty.retarget();
+        atThirty.retarget();
         for (int frame = 0; frame < 12; frame++) {
             atSixty.follow(sixty = moved(), FRAME);
             if (frame % 2 == 1) atThirty.follow(thirty = moved(), 2 * FRAME);
@@ -108,6 +112,32 @@ public final class PoseSmootherTest {
         smoother.follow(still, FRAME);
         smoother.follow(still = new Pose.Builder().bend(-4), FRAME);
         assert still.bend() == -4 : "taken as it is after a reset: " + still.bend();
+    }
+
+    /** A gaze that moves by itself passes as it is; only what lies between two gestures' gazes is eased away, at any frame rate alike. */
+    static void theGazeEasesOnlyAfterItIsRetargeted() {
+        PoseSmoother atSixty = new PoseSmoother(), atThirty = new PoseSmoother();
+        for (PoseSmoother smoother : new PoseSmoother[] {atSixty, atThirty}) {
+            smoother.follow(new Pose.Builder(), FRAME);
+            Pose.Builder dart = new Pose.Builder().look(0.2f, -0.1f);
+            smoother.follow(dart, FRAME);
+            assert dart.lookX() == 0.2f && dart.lookY() == -0.1f : "a dart is not rounded off";
+            smoother.retarget();
+        }
+        for (int frame = 0; frame < 12; frame++) {
+            Pose.Builder sixty = new Pose.Builder().look(1, 0.5f);
+            atSixty.follow(sixty, FRAME);
+            if (frame == 0) assert Math.abs(sixty.lookX() - (0.2f + 0.8f * PoseSmoother.LOOK_RATE)) < 1e-5f : "eases from where it looked: " + sixty.lookX();
+            if (frame % 2 == 0) continue;
+            Pose.Builder thirty = new Pose.Builder().look(1, 0.5f);
+            atThirty.follow(thirty, 2 * FRAME);
+            assert Math.abs(sixty.lookX() - thirty.lookX()) < 1e-4f && Math.abs(sixty.lookY() - thirty.lookY()) < 1e-4f : "30 and 60 frames a second agree";
+        }
+        atSixty.retarget();
+        atSixty.reset();
+        Pose.Builder fresh = new Pose.Builder().look(-0.4f, 0);
+        atSixty.follow(fresh, FRAME);
+        assert fresh.lookX() == -0.4f : "after a reset the gaze is taken as it is";
     }
 
     static void theSizeEasesWithTheSquash() {

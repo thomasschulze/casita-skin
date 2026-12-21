@@ -11,7 +11,8 @@ checked, are in [research/animation-principles.md](research/animation-principles
 
 1. **Gesture** (one per `Phase`): the pose the house moves toward, read off the clock (ADR 0001).
 2. **`PoseSmoother`**: eases from the last frame's pose toward it. The eyes lead, the face follows, the body follows the
-   face, the sleepy grey settles last (overlapping action). The lean, the bend and the sideways slide ride a critically
+   face, the sleepy grey settles last (overlapping action). The gaze is eased only across a change of phase, so its darts
+   keep their own timing (ADR 0017). The lean, the bend and the sideways slide ride a critically
    damped spring, so they ease out of the old pose as well as into the new (ADR 0002).
 3. **Blinks**, the `Blinker`'s and the gesture's own, which `GestureBlink` plays to their end across a change of phase
    (ADR 0005), then the **hop** and the **perk-up**, laid over the eased pose so none of them lingers.
@@ -35,7 +36,7 @@ checked, are in [research/animation-principles.md](research/animation-principles
 | Follow-through: overshoot and settle | `Easing.backOut` (10 % past at 58 % of the way) on the wow's eyes and the perk-up's swing back; `Easing.settle` for the shake after a sneeze, a yawn and the wow, and for the wobble from the touchdown on after the somersault and the board tricks; the roof drag (ADR 0004) | `EasingTest`, `LandingWobbleTest`, `WowActTest`, `PerkUpTest`, `RoofDragTest` |
 | Overlapping action | `PoseSmoother`'s staggered rates: eyes 90 % in about 0.09 s, face 0.13 s, body 0.19 s, grey 0.36 s | `PoseSmootherTest.theEyesLeadTheBodyFollowsAndTheGreySettlesLast` |
 | Staging and silhouette | each act's key pose changes the outline: a lean, a bend, a squash, an offset; the somersault turns near the top of its jump, up to 16 % smaller while it is turned, and lands upright, inside the figure's room | `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault and board tricks), `bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit` |
-| Eyes: saccades | `Glance` rests 0.6 to 3 s, then darts in 30 ms for a small step, up to 80 ms from one side to the other; through the eyes' easing that shows as 0.10 to 0.13 s | `GlanceTest.restsThenDarts`, `GlanceTest.dartsTakeLongerTheFurtherTheyGo` |
+| Eyes: saccades | `Glance` rests 0.6 to 3 s, then darts in 30 ms for a small step, up to 80 ms from one side to the other, and shows just so (ADR 0017) | `GlanceTest.restsThenDarts`, `GlanceTest.dartsTakeLongerTheFurtherTheyGo`, `CasitaAnimatorTest.theDartsShowExactlyAsTheyAreSet`, `CasitaAnimatorTest.theGazeNeverJumpsAtAChangeOfPhase` |
 | Eyes: blinks | `Blinker` shuts in 55 ms and opens in 105 ms every 2.5 to 6 s; `Glance` adds a blink to about half its large darts, for 12 to 20 a minute in all | `BlinkerTest`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts`, `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart` |
 | The moving hold | breath, sway and the wandering eyes keep every gesture alive at rest | `CasitaAnimatorTest.breathesSmoothlyAfterWeeks` |
 | Exaggeration | the wow's eyes grow by half, the perk-up's by 15 %; the sneeze shakes itself off | `ShowAnimatorTest` |
@@ -79,5 +80,5 @@ fast motion; and S curves for the dance and the board. The principles research r
 in the code: smooth noise on the period and depth of the idle
 loops so they do not repeat exactly, a lean that follows a large dart of the eyes, curved paths where an act moves x and
 y with one curve (the sneeze), a parabolic rather than half-sine jump, and a silhouette check of every act's key poses.
-One deeper change would remove special cases that are there now: laying fast, voice- or clock-driven effects (darts, the
-nod) over the pose after the smoother, as blinks already are, so their timing shows as set.
+One deeper change would remove special cases that are there now: laying the nod over the pose after the smoother, as
+blinks already are, so its timing shows as set.

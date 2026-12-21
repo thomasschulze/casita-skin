@@ -24,6 +24,9 @@ public final class CasitaAnimatorTest {
         blinksWithinTheGap();
         blinksAtANaturalRateAndWithLargeDarts();
         aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart();
+        theDartsShowExactlyAsTheyAreSet();
+        theGazeNeverJumpsAtAChangeOfPhase();
+        aChangeOfPhaseInTheSameMomentLeavesTheGaze();
         thinkingShowsBubblesAndHmm();
         sleepingIsGreyWithClosedEyes();
         theBodyBendsWithEachGesture();
@@ -220,6 +223,79 @@ public final class CasitaAnimatorTest {
             }
         }
         assert checked == 6 : "dart blinks found: " + checked;
+    }
+
+    /** The eyes dart in the time the glance sets, 30 to 80 ms: nothing rounds a dart off on its way to the screen. */
+    static void theDartsShowExactlyAsTheyAreSet() {
+        CasitaAnimator animator = new CasitaAnimator(new Random(3));
+        for (long ms = 0; ms < 60_000; ms += 8) {
+            Pose pose = animator.poseAt(ms, Phase.IDLE);
+            float x = IdleGesture.GLANCE.x(Clock.seconds(ms)), y = IdleGesture.GLANCE.y(Clock.seconds(ms));
+            assert Math.abs(pose.lookX() - x) < 1e-5f && Math.abs(pose.lookY() - y) < 1e-5f
+                    : "at " + ms + " looks at " + pose.lookX() + ", " + pose.lookY() + ", not " + x + ", " + y;
+        }
+    }
+
+    /**
+     * From every phase to every other, just before, within and after a large dart, and once more before the first
+     * change has settled: in a frame the gaze moves no further than the eyes' easing takes it plus the dart's own step.
+     */
+    static void theGazeNeverJumpsAtAChangeOfPhase() {
+        long dart = largeDartAfter(2000);
+        float share = 1 - Easing.keep(PoseSmoother.LOOK_RATE, 0.016f);
+        for (Phase from : Phase.values()) {
+            for (Phase to : Phase.values()) {
+                if (from == to) continue;
+                for (long into = -16; into <= 96; into += 16) {
+                    for (long again : new long[] {32, 100_000}) {
+                        CasitaAnimator animator = new CasitaAnimator(new Random(3));
+                        animator.poseAt(0, from);
+                        Pose.Builder before = null;
+                        for (long ms = dart - 960; ms < dart + 640; ms += 16) {
+                            long since = ms - dart - into;
+                            Phase phase = since < 0 || since >= again ? from : to;
+                            Pose pose = animator.poseAt(ms, phase);
+                            if (before != null) {
+                                Pose.Builder now = gazeOf(phase, ms), last = gazeOf(phase, ms - 16);
+                                String what = from + " to " + to + ", " + since + " ms after the change, from " + before.lookX() + ", " + before.lookY()
+                                        + " to " + pose.lookX() + ", " + pose.lookY();
+                                assert Math.abs(pose.lookX() - before.lookX()) <= share * Math.abs(before.lookX() - now.lookX())
+                                        + Math.abs(now.lookX() - last.lookX()) + 1e-4f : what;
+                                assert Math.abs(pose.lookY() - before.lookY()) <= share * Math.abs(before.lookY() - now.lookY())
+                                        + Math.abs(now.lookY() - last.lookY()) + 1e-4f : what;
+                            }
+                            before = pose.toBuilder();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** The pose the gesture of {@code phase} moves toward at {@code ms}, with no voice. */
+    private static Pose.Builder gazeOf(Phase phase, long ms) {
+        Pose.Builder pose = new Pose.Builder();
+        phase.gesture().shape(new Moment().set(Clock.seconds(ms), 0, 0, 0), pose);
+        return pose;
+    }
+
+    /** A phase that changes without time passing shows the same gaze: the ease to the new one starts from there. */
+    static void aChangeOfPhaseInTheSameMomentLeavesTheGaze() {
+        for (Phase to : new Phase[] {Phase.THINKING, Phase.SLEEPING, Phase.LISTENING}) {
+            CasitaAnimator animator = new CasitaAnimator(new Random(3));
+            for (long ms = 0; ms <= 4000; ms += 16) animator.poseAt(ms, Phase.IDLE);
+            Pose before = animator.poseAt(4000, Phase.IDLE), after = animator.poseAt(4000, to);
+            assert Math.abs(before.lookX() - after.lookX()) < 1e-6f && Math.abs(before.lookY() - after.lookY()) < 1e-6f
+                    : to + ": " + before.lookX() + ", " + before.lookY() + " to " + after.lookX() + ", " + after.lookY();
+        }
+    }
+
+    /** When the first large sideways dart of the idle glance after {@code ms} starts, on a 16 ms frame. */
+    private static long largeDartAfter(long ms) {
+        for (long at = ms - ms % 16; ; at += 16) {
+            float moved = IdleGesture.GLANCE.x(Clock.seconds(at + 96)) - IdleGesture.GLANCE.x(Clock.seconds(at));
+            if (Math.abs(moved) > 0.25f && IdleGesture.GLANCE.x(Clock.seconds(at + 16)) != IdleGesture.GLANCE.x(Clock.seconds(at))) return at;
+        }
     }
 
     static void thinkingShowsBubblesAndHmm() {
