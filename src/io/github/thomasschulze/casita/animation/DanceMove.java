@@ -21,8 +21,8 @@ enum DanceMove {
         }
     },
     /**
-     * Twists low and fast, swinging its middle from side to side twice a beat under a steadier top while it sinks a
-     * little, with a round "ooh".
+     * Twists low and fast, turning its middle from side to side twice a beat, further than its top, while it sinks
+     * a little, with a round "ooh".
      */
     TWIST {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {

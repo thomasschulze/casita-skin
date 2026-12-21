@@ -145,7 +145,7 @@ final class AccentRenderer {
 
     /**
      * Eighth notes rise and sway on the left of the roof, growing and fading: black, on a thin rim. The black comes in
-     * before the rim and leaves after it, so the rim never shines through and the notes are black for as long as they show.
+     * before the rim and leaves after it, so the rim hardly shines through and the notes are black for as long as they show.
      */
     private void drawNotes(Painter painter, Accent notes) {
         for (int i = 0; i < NOTES; i++) {

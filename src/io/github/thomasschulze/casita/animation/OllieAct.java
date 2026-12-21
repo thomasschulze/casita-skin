@@ -4,8 +4,8 @@ package io.github.thomasschulze.casita.animation;
 /**
  * An ollie: a skateboard pops up under the house as it hops on, it rolls happily to the left, across to the right and
  * back to the middle, crouches and snaps the tail down, so board and house tip nose up and leap together, the board
- * stuck to its floor and its top bending back upright. High in the air the board levels out, it lands squashed on it and winks with a grin, then hops
- * off and the board rolls away.
+ * stuck to its floor and its top bending back toward upright. High in the air the board levels out, it lands squashed on
+ * it and winks with a grin, then hops off and the board rolls away.
  */
 final class OllieAct implements Act {
     static final long DURATION_MS = 5000;
@@ -34,7 +34,7 @@ final class OllieAct implements Act {
         // Board and house leap together, so the deck stays right under the house's floor.
         float leap = POP * Easing.arc(air);
         float boardTilt = flying ? -NOSE_UP * Easing.bump(air / 0.55f) + NOSE_DIP * Easing.bump((air - 0.45f) / 0.45f) : 0;
-        // Its feet stay flat on the deck: its floor tips with the board, and its top bends back up.
+        // Its feet stay flat on the deck: its floor tips with the board, and its top bends back toward upright.
         RIDE.carry(ms, pose, leap, boardTilt);
         pose.bend(pose.bend() - TOP_UPRIGHT * boardTilt);
 
