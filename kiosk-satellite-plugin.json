@@ -145,7 +145,7 @@
       "title": "Shooting star",
       "group": "Screensaver",
       "default": true,
-      "description": "A shooting star flies by; Casita watches it and makes a wish."
+      "description": "A shooting star flies by; Casita bends after it and makes a wish."
     },
     {
       "key": "actHiccup",
@@ -217,7 +217,7 @@
       "title": "Sad",
       "group": "Screensaver",
       "default": true,
-      "description": "Needs a weather entity and plays only in rain, thunderstorms, hail or sleet: a sad mouth, tired eyes looking down, sags a little and sheds a tear."
+      "description": "Needs a weather entity and plays only in rain, thunderstorms, hail or sleet: a sad mouth and tired eyes looking down; Casita droops to one side and sheds a tear."
     },
     {
       "key": "weatherEntity",

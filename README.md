@@ -130,7 +130,7 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | Yawn | stretches long, arching 8° to the left, with a big, round mouth and closed eyes, shakes off the tiredness |
 | Somersault | crouches and holds it, springs off stretched tall, rises, turns a somersault around its middle, drawn up to 16 % smaller while it is turned, and lands upright and squashed, holding it for about 40 ms; the touchdown sets it wobbling by up to 3° for 0.65 seconds |
 | Wink | looks at you, winks with one eye and sends little hearts |
-| Shooting star | a shooting star crosses the sky, Casita follows it with big eyes and makes a wish with its eyes closed |
+| Shooting star | a shooting star crosses the sky, Casita follows it with big eyes, its body bending after it, and makes a wish with its eyes closed |
 | Hiccups | hops up suddenly a few times, with big eyes and a small "o" |
 | Wow | "Wow!": dips forward for an instant with narrowed eyes, then jerks back with a small hop, its top whipping back 12°, stretches up, makes huge eyes that pop a little past their size and settle, and a round mouth, golden sparkles twinkle around the roof, then it smiles happily |
 | Ponder | thinks really hard: looks up with "hmm", squints, sways heavily, scrunches up, a drop of sweat runs down the wall, steam rises from the roof, the thought bubbles bob twice as fast, until a light bulb lights up above the roof: "Aha!" with big eyes, a grin and a hop |
@@ -139,7 +139,7 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | Dance party | only while music plays: 16 seconds of eight different moves, two seconds each at 120 beats a minute, while music notes rise: a step touch to both sides, a low twist of its middle with a round "ooh", a spin about its own axis until it is only a sliver, a moonwalk on little legs, gliding backwards to the left, spinning on its toes and gliding back, two jumps with big eyes, rocking out with a squash on every beat, a slow lean far to the right and left, and as the finale a crouch and a high leap with golden sparkles, landing in a pose with a wink and a grin |
 | Moonwalk | grows little legs in white socks and black shoes and stands up on them, the house a little smaller, and moonwalks to the beat while music notes rise: facing right, it glides backwards to the left, one shoe planted on its toe while the other slides flat past it, the two swapping on every beat (120 a minute); it spins round on its toes, glides all the way across to the right facing left, spins again and glides back to the middle, where it rises onto the tips of both shoes with eyes shut and a round "ooh", then settles back down as the legs tuck away; 9.5 seconds, and a dance, so it also plays while music plays |
 | Happy | only in sun or snow: a wide, open grin, eyes squeezed shut with joy ("^ ^") and two happy hops; in snow its eyes follow the flakes; 6.5 seconds |
-| Sad | only in rain, thunderstorms, hail or sleet: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags a little and a tear rolls down the wall; 7 seconds |
+| Sad | only in rain, thunderstorms, hail or sleet: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags and droops to one side, and a tear rolls down the wall; 7 seconds |
 
 ![Casita moonwalking in the screensaver](docs/screensaver.gif)
 
@@ -308,7 +308,7 @@ weather:
 | Mood | Act | How |
 | --- | --- | --- |
 | happy | **Happy**, 6.5 seconds | comes over 0.8 seconds and fades over the last 1.2: a wide, open grin, eyes squeezed shut with joy ("^ ^"), and a hop after 1.2 and after 3.8 seconds; in snow the eyes look up and follow the flakes from side to side |
-| sad | **Sad**, 7 seconds | comes over 1 second and fades over the last 1.2: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags 4 %, and one tear rolls down the wall from 2 to 4.6 seconds |
+| sad | **Sad**, 7 seconds | comes over 1 second and fades over the last 1.2: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags 4 % and its roof droops 8° to the left, and one tear rolls down the wall from 2 to 4.6 seconds |
 
 With every act on and the default pause of 15 seconds, a mood comes roughly every 5 minutes by day. Neither act plays
 during [night rest](#night-rest), or while [music](#music) plays and a dance is switched on. An act in progress plays to

@@ -39,6 +39,7 @@ tests = [
     'io.github.thomasschulze.casita.animation.PoseSmootherTest',
     'io.github.thomasschulze.casita.animation.BodyTrailTest',
     'io.github.thomasschulze.casita.animation.SCurveTest',
+    'io.github.thomasschulze.casita.animation.SilhouetteTest',
     'io.github.thomasschulze.casita.animation.GlanceTest',
     'io.github.thomasschulze.casita.animation.BlinkerTest',
     'io.github.thomasschulze.casita.animation.CasitaAnimatorTest',

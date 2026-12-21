@@ -24,6 +24,7 @@ public final class ShowAnimatorTest {
         chatOpensItsMouthForWholeSyllablesUntilTheLast();
         napSleepsDozesAndWakesWithAHop();
         shootingStarCrossesAndTheEyesFollow();
+        theBodyBendsAfterTheShootingStar();
         winkShutsOneEyeAndSendsHearts();
         danceSendsNotes();
         wowGaspsWithBigEyesAndSparkles();
@@ -300,6 +301,24 @@ public final class ShowAnimatorTest {
         assert lookStart > 0.3f && lookEnd < -0.3f : "the eyes follow it right to left: " + lookStart + ", " + lookEnd;
     }
 
+    /** The body bends after the star as well, a little behind the eyes, and is bent the whole way to the other side by the wish. */
+    static void theBodyBendsAfterTheShootingStar() {
+        float last = SCurveTest.turnAt(shaped(Trick.SHOOTING_STAR, ShootingStarAct.STAR_FROM_MS), 1);
+        assert Math.abs(last - 10) < 1e-3f : "bent toward where the star comes from: " + last;
+        long eyesPassTheMiddle = 0, bodyPassesTheMiddle = 0;
+        for (long ms = ShootingStarAct.STAR_FROM_MS; ms <= ShootingStarAct.WISH_FROM_MS; ms += 10) {
+            Pose pose = shaped(Trick.SHOOTING_STAR, ms);
+            float top = SCurveTest.turnAt(pose, 1);
+            assert top <= last + 1e-4f : "it only ever turns with the star, at " + ms;
+            if (eyesPassTheMiddle == 0 && pose.lookX() <= 0) eyesPassTheMiddle = ms;
+            if (bodyPassesTheMiddle == 0 && top <= 0) bodyPassesTheMiddle = ms;
+            last = top;
+        }
+        long behind = bodyPassesTheMiddle - eyesPassTheMiddle;
+        assert behind >= 100 && behind <= 200 : "the eyes lead by " + behind + " ms";
+        assert Math.abs(last + 10) < 1e-3f : "bent after it by the wish: " + last;
+    }
+
     static void winkShutsOneEyeAndSendsHearts() {
         float wink = 0, hearts = 0;
         for (ShowFrame frame : play(Trick.WINK)) {
@@ -438,8 +457,7 @@ public final class ShowAnimatorTest {
             s[0] = Math.min(s[0], p.offsetX());
             s[1] = Math.max(s[1], p.offsetX());
             s[2] = Math.max(s[2], -p.offsetY());
-            // The furthest the body turns, at its middle or its top.
-            s[3] = Math.max(s[3], Math.max(Math.abs(SCurveTest.turnAt(p, 1)), Math.abs(SCurveTest.turnAt(p, 0.5f))));
+            s[3] = Math.max(s[3], SCurveTest.furthestTurn(p));
             s[4] = Math.min(s[4], p.drawnScaleX());
             s[5] = Math.min(s[5], p.scaleY());
             s[6] = Math.max(s[6], p.sparkles().visibility());
@@ -663,6 +681,7 @@ public final class ShowAnimatorTest {
                 assert Math.abs(pose.eyeSize() - 0.85f) < 1e-3f && Math.abs(pose.eyeOpenness() - 0.7f) < 1e-3f : "small, tired eyes at " + ms;
                 assert pose.lookY() > 0.6f : "looking down at " + ms + ": " + pose.lookY();
                 assert Math.abs(pose.scaleY() - 0.96f) < 1e-3f : "sagging 4 % at " + ms + ": " + pose.scaleY();
+                assert pose.bend() == -8 && pose.tilt() == 0 : "drooping to the side of the tear at " + ms + ": " + pose.bend();
             }
             if (!pose.tear().showing()) continue;
             if (firstTear < 0) firstTear = ms;
