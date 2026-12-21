@@ -176,7 +176,7 @@ The screensaver's sky follows the sun's **elevation**, its height above the hori
 | --- | --- | --- |
 | −18° and below | deep night: deep indigo into a blue-violet at the horizon, dim enough to sleep by | stars and the cream moon in its phase |
 | −12° | nautical twilight: deep blue, the first rose of the morning or the last plum of the evening low down | stars and moon in full |
-| −6° | dawn: violet into rose and peach; dusk: plum under an ember afterglow | stars and moon at half strength |
+| −6° | dawn: violet into rose and peach; dusk: plum under an ember afterglow | stars at half strength, the moon's lit part at 71 %, a full moon's at 91 % |
 | 0° | sunrise in coral and gold; sunset in violet, magenta, ember and gold | the orange sun half above the bottom edge |
 | 6° | golden hour: nearly the day's blue, a fresh peach low down by morning, honey by evening | the sun turning yellow, yellow from 10° |
 | 12° to 30° | day: a clean cerulean into a pale turquoise and cream | the sun climbing to its spot top right, which it reaches at 30°, or at noon on a day whose noon is lower |
@@ -288,7 +288,7 @@ takes its warm light and never cuts it into a crescent.
 Light clouds (`partlycloudy`) leave 80 % of the light of the sun, the stars and the moon; dense clouds, fog, rain,
 hail, sleet and snow about a third (35 %), and `pouring` and storms a fifth; wind none of it. The day sky turns toward
 the overcast one by as much. Behind dense clouds the sun loses its rays and its edge and keeps its warmth: a bright, soft
-core in a wide glow, which melts into a warm patch the thicker they are. The moon behind them fades its dark part
+core in a wide glow, which melts into a warm patch the thicker they are. The moon behind them, as in twilight, fades its dark part
 first and its lit part last, a full moon's the least (it keeps 83 % where a crescent keeps 59 %), so it stays cream in
 every phase. Through twilight the weather's colors turn gradually from the day's to the
 night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens; far hail and
@@ -338,7 +338,7 @@ In the **Screensaver** group:
 | Chat, Nap, Sneeze, Dance, Yawn, Somersault, Wink, Shooting star, Hiccups, Wow, Ponder, Kickflip, Ollie, Dance party, Moonwalk | one switch each, all on. The screensaver picks at random among those that are on; if all are off, Casita just stands calmly. Changes apply at once; an act in progress still plays to the end. |
 | Weather entity | Optional, empty by default. A Home Assistant `weather` entity whose weather the screensaver shows (see [Weather](#weather)). The picker shows only weather entities (older Kiosk Satellite versions show all; anything other than `weather.*` is ignored). |
 | Sun entity | `sun.sun` by default. A Home Assistant `sun` entity whose elevation and times of dawn, sunrise, noon, sunset and dusk set the screensaver's sky and the sun's height, and the soft light on Casita in the voice skin (see [Day and night](#day-and-night)). Empty: day or night by the weather and the device's clock. |
-| Southern Hemisphere | Off by default. For homes south of the equator: turns the screensaver's moon the way it looks there, upside down, lit on the left while it waxes and on the right while it wanes (see [Day and night](#day-and-night)). |
+| Southern Hemisphere | Off by default. For homes south of the equator: shows the screensaver's moon the way it looks there: its maria upside down, lit on the lower left while it waxes and on the lower right while it wanes (see [Day and night](#day-and-night)). |
 | Music player | Optional, empty by default. A Home Assistant `media_player` entity; while it plays, Casita dances (see [Music](#music)). The picker shows only media players (older Kiosk Satellite versions show all; anything other than `media_player.*` is ignored). |
 
 Casita also follows **Voice Satellite > Appearance**: *Theme* (Auto, Light, Dark), *Background* (opacity of the

@@ -39,8 +39,9 @@ The light stays as ADR 0010 and 0012 have it: the same color, strength and direc
 - The moon keeps its corner all night, though the real one rises and sets. It is a true shape in an invented place.
 - `MoonShape` is made for the phase rounded to a quarter of a degree, about half an hour, and kept that long, so drawing a
   frame makes no new outline. If the clock is corrected or the switch flipped, the next frame shows it, without a glide.
-- `MoonTest` holds the lit share, the side, the maria and that nothing jumps over all 1440 steps of a month, and
-  `MoonFrameTest` the drawn pixels around new and full moon. A full moon with its five maria brings the worst frame of
+- `MoonTest` holds the lit share, the side and the maria over all 1440 steps of a month, and that nothing jumps from one
+  step to the next, at every step around new and full moon and at each 16th in between. `MoonFrameTest` holds the drawn
+  pixels around new and full moon. A full moon with its five maria brings the worst frame of
   `SkyBudgetTest` from 408 to 410 painter calls of 420.
 - A nearly full moon in fog or at dusk looks a little like an egg, as its dark part has sunk into the sky.
 - Neither the look nor the frame rate has been checked on a wall tablet yet.

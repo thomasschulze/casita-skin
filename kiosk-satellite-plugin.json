@@ -231,7 +231,7 @@
       "title": "Southern Hemisphere",
       "group": "Screensaver",
       "default": false,
-      "description": "Turn this on if you live south of the equator. The moon then looks the way it does there: upside down, lit on the left while it waxes and on the right while it wanes. Its phase is the real one, worked out from the device's clock."
+      "description": "Turn this on if you live south of the equator. The moon then looks the way it does there: its dark patches upside down, lit on the lower left while it waxes and on the lower right while it wanes. Its phase is the real one, worked out from the device's clock."
     },
     {
       "key": "musicEntity",
