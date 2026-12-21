@@ -12,10 +12,10 @@ final class FlipAct implements Act {
     static final long AIR_MS = 1000;
     static final long LAND_MS = 380;
     static final float LIFT = 0.14f;
-    /** The house draws itself a little smaller in the air, so its corners stay inside the figure's room as it turns. */
+    /** The house draws itself a little smaller in the air, so its corners stay inside the figure's room as it turns; upright it is its own size. */
     static final float AIR_SHRINK = 0.16f;
-    /** How long the shrink takes to come in after take-off and to go again before landing. */
-    private static final long SHRINK_EASE_MS = 250;
+    /** How far from upright, in degrees, the house is as small as it gets: on the diagonal, where its corners reach farthest. */
+    private static final float SMALLEST_FROM_DEGREES = 45;
     /** The share of the air at either end the house spends upright: it rises before it turns and lands after. */
     private static final float TURN_MARGIN = 0.15f;
     /**
@@ -33,13 +33,12 @@ final class FlipAct implements Act {
         float air = (ms - TAKE_OFF_MS) / (float) AIR_MS;
         boolean flying = air > 0 && air < 1;
         float lift = flying ? LIFT * Easing.bump(air) : 0;
-        float shrink = AIR_SHRINK * Easing.window(ms - TAKE_OFF_MS, AIR_MS, SHRINK_EASE_MS, SHRINK_EASE_MS);
         float wobble = Easing.settle(ms - TAKE_OFF_MS - AIR_MS, 3, 0.25f, 650);
         float turn = flying ? 360 * Easing.smooth((air - TURN_MARGIN) / (1 - 2 * TURN_MARGIN)) : 0;
 
         pose.tilt(pose.tilt() + turn + wobble);
         pose.squashOrStretch(Easing.keyed(SQUASH_AT, SQUASH, ms));
-        pose.size(pose.size() * (1 - shrink));
+        pose.size(pose.size() * sizeTurned(turn));
         // The drawing turns around the middle of the floor; shift it so the turn goes round the house's middle instead.
         double radians = Math.toRadians(turn);
         float middle = Pose.MIDDLE_ABOVE_FLOOR * pose.drawnScaleY();
@@ -47,5 +46,11 @@ final class FlipAct implements Act {
         float aroundMiddleY = (float) (middle * Math.cos(radians)) - middle;
         pose.offset(pose.offsetX() + aroundMiddleX, pose.offsetY() + aroundMiddleY - lift);
         if (flying) pose.eyeSize(1.2f).mouth(MouthShape.OPEN).mouthOpenness(0.45f).mouthWidth(0.6f);
+    }
+
+    /** How large the house is drawn when it has turned {@code degrees} of its somersault, 0 to 360. */
+    static float sizeTurned(float degrees) {
+        float fromUpright = Math.min(degrees, 360 - degrees);
+        return 1 - AIR_SHRINK * Easing.smooth(fromUpright / SMALLEST_FROM_DEGREES);
     }
 }

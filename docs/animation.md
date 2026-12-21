@@ -34,7 +34,7 @@ checked, are in [research/animation-principles.md](research/animation-principles
 | Slow in and slow out | `Easing.smooth` and `Easing.keyed` in the acts; the spring in `PoseSmoother` | `EasingTest.keyedEasesFromKeyToKey`, `PoseSmootherTest.theLeanEasesOutOfItsOldPoseAndIntoTheNew` |
 | Follow-through: overshoot and settle | `Easing.backOut` (10 % past at 58 % of the way) on the wow's eyes and the perk-up's swing back; `Easing.settle` for the shake after a sneeze, a yawn and the wow, and for the wobble from the touchdown on after the somersault and the board tricks; the roof drag (ADR 0004) | `EasingTest`, `LandingWobbleTest`, `WowActTest`, `PerkUpTest`, `RoofDragTest` |
 | Overlapping action | `PoseSmoother`'s staggered rates: eyes 90 % in about 0.09 s, face 0.13 s, body 0.19 s, grey 0.36 s | `PoseSmootherTest.theEyesLeadTheBodyFollowsAndTheGreySettlesLast` |
-| Staging and silhouette | each act's key pose changes the outline: a lean, a bend, a squash, an offset; the somersault turns near the top of its jump and lands upright, inside the figure's room | `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault and board tricks), `bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit` |
+| Staging and silhouette | each act's key pose changes the outline: a lean, a bend, a squash, an offset; the somersault turns near the top of its jump, up to 16 % smaller while it is turned, and lands upright, inside the figure's room | `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault and board tricks), `bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit` |
 | Eyes: saccades | `Glance` rests 0.6 to 3 s, then darts in 30 ms for a small step, up to 80 ms from one side to the other; through the eyes' easing that shows as 0.10 to 0.13 s | `GlanceTest.restsThenDarts`, `GlanceTest.dartsTakeLongerTheFurtherTheyGo` |
 | Eyes: blinks | `Blinker` shuts in 55 ms and opens in 105 ms every 2.5 to 6 s; `Glance` adds a blink to about half its large darts, for 12 to 20 a minute in all | `BlinkerTest`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts`, `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart` |
 | The moving hold | breath, sway and the wandering eyes keep every gesture alive at rest | `CasitaAnimatorTest.breathesSmoothlyAfterWeeks` |
@@ -79,6 +79,5 @@ fast motion; and S curves for the dance and the board. The principles research r
 in the code: smooth noise on the period and depth of the idle
 loops so they do not repeat exactly, a lean that follows a large dart of the eyes, curved paths where an act moves x and
 y with one curve (the sneeze), a parabolic rather than half-sine jump, and a silhouette check of every act's key poses.
-Two deeper changes would remove special cases that are there now: laying fast, voice- or clock-driven effects (darts,
-the nod) over the pose after the smoother, as blinks already are, so their timing shows as set; and letting the
-somersault's shrink follow its turn rather than the clock.
+One deeper change would remove special cases that are there now: laying fast, voice- or clock-driven effects (darts, the
+nod) over the pose after the smoother, as blinks already are, so their timing shows as set.

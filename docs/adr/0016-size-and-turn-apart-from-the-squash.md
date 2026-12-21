@@ -16,6 +16,8 @@ together for whoever draws or measures the house: `BodyFrame`, `HouseShape`, the
 - The somersault, the board tricks and the moonwalk set `size`; both spins set `turnWidth`. The house still swells with a
   loud voice while listening, now as `size`.
 - The dance party's spin stretched 4 % taller at its height without getting slimmer. It keeps its area now.
+- The somersault's shrink now follows its turn rather than the clock: upright the house is its own size, and from 45° on
+  it is 16 % smaller. On the diagonal its corners reach farthest.
 - An act multiplies onto the size and turn it finds, as it adds to the lean it finds.
 - The breath, the speaking bounce and the nod still scale width and height by themselves in the gestures, by up to 5 %.
   They are gestures and not acts, so `ActAreaTest` does not see them.

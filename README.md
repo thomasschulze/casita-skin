@@ -123,7 +123,7 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | Sneeze | arches back 9° and draws a breath, sneezes forward with an "achoo!", its top whipping 14° ahead, eyes squeezed shut, shakes itself off |
 | Dance | bobs and sways to the beat, eyes happily closed, music notes rise |
 | Yawn | stretches long, arching 8° to the left, with a big, round mouth and closed eyes, shakes off the tiredness |
-| Somersault | crouches and holds it, springs off stretched tall, rises, turns a somersault around its middle, drawn a little smaller in the air, and lands upright and squashed, holding it for about 40 ms; the touchdown sets it wobbling by up to 3° for 0.65 seconds |
+| Somersault | crouches and holds it, springs off stretched tall, rises, turns a somersault around its middle, drawn up to 16 % smaller while it is turned, and lands upright and squashed, holding it for about 40 ms; the touchdown sets it wobbling by up to 3° for 0.65 seconds |
 | Wink | looks at you, winks with one eye and sends little hearts |
 | Shooting star | a shooting star crosses the sky, Casita follows it with big eyes and makes a wish with its eyes closed |
 | Hiccups | hops up suddenly a few times, with big eyes and a small "o" |
