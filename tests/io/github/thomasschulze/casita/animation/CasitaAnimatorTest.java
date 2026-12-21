@@ -391,8 +391,8 @@ public final class CasitaAnimatorTest {
     }
 
     /**
-     * Calm, the body follows the eyes when they rest far to one side: a small lean the same way, a moment behind them,
-     * and none while they look nearly straight ahead.
+     * Calm, the body follows the eyes when they rest far to one side for a while: a small lean the same way, a moment
+     * behind them, and none while they look nearly straight ahead. It happens seldom, or the house looks restless.
      */
     static void theBodyLeansAfterAFarLook() {
         int frame = 10, frames = 60_000;
@@ -412,8 +412,16 @@ public final class CasitaAnimatorTest {
             double together = correlation(look, lean, lag);
             if (together > best) { best = together; bestLag = lag; }
         }
-        assert best > 0.8 : "to the side the eyes look: " + best;
+        assert best > 0.3 : "to the side the eyes look: " + best;
         assert bestLag * frame >= 80 && bestLag * frame <= 250 : "the lean trails the eyes by " + bestLag * frame + " ms";
+        int shifts = 0;
+        float stood = 0;
+        for (int i = 0; i < frames; i += 60) {
+            if (Math.abs(lean[i] - stood) <= 0.4f) continue;
+            shifts++;
+            stood = lean[i];
+        }
+        assert shifts >= 20 && shifts <= 60 : "shifts 2 to 6 times a minute: " + shifts + " in 10 minutes";
         int still = 0, aheadFor = 0;
         for (int i = 0; i < frames; i++) {
             aheadFor = Math.abs(look[i]) < Glance.AHEAD_SPREAD * IdleGesture.LOOK_REACH ? aheadFor + 1 : 0;

@@ -13,7 +13,7 @@ public final class GlanceTest {
         isTheSameEveryTime();
         dartsTakeLongerTheFurtherTheyGo();
         blinksWithAboutHalfTheLargeDarts();
-        onlyAFarLookCountsAsFar();
+        onlyAFarLookThatRestsCountsAsFar();
         System.out.println("GlanceTest passed");
     }
 
@@ -106,18 +106,30 @@ public final class GlanceTest {
         for (float s = 0; s < 60; s += 0.37f) assert glance.openness(s) >= 0 && glance.openness(s) <= 1;
     }
 
-    /** Near straight ahead there is nothing to follow; toward the ends of the reach it grows to 1, on the side looked at. */
-    static void onlyAFarLookCountsAsFar() {
-        Glance glance = new Glance(0.2f, 0.1f, Salt.IDLE_GLANCE);
-        float farthest = 0;
-        for (float s = 0; s < 600; s += STEP) {
-            float share = glance.x(s) / 0.2f, far = glance.farX(s);
-            assert Math.abs(far) <= 1 && Math.abs(far) <= Math.abs(share) * 1.2f : far + " for a look of " + share;
-            if (Math.abs(share) <= Glance.FAR_FROM) assert far == 0 : "near ahead at " + s + ": " + share + " gives " + far;
-            else assert far * share > 0 : "to the side it looks at " + s + ": " + share + " gives " + far;
+    /** Only a look far to one side that rests there is worth following, to the side looked at; the rest leave the body be. */
+    static void onlyAFarLookThatRestsCountsAsFar() {
+        Glance glance = IdleGesture.GLANCE;
+        float slot = Glance.SLOT_SECONDS, farthest = 0, previous = glance.farX(0);
+        int followed = 0, passedOver = 0;
+        for (int i = 0; i < 1000; i++) {
+            float at = i * slot + slot / 2, share = glance.x(at) / IdleGesture.LOOK_REACH, far = glance.farX(at);
+            int before = 0, after = 0;
+            while (before < Glance.MAX_SLOTS && glance.x(at - (before + 1) * slot) == glance.x(at)) before++;
+            while (after < Glance.MAX_SLOTS && glance.x(at + (after + 1) * slot) == glance.x(at)) after++;
+            boolean rests = before + 1 + after >= Glance.FAR_SLOTS;
+            if (Math.abs(share) <= Glance.FAR_FROM || !rests) assert far == 0 : "nothing to follow at " + at + ": " + share + " gives " + far;
+            else assert far * share > 0 && Math.abs(far) <= 1 : "to the side it looks at " + at + ": " + share + " gives " + far;
+            if (far != 0) followed++;
+            else if (Math.abs(share) > Glance.FAR_FROM) passedOver++;
             farthest = Math.max(farthest, Math.abs(far));
         }
+        assert followed > 50 && passedOver > 50 : "follows some far looks, not all: " + followed + ", " + passedOver;
         assert farthest > 0.95f : "the farthest look counts in full: " + farthest;
+        for (float s = STEP; s < 600; s += STEP) {
+            float far = glance.farX(s);
+            assert Math.abs(far - previous) < 0.4f : "moves with the dart, at " + s + ": " + previous + " to " + far;
+            previous = far;
+        }
     }
 
     static void isTheSameEveryTime() {
