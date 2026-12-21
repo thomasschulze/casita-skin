@@ -143,15 +143,18 @@ final class AccentRenderer {
         }
     }
 
-    /** Eighth notes rise and sway on the left of the roof, growing and fading: black, on a thin rim. */
+    /**
+     * Eighth notes rise and sway on the left of the roof, growing and fading: black, on a thin rim. The black comes in
+     * before the rim and leaves after it, so the rim never shines through and the notes are black for as long as they show.
+     */
     private void drawNotes(Painter painter, Accent notes) {
         for (int i = 0; i < NOTES; i++) {
             float progress = fraction(notes.cycle() + i / (float) NOTES);
             float x = -0.42f - 0.26f * progress + 0.04f * wave(progress * 1.5f + i * 0.3f, 1);
             float y = -0.194f - 0.3f * progress;
-            float size = 1 + 0.4f * progress, visibility = notes.visibility() * bump(progress);
-            drawNote(painter, x, y, size, NOTE_RIM, Colors.fade(CasitaStyle.NOTE_RIM, visibility));
-            drawNote(painter, x, y, size, 0, Colors.fade(CasitaStyle.NOTE_COLOR, visibility));
+            float size = 1 + 0.4f * progress, ink = clamp01(2 * notes.visibility() * bump(progress));
+            drawNote(painter, x, y, size, NOTE_RIM, Colors.fade(CasitaStyle.NOTE_RIM, ink * ink));
+            drawNote(painter, x, y, size, 0, Colors.fade(CasitaStyle.NOTE_COLOR, ink));
         }
     }
 

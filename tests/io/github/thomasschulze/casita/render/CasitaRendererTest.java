@@ -71,6 +71,7 @@ public final class CasitaRendererTest {
     public static void main(String[] args) {
         drawsEachPart();
         drawsTheScreensaversExtras();
+        theNotesAreBlackForAsLongAsTheyShow();
         drawsTheWeathersMoods();
         drawsAmazementStrainAndIdeas();
         everyAccentStaysInsideTheFigure();
@@ -170,6 +171,30 @@ public final class CasitaRendererTest {
         String heart = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2);
         assert love.calls.stream().filter(c -> c.startsWith("outline") && c.endsWith(heart)).count() == 3 : "three hearts, each one shape";
         assert love.depth == 0;
+    }
+
+    /** Fading in and out with the note or with the whole dance, the grey rim never shines through the black. */
+    static void theNotesAreBlackForAsLongAsTheyShow() {
+        String rimColor = Recorder.hex(CasitaStyle.NOTE_RIM).substring(2), noteColor = Recorder.hex(CasitaStyle.NOTE_COLOR).substring(2);
+        int seen = 0, solid = 0;
+        for (float visibility : new float[] {0.3f, 0.7f, 1}) {
+            for (float cycle = 0; cycle < 1; cycle += 0.01f) {
+                Recorder music = new Recorder();
+                new CasitaRenderer().draw(music, Pose.NEUTRAL.toBuilder().notes(visibility, cycle).build(), CasitaStyle.of(0xFF112233), 0, 0, 10);
+                float rim = -1;
+                for (String call : music.calls) {
+                    if (!call.startsWith("oval ")) continue;
+                    float opacity = Integer.parseInt(call.substring(5, 7), 16) / 255f;
+                    if (call.endsWith(rimColor)) rim = opacity;
+                    if (!call.endsWith(noteColor)) continue;
+                    assert rim >= 0 && rim * (1 - opacity) < 0.15f : "the rim shines through: " + rim + " under " + opacity;
+                    if (visibility < 1) continue;
+                    seen++;
+                    if (opacity == 1) solid++;
+                }
+            }
+        }
+        assert solid > seen / 2 : "black through most of its way: " + solid + " of " + seen;
     }
 
     static void drawsTheWeathersMoods() {
