@@ -42,6 +42,7 @@ tests = [
     'io.github.thomasschulze.casita.animation.StepAsideTest',
     'io.github.thomasschulze.casita.animation.SkyBodyMotionTest',
     'io.github.thomasschulze.casita.animation.SunPositionTest',
+    'io.github.thomasschulze.casita.animation.MoonPhaseTest',
     'io.github.thomasschulze.casita.render.CasitaRendererTest',
     'io.github.thomasschulze.casita.render.ShadingTest',
     'io.github.thomasschulze.casita.render.LightTintTest',
@@ -79,6 +80,7 @@ tests = [
     'io.github.thomasschulze.casita.screensaver.WeatherConditionsTest',
     'io.github.thomasschulze.casita.screensaver.SunReadingTest',
     'io.github.thomasschulze.casita.screensaver.SolarCurveTest',
+    'io.github.thomasschulze.casita.screensaver.LunarCurveTest',
     'io.github.thomasschulze.casita.screensaver.IsoInstantTest',
     'io.github.thomasschulze.casita.android.CasitaOverlayLooksTest',
     'io.github.thomasschulze.casita.skin.VoiceSkinSessionTest',
@@ -91,6 +93,7 @@ tests = [
     'io.github.thomasschulze.casita.CasitaPluginTest',
     'io.github.thomasschulze.casita.preview.VoiceTurnScriptTest',
     'io.github.thomasschulze.casita.preview.FogFrameTest',
+    'io.github.thomasschulze.casita.preview.MoonFrameTest',
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     compile_java(sources, directory, [platform])

@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.screensaver;
 
 import io.github.thomasschulze.casita.animation.Daylight;
+import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.Arrays;
@@ -14,13 +15,13 @@ import me.jxl.kiosk.plugins.PluginHost;
 
 /**
  * What is around the house in the screensaver: the weather, where the sun stands, which also lights the house in the
- * voice skin, and whether music plays. It follows the weather entity, the sun entity and the media player the user
- * chose through Kiosk Satellite's entity events and reads those three entities and nothing else. An entity a host
- * refuses leaves the others followed; the plugin's log notes it once.
+ * voice skin, the moon's phase and whether music plays. It follows the weather entity, the sun entity and the media
+ * player the user chose through Kiosk Satellite's entity events and reads those three entities and nothing else; the
+ * phase comes from the clock. An entity a host refuses leaves the others followed; the plugin's log notes it once.
  *
  * <p>{@link #start}, {@link #configure}, {@link #onEvent} and {@link #stop} come on the plugin's worker. {@link
- * #weather()} and {@link #musicPlaying()} may be read from any thread, {@link #sun()} only from the thread of the clock
- * it was given.
+ * #weather()} and {@link #musicPlaying()} may be read from any thread, {@link #sun()} and {@link #moon()} only from
+ * the thread of the clocks it was given.
  */
 public final class Surroundings {
     /** The setting that names the weather entity, such as weather.home; empty for none. */
@@ -98,6 +99,9 @@ public final class Surroundings {
         if (guessed.isPresent()) return SunPosition.typical(guessed.get());
         return SunPosition.typical(DARK.contains(minuteOfDay.getAsInt()) ? Daylight.NIGHT : Daylight.DAY);
     }
+
+    /** The moon's phase now, as the north sees it: by the wall clock alone, whatever the entities say. */
+    public MoonPhase moon() { return LunarCurve.phaseAt(wallMillis.getAsLong()); }
 
     /** Whether the media player plays now; false with no entity, before its first state or when it has none. */
     public boolean musicPlaying() { return music.current(); }

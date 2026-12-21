@@ -42,7 +42,8 @@ class ManifestTests(unittest.TestCase):
                 java_constant('skin/SkinSettings.java', 'SOFT_LIGHT_KEY'),
                 java_constant(SHOW, 'PAUSE_KEY'), *act_keys(), java_constant(SURROUNDINGS, 'WEATHER_ENTITY_KEY'), java_constant(SURROUNDINGS, 'SUN_ENTITY_KEY'),
                 java_constant(SURROUNDINGS, 'MUSIC_ENTITY_KEY'),
-                java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY')}
+                java_constant(SHOW, 'NIGHT_REST_KEY'), java_constant(SHOW, 'NIGHT_FROM_KEY'), java_constant(SHOW, 'NIGHT_UNTIL_KEY'),
+                java_constant(SHOW, 'SOUTHERN_HEMISPHERE_KEY')}
         self.assertEqual(set(self.settings), keys)
 
     def test_every_act_is_a_switch_that_starts_on(self):
@@ -69,6 +70,10 @@ class ManifestTests(unittest.TestCase):
             self.assertEqual((hour['type'], hour['min'], hour['max'], hour['step'], hour['group']), ('number', 0, 23, 1, SCREENSAVER_GROUP), key)
             self.assertEqual(hour['default'], java_constant(SHOW, default), key)
         self.assertEqual((self.settings['nightFrom']['default'], self.settings['nightUntil']['default']), (22, 7))
+
+    def test_southern_hemisphere_is_a_switch_that_starts_off(self):
+        setting = self.settings[java_constant(SHOW, 'SOUTHERN_HEMISPHERE_KEY')]
+        self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', False, SCREENSAVER_GROUP))
 
     def test_weather_entity_picks_only_weather_entities(self):
         setting = self.settings[java_constant(SURROUNDINGS, 'WEATHER_ENTITY_KEY')]

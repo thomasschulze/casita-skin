@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.screensaver;
 
 import io.github.thomasschulze.casita.animation.Daylight;
+import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.Arrays;
@@ -46,6 +47,7 @@ public final class SurroundingsTest {
         followsSunSunUnlessChosenOtherwise();
         takesOnlyEntitiesOfEachSettingsDomain();
         readsTheWeather();
+        theMoonFollowsTheWallClockAlone();
         musicPlaysOnlyWhilePlaying();
         oneRefusedEntityLeavesTheOthersFollowed();
         stopForgetsWhatTheEntitiesSaid();
@@ -182,6 +184,20 @@ public final class SurroundingsTest {
         assert told.surroundings.weather() == Weather.UNKNOWN : "before its first state";
         told.weather("rainy");
         assert told.surroundings.weather() == Weather.RAIN;
+    }
+
+    /** The device's clock tells the phase; no entity is asked for it, and none changes it. */
+    static void theMoonFollowsTheWallClockAlone() {
+        Told told = new Told();
+        told.wallMillis = SunReadingTest.at("2026-12-24T01:28:00Z");
+        MoonPhase phase = LunarCurve.phaseAt(told.wallMillis);
+        assert phase.litFraction() > 0.99 && told.surroundings.moon().equals(phase) : "full on 24 December 2026: " + told.surroundings.moon();
+        told.weather("clear-night");
+        told.sun("below_horizon");
+        told.minute = 23 * 60;
+        assert told.surroundings.moon().equals(phase) : "whatever the entities and the time of day say";
+        told.surroundings.stop();
+        assert told.surroundings.moon().equals(phase) : "and without a host";
     }
 
     static void musicPlaysOnlyWhilePlaying() {

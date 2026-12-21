@@ -432,6 +432,15 @@ public final class CasitaRendererTest {
         }
     }
 
+    /** The area inside {@code outline}, x, y pairs. */
+    static double area(float[] outline) {
+        double twice = 0;
+        for (int i = 0, before = outline.length - 2; i < outline.length; before = i, i += 2) {
+            twice += (double) outline[before] * outline[i + 1] - (double) outline[i] * outline[before + 1];
+        }
+        return Math.abs(twice) / 2;
+    }
+
     /** Whether x, y lies inside the polygon {@code outline}, as x, y pairs. */
     static boolean inside(float[] outline, float x, float y) {
         boolean in = false;

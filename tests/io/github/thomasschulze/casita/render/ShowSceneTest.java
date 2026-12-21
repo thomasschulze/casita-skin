@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Daylight;
+import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
@@ -41,6 +42,7 @@ public final class ShowSceneTest {
         sunAndMoonStayPut();
         sunAndMoonShareOnePlace();
         sunAndMoonMoveAsTheFrameSays();
+        theMoonShowsTheFramesPhase();
         sunAndMoonClearTheRoofAndTheShootingStar();
         sunshineIsADaySkyWithTheSun();
         theSkyFollowsTheTimeOfDayWhateverTheWeather();
@@ -240,6 +242,19 @@ public final class ShowSceneTest {
         assert swollen.width() > calm.width() && near(swollen.x(), calm.x()) && near(swollen.y(), calm.y()) : "the moon swells in its place";
     }
 
+    /** The frame's phase reaches the moon, and a scene that goes on shows a new one at once; what each looks like, MoonTest says. */
+    static void theMoonShowsTheFramesPhase() {
+        ShowScene scene = new ShowScene();
+        double before = 0;
+        for (double degrees : new double[] {20, 90, 180}) {
+            PlacedFills painter = new PlacedFills();
+            scene.draw(painter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.CLEAR_NIGHT).moon(MoonPhase.at(degrees)).build(), STYLE, 1280, 800);
+            double lit = painter.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(NightPalette.MOON)).mapToDouble(PlacedFills.Fill::area).max().orElse(0);
+            assert lit > 1.5 * before : "more of it is lit at " + degrees + " degrees: " + lit + " after " + before;
+            before = lit;
+        }
+    }
+
     private static float widestGlow(ShowFrame frame) {
         PlacedFills painter = new PlacedFills();
         new ShowScene().draw(painter, frame, STYLE, 1280, 800);
@@ -264,7 +279,7 @@ public final class ShowSceneTest {
                 for (float sway : new float[] {-1, 0, 1}) {
                     assert offTheRoof(layout.houseAt(sway), head.x(), head.y()) > headRadius : "the shooting star passes over the roof at " + w + "x" + h;
                 }
-                // 1.4 radii: the crescent's cut reaches that far toward the path.
+                // 1.4 radii, so it keeps well clear of the moon's edge.
                 assert Math.hypot(head.x() - moon[0], head.y() - moon[1]) > moon[2] * 1.4f + headRadius : "the shooting star passes the moon at " + w + "x" + h;
             }
         }
@@ -457,7 +472,7 @@ public final class ShowSceneTest {
         assert inColor(dark, "outline", WeatherPalette.BOLT) == 0 && inColor(dark, "glow", WeatherPalette.LIGHTNING_SKY) == 0 : "no bolt between strikes";
         assert inColor(flash, "outline", WeatherPalette.BOLT) > 1 : "a branching bolt";
         assert inColor(flash, "glow", WeatherPalette.LIGHTNING_SKY) == 2 : "the sky lights up, and a little in front too";
-        // By day, as the moon's crescent is a blended outline too and stays as it is.
+        // By day, as the moon's lit side is a blended outline too and stays as it is.
         Recorder darkDay = draw(weather(Weather.STORM, Daylight.DAY, 0, 12)), flashDay = draw(weather(Weather.STORM, Daylight.DAY, 1, 12));
         assert billows(flashDay) > 0 && flashDay.calls.stream().noneMatch(c -> c.startsWith("shaded ") && darkDay.calls.contains(c)) : "and every cloud with it";
     }

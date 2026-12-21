@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
@@ -23,6 +24,8 @@ public final class SkyBudgetTest {
     static final float[][] SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 480}};
     private static final SunPosition[] SUNS = {SunPosition.TYPICAL_DAY, SunPosition.setting(3), SunPosition.rising(0), SunPosition.setting(-2.5f), SunPosition.setting(-3), SunPosition.setting(-3.5f), SunPosition.setting(-4),
         SunPosition.rising(-9), SunPosition.TYPICAL_NIGHT};
+    /** A full moon shows all its maria, so it costs the most. */
+    private static final MoonPhase MOON = MoonPhase.at(180);
     private static final float[] MOMENTS = {0, 7.3f, 61, 1234.5f, 40_000};
 
     public static void main(String[] args) {
@@ -76,15 +79,13 @@ public final class SkyBudgetTest {
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
             float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
             float[] points = outline.points(8, Float.MAX_VALUE);
-            double twiceArea = 0;
-            for (int i = 0, before = points.length - 2; i < points.length; before = i, i += 2) {
+            for (int i = 0; i < points.length; i += 2) {
                 left = Math.min(left, points[i]);
                 right = Math.max(right, points[i]);
                 top = Math.min(top, points[i + 1]);
                 bottom = Math.max(bottom, points[i + 1]);
-                twiceArea += (double) points[before] * points[i + 1] - (double) points[i] * points[before + 1];
             }
-            fill(left, top, right, bottom, Math.abs(twiceArea) / 2, argbs);
+            fill(left, top, right, bottom, CasitaRendererTest.area(points), argbs);
         }
         public void fillCircle(float cx, float cy, float r, int argb) { fill(cx - r, cy - r, cx + r, cy + r, Math.PI * r * r, argb); }
         public void fillOval(float l, float t, float r, float bt, int argb) { fill(l, t, r, bt, Math.PI / 4 * (r - l) * (bt - t), argb); }
@@ -162,7 +163,7 @@ public final class SkyBudgetTest {
             for (Weather weather : Weather.values()) {
                 for (SunPosition sun : SUNS) {
                     for (float seconds : MOMENTS) {
-                        ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).seconds(seconds)
+                        ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).seconds(seconds)
                                 .skyBodyMotion(SkyBodyMotion.of(1, 1)).shootingStar(0.5f).lightning(weather == Weather.STORM ? 1 : 0, 3).build();
                         Meter all = new Meter(width, height), house = new Meter(width, height);
                         scene.draw(all, frame, ShowSceneTest.STYLE, width, height);
@@ -217,7 +218,7 @@ public final class SkyBudgetTest {
         for (int i = 0; i < moments; i++) {
             float seconds = 5.31f * i;
             calls[0] = -house;
-            scene.draw(counter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
+            scene.draw(counter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
                     .shootingStar(0.55f).lightning(weather == Weather.STORM ? 1 : 0, i).build(), ShowSceneTest.STYLE, width, height);
             assert calls[0] <= MOST_CALLS : weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height + ": " + calls[0] + " calls";
             most = Math.max(most, calls[0]);

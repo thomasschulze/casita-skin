@@ -25,6 +25,7 @@ public final class ShowAnimator {
     /** The frame's pose, refilled every frame, so each frame builds only the one pose it shows. */
     private final Pose.Builder pose = new Pose.Builder();
     private Weather weather = Weather.UNKNOWN;
+    private MoonPhase moon = MoonPhase.WANING_CRESCENT;
 
     public ShowAnimator(Random random) {
         casita = new CasitaAnimator(random);
@@ -52,6 +53,15 @@ public final class ShowAnimator {
     public void setSun(SunPosition sun) {
         if (sun == null) throw new IllegalArgumentException("sun is required");
         schedule.setSun(sun);
+    }
+
+    /**
+     * The moon's phase to show, from the next frame on. It turns so slowly that nothing glides: a phase far from the last
+     * one, as after the device's clock was set, shows at once. {@link MoonPhase#WANING_CRESCENT} at first.
+     */
+    public void setMoon(MoonPhase moon) {
+        if (moon == null) throw new IllegalArgumentException("moon is required");
+        this.moon = moon;
     }
 
     /** Shorthand for {@link #setSun} with the {@link SunPosition#typical typical sun} of a day or a night. */
@@ -90,7 +100,7 @@ public final class ShowAnimator {
         mood.follow(weather, cue.stepSeconds());
         bop.follow(cue.dancesToMusic(), cue.stepSeconds());
         ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather)
-                .sun(cue.sun()).skyBodyMotion(SkyBodyMotion.at(seconds));
+                .sun(cue.sun()).moon(moon).skyBodyMotion(SkyBodyMotion.at(seconds));
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
         Phase phase = cue.phase();
         if (cue.isRest()) {

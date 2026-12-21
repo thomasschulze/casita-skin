@@ -4,6 +4,7 @@ package io.github.thomasschulze.casita.preview;
 import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.CasitaAnimator;
 import io.github.thomasschulze.casita.animation.Daylight;
+import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.MouthDrive;
 import io.github.thomasschulze.casita.animation.Phase;
 import io.github.thomasschulze.casita.animation.Pose;
@@ -40,7 +41,7 @@ import javax.imageio.ImageIO;
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, a sheet of its light by the hour, an animation's frames, the skin picker thumbnail
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of every
- * weather at sunset, at dusk and on a portrait screen, a sheet of the sun and the moon moving, a sheet of the sky through the sun's states from night to noon and back, the frames of a
+ * weather at sunset, at dusk and on a portrait screen, a sheet of the sun and the moon moving, a sheet of the moon's phases, a sheet of the sky through the sun's states from night to noon and back, the frames of a
  * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Trick},
  * alone, and the frames of the moonwalk by day for the README. Not part of the plugin package.
  *
@@ -82,6 +83,7 @@ public final class RenderPreview {
         writeWeatherSheet(new File(previews, "screensaver-weather.png"));
         writeWeatherHoursSheet(new File(previews, "screensaver-weather-hours.png"));
         writeSkySheet(new File(previews, "screensaver-sky.png"));
+        writeMoonSheet(new File(previews, "screensaver-moon.png"));
         writeSunSheet(new File(previews, "screensaver-sun.png"));
         new File(previews, "sun-day-frames").mkdirs();
         writeSunDayFrames(new File(previews, "sun-day-frames"));
@@ -254,6 +256,30 @@ public final class RenderPreview {
                     g.drawImage(show(screen[0], screen[1], frame), column * 240, y, null);
                 }
                 y += screen[1];
+            }
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", file);
+    }
+
+    /** How far the moon's middle lies from the top and from the right edge of a screen of 1280 by 800, in pixels. */
+    static final int MOON_INSET = 136;
+
+    /**
+     * The moon through a month, a column for every 45 degrees from new moon on: 240 px around it, as large as a screen of
+     * 1280 by 800 shows it. Rows: from the north, from the south, then from the north in fog and at dusk, when it is faint.
+     */
+    private static void writeMoonSheet(File file) throws IOException {
+        int columns = 8, cell = 240, width = 1280, height = 800;
+        Weather[] weathers = {Weather.CLEAR_NIGHT, Weather.CLEAR_NIGHT, Weather.FOG, Weather.CLEAR_NIGHT};
+        SunPosition[] suns = {SunPosition.TYPICAL_NIGHT, SunPosition.TYPICAL_NIGHT, SunPosition.TYPICAL_NIGHT, SunPosition.setting(-4)};
+        BufferedImage sheet = new BufferedImage(cell * columns, cell * suns.length, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = sheet.createGraphics();
+        for (int row = 0; row < suns.length; row++) {
+            for (int column = 0; column < columns; column++) {
+                MoonPhase phase = MoonPhase.at(column * 360.0 / columns);
+                ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(20).weather(weathers[row]).sun(suns[row]).moon(row == 1 ? phase.fromSouth() : phase).build();
+                g.drawImage(show(width, height, frame).getSubimage(width - MOON_INSET - cell / 2, MOON_INSET - cell / 2, cell, cell), column * cell, row * cell, null);
             }
         }
         g.dispose();

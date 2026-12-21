@@ -46,6 +46,8 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
         float width() { return right - left; }
         float height() { return bottom - top; }
         float alpha() { return Math.max(from >>> 24, to >>> 24) / 255f; }
+        /** How much of the screen it covers, in pixels, whatever its color. */
+        double area() { return CasitaRendererTest.area(points); }
         /** How near to and how far from {@code x}, {@code y} the shape's edge comes. */
         float nearest(float x, float y) { return reach(x, y, false); }
         float farthest(float x, float y) { return reach(x, y, true); }

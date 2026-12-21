@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.screensaver;
 
 import io.github.thomasschulze.casita.animation.Daylight;
+import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SunPosition;
@@ -19,6 +20,8 @@ public final class ShowFrameSourceTest {
         appliesChangedSettingsAtOnce();
         showsTheWeatherAsItChanges();
         showsTheDaysOrTheNightsSky();
+        showsTonightsMoon();
+        turnsTheMoonForTheSouth();
         dancesWhileTheMusicPlays();
         sleepsInTheNightHours();
         readsTheDevicesTimeOfDay();
@@ -80,6 +83,29 @@ public final class ShowFrameSourceTest {
         for (long ms = 32; ms <= 8000; ms += 16) frame = frames.frameAt(ms);
         assert frame.daylight() == Daylight.NIGHT && Math.abs(frame.sun().elevation() - SunPosition.TYPICAL_NIGHT.elevation()) < 0.1f
                 : "and within seconds it is night: " + frame.sun();
+    }
+
+    static void showsTonightsMoon() {
+        Told told = told("below_horizon");
+        told.wallMillis = SunReadingTest.at("2026-12-21T00:00:00Z");
+        ShowFrameSource frames = noonFrames(told, 4);
+        MoonPhase tonight = LunarCurve.phaseAt(told.wallMillis);
+        assert frames.frameAt(0).moon().equals(tonight) : "from the first frame on: " + frames.frameAt(0).moon();
+        told.wallMillis += 14 * SolarCurve.DAY_MS;
+        assert frames.frameAt(16).moon().equals(LunarCurve.phaseAt(told.wallMillis)) && !frames.frameAt(16).moon().equals(tonight) : "the next frame follows the clock";
+    }
+
+    static void turnsTheMoonForTheSouth() {
+        Map<String, Object> settings = new HashMap<>();
+        Told told = told("below_horizon");
+        told.wallMillis = SunReadingTest.at("2026-12-21T00:00:00Z");
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), told.surroundings, () -> NOON, new ShowAnimator(new Random(4)));
+        MoonPhase north = LunarCurve.phaseAt(told.wallMillis);
+        assert frames.frameAt(0).moon().equals(north) : "as the north sees it, unless switched";
+        settings.put(ShowSettings.SOUTHERN_HEMISPHERE_KEY, true);
+        assert frames.frameAt(16).moon().equals(north.fromSouth()) : "the next frame shows it from the south: " + frames.frameAt(16).moon();
+        settings.put(ShowSettings.SOUTHERN_HEMISPHERE_KEY, false);
+        assert frames.frameAt(32).moon().equals(north) : "and back";
     }
 
     static void dancesWhileTheMusicPlays() {

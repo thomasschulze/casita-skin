@@ -24,6 +24,7 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
 - **The moon is cream** (`#F6EBC6` at its limb, shading to `#D8BE8C`), as the user asked. Its moonlight on the house and
   clouds stays cool. As weather dims it, its dark part sinks first: earthshine fades by the square of the starlight, the
   crescent by its square root. So a faint moon stays a cream crescent and never turns into a beige disc.
+  Since ADR 0013 the moon shows its real phase, and a full moon fades less, so it stays cream too.
 - **No ground.** The house floats, as before. A far bank of clouds 10 % of the height, about 13 % in a storm, lies along
   the horizon behind it. It is sky, not a hill.
 - **Overcast is a ceiling.** It is a deck 17 to 20 % of the screen's shorter side deep, with three rows of billows, plus
@@ -38,7 +39,7 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
 
 - Each rule has a test (`docs/animation.md`, *The sky behind it*). `SkyBudgetTest` holds the 420 calls
   over many moments on twelve screens, as the worst frame, a stormy night's with lightning and a shooting star, depends
-  on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. It makes 408 calls, and no frame covers more than 4 screens. Two things
+  on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. It makes 408 calls (410 since ADR 0013), and no frame covers more than 4 screens. Two things
   keep it there: patches of fine rain, snow and hail that lie wholly off the screen are not drawn, and a cloud saves the
   canvas once for all its billows.
 - `OvercastTest.noEmptyBandAboveTheRoof` measures cloud cover in the band between the ceiling and the roof on 800x1280,
