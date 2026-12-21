@@ -30,6 +30,12 @@ final class SkateboardRenderer {
     private static final float CORE = 0.56f, BEARING = 0.22f, MARK = 0.13f, MARK_OUT = 0.39f;
     /** How deep the deck's edge is shaded on its side away from the light (see {@link PropLight#shade(int, float)}). */
     private static final float EDGE_SHADE = 0.16f;
+    /**
+     * How far to either side of straight above the light moves the sheen and the shade over from one end of the board to
+     * the other, as its direction across, and in how many steps, so a passing light draws few blends.
+     */
+    private static final float CROSSING = 0.2f;
+    private static final int CROSSING_STEPS = 8;
     /** Below this share of its full width a side of the deck is too thin to see. */
     private static final float THINNEST = 0.015f;
 
@@ -95,26 +101,36 @@ final class SkateboardRenderer {
     private void drawGrip(Painter painter, BoardView view, PropLight light, float seen) {
         int tape = Colors.fade(light.lit(CasitaStyle.BOARD_GRIP), seen), sheen = Colors.fade(light.lit(CasitaStyle.BOARD_GRIP_SHEEN), seen);
         // The sheen lies toward the light: toward the nose with it on the right, mirrored toward the tail with it on the left.
-        boolean fromLeft = light.towardX() < 0;
+        float left = fromLeft(light);
         for (int i = 0; i < grip.length; i++) {
-            float off = (fromLeft ? 1 - GRIP_SHARES[i] : GRIP_SHARES[i]) - SHEEN_AT;
-            grip[i] = Colors.mix(tape, sheen, Easing.smooth(1 - Math.abs(off) / (off < 0 ? SHEEN_TO_TAIL : SHEEN_TO_NOSE)));
+            grip[i] = Colors.mix(tape, sheen, Easing.mix(sheenAt(GRIP_SHARES[i]), sheenAt(1 - GRIP_SHARES[i]), left));
         }
         float end = BoardView.HALF_LENGTH * BoardView.DRAWN;
         painter.fillOutlineGradient(view.face, -end, 0, end, 0, grip, GRIP_SHARES);
+    }
+
+    /** How bright the grip's sheen is {@code share} of the way from the tail to the nose, 0 to 1, lit from the right. */
+    private static float sheenAt(float share) {
+        float off = share - SHEEN_AT;
+        return Easing.smooth(1 - Math.abs(off) / (off < 0 ? SHEEN_TO_TAIL : SHEEN_TO_NOSE));
+    }
+
+    /** How far the light comes from the left, 0 to 1: it moves over as it passes above the board, in a few steps. */
+    private static float fromLeft(PropLight light) {
+        return Math.round(Easing.smooth((CROSSING - light.towardX()) / (2 * CROSSING)) * CROSSING_STEPS) / (float) CROSSING_STEPS;
     }
 
     /** Slanting stripes across the bright bottom: they slant on the board, so they stand up straighter the more of it shows. */
     private void drawGraphic(Painter painter, BoardView view, PropLight light, float seen) {
         int bottom = CasitaStyle.BOARD_BOTTOM, lit = Colors.fade(light.lit(bottom), seen), shade = Colors.fade(light.shade(bottom, 0.12f), seen);
         // The stripes stay where they are printed; the bottom shades toward its end away from the light, the left with it on the right.
-        boolean fromLeft = light.towardX() < 0;
-        graphic[0] = fromLeft ? shade : lit;
+        float left = fromLeft(light);
+        graphic[0] = Colors.mix(lit, shade, left);
         graphic[1] = graphic[8] = lit;
         graphic[2] = graphic[3] = Colors.fade(light.lit(CasitaStyle.BOARD_STRIPES[0]), seen);
         graphic[4] = graphic[5] = Colors.fade(light.lit(CasitaStyle.BOARD_STRIPES[1]), seen);
         graphic[6] = graphic[7] = Colors.fade(light.lit(CasitaStyle.BOARD_STRIPES[2]), seen);
-        graphic[9] = fromLeft ? lit : shade;
+        graphic[9] = Colors.mix(shade, lit, left);
         // Along the board plus half as much across it, which the view has flattened by its sine.
         float across = 0.5f / Math.max(0.1f, view.sin), length = 1 + across * across, end = BoardView.HALF_LENGTH * BoardView.DRAWN / length;
         painter.fillOutlineGradient(view.face, end, end * across, -end, -end * across, graphic, GRAPHIC_SHARES);

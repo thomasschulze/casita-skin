@@ -12,6 +12,7 @@ public final class SkateboardTest {
 
     public static void main(String[] args) {
         itsTapeAndBottomShineTowardTheLight();
+        theSheenMovesOverAsTheLightPasses();
         standingItShowsItsGripAndTurnedItsGraphic();
         theHouseStandsInFrontOfItInItsShadow();
         itsWheelsTurnAsFarAsItRolls();
@@ -60,6 +61,31 @@ public final class SkateboardTest {
             assert side > 0 ? sheen > 0.5f : sheen < 0.5f : "the sheen toward the light from " + side + ": " + sheen;
             assert side > 0 ? shade > 0.5f : shade < 0.5f : "the bottom's shade away from the light from " + side + ": " + shade;
         }
+    }
+
+    /** As the light passes over the house, from a little left to a little right, the sheen and the shade move over without a jump. */
+    static void theSheenMovesOverAsTheLightPasses() {
+        List<String[]> grip = null, bottom = null;
+        for (int step = -40; step <= 40; step++) {
+            PropLight light = PropLight.of(STYLE.withSoftLight(true), HouseLight.toward(step / 100f, -1, 0xFFFFFFFF, 1, 1, 0xFF9DB4E0));
+            List<String[]> tape = stops(on(Skateboard.of(1, 0, 0, 0, 0)), light, SkateboardRenderer.GRIP_SHARES.length);
+            List<String[]> under = stops(on(Skateboard.of(1, 0, 0, 0, 0.5f)), light, SkateboardRenderer.GRAPHIC_SHARES.length);
+            if (grip != null) {
+                assert near(grip, tape) : "the tape's sheen moves over smoothly at " + step / 100f;
+                assert near(bottom, under) : "the bottom's shade moves over smoothly at " + step / 100f;
+            }
+            grip = tape;
+            bottom = under;
+        }
+    }
+
+    /** Whether each stop of {@code a} has about the color of the same stop of {@code b}: no channel a sixteenth apart. */
+    private static boolean near(List<String[]> a, List<String[]> b) {
+        for (int i = 0; i < a.size(); i++) {
+            int x = (int) Long.parseLong(a.get(i)[1], 16), y = (int) Long.parseLong(b.get(i)[1], 16);
+            for (int shift = 0; shift < 32; shift += 8) if (Math.abs((x >>> shift & 0xFF) - (y >>> shift & 0xFF)) > 16) return false;
+        }
+        return true;
     }
 
     /** The stops of the one gradient of {@code count} stops drawn for {@code pose} in {@code light}: share, color. */
