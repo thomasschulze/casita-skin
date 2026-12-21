@@ -2,8 +2,8 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * The scene's light on what the house rides, wears and thinks of: its skateboard, its shoes, its thought bubbles, the
- * steam and the bulb. Each material shows a lit color toward the light and a shade away from it, tinted as the house
+ * The scene's light on what the house rides, wears and thinks of: its skateboard, its legs, socks and shoes, its thought
+ * bubbles, the steam and the bulb. Each material shows a lit color toward the light and a shade away from it, tinted as the house
  * itself is ({@link LightTint}), so a prop stands in the same sunset or moonlight. A small thing turns away from the
  * light faster than a wall does, so its shade is deeper than the house's. Without a soft light a prop keeps its form,
  * lit from the top right, and its own colors. Immutable.

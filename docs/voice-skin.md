@@ -45,11 +45,14 @@ no rim over them. The shading leans, bends and squashes with the house, so the l
 place. Casita's color takes 80 % of the light's hue, taken relative to the light's own brightness, so the light's
 color moves the hue and leaves the brightness; no color channel drops below 60 % of what it was for it, so a warm or
 cool light leans the color and never replaces it. The legs take the same tint, and so do the sound waves, thought
-bubbles and "z" drawn in Casita's color. Then the color grows lighter toward the light and darker away
+bubbles and "z" drawn in Casita's color; the thought bubbles are shaded as balls, lit toward the light. Then the color grows lighter toward the light and darker away
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
 the shade gives it, the blue `#9DB4E0` in the voice skin by day, then about 7 % toward the dark of the legs, so it works for
 any color, the sleeping grey and a blue in a blue sky too. The off-white face keeps
-its color, as do the socks, the shoes and the accents with colors of their own, such as the music notes, black with a thin grey rim; off, Casita is flat and untinted.
+its color, as do the music notes, black with a thin grey rim. The screensaver's props, the skateboard, the socks and
+shoes, the steam and the light bulb's glass and cap, take the light's tint too and are shaded from its side; the shoes'
+grey soles and rims keep their color so they show on the night sky, and the bulb's glow is a light of its own. Off,
+Casita is flat and untinted, and its props keep their form, lit from the top right.
 
 In the voice skin, full screen and docked, this light follows the time of day, by the same sun as the screensaver's
 sky (see [Day and night](sky.md#day-and-night)), while the backdrop and the card stay as they are:
