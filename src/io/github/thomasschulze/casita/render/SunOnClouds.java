@@ -3,7 +3,6 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
 
-
 /**
  * The sun's light that gathers on the clouds drifting before it: how near it a billow lies and how that lights it.
  * Everything is worked out once for a {@link CloudLight}. Immutable.
@@ -29,7 +28,8 @@ final class SunOnClouds {
         reach = REACH * place.radius();
         shows = Sun.risen(place, horizon) * (1 - flash);
         strength = Easing.mix(DENSE_STRENGTH, STRENGTH, Easing.smooth((skyLight - DENSE_SKY) / (VEILED_SKY - DENSE_SKY)));
-        color = VeiledSun.behindClouds(VeiledSun.lowness(elevation));
+        // The color of a sun wholly behind clouds.
+        color = VeiledSun.of(elevation, 0).core();
     }
 
     /** The sun's middle, or where on the horizon its afterglow stays. */

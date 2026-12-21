@@ -28,15 +28,15 @@ public final class SkyBudgetTest {
     public static void main(String[] args) {
         theMeterMeasuresWhatItCovers();
         theCloudsAndTheFogKeepToTheirShare();
-        String most = everySkyStaysWithinItsBudget();
+        double mostCover = everySkyStaysWithinItsBudget();
         int mostCalls = noMomentOfAnySkyTakesMoreCalls();
-        System.out.println("SkyBudgetTest passed: at most " + mostCalls + " calls; at a few moments " + most);
+        System.out.println("SkyBudgetTest passed: at most " + mostCalls + " calls and " + Math.round(100 * mostCover) / 100.0 + " screens of translucent fills");
     }
 
     /** Counts every call and adds up how much of the screen the translucent fills cover, what lies off the screen left out. */
     static final class Meter implements Painter {
         private final float width, height;
-        private final MovedCanvas canvas = new MovedCanvas();
+        final MovedCanvas canvas = new MovedCanvas();
         int calls;
         /** The translucent fills' area in pixels. */
         private double area;
@@ -152,10 +152,9 @@ public final class SkyBudgetTest {
 
     /**
      * Over all weathers, times of day, screens and moments, with a shooting star and lightning, what a frame draws besides
-     * the house. Returns the most it found, to see how near the cap a change comes.
+     * the house. Returns the most cover it found, to see how near the cap a change comes.
      */
-    static String everySkyStaysWithinItsBudget() {
-        int mostCalls = 0;
+    static double everySkyStaysWithinItsBudget() {
         double mostCover = 0;
         for (float[] screen : SCREENS) {
             float width = screen[0], height = screen[1];
@@ -178,13 +177,12 @@ public final class SkyBudgetTest {
                             assert calls - bank.calls <= MOST_CLEAR_CALLS && cover - bank.cover() <= MOST_CLEAR_COVER : where + ": " + (calls - bank.calls) + " calls, " + (cover - bank.cover()) + " screens";
                         }
                         assert cover <= MOST_COVER : where + ": the translucent fills cover the screen " + cover + " times";
-                        mostCalls = Math.max(mostCalls, calls);
                         mostCover = Math.max(mostCover, cover);
                     }
                 }
             }
         }
-        return mostCalls + " calls and " + Math.round(100 * mostCover) / 100.0 + " screens of translucent fills";
+        return mostCover;
     }
 
     /** The usual screens, portrait ones included, whose tall skies hold the most rain. */

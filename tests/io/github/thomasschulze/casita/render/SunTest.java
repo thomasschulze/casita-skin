@@ -161,7 +161,7 @@ public final class SunTest {
 
     /**
      * What clouds pass before, the sun's light lies over: the clear sun's hot core, behind thicker ones its bloom and a
-     * sheen of its light. Split so, the clear sun is the same as before, its hot core drawn last.
+     * shine of its light. Split so, the clear sun is the same as before, its hot core drawn last.
      */
     static void itsLightLiesOverTheCloudsBeforeIt() {
         for (float light : new float[] {1, 0.8f, 0.35f, 0.2f}) {
@@ -170,11 +170,11 @@ public final class SunTest {
                 PlacedFills behind = new PlacedFills(), over = new PlacedFills();
                 new Sun().draw(behind, place, at, SkyBodyMotion.REST, Screen.of(1280, 800), light);
                 new Sun().drawThroughClouds(over, place, at, SkyBodyMotion.REST, Screen.of(1280, 800), light);
-                Fill sheen = brightest(over);
-                assert sheen.kind == Kind.GLOW && near(sheen.x(), place.centerX()) && near(sheen.y(), place.centerY()) && sheen.width() / 2 > place.radius()
-                        : "over the clouds, a glow round the sun wider than its disc at " + light + ": " + sheen;
+                Fill shine = brightest(over);
+                assert shine.kind == Kind.GLOW && near(shine.x(), place.centerX()) && near(shine.y(), place.centerY()) && shine.width() / 2 > place.radius()
+                        : "over the clouds, a glow round the sun wider than its disc at " + light + ": " + shine;
                 Fill last = over.fills.get(over.fills.size() - 1);
-                assert last.width() / 2 > place.radius() && last.width() / 2 < 4 * place.radius() : "its hot core or sheen last, over all else: " + last;
+                assert last.width() / 2 > place.radius() && last.width() / 2 < 4 * place.radius() : "its hot core or shine last, over all else: " + last;
                 if (light >= 0.8f) {
                     assert over.fills.size() == 1 && !behind.of(Kind.BALL).isEmpty() : "the clear sun's disc and bloom behind the clouds, only its core over them";
                 } else {

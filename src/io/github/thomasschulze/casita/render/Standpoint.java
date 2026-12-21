@@ -8,7 +8,10 @@ package io.github.thomasschulze.casita.render;
 final class Standpoint {
     private float x, y, stretchX, stretchY;
 
-    /** Starts at the canvas's own 0, 0, on a canvas already stretched by {@code stretchX} and {@code stretchY}. */
+    /**
+     * Starts at the canvas's own 0, 0. {@code stretchX} and {@code stretchY} are how far it is stretched already, by which the
+     * positions still have to be divided: 1 if the caller divides them itself.
+     */
     void start(float stretchX, float stretchY) {
         x = 0;
         y = 0;
@@ -16,7 +19,7 @@ final class Standpoint {
         this.stretchY = stretchY;
     }
 
-    /** Moves the canvas on to {@code toX}, {@code toY}, measured before it was stretched. */
+    /** Moves the canvas on to {@code toX}, {@code toY}, measured before the stretch this was started with and any since. */
     void moveTo(Painter painter, float toX, float toY) {
         painter.translate((toX - x) / stretchX, (toY - y) / stretchY);
         x = toX;

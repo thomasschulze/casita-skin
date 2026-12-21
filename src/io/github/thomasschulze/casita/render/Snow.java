@@ -10,16 +10,14 @@ import io.github.thomasschulze.casita.animation.Easing;
  */
 final class Snow {
     private static final int X_SALT = 41, START_SALT = 42, PACE_SALT = 43, SIZE_SALT = 44, SWAY_SALT = 45;
-    private static final int FLAKES = 34, NEAR_FLAKES = 9;
+    /** The flakes behind the house, and a few large ones before it. */
+    private static final Swarm FLAKES = new Swarm(34, 0.062f, 0.0036f, 0.0115f, 1), NEAR_FLAKES = new Swarm(9, 0.095f, 0.013f, 0.03f, 1);
     /** Every this many near flakes one is a soft blur, the others are crystals. */
     private static final int BLUR_EVERY = 3;
     /** How far a blur's halo and a crystal's arms reach, in the flake's radii. */
     private static final float BLUR = 1.7f, CRYSTAL = 1.2f;
-    /** How fast the flakes fall, in screen heights a second. */
-    private static final float SPEED = 0.062f, NEAR_SPEED = 0.095f;
-    /** A flake's smallest and largest radius and its sway to either side, as shares of the screen's shorter side. */
-    private static final float SMALLEST = 0.0036f, LARGEST = 0.0115f, SWAY = 0.022f;
-    private static final float NEAR_SMALLEST = 0.013f, NEAR_LARGEST = 0.03f, NEAR_SWAY = 0.034f;
+    /** A flake's sway to either side, as a share of the screen's shorter side. */
+    private static final float SWAY = 0.022f, NEAR_SWAY = 0.034f;
 
     private final SnowDust dust = new SnowDust();
     private FaceClearance face;
@@ -29,16 +27,17 @@ final class Snow {
         if (face == null || !face.isFor(screen)) face = new FaceClearance(screen);
         float width = screen.width, height = screen.height, side = screen.side;
         boolean near = layer == Layer.IN_FRONT;
+        Swarm flakes = near ? NEAR_FLAKES : FLAKES;
         if (!near) dust.draw(painter, screen, seconds, color);
         int shade = IceLight.shadeOf(color);
         float breeze = SnowDust.breeze(seconds) * side;
-        for (int i = 0; i < (near ? NEAR_FLAKES : FLAKES); i++) {
+        for (int i = 0; i < flakes.count; i++) {
             int flake = layer.numbered(i);
             float size = Easing.noise(flake, SIZE_SALT), phase = Easing.noise(flake, SWAY_SALT);
-            float radius = side * (near ? Easing.mix(NEAR_SMALLEST, NEAR_LARGEST, size) : Easing.mix(SMALLEST, LARGEST, size * size));
+            float radius = flakes.radius(near ? size : size * size, screen);
             float sway = (near ? NEAR_SWAY : SWAY) * side, lift = 0.3f * sway, reach = BLUR * radius + lift;
-            double speed = (near ? NEAR_SPEED : SPEED) * (0.75 + 0.5 * Easing.noise(flake, PACE_SALT)) * height, run = height + 2 * reach;
-            double falls = Easing.noise(flake, START_SALT) + (near ? i / (double) NEAR_FLAKES : 0) + seconds * speed / run;
+            double speed = flakes.pace * (0.75 + 0.5 * Easing.noise(flake, PACE_SALT)) * height, run = height + 2 * reach;
+            double falls = Easing.noise(flake, START_SALT) + (near ? i / (double) flakes.count : 0) + seconds * speed / run;
             int fall = (int) Math.floor(falls);
             // Slower at the ends of its sway and faster through the middle, as a light thing rocks down.
             float swing = (float) (2 * Math.PI * (seconds / (5 + 4 * phase) + phase));

@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.SunPosition;
 
 /**
- * The light on one frame's clouds, cloud bank and fog, worked out once from the sky, the weather and the hour's light
+ * The light on one frame's clouds, cloud bank, fog and hail, worked out once from the sky, the weather and the hour's light
  * ({@link HourLight}), so all of them share one key light: where the sun or the moon stands, the color a cloud's side toward it takes,
  * and the bluer, violet color of the side away from it, which the sky fills. The farther away a cloud, the more of the
  * sky's own color lies over it. A cloud that drifts before the sun takes its warm light, the more the nearer, a low sun

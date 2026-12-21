@@ -49,7 +49,8 @@ final class PatchField {
     void draw(Painter painter, Screen screen, double right, double down, float cos, float sin, float sheets, double seconds, int color) {
         float width = screen.width, height = screen.height, side = size * screen.side, unit = side / UNITS;
         // A patch leans about its top left corner, so it reaches cos to the right and sin down from there, and its specks
-        // (1 + overhang) times as far down and to the left: only those that reach into the screen are drawn.
+        // (1 + overhang) times as far down and to the left. These rows and columns hold all that may reach into the screen;
+        // reachesInto leaves out those past a corner.
         int firstColumn = (int) Math.floor(-right / side - cos), lastColumn = (int) Math.floor((width - right) / side + (1 + overhang) * sin);
         int firstRow = (int) Math.floor(-down / side - sin - (1 + overhang) * cos), lastRow = (int) Math.floor((height - down) / side);
         if (patches[0] == null) {

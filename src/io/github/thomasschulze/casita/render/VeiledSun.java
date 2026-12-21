@@ -41,9 +41,6 @@ final class VeiledSun {
         return Easing.clamp01((YELLOW_DEGREES - elevationDegrees) / (YELLOW_DEGREES - ORANGE_DEGREES));
     }
 
-    /** The light of a sun as low as {@code lowness} behind clouds, which gathers on those that drift before it. */
-    static int behindClouds(float lowness) { return new VeiledSun(lowness, 1, 0, 0).core(); }
-
     /** The clear sun's {@code clear}, mixed by the veil into its value behind clouds, which goes from {@code veiled} to {@code whenMelted} as it melts into them. */
     float strength(float clear, float veiled, float whenMelted) { return Easing.mix(clear, Easing.mix(veiled, whenMelted, melted), veil); }
 

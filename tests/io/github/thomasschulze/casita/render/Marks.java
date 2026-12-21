@@ -55,7 +55,6 @@ final class Marks implements Painter {
     final List<Mark> all = new ArrayList<>();
     final SkyBudgetTest.Meter cost;
     private final float width, height;
-    private final MovedCanvas canvas = new MovedCanvas();
 
     Marks(float width, float height) {
         this.width = width;
@@ -66,7 +65,7 @@ final class Marks implements Painter {
     static Marks of(Scene scene, float seconds, float width, float height) {
         Marks marks = new Marks(width, height);
         scene.draw(marks, seconds);
-        assert marks.canvas.isAllRestored() : "every save is restored";
+        assert marks.cost.canvas.isAllRestored() : "every save is restored";
         return marks;
     }
 
@@ -107,13 +106,13 @@ final class Marks implements Painter {
         return false;
     }
 
-    private void mark(String kind, float left, float top, float right, float bottom, int argb) { all.add(new Mark(kind, canvas.toScreen(), left, top, right, bottom, argb)); }
+    private void mark(String kind, float left, float top, float right, float bottom, int argb) { all.add(new Mark(kind, cost.canvas.toScreen(), left, top, right, bottom, argb)); }
 
-    public void save() { cost.save(); canvas.save(); }
-    public void restore() { cost.restore(); canvas.restore(); }
-    public void translate(float dx, float dy) { cost.translate(dx, dy); canvas.translate(dx, dy); }
-    public void rotate(float degrees) { cost.rotate(degrees); canvas.rotate(degrees); }
-    public void scale(float sx, float sy) { cost.scale(sx, sy); canvas.scale(sx, sy); }
+    public void save() { cost.save(); }
+    public void restore() { cost.restore(); }
+    public void translate(float dx, float dy) { cost.translate(dx, dy); }
+    public void rotate(float degrees) { cost.rotate(degrees); }
+    public void scale(float sx, float sy) { cost.scale(sx, sy); }
 
     public void fillOutline(Outline outline, int argb) {
         cost.fillOutline(outline, argb);
@@ -175,7 +174,7 @@ final class Marks implements Painter {
         cost.fillBall(cx, cy, r, lightX, lightY, litArgb, shadeArgb);
         mark("ball", cx - r, cy - r, cx + r, cy + r, litArgb);
         Point2D.Float light = new Point2D.Float();
-        canvas.toScreen().deltaTransform(new Point2D.Float(lightX, lightY), light);
+        cost.canvas.toScreen().deltaTransform(new Point2D.Float(lightX, lightY), light);
         all.get(all.size() - 1).lightDegrees = Math.toDegrees(Math.atan2(-light.y, light.x));
     }
 }
