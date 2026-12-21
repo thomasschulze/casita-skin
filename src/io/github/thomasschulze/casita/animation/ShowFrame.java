@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * One frame of the screensaver: the act playing, the house's pose, its sway, the sky by the sun's position with the
- * motion of its sun or moon and its shooting star, and the weather with its lightning. Immutable; {@link ShowAnimator}
+ * moon's phase, the motion of its sun or moon and its shooting star, and the weather with its lightning. Immutable; {@link ShowAnimator}
  * makes them, and {@link Builder} makes one for a chosen moment.
  */
 public final class ShowFrame {
@@ -20,6 +20,7 @@ public final class ShowFrame {
     private final float seconds;
     private final Weather weather;
     private final SunPosition sun;
+    private final MoonPhase moon;
     private final float lightningFlash;
     private final int lightningStrike;
 
@@ -32,6 +33,7 @@ public final class ShowFrame {
         seconds = b.seconds;
         weather = b.weather;
         sun = b.sun;
+        moon = b.moon;
         lightningFlash = b.lightningFlash;
         lightningStrike = b.lightningStrike;
     }
@@ -53,6 +55,8 @@ public final class ShowFrame {
     public Weather weather() { return weather; }
     /** Where the sun stands: the sky's colors, the sun's height and the stars follow it. */
     public SunPosition sun() { return sun; }
+    /** The moon's phase, which the moon shows at night; the light it gives stays the same. */
+    public MoonPhase moon() { return moon; }
     /** Whether the sky is the day's or the night's: day while the sun is above the horizon. */
     public Daylight daylight() { return sun.daylight(); }
     /** How brightly lightning lights the sky in this frame, 0 (none) to 1. */
@@ -62,7 +66,8 @@ public final class ShowFrame {
 
     /**
      * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, the sun or moon at rest, at 0 seconds
-     * and with no weather at night ({@link SunPosition#TYPICAL_NIGHT}); the pose is required. {@link #build()} refuses values out of range.
+     * and with no weather at night ({@link SunPosition#TYPICAL_NIGHT}) under a {@link MoonPhase#WANING_CRESCENT waning crescent};
+     * the pose is required. {@link #build()} refuses values out of range.
      */
     public static final class Builder {
         private Trick trick;
@@ -73,6 +78,7 @@ public final class ShowFrame {
         private float seconds;
         private Weather weather = Weather.UNKNOWN;
         private SunPosition sun = SunPosition.TYPICAL_NIGHT;
+        private MoonPhase moon = MoonPhase.WANING_CRESCENT;
         private float lightningFlash;
         private int lightningStrike;
 
@@ -90,6 +96,8 @@ public final class ShowFrame {
         public Builder weather(Weather weather) { this.weather = weather; return this; }
         /** Where the sun stands. */
         public Builder sun(SunPosition sun) { this.sun = sun; return this; }
+        /** The moon's phase. */
+        public Builder moon(MoonPhase moon) { this.moon = moon; return this; }
         /** Shorthand for {@link #sun} with the {@link SunPosition#typical typical sun} of a day or a night; refuses null at once. */
         public Builder daylight(Daylight daylight) { this.sun = SunPosition.typical(daylight); return this; }
         /** A flash of lightning, 0 (none) to 1, and the strike it belongs to. */
@@ -99,6 +107,7 @@ public final class ShowFrame {
             if (pose == null) throw new IllegalArgumentException("pose is required");
             if (weather == null) throw new IllegalArgumentException("weather is required");
             if (sun == null) throw new IllegalArgumentException("sun is required");
+            if (moon == null) throw new IllegalArgumentException("moon is required");
             if (skyBodyMotion == null) throw new IllegalArgumentException("skyBodyMotion is required");
             if (!(sway >= -1 && sway <= 1)) throw new IllegalArgumentException("sway must be -1 to 1, was " + sway);
             if (shootingStar != NO_SHOOTING_STAR && !(shootingStar >= 0 && shootingStar <= 1)) {

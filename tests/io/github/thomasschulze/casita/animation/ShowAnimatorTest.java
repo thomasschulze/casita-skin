@@ -13,6 +13,7 @@ import java.util.Set;
 public final class ShowAnimatorTest {
     public static void main(String[] args) {
         theFrameCarriesTheCuesActSunAndClock();
+        theFrameCarriesTheMoonInPausesAndActs();
         settersRefuseNull();
         byDayTheFrameShowsTheDaysSky();
         thePhasesShowJustThePhaseAccents();
@@ -67,10 +68,27 @@ public final class ShowAnimatorTest {
         assert Math.abs(next.seconds() - 0.016f) < 1e-4f : "then the clock runs on";
     }
 
+    static void theFrameCarriesTheMoonInPausesAndActs() {
+        ShowAnimator animator = new ShowAnimator(new Random(5));
+        animator.setProgram(new ShowProgram(EnumSet.of(Trick.WINK), 5000));
+        assert animator.frameAt(0).moon() == MoonPhase.WANING_CRESCENT : "a waning crescent at first";
+        MoonPhase first = MoonPhase.at(100), south = first.fromSouth();
+        animator.setMoon(first);
+        long at = 16;
+        ShowFrame frame = animator.frameAt(at);
+        assert !frame.trick().isPresent() && frame.moon() == first : "from the next frame on, in a pause";
+        while (!(frame = animator.frameAt(at)).trick().isPresent()) at += 16;
+        assert frame.moon() == first : "in an act";
+        animator.setMoon(south);
+        frame = animator.frameAt(at + 16);
+        assert frame.trick().isPresent() && frame.moon() == south : "at once, without a glide";
+        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().moon() == MoonPhase.WANING_CRESCENT : "a frame built for a moment too";
+    }
+
     static void settersRefuseNull() {
         ShowAnimator animator = new ShowAnimator(new Random(1));
         for (Runnable bad : Arrays.<Runnable>asList(() -> animator.setProgram(null), () -> animator.setWeather(null),
-                () -> animator.setSun(null), () -> animator.setDaylight(null))) {
+                () -> animator.setSun(null), () -> animator.setMoon(null), () -> animator.setDaylight(null))) {
             try {
                 bad.run();
                 assert false : "refused";
@@ -766,6 +784,7 @@ public final class ShowAnimatorTest {
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(1.5f).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(-0.5f).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(-1).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).moon(null).build(),
                 () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Trick.class), 0))) {
             try {
