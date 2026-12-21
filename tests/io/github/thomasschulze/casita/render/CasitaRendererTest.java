@@ -516,9 +516,8 @@ public final class CasitaRendererTest {
                     float mouthX = axis.x(0, CasitaGeometry.MOUTH_Y), mouthY = axis.y(0, CasitaGeometry.MOUTH_Y);
                     for (float[] lash : lashes(pose)) {
                         for (int end = 0; end < 4; end += 2) {
-                            float x = lash[end], y = lash[end + 1], room = Float.MAX_VALUE;
-                            for (int i = 0; i < walls.length; i += 2) room = Math.min(room, (float) Math.hypot(walls[i] - x, walls[i + 1] - y));
-                            assert room > 0.03f && Math.abs(x) < 0.5f : "clear of the walls, bent " + bend + ": " + room;
+                            float x = lash[end], y = lash[end + 1], room = HouseShapeTest.distanceToOutline(walls, x, y);
+                            assert inside(walls, x, y) && room > 0.03f : "inside the walls, bent " + bend + ": " + room;
                             assert y < mouthY || Math.hypot(x - mouthX, y - mouthY) > 0.17f : "clear of the smile, bent " + bend;
                         }
                     }

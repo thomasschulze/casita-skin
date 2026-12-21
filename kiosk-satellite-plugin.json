@@ -7,7 +7,7 @@
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.casita.CasitaPlugin",
-  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a softly painted sky that follows Home Assistant's sun: stars and tonight's moon, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each of which can be turned off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie, dance party, moonwalk, happy and sad. With a weather entity, the sky shows the weather, and only then is Casita happy in sun or snow, sad in rain. With a media player, Casita dances while music plays. During night rest it mostly sleeps.",
+  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a softly painted sky that follows Home Assistant's sun: stars and tonight's moon, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each with its own switch: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie, dance party, moonwalk, happy, sad and mini casita. With a weather entity, the sky shows the weather, and only then is Casita happy in sun or snow, sad in rain. With a media player, Casita dances while music plays. During night rest it mostly sleeps.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -218,6 +218,14 @@
       "group": "Screensaver",
       "default": true,
       "description": "Needs a weather entity and plays only in rain, thunderstorms, hail or sleet: a sad mouth and tired eyes looking down; Casita droops to one side and sheds a tear."
+    },
+    {
+      "key": "actMiniCasita",
+      "type": "boolean",
+      "title": "Mini Casita",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Grows long eyelashes, turns aside shyly, bats them slowly, flutters them and glances back at you."
     },
     {
       "key": "weatherEntity",
