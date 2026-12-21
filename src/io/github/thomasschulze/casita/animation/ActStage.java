@@ -10,8 +10,9 @@ import java.util.Random;
 /**
  * Plays one act on its own, for the tests and the preview: a show whose program holds only that act, with music playing
  * if the act {@link MusicRole#needsMusic() needs music}, run in fixed steps from the start until the act has played.
- * The sun stays at the animator's {@link SunPosition#TYPICAL_NIGHT}, so acts that need the night sky play too, unless
- * the caller sets another through {@link #animator()} before asking for the act. Not thread safe.
+ * The sun stays at the animator's {@link SunPosition#TYPICAL_NIGHT}, so acts that need the night sky play too, and the
+ * weather is {@link Weather#UNKNOWN}, or for an act that shows a mood the first {@link Weather} that brings it, unless
+ * the caller sets others through {@link #animator()} before asking for the act. Not thread safe.
  */
 public final class ActStage {
     /** The program's rest: short, so the act comes soon. */
@@ -45,6 +46,13 @@ public final class ActStage {
         animator = new ShowAnimator(random);
         animator.setProgram(new ShowProgram(EnumSet.of(trick), REST_MS));
         animator.setMusicPlaying(trick.musicRole().needsMusic());
+        animator.setWeather(firstSuiting(trick));
+    }
+
+    /** The first weather, in their declared order, in which {@code trick} may play. */
+    private static Weather firstSuiting(Trick trick) {
+        for (Weather weather : Weather.values()) if (trick.suits(weather)) return weather;
+        throw new IllegalArgumentException(trick + " suits no weather");
     }
 
     /** The show's animator, to set the weather or the sun before the act; its program and music are the stage's. */

@@ -29,6 +29,11 @@ _Avoid_: Trick on its own
 An **act** that moves to a beat and also plays while music plays: Dance party, Dance or Moonwalk. The single act of
 that name is always "the Dance act".
 
+**Mood act**:
+An **act** that shows how the weather makes Casita feel, and that plays only in such weather: Happy in sun and snow, Sad in
+rain, storm, hail and sleet.
+_Avoid_: Mood for anything Casita shows in a **pause** or in another act
+
 **Pause**:
 The stretch of the **screensaver** in which no **act** plays. Casita stands calmly, bops to the music or, during
 **night rest**, sleeps.

@@ -49,7 +49,7 @@ class ManifestTests(unittest.TestCase):
     def test_every_act_is_a_switch_that_starts_on(self):
         keys = act_keys()
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(len(keys), 15)
+        self.assertEqual(len(keys), 17)
         for key in keys:
             setting = self.settings[key]
             self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, SCREENSAVER_GROUP), key)

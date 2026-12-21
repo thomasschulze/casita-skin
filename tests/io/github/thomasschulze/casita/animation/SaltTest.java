@@ -43,7 +43,7 @@ public final class SaltTest {
     }
 
     static void refusesNumbersItDoesNotTake() {
-        assertRefused(Salt.TEAR, 1, 0);
+        assertRefused(Salt.STRIKE, 1, 0);
         assertRefused(Salt.RAIN_FALLS, 3, 0);
         assertRefused(Salt.RAIN_FALLS, -1, 0);
         assertRefused(Salt.RAIN_FALLS, 0, 1);

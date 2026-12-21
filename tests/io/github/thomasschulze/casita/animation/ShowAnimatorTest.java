@@ -34,6 +34,12 @@ public final class ShowAnimatorTest {
         moonwalkGlidesBackAndForthOnItsToes();
         dancePartysMoonwalkStepsOnLegs();
         danceMovesLeaveThePoseAloneAtNoStrength();
+        happyGrinsAndHopsForJoy();
+        happyWatchesTheFlakesInSnowOnly();
+        sadSagsAndShedsATear();
+        moodActsKeepAnotherMouth();
+        aMoodFlinchesAtLightningToo();
+        nightRestStartingDuringSadDozesOffWithoutATear();
         withoutDancesMusicChangesNothing();
         theNightRestSleepsThroughTheMusic();
         bopsToTheMusicBetweenTheActsWithoutJumps();
@@ -117,6 +123,9 @@ public final class ShowAnimatorTest {
             for (ShowFrame frame : act) assert frame.trick().get() == trick : trick + " alone: " + frame.trick();
             assert Math.abs(act.size() * 16 - trick.durationMillis()) <= 16 : trick + " all of it: " + act.size() + " frames";
             assert stage.act() == act : "asked again, the same act";
+            Weather weather = act.get(0).weather();
+            assert weather == (trick == Trick.HAPPY ? Weather.SUNNY : trick == Trick.SAD ? Weather.RAIN : Weather.UNKNOWN)
+                    : trick + " in the first weather it suits: " + weather;
             List<ShowFrame> rest = stage.restAfter(1000);
             assert !rest.isEmpty() : trick + " then a rest";
             for (ShowFrame frame : rest) assert !frame.trick().isPresent() : trick + " the rest is a rest: " + frame.trick();
@@ -545,6 +554,152 @@ public final class ShowAnimatorTest {
                 assert p.eyeSmile() == resting.eyeSmile() && p.sparkles().equals(resting.sparkles()) : move + " at " + beat;
             }
         }
+    }
+
+    /** {@code trick} alone, {@code ms} into it, on a house at rest. */
+    static Pose shaped(Trick trick, long ms) {
+        Pose.Builder pose = new Pose.Builder();
+        trick.act().shape(ms, pose);
+        return pose.build();
+    }
+
+    static void happyGrinsAndHopsForJoy() {
+        long length = Trick.HAPPY.durationMillis();
+        assert length == 6500 : length;
+        List<Long> hops = new ArrayList<>();
+        boolean up = false;
+        for (long ms = 0; ms <= length; ms += 10) {
+            Pose pose = shaped(Trick.HAPPY, ms);
+            boolean grinning = pose.mouth() == MouthShape.OPEN;
+            assert grinning || pose.mouth() == MouthShape.SMILE : "a grin or its smile at " + ms + ": " + pose.mouth();
+            assert grinning == (pose.eyeSmile() >= 0.5f) : "the mouth turns half way in and half way out, at " + ms + ": " + pose.eyeSmile();
+            if (grinning) assert pose.mouthOpenness() == 0.45f && pose.mouthWidth() == 1.08f : "an open grin at " + ms;
+            if (ms >= 800 && ms <= length - 1200) assert pose.eyeSmile() > 0.999f : "eyes shut with joy at " + ms + ": " + pose.eyeSmile();
+            assert !pose.tear().showing() && pose.lookX() == 0 && pose.lookY() == 0 : "no tear, and its eyes stay its own at " + ms;
+            boolean now = pose.offsetY() < -0.001f;
+            if (now && !up) hops.add(ms);
+            up = now;
+            boolean hopping = ms >= 1200 && ms < 1200 + Hop.DURATION_MS || ms >= 3800 && ms < 3800 + Hop.DURATION_MS;
+            if (!hopping) assert pose.offsetY() == 0 && pose.scaleY() == 1 : "still but for its hops, at " + ms;
+        }
+        assert hops.size() == 2 : "two hops: " + hops;
+        long takeOff = (long) (Hop.TAKE_OFF * Hop.DURATION_MS);
+        assert Math.abs(hops.get(0) - 1200 - takeOff) <= 10 && Math.abs(hops.get(1) - 3800 - takeOff) <= 10 : "at 1.2 and 3.8 s: " + hops;
+        assert shaped(Trick.HAPPY, 1200 + (long) (Hop.APEX * Hop.DURATION_MS)).offsetY() < -0.13f : "full hops";
+        assert Trick.HAPPY.settingsKey().equals("actHappy") && Trick.HAPPY.act().mood() == Mood.HAPPY && Trick.HAPPY.musicRole() == MusicRole.NOT_A_DANCE;
+        assert !Trick.HAPPY.playsDuringNightRest() && !Trick.HAPPY.needsNightSky();
+    }
+
+    /** {@code trick} from its first frame to its last, in {@code weather}, in the show of {@code seed}. */
+    static List<ShowFrame> playIn(Weather weather, Trick trick, long seed) {
+        ActStage stage = new ActStage(trick, new Random(seed), 16);
+        stage.animator().setWeather(weather);
+        return stage.act();
+    }
+
+    static void happyWatchesTheFlakesInSnowOnly() {
+        List<ShowFrame> snow = playIn(Weather.SNOW, Trick.HAPPY, 6), sun = playIn(Weather.SUNNY, Trick.HAPPY, 6);
+        float leftmost = 1, rightmost = -1, highestInTheSun = 0;
+        for (int i = 0; i < snow.size(); i++) {
+            Pose pose = snow.get(i).pose();
+            long ms = i * 16L;
+            highestInTheSun = Math.min(highestInTheSun, sun.get(i).pose().lookY());
+            if (i > 0) {
+                Pose before = snow.get(i - 1).pose();
+                assert Math.abs(pose.lookY() - before.lookY()) < 0.06f : "its eyes glide up and back, at " + ms;
+            }
+            if (ms < 800 || ms > 5300) continue;
+            assert pose.lookY() < -0.75f : "up at the flakes at " + ms + ": " + pose.lookY();
+            leftmost = Math.min(leftmost, pose.lookX());
+            rightmost = Math.max(rightmost, pose.lookX());
+        }
+        assert rightmost - leftmost > 0.6f : "following them from side to side: " + leftmost + ", " + rightmost;
+        assert highestInTheSun > -0.3f : "the sun does not make it look up: " + highestInTheSun;
+        for (Trick trick : Trick.values()) {
+            for (long ms = 0; ms < trick.durationMillis(); ms += 50) {
+                assert trick == Trick.HAPPY || trick.act().flakeGazeAt(ms) == 0 : trick + " looks where it wants";
+            }
+        }
+        assert Trick.HAPPY.act().flakeGazeAt(0) == 0 && Trick.HAPPY.act().flakeGazeAt(6500) == 0;
+    }
+
+    static void sadSagsAndShedsATear() {
+        long length = Trick.SAD.durationMillis();
+        assert length == 7000 : length;
+        long firstTear = -1, lastTear = -1;
+        float cycle = 0;
+        for (long ms = 0; ms <= length; ms += 10) {
+            Pose pose = shaped(Trick.SAD, ms);
+            boolean frowning = pose.mouth() == MouthShape.FROWN;
+            assert frowning || pose.mouth() == MouthShape.SMILE : "a frown or its smile at " + ms + ": " + pose.mouth();
+            assert frowning == (ms >= 500 && ms <= length - 600) : "the mouth turns half way in and half way out, at " + ms;
+            assert pose.eyeSmile() == 0 && pose.offsetY() == 0 : "no joy at " + ms;
+            if (ms >= 1000 && ms <= length - 1200) {
+                assert Math.abs(pose.eyeSize() - 0.85f) < 1e-3f && Math.abs(pose.eyeOpenness() - 0.7f) < 1e-3f : "small, tired eyes at " + ms;
+                assert pose.lookY() > 0.6f : "looking down at " + ms + ": " + pose.lookY();
+                assert Math.abs(pose.scaleY() - 0.96f) < 1e-3f : "sagging 4 % at " + ms + ": " + pose.scaleY();
+            }
+            if (!pose.tear().showing()) continue;
+            if (firstTear < 0) firstTear = ms;
+            lastTear = ms;
+            assert pose.tear().visibility() > 0.99f && pose.tear().cycle() >= cycle : "one tear, running down, at " + ms;
+            cycle = pose.tear().cycle();
+        }
+        assert firstTear == 2000 && lastTear == 4590 && cycle > 0.99f : "the tear from 2.0 to 4.6 s: " + firstTear + " to " + lastTear + ", " + cycle;
+        assert Trick.SAD.settingsKey().equals("actSad") && Trick.SAD.act().mood() == Mood.SAD && Trick.SAD.musicRole() == MusicRole.NOT_A_DANCE;
+        assert !Trick.SAD.playsDuringNightRest() && !Trick.SAD.needsNightSky();
+    }
+
+    /** The moods turn only a smile, so a house dozing off as its night begins keeps its sleepy mouth. */
+    static void moodActsKeepAnotherMouth() {
+        for (Trick trick : new Trick[] {Trick.HAPPY, Trick.SAD}) {
+            Pose.Builder dozing = new Pose.Builder().mouth(MouthShape.SOFT_SMILE);
+            trick.act().shape(3000, dozing);
+            assert dozing.mouth() == MouthShape.SOFT_SMILE && dozing.mouthOpenness() == 0 : trick + " keeps it: " + dozing.mouth();
+        }
+    }
+
+    static void aMoodFlinchesAtLightningToo() {
+        int flinches = 0;
+        // Which moments of the act a flash meets depends on the show, so several shows.
+        for (int seed = 0; seed < 5; seed++) {
+            for (ShowFrame frame : playIn(Weather.STORM, Trick.SAD, seed)) {
+                float since = Lightning.sinceStrikeAt(frame.seconds());
+                if (since < 0.1f || since >= 0.15f) continue;
+                assert frame.pose().eyeSize() > 1.2f : "wide eyes at the flash: " + frame.pose().eyeSize();
+                flinches++;
+            }
+        }
+        assert flinches > 0 : "lightning struck during the act";
+    }
+
+    static void nightRestStartingDuringSadDozesOffWithoutATear() {
+        ShowAnimator animator = new ShowAnimator(new Random(4));
+        animator.setProgram(new ShowProgram(EnumSet.of(Trick.SAD), 5000));
+        animator.setWeather(Weather.RAIN);
+        long ms = 0;
+        while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
+        long start = ms;
+        boolean cried = false;
+        Pose previous = null;
+        for (; ms < start + Trick.SAD.durationMillis() + 5000; ms += 16) {
+            if (ms - start > 3000) animator.setNightRest(true);
+            ShowFrame frame = animator.frameAt(ms);
+            Pose pose = frame.pose();
+            long into = ms - start;
+            assert frame.trick().isPresent() == (into < Trick.SAD.durationMillis()) : "the act plays to its end: " + into;
+            cried |= pose.tear().showing();
+            assert !(pose.sleepiness() > 0.1f && pose.tear().showing()) : "no tear on a sleepy house at " + into;
+            if (into > Trick.SAD.durationMillis() - NightRest.DOZE_MS) assert pose.mouth() == MouthShape.SOFT_SMILE : "dozing off at " + into + ": " + pose.mouth();
+            if (previous != null) {
+                assert Math.abs(pose.lookY() - previous.lookY()) < 0.2f && Math.abs(pose.eyeSize() - previous.eyeSize()) < 0.05f
+                        && Math.abs(pose.scaleY() - previous.scaleY()) < 0.02f && Math.abs(pose.sleepiness() - previous.sleepiness()) < 0.25f
+                        : "nothing jumps at " + into;
+            }
+            previous = pose;
+        }
+        assert cried : "it cried before the night";
+        assert asleep(previous) : "then it sleeps";
     }
 
     static void withoutDancesMusicChangesNothing() {

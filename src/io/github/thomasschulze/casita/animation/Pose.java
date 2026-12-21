@@ -138,11 +138,11 @@ public final class Pose {
     public Accent notes() { return notes; }
     /** The little hearts, floating up in their loop. Only the screensaver shows them. */
     public Accent hearts() { return hearts; }
-    /** How far the open eyes squint into happy arcs, 0 (round eyes) to 1. Only the screensaver's sunshine does it. */
+    /** How far the open eyes squint into happy arcs, 0 (round eyes) to 1. Screensaver only. */
     public float eyeSmile() { return eyeSmile; }
     /**
      * The tear that runs down from the left eye (as seen on screen), its cycle how far it has run: 0 welling up at the
-     * eye, 1 gone at the floor. Only the screensaver's rain makes it.
+     * eye, 1 gone at the floor. Screensaver only.
      */
     public Accent tear() { return tear; }
     /** The glints of amazement bursting out around the roof, its cycle how far they have flown, 0 to 1. Screensaver only. */

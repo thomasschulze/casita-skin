@@ -15,7 +15,9 @@ checked, are in [research/animation-principles.md](research/animation-principles
    damped spring, so they ease out of the old pose as well as into the new (ADR 0002).
 3. **Blinks**, the `Blinker`'s and the gesture's own, which `GestureBlink` plays to their end across a change of phase
    (ADR 0005), then the **hop** and the **perk-up**, laid over the eased pose so none of them lingers.
-4. In the screensaver, the **act** shapes the pose after that, then the weather's **mood**.
+4. In the screensaver, the **act** shapes the pose after that, then the **weather** makes it flinch at
+   lightning or, as far as the act lets it, follow the snowflakes with its eyes (`WeatherOverlay`, ADR 0015), then it bops to
+   music (`MusicBop`).
 5. The renderer adds the **roof drag**, a spring on the roof's tip driven by the finished pose (follow-through). It then
    bends the outline along the spine, bows the walls by the squash, and carries the face and the accents on the body
    along the bend (ADR 0006, ADR 0007).
@@ -24,7 +26,7 @@ checked, are in [research/animation-principles.md](research/animation-principles
 
 | Principle | In Casita | Guarded by |
 | --- | --- | --- |
-| Squash and stretch, keeping the volume | `Pose.Builder.squashOrStretch`; every act and mood uses it, with uniform scales only where listed (ADR 0003). A squash past 3 % bows each wall out up to 0.03 house widths at its middle, and the house is drawn that much lower to keep its area (ADR 0007) | `HopTest.keepsItsAreaThroughout`, `ActAreaTest`, `WeatherMoodTest.moodsKeepTheArea`, `WallBulgeTest`, `HouseShapeTest.aBentOrBowedHouseKeepsItsAreaAndItsFloor` |
+| Squash and stretch, keeping the volume | `Pose.Builder.squashOrStretch`; every act and the flinch at lightning use it, with uniform scales only where listed (ADR 0003). A squash past 3 % bows each wall out up to 0.03 house widths at its middle, and the house is drawn that much lower to keep its area (ADR 0007) | `HopTest.keepsItsAreaThroughout`, `ActAreaTest`, `WeatherOverlayTest.flinchesKeepTheArea`, `WallBulgeTest`, `HouseShapeTest.aBentOrBowedHouseKeepsItsAreaAndItsFloor` |
 | A curved line of action | `Pose.bend`, up to 20° at the tip: the house curves along its spine, its floor planted and its area kept exactly. Listening curls 10° toward the speaker, thinking sways 6°, sleeping droops 6°, idle sways 2.5° over 15.5 s; the wow, yawn and sneeze arch and curl (ADR 0006) | `BentAxisTest`, `HouseShapeTest`, `CasitaAnimatorTest.theBodyBendsWithEachGesture`, `CasitaRendererTest.theFaceRidesTheBend` |
 | Anticipation | `Hop`'s crouch, `Nod`'s lift before the dip, `SneezeAct`'s 1.5 s breath before a 120 ms snap, `WowAct`'s forward dip, `FlipAct`'s crouch held until take-off | `HopTest.springsFromTheCrouchStraightIntoTheStretch`, `FlipActTest.staysCrouchedUntilItTakesOff` |
 | Timing and holds for impact | `Hop` and `FlipAct` hold the deepest landing squash about 40 ms before letting go | `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash` |

@@ -11,6 +11,6 @@ public enum MouthShape {
     OPEN,
     /** A flat line with a bump: "hmm". */
     HMM,
-    /** A sad, downturned arc. Only the screensaver's rain makes it. */
+    /** A sad, downturned arc. Only the screensaver's {@link SadAct} makes it. */
     FROWN
 }

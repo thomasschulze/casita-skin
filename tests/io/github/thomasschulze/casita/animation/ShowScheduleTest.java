@@ -19,6 +19,10 @@ public final class ShowScheduleTest {
         startsOverAfterALongGap();
         theSunStandsAtOnceAtFirstThenGlides();
         actsThatNeedTheNightSkyWaitForTheStars();
+        moodActsPlayOnlyInTheirWeather();
+        aMoodActPlaysToItsEndWhenTheWeatherChanges();
+        noMoodActPlaysToMusicOrDuringTheNightRest();
+        restsWhileTheOnlyActDoesNotSuitTheWeather();
         theUsualShowLeavesOutWhatNeedsMusic();
         withMusicOnlyTheDancesPlay();
         withoutDancesMusicChangesNothing();
@@ -156,8 +160,8 @@ public final class ShowScheduleTest {
         ShowSchedule everything = schedule(8, ShowProgram.DEFAULT);
         everything.setSun(SunPosition.TYPICAL_DAY);
         Set<Trick> byDayAll = EnumSet.noneOf(Trick.class);
-        for (Trick trick : Trick.values()) if (!trick.needsNightSky() && !trick.musicRole().needsMusic()) byDayAll.add(trick);
-        assert new HashSet<>(acts(everything, 0, 30)).equals(byDayAll) : "every other act plays by day";
+        for (Trick trick : Trick.values()) if (!trick.needsNightSky() && !trick.musicRole().needsMusic() && trick.suits(Weather.UNKNOWN)) byDayAll.add(trick);
+        assert new HashSet<>(acts(everything, 0, 30)).equals(byDayAll) : "every other act but the moods plays by day";
 
         ShowSchedule dusk = schedule(9, program(5000, Trick.SHOOTING_STAR, Trick.WINK));
         dusk.setSun(SunPosition.TYPICAL_DAY);
@@ -182,6 +186,60 @@ public final class ShowScheduleTest {
         boolean wished = false;
         for (long end = ms + 30_000; ms < end; ms += 50) wished |= !twilight.cueAt(ms).isRest();
         assert wished : "once the stars are out the shooting star comes";
+    }
+
+    /** The house is happy only in sun and snow and sad only in what falls wet or hard; without weather it is neither. */
+    static void moodActsPlayOnlyInTheirWeather() {
+        Set<Weather> happy = EnumSet.of(Weather.SUNNY, Weather.SNOW);
+        Set<Weather> sad = EnumSet.of(Weather.RAIN, Weather.POURING, Weather.STORM, Weather.HAIL, Weather.SLEET);
+        for (Weather weather : Weather.values()) {
+            ShowSchedule schedule = schedule(17, program(5000, Trick.HAPPY, Trick.SAD, Trick.WINK));
+            schedule.setWeather(weather);
+            Set<Trick> expected = EnumSet.of(Trick.WINK);
+            if (happy.contains(weather)) expected.add(Trick.HAPPY);
+            if (sad.contains(weather)) expected.add(Trick.SAD);
+            Set<Trick> played = new HashSet<>(acts(schedule, 0, 10));
+            assert played.equals(expected) : weather + ": " + played;
+            for (Trick trick : Trick.values()) {
+                assert trick.suits(weather) == (trick == Trick.HAPPY ? happy : trick == Trick.SAD ? sad : EnumSet.allOf(Weather.class)).contains(weather)
+                        : trick + " in " + weather;
+            }
+        }
+        Set<Trick> withoutWeather = new HashSet<>(acts(schedule(17, ShowProgram.DEFAULT), 0, 30));
+        assert !withoutWeather.contains(Trick.HAPPY) && !withoutWeather.contains(Trick.SAD) : "no weather at first, so no mood: " + withoutWeather;
+    }
+
+    static void aMoodActPlaysToItsEndWhenTheWeatherChanges() {
+        ShowSchedule schedule = schedule(18, program(5000, Trick.HAPPY, Trick.SAD));
+        schedule.setWeather(Weather.RAIN);
+        long found = nextActAt(schedule, 0), end = found - schedule.cueAt(found).intoMillis() + Trick.SAD.durationMillis();
+        assert schedule.cueAt(found).trick() == Trick.SAD;
+        schedule.setWeather(Weather.SUNNY);
+        for (long ms = found; ms < end; ms += 10) assert schedule.cueAt(ms).trick() == Trick.SAD : "the act plays on in the sun, at " + ms;
+        assert schedule.cueAt(end).isRest() : "and ends on time";
+        assert new HashSet<>(acts(schedule, end, 5)).equals(Collections.singleton(Trick.HAPPY)) : "then the sun makes it happy";
+    }
+
+    static void noMoodActPlaysToMusicOrDuringTheNightRest() {
+        for (Weather weather : new Weather[] {Weather.SUNNY, Weather.RAIN}) {
+            ShowSchedule music = schedule(19, program(5000, Trick.values()));
+            music.setWeather(weather);
+            music.setMusicPlaying(true);
+            assert new HashSet<>(acts(music, 0, 10)).equals(dances()) : "only the dances in " + weather;
+            ShowSchedule night = schedule(19, program(5000, Trick.values()));
+            night.setWeather(weather);
+            night.setNightRest(true);
+            assert new HashSet<>(acts(night, 0, 2 * 60)).equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts in " + weather;
+        }
+    }
+
+    static void restsWhileTheOnlyActDoesNotSuitTheWeather() {
+        ShowSchedule schedule = schedule(20, program(5000, Trick.HAPPY));
+        schedule.setWeather(Weather.RAIN);
+        long ms = 0;
+        for (; ms < 2 * 60_000L; ms += 50) assert schedule.cueAt(ms).isRest() : "nothing to be happy about at " + ms;
+        schedule.setWeather(Weather.SNOW);
+        assert new HashSet<>(acts(schedule, ms, 1)).equals(Collections.singleton(Trick.HAPPY)) : "happy once it snows";
     }
 
     static void theUsualShowLeavesOutWhatNeedsMusic() {

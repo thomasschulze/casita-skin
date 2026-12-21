@@ -35,7 +35,11 @@ public enum Trick {
     /** Only while music plays: dances a whole routine of different moves, from a step touch and a spin to a jump finale. */
     DANCE_PARTY("actDanceParty", new DancePartyAct()),
     /** Grows little legs and moonwalks back and forth across the scene, spinning on its toes at either end. */
-    MOONWALK("actMoonwalk", new MoonwalkAct());
+    MOONWALK("actMoonwalk", new MoonwalkAct()),
+    /** Only in sun and snow: grins and hops for joy. */
+    HAPPY("actHappy", new HappyAct()),
+    /** Only in rain, storm, hail and sleet: frowns, sags and sheds a tear. */
+    SAD("actSad", new SadAct());
 
     private final String settingsKey;
     private final Act act;
@@ -62,6 +66,9 @@ public enum Trick {
      * {@link MusicRole#needsMusic() needs music} it leaves out without.
      */
     public MusicRole musicRole() { return act.musicRole(); }
+
+    /** Whether the act may play in {@code weather}: one that shows a mood only where the weather brings it, any other always. */
+    boolean suits(Weather weather) { return act.mood() == Mood.NEUTRAL || act.mood() == weather.mood(); }
 
     /** How long the act takes. */
     public long durationMillis() { return act.durationMillis(); }

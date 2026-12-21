@@ -37,7 +37,7 @@ tests = [
     'io.github.thomasschulze.casita.animation.BlinkerTest',
     'io.github.thomasschulze.casita.animation.CasitaAnimatorTest',
     'io.github.thomasschulze.casita.animation.ShowAnimatorTest',
-    'io.github.thomasschulze.casita.animation.WeatherMoodTest',
+    'io.github.thomasschulze.casita.animation.WeatherOverlayTest',
     'io.github.thomasschulze.casita.animation.ShowScheduleTest',
     'io.github.thomasschulze.casita.animation.StepAsideTest',
     'io.github.thomasschulze.casita.animation.SkyBodyMotionTest',

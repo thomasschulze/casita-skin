@@ -5,7 +5,8 @@ import java.util.Optional;
 
 /**
  * The weather the screensaver shows, as Home Assistant's weather entities report it. The sky draws it by day and at
- * night (see {@link Daylight}) and the house feels it: rain makes it sad, sun and snow make it happy.
+ * night (see {@link Daylight}) and the house feels it: rain makes it sad, sun and snow make it happy,
+ * which it shows in an act now and then (see {@link Trick#suits}).
  */
 public enum Weather {
     /** No weather to show: none chosen, or its state is not known. The plain sky. */
@@ -25,7 +26,7 @@ public enum Weather {
     HAIL(Mood.SAD, Sky.PLAIN),
     /** Rain and snow together. */
     SLEET(Mood.SAD, Sky.PLAIN),
-    /** Snowflakes the house watches drift down. */
+    /** Snowflakes the happy house watches drift down. */
     SNOW(Mood.HAPPY, Sky.FLAKES);
 
     /** The sky beyond the house's mood: plain, or with something the house reacts to. */
@@ -56,6 +57,6 @@ public enum Weather {
     /** Whether lightning strikes now and then; the house flinches at each flash. */
     boolean hasLightning() { return sky == Sky.LIGHTNING; }
 
-    /** Whether the house looks up to follow snowflakes drifting down. */
+    /** Whether there are snowflakes for the house to look up at, as far as its act lets it. */
     boolean gazesUp() { return sky == Sky.FLAKES; }
 }
