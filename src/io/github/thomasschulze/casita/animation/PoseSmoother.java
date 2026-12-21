@@ -10,8 +10,8 @@ package io.github.thomasschulze.casita.animation;
  * <p>The parts do not all move at once: the eyes lead, the face follows, then the body, and the sleepy grey settles
  * last, so a change of phase overlaps instead of starting and arriving in one piece.
  *
- * <p>The gaze is eased only across a change of gesture ({@link #retarget()}): what lies between where the eyes looked and
- * where the new gesture has them look melts away, while the gesture's own darts pass as they are set.
+ * <p>The gaze is eased only across a change of phase: what lies between where the eyes looked and where the new phase's
+ * gesture has them look melts away, while the gesture's own darts pass as they are set.
  *
  * <p>The lean, the bend and the sideways offset ride a critically damped spring: they gather speed out of the old pose and slow
  * into the new one, slow in and slow out, without swinging past it. The squash and the offset up and down keep the
@@ -19,7 +19,7 @@ package io.github.thomasschulze.casita.animation;
  * fall behind it. See docs/adr/0002-body-blends-on-a-spring.md.
  */
 final class PoseSmoother {
-    /** How fast the gaze moves to a new gesture's, as a share of the way per 1/60 s: the eyes lead. */
+    /** How fast the gaze moves to a new phase's, as a share of the way per 1/60 s: the eyes lead. */
     static final float LOOK_RATE = 0.35f;
     /** The rate of the eyes' openness and size and the mouth's width. */
     static final float FACE_RATE = 0.25f;
@@ -35,9 +35,8 @@ final class PoseSmoother {
     /** The pose the last frame eased to, before anything was laid over it. */
     private final Pose.Builder current = new Pose.Builder();
     private final Spring tilt = new Spring(), bend = new Spring(), offsetX = new Spring();
-    /** How far the gaze still is from the gesture's own, since the last change of gesture. */
+    /** How far the gaze still is from the gesture's own, since the last change of phase. */
     private float awayX, awayY;
-    private boolean retargeted;
     private boolean started;
 
     /** Forgets the current pose and its motion, so the next target is taken as it is. */
@@ -47,20 +46,17 @@ final class PoseSmoother {
         bend.stop();
         offsetX.stop();
         awayX = awayY = 0;
-        retargeted = false;
     }
-
-    /** Another gesture takes over from the next frame on: the gaze eases from where it is to the new one's. */
-    void retarget() { retargeted = true; }
 
     /**
      * Eases {@code pose}, the target the house moves toward, in place: afterwards it holds the pose eased from the
-     * current one, {@code dtSeconds} later, which is kept as the new current pose. Call it before laying anything over
+     * current one, {@code dtSeconds} later, which is kept as the new current pose. {@code samePhase} is
+     * whether the target is still the last frame's phase's. Call it before laying anything over
      * the pose, such as blinking or a hop, so they do not linger.
      */
-    void follow(Pose.Builder pose, float dtSeconds) {
+    void follow(Pose.Builder pose, boolean samePhase, float dtSeconds) {
         if (started) {
-            if (retargeted) {
+            if (!samePhase) {
                 awayX = current.lookX() - pose.lookX();
                 awayY = current.lookY() - pose.lookY();
             }
@@ -84,7 +80,6 @@ final class PoseSmoother {
         }
         current.set(pose);
         started = true;
-        retargeted = false;
     }
 
     /** The target's accent, its visibility eased from the current one's; the loop passes straight through. */

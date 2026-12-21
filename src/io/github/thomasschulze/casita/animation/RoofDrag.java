@@ -80,7 +80,7 @@ final class RoofDrag {
         lastOffsetX = pose.offsetX();
         lastOffsetY = pose.offsetY();
         lastScaleY = pose.drawnScaleY();
-        lastMirrored = pose.drawnScaleX() < 0;
+        lastMirrored = pose.turnWidth() < 0;
         lastShiftX = shiftX;
         lastShiftY = shiftY;
         dragX = capped(x);
@@ -103,7 +103,7 @@ final class RoofDrag {
         float down = -moveX * sin + moveY * cos - TIP_HEIGHT * (pose.drawnScaleY() - lastScaleY) / gap;
         // Turned to its mirror side, the body's x runs the other way on screen; as it turns over, the tip stays where
         // it is on screen.
-        boolean mirrored = pose.drawnScaleX() < 0;
+        boolean mirrored = pose.turnWidth() < 0;
         if (mirrored != lastMirrored) {
             x = -x;
             xSpeed = -xSpeed;

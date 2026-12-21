@@ -1,8 +1,8 @@
 # How Casita moves
 
 Casita is a house drawn in code. It moves with a lean, a bend along its spine, a squash or stretch that bows its walls,
-an offset, its eyes and its mouth, all set per frame in a `Pose`. This page says how the classic principles of
-character animation map onto those few controls, where each lives in
+a size, a turn about its upright axis, an offset, its eyes and its mouth, all set per frame in a `Pose`. This page says
+how the classic principles of character animation map onto those few controls, where each lives in
 `src/io/github/thomasschulze/casita/animation/`, and which test holds it in place. The sources, with how far each could be
 checked, are in [research/animation-principles.md](research/animation-principles.md) and
 [research/bending-body.md](research/bending-body.md); the decisions with their trade-offs are in [adr/](adr/).
@@ -15,8 +15,8 @@ checked, are in [research/animation-principles.md](research/animation-principles
    keep their own timing (ADR 0017). The lean, the bend and the sideways slide ride a critically
    damped spring, so they ease out of the old pose as well as into the new (ADR 0002).
 3. **Blinks**, the `Blinker`'s and the gesture's own, which `GestureBlink` plays to their end across a change of phase
-   (ADR 0005), then the **hop** and the **perk-up**, and before them all the speaking **nod**, laid over the eased pose so none of them
-   lingers and each shows as it is timed (ADR 0017).
+   (ADR 0005), then the **hop** and the **perk-up**, and the speaking **nod**, its gaze before the blinks and its body
+   before the hop: all laid over the eased pose, so none of them lingers and each shows as it is timed (ADR 0017).
 4. In the screensaver, the **act** shapes the pose after that, then the **weather** makes it flinch at
    lightning or, as far as the act lets it, follow the snowflakes with its eyes (`WeatherOverlay`, ADR 0015), then it bops to
    music (`MusicBop`).

@@ -5,10 +5,10 @@ of phase jerked the house into motion. Animation's slow in and slow out asks for
 an arrival that slows, so the lean (`tilt`), the bend (`bend`, ADR 0006) and the sideways offset now follow a critically damped spring, updated with
 its exact solution so that 30 and 60 frames a second agree. It reaches 90 % of a new target in about 0.19 s, like the
 old body rate, and being critically damped it does not swing past a new target, which matters for the glide aside for a
-result panel. The squash and the offset up and down keep the first-order body rate: the speaking bounce, the nod and the
+result panel. The squash and the offset up and down keep the first-order body rate: the speaking bounce and the
 listening pulse follow the voice through them, and a spring lags such a signal by about 45° more at syllable rate, so
 the bounce's lift and its squash would fall out of step with each other and with the voice. The eyes, the face and the
-sleepy grey stay first-order too: a dart of the eyes should snap, not wind up.
+sleepy grey stay first-order too, the gaze only across a change of phase (ADR 0017): the eyes should snap, not wind up.
 
 ## Consequences
 

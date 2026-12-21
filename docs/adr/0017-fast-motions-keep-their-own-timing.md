@@ -4,7 +4,7 @@
 off what is fast on purpose: a dart of the eyes set at 30 to 80 ms showed as 100 to 130 ms, and a nod lost over a quarter
 of its depth, its bend deepest about 20 ms after its dip.
 
-The gaze now eases only across a change of phase. As the phase changes, `PoseSmoother.retarget` takes the distance between
+The gaze now eases only across a change of phase. As the phase changes, `PoseSmoother` takes the distance between
 where the eyes look and where the new gesture has them look, and that distance melts away at the eyes' rate, 35 % for
 each 1/60 s. The gesture's own gaze passes untouched under it. For a gesture whose eyes rest on one spot that is exactly
 the blend there was before.

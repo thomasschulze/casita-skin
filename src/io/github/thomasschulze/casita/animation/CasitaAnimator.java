@@ -121,7 +121,7 @@ public final class CasitaAnimator {
 
         // The smoother keeps the pose before the nod, blinking, the hop and the perk-up, so none of them lingers into the
         // next frame and each shows in the time it is set.
-        smoother.follow(out, dt);
+        smoother.follow(out, samePhase, dt);
         nod.applyToFace(nowMillis, out);
         if (phase != Phase.SLEEPING) {
             float gesture = gestureBlink.openness(phase.gesture().blinkOpenness(moment), samePhase, nowMillis);
@@ -143,7 +143,6 @@ public final class CasitaAnimator {
 
     private void enter(Phase next, long nowMillis) {
         if (next == phase) return;
-        smoother.retarget();
         // Dozing is the screensaver's: its nap wakes with a hop of its own, so dozing never starts one here.
         boolean wakes = next == Phase.LISTENING && (phase == null || phase == Phase.IDLE || phase == Phase.SLEEPING);
         if (wakes) hop.start(nowMillis);

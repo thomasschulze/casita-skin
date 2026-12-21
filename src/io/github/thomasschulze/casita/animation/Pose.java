@@ -123,9 +123,8 @@ public final class Pose {
      * wide, positive for tall and slim, 0 when squeezed to nothing. Its {@link #size()} and its {@link #turnWidth() turn} are none.
      */
     public float squash() {
-        float width = Math.abs(scaleX);
-        if (!(width > 1e-3f) || !(scaleY > 0)) return 0;
-        return (float) Math.sqrt(scaleY / width) - 1;
+        if (!(scaleX > 1e-3f) || !(scaleY > 0)) return 0;
+        return (float) Math.sqrt(scaleY / scaleX) - 1;
     }
     /** 0 draws the house in its own color, 1 in sleepy grey. */
     public float sleepiness() { return sleepiness; }
@@ -359,13 +358,12 @@ public final class Pose {
         public Builder size(float factor) { size = factor; return this; }
         /** Turns the house about its upright axis, as {@link Pose#turnWidth()} says. */
         public Builder turnWidth(float width) { turnWidth = width; return this; }
-        /** Squashes or stretches the house further: multiplies the scale it has so far by {@code x} and {@code y}. */
-        private Builder stretch(float x, float y) { scaleX *= x; scaleY *= y; return this; }
         /**
          * Squashes or stretches the house like something soft, keeping its area: {@code amount} more height (positive,
-         * tall and slim) or less (negative, flat and wide), and the width that keeps height times width as it was.
+         * tall and slim) or less (negative, flat and wide), and the width that keeps height times width as it was. It
+         * multiplies the scale the house has so far.
          */
-        Builder squashOrStretch(float amount) { return stretch(1 / (1 + amount), 1 + amount); }
+        Builder squashOrStretch(float amount) { return scale(scaleX / (1 + amount), scaleY * (1 + amount)); }
         public Builder sleepiness(float amount) { sleepiness = amount; return this; }
         public Builder eyeOpenness(float amount) { eyeOpenness = amount; return this; }
         public Builder eyeSize(float factor) { eyeSize = factor; return this; }

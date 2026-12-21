@@ -20,7 +20,7 @@ public final class ActAreaTest {
     static void everyActKeepsTheAreaAsItSquashes() {
         for (Trick trick : Trick.values()) {
             for (long ms = 0; ms < trick.act().durationMillis(); ms += FRAME_MS) {
-                Pose.Builder pose = shapedAt(trick, ms);
+                Pose pose = ShowAnimatorTest.shaped(trick, ms);
                 float area = pose.scaleX() * pose.scaleY();
                 assert Math.abs(area - 1) < TOLERANCE : trick + " area at " + ms + " ms: " + area;
             }
@@ -31,16 +31,10 @@ public final class ActAreaTest {
     static void noActDrawsTheHouseLargerThanItIs() {
         for (Trick trick : Trick.values()) {
             for (long ms = 0; ms < trick.act().durationMillis(); ms += FRAME_MS) {
-                Pose.Builder pose = shapedAt(trick, ms);
+                Pose pose = ShowAnimatorTest.shaped(trick, ms);
                 assert pose.size() <= 1 && pose.size() > 0.8f : trick + " size at " + ms + " ms: " + pose.size();
                 assert Math.abs(pose.turnWidth()) <= 1 : trick + " turn width at " + ms + " ms: " + pose.turnWidth();
             }
         }
-    }
-
-    private static Pose.Builder shapedAt(Trick trick, long ms) {
-        Pose.Builder pose = new Pose.Builder();
-        trick.act().shape(ms, pose);
-        return pose;
     }
 }

@@ -19,8 +19,8 @@ together for whoever draws or measures the house: `BodyFrame`, `HouseShape`, the
 - The somersault's shrink now follows its turn rather than the clock: upright the house is its own size, and from 45° on
   it is 16 % smaller. On the diagonal its corners reach farthest.
 - An act multiplies onto the size and turn it finds, as it adds to the lean it finds.
-- The breath, the speaking bounce and the nod still scale width and height by themselves in the gestures, by up to 5 %.
-  They are gestures and not acts, so `ActAreaTest` does not see them.
+- The breath and the speaking bounce, in the gestures, and the nod still scale width and height by themselves, by up to
+  5 %. They are not acts, so `ActAreaTest` does not see them.
 
 ## Considered options
 

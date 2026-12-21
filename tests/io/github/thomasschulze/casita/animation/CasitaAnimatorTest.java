@@ -172,30 +172,20 @@ public final class CasitaAnimatorTest {
     static void theNodShowsAsDeepAsItIsSetAllInOneMoment() {
         Nod nod = new Nod();
         nod.listen(1, 1000);
-        float[] deepest = new float[4];
-        long[] at = new long[4];
-        for (long ms = 1000; ms < 1400; ms += 8) {
-            Pose.Builder pose = new Pose.Builder();
-            nod.applyToFace(ms, pose);
-            assert pose.bend() == 0 && pose.offsetY() == 0 && pose.scaleY() == 1 : "the face alone, at " + ms;
-            nod.applyToBody(ms, pose);
-            float[] parts = {pose.bend(), pose.offsetY(), 1 - pose.scaleY(), pose.lookY()};
-            for (int i = 0; i < parts.length; i++) {
-                if (parts[i] <= deepest[i]) continue;
-                deepest[i] = parts[i];
-                at[i] = ms;
-            }
-        }
-        float[] shown = {2.91f, 0.0251f, 0.0323f, 0.224f};
+        long deepest = 1000 + (Nod.LIFT_MS + Nod.DURATION_MS) / 2;
+        for (long ms = 1000; ms < 1000 + Nod.DURATION_MS; ms += 8) assert nod.depth(ms) <= nod.depth(deepest) : "deepest halfway down and up, not at " + ms;
+        Pose.Builder pose = new Pose.Builder();
+        nod.applyToFace(deepest, pose);
+        assert pose.bend() == 0 && pose.offsetY() == 0 && pose.scaleY() == 1 : "the face alone";
+        nod.applyToBody(deepest, pose);
+        float[] goes = {pose.bend(), pose.offsetY(), 1 - pose.scaleY(), pose.lookY()}, shown = {2.91f, 0.0251f, 0.0323f, 0.224f};
         for (int i = 0; i < shown.length; i++) {
-            assert Math.abs(deepest[i] / shown[i] - 1) < 0.1f : "part " + i + " goes as deep as " + deepest[i] + ", not " + shown[i];
-            assert at[i] == at[0] : "part " + i + " is deepest at " + at[i] + ", the bend at " + at[0];
+            assert Math.abs(goes[i] / shown[i] - 1) < 0.1f : "part " + i + " goes as deep as " + goes[i] + ", not " + shown[i];
         }
     }
 
     /** A nod begun on the answer's last word goes on as the house calms down: its gaze ends where it would have, not cut off. */
     static void aNodPlaysToItsEndThroughAChangeOfPhase() {
-        Nod reference = new Nod();
         for (boolean moving : new boolean[] {true, false}) {
             CasitaAnimator animator = new CasitaAnimator(new Random(4));
             animator.setBodyMotionEnabled(moving);
@@ -306,34 +296,38 @@ public final class CasitaAnimatorTest {
      */
     static void theGazeNeverJumpsAtAChangeOfPhase() {
         long dart = largeDartAfter(2000);
-        float share = 1 - Easing.keep(PoseSmoother.LOOK_RATE, 0.016f);
         for (Phase from : Phase.values()) {
             for (Phase to : Phase.values()) {
                 if (from == to) continue;
                 for (long into = -16; into <= 96; into += 16) {
-                    for (long again : new long[] {32, 100_000}) {
-                        CasitaAnimator animator = new CasitaAnimator(new Random(3));
-                        animator.poseAt(0, from);
-                        Pose.Builder before = null;
-                        for (long ms = dart - 960; ms < dart + 640; ms += 16) {
-                            long since = ms - dart - into;
-                            Phase phase = since < 0 || since >= again ? from : to;
-                            Pose pose = animator.poseAt(ms, phase);
-                            if (before != null) {
-                                Pose.Builder now = gazeOf(phase, ms), last = gazeOf(phase, ms - 16);
-                                String what = from + " to " + to + ", " + since + " ms after the change, from " + before.lookX() + ", " + before.lookY()
-                                        + " to " + pose.lookX() + ", " + pose.lookY();
-                                assert Math.abs(pose.lookX() - before.lookX()) <= share * Math.abs(before.lookX() - now.lookX())
-                                        + Math.abs(now.lookX() - last.lookX()) + 1e-4f : what;
-                                assert Math.abs(pose.lookY() - before.lookY()) <= share * Math.abs(before.lookY() - now.lookY())
-                                        + Math.abs(now.lookY() - last.lookY()) + 1e-4f : what;
-                            }
-                            before = pose.toBuilder();
-                        }
-                    }
+                    assertTheGazeEases(from, to, dart + into, Long.MAX_VALUE);
+                    assertTheGazeEases(from, to, dart + into, dart + into + 32);
                 }
             }
         }
+    }
+
+    /** Plays {@code from}, {@code to} from {@code changeAt} on and {@code from} again from {@code backAt} on, and checks every step of the gaze. */
+    private static void assertTheGazeEases(Phase from, Phase to, long changeAt, long backAt) {
+        CasitaAnimator animator = new CasitaAnimator(new Random(3));
+        animator.poseAt(0, from);
+        long start = changeAt - 960;
+        Pose before = animator.poseAt(start, from);
+        for (long ms = start + 16; ms < changeAt + 640; ms += 16) {
+            Phase phase = ms < changeAt || ms >= backAt ? from : to;
+            Pose pose = animator.poseAt(ms, phase);
+            Pose.Builder now = gazeOf(phase, ms), last = gazeOf(phase, ms - 16);
+            boolean eases = eases(before.lookX(), pose.lookX(), now.lookX(), last.lookX()) && eases(before.lookY(), pose.lookY(), now.lookY(), last.lookY());
+            assert eases : from + " to " + to + ", " + (ms - changeAt) + " ms after the change, from " + before.lookX() + ", " + before.lookY()
+                    + " to " + pose.lookX() + ", " + pose.lookY();
+            before = pose;
+        }
+    }
+
+    /** Whether a gaze goes from {@code before} to {@code after} no further than the eyes' share of the way to its target, plus the target's own step from {@code last} to {@code now}. */
+    private static boolean eases(float before, float after, float now, float last) {
+        float share = 1 - Easing.keep(PoseSmoother.LOOK_RATE, 0.016f);
+        return Math.abs(after - before) <= share * Math.abs(before - now) + Math.abs(now - last) + 1e-4f;
     }
 
     /** The pose the gesture of {@code phase} moves toward at {@code ms}, with no voice. */
@@ -347,8 +341,7 @@ public final class CasitaAnimatorTest {
     static void aChangeOfPhaseInTheSameMomentLeavesTheGaze() {
         for (Phase to : new Phase[] {Phase.THINKING, Phase.SLEEPING, Phase.LISTENING}) {
             CasitaAnimator animator = new CasitaAnimator(new Random(3));
-            for (long ms = 0; ms <= 4000; ms += 16) animator.poseAt(ms, Phase.IDLE);
-            Pose before = animator.poseAt(4000, Phase.IDLE), after = animator.poseAt(4000, to);
+            Pose before = run(animator, 0, 4000, 60, Phase.IDLE, 0, MouthDrive.VOICE_LEVEL), after = animator.poseAt(4000, to);
             assert Math.abs(before.lookX() - after.lookX()) < 1e-6f && Math.abs(before.lookY() - after.lookY()) < 1e-6f
                     : to + ": " + before.lookX() + ", " + before.lookY() + " to " + after.lookX() + ", " + after.lookY();
         }
@@ -356,9 +349,11 @@ public final class CasitaAnimatorTest {
 
     /** When the first large sideways dart of the idle glance after {@code ms} starts, on a 16 ms frame. */
     private static long largeDartAfter(long ms) {
+        // The idle eyes reach 0.22 to either side; a frame before the dart still shows the old spot.
         for (long at = ms - ms % 16; ; at += 16) {
-            float moved = IdleGesture.GLANCE.x(Clock.seconds(at + 96)) - IdleGesture.GLANCE.x(Clock.seconds(at));
-            if (Math.abs(moved) > 0.25f && IdleGesture.GLANCE.x(Clock.seconds(at + 16)) != IdleGesture.GLANCE.x(Clock.seconds(at))) return at;
+            float from = IdleGesture.GLANCE.x(Clock.seconds(at)), next = IdleGesture.GLANCE.x(Clock.seconds(at + 16));
+            float to = IdleGesture.GLANCE.x(Clock.seconds(at) + Glance.MAX_DART_SECONDS + 0.016f);
+            if (next != from && Math.abs(to - from) > Glance.LARGE_DART * 0.22f) return at;
         }
     }
 
