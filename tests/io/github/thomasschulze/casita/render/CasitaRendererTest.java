@@ -402,6 +402,15 @@ public final class CasitaRendererTest {
         assert recorder.count(sock) == 2 && recorder.count(rim) == 2 : "white socks, a grey sole and rim: " + recorder.calls;
         assert recorder.count("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) == 2 : "the trousers on a grey rim, to show on the night sky: " + recorder.calls;
         assert recorder.calls.indexOf("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) < recorder.calls.indexOf("outline FF112233") : "behind the house";
+        // Growing in, the black covers its rim, which comes in after it, so the leg fades in black, not grey.
+        Recorder growing = new Recorder();
+        renderer.draw(growing, standing.toBuilder().legs(Legs.of(0.5f, 1, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build(), style, 0, 0, 10);
+        String rgbRim = Recorder.hex(CasitaStyle.SHOE_RIM).substring(2);
+        int rimAt = -1;
+        for (int i = 0; i < growing.calls.size() && rimAt < 0; i++) if (growing.calls.get(i).startsWith("outline ") && growing.calls.get(i).endsWith(rgbRim)) rimAt = i;
+        assert rimAt >= 0 : "a rim: " + growing.calls;
+        int rimAlpha = Integer.parseInt(growing.calls.get(rimAt).substring(8, 10), 16), legAlpha = Integer.parseInt(growing.calls.get(rimAt + 1).substring(7, 9), 16);
+        assert rimAlpha < 0.7f * legAlpha : "the rim fades in after the black: " + growing.calls.get(rimAt) + ", " + growing.calls.get(rimAt + 1);
         assert recorder.calls.stream().filter(c -> c.startsWith("shaded ") && c.endsWith(" " + leather)).count() == 2 : "black leather: " + recorder.calls;
         int house = recorder.calls.indexOf("outline FF112233");
         assert house > 0 : "the house is drawn: " + recorder.calls;

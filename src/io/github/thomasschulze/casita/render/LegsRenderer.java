@@ -87,7 +87,8 @@ final class LegsRenderer {
         painter.scale(1 / DRAWN, reach / DRAWN);
         // Lit on the side toward the light, as far as the light falls across the leg.
         float across = Math.round((light.towardX() * cos + light.towardY() * sin) * LIGHT_STEPS) / (float) LIGHT_STEPS;
-        painter.fillOutline(rim, Colors.fade(CasitaStyle.SHOE_RIM, seen));
+        // The rim comes in after the black and leaves before it, so a leg fades in and out black rather than grey.
+        painter.fillOutline(rim, Colors.fade(CasitaStyle.SHOE_RIM, seen * seen));
         int lit = light.lit(CasitaStyle.TROUSERS_SHEEN), shade = light.shade(CasitaStyle.TROUSERS);
         float half = THIGH * DRAWN / 2;
         painter.fillOutlineGradient(limb, half, DRAWN / 2, Colors.fade(Colors.mix(shade, lit, 0.5f + 0.5f * across), seen),
