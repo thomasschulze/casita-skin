@@ -7,7 +7,7 @@ that is always there says nothing. The user asked for Casita to be happy or sad 
 
 Two acts now show the moods: `HappyAct` (6.5 s) and `SadAct` (7 s), with the look the moods had. Each has its own switch,
 on by default. An act names its `Mood`, and `ShowSchedule` picks it only while the weather brings that mood
-(`Trick.suits`), next to the conditions for the night sky and for music.
+(`Act.suits`), next to the conditions for the night sky and for music.
 
 What stays laid over everything is what answers a moment in the sky: `WeatherOverlay` makes the house flinch at each flash
 of lightning, in pauses and acts alike, and asleep only stir.
@@ -25,7 +25,7 @@ of lightning, in pauses and acts alike, and asleep only stir.
 - Neither plays during the night rest or, with a dance on, while music plays.
 - An act under way plays to its end when the weather changes, as with every other change of the show.
 - An act is stateless (ADR 0001) and does not know the weather. So the happy act only says how far its eyes may follow the
-  snowflakes (`Act.flakeGazeAt`), and `WeatherOverlay`, which eases as the weather changes, moves them. Snow that starts or
+  snowflakes (`Choreography.flakeGazeAt`), and `WeatherOverlay`, which eases as the weather changes, moves them. Snow that starts or
   stops in the middle of the act therefore never makes the eyes jump.
 - Both acts fade over their last 1.2 s, the time the house takes to doze off, so a night rest that begins during one looks
   right.

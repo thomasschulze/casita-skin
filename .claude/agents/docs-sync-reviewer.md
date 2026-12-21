@@ -16,8 +16,9 @@ Your report goes to another Claude session, which decides what to fix.
 - `kiosk-satellite-plugin.json`: the top-level `description` and each setting's `title`, `description`, `default`,
   `min`/`max`. They are shown to users in Kiosk Satellite.
 
-`tools/test_casita_manifest.py` already checks that the manifest's setting **keys** and the act count match the
-code. Your job is the rest: whether the words and numbers are true.
+`tools/test_casita_manifest.py` already checks that the manifest's setting **keys** match the code, and that its act
+switches and the acts table in `screensaver.md` hold exactly the acts of the `Act` enum, in its order.
+Your job is the rest: whether the words and numbers are true.
 
 ## Where the truth lives
 
@@ -43,8 +44,7 @@ Some sections are decided in places the map does not suggest:
 1. Go through the README, every section of those pages and every manifest text. For each concrete claim (a number, a default, a list, an order, an "only"/"always"/"never"),
    find the code that decides it. Do the arithmetic where needed, e.g. `TEAR_AT_MS = 2000` with
    `TEAR_MS = 2600` gives "from 2 to 4.6 seconds".
-2. Check every list both ways: every act in `Trick` appears in the table in `screensaver.md` and the list in `settings.md`, in the same
-   order (the manifest's top-level `description` names the important ones); every value of `Weather`, and every `Mood` but `NEUTRAL`, appears in its table in `sky.md`; and
+2. Check every list both ways: every value of `Weather`, and every `Mood` but `NEUTRAL`, appears in its table in `sky.md`; and
    nothing is listed that the code doesn't have.
 3. Claims about Kiosk Satellite itself (its menus, events, versions) are out of reach here; mention one only if the
    plugin code contradicts it.

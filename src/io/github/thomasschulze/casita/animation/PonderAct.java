@@ -7,7 +7,7 @@ package io.github.thomasschulze.casita.animation;
  * from the roof and the thought bubbles bob faster. Then "Aha!": a light bulb pops up over the roof, the eyes open
  * wide, it grins and hops, and the bulb fades.
  */
-final class PonderAct implements Act {
+final class PonderAct implements Choreography {
     static final long DURATION_MS = 9000;
     static final long STRAIN_FROM_MS = 2200;
     static final long AHA_AT_MS = 6800;

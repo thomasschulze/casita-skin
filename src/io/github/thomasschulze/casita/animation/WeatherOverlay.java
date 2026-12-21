@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.animation;
 /**
  * What the weather does to the house from one moment to the next, laid over whatever it does: in a storm it flinches at
  * each flash of lightning, asleep it just stirs, and in snow its eyes follow the flakes as far as the act that plays lets
- * them ({@link Act#flakeGazeAt}). Both come and go over a second or two, so a change of weather never jumps. Whether the
+ * them ({@link Choreography#flakeGazeAt}). Both come and go over a second or two, so a change of weather never jumps. Whether the
  * weather makes the house happy or sad shows only in its acts ({@link HappyAct}, {@link SadAct}). Not thread safe.
  */
 final class WeatherOverlay {

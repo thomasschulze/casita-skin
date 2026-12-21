@@ -145,8 +145,8 @@ public final class BodyTrailTest {
 
     static void aSomersaultDoesNotCurlUp() {
         BodyTrail trail = new BodyTrail(1);
-        for (long ms = 0; ms < Trick.FLIP.durationMillis(); ms += FRAME_MS) {
-            Pose.Builder pose = ShowAnimatorTest.shaped(Trick.FLIP, ms).toBuilder();
+        for (long ms = 0; ms < Act.FLIP.durationMillis(); ms += FRAME_MS) {
+            Pose.Builder pose = ShowAnimatorTest.shaped(Act.FLIP, ms).toBuilder();
             trail.apply(ms, pose);
             boolean tipped = pose.tilt() > 20 && pose.tilt() < 340;
             assert Math.abs(pose.bend()) < (tipped ? 3 : 5) : "curls by " + pose.bend() + " at " + pose.tilt() + "°";

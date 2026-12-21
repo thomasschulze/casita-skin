@@ -7,7 +7,7 @@ package io.github.thomasschulze.casita.animation;
  * roof, and settles back with a happy smile. The eyes and the stretch pop a little past their size as the gasp comes,
  * and settle back onto it.
  */
-final class WowAct implements Act {
+final class WowAct implements Choreography {
     static final long DURATION_MS = 3200;
     static final long GASP_AT_MS = 250;
     /** The forward dip that leads into the gasp, ending as the gasp begins. */

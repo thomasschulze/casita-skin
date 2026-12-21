@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 /** A pretend voice turn, as the voice skin plays it: wakes with a hop, listens, thinks, then talks. */
-final class ChatAct implements Act {
+final class ChatAct implements Choreography {
     static final long LISTEN_UNTIL_MS = 2600;
     static final long THINK_UNTIL_MS = 4600;
     static final long SPEAK_UNTIL_MS = THINK_UNTIL_MS + PretendVoice.ANSWER_MS;

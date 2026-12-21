@@ -5,7 +5,7 @@ package io.github.thomasschulze.casita.animation;
  * A somersault: crouches and stays crouched until it springs off tall, turns a full circle about its middle in the
  * air, lands squashed, holds it a moment as the impact, and wobbles from the touchdown on.
  */
-final class FlipAct implements Act {
+final class FlipAct implements Choreography {
     /** How long the crouch takes to reach its deepest; it holds there until take-off. */
     private static final long CROUCH_MS = 380;
     static final long TAKE_OFF_MS = 520;

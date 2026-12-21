@@ -47,23 +47,23 @@ public final class ShowScheduleTest {
         return schedule;
     }
 
-    static ShowProgram program(long restMillis, Trick... tricks) {
-        return new ShowProgram(tricks.length == 0 ? EnumSet.noneOf(Trick.class) : EnumSet.of(tricks[0], tricks), restMillis);
+    static ShowProgram program(long restMillis, Act... acts) {
+        return new ShowProgram(acts.length == 0 ? EnumSet.noneOf(Act.class) : EnumSet.of(acts[0], acts), restMillis);
     }
 
     /** The acts that start in {@code minutes} from {@code fromMs}, in order. */
     /** The acts that are dances, which the show plays while music plays. */
-    static Set<Trick> dances() {
-        Set<Trick> dances = EnumSet.noneOf(Trick.class);
-        for (Trick trick : Trick.values()) if (trick.musicRole().dances()) dances.add(trick);
+    static Set<Act> dances() {
+        Set<Act> dances = EnumSet.noneOf(Act.class);
+        for (Act act : Act.values()) if (act.musicRole().dances()) dances.add(act);
         return dances;
     }
 
-    static List<Trick> acts(ShowSchedule schedule, long fromMs, int minutes) {
-        List<Trick> played = new ArrayList<>();
-        Trick previous = null;
+    static List<Act> acts(ShowSchedule schedule, long fromMs, int minutes) {
+        List<Act> played = new ArrayList<>();
+        Act previous = null;
         for (long ms = fromMs; ms < fromMs + minutes * 60_000L; ms += 100) {
-            Trick now = schedule.cueAt(ms).trick();
+            Act now = schedule.cueAt(ms).act();
             if (now != null && now != previous) played.add(now);
             previous = now;
         }
@@ -91,7 +91,7 @@ public final class ShowScheduleTest {
 
     static void restsFirstThenPlaysWithinTheRest() {
         for (int seed = 0; seed < 20; seed++) {
-            ShowSchedule schedule = schedule(seed, program(10_000, Trick.WINK));
+            ShowSchedule schedule = schedule(seed, program(10_000, Act.WINK));
             ShowSchedule.Cue start = schedule.cueAt(0);
             assert start.isRest() && start.intoMillis() == 0 : "the show starts with a rest";
             long first = nextActAt(schedule, 10);
@@ -100,14 +100,14 @@ public final class ShowScheduleTest {
     }
 
     static void playsOnlyTheProgramsActsWithoutRepeats() {
-        ShowProgram program = program(5000, Trick.DANCE, Trick.FLIP, Trick.HICCUP);
-        List<Trick> played = acts(schedule(2, program), 0, 30);
+        ShowProgram program = program(5000, Act.DANCE, Act.FLIP, Act.HICCUP);
+        List<Act> played = acts(schedule(2, program), 0, 30);
         assert played.size() > 50 : played.size();
-        assert program.tricks().containsAll(played) : played;
+        assert program.acts().containsAll(played) : played;
         for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "never twice in a row: " + played;
-        assert EnumSet.copyOf(played).equals(program.tricks()) : "each comes up: " + played;
+        assert EnumSet.copyOf(played).equals(program.acts()) : "each comes up: " + played;
         // With one act, it is the only choice, so it may come again.
-        assert new HashSet<>(acts(schedule(2, program(5000, Trick.YAWN)), 0, 5)).equals(Collections.singleton(Trick.YAWN));
+        assert new HashSet<>(acts(schedule(2, program(5000, Act.YAWN)), 0, 5)).equals(Collections.singleton(Act.YAWN));
     }
 
     static void restsAllAlongWithoutActs() {
@@ -118,16 +118,16 @@ public final class ShowScheduleTest {
     static void followsAProgramChangeAfterTheCurrentAct() {
         ShowSchedule schedule = schedule(4, ShowProgram.DEFAULT);
         long ms = nextActAt(schedule, 0);
-        Trick before = schedule.cueAt(ms).trick();
-        schedule.setProgram(program(5000, Trick.WINK));
+        Act before = schedule.cueAt(ms).act();
+        schedule.setProgram(program(5000, Act.WINK));
         // The act that began plays to its end, then only winks follow.
-        while (schedule.cueAt(ms).trick() == before && before != Trick.WINK) ms += 50;
-        List<Trick> after = acts(schedule, ms, 3);
-        assert !after.isEmpty() && new HashSet<>(after).equals(Collections.singleton(Trick.WINK)) : after;
+        while (schedule.cueAt(ms).act() == before && before != Act.WINK) ms += 50;
+        List<Act> after = acts(schedule, ms, 3);
+        assert !after.isEmpty() && new HashSet<>(after).equals(Collections.singleton(Act.WINK)) : after;
     }
 
     static void startsOverAfterALongGap() {
-        ShowSchedule schedule = schedule(5, program(5000, Trick.WINK));
+        ShowSchedule schedule = schedule(5, program(5000, Act.WINK));
         long at = nextActAt(schedule, 0);
         ShowSchedule.Cue later = schedule.cueAt(at + ShowSchedule.RESTART_AFTER_MS + 1000);
         assert later.isRest() && later.intoMillis() == 0 : "a restart begins with a rest";
@@ -154,32 +154,32 @@ public final class ShowScheduleTest {
     }
 
     static void actsThatNeedTheNightSkyWaitForTheStars() {
-        ShowSchedule byDay = schedule(8, program(5000, Trick.SHOOTING_STAR, Trick.WINK, Trick.FLIP));
+        ShowSchedule byDay = schedule(8, program(5000, Act.SHOOTING_STAR, Act.WINK, Act.FLIP));
         byDay.setSun(SunPosition.TYPICAL_DAY);
-        assert new HashSet<>(acts(byDay, 0, 30)).equals(EnumSet.of(Trick.WINK, Trick.FLIP)) : "no shooting star by day";
+        assert new HashSet<>(acts(byDay, 0, 30)).equals(EnumSet.of(Act.WINK, Act.FLIP)) : "no shooting star by day";
         ShowSchedule everything = schedule(8, ShowProgram.DEFAULT);
         everything.setSun(SunPosition.TYPICAL_DAY);
-        Set<Trick> byDayAll = EnumSet.noneOf(Trick.class);
-        for (Trick trick : Trick.values()) if (!trick.needsNightSky() && !trick.musicRole().needsMusic() && trick.suits(Weather.UNKNOWN)) byDayAll.add(trick);
+        Set<Act> byDayAll = EnumSet.noneOf(Act.class);
+        for (Act act : Act.values()) if (!act.needsNightSky() && !act.musicRole().needsMusic() && act.suits(Weather.UNKNOWN)) byDayAll.add(act);
         assert new HashSet<>(acts(everything, 0, 30)).equals(byDayAll) : "every other act but the moods plays by day";
 
-        ShowSchedule dusk = schedule(9, program(5000, Trick.SHOOTING_STAR, Trick.WINK));
+        ShowSchedule dusk = schedule(9, program(5000, Act.SHOOTING_STAR, Act.WINK));
         dusk.setSun(SunPosition.TYPICAL_DAY);
         long ms = 0;
         for (; ms < 5 * 60_000L; ms += 50) dusk.cueAt(ms);
         dusk.setSun(SunPosition.TYPICAL_NIGHT);
         boolean starsSeen = false;
-        Trick previous = null;
+        Act previous = null;
         for (long end = ms + 10 * 60_000L; ms < end; ms += 50) {
             ShowSchedule.Cue cue = dusk.cueAt(ms);
-            boolean starts = cue.trick() == Trick.SHOOTING_STAR && previous != Trick.SHOOTING_STAR;
+            boolean starts = cue.act() == Act.SHOOTING_STAR && previous != Act.SHOOTING_STAR;
             assert !starts || cue.sun().hasNightSky() : "a shooting star only once the stars are out: " + cue.sun();
             starsSeen |= starts;
-            previous = cue.trick();
+            previous = cue.act();
         }
         assert starsSeen : "then the shooting star comes";
 
-        ShowSchedule twilight = schedule(8, program(5000, Trick.SHOOTING_STAR));
+        ShowSchedule twilight = schedule(8, program(5000, Act.SHOOTING_STAR));
         twilight.setSun(SunPosition.setting(-1.5f));
         for (ms = 0; ms < 60_000; ms += 50) assert twilight.cueAt(ms).isRest() : "after sunset, but no stars yet: only rests";
         twilight.setSun(SunPosition.setting(-8));
@@ -193,91 +193,91 @@ public final class ShowScheduleTest {
         Set<Weather> happy = EnumSet.of(Weather.SUNNY, Weather.SNOW);
         Set<Weather> sad = EnumSet.of(Weather.RAIN, Weather.POURING, Weather.STORM, Weather.HAIL, Weather.SLEET);
         for (Weather weather : Weather.values()) {
-            ShowSchedule schedule = schedule(17, program(5000, Trick.HAPPY, Trick.SAD, Trick.WINK));
+            ShowSchedule schedule = schedule(17, program(5000, Act.HAPPY, Act.SAD, Act.WINK));
             schedule.setWeather(weather);
-            Set<Trick> expected = EnumSet.of(Trick.WINK);
-            if (happy.contains(weather)) expected.add(Trick.HAPPY);
-            if (sad.contains(weather)) expected.add(Trick.SAD);
-            Set<Trick> played = new HashSet<>(acts(schedule, 0, 10));
+            Set<Act> expected = EnumSet.of(Act.WINK);
+            if (happy.contains(weather)) expected.add(Act.HAPPY);
+            if (sad.contains(weather)) expected.add(Act.SAD);
+            Set<Act> played = new HashSet<>(acts(schedule, 0, 10));
             assert played.equals(expected) : weather + ": " + played;
-            for (Trick trick : Trick.values()) {
-                assert trick.suits(weather) == (trick == Trick.HAPPY ? happy : trick == Trick.SAD ? sad : EnumSet.allOf(Weather.class)).contains(weather)
-                        : trick + " in " + weather;
+            for (Act act : Act.values()) {
+                assert act.suits(weather) == (act == Act.HAPPY ? happy : act == Act.SAD ? sad : EnumSet.allOf(Weather.class)).contains(weather)
+                        : act + " in " + weather;
             }
         }
-        Set<Trick> withoutWeather = new HashSet<>(acts(schedule(17, ShowProgram.DEFAULT), 0, 30));
-        assert !withoutWeather.contains(Trick.HAPPY) && !withoutWeather.contains(Trick.SAD) : "no weather at first, so no mood: " + withoutWeather;
+        Set<Act> withoutWeather = new HashSet<>(acts(schedule(17, ShowProgram.DEFAULT), 0, 30));
+        assert !withoutWeather.contains(Act.HAPPY) && !withoutWeather.contains(Act.SAD) : "no weather at first, so no mood: " + withoutWeather;
     }
 
     static void aMoodActPlaysToItsEndWhenTheWeatherChanges() {
-        ShowSchedule schedule = schedule(18, program(5000, Trick.HAPPY, Trick.SAD));
+        ShowSchedule schedule = schedule(18, program(5000, Act.HAPPY, Act.SAD));
         schedule.setWeather(Weather.RAIN);
-        long found = nextActAt(schedule, 0), end = found - schedule.cueAt(found).intoMillis() + Trick.SAD.durationMillis();
-        assert schedule.cueAt(found).trick() == Trick.SAD;
+        long found = nextActAt(schedule, 0), end = found - schedule.cueAt(found).intoMillis() + Act.SAD.durationMillis();
+        assert schedule.cueAt(found).act() == Act.SAD;
         schedule.setWeather(Weather.SUNNY);
-        for (long ms = found; ms < end; ms += 10) assert schedule.cueAt(ms).trick() == Trick.SAD : "the act plays on in the sun, at " + ms;
+        for (long ms = found; ms < end; ms += 10) assert schedule.cueAt(ms).act() == Act.SAD : "the act plays on in the sun, at " + ms;
         assert schedule.cueAt(end).isRest() : "and ends on time";
-        assert new HashSet<>(acts(schedule, end, 5)).equals(Collections.singleton(Trick.HAPPY)) : "then the sun makes it happy";
+        assert new HashSet<>(acts(schedule, end, 5)).equals(Collections.singleton(Act.HAPPY)) : "then the sun makes it happy";
     }
 
     static void noMoodActPlaysToMusicOrDuringTheNightRest() {
         for (Weather weather : new Weather[] {Weather.SUNNY, Weather.RAIN}) {
-            ShowSchedule music = schedule(19, program(5000, Trick.values()));
+            ShowSchedule music = schedule(19, program(5000, Act.values()));
             music.setWeather(weather);
             music.setMusicPlaying(true);
             assert new HashSet<>(acts(music, 0, 10)).equals(dances()) : "only the dances in " + weather;
-            ShowSchedule night = schedule(19, program(5000, Trick.values()));
+            ShowSchedule night = schedule(19, program(5000, Act.values()));
             night.setWeather(weather);
             night.setNightRest(true);
-            assert new HashSet<>(acts(night, 0, 2 * 60)).equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts in " + weather;
+            assert new HashSet<>(acts(night, 0, 2 * 60)).equals(EnumSet.of(Act.YAWN, Act.SHOOTING_STAR)) : "only the quiet acts in " + weather;
         }
     }
 
     static void restsWhileTheOnlyActDoesNotSuitTheWeather() {
-        ShowSchedule schedule = schedule(20, program(5000, Trick.HAPPY));
+        ShowSchedule schedule = schedule(20, program(5000, Act.HAPPY));
         schedule.setWeather(Weather.RAIN);
         long ms = 0;
         for (; ms < 2 * 60_000L; ms += 50) assert schedule.cueAt(ms).isRest() : "nothing to be happy about at " + ms;
         schedule.setWeather(Weather.SNOW);
-        assert new HashSet<>(acts(schedule, ms, 1)).equals(Collections.singleton(Trick.HAPPY)) : "happy once it snows";
+        assert new HashSet<>(acts(schedule, ms, 1)).equals(Collections.singleton(Act.HAPPY)) : "happy once it snows";
     }
 
     static void theUsualShowLeavesOutWhatNeedsMusic() {
-        Set<Trick> played = new HashSet<>(acts(schedule(10, program(5000, Trick.DANCE_PARTY, Trick.DANCE, Trick.WINK)), 0, 30));
-        assert played.equals(EnumSet.of(Trick.DANCE, Trick.WINK)) : "no dance party without music: " + played;
-        assert new HashSet<>(acts(schedule(10, program(5000, Trick.DANCE_PARTY)), 0, 10)).isEmpty() : "rests all along instead";
+        Set<Act> played = new HashSet<>(acts(schedule(10, program(5000, Act.DANCE_PARTY, Act.DANCE, Act.WINK)), 0, 30));
+        assert played.equals(EnumSet.of(Act.DANCE, Act.WINK)) : "no dance party without music: " + played;
+        assert new HashSet<>(acts(schedule(10, program(5000, Act.DANCE_PARTY)), 0, 10)).isEmpty() : "rests all along instead";
     }
 
     static void withMusicOnlyTheDancesPlay() {
-        ShowSchedule schedule = schedule(11, program(15_000, Trick.values()));
+        ShowSchedule schedule = schedule(11, program(15_000, Act.values()));
         schedule.setMusicPlaying(true);
         assert schedule.cueAt(0).dancesToMusic() : "the dances to music";
-        List<Trick> played = acts(schedule, 0, 10);
+        List<Act> played = acts(schedule, 0, 10);
         assert EnumSet.copyOf(played).equals(dances()) : "only the dances, all of them: " + played;
         for (int i = 1; i < played.size(); i++) assert played.get(i) != played.get(i - 1) : "they take turns: " + played;
     }
 
     static void withoutDancesMusicChangesNothing() {
-        ShowProgram program = program(5000, Trick.WINK, Trick.FLIP);
+        ShowProgram program = program(5000, Act.WINK, Act.FLIP);
         ShowSchedule music = schedule(14, program), silence = schedule(14, program);
         for (long ms = 0; ms < 5 * 60_000L; ms += 16) {
             // The music starts and stops now and then, which restarts no rest here.
             music.setMusicPlaying(ms / 20_000 % 2 == 0);
             ShowSchedule.Cue withMusic = music.cueAt(ms), without = silence.cueAt(ms);
-            assert withMusic.trick() == without.trick() && withMusic.intoMillis() == without.intoMillis()
+            assert withMusic.act() == without.act() && withMusic.intoMillis() == without.intoMillis()
                     && withMusic.lengthMillis() == without.lengthMillis() : "the same show at " + ms;
             assert !withMusic.dancesToMusic();
         }
     }
 
     static void theNightRestPlaysOnlyTheQuietActsThroughMusic() {
-        ShowSchedule schedule = schedule(15, program(15_000, Trick.values()));
+        ShowSchedule schedule = schedule(15, program(15_000, Act.values()));
         schedule.setNightRest(true);
         schedule.setMusicPlaying(true);
         assert !schedule.cueAt(0).dancesToMusic() : "the night rest goes before music";
-        Set<Trick> played = new HashSet<>(acts(schedule, 0, 4 * 60));
-        assert played.equals(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR)) : "only the quiet acts: " + played;
-        for (Trick trick : Trick.values()) assert trick.playsDuringNightRest() == (trick == Trick.YAWN || trick == Trick.SHOOTING_STAR) : trick;
+        Set<Act> played = new HashSet<>(acts(schedule, 0, 4 * 60));
+        assert played.equals(EnumSet.of(Act.YAWN, Act.SHOOTING_STAR)) : "only the quiet acts: " + played;
+        for (Act act : Act.values()) assert act.playsDuringNightRest() == (act == Act.YAWN || act == Act.SHOOTING_STAR) : act;
     }
 
     static void restsLastAsLongAsTheKindOfShowSays() {
@@ -291,7 +291,7 @@ public final class ShowScheduleTest {
 
     /** The rests of a show of every act are {@code expected} milliseconds, give or take 30%, and not all alike. */
     static void assertRests(long restMillis, boolean music, boolean nightRest, long expected, String what) {
-        ShowSchedule schedule = schedule(16, program(restMillis, Trick.values()));
+        ShowSchedule schedule = schedule(16, program(restMillis, Act.values()));
         schedule.setMusicPlaying(music);
         schedule.setNightRest(nightRest);
         List<Long> rests = rests(schedule, 0, (int) Math.max(10, expected * 20 / 60_000));
@@ -301,23 +301,23 @@ public final class ShowScheduleTest {
     }
 
     static void aRestStartsOverWhenTheKindOfShowChanges() {
-        ShowSchedule schedule = schedule(12, program(60_000, Trick.values()));
+        ShowSchedule schedule = schedule(12, program(60_000, Act.values()));
         for (long ms = 0; ms < 10_000; ms += 16) assert schedule.cueAt(ms).isRest() : "the first rest lasts 42 seconds or more";
         schedule.setMusicPlaying(true);
         ShowSchedule.Cue cue = schedule.cueAt(10_000);
         assert cue.isRest() && cue.intoMillis() == 0 && cue.lengthMillis() <= 15_000 * 13 / 10 : "a new rest a quarter as long: " + cue.lengthMillis();
         long first = nextActAt(schedule, 10_010);
-        assert schedule.cueAt(first).trick().musicRole().dances() : "a dance follows";
+        assert schedule.cueAt(first).act().musicRole().dances() : "a dance follows";
     }
 
     /**
      * The show mode changes in the very cue an act or a rest ends: the rest that follows is drawn once, from that end.
      */
     static void aShowModeChangeAsAnActEndsDrawsOneRest() {
-        ShowSchedule schedule = schedule(16, program(5000, Trick.WINK));
+        ShowSchedule schedule = schedule(16, program(5000, Act.WINK));
         long found = nextActAt(schedule, 0);
-        long end = found - schedule.cueAt(found).intoMillis() + Trick.WINK.durationMillis();
-        assert schedule.cueAt(end - 10).trick() == Trick.WINK;
+        long end = found - schedule.cueAt(found).intoMillis() + Act.WINK.durationMillis();
+        assert schedule.cueAt(end - 10).act() == Act.WINK;
         schedule.setNightRest(true);
         ShowSchedule.Cue cue = schedule.cueAt(end + 5);
         assert cue.isRest() && cue.intoMillis() == 5 : "the rest starts as the act ends: " + cue.intoMillis() + " ms into it";
@@ -325,7 +325,7 @@ public final class ShowScheduleTest {
         assert cue.lengthMillis() >= nightRest * (1 - ShowSchedule.REST_SPREAD) : "a rest of the night: " + cue.lengthMillis();
 
         // The same show with the change made a cue later: the rest, drawn once in either, lasts just as long.
-        ShowSchedule later = schedule(16, program(5000, Trick.WINK));
+        ShowSchedule later = schedule(16, program(5000, Act.WINK));
         nextActAt(later, 0);
         later.cueAt(end - 10);
         later.setNightRest(true);
@@ -333,7 +333,7 @@ public final class ShowScheduleTest {
         assert later.cueAt(end + 5).lengthMillis() == cue.lengthMillis() : "one draw, the same rest";
 
         // A rest ends as the night rest begins, and the wink may not play at night: the next rest, drawn once, follows on.
-        ShowSchedule resting = schedule(16, program(5000, Trick.WINK));
+        ShowSchedule resting = schedule(16, program(5000, Act.WINK));
         long restEnds = resting.cueAt(0).lengthMillis();
         assert resting.cueAt(restEnds - 10).isRest();
         resting.setNightRest(true);
@@ -342,18 +342,18 @@ public final class ShowScheduleTest {
     }
 
     static void anActPlaysToItsEndWhenTheKindOfShowChanges() {
-        ShowSchedule schedule = schedule(13, program(5000, Trick.DANCE_PARTY, Trick.WINK));
+        ShowSchedule schedule = schedule(13, program(5000, Act.DANCE_PARTY, Act.WINK));
         schedule.setMusicPlaying(true);
         long started = nextActAt(schedule, 0);
-        long length = Trick.DANCE_PARTY.durationMillis();
-        assert schedule.cueAt(started).trick() == Trick.DANCE_PARTY;
+        long length = Act.DANCE_PARTY.durationMillis();
+        assert schedule.cueAt(started).act() == Act.DANCE_PARTY;
         schedule.setMusicPlaying(false);
         for (long ms = started + 16; ms < started + length; ms += 16) {
             ShowSchedule.Cue cue = schedule.cueAt(ms);
-            assert cue.trick() == Trick.DANCE_PARTY && cue.lengthMillis() == length : "the dance plays to its end: " + ms;
+            assert cue.act() == Act.DANCE_PARTY && cue.lengthMillis() == length : "the dance plays to its end: " + ms;
         }
         assert schedule.cueAt(started + length).isRest() : "and ends on time";
-        assert new HashSet<>(acts(schedule, started + length, 5)).equals(EnumSet.of(Trick.WINK)) : "then no dance party without music";
+        assert new HashSet<>(acts(schedule, started + length, 5)).equals(EnumSet.of(Act.WINK)) : "then no dance party without music";
     }
 
     static void startsAsleepAtNightAndAwakeByDay() {
@@ -385,22 +385,22 @@ public final class ShowScheduleTest {
     }
 
     static void dozesAtTheEdgesOfAnActAtNight() {
-        ShowSchedule night = schedule(22, program(15_000, Trick.YAWN));
+        ShowSchedule night = schedule(22, program(15_000, Act.YAWN));
         night.setNightRest(true);
         assertActPhases(night, nextActAt(night, 0), true);
-        ShowSchedule day = schedule(22, program(5000, Trick.CHAT));
+        ShowSchedule day = schedule(22, program(5000, Act.CHAT));
         assertActPhases(day, nextActAt(day, 0), false);
     }
 
     /** Through the act that starts at {@code startMs}: its own phase, dozing at its edges if {@code dozingAtTheEdges}. */
     static void assertActPhases(ShowSchedule schedule, long startMs, boolean dozingAtTheEdges) {
-        Trick trick = schedule.cueAt(startMs).trick();
-        for (long ms = startMs; ms < startMs + trick.durationMillis(); ms += 10) {
+        Act act = schedule.cueAt(startMs).act();
+        for (long ms = startMs; ms < startMs + act.durationMillis(); ms += 10) {
             ShowSchedule.Cue cue = schedule.cueAt(ms);
             long into = cue.intoMillis();
             boolean edge = into < NightRest.DOZE_MS || cue.lengthMillis() - into < NightRest.DOZE_MS;
-            Phase expected = dozingAtTheEdges && edge ? Phase.DOZING : trick.act().phaseAt(into);
-            assert cue.trick() == trick && cue.phase() == expected : trick + " at " + into + ": " + cue.phase();
+            Phase expected = dozingAtTheEdges && edge ? Phase.DOZING : act.choreography().phaseAt(into);
+            assert cue.act() == act && cue.phase() == expected : act + " at " + into + ": " + cue.phase();
             assert cue.intoMorningHopMillis() < 0 : "no hop during an act";
         }
     }
@@ -427,14 +427,14 @@ public final class ShowScheduleTest {
     }
 
     static void countsAChangeFromTheEndOfAnAct() {
-        ShowSchedule schedule = schedule(24, program(15_000, Trick.YAWN));
+        ShowSchedule schedule = schedule(24, program(15_000, Act.YAWN));
         schedule.setNightRest(true);
-        long start = nextActAt(schedule, 0), end = start + Trick.YAWN.durationMillis();
+        long start = nextActAt(schedule, 0), end = start + Act.YAWN.durationMillis();
         schedule.cueAt(start + 2000);
         schedule.setNightRest(false);
         for (long ms = start + 2000; ms < end; ms += 10) {
             ShowSchedule.Cue cue = schedule.cueAt(ms);
-            assert cue.trick() == Trick.YAWN && cue.phase() == Trick.YAWN.act().phaseAt(cue.intoMillis()) : "the act plays on awake: " + ms;
+            assert cue.act() == Act.YAWN && cue.phase() == Act.YAWN.choreography().phaseAt(cue.intoMillis()) : "the act plays on awake: " + ms;
         }
         assert schedule.cueAt(end).phase() == Phase.DOZING && schedule.cueAt(end + NightRest.DOZE_MS).phase() == Phase.IDLE
                 : "the doze counts from the act's end";
@@ -444,11 +444,11 @@ public final class ShowScheduleTest {
     /** A change undone while an act plays on drops its doze and hop: after the act the house simply rests on. */
     static void dropsAChangeUndoneDuringAnAct() {
         // NightRest drops an earlier change's doze with it, which only holds while every act outlasts a doze and a hop.
-        for (Trick trick : Trick.values()) {
-            assert trick.durationMillis() > NightRest.DOZE_MS + Hop.DURATION_MS : trick + " outlasts a doze and a hop";
+        for (Act act : Act.values()) {
+            assert act.durationMillis() > NightRest.DOZE_MS + Hop.DURATION_MS : act + " outlasts a doze and a hop";
         }
-        ShowSchedule schedule = schedule(25, program(5000, Trick.WINK));
-        long start = nextActAt(schedule, 0), end = start + Trick.WINK.durationMillis();
+        ShowSchedule schedule = schedule(25, program(5000, Act.WINK));
+        long start = nextActAt(schedule, 0), end = start + Act.WINK.durationMillis();
         schedule.setNightRest(true);
         schedule.cueAt(start + 500);
         schedule.setNightRest(false);
@@ -464,10 +464,10 @@ public final class ShowScheduleTest {
      * that earlier doze long over.
      */
     static void keepsTheNightWhenAMorningIsUndoneDuringAnAct() {
-        ShowSchedule schedule = schedule(26, program(15_000, Trick.YAWN));
+        ShowSchedule schedule = schedule(26, program(15_000, Act.YAWN));
         schedule.cueAt(0);
         schedule.setNightRest(true);
-        long start = nextActAt(schedule, 16), end = start + Trick.YAWN.durationMillis();
+        long start = nextActAt(schedule, 16), end = start + Act.YAWN.durationMillis();
         schedule.setNightRest(false);
         schedule.cueAt(start + 1500);
         schedule.setNightRest(true);

@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 /** Looks straight at you, winks with one eye, leans in a little and sends a few hearts up. */
-final class WinkAct implements Act {
+final class WinkAct implements Choreography {
     static final long DURATION_MS = 3200;
     static final long WINK_AT_MS = 700;
     static final long WINK_HOLD_MS = 900;

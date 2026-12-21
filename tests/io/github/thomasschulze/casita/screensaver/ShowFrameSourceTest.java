@@ -6,7 +6,7 @@ import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SunPosition;
-import io.github.thomasschulze.casita.animation.Trick;
+import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.Weather;
 import io.github.thomasschulze.casita.screensaver.SurroundingsTest.Told;
 import java.util.HashMap;
@@ -42,11 +42,11 @@ public final class ShowFrameSourceTest {
 
     static void appliesChangedSettingsAtOnce() {
         Map<String, Object> onlyFlips = new HashMap<>();
-        for (Trick act : Trick.values()) onlyFlips.put(act.settingsKey(), false);
-        onlyFlips.put(Trick.FLIP.settingsKey(), true);
+        for (Act act : Act.values()) onlyFlips.put(act.settingsKey(), false);
+        onlyFlips.put(Act.FLIP.settingsKey(), true);
         onlyFlips.put(ShowSettings.PAUSE_KEY, 5);
         Map<String, Object> none = new HashMap<>(onlyFlips);
-        none.put(Trick.FLIP.settingsKey(), false);
+        none.put(Act.FLIP.settingsKey(), false);
 
         ShowSettings[] settings = {ShowSettings.from(onlyFlips)};
         ShowFrameSource frames = new ShowFrameSource(() -> settings[0], told("above_horizon").surroundings, () -> NOON, new ShowAnimator(new Random(3)));
@@ -54,14 +54,14 @@ public final class ShowFrameSourceTest {
         long ms = 0;
         for (; ms < 60_000; ms += 16) {
             ShowFrame frame = frames.frameAt(ms);
-            assert !frame.trick().isPresent() || frame.trick().get() == Trick.FLIP : frame.trick();
-            if (frame.trick().isPresent()) flips++;
+            assert !frame.act().isPresent() || frame.act().get() == Act.FLIP : frame.act();
+            if (frame.act().isPresent()) flips++;
         }
         assert flips > 0 : "flips with a short rest";
         settings[0] = ShowSettings.from(none);
         // A flip under way ends; after it the house only rests.
-        for (long end = ms + Trick.FLIP.durationMillis(); ms < end; ms += 16) frames.frameAt(ms);
-        for (long end = ms + 60_000; ms < end; ms += 16) assert !frames.frameAt(ms).trick().isPresent();
+        for (long end = ms + Act.FLIP.durationMillis(); ms < end; ms += 16) frames.frameAt(ms);
+        for (long end = ms + 60_000; ms < end; ms += 16) assert !frames.frameAt(ms).act().isPresent();
     }
 
     static void showsTheWeatherAsItChanges() {
@@ -111,26 +111,26 @@ public final class ShowFrameSourceTest {
     static void dancesWhileTheMusicPlays() {
         Told told = told("above_horizon");
         ShowFrameSource frames = noonFrames(told, 6);
-        java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
+        java.util.Set<Act> played = java.util.EnumSet.noneOf(Act.class);
         long ms = 0;
-        for (; ms < 20 * 60_000L; ms += 50) frames.frameAt(ms).trick().ifPresent(played::add);
-        assert !played.contains(Trick.DANCE_PARTY) && played.size() > 5 : "no dance party without music: " + played;
+        for (; ms < 20 * 60_000L; ms += 50) frames.frameAt(ms).act().ifPresent(played::add);
+        assert !played.contains(Act.DANCE_PARTY) && played.size() > 5 : "no dance party without music: " + played;
         told.music("playing");
         // Whatever act was under way ends first.
         for (long end = ms + 20_000; ms < end; ms += 50) frames.frameAt(ms);
         played.clear();
-        for (long end = ms + 5 * 60_000L; ms < end; ms += 50) frames.frameAt(ms).trick().ifPresent(played::add);
-        java.util.Set<Trick> dances = java.util.EnumSet.noneOf(Trick.class);
-        for (Trick trick : Trick.values()) if (trick.musicRole().dances()) dances.add(trick);
+        for (long end = ms + 5 * 60_000L; ms < end; ms += 50) frames.frameAt(ms).act().ifPresent(played::add);
+        java.util.Set<Act> dances = java.util.EnumSet.noneOf(Act.class);
+        for (Act act : Act.values()) if (act.musicRole().dances()) dances.add(act);
         assert played.equals(dances) : "with music only the dances: " + played;
     }
 
     /** The share of frames in which the house sleeps, over {@code minutes} from {@code fromMs}, and the acts played. */
-    static float sleeping(ShowFrameSource frames, long fromMs, int minutes, java.util.Set<Trick> played) {
+    static float sleeping(ShowFrameSource frames, long fromMs, int minutes, java.util.Set<Act> played) {
         int asleep = 0, all = 0;
         for (long ms = fromMs; ms < fromMs + minutes * 60_000L; ms += 50, all++) {
             ShowFrame frame = frames.frameAt(ms);
-            frame.trick().ifPresent(played::add);
+            frame.act().ifPresent(played::add);
             if (frame.pose().sleepiness() > 0.9f && frame.pose().eyeOpenness() < 0.05f) asleep++;
         }
         return asleep / (float) all;
@@ -142,10 +142,10 @@ public final class ShowFrameSourceTest {
         Told told = told("below_horizon");
         told.weather("clear-night");
         ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), told.surroundings, () -> minute[0], new ShowAnimator(new Random(5)));
-        java.util.Set<Trick> played = java.util.EnumSet.noneOf(Trick.class);
+        java.util.Set<Act> played = java.util.EnumSet.noneOf(Act.class);
         float night = sleeping(frames, 0, 30, played);
         assert night > 0.8f : "at 23 o'clock it mostly sleeps: " + night;
-        for (Trick trick : played) assert trick.playsDuringNightRest() : "only quiet acts at night: " + played;
+        for (Act act : played) assert act.playsDuringNightRest() : "only quiet acts at night: " + played;
         assert !played.isEmpty() : "but it wakes for one now and then";
 
         minute[0] = 3 * 60;

@@ -62,19 +62,19 @@ public final class ShowAnimatorTest {
     static void theFrameCarriesTheCuesActSunAndClock() {
         assert new ShowAnimator(new Random(5)).frameAt(0).sun() == SunPosition.TYPICAL_NIGHT : "the night's sun at first";
         ShowAnimator animator = new ShowAnimator(new Random(5));
-        animator.setProgram(new ShowProgram(EnumSet.of(Trick.WINK), 5000));
+        animator.setProgram(new ShowProgram(EnumSet.of(Act.WINK), 5000));
         SunPosition dawn = SunPosition.rising(-6), noon = SunPosition.setting(40);
         animator.setSun(dawn);
         long at = 0;
         ShowFrame frame;
-        while (!(frame = animator.frameAt(at)).trick().isPresent()) at += 16;
-        assert frame.trick().get() == Trick.WINK && Math.abs(frame.seconds() - at / 1000f) < 1e-3f : "the act and the show's clock: " + frame.seconds();
+        while (!(frame = animator.frameAt(at)).act().isPresent()) at += 16;
+        assert frame.act().get() == Act.WINK && Math.abs(frame.seconds() - at / 1000f) < 1e-3f : "the act and the show's clock: " + frame.seconds();
         assert frame.sun().equals(dawn) && frame.daylight() == Daylight.NIGHT : "the sun as shown: " + frame.sun();
         animator.setSun(noon);
         ShowFrame soon = animator.frameAt(at + 500);
         assert soon.sun().elevation() > dawn.elevation() && soon.sun().elevation() < noon.elevation() : "the sun on its way: " + soon.sun();
         ShowFrame later = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1000);
-        assert !later.trick().isPresent() && later.seconds() == 0 : "after a long gap the show and its clock start over with a rest";
+        assert !later.act().isPresent() && later.seconds() == 0 : "after a long gap the show and its clock start over with a rest";
         assert later.sun().equals(noon) && later.daylight() == Daylight.DAY : "the sun stands where it should: " + later.sun();
         ShowFrame next = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1016);
         assert Math.abs(next.seconds() - 0.016f) < 1e-4f : "then the clock runs on";
@@ -82,18 +82,18 @@ public final class ShowAnimatorTest {
 
     static void theFrameCarriesTheMoonInPausesAndActs() {
         ShowAnimator animator = new ShowAnimator(new Random(5));
-        animator.setProgram(new ShowProgram(EnumSet.of(Trick.WINK), 5000));
+        animator.setProgram(new ShowProgram(EnumSet.of(Act.WINK), 5000));
         assert animator.frameAt(0).moon() == MoonPhase.WANING_CRESCENT : "a waning crescent at first";
         MoonPhase first = MoonPhase.at(100), south = first.fromSouth();
         animator.setMoon(first);
         long at = 16;
         ShowFrame frame = animator.frameAt(at);
-        assert !frame.trick().isPresent() && frame.moon() == first : "from the next frame on, in a pause";
-        while (!(frame = animator.frameAt(at)).trick().isPresent()) at += 16;
+        assert !frame.act().isPresent() && frame.moon() == first : "from the next frame on, in a pause";
+        while (!(frame = animator.frameAt(at)).act().isPresent()) at += 16;
         assert frame.moon() == first : "in an act";
         animator.setMoon(south);
         frame = animator.frameAt(at + 16);
-        assert frame.trick().isPresent() && frame.moon() == south : "at once, without a glide";
+        assert frame.act().isPresent() && frame.moon() == south : "at once, without a glide";
         assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().moon() == MoonPhase.WANING_CRESCENT : "a frame built for a moment too";
     }
 
@@ -123,24 +123,24 @@ public final class ShowAnimatorTest {
     }
 
     static void theStagePlaysAnyActOnItsOwn() {
-        for (Trick trick : Trick.values()) {
-            ActStage stage = new ActStage(trick, new Random(2), 16);
-            List<ShowFrame> act = stage.act();
-            for (ShowFrame frame : act) assert frame.trick().get() == trick : trick + " alone: " + frame.trick();
-            assert Math.abs(act.size() * 16 - trick.durationMillis()) <= 16 : trick + " all of it: " + act.size() + " frames";
-            assert stage.act() == act : "asked again, the same act";
-            Weather weather = act.get(0).weather();
-            assert weather == (trick == Trick.HAPPY ? Weather.SUNNY : trick == Trick.SAD ? Weather.RAIN : Weather.UNKNOWN)
-                    : trick + " in the first weather it suits: " + weather;
+        for (Act act : Act.values()) {
+            ActStage stage = new ActStage(act, new Random(2), 16);
+            List<ShowFrame> frames = stage.actFrames();
+            for (ShowFrame frame : frames) assert frame.act().get() == act : act + " alone: " + frame.act();
+            assert Math.abs(frames.size() * 16 - act.durationMillis()) <= 16 : act + " all of it: " + frames.size() + " frames";
+            assert stage.actFrames() == frames : "asked again, the same act";
+            Weather weather = frames.get(0).weather();
+            assert weather == (act == Act.HAPPY ? Weather.SUNNY : act == Act.SAD ? Weather.RAIN : Weather.UNKNOWN)
+                    : act + " in the first weather it suits: " + weather;
             List<ShowFrame> rest = stage.restAfter(1000);
-            assert !rest.isEmpty() : trick + " then a rest";
-            for (ShowFrame frame : rest) assert !frame.trick().isPresent() : trick + " the rest is a rest: " + frame.trick();
+            assert !rest.isEmpty() : act + " then a rest";
+            for (ShowFrame frame : rest) assert !frame.act().isPresent() : act + " the rest is a rest: " + frame.act();
         }
-        ActStage byDay = new ActStage(Trick.SHOOTING_STAR, new Random(2), 16);
+        ActStage byDay = new ActStage(Act.SHOOTING_STAR, new Random(2), 16);
         byDay.animator().setSun(SunPosition.TYPICAL_DAY);
         boolean failed = false;
         try {
-            byDay.act();
+            byDay.actFrames();
         } catch (IllegalStateException expected) {
             failed = true;
         }
@@ -148,9 +148,9 @@ public final class ShowAnimatorTest {
     }
 
     /** Plays one act on its own and returns its frames and one second of rest after it, the music stopped (see {@link ActStage}). */
-    static List<ShowFrame> play(Trick trick) {
-        ActStage stage = new ActStage(trick, new Random(6), 16);
-        List<ShowFrame> frames = new ArrayList<>(stage.act());
+    static List<ShowFrame> play(Act act) {
+        ActStage stage = new ActStage(act, new Random(6), 16);
+        List<ShowFrame> frames = new ArrayList<>(stage.actFrames());
         frames.addAll(stage.restAfter(1000));
         return frames;
     }
@@ -204,34 +204,34 @@ public final class ShowAnimatorTest {
      * but PHASE_ACCENTS, which the house's own phases show and the smoother eases).
      */
     static void everyActStartsAndEndsAtRest() {
-        for (Trick trick : Trick.values()) {
-            Act act = trick.act();
+        for (Act act : Act.values()) {
+            Choreography choreography = act.choreography();
             Pose.Builder start = Pose.NEUTRAL.toBuilder(), end = Pose.NEUTRAL.toBuilder();
-            act.shape(0, start);
-            act.shape(act.durationMillis(), end);
+            choreography.shape(0, start);
+            choreography.shape(choreography.durationMillis(), end);
             for (Pose shaped : new Pose[] {start.build(), end.build()}) {
                 float turn = shaped.tilt() % 360;
-                assert Math.abs(turn) < 0.5f && Math.abs(shaped.offsetX()) < 0.005f && Math.abs(shaped.offsetY()) < 0.005f : trick + " " + turn;
-                assert Math.abs(shaped.drawnScaleX() - 1) < 0.005f && Math.abs(shaped.drawnScaleY() - 1) < 0.005f : trick;
-                assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f && shaped.lashes() < 0.01f : trick;
-                for (Accent accent : accents(shaped)) assert !accent.showing() : trick + " " + accent;
-                assert !shaped.skateboard().showing() : trick + " " + shaped.skateboard();
-                assert !shaped.legs().showing() : trick + " " + shaped.legs();
+                assert Math.abs(turn) < 0.5f && Math.abs(shaped.offsetX()) < 0.005f && Math.abs(shaped.offsetY()) < 0.005f : act + " " + turn;
+                assert Math.abs(shaped.drawnScaleX() - 1) < 0.005f && Math.abs(shaped.drawnScaleY() - 1) < 0.005f : act;
+                assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f && shaped.lashes() < 0.01f : act;
+                for (Accent accent : accents(shaped)) assert !accent.showing() : act + " " + accent;
+                assert !shaped.skateboard().showing() : act + " " + shaped.skateboard();
+                assert !shaped.legs().showing() : act + " " + shaped.legs();
             }
-            assert act.phaseAt(act.durationMillis() - 1) == Phase.IDLE : trick + " ends awake";
-            for (ShowFrame frame : play(trick)) {
-                assert finite(frame.pose()) : trick;
-                assert trick == Trick.MINI_CASITA || frame.pose().lashes() == 0 : trick + " keeps its everyday face";
+            assert choreography.phaseAt(choreography.durationMillis() - 1) == Phase.IDLE : act + " ends awake";
+            for (ShowFrame frame : play(act)) {
+                assert finite(frame.pose()) : act;
+                assert act == Act.MINI_CASITA || frame.pose().lashes() == 0 : act + " keeps its everyday face";
             }
-            List<ShowFrame> frames = play(trick);
+            List<ShowFrame> frames = play(act);
             Pose last = frames.get(frames.size() - 1).pose();
-            assert Math.abs(last.offsetY()) < 0.01f && Math.abs(last.tilt()) < 3 : trick + " settles: " + last.tilt();
+            assert Math.abs(last.offsetY()) < 0.01f && Math.abs(last.tilt()) < 3 : act + " settles: " + last.tilt();
             assert !frames.get(frames.size() - 1).hasShootingStar();
         }
     }
 
     static void flipTurnsAFullCircleAboutTheMiddle() {
-        Act flip = Trick.FLIP.act();
+        Choreography flip = Act.FLIP.choreography();
         float most = 0;
         for (long ms = 0; ms <= flip.durationMillis(); ms += 10) {
             Pose.Builder builder = Pose.NEUTRAL.toBuilder();
@@ -249,7 +249,7 @@ public final class ShowAnimatorTest {
     }
 
     static void chatListensThinksAndTalks() {
-        Act chat = Trick.CHAT.act();
+        Choreography chat = Act.CHAT.choreography();
         List<Phase> phases = new ArrayList<>();
         for (long ms = 0; ms < chat.durationMillis(); ms += 50) {
             Phase phase = chat.phaseAt(ms);
@@ -260,13 +260,13 @@ public final class ShowAnimatorTest {
         for (long ms = ChatAct.THINK_UNTIL_MS; ms < ChatAct.SPEAK_UNTIL_MS; ms += 10) loudest = Math.max(loudest, chat.levelAt(ms));
         assert loudest > 0.5f : "it talks: " + loudest;
         boolean opened = false;
-        for (ShowFrame frame : play(Trick.CHAT)) opened |= frame.pose().mouth() == MouthShape.OPEN && frame.pose().mouthOpenness() > 0.4f;
+        for (ShowFrame frame : play(Act.CHAT)) opened |= frame.pose().mouth() == MouthShape.OPEN && frame.pose().mouthOpenness() > 0.4f;
         assert opened : "the mouth moves";
     }
 
     /** A mouth that twitches a little, again and again, does not look like talking. */
     static void chatOpensItsMouthForWholeSyllablesUntilTheLast() {
-        List<ShowFrame> frames = play(Trick.CHAT);
+        List<ShowFrame> frames = play(Act.CHAT);
         int syllables = 0;
         float before = 0, last = 0;
         for (int i = 0; i < frames.size(); i++) {
@@ -285,7 +285,7 @@ public final class ShowAnimatorTest {
 
     static void napSleepsDozesAndWakesWithAHop() {
         boolean slept = false, rose = false;
-        for (ShowFrame frame : play(Trick.NAP)) {
+        for (ShowFrame frame : play(Act.NAP)) {
             slept |= frame.pose().sleepiness() > 0.9f && frame.pose().snore().visibility() > 0.5f;
             rose |= frame.pose().offsetY() < -0.08f;
         }
@@ -293,7 +293,7 @@ public final class ShowAnimatorTest {
     }
 
     static void shootingStarCrossesAndTheEyesFollow() {
-        List<ShowFrame> frames = play(Trick.SHOOTING_STAR);
+        List<ShowFrame> frames = play(Act.SHOOTING_STAR);
         float first = Float.NaN, lastSeen = Float.NaN, lookStart = 0, lookEnd = 0;
         for (ShowFrame frame : frames) {
             if (!frame.hasShootingStar()) continue;
@@ -310,11 +310,11 @@ public final class ShowAnimatorTest {
 
     /** The body bends after the star as well, a little behind the eyes, and is bent the whole way to the other side by the wish. */
     static void theBodyBendsAfterTheShootingStar() {
-        float last = SCurveTest.turnAt(shaped(Trick.SHOOTING_STAR, ShootingStarAct.STAR_FROM_MS), 1);
+        float last = SCurveTest.turnAt(shaped(Act.SHOOTING_STAR, ShootingStarAct.STAR_FROM_MS), 1);
         assert Math.abs(last - 10) < 1e-3f : "bent toward where the star comes from: " + last;
         long eyesPassTheMiddle = 0, bodyPassesTheMiddle = 0;
         for (long ms = ShootingStarAct.STAR_FROM_MS; ms <= ShootingStarAct.WISH_FROM_MS; ms += 10) {
-            Pose pose = shaped(Trick.SHOOTING_STAR, ms);
+            Pose pose = shaped(Act.SHOOTING_STAR, ms);
             float top = SCurveTest.turnAt(pose, 1);
             assert top <= last + 1e-4f : "it only ever turns with the star, at " + ms;
             if (eyesPassTheMiddle == 0 && pose.lookX() <= 0) eyesPassTheMiddle = ms;
@@ -328,7 +328,7 @@ public final class ShowAnimatorTest {
 
     static void winkShutsOneEyeAndSendsHearts() {
         float wink = 0, hearts = 0;
-        for (ShowFrame frame : play(Trick.WINK)) {
+        for (ShowFrame frame : play(Act.WINK)) {
             wink = Math.max(wink, frame.pose().wink());
             hearts = Math.max(hearts, frame.pose().hearts().visibility());
         }
@@ -337,7 +337,7 @@ public final class ShowAnimatorTest {
 
     static void danceSendsNotes() {
         float notes = 0, lean = 0;
-        for (ShowFrame frame : play(Trick.DANCE)) {
+        for (ShowFrame frame : play(Act.DANCE)) {
             notes = Math.max(notes, frame.pose().notes().visibility());
             lean = Math.max(lean, Math.abs(frame.pose().tilt() + frame.pose().bend()));
         }
@@ -347,13 +347,13 @@ public final class ShowAnimatorTest {
     static void wowGaspsWithBigEyesAndSparkles() {
         float eyes = 0, sparkles = 0, hop = 0;
         boolean oh = false, smiled = false;
-        for (ShowFrame frame : play(Trick.WOW)) {
+        for (ShowFrame frame : play(Act.WOW)) {
             Pose pose = frame.pose();
             eyes = Math.max(eyes, pose.eyeSize());
             sparkles = Math.max(sparkles, pose.sparkles().visibility());
             hop = Math.min(hop, pose.offsetY());
             oh |= pose.mouth() == MouthShape.OPEN && pose.mouthWidth() < 0.6f && pose.mouthOpenness() > 0.7f && pose.sparkles().showing();
-            smiled |= frame.trick().isPresent() && pose.mouth() == MouthShape.SMILE && pose.eyeSmile() > 0.5f;
+            smiled |= frame.act().isPresent() && pose.mouth() == MouthShape.SMILE && pose.eyeSmile() > 0.5f;
         }
         assert eyes > 1.45f && sparkles > 0.9f && oh : "huge eyes, a round open mouth, sparkles: " + eyes + ", " + sparkles;
         assert hop < -0.08f : "a little hop: " + hop;
@@ -366,11 +366,11 @@ public final class ShowAnimatorTest {
         Pose.Builder gasping = new Pose.Builder();
         new WowAct().shape(WowAct.GASP_AT_MS + 150, gasping);
         assert gasping.bend() < -8 && gasping.tilt() < -1 : "then the gasp whips its top back: " + gasping.bend() + ", " + gasping.tilt();
-        assert Trick.WOW.settingsKey().equals("actWow") && !Trick.WOW.playsDuringNightRest();
+        assert Act.WOW.settingsKey().equals("actWow") && !Act.WOW.playsDuringNightRest();
     }
 
     static void kickflipRidesAndFlipsTheBoard() {
-        Act kickflip = Trick.KICKFLIP.act();
+        Choreography kickflip = Act.KICKFLIP.choreography();
         float mostRoll = 0, mostRide = 0, mostAcross = 0, mostSparkles = 0;
         boolean stood = false, watched = false;
         for (long ms = 0; ms <= kickflip.durationMillis(); ms += 10) {
@@ -403,11 +403,11 @@ public final class ShowAnimatorTest {
         assert mostRide > 0.15f && mostAcross > 0.15f : "rolls to the right, then across to the left: " + mostRide + ", " + mostAcross;
         assert watched : "watches the board flip with big eyes";
         assert mostSparkles > 0.9f : "and glints when it lands";
-        assert Trick.KICKFLIP.settingsKey().equals("actKickflip") && !Trick.KICKFLIP.playsDuringNightRest() && !Trick.KICKFLIP.needsNightSky();
+        assert Act.KICKFLIP.settingsKey().equals("actKickflip") && !Act.KICKFLIP.playsDuringNightRest() && !Act.KICKFLIP.needsNightSky();
     }
 
     static void ollieLeapsWithTheBoardUnderItsFeet() {
-        Act ollie = Trick.OLLIE.act();
+        Choreography ollie = Act.OLLIE.choreography();
         float mostNoseUp = 0, mostLeap = 0, mostRide = 0, mostAcross = 0, mostWink = 0;
         boolean stood = false, lookedUp = false;
         for (long ms = 0; ms <= ollie.durationMillis(); ms += 10) {
@@ -443,11 +443,11 @@ public final class ShowAnimatorTest {
         assert mostRide > 0.13f && mostAcross > 0.13f : "rolls to the left, then across to the right: " + mostRide + ", " + mostAcross;
         assert lookedUp : "looks up with big eyes while it leaps";
         assert mostWink > 0.95f : "and winks when it has landed";
-        assert Trick.OLLIE.settingsKey().equals("actOllie") && !Trick.OLLIE.playsDuringNightRest() && !Trick.OLLIE.needsNightSky();
+        assert Act.OLLIE.settingsKey().equals("actOllie") && !Act.OLLIE.playsDuringNightRest() && !Act.OLLIE.needsNightSky();
     }
 
     static void dancePartyDancesEveryMoveOfItsRoutine() {
-        Act party = Trick.DANCE_PARTY.act();
+        Choreography party = Act.DANCE_PARTY.choreography();
         assert party.durationMillis() == 8 * 2000 && DancePartyAct.ROUTINE.size() == 8 : "eight moves of four beats at 120 a minute";
         assert EnumSet.copyOf(DancePartyAct.ROUTINE).equals(EnumSet.allOf(DanceMove.class)) : "every move once";
         assert DancePartyAct.ROUTINE.get(DancePartyAct.ROUTINE.size() - 1) == DanceMove.FINALE : "the finale comes last";
@@ -486,11 +486,11 @@ public final class ShowAnimatorTest {
             assert seen.get(move)[8] > 0.99f : "notes rise all along: " + move;
             if (move != DanceMove.FINALE) assert seen.get(move)[6] < 0.01f && seen.get(move)[7] < 0.01f : "only the finale sparkles and winks: " + move;
         }
-        assert Trick.DANCE_PARTY.settingsKey().equals("actDanceParty") && Trick.DANCE_PARTY.musicRole() == MusicRole.DANCE_ONLY_TO_MUSIC;
-        assert !Trick.DANCE_PARTY.playsDuringNightRest() && !Trick.DANCE_PARTY.needsNightSky();
-        for (Trick trick : Trick.values()) {
-            assert trick.musicRole().needsMusic() == (trick == Trick.DANCE_PARTY) : trick;
-            assert trick.musicRole().dances() == (trick == Trick.DANCE || trick == Trick.DANCE_PARTY || trick == Trick.MOONWALK) : trick;
+        assert Act.DANCE_PARTY.settingsKey().equals("actDanceParty") && Act.DANCE_PARTY.musicRole() == MusicRole.DANCE_ONLY_TO_MUSIC;
+        assert !Act.DANCE_PARTY.playsDuringNightRest() && !Act.DANCE_PARTY.needsNightSky();
+        for (Act act : Act.values()) {
+            assert act.musicRole().needsMusic() == (act == Act.DANCE_PARTY) : act;
+            assert act.musicRole().dances() == (act == Act.DANCE || act == Act.DANCE_PARTY || act == Act.MOONWALK) : act;
         }
     }
 
@@ -500,7 +500,7 @@ public final class ShowAnimatorTest {
      * it spins at either end and ends up on the tips of both shoes.
      */
     static void moonwalkGlidesBackAndForthOnItsToes() {
-        Act moonwalk = Trick.MOONWALK.act();
+        Choreography moonwalk = Act.MOONWALK.choreography();
         float mostLeft = 0, mostRight = 0, highestToeStand = 0;
         boolean alwaysBackwards = true, plantedStaysPut = true, oneFlatOneOnItsToe = false;
         Pose previous = null;
@@ -537,14 +537,14 @@ public final class ShowAnimatorTest {
         assert oneFlatOneOnItsToe : "one shoe flat, the other up on its toe";
         assert highestToeStand > 0.99f : "ends up on the tips of both shoes";
         boolean facedLeft = false, spunNarrow = false;
-        for (ShowFrame frame : play(Trick.MOONWALK)) {
+        for (ShowFrame frame : play(Act.MOONWALK)) {
             facedLeft |= frame.pose().legs().facing() < -0.99f;
             spunNarrow |= Math.abs(frame.pose().drawnScaleX()) < 0.2f;
             assert frame.pose().notes().visibility() < 0.01f || frame.pose().legs().visibility() > 0 : "notes only while it dances";
         }
         assert facedLeft && spunNarrow : "turns round with a spin to glide back";
-        assert Trick.MOONWALK.settingsKey().equals("actMoonwalk") && Trick.MOONWALK.musicRole() == MusicRole.DANCE;
-        assert !Trick.MOONWALK.playsDuringNightRest() && !Trick.MOONWALK.needsNightSky();
+        assert Act.MOONWALK.settingsKey().equals("actMoonwalk") && Act.MOONWALK.musicRole() == MusicRole.DANCE;
+        assert !Act.MOONWALK.playsDuringNightRest() && !Act.MOONWALK.needsNightSky();
     }
 
     /** The dance party's moonwalk stands on the same legs and steps, and no other move grows legs. */
@@ -584,10 +584,10 @@ public final class ShowAnimatorTest {
         }
     }
 
-    /** {@code trick} alone, {@code ms} into it, on a house at rest. */
-    static Pose shaped(Trick trick, long ms) {
+    /** {@code act} alone, {@code ms} into it, on a house at rest. */
+    static Pose shaped(Act act, long ms) {
         Pose.Builder pose = new Pose.Builder();
-        trick.act().shape(ms, pose);
+        act.choreography().shape(ms, pose);
         return pose.build();
     }
 
@@ -599,13 +599,13 @@ public final class ShowAnimatorTest {
         float mostInPauses = 0;
         for (int seed = 0; seed < 12; seed++) {
             ShowAnimator animator = new ShowAnimator(new Random(seed));
-            animator.setProgram(new ShowProgram(EnumSet.of(Trick.HAPPY), 5000));
+            animator.setProgram(new ShowProgram(EnumSet.of(Act.HAPPY), 5000));
             animator.setWeather(Weather.SNOW);
             int intoAct = 0;
             for (long ms = 0; ms < 40_000; ms += 16) {
                 ShowFrame frame = animator.frameAt(ms);
                 float lean = Math.abs(frame.pose().tilt());
-                intoAct = frame.trick().isPresent() ? intoAct + 16 : 0;
+                intoAct = frame.act().isPresent() ? intoAct + 16 : 0;
                 if (intoAct == 0) mostInPauses = Math.max(mostInPauses, lean);
                 if (intoAct > 500) assert lean < 0.01f : "upright " + intoAct + " ms into the act, seed " + seed + ": " + lean;
             }
@@ -614,12 +614,12 @@ public final class ShowAnimatorTest {
     }
 
     static void happyGrinsAndHopsForJoy() {
-        long length = Trick.HAPPY.durationMillis();
+        long length = Act.HAPPY.durationMillis();
         assert length == 6500 : length;
         List<Long> hops = new ArrayList<>();
         boolean up = false;
         for (long ms = 0; ms <= length; ms += 10) {
-            Pose pose = shaped(Trick.HAPPY, ms);
+            Pose pose = shaped(Act.HAPPY, ms);
             boolean grinning = pose.mouth() == MouthShape.OPEN;
             assert grinning || pose.mouth() == MouthShape.SMILE : "a grin or its smile at " + ms + ": " + pose.mouth();
             assert grinning == (pose.eyeSmile() >= 0.5f) : "the mouth turns half way in and half way out, at " + ms + ": " + pose.eyeSmile();
@@ -635,20 +635,20 @@ public final class ShowAnimatorTest {
         assert hops.size() == 2 : "two hops: " + hops;
         long takeOff = (long) (Hop.TAKE_OFF * Hop.DURATION_MS);
         assert Math.abs(hops.get(0) - 1200 - takeOff) <= 10 && Math.abs(hops.get(1) - 3800 - takeOff) <= 10 : "at 1.2 and 3.8 s: " + hops;
-        assert shaped(Trick.HAPPY, 1200 + (long) (Hop.APEX * Hop.DURATION_MS)).offsetY() < -0.13f : "full hops";
-        assert Trick.HAPPY.settingsKey().equals("actHappy") && Trick.HAPPY.act().mood() == Mood.HAPPY && Trick.HAPPY.musicRole() == MusicRole.NOT_A_DANCE;
-        assert !Trick.HAPPY.playsDuringNightRest() && !Trick.HAPPY.needsNightSky();
+        assert shaped(Act.HAPPY, 1200 + (long) (Hop.APEX * Hop.DURATION_MS)).offsetY() < -0.13f : "full hops";
+        assert Act.HAPPY.settingsKey().equals("actHappy") && Act.HAPPY.choreography().mood() == Mood.HAPPY && Act.HAPPY.musicRole() == MusicRole.NOT_A_DANCE;
+        assert !Act.HAPPY.playsDuringNightRest() && !Act.HAPPY.needsNightSky();
     }
 
-    /** {@code trick} from its first frame to its last, in {@code weather}, in the show of {@code seed}. */
-    static List<ShowFrame> playIn(Weather weather, Trick trick, long seed) {
-        ActStage stage = new ActStage(trick, new Random(seed), 16);
+    /** {@code act} from its first frame to its last, in {@code weather}, in the show of {@code seed}. */
+    static List<ShowFrame> playIn(Weather weather, Act act, long seed) {
+        ActStage stage = new ActStage(act, new Random(seed), 16);
         stage.animator().setWeather(weather);
-        return stage.act();
+        return stage.actFrames();
     }
 
     static void happyWatchesTheFlakesInSnowOnly() {
-        List<ShowFrame> snow = playIn(Weather.SNOW, Trick.HAPPY, 6), sun = playIn(Weather.SUNNY, Trick.HAPPY, 6);
+        List<ShowFrame> snow = playIn(Weather.SNOW, Act.HAPPY, 6), sun = playIn(Weather.SUNNY, Act.HAPPY, 6);
         float leftmost = 1, rightmost = -1, highestInTheSun = 0;
         for (int i = 0; i < snow.size(); i++) {
             Pose pose = snow.get(i).pose();
@@ -665,21 +665,21 @@ public final class ShowAnimatorTest {
         }
         assert rightmost - leftmost > 0.6f : "following them from side to side: " + leftmost + ", " + rightmost;
         assert highestInTheSun > -0.3f : "the sun does not make it look up: " + highestInTheSun;
-        for (Trick trick : Trick.values()) {
-            for (long ms = 0; ms < trick.durationMillis(); ms += 50) {
-                assert trick == Trick.HAPPY || trick.act().flakeGazeAt(ms) == 0 : trick + " looks where it wants";
+        for (Act act : Act.values()) {
+            for (long ms = 0; ms < act.durationMillis(); ms += 50) {
+                assert act == Act.HAPPY || act.choreography().flakeGazeAt(ms) == 0 : act + " looks where it wants";
             }
         }
-        assert Trick.HAPPY.act().flakeGazeAt(0) == 0 && Trick.HAPPY.act().flakeGazeAt(6500) == 0;
+        assert Act.HAPPY.choreography().flakeGazeAt(0) == 0 && Act.HAPPY.choreography().flakeGazeAt(6500) == 0;
     }
 
     static void sadSagsAndShedsATear() {
-        long length = Trick.SAD.durationMillis();
+        long length = Act.SAD.durationMillis();
         assert length == 7000 : length;
         long firstTear = -1, lastTear = -1;
         float cycle = 0;
         for (long ms = 0; ms <= length; ms += 10) {
-            Pose pose = shaped(Trick.SAD, ms);
+            Pose pose = shaped(Act.SAD, ms);
             boolean frowning = pose.mouth() == MouthShape.FROWN;
             assert frowning || pose.mouth() == MouthShape.SMILE : "a frown or its smile at " + ms + ": " + pose.mouth();
             assert frowning == (ms >= 500 && ms <= length - 600) : "the mouth turns half way in and half way out, at " + ms;
@@ -697,8 +697,8 @@ public final class ShowAnimatorTest {
             cycle = pose.tear().cycle();
         }
         assert firstTear == 2000 && lastTear == 4590 && cycle > 0.99f : "the tear from 2.0 to 4.6 s: " + firstTear + " to " + lastTear + ", " + cycle;
-        assert Trick.SAD.settingsKey().equals("actSad") && Trick.SAD.act().mood() == Mood.SAD && Trick.SAD.musicRole() == MusicRole.NOT_A_DANCE;
-        assert !Trick.SAD.playsDuringNightRest() && !Trick.SAD.needsNightSky();
+        assert Act.SAD.settingsKey().equals("actSad") && Act.SAD.choreography().mood() == Mood.SAD && Act.SAD.musicRole() == MusicRole.NOT_A_DANCE;
+        assert !Act.SAD.playsDuringNightRest() && !Act.SAD.needsNightSky();
     }
 
     /**
@@ -706,12 +706,12 @@ public final class ShowAnimatorTest {
      * down and glances back once more.
      */
     static void miniCasitaBatsItsLashesAndLooksBack() {
-        long length = Trick.MINI_CASITA.durationMillis();
+        long length = Act.MINI_CASITA.durationMillis();
         assert length == 6200 : length;
         int flutters = 0, glances = 0;
         boolean wasShut = false, wasBack = false;
         for (long ms = 0; ms <= length; ms += 10) {
-            Pose pose = shaped(Trick.MINI_CASITA, ms);
+            Pose pose = shaped(Act.MINI_CASITA, ms);
             boolean shut = pose.eyeOpenness() < 0.25f, back = pose.lookX() < -0.3f;
             if (ms >= 800 && ms <= 1130 || ms >= 1930 && ms <= 2680) {
                 assert pose.eyeOpenness() == 0 : "shut at " + ms + ": " + pose.eyeOpenness();
@@ -733,18 +733,18 @@ public final class ShowAnimatorTest {
         }
         assert flutters == 3 : "three quick blinks: " + flutters;
         assert glances == 1 : "one glance back at the end: " + glances;
-        Pose shy = shaped(Trick.MINI_CASITA, 5000);
+        Pose shy = shaped(Act.MINI_CASITA, 5000);
         assert shy.lookX() > 0.5f && shy.lookY() > 0.5f : "looks down and away: " + shy.lookX() + ", " + shy.lookY();
-        assert Trick.MINI_CASITA.settingsKey().equals("actMiniCasita") && Trick.MINI_CASITA.act().mood() == Mood.NEUTRAL;
-        assert Trick.MINI_CASITA.musicRole() == MusicRole.NOT_A_DANCE && !Trick.MINI_CASITA.playsDuringNightRest() && !Trick.MINI_CASITA.needsNightSky();
+        assert Act.MINI_CASITA.settingsKey().equals("actMiniCasita") && Act.MINI_CASITA.choreography().mood() == Mood.NEUTRAL;
+        assert Act.MINI_CASITA.musicRole() == MusicRole.NOT_A_DANCE && !Act.MINI_CASITA.playsDuringNightRest() && !Act.MINI_CASITA.needsNightSky();
     }
 
     /** In the show, where the idle house sways and breathes, the body rests while the eyes play, but breathes on. */
     static void miniCasitaHoldsItsBodyStillWhileItsEyesPlay() {
-        List<ShowFrame> act = play(Trick.MINI_CASITA);
+        List<ShowFrame> frames = play(Act.MINI_CASITA);
         float least = Float.MAX_VALUE, most = 0;
         for (int i = 1300 / 16; i <= 4500 / 16; i++) {
-            Pose pose = act.get(i).pose();
+            Pose pose = frames.get(i).pose();
             assert Math.abs(pose.bend() - 8) < 0.3f && Math.abs(pose.tilt() - 2) < 0.3f : "still at " + i * 16 + ": " + pose.bend() + ", " + pose.tilt();
             least = Math.min(least, pose.scaleY());
             most = Math.max(most, pose.scaleY());
@@ -755,23 +755,23 @@ public final class ShowAnimatorTest {
     /** Whenever the house's own blinks fall, the eyes look back wide open; at its ends the act leaves the lids alone. */
     static void miniCasitaKeepsItsOwnBlinksOutOfTheLashBat() {
         for (int seed = 0; seed < 40; seed++) {
-            List<ShowFrame> act = playIn(Weather.UNKNOWN, Trick.MINI_CASITA, seed);
-            for (int i = 0; i < act.size(); i++) {
+            List<ShowFrame> frames = playIn(Weather.UNKNOWN, Act.MINI_CASITA, seed);
+            for (int i = 0; i < frames.size(); i++) {
                 long ms = i * 16L;
                 // The first frame can be up to a step into the act, so stay a step inside each look.
                 if (ms < 1376 || ms > 1760 && ms < 2944 || ms > 3600) continue;
-                assert act.get(i).pose().eyeOpenness() == 1 : "open at " + ms + ", seed " + seed + ": " + act.get(i).pose().eyeOpenness();
+                assert frames.get(i).pose().eyeOpenness() == 1 : "open at " + ms + ", seed " + seed + ": " + frames.get(i).pose().eyeOpenness();
             }
         }
         for (long ms : new long[] {0, 500, 4700, 6200}) {
             Pose.Builder blinking = new Pose.Builder().eyeOpenness(0.3f);
-            Trick.MINI_CASITA.act().shape(ms, blinking);
+            Act.MINI_CASITA.choreography().shape(ms, blinking);
             assert Math.abs(blinking.build().eyeOpenness() - 0.3f) < 1e-5f : "its own lids at " + ms;
         }
     }
 
     static void nightRestStartingDuringMiniCasitaDozesOffSmoothly() {
-        List<ShowFrame> frames = playIntoNightRest(Trick.MINI_CASITA, Weather.UNKNOWN);
+        List<ShowFrame> frames = playIntoNightRest(Act.MINI_CASITA, Weather.UNKNOWN);
         Pose previous = null;
         for (int i = 0; i < frames.size(); i++) {
             Pose pose = frames.get(i).pose();
@@ -780,7 +780,7 @@ public final class ShowAnimatorTest {
                 assert Math.abs(pose.eyeOpenness() - previous.eyeOpenness()) < 0.35f && Math.abs(pose.lashes() - previous.lashes()) < 0.05f
                         && Math.abs(pose.bend() - previous.bend()) < 1 : "nothing jumps at " + into;
             }
-            if (into >= Trick.MINI_CASITA.durationMillis()) assert pose.lashes() == 0 : "no lashes on the sleeping house at " + into;
+            if (into >= Act.MINI_CASITA.durationMillis()) assert pose.lashes() == 0 : "no lashes on the sleeping house at " + into;
             previous = pose;
         }
         assert asleep(previous) : "then it sleeps";
@@ -788,10 +788,10 @@ public final class ShowAnimatorTest {
 
     /** The moods turn only a smile, so a house dozing off as its night begins keeps its sleepy mouth. */
     static void moodActsKeepAnotherMouth() {
-        for (Trick trick : new Trick[] {Trick.HAPPY, Trick.SAD}) {
+        for (Act act : new Act[] {Act.HAPPY, Act.SAD}) {
             Pose.Builder dozing = new Pose.Builder().mouth(MouthShape.SOFT_SMILE);
-            trick.act().shape(3000, dozing);
-            assert dozing.mouth() == MouthShape.SOFT_SMILE && dozing.mouthOpenness() == 0 : trick + " keeps it: " + dozing.mouth();
+            act.choreography().shape(3000, dozing);
+            assert dozing.mouth() == MouthShape.SOFT_SMILE && dozing.mouthOpenness() == 0 : act + " keeps it: " + dozing.mouth();
         }
     }
 
@@ -799,7 +799,7 @@ public final class ShowAnimatorTest {
         int flinches = 0;
         // Which moments of the act a flash meets depends on the show, so several shows.
         for (int seed = 0; seed < 5; seed++) {
-            for (ShowFrame frame : playIn(Weather.STORM, Trick.SAD, seed)) {
+            for (ShowFrame frame : playIn(Weather.STORM, Act.SAD, seed)) {
                 float since = Lightning.sinceStrikeAt(frame.seconds());
                 if (since < 0.1f || since >= 0.15f) continue;
                 assert frame.pose().eyeSize() > 1.2f : "wide eyes at the flash: " + frame.pose().eyeSize();
@@ -809,15 +809,15 @@ public final class ShowAnimatorTest {
         assert flinches > 0 : "lightning struck during the act";
     }
 
-    /** {@code trick} from its first frame until 5 seconds after its end, one every 16 ms, the night rest starting 3 seconds in. */
-    private static List<ShowFrame> playIntoNightRest(Trick trick, Weather weather) {
+    /** {@code act} from its first frame until 5 seconds after its end, one every 16 ms, the night rest starting 3 seconds in. */
+    private static List<ShowFrame> playIntoNightRest(Act act, Weather weather) {
         ShowAnimator animator = new ShowAnimator(new Random(4));
-        animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
+        animator.setProgram(new ShowProgram(EnumSet.of(act), 5000));
         animator.setWeather(weather);
         long start = 0;
-        while (!animator.frameAt(start).trick().isPresent()) start += 16;
+        while (!animator.frameAt(start).act().isPresent()) start += 16;
         List<ShowFrame> frames = new ArrayList<>();
-        for (long into = 0; into < trick.durationMillis() + 5000; into += 16) {
+        for (long into = 0; into < act.durationMillis() + 5000; into += 16) {
             if (into > 3000) animator.setNightRest(true);
             frames.add(animator.frameAt(start + into));
         }
@@ -825,17 +825,17 @@ public final class ShowAnimatorTest {
     }
 
     static void nightRestStartingDuringSadDozesOffWithoutATear() {
-        List<ShowFrame> frames = playIntoNightRest(Trick.SAD, Weather.RAIN);
+        List<ShowFrame> frames = playIntoNightRest(Act.SAD, Weather.RAIN);
         boolean cried = false;
         Pose previous = null;
         for (int i = 0; i < frames.size(); i++) {
             ShowFrame frame = frames.get(i);
             Pose pose = frame.pose();
             long into = i * 16L;
-            assert frame.trick().isPresent() == (into < Trick.SAD.durationMillis()) : "the act plays to its end: " + into;
+            assert frame.act().isPresent() == (into < Act.SAD.durationMillis()) : "the act plays to its end: " + into;
             cried |= pose.tear().showing();
             assert !(pose.sleepiness() > 0.1f && pose.tear().showing()) : "no tear on a sleepy house at " + into;
-            if (into > Trick.SAD.durationMillis() - NightRest.DOZE_MS) assert pose.mouth() == MouthShape.SOFT_SMILE : "dozing off at " + into + ": " + pose.mouth();
+            if (into > Act.SAD.durationMillis() - NightRest.DOZE_MS) assert pose.mouth() == MouthShape.SOFT_SMILE : "dozing off at " + into + ": " + pose.mouth();
             if (previous != null) {
                 assert Math.abs(pose.lookY() - previous.lookY()) < 0.2f && Math.abs(pose.eyeSize() - previous.eyeSize()) < 0.05f
                         && Math.abs(pose.scaleY() - previous.scaleY()) < 0.02f && Math.abs(pose.sleepiness() - previous.sleepiness()) < 0.25f
@@ -848,7 +848,7 @@ public final class ShowAnimatorTest {
     }
 
     static void withoutDancesMusicChangesNothing() {
-        ShowProgram program = new ShowProgram(EnumSet.of(Trick.WINK, Trick.FLIP), 5000);
+        ShowProgram program = new ShowProgram(EnumSet.of(Act.WINK, Act.FLIP), 5000);
         // The same show with and without music, frame for frame: no bopping.
         ShowAnimator music = new ShowAnimator(new Random(14)), silence = new ShowAnimator(new Random(14));
         music.setProgram(program);
@@ -863,11 +863,11 @@ public final class ShowAnimatorTest {
 
     static void theNightRestSleepsThroughTheMusic() {
         ShowAnimator animator = new ShowAnimator(new Random(15));
-        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Act.class), 15_000));
         animator.setNightRest(true);
         animator.setMusicPlaying(true);
         ShowAnimator silence = new ShowAnimator(new Random(15));
-        silence.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
+        silence.setProgram(new ShowProgram(EnumSet.allOf(Act.class), 15_000));
         silence.setNightRest(true);
         int sleeping = 0, frames = 0;
         for (long ms = 0; ms < 30 * 60_000L; ms += 50, frames++) {
@@ -894,19 +894,19 @@ public final class ShowAnimatorTest {
         assert bop.groove() < 0.05f : "out after two seconds: " + bop.groove();
 
         ShowAnimator animator = new ShowAnimator(new Random(16));
-        animator.setProgram(new ShowProgram(EnumSet.of(Trick.DANCE, Trick.DANCE_PARTY), 5000));
+        animator.setProgram(new ShowProgram(EnumSet.of(Act.DANCE, Act.DANCE_PARTY), 5000));
         animator.setMusicPlaying(true);
         ShowFrame previous = animator.frameAt(0);
         float steepest = 0, restTilt = 0;
         int edges = 0;
         for (long ms = 16; ms < 3 * 60_000L; ms += 16) {
             ShowFrame frame = animator.frameAt(ms);
-            boolean edge = frame.trick().isPresent() != previous.trick().isPresent();
+            boolean edge = frame.act().isPresent() != previous.act().isPresent();
             if (edge) edges++;
-            if (edge || !frame.trick().isPresent() && !previous.trick().isPresent()) {
+            if (edge || !frame.act().isPresent() && !previous.act().isPresent()) {
                 steepest = Math.max(steepest, Math.abs(frame.pose().tilt() - previous.pose().tilt()));
             }
-            if (!frame.trick().isPresent() && ms > 2000) restTilt = Math.max(restTilt, Math.abs(frame.pose().tilt()));
+            if (!frame.act().isPresent() && ms > 2000) restTilt = Math.max(restTilt, Math.abs(frame.pose().tilt()));
             previous = frame;
         }
         assert edges > 10 : "acts come and go: " + edges;
@@ -915,8 +915,8 @@ public final class ShowAnimatorTest {
     }
 
     static void ponderStrainsUntilTheBulbLights() {
-        List<ShowFrame> frames = play(Trick.PONDER);
-        long firstSteam = -1, firstSweat = -1, firstBulb = -1, length = Trick.PONDER.durationMillis();
+        List<ShowFrame> frames = play(Act.PONDER);
+        long firstSteam = -1, firstSweat = -1, firstBulb = -1, length = Act.PONDER.durationMillis();
         float squeezed = 1, squint = 1;
         boolean thought = false, grinned = false;
         for (int i = 0; i < frames.size(); i++) {
@@ -938,7 +938,7 @@ public final class ShowAnimatorTest {
         assert firstBulb > length * 0.7f && firstBulb < length : "the bulb near the end: " + firstBulb;
         assert squeezed < 0.95f && squint < 0.5f : "it presses and squints: " + squeezed + ", " + squint;
         assert grinned : "aha: wide eyes and a grin";
-        assert Trick.PONDER.act().phaseAt(0) == Phase.THINKING;
+        assert Act.PONDER.choreography().phaseAt(0) == Phase.THINKING;
         // Its own slow, heavy sway takes over from the thinking gesture's, in the bend as in the lean.
         for (long ms : new long[] {1000, 1500, 2000}) {
             Pose.Builder thinking = new Pose.Builder().tilt(1).bend(6);
@@ -953,7 +953,7 @@ public final class ShowAnimatorTest {
 
     static void atNightItMostlySleeps() {
         ShowAnimator animator = new ShowAnimator(new Random(9));
-        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), 15_000));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Act.class), 15_000));
         animator.setWeather(Weather.CLEAR_NIGHT);
         animator.setNightRest(true);
         int sleeping = 0, frames = 0, peeks = 0;
@@ -961,7 +961,7 @@ public final class ShowAnimatorTest {
         for (long ms = 0; ms < 30 * 60_000L; ms += 50, frames++) {
             ShowFrame frame = animator.frameAt(ms);
             if (asleep(frame.pose())) sleeping++;
-            boolean peeking = !frame.trick().isPresent() && frame.pose().eyeOpenness() > 0.3f && frame.pose().sleepiness() > 0.3f;
+            boolean peeking = !frame.act().isPresent() && frame.pose().eyeOpenness() > 0.3f && frame.pose().sleepiness() > 0.3f;
             if (peeking && !wasPeeking) peeks++;
             wasPeeking = peeking;
         }
@@ -970,23 +970,23 @@ public final class ShowAnimatorTest {
 
         // An act at night starts dozing: half grey, waking gently.
         ShowAnimator yawning = new ShowAnimator(new Random(9));
-        yawning.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN), 5000));
+        yawning.setProgram(new ShowProgram(EnumSet.of(Act.YAWN), 5000));
         yawning.setNightRest(true);
         long ms = 0;
         ShowFrame frame;
-        while (!(frame = yawning.frameAt(ms)).trick().isPresent()) ms += 16;
+        while (!(frame = yawning.frameAt(ms)).act().isPresent()) ms += 16;
         assert frame.pose().sleepiness() > 0.5f : "still sleepy as the act starts";
         ShowFrame middle = null;
-        for (long end = ms + Trick.YAWN.durationMillis() / 2; ms < end; ms += 16) middle = yawning.frameAt(ms);
+        for (long end = ms + Act.YAWN.durationMillis() / 2; ms < end; ms += 16) middle = yawning.frameAt(ms);
         assert middle.pose().sleepiness() < 0.1f && !middle.pose().snore().showing() : "awake for it";
-        while ((frame = yawning.frameAt(ms)).trick().isPresent()) ms += 16;
+        while ((frame = yawning.frameAt(ms)).act().isPresent()) ms += 16;
         for (long end = ms + 3000; ms < end; ms += 16) frame = yawning.frameAt(ms);
         assert asleep(frame.pose()) : "asleep again after it";
     }
 
     static void nightFallsAndDayBreaksSmoothly() {
         ShowAnimator animator = new ShowAnimator(new Random(2));
-        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
         long ms = 0;
         Pose previous = animator.frameAt(ms).pose();
         float steepest = 0, highest = 0;
@@ -1009,12 +1009,12 @@ public final class ShowAnimatorTest {
     static void nightFallingOrEndingDuringAnActCountsFromItsEnd() {
         // Night falls half way through a dance: the dance plays on, and only then the house dozes off.
         ShowAnimator dancing = new ShowAnimator(new Random(4));
-        dancing.setProgram(new ShowProgram(EnumSet.of(Trick.DANCE), 5000));
+        dancing.setProgram(new ShowProgram(EnumSet.of(Act.DANCE), 5000));
         long ms = 0;
-        while (!dancing.frameAt(ms).trick().isPresent()) ms += 16;
-        for (long end = ms + Trick.DANCE.durationMillis() / 2; ms < end; ms += 16) dancing.frameAt(ms);
+        while (!dancing.frameAt(ms).act().isPresent()) ms += 16;
+        for (long end = ms + Act.DANCE.durationMillis() / 2; ms < end; ms += 16) dancing.frameAt(ms);
         dancing.setNightRest(true);
-        while (dancing.frameAt(ms).trick().isPresent()) ms += 16;
+        while (dancing.frameAt(ms).act().isPresent()) ms += 16;
         long danceEnded = ms;
         boolean dozing = true;
         for (; ms < danceEnded + NightRest.DOZE_MS; ms += 16) dozing &= !asleep(dancing.frameAt(ms).pose());
@@ -1025,27 +1025,27 @@ public final class ShowAnimatorTest {
 
         // Day breaks half way through a yawn: the yawn plays on, then the house wakes with a hop.
         ShowAnimator yawning = new ShowAnimator(new Random(4));
-        yawning.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN), 5000));
+        yawning.setProgram(new ShowProgram(EnumSet.of(Act.YAWN), 5000));
         yawning.setNightRest(true);
         ms = 0;
-        while (!yawning.frameAt(ms).trick().isPresent()) ms += 16;
-        for (long end = ms + Trick.YAWN.durationMillis() / 2; ms < end; ms += 16) yawning.frameAt(ms);
+        while (!yawning.frameAt(ms).act().isPresent()) ms += 16;
+        for (long end = ms + Act.YAWN.durationMillis() / 2; ms < end; ms += 16) yawning.frameAt(ms);
         yawning.setNightRest(false);
-        while (yawning.frameAt(ms).trick().isPresent()) ms += 16;
+        while (yawning.frameAt(ms).act().isPresent()) ms += 16;
         float highest = 0;
         for (long end = ms + NightRest.DOZE_MS + Hop.DURATION_MS; ms < end; ms += 16) highest = Math.min(highest, yawning.frameAt(ms).pose().offsetY());
         assert highest < -0.08f : "wakes with a hop after the yawn: " + highest;
 
         // The night rest switched on and off again during a dance by day: after the dance no doze and no hop.
         ShowAnimator flipping = new ShowAnimator(new Random(4));
-        flipping.setProgram(new ShowProgram(EnumSet.of(Trick.DANCE), 5000));
+        flipping.setProgram(new ShowProgram(EnumSet.of(Act.DANCE), 5000));
         ms = 0;
-        while (!flipping.frameAt(ms).trick().isPresent()) ms += 16;
-        for (long end = ms + Trick.DANCE.durationMillis() / 3; ms < end; ms += 16) flipping.frameAt(ms);
+        while (!flipping.frameAt(ms).act().isPresent()) ms += 16;
+        for (long end = ms + Act.DANCE.durationMillis() / 3; ms < end; ms += 16) flipping.frameAt(ms);
         flipping.setNightRest(true);
-        for (long end = ms + Trick.DANCE.durationMillis() / 3; ms < end; ms += 16) flipping.frameAt(ms);
+        for (long end = ms + Act.DANCE.durationMillis() / 3; ms < end; ms += 16) flipping.frameAt(ms);
         flipping.setNightRest(false);
-        while (flipping.frameAt(ms).trick().isPresent()) ms += 16;
+        while (flipping.frameAt(ms).act().isPresent()) ms += 16;
         float sleepiest = 0;
         highest = 0;
         for (long end = ms + NightRest.DOZE_MS + Hop.DURATION_MS; ms < end; ms += 16) {
@@ -1074,7 +1074,7 @@ public final class ShowAnimatorTest {
         ShowAnimator a = new ShowAnimator(new Random(9)), b = new ShowAnimator(new Random(9));
         for (long ms = 0; ms < 90_000; ms += 33) {
             ShowFrame x = a.frameAt(ms), y = b.frameAt(ms);
-            assert x.trick().equals(y.trick()) && x.pose().tilt() == y.pose().tilt() && x.pose().eyeOpenness() == y.pose().eyeOpenness();
+            assert x.act().equals(y.act()) && x.pose().tilt() == y.pose().tilt() && x.pose().eyeOpenness() == y.pose().eyeOpenness();
         }
     }
 
@@ -1086,7 +1086,7 @@ public final class ShowAnimatorTest {
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(-1).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).moon(null).build(),
                 () -> new ShowFrame.Builder().build(),
-                () -> new ShowProgram(EnumSet.allOf(Trick.class), 0))) {
+                () -> new ShowProgram(EnumSet.allOf(Act.class), 0))) {
             try {
                 bad.run();
                 assert false : "refused";

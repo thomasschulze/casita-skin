@@ -6,7 +6,7 @@ import java.util.Optional;
 /**
  * The weather the screensaver shows, as Home Assistant's weather entities report it. The sky draws it by day and at
  * night (see {@link Daylight}) and the house feels it: rain makes it sad, sun and snow make it happy,
- * which it shows in an act now and then (see {@link Trick#suits}).
+ * which it shows in an act now and then (see {@link Act#suits}).
  */
 public enum Weather {
     /** No weather to show: none chosen, or its state is not known. The plain sky. */

@@ -5,7 +5,7 @@ package io.github.thomasschulze.casita.animation;
  * Sad about the rain: frowns, sags a little and droops to one side, looks down with small, tired eyes and sheds one tear
  * down that side. Plays only in weather that makes the house sad.
  */
-final class SadAct implements Act {
+final class SadAct implements Choreography {
     static final long DURATION_MS = 7000;
     /** How long the sadness takes to come and to go; it goes as fast as the house dozes off, should its night begin. */
     static final long IN_MS = 1000, OUT_MS = NightRest.DOZE_MS;

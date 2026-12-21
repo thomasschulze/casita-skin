@@ -2,40 +2,78 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * One of the screensaver's little performances. Over its length it tells the house's own animator which phase to
- * play, then shapes the resulting pose on top. The shaping eases in and out, so the act starts and ends with the
- * house at rest. Stateless: everything follows from how far into the act a frame is.
+ * The screensaver's acts: the one list of them, in the order the settings and the docs follow (ADR 0023). Each can be
+ * turned on or off in the settings, under its own key; the screensaver picks among those on.
  */
-interface Act {
-    long durationMillis();
+public enum Act {
+    /** Listens, thinks and talks, as in a voice turn. */
+    CHAT("actChat", new ChatAct()),
+    /** Falls asleep, dozes and wakes with a hop. */
+    NAP("actNap", new NapAct()),
+    /** Breathes in, sneezes and shakes it off. */
+    SNEEZE("actSneeze", new SneezeAct()),
+    /** Sways and bounces to the beat with music notes. */
+    DANCE("actDance", new DanceAct()),
+    /** Stretches with a big yawn. */
+    YAWN("actYawn", new YawnAct()),
+    /** Crouches, jumps a somersault and lands. */
+    FLIP("actFlip", new FlipAct()),
+    /** Winks and sends hearts. */
+    WINK("actWink", new WinkAct()),
+    /** Watches a shooting star cross the sky and makes a wish. */
+    SHOOTING_STAR("actShootingStar", new ShootingStarAct()),
+    /** Hiccups a few times. */
+    HICCUP("actHiccup", new HiccupAct()),
+    /** Gasps "wow" with huge eyes and a round mouth while glints burst around the roof. */
+    WOW("actWow", new WowAct()),
+    /** Thinks very hard, sweating and steaming, until a light bulb pops up: "Aha!". */
+    PONDER("actPonder", new PonderAct()),
+    /** Hops on a skateboard, rolls about and lands a kickflip. */
+    KICKFLIP("actKickflip", new KickflipAct()),
+    /** Hops on a skateboard, rolls about and leaps an ollie, the board stuck to its floor. */
+    OLLIE("actOllie", new OllieAct()),
+    /** Only while music plays: dances a whole routine of different moves, from a step touch and a spin to a jump finale. */
+    DANCE_PARTY("actDanceParty", new DancePartyAct()),
+    /** Grows little legs and moonwalks back and forth across the scene, spinning on its toes at either end. */
+    MOONWALK("actMoonwalk", new MoonwalkAct()),
+    /** Only in sun and snow: grins and hops for joy. */
+    HAPPY("actHappy", new HappyAct()),
+    /** Only in rain, storm, hail and sleet: frowns, sags and sheds a tear. */
+    SAD("actSad", new SadAct()),
+    /** Turns aside shyly, bats its long lashes and glances back at you. */
+    MINI_CASITA("actMiniCasita", new MiniCasitaAct());
 
-    /** The phase the house's animator plays {@code ms} into the act. Awake and content unless the act says more. */
-    default Phase phaseAt(long ms) { return Phase.IDLE; }
+    private final String settingsKey;
+    private final Choreography choreography;
 
-    /** The pretend voice level {@code ms} into the act, for listening and speaking. */
-    default float levelAt(long ms) { return 0; }
+    Act(String settingsKey, Choreography choreography) {
+        this.settingsKey = settingsKey;
+        this.choreography = choreography;
+    }
 
-    /** Shapes the animator's pose {@code ms} into the act. */
-    default void shape(long ms, Pose.Builder pose) {}
+    /** The key of the act's switch in the plugin's settings, as the manifest declares it. */
+    public String settingsKey() { return settingsKey; }
 
-    /** How far a shooting star has crossed the sky {@code ms} into the act, 0 to 1, or {@link ShowFrame#NO_SHOOTING_STAR}. */
-    default float shootingStarAt(long ms) { return ShowFrame.NO_SHOOTING_STAR; }
+    /** Whether the act needs the night sky, so the show leaves it out until the stars are out ({@link SunPosition#hasNightSky()}). */
+    public boolean needsNightSky() { return choreography.needsNightSky(); }
 
     /**
-     * How far the house's eyes follow the flakes {@code ms} into the act while it snows, 0 to 1 (see {@link
-     * WeatherOverlay}); 0 leaves them to the act.
+     * Whether the act plays during the night rest, being quiet: the house wakes gently for it and falls asleep again.
+     * Every other act waits for the morning.
      */
-    default float flakeGazeAt(long ms) { return 0; }
+    public boolean playsDuringNightRest() { return choreography.playsDuringNightRest(); }
 
-    /** The mood the act shows: it plays only in weather that brings that mood, or in any weather if it is neutral. */
-    default Mood mood() { return Mood.NEUTRAL; }
+    /**
+     * How the act goes with music: while music plays the show plays only the dances, if any are on, and an act that
+     * {@link MusicRole#needsMusic() needs music} it leaves out without.
+     */
+    public MusicRole musicRole() { return choreography.musicRole(); }
 
-    /** Whether the act needs the night sky, as one about a shooting star does; until the stars are out ({@link SunPosition#hasNightSky()}) it is not played. */
-    default boolean needsNightSky() { return false; }
+    /** Whether the act may play in {@code weather}: one that shows a mood only where the weather brings it, any other always. */
+    boolean suits(Weather weather) { return choreography.mood() == Mood.NEUTRAL || choreography.mood() == weather.mood(); }
 
-    /** Whether the act plays during the night rest, when the house mostly sleeps and wakes only for such quiet acts. */
-    default boolean playsDuringNightRest() { return false; }
+    /** How long the act takes. */
+    public long durationMillis() { return choreography.durationMillis(); }
 
-    /** How the act goes with music: whether it is a dance, and whether it plays only while music plays. */
-    default MusicRole musicRole() { return MusicRole.NOT_A_DANCE; }
+    Choreography choreography() { return choreography; }
 }

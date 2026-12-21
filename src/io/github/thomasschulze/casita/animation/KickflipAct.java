@@ -7,7 +7,7 @@ package io.github.thomasschulze.casita.animation;
  * it with big eyes. It lands squashed on the board, beams while glints burst around the roof, then hops off and the
  * board rolls away.
  */
-final class KickflipAct implements Act {
+final class KickflipAct implements Choreography {
     static final long DURATION_MS = 5400;
     /** Rolling to the right, across to the left and back to the middle. */
     static final long RIDE_MS = 1800;

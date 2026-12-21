@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.screensaver;
 
 import io.github.thomasschulze.casita.animation.ShowProgram;
-import io.github.thomasschulze.casita.animation.Trick;
+import io.github.thomasschulze.casita.animation.Act;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Map;
@@ -43,19 +43,19 @@ public final class ShowSettings {
     /**
      * From the settings map KS passes to {@code start} and {@code configure}. A missing or bad pause keeps the
      * default and one out of range is held to the range; an act is on unless its switch, under
-     * {@link Trick#settingsKey()}, is false. The night rest is on unless switched off; a missing or bad hour keeps
+     * {@link Act#settingsKey()}, is false. The night rest is on unless switched off; a missing or bad hour keeps
      * its default, and a fraction is rounded. The moon is seen from the north unless the switch for the south is true. No
      * map at all, {@code null}, gives {@link #DEFAULT}.
      */
     public static ShowSettings from(Map<String, Object> settings) {
         if (settings == null) return DEFAULT;
-        Set<Trick> tricks = EnumSet.noneOf(Trick.class);
-        for (Trick act : Trick.values()) {
-            if (!Boolean.FALSE.equals(settings.get(act.settingsKey()))) tricks.add(act);
+        Set<Act> acts = EnumSet.noneOf(Act.class);
+        for (Act act : Act.values()) {
+            if (!Boolean.FALSE.equals(settings.get(act.settingsKey()))) acts.add(act);
         }
         NightHours nightRest = Boolean.FALSE.equals(settings.get(NIGHT_REST_KEY)) ? NightHours.NONE
                 : NightHours.between(hour(settings.get(NIGHT_FROM_KEY), DEFAULT_NIGHT_FROM_HOUR), hour(settings.get(NIGHT_UNTIL_KEY), DEFAULT_NIGHT_UNTIL_HOUR));
-        return new ShowSettings(new ShowProgram(tricks, pauseSeconds(settings.get(PAUSE_KEY)) * 1000L), nightRest,
+        return new ShowSettings(new ShowProgram(acts, pauseSeconds(settings.get(PAUSE_KEY)) * 1000L), nightRest,
                 Boolean.TRUE.equals(settings.get(SOUTHERN_HEMISPHERE_KEY)));
     }
 

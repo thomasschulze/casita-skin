@@ -13,7 +13,7 @@ voice-driven swell and breath.
 
 ## Consequences
 
-- A new act that squashes uses `squashOrStretch`. `ActAreaTest` runs every `Trick` and fails on any change of area by
+- A new act that squashes uses `squashOrStretch`. `ActAreaTest` runs every `Act` and fails on any change of area by
   the squash.
 - Keeping the area makes a stretch slimmer than the old independent scales did. The amounts were trimmed (wow 7 %,
   yawn 8 %, ponder 6 %) so the widths stay close to before.

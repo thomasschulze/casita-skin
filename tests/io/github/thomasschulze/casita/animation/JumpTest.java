@@ -29,8 +29,8 @@ public final class JumpTest {
     static void everyJumpFallsAtOneRate() {
         fallsAtOneRate("the hop", JumpTest::hop);
         fallsAtOneRate("the somersault", JumpTest::somersault);
-        boardTrickFallsAtOneRate(Trick.KICKFLIP, KickflipAct.POP_AT_MS, KickflipAct.AIR_MS, KickflipAct.HOP_OFF_AT_MS);
-        boardTrickFallsAtOneRate(Trick.OLLIE, OllieAct.POP_AT_MS, OllieAct.AIR_MS, OllieAct.HOP_OFF_AT_MS);
+        boardTrickFallsAtOneRate(Act.KICKFLIP, KickflipAct.POP_AT_MS, KickflipAct.AIR_MS, KickflipAct.HOP_OFF_AT_MS);
+        boardTrickFallsAtOneRate(Act.OLLIE, OllieAct.POP_AT_MS, OllieAct.AIR_MS, OllieAct.HOP_OFF_AT_MS);
         fallsAtOneRate("the finale", JumpTest::finale);
     }
 
@@ -41,10 +41,10 @@ public final class JumpTest {
     }
 
     /** Onto the board, in the trick itself and off the board again. */
-    private static void boardTrickFallsAtOneRate(Trick trick, long popAtMs, long airMs, long hopOffAtMs) {
-        fallsAtOneRate(trick + " hopping on", share -> height(trick, SkateRide.HOP_ON_AT_MS, SkateRide.HOP_ON_MS, share));
-        fallsAtOneRate(trick + " in the air", share -> height(trick, popAtMs, airMs, share));
-        fallsAtOneRate(trick + " hopping off", share -> height(trick, hopOffAtMs, SkateRide.HOP_OFF_MS, share));
+    private static void boardTrickFallsAtOneRate(Act act, long popAtMs, long airMs, long hopOffAtMs) {
+        fallsAtOneRate(act + " hopping on", share -> height(act, SkateRide.HOP_ON_AT_MS, SkateRide.HOP_ON_MS, share));
+        fallsAtOneRate(act + " in the air", share -> height(act, popAtMs, airMs, share));
+        fallsAtOneRate(act + " hopping off", share -> height(act, hopOffAtMs, SkateRide.HOP_OFF_MS, share));
     }
 
     /** The speed changes by the same amount from step to step, within 5 %, all through the flight. */
@@ -67,7 +67,7 @@ public final class JumpTest {
 
     /** The somersault turns about its middle, so its middle is what flies. */
     private static float somersault(float share) {
-        Pose pose = ShowAnimatorTest.shaped(Trick.FLIP, FlipAct.TAKE_OFF_MS + (long) (share * FlipAct.AIR_MS));
+        Pose pose = ShowAnimatorTest.shaped(Act.FLIP, FlipAct.TAKE_OFF_MS + (long) (share * FlipAct.AIR_MS));
         float middle = Pose.MIDDLE_ABOVE_FLOOR * pose.drawnScaleY();
         return -pose.offsetY() + middle * (float) Math.cos(Math.toRadians(pose.tilt())) - middle;
     }
@@ -78,7 +78,7 @@ public final class JumpTest {
         return -pose.offsetY();
     }
 
-    private static float height(Trick trick, long fromMs, long airMs, float share) {
-        return -ShowAnimatorTest.shaped(trick, fromMs + Math.round(share * (double) airMs)).offsetY();
+    private static float height(Act act, long fromMs, long airMs, float share) {
+        return -ShowAnimatorTest.shaped(act, fromMs + Math.round(share * (double) airMs)).offsetY();
     }
 }

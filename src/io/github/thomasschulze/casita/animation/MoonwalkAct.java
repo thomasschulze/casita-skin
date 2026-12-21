@@ -8,7 +8,7 @@ package io.github.thomasschulze.casita.animation;
  * right facing left, spins again and glides back to the middle. There it rises onto the tips of both shoes, eyes shut
  * with a round "ooh", and settles back onto its floor as the legs tuck away.
  */
-final class MoonwalkAct implements Act {
+final class MoonwalkAct implements Choreography {
     /** How long the legs take to come out, and to tuck away at the end. */
     static final long LEGS_OUT_MS = 500, LEGS_IN_MS = 600;
     /** The toe stand at the end, after a breath: up on the tips of both shoes and down again. */

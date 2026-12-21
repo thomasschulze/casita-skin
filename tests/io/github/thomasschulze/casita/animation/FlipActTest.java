@@ -43,7 +43,7 @@ public final class FlipActTest {
     static void shrinksOnlyAsFarAsItIsTurned() {
         float smallest = 1;
         for (long ms = 0; ms < FLIP.durationMillis(); ms += 5) {
-            Pose pose = ShowAnimatorTest.shaped(Trick.FLIP, ms);
+            Pose pose = ShowAnimatorTest.shaped(Act.FLIP, ms);
             float upright = Math.min(Math.abs(pose.tilt()), Math.abs(360 - pose.tilt()));
             if (ms <= FlipAct.TAKE_OFF_MS + FlipAct.AIR_MS / 10 || ms >= TOUCH_DOWN_MS - FlipAct.AIR_MS / 10) {
                 assert pose.size() == 1 : "upright at its own size at " + ms + ": " + pose.size();
@@ -65,6 +65,6 @@ public final class FlipActTest {
 
     /** The squash or stretch at {@code ms}, with the deliberate shrink in the air taken out: negative is squashed flat. */
     private static float squash(long ms) {
-        return ShowAnimatorTest.shaped(Trick.FLIP, ms).squash();
+        return ShowAnimatorTest.shaped(Act.FLIP, ms).squash();
     }
 }

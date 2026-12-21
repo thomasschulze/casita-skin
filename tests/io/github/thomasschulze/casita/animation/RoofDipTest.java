@@ -56,8 +56,8 @@ public class RoofDipTest {
         RoofDip dip = new RoofDip();
         long touchDown = FlipAct.TAKE_OFF_MS + FlipAct.AIR_MS;
         float deepestInTheAir = 0, deepestLanding = 0;
-        for (long ms = 0; ms < Trick.FLIP.durationMillis(); ms += 16) {
-            Pose.Builder pose = ShowAnimatorTest.shaped(Trick.FLIP, ms).toBuilder();
+        for (long ms = 0; ms < Act.FLIP.durationMillis(); ms += 16) {
+            Pose.Builder pose = ShowAnimatorTest.shaped(Act.FLIP, ms).toBuilder();
             dip.apply(ms, pose);
             if (ms > FlipAct.TAKE_OFF_MS + 200 && ms < touchDown) deepestInTheAir = Math.max(deepestInTheAir, Math.abs(pose.roofDip()));
             else if (ms >= touchDown) deepestLanding = Math.max(deepestLanding, pose.roofDip());
