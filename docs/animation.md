@@ -18,9 +18,10 @@ checked, are in [research/animation-principles.md](research/animation-principles
 4. In the screensaver, the **act** shapes the pose after that, then the **weather** makes it flinch at
    lightning or, as far as the act lets it, follow the snowflakes with its eyes (`WeatherOverlay`, ADR 0015), then it bops to
    music (`MusicBop`).
-5. The renderer adds the **roof drag**, a spring on the roof's tip driven by the finished pose (follow-through). It then
-   bends the outline along the spine, bows the walls by the squash, and carries the face and the accents on the body
-   along the bend (ADR 0006, ADR 0007).
+5. The animator adds the **roof drag** (`RoofDrag`) last, a spring on the roof's tip driven by the finished pose
+   (follow-through).
+6. The renderer draws the pose: it puts the roof's tip where the drag has it, bends the outline along the spine, bows the
+   walls by the squash, and carries the face and the accents on the body along the bend (ADR 0006, ADR 0007).
 
 ## Principle by principle
 
