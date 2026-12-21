@@ -19,7 +19,8 @@ light that fills it, in daylight the blue of the sky (see `docs/research/shading
   `SkyLight` sets the exposure to 1 by day, 0.6 by night, blended through twilight, times 1 − 0.18 × the weather's
   overcast, and back to 1 at a flash; the fill is the top of the sky, white at a flash.
 - **What takes it.** The body, the legs (shaded from the tinted color) and the accents drawn in the body's color: the
-  sound waves, thought bubbles, "z" and music notes. The face stays off-white, so it reads the same in any light, and
+  sound waves, thought bubbles and "z" (the music notes too until they turned black, as blue ones hardly showed on the day
+  sky). The face stays off-white, so it reads the same in any light, and
   the socks, shoes and accents with colors of their own keep them. With soft light off nothing is tinted.
 
 ## Consequences

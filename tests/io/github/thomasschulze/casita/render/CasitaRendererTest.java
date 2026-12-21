@@ -162,7 +162,8 @@ public final class CasitaRendererTest {
 
         Recorder music = new Recorder();
         renderer.draw(music, Pose.NEUTRAL.toBuilder().notes(1, 0.3f).build(), style, 0, 0, 10);
-        assert music.count("oval") == 2 + 3 && music.count("line") == 3 * 2 : "three notes, each a head, a stem and a flag";
+        assert music.count("oval") == 2 + 2 * 3 && music.count("line") == 2 * 3 * 2 : "three notes, each a head, a stem and a flag over their rim";
+        assert inColor(music, "oval", CasitaStyle.NOTE_RIM) + inColor(music, "oval", CasitaStyle.NOTE_COLOR) == 6 : "black in a grey rim, whatever the house's color: " + music.calls;
 
         Recorder love = new Recorder();
         renderer.draw(love, Pose.NEUTRAL.toBuilder().hearts(1, 0.3f).build(), style, 0, 0, 10);
