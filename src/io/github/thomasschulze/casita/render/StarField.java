@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 import java.util.Random;
 
 /**
@@ -54,7 +55,7 @@ final class StarField {
     /** The share of the far stars that keep to the band. */
     private static final float IN_BAND = 0.68f;
     /** The band's light: clouds of it along the track, their radius as a share of the width, how flat they are and how strong. */
-    private static final int BAND_CLOUDS = 10, PLACE_SALT = 1, SIZE_SALT = 2, LIGHT_SALT = 27;
+    private static final int BAND_CLOUDS = 10;
     private static final float CLOUD_RADIUS = 0.17f, CLOUD_FLATNESS = 0.6f, CLOUD_OPACITY = 0.13f;
 
     /** Where the haze over the horizon starts, as a share of the way down, and how much it takes at the horizon. */
@@ -138,10 +139,10 @@ final class StarField {
         painter.save();
         painter.scale(1, CLOUD_FLATNESS);
         for (int i = 0; i < BAND_CLOUDS; i++) {
-            float along = (i + 0.5f * Easing.noise(i, PLACE_SALT)) / BAND_CLOUDS;
-            float x = Depth.FAR.across(along, seconds) * width, r = CLOUD_RADIUS * width * (0.75f + 0.5f * Easing.noise(i, SIZE_SALT));
+            float along = (i + 0.5f * Easing.noise(i, Salt.BAND_CLOUD_PLACE)) / BAND_CLOUDS;
+            float x = Depth.FAR.across(along, seconds) * width, r = CLOUD_RADIUS * width * (0.75f + 0.5f * Easing.noise(i, Salt.BAND_CLOUD_SIZE));
             if (x < -r || x > width + r) continue;
-            painter.fillGlow(x, bandY(along) * height / CLOUD_FLATNESS, r, Colors.fade(NightPalette.MILKY_BAND, CLOUD_OPACITY * (0.6f + 0.4f * Easing.noise(i, LIGHT_SALT)) * starlight));
+            painter.fillGlow(x, bandY(along) * height / CLOUD_FLATNESS, r, Colors.fade(NightPalette.MILKY_BAND, CLOUD_OPACITY * (0.6f + 0.4f * Easing.noise(i, Salt.BAND_CLOUD_LIGHT)) * starlight));
         }
         painter.restore();
     }

@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * The shape of one lightning strike on one screen, grown from the strike's number: a jagged trunk down from the clouds,
@@ -17,8 +18,6 @@ final class BoltShape {
     private static final float WIDTH = 0.0115f, BRANCH_WIDTH = 0.0062f, HALO = 2.3f;
     /** How far the corners stand out to either side, as a share of the length. */
     private static final float JAG = 0.085f;
-    private static final int SIDE_SALT = 11, PLACE_SALT = 12, JAG_SALT = 13, LEAN_SALT = 14, LENGTH_SALT = 15, FORK_SALT = 16;
-    private static final int ZIGZAG_SALT = 9, WANDER_SALT = 10;
 
     private final int strike;
     private final Screen screen;
@@ -30,20 +29,20 @@ final class BoltShape {
     BoltShape(int strike, Screen screen) {
         this.strike = strike;
         this.screen = screen;
-        float width = screen.width, height = screen.height, side = screen.side, place = noise(0, PLACE_SALT);
-        boolean left = noise(0, SIDE_SALT) < 0.5f;
+        float width = screen.width, height = screen.height, side = screen.side, place = noise(0, Salt.BOLT_PLACE);
+        boolean left = noise(0, Salt.BOLT_SIDE) < 0.5f;
         float x = (left ? 0.07f + 0.16f * place : 0.77f + 0.16f * place) * width, y = TOP * height;
         // It leans away from the house as often as toward it, but never in front of it.
-        float reach = Easing.mix(SHORTEST, LONGEST, noise(0, LENGTH_SALT)) * height, lean = (noise(0, LEAN_SALT) - 0.5f) * 0.12f * width;
+        float reach = Easing.mix(SHORTEST, LONGEST, noise(0, Salt.BOLT_LENGTH)) * height, lean = (noise(0, Salt.BOLT_LEAN) - 0.5f) * 0.12f * width;
         trunk = jagged(x, y, lean, reach, TRUNK, 100);
         core = tapered(trunk, WIDTH * side);
         halo = tapered(trunk, HALO * WIDTH * side);
         for (int i = 0; i < BRANCHES; i++) {
             // Forks in the trunk's upper two thirds, to alternating sides, the higher the longer.
             // One draw places the fork and sets the branch's length and steepness with it.
-            float fork = noise(i, FORK_SALT);
+            float fork = noise(i, Salt.BOLT_FORK);
             int at = 3 + (int) ((i + fork) * (TRUNK * 0.6f / BRANCHES));
-            float away = (i % 2 == 0 ? 1 : -1) * (noise(1, FORK_SALT) < 0.5f ? 1 : -1), length = (0.3f - 0.045f * i) * (0.7f + 0.6f * fork) * height;
+            float away = (i % 2 == 0 ? 1 : -1) * (noise(1, Salt.BOLT_FORK) < 0.5f ? 1 : -1), length = (0.3f - 0.045f * i) * (0.7f + 0.6f * fork) * height;
             float steep = 0.55f + 0.5f * fork;
             float[] branch = jagged(trunk[2 * at], trunk[2 * at + 1], away * length * (float) Math.cos(steep), length * (float) Math.sin(steep), BRANCH, 200 + 50 * i);
             branches[i] = tapered(branch, BRANCH_WIDTH * side);
@@ -64,16 +63,16 @@ final class BoltShape {
 
     private static int corner(float share) { return Math.round(share * (TRUNK - 1)); }
 
-    private float noise(int n, int salt) { return Easing.noise(strike * 61 + n, salt); }
+    private float noise(int n, Salt salt) { return Easing.noise(strike * 61 + n, salt); }
 
     /** A path from {@code x}, {@code y} by {@code dx}, {@code dy} in uneven steps that stand out to one side and the other in turn. */
     private float[] jagged(float x, float y, float dx, float dy, int corners, int seed) {
         float[] path = new float[2 * corners];
         for (int i = 0; i < corners; i++) {
-            float share = i == 0 || i == corners - 1 ? i / (corners - 1f) : (i + 0.8f * (noise(seed + i, JAG_SALT) - 0.5f)) / (corners - 1f);
+            float share = i == 0 || i == corners - 1 ? i / (corners - 1f) : (i + 0.8f * (noise(seed + i, Salt.BOLT_JAG) - 0.5f)) / (corners - 1f);
             // Small zigzags on one slow wander, so it runs like a river and not like a saw.
-            float jag = i == 0 ? 0 : JAG * (((i % 2 == 0 ? 0.24f : -0.24f) + 0.55f * (noise(seed + i, ZIGZAG_SALT) - 0.5f)) * 17 / (corners + 10f)
-                    + 0.75f * (float) Math.sin(3.1f * share + 6.28f * noise(seed, WANDER_SALT)) * share * (1.6f - share));
+            float jag = i == 0 ? 0 : JAG * (((i % 2 == 0 ? 0.24f : -0.24f) + 0.55f * (noise(seed + i, Salt.BOLT_ZIGZAG) - 0.5f)) * 17 / (corners + 10f)
+                    + 0.75f * (float) Math.sin(3.1f * share + 6.28f * noise(seed, Salt.BOLT_WANDER)) * share * (1.6f - share));
             path[2 * i] = x + dx * share - dy * jag;
             path[2 * i + 1] = y + dy * share + dx * jag;
         }

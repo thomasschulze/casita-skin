@@ -19,7 +19,7 @@ final class Beats {
      * from 0 to {@code jitterSeconds} after the slot starts, so beats are {@code slotSeconds} apart give or take
      * {@code jitterSeconds}. {@code salt} gives each kind of beat its own pattern.
      */
-    static float sinceBeat(float seconds, float slotSeconds, float jitterSeconds, int salt) {
+    static float sinceBeat(float seconds, float slotSeconds, float jitterSeconds, Salt salt) {
         int slot = slotAt(seconds, slotSeconds);
         return seconds - (slot * slotSeconds + jitterSeconds * Easing.noise(slot, salt));
     }

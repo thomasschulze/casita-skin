@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * Leaves and petals the wind carries across to the right: each rises and dips along arcs, racing down and lingering at the
@@ -10,7 +11,6 @@ import io.github.thomasschulze.casita.animation.Easing;
  */
 final class Leaves {
     private static final int BEHIND = 7, BEFORE = 2;
-    private static final int START_SALT = 91, LANE_SALT = 92, SIZE_SALT = 93, TUMBLE_SALT = 94;
     /** How long a leaf takes across, in seconds, for each of the screen's shorter sides. */
     private static final float SECONDS = 6.5f;
     /** A leaf's length, as a share of the screen's shorter side. */
@@ -31,12 +31,12 @@ final class Leaves {
         float width = screen.width, height = screen.height, side = screen.side;
         for (int k = 0; k < (near ? BEFORE : BEHIND); k++) {
             int i = layer.numbered(k);
-            float size = side * (near ? NEAR : Easing.mix(SMALLEST, LARGEST, Easing.noise(i, SIZE_SALT))), run = width + 4 * size;
+            float size = side * (near ? NEAR : Easing.mix(SMALLEST, LARGEST, Easing.noise(i, Salt.LEAF_SIZE))), run = width + 4 * size;
             // The larger, so the nearer, the faster.
-            double trips = Easing.noise(i, START_SALT) + k / (double) (near ? BEFORE : BEHIND) + seconds * size / (0.04 * SECONDS * run);
+            double trips = Easing.noise(i, Salt.LEAF_START) + k / (double) (near ? BEFORE : BEHIND) + seconds * size / (0.04 * SECONDS * run);
             int trip = (int) Math.floor(trips);
-            float along = (float) (trips - trip), lane = Easing.noise(7919 * i + trip, LANE_SALT);
-            float swing = 6.28f * (along * run / (0.42f * side) + Easing.noise(i, TUMBLE_SALT)), arc = side * (near ? NEAR_ARC : ARC);
+            float along = (float) (trips - trip), lane = Easing.noise(7919 * i + trip, Salt.LEAF_LANE);
+            float swing = 6.28f * (along * run / (0.42f * side) + Easing.noise(i, Salt.LEAF_TUMBLE)), arc = side * (near ? NEAR_ARC : ARC);
             float x = along * run - 2 * size + 0.45f * ARC * side * (float) Math.sin(swing), y = height * (near ? Easing.mix(NEAR_HIGHEST, NEAR_LOWEST, lane) : Easing.mix(HIGHEST, LOWEST, lane));
             float tumble = (float) Math.cos(0.5f * swing + 1.7f * seconds), broad = 0.22f + 0.78f * Math.abs(tumble);
             int kind = Math.floorMod(i, WeatherPalette.LEAVES.length);

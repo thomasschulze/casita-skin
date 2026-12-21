@@ -19,8 +19,6 @@ public final class SkyBodyMotion {
     static final float DRIFT_SECONDS = 47f;
     /** The weakest moment's swing, as a share of the full swing; each moment's strength lies between it and 1. */
     static final float WEAKEST_MOMENT = 0.6f;
-    /** The salts that give the moments' timing, direction and strength each a pattern of their own. */
-    private static final int TIMING_SALT = 17, DIRECTION_SALT = 18, STRENGTH_SALT = 19;
 
     private final float swing;
     private final float flare;
@@ -46,11 +44,11 @@ public final class SkyBodyMotion {
     /** The motion at {@code seconds} on the screensaver's clock. */
     static SkyBodyMotion at(float seconds) {
         float drift = DRIFT_SHARE * Easing.wave(seconds, DRIFT_SECONDS);
-        float since = Beats.sinceBeat(seconds, SLOT_SECONDS, JITTER_SECONDS, TIMING_SALT);
+        float since = Beats.sinceBeat(seconds, SLOT_SECONDS, JITTER_SECONDS, Salt.SKY_MOMENT_TIMING);
         if (since < 0 || since >= MOMENT_SECONDS) return new SkyBodyMotion(drift, 0);
         int slot = Beats.slotAt(seconds, SLOT_SECONDS);
-        float direction = Easing.noise(slot, DIRECTION_SALT) < 0.5f ? -1 : 1;
-        float strength = Easing.mix(WEAKEST_MOMENT, 1, Easing.noise(slot, STRENGTH_SALT));
+        float direction = Easing.noise(slot, Salt.SKY_MOMENT_DIRECTION) < 0.5f ? -1 : 1;
+        float strength = Easing.mix(WEAKEST_MOMENT, 1, Easing.noise(slot, Salt.SKY_MOMENT_STRENGTH));
         float in = Easing.bump(since / MOMENT_SECONDS);
         // To and fro, starting and ending at rest, while the drift gives way to it.
         float rock = direction * strength * Easing.wave(since, MOMENT_SECONDS) * in;

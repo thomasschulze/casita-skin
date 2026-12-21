@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * Snow in three depths: fine dust far off, round flakes before it that sway down each on a path of its own, and a few
@@ -9,7 +10,6 @@ import io.github.thomasschulze.casita.animation.Easing;
  * house's face. Worked out from the clock alone. Main thread only.
  */
 final class Snow {
-    private static final int X_SALT = 41, START_SALT = 42, PACE_SALT = 43, SIZE_SALT = 44, SWAY_SALT = 45;
     /** The flakes behind the house, and a few large ones before it. */
     private static final Swarm FLAKES = new Swarm(34, 0.062f, 0.0036f, 0.0115f, 1), NEAR_FLAKES = new Swarm(9, 0.095f, 0.013f, 0.03f, 1);
     /** Every this many near flakes one is a soft blur, the others are crystals. */
@@ -33,16 +33,16 @@ final class Snow {
         float breeze = SnowDust.breeze(seconds) * side;
         for (int i = 0; i < flakes.count; i++) {
             int flake = layer.numbered(i);
-            float size = Easing.noise(flake, SIZE_SALT), phase = Easing.noise(flake, SWAY_SALT);
+            float size = Easing.noise(flake, Salt.SNOW_SIZE), phase = Easing.noise(flake, Salt.SNOW_SWAY);
             float radius = flakes.radius(near ? size : size * size, screen);
             float sway = (near ? NEAR_SWAY : SWAY) * side, lift = 0.3f * sway, reach = BLUR * radius + lift;
-            double speed = flakes.pace * (0.75 + 0.5 * Easing.noise(flake, PACE_SALT)) * height, run = height + 2 * reach;
-            double falls = Easing.noise(flake, START_SALT) + (near ? i / (double) flakes.count : 0) + seconds * speed / run;
+            double speed = flakes.pace * (0.75 + 0.5 * Easing.noise(flake, Salt.SNOW_PACE)) * height, run = height + 2 * reach;
+            double falls = Easing.noise(flake, Salt.SNOW_START) + (near ? i / (double) flakes.count : 0) + seconds * speed / run;
             int fall = (int) Math.floor(falls);
             // Slower at the ends of its sway and faster through the middle, as a light thing rocks down.
             float swing = (float) (2 * Math.PI * (seconds / (5 + 4 * phase) + phase));
             float y = (float) ((falls - fall) * run) - reach + lift * (float) Math.sin(2 * swing);
-            float home = Easing.noise(flake * 7919 + fall, X_SALT) * width, x = home + sway * ((float) Math.sin(swing) + 0.35f * (float) Math.sin(2.3f * swing + 5 * phase)) + breeze;
+            float home = Easing.noise(flake * 7919 + fall, Salt.SNOW_X) * width, x = home + sway * ((float) Math.sin(swing) + 0.35f * (float) Math.sin(2.3f * swing + 5 * phase)) + breeze;
             if (!near) {
                 painter.fillBall(x, y, radius, IceLight.FLAKES_X, IceLight.FLAKES_Y, Colors.fade(color, 0.7f + 0.3f * size), Colors.fade(shade, 0.7f + 0.3f * size));
                 continue;

@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.animation.SunPosition;
 
@@ -16,7 +17,6 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  */
 final class Sun {
     static final int RAYS = 12;
-    private static final int BREATH_SALT = 26;
     /** How far the rays turn at a full swing, in degrees: half the gap between two rays. */
     private static final float RAY_TURN_DEGREES = 15f;
     /** How much longer the rays reach at most and how much wider the glow swells at a full flare, as a share of their rest size. */
@@ -109,7 +109,7 @@ final class Sun {
         for (int i = 0; i < RAYS; i++) {
             float degrees = 360f * i / RAYS + RAY_OFFSETS[i] + RAY_TURN_DEGREES * motion.swing();
             // Each ray reaches out in its own measure.
-            float breath = motion.flare() * (0.65f + 0.35f * Easing.noise(i, BREATH_SALT)) * RAY_REACH;
+            float breath = motion.flare() * (0.65f + 0.35f * Easing.noise(i, Salt.SUN_BREATH)) * RAY_REACH;
             float length = r * LONGEST_RAY * RAY_LENGTHS[i] * (1 + breath);
             if (cy > height && cy + RAY_SHOWS * length * (float) Math.sin(Math.toRadians(degrees)) > height) continue;
             painter.save();

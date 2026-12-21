@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * Where the things of one kind are that fall fast and lean with the wind, such as raindrops: each falls from above the
@@ -13,19 +14,18 @@ final class LeaningFall {
     /** Of things that keep apart, how much of each one's share of the width is left free, and how far the shares travel in a second, in shares. */
     private static final float APART_GAP = 0.4f, APART_DRIFT = 0.024f;
 
-    /** What picks where, when and how fast each thing falls, so that no two kinds fall alike. */
-    private final int xSalt, startSalt, paceSalt;
+    /** Which of the salt's numbers picks where, when and how fast each thing falls. */
+    private static final int X = 0, START = 1, PACE = 2;
+
+    /** What picks each thing's fall, so that no two kinds fall alike. */
+    private final Salt salts;
     private final Standpoint stands = new Standpoint();
     private Screen screen;
     private float lean, gust, turn, cos, sin, x, footX, footY, down;
     private double seconds, blownBy;
 
-    /** The falls of one kind of thing, which the three salts from {@code firstSalt} on pick. */
-    LeaningFall(int firstSalt) {
-        xSalt = firstSalt;
-        startSalt = firstSalt + 1;
-        paceSalt = firstSalt + 2;
-    }
+    /** The falls of one kind of thing, which the three numbers of {@code salts} pick. */
+    LeaningFall(Salt salts) { this.salts = salts; }
 
     /** Turns the canvas as things fall that lean {@code lean} to the left for every step down, and up to {@code gust} more or less as the wind pulls. */
     void enter(Painter painter, Screen screen, double seconds, float lean, float gust) {
@@ -56,13 +56,13 @@ final class LeaningFall {
     /** Places the {@code i}th thing within the middle of the {@code k}th of {@code few} shares of the width, leaving {@code gap} of it free, the shares travelling {@code drift} shares a second. */
     private void place(int i, int k, int few, float gap, float drift, float pace, float length) {
         float width = screen.width, height = screen.height;
-        double speed = pace * (0.85 + 0.3 * Easing.noise(i, paceSalt)) * height, run = height + length, start = Easing.noise(i, startSalt);
+        double speed = pace * (0.85 + 0.3 * Easing.noise(i, salts, PACE)) * height, run = height + length, start = Easing.noise(i, salts, START);
         double falls = start + seconds * speed / run;
         int fall = (int) Math.floor(falls);
         double fallen = (falls - fall) * run, cameAt = (fall - start) * run / speed;
         // Where it comes in, as a share of the way across: in the middle of its share, as far along as the shares had
         // travelled when it came in. Round again only off the side.
-        double share = (k + gap / 2 + (1 - gap) * Easing.noise(i * 7919 + fall, xSalt) + drift * cameAt) / few;
+        double share = (k + gap / 2 + (1 - gap) * Easing.noise(i * 7919 + fall, salts, X) + drift * cameAt) / few;
         double across = width + 2 * length, at = share * across - blown(speed, fallen / speed);
         x = (float) (at - Math.floor(at / across) * across - length);
         down = (float) (fallen / height);

@@ -16,7 +16,6 @@ final class MoodOverlay {
     static final float MOUTH_TURNS_AT = 0.5f;
     /** A tear every 8 to 15 seconds, each running for 2.6 seconds. */
     static final float TEAR_SLOT_SECONDS = 11.5f, TEAR_JITTER_SECONDS = 3.5f, TEAR_SECONDS = 2.6f;
-    private static final int TEAR_SALT = 3;
     /** Between the acts a happy house hops first after 1.2 seconds, then every 2.6 seconds. */
     static final long FIRST_HOP_MS = 1200, HOP_EVERY_MS = 2600;
     /** Eyes opened this much wider than at rest keep their round shape in a happy mood. */
@@ -77,7 +76,7 @@ final class MoodOverlay {
         float down = 0.8f * s * calm;
         pose.look(Easing.mix(pose.lookX(), 0.4f * pose.lookX(), down), Easing.mix(pose.lookY(), 0.85f, down));
         pose.squashOrStretch(-0.04f * s);
-        float since = Beats.sinceBeat(seconds, TEAR_SLOT_SECONDS, TEAR_JITTER_SECONDS, TEAR_SALT);
+        float since = Beats.sinceBeat(seconds, TEAR_SLOT_SECONDS, TEAR_JITTER_SECONDS, Salt.TEAR);
         if (since >= 0 && since < TEAR_SECONDS) pose.tear(s * calm, since / TEAR_SECONDS);
     }
 

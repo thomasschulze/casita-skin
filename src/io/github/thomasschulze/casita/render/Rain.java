@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * Rain in three depths: a dense, pale veil of fine rain far off, drops between, and a few long soft ones near, before the
@@ -9,7 +10,6 @@ import io.github.thomasschulze.casita.animation.Easing;
  * again. Heavy rain comes in sheets that sweep across. Worked out from the clock alone. Main thread only.
  */
 final class Rain {
-    private static final int SIZE_SALT = 24;
     /** A drop's length and width as shares of the screen's shorter side, its pace next to the rain's and how strong it shows. */
     private static final float LENGTH = 0.066f, WIDTH = 0.0034f, STRENGTH = 0.62f;
     private static final float NEAR_LENGTH = 0.15f, NEAR_WIDTH = 0.0068f, NEAR_PACE = 1.5f, NEAR_STRENGTH = 0.42f;
@@ -18,7 +18,7 @@ final class Rain {
 
     private final RainSheets sheets = new RainSheets();
     private final RainVeil veil = new RainVeil();
-    private final LeaningFall falls = new LeaningFall(21);
+    private final LeaningFall falls = new LeaningFall(Salt.RAIN_FALLS);
 
     /** Of {@code rainfall} in {@code color}, what falls on {@code layer}'s side of the house. */
     void draw(Painter painter, Screen screen, float seconds, Rainfall rainfall, Layer layer, int color) {
@@ -35,7 +35,7 @@ final class Rain {
     }
 
     private void drawDrop(Painter painter, float side, double seconds, Rainfall rainfall, int i, int color) {
-        float size = Easing.noise(i, SIZE_SALT), scale = scale(size, rainfall, side);
+        float size = Easing.noise(i, Salt.RAIN_SIZE), scale = scale(size, rainfall, side);
         float length = LENGTH * scale, half = Math.max(1, WIDTH * scale) / 2;
         falls.place(i, rainfall.speed, length);
         float x = falls.footX(), y = falls.footY();
@@ -43,7 +43,7 @@ final class Rain {
     }
 
     private void drawNearDrop(Painter painter, float side, double seconds, Rainfall rainfall, int i, int color) {
-        float size = Easing.noise(i, SIZE_SALT), scale = scale(size, rainfall, side);
+        float size = Easing.noise(i, Salt.RAIN_SIZE), scale = scale(size, rainfall, side);
         float length = NEAR_LENGTH * scale, half = NEAR_WIDTH * scale / 2;
         falls.place(i, rainfall.speed * NEAR_PACE, length);
         float x = falls.footX(), y = falls.footY(), strength = NEAR_STRENGTH * strengthAt(size, seconds, rainfall);

@@ -10,7 +10,6 @@ final class Lightning {
     static final float JITTER_SECONDS = 4f;
     /** How long a strike lights the sky, flicker included. */
     static final float FLASH_SECONDS = 0.5f;
-    private static final int SALT = 7;
 
     private Lightning() {}
 
@@ -29,7 +28,7 @@ final class Lightning {
 
     /** Seconds since the latest strike in this slot, or negative while it is still to come. */
     static float sinceStrikeAt(float seconds) {
-        return Beats.sinceBeat(seconds, SLOT_SECONDS, JITTER_SECONDS, SALT);
+        return Beats.sinceBeat(seconds, SLOT_SECONDS, JITTER_SECONDS, Salt.STRIKE);
     }
 
     private static float pulse(float t, float from, float length) {

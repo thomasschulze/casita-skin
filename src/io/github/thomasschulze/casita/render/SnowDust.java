@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /** The finest snow far off: two {@link PatchField}s of specks, the farther one slower and paler, drifting on a faint breeze. Main thread only. */
 final class SnowDust {
@@ -11,7 +12,7 @@ final class SnowDust {
     /** A speck's radius in patches, and how fast the dust falls, in screens' shorter sides a second. */
     private static final float RADIUS = 0.0024f, FAR_SPEED = 0.022f, SPEED = 0.037f;
 
-    private final PatchField far = PatchField.ofDots(FAR_PATCH, SPECKS, RADIUS, 51), near = PatchField.ofDots(PATCH, SPECKS, RADIUS, 53);
+    private final PatchField far = PatchField.ofDots(FAR_PATCH, SPECKS, RADIUS, Salt.FAR_DUST), near = PatchField.ofDots(PATCH, SPECKS, RADIUS, Salt.NEAR_DUST);
 
     void draw(Painter painter, Screen screen, double seconds, int color) {
         float side = screen.side, breeze = breeze((float) seconds) * side;

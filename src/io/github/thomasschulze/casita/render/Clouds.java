@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * Rounded, shaded clouds drifting slowly across the sky at three depths and coming round again off the screen: the far
@@ -74,7 +75,6 @@ final class Clouds {
     private static final float CLOSED_LIT = 0.6f;
     /** How far a billow swells and settles. */
     private static final float SWELL = 0.03f;
-    private static final int SWELL_SALT = 25;
     /**
      * On a screen taller than wide, how much of its height beyond its width the clouds under a closed sky hang lower, by
      * depth: the nearer the lower, so with the clouds of {@link #TALL} they fill the band between the ceiling and the roof.
@@ -128,7 +128,7 @@ final class Clouds {
         stands.start(1, 1);
         for (int i = 0; i < lobes.length; i++) {
             CloudLobe lobe = lobes[i];
-            float swell = 1 + SWELL * Easing.wave(seconds, 9 + 7 * Easing.noise(index * 8 + i, SWELL_SALT));
+            float swell = 1 + SWELL * Easing.wave(seconds, 9 + 7 * Easing.noise(index * 8 + i, Salt.CLOUD_SWELL));
             stands.moveTo(painter, x + facing * lobe.middle * size, y);
             stands.stretchTo(painter, facing * scale * swell, scale * swell);
             if (i == 0 && rimmed) lobe.rim(painter, dx, dy, light.rim(depth, down));

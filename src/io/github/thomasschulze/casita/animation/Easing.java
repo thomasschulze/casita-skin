@@ -98,9 +98,17 @@ public final class Easing {
 
     /**
      * A number from 0 to just under 1 that looks random but is always the same for the same {@code n} and
-     * {@code salt}, so things read off a clock need no state. A different salt gives a different pattern.
+     * {@code salt}, so things read off a clock need no state. Each {@link Salt} gives a different pattern.
      */
-    public static float noise(int n, int salt) {
+    public static float noise(int n, Salt salt) { return noise(n, salt, 0); }
+
+    /** As {@link #noise(int, Salt)}, with the {@code k}th number of {@code salt}, counted from 0. */
+    public static float noise(int n, Salt salt, int k) { return noise(n, salt, k, 0); }
+
+    /** As {@link #noise(int, Salt, int)}, with the {@code k}th number in one {@code row} of {@code salt}, counted from 0. */
+    public static float noise(int n, Salt salt, int k, int row) { return hashed(n, salt.number(k, row)); }
+
+    private static float hashed(int n, int salt) {
         int h = n * 0x9E3779B1 + salt * 0x85EBCA77;
         h ^= h >>> 16;
         h *= 0x7FEB352D;

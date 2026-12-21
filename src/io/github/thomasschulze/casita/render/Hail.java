@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * Hail: little round balls of ice, hard and heavy, that drop fast and nearly straight. Each is a pale, glassy body,
@@ -11,7 +12,6 @@ import io.github.thomasschulze.casita.animation.Easing;
  * thread only.
  */
 final class Hail {
-    private static final int SIZE_SALT = 61, TUMBLE_SALT = 62, PHASE_SALT = 65;
     /** The stones behind the house, and a few large ones before it, which fall fastest and so show the longest. */
     private static final Swarm STONES = new Swarm(28, 1.1f, 0.0052f, 0.0105f, 1.06f), NEAR_STONES = new Swarm(5, 1.5f, 0.0125f, 0.0175f, 1.14f);
     /** How fast the pellets far off fall, in screen heights a second, and how far all of it leans and the gusts pull at it. */
@@ -32,9 +32,9 @@ final class Hail {
     /** How far from a stone's middle toward the light its lit side is brightest, in radii as {@link Painter#fillBall} takes it. */
     private static final float LIT_OUT = 0.75f;
 
-    /** The pellets far off, a little longer than wide, in patches; the salts from 63 on pick their patterns. */
-    private final PatchField pellets = new PatchField(1.25f, 180, PatchField.oval(0.0019f, 0.0025f, 6), 0.6f, 1.3f, 63, 2);
-    private final LeaningFall falls = new LeaningFall(66);
+    /** The pellets far off, a little longer than wide, in patches. */
+    private final PatchField pellets = new PatchField(1.25f, 180, PatchField.oval(0.0019f, 0.0025f, 6), 0.6f, 1.3f, Salt.HAIL_PELLETS);
+    private final LeaningFall falls = new LeaningFall(Salt.HAIL_FALLS);
 
     /** The hail on {@code layer}'s side of the house, of its {@code own} color in the clouds' {@code light}. */
     void draw(Painter painter, Screen screen, float seconds, Layer layer, int own, CloudLight light) {
@@ -50,12 +50,12 @@ final class Hail {
         float lightX = LIT_OUT * (float) Math.cos(toward), lightY = LIT_OUT * (float) Math.sin(toward);
         for (int k = 0; k < stones.count; k++) {
             int i = layer.numbered(k);
-            float radius = stones.radius(Easing.noise(i, SIZE_SALT), screen);
+            float radius = stones.radius(Easing.noise(i, Salt.HAIL_SIZE), screen);
             falls.place(i, stones.pace, 2 * stones.stretch * radius);
             falls.standAtThing(painter, stones.stretch * radius, stones.stretch);
             painter.fillBall(0, 0, radius, lightX, lightY, lit, shade);
-            float tumbles = Easing.mix(SLOWEST_TUMBLE, FASTEST_TUMBLE, Easing.noise(i, TUMBLE_SALT));
-            double at = toward + TUMBLE * Easing.wave(seconds * tumbles + Easing.noise(i, PHASE_SALT), 1);
+            float tumbles = Easing.mix(SLOWEST_TUMBLE, FASTEST_TUMBLE, Easing.noise(i, Salt.HAIL_TUMBLE));
+            double at = toward + TUMBLE * Easing.wave(seconds * tumbles + Easing.noise(i, Salt.HAIL_PHASE), 1);
             painter.fillCircle(SPOT_OUT * radius * (float) Math.cos(at), SPOT_OUT * radius * (float) Math.sin(at), SPOT * radius, spot);
         }
         painter.restore();
