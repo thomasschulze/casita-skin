@@ -3,6 +3,10 @@
 A voice skin and screensaver for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) (KS): an animated house
 drawn entirely in code. README.md is the user-facing spec; read the relevant section before changing behaviour.
 
+Before changing how Casita moves, bends, squashes or is lit, or how the sky is painted, and before designing an act,
+read `docs/animation.md`, which maps each animation principle to its code and the test that holds it, and every ADR in
+`docs/adr/` whose title touches the change. The ADRs record what was already tried and rejected.
+
 ## Build and test
 
 - `python3 tools/test.py` – the full suite: every Java test, then the Python tests of the tools. Needs a JDK and an
@@ -19,15 +23,8 @@ The scripts find the Android SDK under `ANDROID_HOME`, else `~/android-sdk`.
 platform jar on the classpath) and run `java -ea -cp <out>:<platform jar> <fully qualified class>`; finish with the
 full suite.
 
-**Cloud sessions** start without an SDK. Fetch the platform, and the build-tools only for `build.py`:
-
-```bash
-mkdir -p ~/android-sdk/platforms ~/android-sdk/build-tools && cd "$(mktemp -d)"
-curl -sSfLO https://dl.google.com/android/repository/platform-35_r01.zip \
-  && unzip -q platform-35_r01.zip && mv android-35 ~/android-sdk/platforms/
-curl -sSfLO https://dl.google.com/android/repository/build-tools_r35_linux.zip \
-  && unzip -q build-tools_r35_linux.zip && mv android-15 ~/android-sdk/build-tools/35.0.0
-```
+**In a cloud session** there is no SDK yet: before the first `test.py` or `build.py`, install it with the commands in
+`docs/cloud-setup.md`.
 
 **On Windows** run the scripts with `python` (`python3` is the Microsoft Store stub) and, from Git Bash, point them at
 what Android Studio installed:
@@ -35,6 +32,9 @@ what Android Studio installed:
 ```bash
 export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android/Android Studio/jbr"
 ```
+
+To run one test class there, call `"$JAVA_HOME/bin/javac"` and `"$JAVA_HOME/bin/java"`, as neither is on the PATH, and
+join the classpath with `;` in quotes, using `C:/...` paths.
 
 ## Code
 
@@ -66,15 +66,14 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
   weathers. Update them with every behaviour change, then have the `docs-sync-reviewer` agent check them.
 - **Decisions and research.** A design decision gets an ADR, `docs/adr/NNNN-<decision>.md`: the context, then
   `## Consequences` and `## Considered options`. Research notes go in `docs/research/`, with every claim citing its
-  source. `docs/animation.md` maps each animation principle to its code and the test that holds it.
-- **Community Plugins listing rules** (kiosksatellite.com/plugins, *Browse plugins* in the app):
-  - The plugin ID stays `casita-skin` forever; a new ID means a new submission and a reinstall for every user.
-  - The name is free of trademarks.
-  - README.md keeps the Installation section with the **Install in Kiosk Satellite** button.
-  - `minAppVersion` names a published KS release.
+  source.
+- **Community Plugins listing.** Before changing the plugin's ID, name or `minAppVersion`, or the README's Installation
+  section, read `docs/listing-rules.md`.
 
 ## Workflow
 
+- **Changes reach `main` only through a pull request.** Start a branch before the first commit. The `Check` action runs
+  the lint, the tests and the build on each pull request.
 - **Build a feature in this order**: design it with the `Plan` agent when it adds or reshapes a class, write each test
   before its code, run the built-in `simplify` on the changed code, run `tools/lint.py` and `tools/test.py` until both
   are green, commit, run the built-in `code-review` on the session's commits, and commit any fixes on top.
