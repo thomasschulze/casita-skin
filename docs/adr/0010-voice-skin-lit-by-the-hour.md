@@ -7,9 +7,9 @@ dark, and a sunset outside the window left no trace on it.
 Now the voice skin's light, full screen and docked, follows the same sun as the screensaver's sky
 (`Surroundings.sun()`: the sun entity, else the weather, else the clock):
 
-- **One rule for both looks.** `HourLight` gives the light's color, its strength and the scene's brightness by the
-  sun's elevation. `SkyLight` lays the screensaver's weather, lightning and direction over it, `VoiceLight` what the
-  voice skin has of its own.
+- **One rule for the voice skin and the screensaver.** `HourLight` gives the light's color, its strength and the
+  scene's brightness by the sun's elevation. `SkyLight` lays the screensaver's weather, lightning and direction over
+  it, `VoiceLight` what the voice skin has of its own.
 - **The day is unchanged.** From 15° up the light is `HouseLight.TOP_RIGHT`, the light of 3.7.0, to the pixel. Below,
   the strength keeps to that light's share of the screensaver's, 0.5 to 0.55, and the fill blends from its cool blue to
   the clear sky's top by the sun's dayness, from 6° down to −12°.

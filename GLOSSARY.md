@@ -1,0 +1,51 @@
+# Casita
+
+An animated house that shows the voice assistant's state on a kiosk and performs in its screensaver. These are the
+words for what it does, where it appears and when.
+
+## Where Casita appears
+
+**Voice skin**:
+Casita as the face of the voice assistant during a voice turn, in one of two **looks**.
+
+**Look**:
+One of the **voice skin**'s two forms, full screen or docked. The **screensaver** is not a look: for the other pair,
+say "the voice skin and the screensaver".
+
+**Screensaver**:
+Casita floating in front of a sky while the kiosk is idle, alternating between **pauses** and **acts**.
+
+## The screensaver's show
+
+**Act**:
+One of the little performances in the **screensaver**, such as Nap or Kickflip, each of which can be switched off.
+_Avoid_: Trick
+
+**Board trick**:
+An **act** in which Casita rides a skateboard and does a trick on it: Kickflip or Ollie.
+_Avoid_: Trick on its own
+
+**Dance**:
+An **act** that moves to a beat and also plays while music plays: Dance party, Dance or Moonwalk. The single act of
+that name is always "the Dance act".
+
+**Pause**:
+The stretch of the **screensaver** in which no **act** plays. Casita stands calmly, bops to the music or, during
+**night rest**, sleeps.
+_Avoid_: Rest
+
+## Night
+
+**Night**:
+The time during which the sun is below the horizon, whatever the clock says.
+_Avoid_: Night for the hours in which Casita sleeps
+
+**Night sky**:
+The sky in the darker part of the **night**, once the stars shine at half strength or more.
+
+**Deep night**:
+The darkest part of the **night**, with the sun 18° or more below the horizon.
+
+**Night rest**:
+The hours on the device's clock in which Casita mostly sleeps in the **screensaver**, whether or not it is **night**.
+_Avoid_: Night, rest
