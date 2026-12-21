@@ -82,7 +82,7 @@ public final class GlanceTest {
 
     /** A large shift of gaze often comes with a blink: about half of them close the eyes as they start. */
     static void blinksWithAboutHalfTheLargeDarts() {
-        Glance glance = new Glance(0.22f, 0.08f, Salt.IDLE_GLANCE);
+        Glance glance = IdleGesture.GLANCE;
         int large = 0, withBlink = 0, blinks = 0;
         boolean shut = false;
         for (float s = STEP; s < 600; s += STEP) {
@@ -91,7 +91,7 @@ public final class GlanceTest {
             shut = nowShut;
             boolean starts = glance.x(s) != glance.x(s - STEP) && glance.x(s - STEP) == glance.x(s - 2 * STEP);
             if (!starts) continue;
-            float span = Math.max(Math.abs(glance.x(s + 0.1f) - glance.x(s - STEP)), Math.abs(glance.y(s + 0.1f) - glance.y(s - STEP))) / 0.22f;
+            float span = Math.max(Math.abs(glance.x(s + 0.1f) - glance.x(s - STEP)), Math.abs(glance.y(s + 0.1f) - glance.y(s - STEP))) / IdleGesture.LOOK_REACH;
             if (span <= Glance.LARGE_DART) continue;
             large++;
             for (float t = s - 0.1f; t < s + 0.1f; t += STEP) {

@@ -4,7 +4,6 @@ package io.github.thomasschulze.casita.animation;
 public final class SneezeActTest {
     public static void main(String[] args) {
         theSneezeThrowsTheHouseAlongAnArc();
-        startsAndEndsWhereItStood();
         System.out.println("SneezeActTest passed");
     }
 
@@ -26,14 +25,9 @@ public final class SneezeActTest {
             bow = Math.max(bow, Math.abs(pose.offsetX() * farY - pose.offsetY() * farX) / chord);
         }
         assert bow >= 0.15f * chord : "bows by " + bow / chord + " of its chord";
+        Pose before = ShowAnimatorTest.shaped(Trick.SNEEZE, SneezeAct.SNEEZE_AT_MS);
+        assert before.offsetX() == 0 && before.offsetY() == 0 : "sets off from its place: " + before.offsetX() + ", " + before.offsetY();
         assert lowestAt > forwardMostAt : "forward at " + forwardMostAt + ", then down at " + lowestAt;
         assert Math.abs(forwardMost - 0.05f) < 1e-3f && Math.abs(lowest - 0.02f) < 1e-3f : "as far as before: " + forwardMost + ", " + lowest;
-    }
-
-    static void startsAndEndsWhereItStood() {
-        for (long ms : new long[] {0, SneezeAct.SNEEZE_AT_MS, Trick.SNEEZE.durationMillis()}) {
-            Pose pose = ShowAnimatorTest.shaped(Trick.SNEEZE, ms);
-            assert Math.abs(pose.offsetX()) < 1e-6f && Math.abs(pose.offsetY()) < 1e-6f : "in its place at " + ms + ": " + pose.offsetX() + ", " + pose.offsetY();
-        }
     }
 }

@@ -35,7 +35,7 @@ final class KickflipAct implements Act {
     @Override public void shape(long ms, Pose.Builder pose) {
         float air = RIDE.air(ms);
         boolean flying = SkateRide.flying(air);
-        float pop = flying ? Easing.arc(air) : 0;
+        float pop = Easing.arc(air);
         RIDE.carry(ms, pose, HOUSE_POP * pop, 0);
 
         float cruising = RIDE.cruising(ms);

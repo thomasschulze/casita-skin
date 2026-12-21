@@ -76,7 +76,7 @@ public final class LoopTest {
     }
 
     static void theSameSecondGivesTheSameValue() {
-        Loop again = new Loop(3.5f, Salt.IDLE_BREATH);
+        Loop again = new Loop(IdleGesture.BREATH.periodSeconds, Salt.IDLE_BREATH);
         for (float s = 0; s < 60; s += 0.37f) assert again.at(s) == IdleGesture.BREATH.at(s) : "at " + s;
     }
 

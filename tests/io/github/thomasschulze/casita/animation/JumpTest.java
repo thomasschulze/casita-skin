@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
-/** Everything that leaves the floor flies as gravity has it: up and down on a parabola, slowest at the top. */
+/** Every jump flies as gravity has it: up and down on a parabola, slowest at the top. A hiccup is a jolt, not a jump. */
 public final class JumpTest {
     private static final int STEPS = 10;
 
@@ -29,13 +29,8 @@ public final class JumpTest {
     static void everyJumpFallsAtOneRate() {
         fallsAtOneRate("the hop", JumpTest::hop);
         fallsAtOneRate("the somersault", JumpTest::somersault);
-        fallsAtOneRate("the kickflip", share -> height(Trick.KICKFLIP, KickflipAct.POP_AT_MS, KickflipAct.AIR_MS, share));
-        fallsAtOneRate("the ollie", share -> height(Trick.OLLIE, OllieAct.POP_AT_MS, OllieAct.AIR_MS, share));
-        for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE}) {
-            long offAt = trick == Trick.KICKFLIP ? KickflipAct.HOP_OFF_AT_MS : OllieAct.HOP_OFF_AT_MS;
-            fallsAtOneRate(trick + " hopping on", share -> height(trick, SkateRide.HOP_ON_AT_MS, SkateRide.HOP_ON_MS, share));
-            fallsAtOneRate(trick + " hopping off", share -> height(trick, offAt, SkateRide.HOP_OFF_MS, share));
-        }
+        boardTrickFallsAtOneRate(Trick.KICKFLIP, KickflipAct.POP_AT_MS, KickflipAct.AIR_MS, KickflipAct.HOP_OFF_AT_MS);
+        boardTrickFallsAtOneRate(Trick.OLLIE, OllieAct.POP_AT_MS, OllieAct.AIR_MS, OllieAct.HOP_OFF_AT_MS);
         fallsAtOneRate("the finale", JumpTest::finale);
     }
 
@@ -43,6 +38,13 @@ public final class JumpTest {
         assert Math.abs(hop(0.5f) - 0.14f) < 1e-3f : hop(0.5f);
         assert Math.abs(somersault(0.5f) - FlipAct.LIFT) < 1e-3f : somersault(0.5f);
         assert Math.abs(finale(0.5f) - 0.16f) < 1e-3f : finale(0.5f);
+    }
+
+    /** Onto the board, in the trick itself and off the board again. */
+    private static void boardTrickFallsAtOneRate(Trick trick, long popAtMs, long airMs, long hopOffAtMs) {
+        fallsAtOneRate(trick + " hopping on", share -> height(trick, SkateRide.HOP_ON_AT_MS, SkateRide.HOP_ON_MS, share));
+        fallsAtOneRate(trick + " in the air", share -> height(trick, popAtMs, airMs, share));
+        fallsAtOneRate(trick + " hopping off", share -> height(trick, hopOffAtMs, SkateRide.HOP_OFF_MS, share));
     }
 
     /** The speed changes by the same amount from step to step, within 5 %, all through the flight. */
@@ -57,8 +59,10 @@ public final class JumpTest {
     }
 
     private static float hop(float share) {
-        // Exact shares of the flight fall between two milliseconds, so the hop is asked for its lift.
-        return Hop.lift(Hop.TAKE_OFF + share * (Hop.TOUCH_DOWN - Hop.TAKE_OFF));
+        Pose.Builder pose = new Pose.Builder();
+        // It flies from 90 to 292.5 ms; the last 2.5 are left out, so that the steps fall on whole milliseconds.
+        Hop.shape((long) (Hop.TAKE_OFF * Hop.DURATION_MS) + Math.round(share * 200), pose);
+        return -pose.offsetY();
     }
 
     /** The somersault turns about its middle, so its middle is what flies. */

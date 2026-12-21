@@ -30,7 +30,7 @@ final class OllieAct implements Act {
         float air = RIDE.air(ms);
         boolean flying = SkateRide.flying(air);
         // Board and house leap together, so the deck stays right under the house's floor.
-        float leap = flying ? POP * Easing.arc(air) : 0;
+        float leap = POP * Easing.arc(air);
         float boardTilt = flying ? -NOSE_UP * Easing.bump(air / 0.55f) + NOSE_DIP * Easing.bump((air - 0.45f) / 0.45f) : 0;
         // Its feet stay flat on the deck: the house tips with the board.
         RIDE.carry(ms, pose, leap, boardTilt);
