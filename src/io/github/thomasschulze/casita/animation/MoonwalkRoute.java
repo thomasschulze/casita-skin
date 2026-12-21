@@ -51,7 +51,7 @@ final class MoonwalkRoute {
         Placement at = passage.placeAt(Math.max(0, Math.min(passage.beats, intoBeats - passage.fromBeat)));
         pose.tilt(pose.tilt() + LEAN * strength * at.facing * Math.abs(at.width));
         pose.offset(pose.offsetX() + strength * at.x, pose.offsetY() - (Legs.liftAt(strength) - strength * DIP * at.dip));
-        pose.stretch(Easing.mix(1, SIZE_ON_LEGS * at.width, strength), Easing.mix(1, SIZE_ON_LEGS, strength));
+        pose.size(pose.size() * Easing.mix(1, SIZE_ON_LEGS, strength)).turnWidth(pose.turnWidth() * Easing.mix(1, at.width, strength));
         pose.look(Easing.mix(pose.lookX(), LOOK * at.facing, strength), pose.lookY());
         pose.legs(Legs.of(strength, at.facing, onFloor(at.left, -1, strength, pose), onFloor(at.right, 1, strength, pose)));
         // Its ankles lift it as it rises onto its toes, the feet staying on the floor.
@@ -78,7 +78,7 @@ final class MoonwalkRoute {
      * Legs#hipX}); motion laid on afterwards moves the hips, not the planted feet.
      */
     private static Foot onFloor(Stride stride, int side, float strength, Pose.Builder pose) {
-        return Foot.of(pose.offsetX() + Legs.hipX(side, pose.scaleX()) + strength * stride.fromHip, strength * stride.heelLift);
+        return Foot.of(pose.offsetX() + Legs.hipX(side, pose.drawnScaleX()) + strength * stride.fromHip, strength * stride.heelLift);
     }
 
     /**

@@ -30,7 +30,7 @@ final class BodyFrame {
         this.centerX = centerX;
         this.centerY = centerY;
         this.houseWidth = houseWidth;
-        this.scaleY = pose.scaleY() * shape.heightScale();
+        this.scaleY = pose.drawnScaleY() * shape.heightScale();
         double tilt = Math.toRadians(pose.tilt());
         cos = (float) Math.cos(tilt);
         sin = (float) Math.sin(tilt);
@@ -46,7 +46,7 @@ final class BodyFrame {
     void enter(Painter painter) {
         painter.translate(centerX + pose.offsetX() * houseWidth, centerY + (pose.offsetY() + CasitaGeometry.FLOOR_Y) * houseWidth);
         painter.rotate(pose.tilt());
-        painter.scale(pose.scaleX() * houseWidth, scaleY * houseWidth);
+        painter.scale(pose.drawnScaleX() * houseWidth, scaleY * houseWidth);
         painter.translate(0, -CasitaGeometry.FLOOR_Y);
     }
 
@@ -85,7 +85,7 @@ final class BodyFrame {
      * and scale. The bend is left out: it turns the top of the body and not its bulk.
      */
     double angleInBody(float screenDx, float screenDy) {
-        double dx = (screenDx * cos + screenDy * sin) * pose.scaleX();
+        double dx = (screenDx * cos + screenDy * sin) * pose.drawnScaleX();
         double dy = (-screenDx * sin + screenDy * cos) * scaleY;
         return Math.hypot(dx, dy) > 0 ? Math.atan2(dy, dx) : Double.NaN;
     }
@@ -107,7 +107,7 @@ final class BodyFrame {
     }
 
     private float across(float bodyX, float aboveFloor) {
-        return axis.x(bodyX, CasitaGeometry.FLOOR_Y - aboveFloor) * pose.scaleX();
+        return axis.x(bodyX, CasitaGeometry.FLOOR_Y - aboveFloor) * pose.drawnScaleX();
     }
 
     private float down(float bodyX, float aboveFloor) {

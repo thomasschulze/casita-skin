@@ -87,7 +87,7 @@ final class SkateRide {
 
         pose.tilt(pose.tilt() + 4 * heading(ms) + tilt + wobble);
         pose.squashOrStretch(-squash);
-        pose.stretch(1 - shrink, 1 - shrink);
+        pose.size(pose.size() * (1 - shrink));
         pose.offset(pose.offsetX() + x(ms), pose.offsetY() - lift);
     }
 

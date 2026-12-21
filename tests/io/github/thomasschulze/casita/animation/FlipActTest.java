@@ -9,6 +9,7 @@ public final class FlipActTest {
         staysCrouchedUntilItTakesOff();
         springsIntoAStretchEarlyInTheAir();
         holdsTheLandingSquash();
+        shrinksOnlyAsFarAsItIsTurned();
         neverJumps();
         System.out.println("FlipActTest passed");
     }
@@ -38,6 +39,24 @@ public final class FlipActTest {
         assert heldMs >= 33 : "held squashed for " + heldMs + " ms";
     }
 
+    /** Upright the house is its own size, in the air too; it is smaller only while it is turned, and alike on the way over and back. */
+    static void shrinksOnlyAsFarAsItIsTurned() {
+        float smallest = 1;
+        for (long ms = 0; ms < FLIP.durationMillis(); ms += 5) {
+            Pose pose = ShowAnimatorTest.shaped(Trick.FLIP, ms);
+            float upright = Math.min(Math.abs(pose.tilt()), Math.abs(360 - pose.tilt()));
+            if (ms <= FlipAct.TAKE_OFF_MS + FlipAct.AIR_MS / 10 || ms >= TOUCH_DOWN_MS - FlipAct.AIR_MS / 10) {
+                assert pose.size() == 1 : "upright at its own size at " + ms + ": " + pose.size();
+            }
+            if (upright > 45) assert Math.abs(pose.size() - (1 - FlipAct.AIR_SHRINK)) < 1e-4f : "as small as it gets at " + ms + ": " + pose.size();
+            smallest = Math.min(smallest, pose.size());
+        }
+        assert smallest >= 1 - FlipAct.AIR_SHRINK - 1e-6f : "no smaller: " + smallest;
+        for (float degrees = 0; degrees <= 180; degrees += 5) {
+            assert Math.abs(FlipAct.sizeTurned(degrees) - FlipAct.sizeTurned(360 - degrees)) < 1e-5f : "alike at " + degrees + " degrees from upright";
+        }
+    }
+
     static void neverJumps() {
         for (long ms = 5; ms < FLIP.durationMillis(); ms += 5) {
             assert Math.abs(squash(ms) - squash(ms - 5)) < 0.04f : "a smooth change at " + ms;
@@ -46,8 +65,6 @@ public final class FlipActTest {
 
     /** The squash or stretch at {@code ms}, with the deliberate shrink in the air taken out: negative is squashed flat. */
     private static float squash(long ms) {
-        Pose.Builder pose = new Pose.Builder();
-        FLIP.shape(ms, pose);
-        return pose.build().squash();
+        return ShowAnimatorTest.shaped(Trick.FLIP, ms).squash();
     }
 }

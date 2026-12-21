@@ -32,7 +32,7 @@ public final class WallBulgeTest {
     }
 
     static void survivesAMirroredOrFlatHouse() {
-        assert WallBulge.of(scaled(-1 / 0.9f, 0.9f)) == WallBulge.of(scaled(1 / 0.9f, 0.9f)) : "a mirrored house bows alike";
+        assert WallBulge.of(scaled(1 / 0.9f, 0.9f).toBuilder().turnWidth(-1).build()) == WallBulge.of(scaled(1 / 0.9f, 0.9f)) : "a mirrored house bows alike";
         assert WallBulge.of(scaled(0, 1)) == 0 && WallBulge.of(scaled(1, 0)) == 0 && WallBulge.of(scaled(1, -1)) == 0;
     }
 

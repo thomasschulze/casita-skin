@@ -26,7 +26,7 @@ off the roof at rest still hangs just off it at any bend.
 ## Consequences
 
 - The gestures and acts split their old leans into a smaller tilt and a bend. Listening: −3° tilt and −10° bend.
-  Thinking: a 6° bend sway with 1° of tilt. Speaking: a 4° bend on the nod. Sleeping: −6° bend. Dozing: a 4° bend
+  Thinking: a 6° bend sway with 1° of tilt. Speaking: a 4° bend on the nod (2.9° since ADR 0017, which shows as much). Sleeping: −6° bend. Dozing: a 4° bend
   sway. Wow: a −12° bend on the gasp. Yawn: −8° bend. Sneeze: −9° bend breathing in and 14° in the snap. Ponder: an
   8° bend sway over 3.6 s with 2° of tilt, which replaces the thinking gesture's sway. Idle adds a 2.5° bend sway over
   15.5 s.

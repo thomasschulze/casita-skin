@@ -12,6 +12,7 @@ public class RoofDragTest {
         itSettlesBackToTheExactShapeSoonAfterAStop();
         itNeverPassesItsCap();
         aSharpStopOnTheWayDownDipsTheTipButOneOnTheWayUpDoesNot();
+        aChangeOfSizeIsNoLanding();
         theSameMomentTwiceGivesTheSameDrag();
         afterAGapItStartsAtRest();
         aStalledFrameDoesNotKick();
@@ -70,7 +71,7 @@ public class RoofDragTest {
         for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(5_000 + ms, pose.reset(), 0.002f * ms, 0);
         assert pose.roofDragX() < -0.01f : "the figure moving right lags left: " + pose.roofDragX();
         // Turned to its mirror side the body's x runs the other way on screen, so the same lag is a positive x.
-        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(10_000 + ms, pose.reset().offset(0.002f * ms, 0).scale(-1, 1));
+        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(10_000 + ms, pose.reset().offset(0.002f * ms, 0).turnWidth(-1));
         assert pose.roofDragX() > 0.01f : "mirrored: " + pose.roofDragX();
     }
 
@@ -123,6 +124,21 @@ public class RoofDragTest {
         assert highest == 0 : "no dip when it stops rising: " + highest;
     }
 
+    /** The somersault shrinks as it turns, high in the air: only its real landing dips the tip. */
+    static void aChangeOfSizeIsNoLanding() {
+        RoofDrag drag = new RoofDrag();
+        long touchDown = FlipAct.TAKE_OFF_MS + FlipAct.AIR_MS;
+        float deepestInTheAir = 0, deepestLanding = 0;
+        for (long ms = 0; ms < Trick.FLIP.durationMillis(); ms += 16) {
+            Pose.Builder pose = ShowAnimatorTest.shaped(Trick.FLIP, ms).toBuilder();
+            drag.apply(ms, pose);
+            if (ms > FlipAct.TAKE_OFF_MS + 200 && ms < touchDown) deepestInTheAir = Math.max(deepestInTheAir, Math.abs(pose.roofDragY()));
+            else if (ms >= touchDown) deepestLanding = Math.max(deepestLanding, pose.roofDragY());
+        }
+        assert deepestInTheAir < 0.00125f : "less than half a drawn step in the air: " + deepestInTheAir;
+        assert deepestLanding > 0.005f : "dips as it lands: " + deepestLanding;
+    }
+
     static void theSameMomentTwiceGivesTheSameDrag() {
         RoofDrag drag = new RoofDrag(), twice = new RoofDrag();
         Pose.Builder pose = new Pose.Builder(), other = new Pose.Builder();
@@ -150,9 +166,9 @@ public class RoofDragTest {
     static void turningOverKeepsTheTipWhereItIs() {
         RoofDrag drag = new RoofDrag();
         Pose.Builder pose = new Pose.Builder();
-        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(ms, pose.reset().offset(0.002f * ms, 0).scale(0.05f, 1));
+        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(ms, pose.reset().offset(0.002f * ms, 0).turnWidth(0.05f));
         float before = pose.roofDragX();
-        drag.apply(266, pose.reset().offset(0.002f * 266, 0).scale(-0.05f, 1));
+        drag.apply(266, pose.reset().offset(0.002f * 266, 0).turnWidth(-0.05f));
         assert before < 0 && pose.roofDragX() > 0 : "the same screen side, so the opposite body side: " + before + " then " + pose.roofDragX();
         assert Math.abs(pose.roofDragX() + before) < 0.2f * Math.abs(before) : "and about as far";
     }

@@ -65,7 +65,7 @@ final class HouseShape {
      * side, the body bends the other way in its own frame, so on screen it bends as the pose says.
      */
     static HouseShape of(Pose pose) {
-        float bend = pose.scaleX() < 0 ? -pose.bend() : pose.bend();
+        float bend = pose.turnWidth() < 0 ? -pose.bend() : pose.bend();
         int dragX = steps(pose.roofDragX(), STEP, MAX_STEPS), dragY = steps(pose.roofDragY(), STEP, MAX_STEPS);
         int bends = steps(bend, BEND_STEP, MAX_BEND_STEPS), bows = steps(WallBulge.of(pose), BOW_STEP, MAX_BOW_STEPS);
         if (dragX == 0 && dragY == 0 && bends == 0 && bows == 0) return REST;

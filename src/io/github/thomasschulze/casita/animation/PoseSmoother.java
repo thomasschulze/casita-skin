@@ -10,17 +10,20 @@ package io.github.thomasschulze.casita.animation;
  * <p>The parts do not all move at once: the eyes lead, the face follows, then the body, and the sleepy grey settles
  * last, so a change of phase overlaps instead of starting and arriving in one piece.
  *
+ * <p>The gaze is eased only across a change of phase: what lies between where the eyes looked and where the new phase's
+ * gesture has them look melts away, while the gesture's own darts pass as they are set.
+ *
  * <p>The lean, the bend and the sideways offset ride a critically damped spring: they gather speed out of the old pose and slow
  * into the new one, slow in and slow out, without swinging past it. The squash and the offset up and down keep the
  * quicker body rate, as the speaking bounce and the listening pulse follow the voice through them and a spring would
  * fall behind it. See docs/adr/0002-body-blends-on-a-spring.md.
  */
 final class PoseSmoother {
-    /** How fast the gaze moves to its target, as a share of the way per 1/60 s: the eyes lead. */
+    /** How fast the gaze moves to a new phase's, as a share of the way per 1/60 s: the eyes lead. */
     static final float LOOK_RATE = 0.35f;
     /** The rate of the eyes' openness and size and the mouth's width. */
     static final float FACE_RATE = 0.25f;
-    /** The rate of the squash, the offset up and down and the accents. */
+    /** The rate of the squash, the size, the offset up and down and the accents. */
     static final float BODY_RATE = 0.18f;
     /**
      * The stiffness of the lean's, the bend's and the sideways offset's spring, in radians a second: critically damped, it is 90 %
@@ -32,6 +35,8 @@ final class PoseSmoother {
     /** The pose the last frame eased to, before anything was laid over it. */
     private final Pose.Builder current = new Pose.Builder();
     private final Spring tilt = new Spring(), bend = new Spring(), offsetX = new Spring();
+    /** How far the gaze still is from the gesture's own, since the last change of phase. */
+    private float awayX, awayY;
     private boolean started;
 
     /** Forgets the current pose and its motion, so the next target is taken as it is. */
@@ -40,25 +45,34 @@ final class PoseSmoother {
         tilt.stop();
         bend.stop();
         offsetX.stop();
+        awayX = awayY = 0;
     }
 
     /**
      * Eases {@code pose}, the target the house moves toward, in place: afterwards it holds the pose eased from the
-     * current one, {@code dtSeconds} later, which is kept as the new current pose. Call it before laying anything over
+     * current one, {@code dtSeconds} later, which is kept as the new current pose. {@code samePhase} is
+     * whether the target is still the last frame's phase's. Call it before laying anything over
      * the pose, such as blinking or a hop, so they do not linger.
      */
-    void follow(Pose.Builder pose, float dtSeconds) {
+    void follow(Pose.Builder pose, boolean samePhase, float dtSeconds) {
         if (started) {
+            if (!samePhase) {
+                awayX = current.lookX() - pose.lookX();
+                awayY = current.lookY() - pose.lookY();
+            }
             float look = Easing.keep(LOOK_RATE, dtSeconds), face = Easing.keep(FACE_RATE, dtSeconds);
             float keep = Easing.keep(BODY_RATE, dtSeconds), sleepy = Easing.keep(SLEEPINESS_RATE, dtSeconds);
+            awayX *= look;
+            awayY *= look;
             pose.tilt(tilt.follow(current.tilt(), pose.tilt(), dtSeconds))
                     .bend(bend.follow(current.bend(), pose.bend(), dtSeconds))
                     .offset(offsetX.follow(current.offsetX(), pose.offsetX(), dtSeconds), ease(current.offsetY(), pose.offsetY(), keep))
                     .scale(ease(current.scaleX(), pose.scaleX(), keep), ease(current.scaleY(), pose.scaleY(), keep))
+                    .size(ease(current.size(), pose.size(), keep))
                     .sleepiness(ease(current.sleepiness(), pose.sleepiness(), sleepy))
                     .eyeOpenness(ease(current.eyeOpenness(), pose.eyeOpenness(), face))
                     .eyeSize(ease(current.eyeSize(), pose.eyeSize(), face))
-                    .look(ease(current.lookX(), pose.lookX(), look), ease(current.lookY(), pose.lookY(), look))
+                    .look(pose.lookX() + awayX, pose.lookY() + awayY)
                     .mouthWidth(ease(current.mouthWidth(), pose.mouthWidth(), face))
                     .thoughts(eased(current.thoughts(), pose.thoughts(), keep))
                     .soundWaves(eased(current.soundWaves(), pose.soundWaves(), keep), pose.soundLevel())

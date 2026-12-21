@@ -12,15 +12,12 @@ final class Moment {
     float level;
     /** How far the mouth should open while speaking, from the level or from babble. */
     float speech;
-    /** How deep the current emphasis nod is, 0 to 1. */
-    float nod;
 
     /** Takes the values of a new frame. */
-    Moment set(float seconds, float level, float speech, float nod) {
+    Moment set(float seconds, float level, float speech) {
         this.seconds = seconds;
         this.level = level;
         this.speech = speech;
-        this.nod = nod;
         return this;
     }
 

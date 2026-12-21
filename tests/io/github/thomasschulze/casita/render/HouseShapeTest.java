@@ -127,7 +127,7 @@ public class HouseShapeTest {
 
     /** Drawn mirrored, as in the spin, the body bends the other way in its own frame, so on screen it bends as asked. */
     static void aMirroredHouseBendsTheSameWayOnScreen() {
-        HouseShape mirrored = HouseShape.of(Pose.NEUTRAL.toBuilder().scale(-1, 1).bend(10).build());
+        HouseShape mirrored = HouseShape.of(Pose.NEUTRAL.toBuilder().turnWidth(-1).bend(10).build());
         assert mirrored == bent(-10) : "mirrored, the bend turns over";
     }
 
