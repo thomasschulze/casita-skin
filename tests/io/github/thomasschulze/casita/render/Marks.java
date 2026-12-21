@@ -4,6 +4,7 @@ package io.github.thomasschulze.casita.render;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RectangularShape;
 import java.util.ArrayList;
@@ -20,6 +21,8 @@ final class Marks implements Painter {
         /** The middle, and the box around it. */
         final float x, y, left, top, right, bottom;
         final int argb;
+        /** Where a ball's light comes from on the screen, in degrees counterclockwise from the right. */
+        double lightDegrees = Double.NaN;
         private final Shape shape;
 
         Mark(String kind, AffineTransform canvas, float left, float top, float right, float bottom, int argb) {
@@ -171,5 +174,8 @@ final class Marks implements Painter {
     public void fillBall(float cx, float cy, float r, float lightX, float lightY, int litArgb, int shadeArgb) {
         cost.fillBall(cx, cy, r, lightX, lightY, litArgb, shadeArgb);
         mark("ball", cx - r, cy - r, cx + r, cy + r, litArgb);
+        Point2D.Float light = new Point2D.Float();
+        canvas.toScreen().deltaTransform(new Point2D.Float(lightX, lightY), light);
+        all.get(all.size() - 1).lightDegrees = Math.toDegrees(Math.atan2(-light.y, light.x));
     }
 }

@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.Easing;
 
 /**
  * Hail: little round balls of ice, hard and heavy, that drop fast and nearly straight. Each is a pale, glassy body,
- * cooler and darker underneath, with a bright spot on the side the light comes from that wanders a little as the stone
+ * cooler and darker away from the sun or the moon, with a bright spot on the side toward it that wanders a little as the stone
  * tumbles; it stretches only a little along its path, and trails nothing. Far off many small pale pellets, faint by
  * night, then stones of many sizes, and a few large, crisp ones before the house. Worked out from the clock alone. Main
  * thread only.
@@ -29,12 +29,12 @@ final class Hail {
     private static final float PELLETS = 0.65f;
     /** How opaque a stone's shaded side is, the sky showing through the clear ice, and how far its bright spot goes toward white. */
     private static final float SHADE_OPACITY = 0.6f, SPOT_WHITE = 0.8f;
-    /** Where the light comes from, as seen from a stone's middle. */
-    private static final double LIGHT = Math.atan2(IceLight.FLAKES_Y, IceLight.FLAKES_X);
+    /** How far from a stone's middle toward the light its lit side is brightest, in radii as {@link Painter#fillBall} takes it. */
+    private static final float LIT_OUT = 0.75f;
 
     /** The pellets far off, a little longer than wide, in patches; the salts from 63 on pick their patterns. */
     private final PatchField pellets = new PatchField(1.25f, 180, PatchField.oval(0.0019f, 0.0025f, 6), 0.6f, 1.3f, 63, 2);
-    private final LeaningFall falls = new LeaningFall();
+    private final LeaningFall falls = new LeaningFall(66);
 
     /** The hail on {@code layer}'s side of the house, of its {@code own} color in the clouds' {@code light}. */
     void draw(Painter painter, Screen screen, float seconds, Layer layer, int own, CloudLight light) {
@@ -44,14 +44,18 @@ final class Hail {
         int depth = near ? 2 : 1, lit = lit(own, light, depth), shade = shade(own, light, depth), spot = Colors.mix(lit, 0xFFFFFFFF, SPOT_WHITE);
         falls.enter(painter, screen, seconds, LEAN, GUST);
         if (!near) falls.drawField(painter, pellets, PELLET_PACE, 0, Colors.fade(lit(own, light, 0), IceLight.farOff(PELLETS, light.daylight())));
+        // From where the sun or the moon stands, as seen from the middle of the screen, on the canvas turned as the hail falls:
+        // one light for all the stones, as each falls past too fast to show its own.
+        double toward = Math.toRadians(light.degreesToward(screen.width / 2, screen.height / 2)) - falls.turn();
+        float lightX = LIT_OUT * (float) Math.cos(toward), lightY = LIT_OUT * (float) Math.sin(toward);
         for (int k = 0; k < stones.count; k++) {
             int i = layer.numbered(k);
             float radius = stones.radius(Easing.noise(i, SIZE_SALT), screen);
             falls.place(i, stones.pace, 2 * stones.stretch * radius);
             falls.standAtThing(painter, stones.stretch * radius, stones.stretch);
-            painter.fillBall(0, 0, radius, IceLight.FLAKES_X, IceLight.FLAKES_Y, lit, shade);
+            painter.fillBall(0, 0, radius, lightX, lightY, lit, shade);
             float tumbles = Easing.mix(SLOWEST_TUMBLE, FASTEST_TUMBLE, Easing.noise(i, TUMBLE_SALT));
-            double at = LIGHT + TUMBLE * Easing.wave(seconds * tumbles + Easing.noise(i, PHASE_SALT), 1);
+            double at = toward + TUMBLE * Easing.wave(seconds * tumbles + Easing.noise(i, PHASE_SALT), 1);
             painter.fillCircle(SPOT_OUT * radius * (float) Math.cos(at), SPOT_OUT * radius * (float) Math.sin(at), SPOT * radius, spot);
         }
         painter.restore();

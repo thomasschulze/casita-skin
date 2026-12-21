@@ -18,7 +18,7 @@ final class WetFlakes {
     private static final float SPECKS = 0.6f;
 
     private final PatchField specks = PatchField.ofDots(1.35f, 120, 0.0029f, 73);
-    private final LeaningFall falls = new LeaningFall();
+    private final LeaningFall falls = new LeaningFall(75);
 
     /** The wet flakes in {@code rainfall} on {@code layer}'s side of the house, in {@code color}, by {@code daylight} from 0 (night) to 1. */
     void draw(Painter painter, Screen screen, float seconds, Rainfall rainfall, Layer layer, int color, float daylight) {

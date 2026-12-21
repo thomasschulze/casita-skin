@@ -62,11 +62,24 @@ final class PatchField {
             int shown = Colors.fade(color, RainSheets.densityAt((column * (double) side + right + side / 2) / width, seconds, sheets));
             for (int row = firstRow; row <= lastRow; row++) {
                 float x = (float) (column * (double) side + right), y = (float) (row * (double) side + down);
+                if (!reachesInto(screen, x, y, side, cos, sin)) continue;
                 stands.moveTo(painter, (x * cos + y * sin) / unit, (y * cos - x * sin) / unit);
                 painter.fillOutline(patches[Math.floorMod(column + 2 * row, patches.length)], shown);
             }
         }
         painter.restore();
+    }
+
+    /**
+     * Whether any of a patch {@code side} wide with its top left corner at {@code x}, {@code y}, leaning by {@code cos} and {@code sin},
+     * may show: not if the whole screen lies beyond one of its edges, its overhang included, as it does for those that
+     * lean past a corner.
+     */
+    private boolean reachesInto(Screen screen, float x, float y, float side, float cos, float sin) {
+        float across = -x * cos - y * sin, along = x * sin - y * cos;
+        float width = screen.width, height = screen.height, over = overhang * side;
+        // The screen's corners, measured along the patch's own edges from its top left corner.
+        return across + width * cos + height * sin > -over && across < side + over && along + height * cos > -over && along - width * sin < side + over;
     }
 
     /** A field of round specks, {@code specks} of about {@code radius} patches in each of its two patches, whose pattern {@code salt} picks. */

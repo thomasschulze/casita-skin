@@ -18,7 +18,7 @@ final class Rain {
 
     private final RainSheets sheets = new RainSheets();
     private final RainVeil veil = new RainVeil();
-    private final LeaningFall falls = new LeaningFall();
+    private final LeaningFall falls = new LeaningFall(21);
 
     /** Of {@code rainfall} in {@code color}, what falls on {@code layer}'s side of the house. */
     void draw(Painter painter, Screen screen, float seconds, Rainfall rainfall, Layer layer, int color) {

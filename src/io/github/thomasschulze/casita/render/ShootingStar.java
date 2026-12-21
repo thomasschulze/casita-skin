@@ -16,7 +16,7 @@ final class ShootingStar {
     private static final Outline[] TAPERS = {taper(1.7f), taper(1.15f), taper(0.7f)};
     private static final float[] TAPER_OPACITIES = {0.16f, 0.3f, 0.8f};
 
-    private static final int SPARKS = 5;
+    private static final int SPARKS = 5, FLIGHT_SALT = 5;
     /** When the first spark leaves the head, how long after it each next one does and how long each lives, as shares of the crossing. */
     private static final float SPARK_FROM = 0.2f, SPARK_EVERY = 0.11f, SPARK_LIFE = 0.3f;
     /** How far along the path a spark still flies after it is let go, as a share of it, and how far it sinks, as a share of the shorter side. */
@@ -48,7 +48,7 @@ final class ShootingStar {
             float left = SPARK_FROM + i * SPARK_EVERY, age = (progress - left) / SPARK_LIFE;
             if (age <= 0 || age >= 1) continue;
             // It starts out as fast as the head and runs out of speed while it falls ever faster.
-            float spent = 1 - age, flown = SPARK_FLIGHT * (1 - spent * spent * spent) * (0.7f + 0.3f * Easing.noise(i, SPARKS));
+            float spent = 1 - age, flown = SPARK_FLIGHT * (1 - spent * spent * spent) * (0.7f + 0.3f * Easing.noise(i, FLIGHT_SALT));
             ShowLayout.Spot from = layout.shootingStarAt(left);
             float x = from.x() + layout.shootingStarRunX() * flown, y = from.y() + layout.shootingStarRunY() * flown + SPARK_FALL * side * age * age;
             float size = HEAD * (0.75f - 0.12f * (i % 3)) * (1 - 0.5f * age);

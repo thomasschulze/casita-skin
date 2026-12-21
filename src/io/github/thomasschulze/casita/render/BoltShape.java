@@ -18,6 +18,7 @@ final class BoltShape {
     /** How far the corners stand out to either side, as a share of the length. */
     private static final float JAG = 0.085f;
     private static final int SIDE_SALT = 11, PLACE_SALT = 12, JAG_SALT = 13, LEAN_SALT = 14, LENGTH_SALT = 15, FORK_SALT = 16;
+    private static final int ZIGZAG_SALT = 9, WANDER_SALT = 10;
 
     private final int strike;
     private final Screen screen;
@@ -71,8 +72,8 @@ final class BoltShape {
         for (int i = 0; i < corners; i++) {
             float share = i == 0 || i == corners - 1 ? i / (corners - 1f) : (i + 0.8f * (noise(seed + i, JAG_SALT) - 0.5f)) / (corners - 1f);
             // Small zigzags on one slow wander, so it runs like a river and not like a saw.
-            float jag = i == 0 ? 0 : JAG * (((i % 2 == 0 ? 0.24f : -0.24f) + 0.55f * (noise(seed + i, JAG_SALT + 10) - 0.5f)) * 17 / (corners + 10f)
-                    + 0.75f * (float) Math.sin(3.1f * share + 6.28f * noise(seed, JAG_SALT + 20)) * share * (1.6f - share));
+            float jag = i == 0 ? 0 : JAG * (((i % 2 == 0 ? 0.24f : -0.24f) + 0.55f * (noise(seed + i, ZIGZAG_SALT) - 0.5f)) * 17 / (corners + 10f)
+                    + 0.75f * (float) Math.sin(3.1f * share + 6.28f * noise(seed, WANDER_SALT)) * share * (1.6f - share));
             path[2 * i] = x + dx * share - dy * jag;
             path[2 * i + 1] = y + dy * share + dx * jag;
         }

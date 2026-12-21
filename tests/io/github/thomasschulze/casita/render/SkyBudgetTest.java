@@ -7,6 +7,7 @@ import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.awt.geom.Rectangle2D;
+import java.lang.reflect.Proxy;
 
 /** The screensaver animates all day on slow wall tablets, so what a frame of its sky and weather may cost is capped here. */
 public final class SkyBudgetTest {
@@ -28,7 +29,8 @@ public final class SkyBudgetTest {
         theMeterMeasuresWhatItCovers();
         theCloudsAndTheFogKeepToTheirShare();
         String most = everySkyStaysWithinItsBudget();
-        System.out.println("SkyBudgetTest passed: at most " + most);
+        int mostCalls = noMomentOfAnySkyTakesMoreCalls();
+        System.out.println("SkyBudgetTest passed: at most " + mostCalls + " calls; at a few moments " + most);
     }
 
     /** Counts every call and adds up how much of the screen the translucent fills cover, what lies off the screen left out. */
@@ -183,5 +185,45 @@ public final class SkyBudgetTest {
             }
         }
         return mostCalls + " calls and " + Math.round(100 * mostCover) / 100.0 + " screens of translucent fills";
+    }
+
+    /** The usual screens, portrait ones included, whose tall skies hold the most rain. */
+    private static final float[][] USUAL_SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 800}, {480, 480}, {1024, 600}, {600, 1024}, {1920, 1080}, {1080, 1920}, {1920, 1200}, {1200, 1920}, {2560, 1080}};
+
+    /**
+     * How many clouds, drops and stars show changes from moment to moment, so the calls are counted over many of them, and
+     * over the most of a stormy night's, with lightning while all three sparks of a shooting star fly. Returns the most it found.
+     */
+    static int noMomentOfAnySkyTakesMoreCalls() {
+        int most = 0;
+        for (float[] screen : USUAL_SCREENS) {
+            for (Weather weather : Weather.values()) {
+                for (float elevation : new float[] {8, -3, -7, -20}) {
+                    int moments = weather == Weather.STORM && elevation < -3 ? 1500 : 60;
+                    most = Math.max(most, mostCalls(weather, SunPosition.setting(elevation), moments, screen[0], screen[1]));
+                }
+            }
+        }
+        return most;
+    }
+
+    private static int mostCalls(Weather weather, SunPosition sun, int moments, float width, float height) {
+        int[] calls = new int[1];
+        Painter counter = (Painter) Proxy.newProxyInstance(Painter.class.getClassLoader(), new Class<?>[] {Painter.class}, (proxy, method, args) -> {
+            calls[0]++;
+            return null;
+        });
+        new CasitaRenderer().draw(counter, Pose.NEUTRAL, ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(0), HouseLight.TOP_RIGHT);
+        int house = calls[0], most = 0;
+        ShowScene scene = new ShowScene();
+        for (int i = 0; i < moments; i++) {
+            float seconds = 5.31f * i;
+            calls[0] = -house;
+            scene.draw(counter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
+                    .shootingStar(0.55f).lightning(weather == Weather.STORM ? 1 : 0, i).build(), ShowSceneTest.STYLE, width, height);
+            assert calls[0] <= MOST_CALLS : weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height + ": " + calls[0] + " calls";
+            most = Math.max(most, calls[0]);
+        }
+        return most;
     }
 }

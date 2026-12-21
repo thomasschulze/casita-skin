@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 /**
  * Where a canvas stands while things are drawn one after another, each around 0, 0: it moves on from the last thing to the
- * next, which takes one move for each instead of a save, a move and a restore. Main thread only.
+ * next, which takes one move, and a stretch if they differ in size, for each instead of a save and a restore around them. Main thread only.
  */
 final class Standpoint {
     private float x, y, stretchX, stretchY;
@@ -23,9 +23,10 @@ final class Standpoint {
         y = toY;
     }
 
-    /** Stretches the canvas where it stands to {@code stretch} times as tall as it was at first. */
-    void stretchDown(Painter painter, float stretch) {
-        if (stretch != stretchY) painter.scale(1, stretch / stretchY);
-        stretchY = stretch;
+    /** Stretches the canvas where it stands to {@code toX} and {@code toY} times its size before any stretch, mirrored where negative. */
+    void stretchTo(Painter painter, float toX, float toY) {
+        if (toX != stretchX || toY != stretchY) painter.scale(toX / stretchX, toY / stretchY);
+        stretchX = toX;
+        stretchY = toY;
     }
 }

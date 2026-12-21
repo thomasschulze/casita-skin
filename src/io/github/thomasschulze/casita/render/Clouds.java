@@ -9,7 +9,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  * ({@link CloudDeck}), below which a few larger clouds hang lower, darker and faster, and in a storm thunderheads tower
  * up into it. On a portrait screen they spread lower and two more join them, so the overcast reaches from the top down to
  * the roof. Each floats up and down a little and its billows swell and settle, each at a pace of its own. They are
- * opaque, lit by the frame's {@link CloudLight}. The same clouds every time. Immutable.
+ * opaque, lit by the frame's {@link CloudLight}. The same clouds every time. Main thread only.
  */
 final class Clouds {
     /** One cloud's place: where it starts on its track, its base's height and its size as shares of the screen and of its shorter side. */
@@ -74,6 +74,7 @@ final class Clouds {
     private static final float CLOSED_LIT = 0.6f;
     /** How far a billow swells and settles. */
     private static final float SWELL = 0.03f;
+    private static final int SWELL_SALT = 25;
     /**
      * On a screen taller than wide, how much of its height beyond its width the clouds under a closed sky hang lower, by
      * depth: the nearer the lower, so with the clouds of {@link #TALL} they fill the band between the ceiling and the roof.
@@ -81,6 +82,7 @@ final class Clouds {
     private static final float[] TALL_DROP = {0.02f, 0.04f, 0.22f};
 
     private final CloudDeck deck = new CloudDeck();
+    private final Standpoint stands = new Standpoint();
 
     /** Draws the ceiling of an overcast sky and as many clouds as {@code look} has before it, drifting at its pace. */
     void draw(Painter painter, Screen screen, float seconds, WeatherLook look, CloudLight light) {
@@ -110,7 +112,7 @@ final class Clouds {
      * under a closed one the light comes from everywhere, so no edge catches it, and its lit side is dimmer, so it stands
      * darker before the ceiling.
      */
-    private static void drawCloud(Painter painter, Place place, int index, float base, Screen screen, float seconds, float pace, CloudLight light, boolean open) {
+    private void drawCloud(Painter painter, Place place, int index, float base, Screen screen, float seconds, float pace, CloudLight light, boolean open) {
         float size = place.size * screen.side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[place.depth] * (1 + 0.06f * index);
         float x = Easing.fraction(place.start + seconds * pace / lap) * (screen.width + 2 * reach) - reach;
         float y = base + 0.04f * size * Easing.wave(seconds, 31 + 5 * index);
@@ -122,12 +124,13 @@ final class Clouds {
         float dx = facing * (float) Math.cos(toward), dy = (float) Math.sin(toward);
         int shade = light.shade(depth, down);
         CloudLobe[] lobes = place.shape.lobes;
+        painter.save();
+        stands.start(1, 1);
         for (int i = 0; i < lobes.length; i++) {
             CloudLobe lobe = lobes[i];
-            float swell = 1 + SWELL * Easing.wave(seconds, 9 + 7 * Easing.noise(index * 8 + i, 21));
-            painter.save();
-            painter.translate(x + facing * lobe.middle * size, y);
-            painter.scale(facing * scale * swell, scale * swell);
+            float swell = 1 + SWELL * Easing.wave(seconds, 9 + 7 * Easing.noise(index * 8 + i, SWELL_SALT));
+            stands.moveTo(painter, x + facing * lobe.middle * size, y);
+            stands.stretchTo(painter, facing * scale * swell, scale * swell);
             if (i == 0 && rimmed) lobe.rim(painter, dx, dy, light.rim(depth, down));
             // About the billow's middle.
             float nearSun = light.nearSun(x + facing * lobe.middle * size, y - 0.3f * size, lobe.half * size);
@@ -135,7 +138,7 @@ final class Clouds {
             lobe.fill(painter, dx, dy, open ? lit : Colors.mix(shade, lit, CLOSED_LIT), shade);
             // The far ones are too small and pale for it to show, and under a closed sky no light gathers.
             if (i == 0 && rimmed) lobe.gleam(painter, dx, dy, light.gleam(depth, down));
-            painter.restore();
         }
+        painter.restore();
     }
 }
