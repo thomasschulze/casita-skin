@@ -44,7 +44,7 @@ The light stays as ADR 0010 and 0012 have it: the same color, strength and direc
   pixels around new and full moon. A full moon with its five maria brings the worst frame of
   `SkyBudgetTest` from 408 to 410 painter calls of 420.
 - A nearly full moon in fog or at dusk looks a little like an egg, as its dark part has sunk into the sky.
-- Neither the look nor the frame rate has been checked on a wall tablet yet.
+- The user has tested it on a device.
 
 ## Considered options
 
