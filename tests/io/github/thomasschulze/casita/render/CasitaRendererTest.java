@@ -260,38 +260,80 @@ public final class CasitaRendererTest {
         assert none.calls.size() == 4 : "nothing for accents that are not showing: " + none.calls;
     }
 
-    /** Tracks the extent of everything drawn, in the units of the first translation and scale: the house's own. */
-    static final class Extent implements Painter {
+    /** The house's color in these tests: what is filled in it as an outline is the house itself, not a prop. */
+    static final int BODY = 0xFF112233;
+    /** How far past the figure's room a glow may reach, in house widths: the voice skin's padding full screen, as it has no edge to be cut. */
+    static final float GLOW_ROOM = CasitaGeometry.FIGURE_HEIGHT * FigureFit.FULL_SCREEN_PADDING / (1 - 2 * FigureFit.FULL_SCREEN_PADDING);
+
+    /**
+     * Tracks how far what is drawn reaches on the screen, wherever the canvas was moved, turned and stretched to: what
+     * has an edge in {@link #left} to {@link #bottom}, and the glows, which have none, on their own. The house, known by
+     * its color, is left out, so what is measured is what is drawn around it.
+     */
+    static class Extent implements Painter {
         float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
-        private final java.util.ArrayDeque<float[]> saved = new java.util.ArrayDeque<>();
-        private float tx, ty, sx = 1, sy = 1;
-        private boolean house = true;
-        public void save() { saved.push(new float[] {tx, ty, sx, sy}); }
-        public void restore() { float[] t = saved.pop(); tx = t[0]; ty = t[1]; sx = t[2]; sy = t[3]; }
-        public void translate(float dx, float dy) { tx += dx * sx; ty += dy * sy; }
-        public void rotate(float degrees) { assert degrees == 0 : "upright only"; }
-        public void scale(float x, float y) { sx *= x; sy *= y; }
-        void cover(float l, float t, float r, float b) {
-            left = Math.min(left, tx + l * sx);
-            right = Math.max(right, tx + r * sx);
-            top = Math.min(top, ty + t * sy);
-            bottom = Math.max(bottom, ty + b * sy);
+        float glowLeft = Float.MAX_VALUE, glowTop = Float.MAX_VALUE, glowRight = -Float.MAX_VALUE, glowBottom = -Float.MAX_VALUE;
+        final MovedCanvas canvas = new MovedCanvas();
+        final int house;
+        Extent() { this(BODY); }
+        Extent(int house) { this.house = house; }
+        public void save() { canvas.save(); }
+        public void restore() { canvas.restore(); }
+        public void translate(float dx, float dy) { canvas.translate(dx, dy); }
+        public void rotate(float degrees) { canvas.rotate(degrees); }
+        public void scale(float sx, float sy) { canvas.scale(sx, sy); }
+        /** Whether what is drawn now counts. */
+        boolean counts() { return true; }
+        /** The house's outline is about to be filled. */
+        void house(Outline outline) {}
+        /** Where the point drawn at {@code x}, {@code y} lands on the screen, as x, y. */
+        final float[] onScreen(float x, float y) {
+            float[] point = {x, y};
+            canvas.toScreen().transform(point, 0, point, 0, 1);
+            return point;
         }
-        // A stamped shape reaches at most 1.25 units from its middle; the house itself is not an accent.
-        public void fillOutline(Outline outline, int argb) { if (house) house = false; else cover(-1, -1.25f, 1, 1.25f); }
-        public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { fillOutline(outline, fromArgb); }
-        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) { fillOutline(outline, argbs[0]); }
-        public void fillCircle(float cx, float cy, float r, int argb) { cover(cx - r, cy - r, cx + r, cy + r); }
-        public void fillOval(float l, float t, float r, float b, int argb) { cover(l, t, r, b); }
-        public void fillRoundRect(float l, float t, float r, float b, float radius, int argb) { cover(l, t, r, b); }
-        public void fillArc(float l, float t, float r, float b, float start, float sweep, int argb) { cover(l, t, r, b); }
-        public void strokeArc(float l, float t, float r, float b, float start, float sweep, float w, int argb) { cover(l - w, t - w, r + w, b + w); }
+        void point(float x, float y) {
+            if (!counts()) return;
+            float[] p = onScreen(x, y);
+            left = Math.min(left, p[0]); right = Math.max(right, p[0]); top = Math.min(top, p[1]); bottom = Math.max(bottom, p[1]);
+        }
+        final void trace(Outline outline) {
+            float[] points = outline.points(16, Float.MAX_VALUE);
+            for (int i = 0; i < points.length; i += 2) point(points[i], points[i + 1]);
+        }
+        private void box(float l, float t, float r, float b) { point(l, t); point(r, t); point(l, b); point(r, b); }
+        private void round(float l, float t, float r, float b) {
+            for (int i = 0; i < 72; i++) point((l + r) / 2 + (r - l) / 2 * (float) Math.cos(Math.PI * i / 36), (t + b) / 2 + (b - t) / 2 * (float) Math.sin(Math.PI * i / 36));
+        }
+        public void fillOutline(Outline outline, int argb) { if (argb == house) house(outline); else if (argb >>> 24 > 0) trace(outline); }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { trace(outline); }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) { trace(outline); }
+        public void fillCircle(float cx, float cy, float r, int argb) { round(cx - r, cy - r, cx + r, cy + r); }
+        public void fillOval(float l, float t, float r, float b, int argb) { round(l, t, r, b); }
+        public void fillRoundRect(float l, float t, float r, float b, float radius, int argb) { box(l, t, r, b); }
+        public void fillArc(float l, float t, float r, float b, float start, float sweep, int argb) { box(l, t, r, b); }
+        public void strokeArc(float l, float t, float r, float b, float start, float sweep, float w, int argb) { box(l - w, t - w, r + w, b + w); }
         public void strokeLine(float x1, float y1, float x2, float y2, float w, int argb) {
-            cover(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.max(x1, x2) + w / 2, Math.max(y1, y2) + w / 2);
+            box(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.max(x1, x2) + w / 2, Math.max(y1, y2) + w / 2);
         }
-        public void fillVerticalGradient(float l, float t, float r, float b, int[] argbs, float[] shares) { cover(l, t, r, b); }
-        public void fillGlow(float cx, float cy, float r, int argb) { fillCircle(cx, cy, r, argb); }
+        public void fillVerticalGradient(float l, float t, float r, float b, int[] argbs, float[] shares) { box(l, t, r, b); }
+        public void fillGlow(float cx, float cy, float r, int argb) {
+            if (argb >>> 24 == 0) return;
+            for (int i = 0; i < 72; i++) {
+                float[] p = onScreen(cx + r * (float) Math.cos(Math.PI * i / 36), cy + r * (float) Math.sin(Math.PI * i / 36));
+                glowLeft = Math.min(glowLeft, p[0]); glowRight = Math.max(glowRight, p[0]); glowTop = Math.min(glowTop, p[1]); glowBottom = Math.max(glowBottom, p[1]);
+            }
+        }
         public void fillBall(float cx, float cy, float r, float lightX, float lightY, int litArgb, int shadeArgb) { fillCircle(cx, cy, r, litArgb); }
+
+        /** What has an edge stays in the figure's room, up to {@code above} higher, and no glow reaches past it by more than the padding. */
+        final void assertInsideTheFigure(String what, float above) {
+            float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
+            assert left >= -halfWidth && right <= halfWidth : what + " inside sideways: " + left + ", " + right;
+            assert top >= middle - halfHeight - above && bottom <= middle + halfHeight : what + " inside up and down: " + top + ", " + bottom;
+            assert glowLeft >= -halfWidth - GLOW_ROOM && glowRight <= halfWidth + GLOW_ROOM : what + " glows inside the padding sideways: " + glowLeft + ", " + glowRight;
+            assert glowTop >= middle - halfHeight - GLOW_ROOM && glowBottom <= middle + halfHeight + GLOW_ROOM : what + " glows inside the padding: " + glowTop + ", " + glowBottom;
+        }
     }
 
     /**
@@ -309,7 +351,6 @@ public final class CasitaRendererTest {
     static void everyAccentStaysInsideTheFigure() {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.of(0xFF112233);
-        float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
         Recorder neutral = new Recorder();
         renderer.draw(neutral, Pose.NEUTRAL, style, 0, 0, 1);
         for (String accent : PoseTest.accentsOf(Pose.NEUTRAL).keySet()) {
@@ -325,10 +366,7 @@ public final class CasitaRendererTest {
                 Pose pose = PoseTest.setAccent(Pose.NEUTRAL.toBuilder(), accent, Accent.of(1, cycle)).build();
                 Extent extent = new Extent();
                 renderer.draw(extent, pose, style, 0, 0, 1);
-                assert extent.left >= -halfWidth && extent.right <= halfWidth
-                        : accent + " inside sideways at " + cycle + ": " + extent.left + ", " + extent.right;
-                assert extent.top >= middle - halfHeight - above && extent.bottom <= middle + halfHeight
-                        : accent + " inside up and down at " + cycle + ": " + extent.top + ", " + extent.bottom;
+                extent.assertInsideTheFigure(accent + " at " + cycle, above);
             }
         }
     }
@@ -582,88 +620,65 @@ public final class CasitaRendererTest {
         Extent resting = new Extent();
         renderer.draw(resting, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0)).build(), style, 0, 0, 1);
         assert Math.abs(resting.bottom - CasitaGeometry.FLOOR_Y) < 1e-4f : "on its wheels on the floor: " + resting.bottom;
-        float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
         for (float x : new float[] {-0.2f, 0, 0.2f}) {
             for (int step = 0; step <= 100; step++) {
                 Extent extent = new Extent();
                 renderer.draw(extent, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, x, -0.03f, 0, step / 100f)).build(), style, 0, 0, 1);
-                assert extent.left >= -halfWidth && extent.right <= halfWidth : "inside sideways: " + extent.left + ", " + extent.right;
-                assert extent.bottom <= middle + halfHeight : "inside below: " + extent.bottom;
+                extent.assertInsideTheFigure("the board, rolled aside " + x + " and turned " + step + " %", 0);
             }
         }
     }
 
     /**
-     * The extent of the board and the house, turned, leaning and tipped as they are drawn; the face and the accents
-     * drawn after the house are left out, as they stay on it or are measured on their own.
+     * The extent of the house and of what is drawn before it, its board, its legs and its steam, turned, leaning and
+     * tipped as they are drawn; the face and the accents drawn after the house are left out, as they stay on it or are
+     * measured on their own.
      */
-    static final class TurnedExtent implements Painter, PathSink {
-        float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
-        private final java.util.ArrayDeque<float[]> saved = new java.util.ArrayDeque<>();
-        // The transform maps x, y to a * x + c * y + tx, b * x + d * y + ty.
-        private float a = 1, b, c, d = 1, tx, ty;
+    static final class TurnedExtent extends Extent {
         private boolean houseDrawn;
         /** For each oval filled: where its middle lands and how far it is turned, in degrees. */
         final List<float[]> ovals = new ArrayList<>();
-        /** For each circle filled: where its middle lands. */
+        /** For each circle or ball filled: where its middle lands. */
         final List<float[]> circles = new ArrayList<>();
         /** For each line stroked: where its two ends land, x1, y1, x2, y2. */
         final List<float[]> lines = new ArrayList<>();
-        public void save() { saved.push(new float[] {a, b, c, d, tx, ty}); }
-        public void restore() { float[] t = saved.pop(); a = t[0]; b = t[1]; c = t[2]; d = t[3]; tx = t[4]; ty = t[5]; }
-        public void translate(float dx, float dy) { tx += a * dx + c * dy; ty += b * dx + d * dy; }
-        public void rotate(float degrees) {
-            float cos = (float) Math.cos(Math.toRadians(degrees)), sin = (float) Math.sin(Math.toRadians(degrees));
-            float na = a * cos + c * sin, nb = b * cos + d * sin, nc = -a * sin + c * cos, nd = -b * sin + d * cos;
-            a = na; b = nb; c = nc; d = nd;
+        TurnedExtent() {}
+        TurnedExtent(int house) { super(house); }
+        /** What {@code pose} draws on a house one wide around 0, 0. */
+        static TurnedExtent of(Pose pose) {
+            CasitaStyle style = CasitaStyle.of(BODY);
+            TurnedExtent extent = new TurnedExtent(style.bodyColorAt(pose.sleepiness()));
+            new CasitaRenderer().draw(extent, pose, style, 0, 0, 1);
+            assert extent.houseDrawn : "the house is known by its color";
+            return extent;
         }
-        public void scale(float sx, float sy) { a *= sx; b *= sx; c *= sy; d *= sy; }
-        void point(float x, float y) {
-            if (houseDrawn) return;
-            float px = a * x + c * y + tx, py = b * x + d * y + ty;
-            left = Math.min(left, px); right = Math.max(right, px); top = Math.min(top, py); bottom = Math.max(bottom, py);
+        @Override boolean counts() { return !houseDrawn; }
+        @Override void house(Outline outline) {
+            trace(outline);
+            houseDrawn = true;
         }
-        void box(float l, float t, float r, float bt) { point(l, t); point(r, t); point(l, bt); point(r, bt); }
-        public void fillOutline(Outline outline, int argb) { if (!houseDrawn) outline.trace(this); houseDrawn = true; }
-        public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { fillOutline(outline, fromArgb); }
-        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) { fillOutline(outline, argbs[0]); }
-        public void moveTo(float x, float y) { point(x, y); }
-        public void lineTo(float x, float y) { point(x, y); }
-        public void quadTo(float controlX, float controlY, float x, float y) { point(controlX, controlY); point(x, y); }
-        public void close() {}
-        public void fillCircle(float cx, float cy, float r, int argb) {
-            circles.add(new float[] {a * cx + c * cy + tx, b * cx + d * cy + ty});
-            box(cx - r, cy - r, cx + r, cy + r);
+        @Override public void fillCircle(float cx, float cy, float r, int argb) {
+            circles.add(onScreen(cx, cy));
+            super.fillCircle(cx, cy, r, argb);
         }
-        public void fillOval(float l, float t, float r, float bt, int argb) {
-            float x = (l + r) / 2, y = (t + bt) / 2;
-            ovals.add(new float[] {a * x + c * y + tx, b * x + d * y + ty, (float) Math.toDegrees(Math.atan2(b, a))});
-            box(l, t, r, bt);
+        @Override public void fillOval(float l, float t, float r, float b, int argb) {
+            float[] middle = onScreen((l + r) / 2, (t + b) / 2);
+            java.awt.geom.AffineTransform at = canvas.toScreen();
+            ovals.add(new float[] {middle[0], middle[1], (float) Math.toDegrees(Math.atan2(at.getShearY(), at.getScaleX()))});
+            super.fillOval(l, t, r, b, argb);
         }
-        public void fillRoundRect(float l, float t, float r, float bt, float radius, int argb) { box(l, t, r, bt); }
-        public void fillArc(float l, float t, float r, float bt, float start, float sweep, int argb) { box(l, t, r, bt); }
-        public void strokeArc(float l, float t, float r, float bt, float start, float sweep, float w, int argb) { box(l - w, t - w, r + w, bt + w); }
-        public void strokeLine(float x1, float y1, float x2, float y2, float w, int argb) {
-            lines.add(new float[] {a * x1 + c * y1 + tx, b * x1 + d * y1 + ty, a * x2 + c * y2 + tx, b * x2 + d * y2 + ty});
-            box(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.max(x1, x2) + w / 2, Math.max(y1, y2) + w / 2);
+        @Override public void strokeLine(float x1, float y1, float x2, float y2, float w, int argb) {
+            float[] from = onScreen(x1, y1), to = onScreen(x2, y2);
+            lines.add(new float[] {from[0], from[1], to[0], to[1]});
+            super.strokeLine(x1, y1, x2, y2, w, argb);
         }
-        public void fillVerticalGradient(float l, float t, float r, float bt, int[] argbs, float[] shares) {}
-        public void fillGlow(float cx, float cy, float r, int argb) { fillCircle(cx, cy, r, argb); }
-        public void fillBall(float cx, float cy, float r, float lightX, float lightY, int litArgb, int shadeArgb) { fillCircle(cx, cy, r, litArgb); }
     }
 
     /** Somersaulting, riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
     static void actsThatLeaveTheFloorStayInsideTheFigure() {
-        CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.of(0xFF112233);
-        float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
         for (Act act : new Act[] {Act.FLIP, Act.KICKFLIP, Act.OLLIE, Act.MOONWALK}) {
             for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
-                TurnedExtent extent = new TurnedExtent();
-                renderer.draw(extent, frame.pose(), style, 0, 0, 1);
-                assert extent.left >= -halfWidth && extent.right <= halfWidth : act + " inside sideways: " + extent.left + ", " + extent.right;
-                assert extent.top >= middle - halfHeight && extent.bottom <= middle + halfHeight
-                        : act + " inside up and down: " + extent.top + ", " + extent.bottom;
+                TurnedExtent.of(frame.pose()).assertInsideTheFigure(act.toString(), 0);
             }
         }
     }
@@ -698,11 +713,7 @@ public final class CasitaRendererTest {
     private static void fitsBentWhereItFitsStraight(String what, Pose pose) {
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, top = -CasitaGeometry.FIGURE_DROP - CasitaGeometry.FIGURE_HEIGHT / 2;
         float bottom = top + CasitaGeometry.FIGURE_HEIGHT, unseen = 1e-4f;
-        TurnedExtent curved = new TurnedExtent(), straight = new TurnedExtent();
-        CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.of(0xFF112233);
-        renderer.draw(curved, pose, style, 0, 0, 1);
-        renderer.draw(straight, pose.toBuilder().bend(0).counterBend(0).build(), style, 0, 0, 1);
+        TurnedExtent curved = TurnedExtent.of(pose), straight = TurnedExtent.of(pose.toBuilder().bend(0).counterBend(0).build());
         assert curved.left >= -halfWidth - unseen || straight.left < -halfWidth : what + " left: " + curved.left;
         assert curved.right <= halfWidth + unseen || straight.right > halfWidth : what + " right: " + curved.right;
         assert curved.top >= top - unseen || straight.top < top : what + " top: " + curved.top;
