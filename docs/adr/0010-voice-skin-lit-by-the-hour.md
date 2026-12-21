@@ -27,16 +27,16 @@ Now the voice skin's light, full screen and docked, follows the same sun as the 
 ## Consequences
 
 - With the repainted sky and the sheen of ADR 0011 the default blue shows as `#19BBDF` by day, `#15A3D2` at sunset
-  (under a sheen from `#E9BD7B` at the top right), `#1288B0` at −6° and `#1185BA` by night; a red `#F14F33`,
+  (under a sheen from `#DEC595` at the top right), `#1288B0` at −6° and `#1185BA` by night; a red `#F14F33`,
   `#F84023`, `#CC3526`, `#A5392C` and a yellow `#FDC32C`, `#FF9F1E`, `#D68321`, `#AB8F26`. With the sky of 3.7.0
   the blue showed `#19999D` at sunset and `#1687A5` at −6°. `VoiceLightTest` holds that day, sunset, dusk and night each differ on a blue, a red and a
   yellow house, that each stays the color it is, and that no tenth of a degree shows as a step.
-- The caps of ADR 0008 hold as before. The 72 % floor on the brightness takes over between about −4° (the default
+- The caps of ADR 0008 hold as before. The 72 % floor on the brightness takes over between about −6° (the default
   blue) and −8° (a red), so from there to the night only the hue and the shading still change. A tint cannot make a
   blue house orange: it went teal at sunset, until ADR 0011 gave it a golden sheen and held the tint back under it.
-- The colors come from `SkyGradient`, so a repainted sky changes the voice skin's light below 15° with it. The new
-  sky of ticket 03 is pale yellow at its very bottom, which turned the default blue sea green at sunset; since then the
-  low sky's color is taken 92 % of the way down, between that gold and the band over it (`HourLight.lowSky`), which
+- The colors come from `SkyGradient`, so a repainted sky changes the voice skin's light below 15° with it. The
+  painted sky of ADR 0012 is pale yellow at its very bottom, which turned the default blue sea green at sunset; since
+  then the low sky's color is taken 92 % of the way down, between that gold and the band over it (`HourLight.lowSky`), which
   gives the orange, ember and rose lights of before.
 - The plugin's sun entity now matters to users who never start the screensaver; README and manifest say so. It was
   read before too, so nothing new is asked of Home Assistant.
