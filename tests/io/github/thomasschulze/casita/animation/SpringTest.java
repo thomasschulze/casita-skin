@@ -7,6 +7,7 @@ public final class SpringTest {
         aCriticallyDampedSpringNeverSwingsPast();
         aLooserSpringSwingsPastOnce();
         stoppedItStartsFromRest();
+        pushedItSwingsOutAndSettlesAtExactlyNothing();
         System.out.println("SpringTest passed");
     }
 
@@ -51,5 +52,18 @@ public final class SpringTest {
         assert moving.speed() > 0;
         moving.stop();
         assert moving.speed() == 0 && moving.follow(0, 1, 0.016f) == fresh.follow(0, 1, 0.016f);
+    }
+
+    /** It settles only once it is slow as well as close: passing 0 at speed it goes on. */
+    static void pushedItSwingsOutAndSettlesAtExactlyNothing() {
+        Spring spring = new Spring(40, 0.6f);
+        spring.push(1);
+        assert spring.settled(0, 0.0001f) == 0 && spring.speed() == 1 : "at 0, but on its way";
+        float value = 0, most = 0;
+        for (int i = 0; i < 40; i++) {
+            value = spring.settled(spring.follow(value, 0, 0.016f), 0.0001f);
+            most = Math.max(most, value);
+        }
+        assert most > 0.01f && value == 0 && spring.speed() == 0 : most + ", then " + value;
     }
 }

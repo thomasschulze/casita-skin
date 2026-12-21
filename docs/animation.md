@@ -20,7 +20,7 @@ checked, are in [research/animation-principles.md](research/animation-principles
 4. In the screensaver, the **act** shapes the pose after that, then the **weather** makes it flinch at
    lightning or, as far as the act lets it, follow the snowflakes with its eyes (`WeatherOverlay`, ADR 0015), then it bops to
    music (`MusicBop`).
-5. The animator adds the follow-through last, driven by the finished pose: the **body trail** (`BodyTrail`), two springs
+5. The animator adds the follow-through last (`FollowThrough`), driven by the finished pose: the **body trail** (`BodyTrail`), two springs
    that bend the body back against fast motion (ADR 0020), and the **roof dip** (`RoofDip`), a spring that dips the
    roof's tip on a hard stop.
 6. The renderer draws the pose: it puts the roof's tip where the dip has it, bends the outline along the spine, bows the

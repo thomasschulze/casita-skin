@@ -15,11 +15,13 @@ follow ([research/bending-body.md](../research/bending-body.md), item 7). These 
 
 ## Consequences
 
-- The top of the house turns about as far as before, and its tip travels less far to the side, as a curve is shorter across
-  than a straight lean.
+- The top of the house turns about as far as before, in the twist only a third as far, and its tip travels less far to the
+  side, as a curve is shorter across than a straight lean.
 - The outline changes on nearly every frame of the plain dance (62 times a second instead of 45) and more often on the
-  board and in the dance party (28 to 35 times). The dances repeat, so many of the shapes come back from the cache
-  (`HouseShape.KEPT`). How a kiosk copes has not been measured.
+  board and in the dance party (28 to 35 times). Only about a third of those come back from the cache (`HouseShape.KEPT`):
+  the dances repeat, but the calm sway of 2.5° goes on under them and shifts their shapes. How a kiosk copes has not been
+  measured. If it stutters, fading that sway out while an act plays, as the lean after a far look is, would bring nearly all
+  of them back.
 - `SCurveTest` holds the flat floor on the deck, the hips' lead and that a move at no strength leaves the pose alone.
 
 ## Considered options

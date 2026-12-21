@@ -23,6 +23,19 @@ final class Spring {
     /** Takes the value's speed away. */
     void stop() { velocity = 0; }
 
+    /** Gives the value a push: that much more speed, for each second. */
+    void push(float speed) { velocity += speed; }
+
+    /**
+     * {@code value}, or exactly 0 with its speed taken away once it is closer to 0 than {@code atRest} and too slow to get
+     * further than that again.
+     */
+    float settled(float value, float atRest) {
+        if (Math.abs(value) >= atRest || Math.abs(velocity) >= atRest * frequency) return value;
+        velocity = 0;
+        return 0;
+    }
+
     /** How fast the value moves, for each second. */
     float speed() { return velocity; }
 

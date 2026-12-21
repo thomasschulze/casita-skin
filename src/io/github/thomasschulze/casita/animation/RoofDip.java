@@ -15,7 +15,7 @@ final class RoofDip {
     /** The most the tip moves either way, in house widths. */
     static final float CAP = Pose.MAX_ROOF_DIP;
     /** How hard a sharp stop on the way down throws the tip down: its speed for each unit of speed lost. */
-    static final float DIP_SHARE = 0.6f;
+    static final float DIP_SHARE = 0.5f;
     /** Slowing down on the way down more gently than this, in house widths per second squared, does not dip. */
     static final float SHARP_STOP = 6f;
     /** The spring's natural frequency, in radians per second. With its damping, settled in about 150 ms. */
@@ -24,19 +24,14 @@ final class RoofDip {
     static final float DAMPING = 0.6f;
     /** How far past the cap a hard landing may throw the tip, so it is back soon. */
     private static final float FARTHEST = 2 * CAP;
-    /** The tip's height above the floor's middle, where the body leans around. */
-    private static final float TIP_HEIGHT = 2 * Pose.MIDDLE_ABOVE_FLOOR;
     /** Below this the tip is at rest, so the exact resting shape comes back. */
     private static final float AT_REST = 1e-4f;
-    /** The longest step the spring takes at once, so it stays stable however far apart the frames are. */
-    private static final float SUBSTEP_SECONDS = 1 / 240f;
-    /** The spring moves at most this far between two frames; speeds are still measured over the whole gap. */
-    private static final float MAX_STEP_SECONDS = 0.1f;
 
     private long lastFrameAt = Long.MIN_VALUE;
     private float lastOffsetX, lastOffsetY, lastShiftX, lastShiftY, lastScaleY, lastDownSpeed;
-    /** How far down the tip is from its place in the body, and how fast it moves. */
-    private float y, ySpeed;
+    private final Spring spring = new Spring(FREQUENCY, DAMPING);
+    /** How far down the tip is from its place in the body. */
+    private float y;
 
     /** Forgets the motion so far: the next frame starts at rest, as after a gap. */
     void reset() { lastFrameAt = Long.MIN_VALUE; }
@@ -52,14 +47,16 @@ final class RoofDip {
     void apply(long nowMillis, Pose.Builder pose, float shiftX, float shiftY) {
         if (nowMillis != lastFrameAt) advance(nowMillis, pose, shiftX, shiftY);
         // Pressed softly into the cap: close to the spring's place for a small dip, never past it.
-        pose.roofDip(y == 0 ? 0 : CAP * (float) Math.tanh(y / CAP));
+        pose.roofDip(CAP * (float) Math.tanh(y / CAP));
     }
 
     private void advance(long nowMillis, Pose.Builder pose, float shiftX, float shiftY) {
-        boolean fresh = lastFrameAt == Long.MIN_VALUE || nowMillis < lastFrameAt
-                || nowMillis - lastFrameAt > CasitaAnimator.FRESH_START_AFTER_MS;
-        if (fresh) y = ySpeed = lastDownSpeed = 0;
-        else follow(pose, shiftX - lastShiftX, shiftY - lastShiftY, (nowMillis - lastFrameAt) / 1000f);
+        if (FollowThrough.startsAtRest(lastFrameAt, nowMillis)) {
+            y = lastDownSpeed = 0;
+            spring.stop();
+        } else {
+            follow(pose, shiftX - lastShiftX, shiftY - lastShiftY, (nowMillis - lastFrameAt) / 1000f);
+        }
         lastFrameAt = nowMillis;
         lastOffsetX = pose.offsetX();
         lastOffsetY = pose.offsetY();
@@ -78,22 +75,16 @@ final class RoofDip {
         // The roof's speed down the body: its fall plus the squash, which brings the roof down toward the floor. A
         // change of size is no fall, so the somersault's shrink in the air does not dip the tip as a landing does.
         float down = (-movedX * (float) Math.sin(tilt) + movedY * (float) Math.cos(tilt)
-                - TIP_HEIGHT * pose.size() * (pose.scaleY() - lastScaleY)) / gap;
+                - FollowThrough.TIP_HEIGHT * pose.size() * (pose.scaleY() - lastScaleY)) / gap;
         float beyondGentle = lastDownSpeed - Math.max(0, down) - SHARP_STOP * gap;
-        if (lastDownSpeed > 0 && beyondGentle > 0) ySpeed += DIP_SHARE * beyondGentle;
+        if (lastDownSpeed > 0 && beyondGentle > 0) spring.push(DIP_SHARE * beyondGentle);
         lastDownSpeed = Math.max(0, down);
 
-        float dt = Math.min(MAX_STEP_SECONDS, gap);
-        int steps = (int) Math.ceil(dt / SUBSTEP_SECONDS);
-        float step = dt / steps, stiffness = FREQUENCY * FREQUENCY, friction = 2 * DAMPING * FREQUENCY;
-        for (int i = 0; i < steps; i++) {
-            ySpeed += (-stiffness * y - friction * ySpeed) * step;
-            y += ySpeed * step;
-        }
+        y = spring.follow(y, 0, gap);
         if (Math.abs(y) > FARTHEST) {
             y = Math.signum(y) * FARTHEST;
-            ySpeed = 0;
+            spring.stop();
         }
-        if (Math.abs(y) < AT_REST && Math.abs(ySpeed) < AT_REST * FREQUENCY) y = ySpeed = 0;
+        y = spring.settled(y, AT_REST);
     }
 }

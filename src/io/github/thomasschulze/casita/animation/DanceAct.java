@@ -15,7 +15,7 @@ final class DanceAct implements Act {
         double beats = ms / (double) DanceBeat.BEAT_MS;
         float sway = (float) Math.sin(Math.PI * beats);
         float bounce = Math.abs(sway);
-        DanceMove.sway(pose, on * sway, 4, 9, on * (float) Math.cos(Math.PI * beats), 14);
+        DanceMove.sway(pose, on, Math.PI * beats, 4, 9, 14);
         pose.offset(pose.offsetX() + 0.05f * on * sway, pose.offsetY() - 0.06f * on * bounce);
         pose.squashOrStretch(-0.04f * on * (1 - bounce));
         pose.look(Easing.mix(pose.lookX(), 0.5f * sway, on), pose.lookY());

@@ -26,8 +26,7 @@ public final class CasitaAnimator {
     private final Hop hop = new Hop();
     private final PerkUp perkUp = new PerkUp();
     private final Nod nod = new Nod();
-    private final RoofDip roofDip = new RoofDip();
-    private final BodyTrail bodyTrail = new BodyTrail();
+    private final FollowThrough followThrough = new FollowThrough();
     private boolean bodyMotionEnabled = true;
     private boolean acting;
     private float figureShiftX, figureShiftY;
@@ -48,8 +47,9 @@ public final class CasitaAnimator {
     }
 
     /**
-     * Whether the body moves: the hops, lean, sway, nod, breathing, body trail and roof dip. It stays as set for every
-     * following frame until set again. Off still moves the face: eyes, blinking, mouth, thought bubbles, sound waves and z's. On by default.
+     * Whether the body moves: the hops, lean, sway, nod, breathing and follow-through. It stays as set for every
+     * following frame until set again. Off still moves the face: eyes, blinking, mouth, thought bubbles, sound waves and
+     * z's. On by default.
      */
     public void setBodyMotionEnabled(boolean enabled) { bodyMotionEnabled = enabled; }
 
@@ -61,9 +61,9 @@ public final class CasitaAnimator {
 
     /**
      * Where the whole figure stands on screen, {@code x} to the right and {@code y} down, in house widths, as while the
-     * voice skin steps aside for a result panel: as it moves, the body trails as it does after the house's own slide, but less far. Only how it
-     * moves from frame to frame counts, not where it is. It stays as set for every following frame until set again.
-     * 0, 0 at first.
+     * voice skin steps aside for a result panel: as it moves, the body trails as it does after the house's own slide, but
+     * less far. Only how it moves from frame to frame counts, not where it is. It stays as set for every following frame
+     * until set again. 0, 0 at first.
      */
     public void setFigureShift(float x, float y) {
         figureShiftX = x;
@@ -80,14 +80,12 @@ public final class CasitaAnimator {
     public Pose poseAt(long nowMillis, Phase phase, float level, MouthDrive drive) {
         poseInto(nowMillis, phase, level, drive, work);
         if (lastPose == null) {
-            // These go on last, so they see every motion; the screensaver lays its own over its acts.
+            // It goes on last, so it sees every motion; the screensaver lays its own over its acts.
             if (bodyMotionEnabled) {
-                roofDip.apply(nowMillis, work, figureShiftX, figureShiftY);
-                bodyTrail.apply(nowMillis, work, figureShiftX, figureShiftY);
+                followThrough.apply(nowMillis, work, figureShiftX, figureShiftY);
                 last.set(work);
             } else {
-                roofDip.reset();
-                bodyTrail.reset();
+                followThrough.reset();
             }
             lastPose = work.build();
         }

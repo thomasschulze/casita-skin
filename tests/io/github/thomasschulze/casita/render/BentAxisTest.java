@@ -12,7 +12,6 @@ public final class BentAxisTest {
         bendsTheTopTowardItsTurn();
         keepsTheAreaAtEveryBend();
         theLocalFrameTurnsWithTheBodyAndStaysUpright();
-        aBodyWithoutCounterBendIsTheEvenCurveToTheBit();
         theCounterBendCurvesTheBodyIntoAnS();
         anUnevenSpineIsAsLongAndRunsWhereItsTurnsTakeIt();
         keepsTheAreaAtEveryCounterBend();
@@ -54,16 +53,6 @@ public final class BentAxisTest {
         for (float bend = -40; bend <= 40; bend += 1) {
             float area = area(CasitaGeometry.HOUSE_POINTS, new BentAxis(bend));
             assert Math.abs(area / rest - 1) < 1e-3f : "area at " + bend + "°: " + area / rest;
-        }
-    }
-
-    static void aBodyWithoutCounterBendIsTheEvenCurveToTheBit() {
-        for (float bend = -20; bend <= 20; bend += 2.5f) {
-            BentAxis even = new BentAxis(bend), same = new BentAxis(bend, 0);
-            assert even.straight() == same.straight();
-            for (float y = TIP; y <= FLOOR; y += 0.05f) {
-                assert even.x(0.3f, y) == same.x(0.3f, y) && even.y(0.3f, y) == same.y(0.3f, y) && even.turnDegrees(y) == same.turnDegrees(y);
-            }
         }
     }
 

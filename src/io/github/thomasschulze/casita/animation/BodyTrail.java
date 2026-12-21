@@ -21,16 +21,20 @@ final class BodyTrail {
     static final float UNFELT_SPEED = 0.5f;
     /** How far each spring is pulled, in degrees, for each house width a second beyond that. */
     private static final float PULL = 5;
-    /** The most each spring is pulled, in degrees; while the whole figure glides aside less, so that its top stays clear of the panel. */
+    /**
+     * The most each spring is pulled, in degrees; while the whole figure glides aside less, so that its top stays clear
+     * of the panel.
+     */
     private static final float MOST_PULL = 4, MOST_PULL_GLIDING = 1.35f;
     /** The springs: the upper half quick, the lower half slower, both swinging past rest once. */
     private static final float UPPER_FREQUENCY = 40, LOWER_FREQUENCY = 20, DAMPING = 0.6f;
-    /** From this turning speed on, in degrees a second, the body tumbles rather than leans and trails less, and over that much more not at all. */
+    /**
+     * From this turning speed on, in degrees a second, the body tumbles rather than leans and trails less, and over that
+     * much more not at all.
+     */
     private static final float TUMBLING_FROM = 200, TUMBLING_OVER = 100;
     /** Closer to rest than this, in degrees, a spring that is not pulled is at rest: less than half a drawn step. */
     private static final float AT_REST = 0.05f;
-    /** The tip's height above the floor's middle, where the body leans around. */
-    private static final float TIP_HEIGHT = 2 * Pose.MIDDLE_ABOVE_FLOOR;
 
     private final float looseness;
     private final Spring upperSpring = new Spring(UPPER_FREQUENCY, DAMPING), lowerSpring = new Spring(LOWER_FREQUENCY, DAMPING);
@@ -60,10 +64,8 @@ final class BodyTrail {
     }
 
     private void advance(long nowMillis, Pose.Builder pose, float shiftX, float shiftY) {
-        boolean fresh = lastFrameAt == Long.MIN_VALUE || nowMillis < lastFrameAt
-                || nowMillis - lastFrameAt > CasitaAnimator.FRESH_START_AFTER_MS;
         float tipShift = tipShift(pose.bend(), pose.counterBend());
-        if (fresh) {
+        if (FollowThrough.startsAtRest(lastFrameAt, nowMillis)) {
             upper = lower = 0;
             upperSpring.stop();
             lowerSpring.stop();
@@ -75,12 +77,16 @@ final class BodyTrail {
             double tilt = Math.toRadians(pose.tilt());
             // How fast the tip moves across the body: with the slide, with the lean around the floor and with the bend.
             float across = moveX * (float) Math.cos(tilt) + moveY * (float) Math.sin(tilt)
-                    + (float) Math.toRadians(turning) * TIP_HEIGHT * pose.drawnScaleY()
+                    + (float) Math.toRadians(turning) * FollowThrough.TIP_HEIGHT * pose.drawnScaleY()
                     + (tipShift - lastTipShift) / gap * Math.abs(pose.drawnScaleX());
             boolean gliding = shiftX != lastShiftX || shiftY != lastShiftY;
             float pull = pull(across, Math.abs(turning), gliding ? MOST_PULL_GLIDING : MOST_PULL);
-            upper = settled(upperSpring, upperSpring.follow(upper, pull, gap), pull, UPPER_FREQUENCY);
-            lower = settled(lowerSpring, lowerSpring.follow(lower, pull, gap), pull, LOWER_FREQUENCY);
+            upper = upperSpring.follow(upper, pull, gap);
+            lower = lowerSpring.follow(lower, pull, gap);
+            if (pull == 0) {
+                upper = upperSpring.settled(upper, AT_REST);
+                lower = lowerSpring.settled(lower, AT_REST);
+            }
         }
         lastFrameAt = nowMillis;
         lastTilt = pose.tilt();
@@ -91,17 +97,13 @@ final class BodyTrail {
         lastShiftY = shiftY;
     }
 
-    /** The curve each spring is pulled to, in degrees, while the tip moves {@code across} the body: back against the motion, up to {@code most}. */
+    /**
+     * The curve each spring is pulled to, in degrees, while the tip moves {@code across} the body: back against the
+     * motion, up to {@code most}.
+     */
     private static float pull(float across, float turning, float most) {
         float felt = Math.max(0, Math.abs(across) - UNFELT_SPEED) * (1 - Easing.smooth((turning - TUMBLING_FROM) / TUMBLING_OVER));
         return felt == 0 ? 0 : -Math.signum(across) * most * (float) Math.tanh(PULL * felt / most);
-    }
-
-    /** {@code value}, or exactly 0 with the spring stopped once nothing pulls it and what is left is too small to show. */
-    private static float settled(Spring spring, float value, float pull, float frequency) {
-        if (pull != 0 || Math.abs(value) >= AT_REST || Math.abs(spring.speed()) >= AT_REST * frequency) return value;
-        spring.stop();
-        return 0;
     }
 
     /**
@@ -111,7 +113,7 @@ final class BodyTrail {
      */
     private static float tipShift(float bendDegrees, float counterBendDegrees) {
         double bend = Math.toRadians(bendDegrees), even = bend == 0 ? 0 : (1 - Math.cos(bend)) / bend;
-        return (float) (TIP_HEIGHT * (even + Math.toRadians(counterBendDegrees) / 6));
+        return (float) (FollowThrough.TIP_HEIGHT * (even + Math.toRadians(counterBendDegrees) / 6));
     }
 
     /** A change of lean in degrees, taken the short way round, so a lean that wraps past a full turn does not jump. */

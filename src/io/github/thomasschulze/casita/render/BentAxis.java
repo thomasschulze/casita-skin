@@ -55,9 +55,8 @@ final class BentAxis {
 
     /** How far the body has turned at height {@code y}, in degrees, clockwise: nothing at the floor, the bend at the tip. */
     float turnDegrees(float y) {
-        if (straight()) return 0;
-        float share = up(y) / LENGTH, turn = bendDegrees * up(y) / LENGTH;
-        return even() ? turn : turn + counterBendDegrees * share * (1 - share);
+        float share = up(y) / LENGTH;
+        return share * (bendDegrees + counterBendDegrees * (1 - share));
     }
 
     /** How far an uneven body has turned at height {@code y}, in radians. */

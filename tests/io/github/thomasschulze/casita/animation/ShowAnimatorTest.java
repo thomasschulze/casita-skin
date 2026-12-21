@@ -439,7 +439,7 @@ public final class ShowAnimatorTest {
             s[1] = Math.max(s[1], p.offsetX());
             s[2] = Math.max(s[2], -p.offsetY());
             // The furthest the body turns, at its middle or its top.
-            s[3] = Math.max(s[3], Math.max(Math.abs(p.tilt() + p.bend()), Math.abs(p.tilt() + p.bend() / 2 + p.counterBend() / 4)));
+            s[3] = Math.max(s[3], Math.max(Math.abs(SCurveTest.turnAt(p, 1)), Math.abs(SCurveTest.turnAt(p, 0.5f))));
             s[4] = Math.min(s[4], p.drawnScaleX());
             s[5] = Math.min(s[5], p.scaleY());
             s[6] = Math.max(s[6], p.sparkles().visibility());
@@ -544,12 +544,13 @@ public final class ShowAnimatorTest {
     }
 
     static void danceMovesLeaveThePoseAloneAtNoStrength() {
-        Pose resting = Pose.NEUTRAL.toBuilder().tilt(2).offset(0.01f, -0.02f).look(0.3f, 0.1f).wink(0.4f).sparkles(0.5f, 0.3f).build();
+        Pose resting = Pose.NEUTRAL.toBuilder().tilt(2).bend(3).counterBend(-1).offset(0.01f, -0.02f).look(0.3f, 0.1f).wink(0.4f).sparkles(0.5f, 0.3f).build();
         for (DanceMove move : DanceMove.values()) {
             for (float beat = 0; beat <= DanceMove.BEATS_PER_MOVE; beat += 0.05f) {
                 Pose.Builder builder = resting.toBuilder();
                 move.shape(beat, 0, builder);
                 Pose p = builder.build();
+                assert p.bend() == resting.bend() && p.counterBend() == resting.counterBend() : move + " at " + beat;
                 assert p.tilt() == resting.tilt() && p.offsetX() == resting.offsetX() && p.offsetY() == resting.offsetY() : move + " at " + beat;
                 assert p.drawnScaleX() == 1 && p.drawnScaleY() == 1 && p.lookX() == resting.lookX() && p.eyeSize() == resting.eyeSize() : move + " at " + beat;
                 assert p.mouth() == resting.mouth() && p.eyeOpenness() == resting.eyeOpenness() && p.wink() == resting.wink() : move + " at " + beat;
