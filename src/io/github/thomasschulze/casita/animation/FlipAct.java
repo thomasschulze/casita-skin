@@ -39,10 +39,10 @@ final class FlipAct implements Act {
 
         pose.tilt(pose.tilt() + turn + wobble);
         pose.squashOrStretch(Easing.keyed(SQUASH_AT, SQUASH, ms));
-        pose.stretch(1 - shrink, 1 - shrink);
+        pose.size(pose.size() * (1 - shrink));
         // The drawing turns around the middle of the floor; shift it so the turn goes round the house's middle instead.
         double radians = Math.toRadians(turn);
-        float middle = Pose.MIDDLE_ABOVE_FLOOR * pose.scaleY();
+        float middle = Pose.MIDDLE_ABOVE_FLOOR * pose.drawnScaleY();
         float aroundMiddleX = (float) (-middle * Math.sin(radians));
         float aroundMiddleY = (float) (middle * Math.cos(radians)) - middle;
         pose.offset(pose.offsetX() + aroundMiddleX, pose.offsetY() + aroundMiddleY - lift);

@@ -1,5 +1,7 @@
 # The house squashes and stretches keeping its area; uniform scales are the listed exceptions
 
+The list of exceptions is gone: ADR 0016 gives the size and the turn channels of their own.
+
 Squash and stretch reads as a soft body only if the volume stays: taller means slimmer. Several acts and the weather
 moods scaled width and height independently and gained or lost up to 6 % of the house's area, so they now go through
 `Pose.Builder.squashOrStretch`, which keeps the area exactly. A few acts change the house's size on purpose, and each

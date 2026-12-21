@@ -41,7 +41,8 @@ enum DanceMove {
             float progress = (intoBeats - SPIN_FROM_BEAT) / SPIN_BEATS;
             float width = SpinTurn.widthAt(progress);
             float lift = Easing.bump(progress);
-            pose.stretch(Easing.mix(1, width, strength), 1 + 0.04f * strength * lift);
+            pose.turnWidth(pose.turnWidth() * Easing.mix(1, width, strength));
+            pose.squashOrStretch(0.04f * strength * lift);
             pose.offset(pose.offsetX(), pose.offsetY() - 0.04f * strength * lift);
             pose.look(Easing.mix(pose.lookX(), 0.8f * SpinTurn.sidewaysAt(progress), strength), pose.lookY());
             if (showsFace(strength)) pose.eyeOpenness(0).mouth(MouthShape.SMILE);

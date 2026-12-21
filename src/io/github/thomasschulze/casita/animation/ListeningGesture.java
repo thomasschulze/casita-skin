@@ -12,7 +12,7 @@ final class ListeningGesture implements Gesture {
         out.tilt(-3 + 0.5f * sway)
                 .bend(-10 + 1.5f * sway)
                 .offset(0, -0.012f * m.level)
-                .scale(1 + swell, 1 + swell)
+                .size(1 + swell)
                 .eyeSize(1.18f)
                 .look(-0.15f, -0.1f)
                 .mouth(MouthShape.SMILE)

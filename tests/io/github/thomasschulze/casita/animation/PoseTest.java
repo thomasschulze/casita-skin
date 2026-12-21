@@ -194,6 +194,6 @@ public final class PoseTest {
             Pose smallerAndMirrored = new Pose.Builder().squashOrStretch(amount).size(0.8f).turnWidth(-0.5f).build();
             assert Math.abs(smallerAndMirrored.squash() - amount) < 1e-5f : "mirrored and smaller, " + amount + ": " + smallerAndMirrored.squash();
         }
-        assert new Pose.Builder().stretch(0, 0).build().squash() == 0 : "squeezed to nothing";
+        assert new Pose.Builder().scale(0, 0).build().squash() == 0 : "squeezed to nothing";
     }
 }

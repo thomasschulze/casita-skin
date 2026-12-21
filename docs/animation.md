@@ -27,7 +27,7 @@ checked, are in [research/animation-principles.md](research/animation-principles
 
 | Principle | In Casita | Guarded by |
 | --- | --- | --- |
-| Squash and stretch, keeping the volume | `Pose.Builder.squashOrStretch`; every act and the flinch at lightning use it, with uniform scales only where listed (ADR 0003). A squash past 3 % bows each wall out up to 0.03 house widths at its middle, and the house is drawn that much lower to keep its area (ADR 0007) | `HopTest.keepsItsAreaThroughout`, `ActAreaTest`, `WeatherOverlayTest.flinchesKeepTheArea`, `WallBulgeTest`, `HouseShapeTest.aBentOrBowedHouseKeepsItsAreaAndItsFloor` |
+| Squash and stretch, keeping the volume | `Pose.Builder.squashOrStretch`; every act and the flinch at lightning use it (ADR 0003); a smaller house and a spin are `size` and `turnWidth`, apart from the squash (ADR 0016). A squash past 3 % bows each wall out up to 0.03 house widths at its middle, and the house is drawn that much lower to keep its area (ADR 0007) | `HopTest.keepsItsAreaThroughout`, `ActAreaTest`, `WeatherOverlayTest.flinchesKeepTheArea`, `WallBulgeTest`, `HouseShapeTest.aBentOrBowedHouseKeepsItsAreaAndItsFloor` |
 | A curved line of action | `Pose.bend`, up to 20° at the tip: the house curves along its spine, its floor planted and its area kept exactly. Listening curls 10° toward the speaker, thinking sways 6°, sleeping droops 6°, idle sways 2.5° over 15.5 s; the wow, yawn and sneeze arch and curl (ADR 0006) | `BentAxisTest`, `HouseShapeTest`, `CasitaAnimatorTest.theBodyBendsWithEachGesture`, `CasitaRendererTest.theFaceRidesTheBend` |
 | Anticipation | `Hop`'s crouch, `Nod`'s lift before the dip, `SneezeAct`'s 1.5 s breath before a 120 ms snap, `WowAct`'s forward dip, `FlipAct`'s crouch held until take-off | `HopTest.springsFromTheCrouchStraightIntoTheStretch`, `FlipActTest.staysCrouchedUntilItTakesOff` |
 | Timing and holds for impact | `Hop` and `FlipAct` hold the deepest landing squash about 40 ms before letting go | `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash` |
@@ -57,8 +57,8 @@ moves or lights against the house (ADR 0012).
 
 ## Rules for new motion
 
-- **Squash with `squashOrStretch`.** A uniform scale goes on the list in `ActAreaTest` with its reason. The walls bow
-  by themselves.
+- **Squash with `squashOrStretch`.** To draw the house smaller multiply its `size`, to turn it about its
+  upright axis its `turnWidth`. The walls bow by themselves.
 - **Curve a big lean.** Give most of it to `bend` and keep a little `tilt`, so the line of action curves and the floor
   stays nearer flat. Add to `pose.bend()` in an act, as with the lean.
 - **Give a big action a wind-up in proportion**, and keep the wind-up through to the release; let it go at the release,
@@ -80,6 +80,5 @@ in the code: smooth noise on the period and depth of the idle
 loops so they do not repeat exactly, a lean that follows a large dart of the eyes, curved paths where an act moves x and
 y with one curve (the sneeze), a parabolic rather than half-sine jump, and a silhouette check of every act's key poses.
 Two deeper changes would remove special cases that are there now: laying fast, voice- or clock-driven effects (darts,
-the nod) over the pose after the smoother, as blinks already are, so their timing shows as set; and a uniform size
-channel in `Pose`, apart from the squash, so `ActAreaTest` needs no list of exceptions and the somersault's shrink can
-follow its turn rather than the clock.
+the nod) over the pose after the smoother, as blinks already are, so their timing shows as set; and letting the
+somersault's shrink follow its turn rather than the clock.

@@ -360,7 +360,7 @@ public final class Pose {
         /** Turns the house about its upright axis, as {@link Pose#turnWidth()} says. */
         public Builder turnWidth(float width) { turnWidth = width; return this; }
         /** Squashes or stretches the house further: multiplies the scale it has so far by {@code x} and {@code y}. */
-        Builder stretch(float x, float y) { scaleX *= x; scaleY *= y; return this; }
+        private Builder stretch(float x, float y) { scaleX *= x; scaleY *= y; return this; }
         /**
          * Squashes or stretches the house like something soft, keeping its area: {@code amount} more height (positive,
          * tall and slim) or less (negative, flat and wide), and the width that keeps height times width as it was.

@@ -206,7 +206,7 @@ public final class ShowAnimatorTest {
             for (Pose shaped : new Pose[] {start.build(), end.build()}) {
                 float turn = shaped.tilt() % 360;
                 assert Math.abs(turn) < 0.5f && Math.abs(shaped.offsetX()) < 0.005f && Math.abs(shaped.offsetY()) < 0.005f : trick + " " + turn;
-                assert Math.abs(shaped.scaleX() - 1) < 0.005f && Math.abs(shaped.scaleY() - 1) < 0.005f : trick;
+                assert Math.abs(shaped.drawnScaleX() - 1) < 0.005f && Math.abs(shaped.drawnScaleY() - 1) < 0.005f : trick;
                 assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f : trick;
                 for (Accent accent : accents(shaped)) assert !accent.showing() : trick + " " + accent;
                 assert !shaped.skateboard().showing() : trick + " " + shaped.skateboard();
@@ -231,7 +231,7 @@ public final class ShowAnimatorTest {
             most = Math.max(most, pose.tilt());
             // Where the middle of the house goes: the floor's middle plus the middle, turned with the house.
             double radians = Math.toRadians(pose.tilt());
-            float middle = Pose.MIDDLE_ABOVE_FLOOR * pose.scaleY();
+            float middle = Pose.MIDDLE_ABOVE_FLOOR * pose.drawnScaleY();
             float middleX = pose.offsetX() + middle * (float) Math.sin(radians);
             // Only the turn goes round the middle; the landing's little wobble leans on the floor like every lean.
             if (pose.tilt() > 10) assert Math.abs(middleX) < 0.01f : "turns about its middle at " + ms + ": " + middleX;
@@ -438,12 +438,12 @@ public final class ShowAnimatorTest {
             s[1] = Math.max(s[1], p.offsetX());
             s[2] = Math.max(s[2], -p.offsetY());
             s[3] = Math.max(s[3], Math.abs(p.tilt()));
-            s[4] = Math.min(s[4], p.scaleX());
+            s[4] = Math.min(s[4], p.drawnScaleX());
             s[5] = Math.min(s[5], p.scaleY());
             s[6] = Math.max(s[6], p.sparkles().visibility());
             s[7] = Math.max(s[7], p.wink());
             s[8] = Math.max(s[8], p.notes().visibility());
-            assert Math.abs(p.scaleX()) >= SpinTurn.MIN_WIDTH * MoonwalkRoute.SIZE_ON_LEGS - 1e-4f : "never quite edge-on: " + p.scaleX() + " at " + ms;
+            assert Math.abs(p.drawnScaleX()) >= SpinTurn.MIN_WIDTH * MoonwalkRoute.SIZE_ON_LEGS - 1e-4f : "never quite edge-on: " + p.drawnScaleX() + " at " + ms;
             assert Math.abs(p.offsetX()) < 0.2f && p.offsetY() > -0.25f && Math.abs(p.tilt()) < 20 : "stays in its frame at " + ms;
         }
         assert seen.get(DanceMove.STEP_TOUCH)[0] < -0.06f && seen.get(DanceMove.STEP_TOUCH)[1] > 0.06f : "steps to both sides";
@@ -512,7 +512,7 @@ public final class ShowAnimatorTest {
         boolean facedLeft = false, spunNarrow = false;
         for (ShowFrame frame : play(Trick.MOONWALK)) {
             facedLeft |= frame.pose().legs().facing() < -0.99f;
-            spunNarrow |= Math.abs(frame.pose().scaleX()) < 0.2f;
+            spunNarrow |= Math.abs(frame.pose().drawnScaleX()) < 0.2f;
             assert frame.pose().notes().visibility() < 0.01f || frame.pose().legs().visibility() > 0 : "notes only while it dances";
         }
         assert facedLeft && spunNarrow : "turns round with a spin to glide back";
@@ -549,7 +549,7 @@ public final class ShowAnimatorTest {
                 move.shape(beat, 0, builder);
                 Pose p = builder.build();
                 assert p.tilt() == resting.tilt() && p.offsetX() == resting.offsetX() && p.offsetY() == resting.offsetY() : move + " at " + beat;
-                assert p.scaleX() == 1 && p.scaleY() == 1 && p.lookX() == resting.lookX() && p.eyeSize() == resting.eyeSize() : move + " at " + beat;
+                assert p.drawnScaleX() == 1 && p.drawnScaleY() == 1 && p.lookX() == resting.lookX() && p.eyeSize() == resting.eyeSize() : move + " at " + beat;
                 assert p.mouth() == resting.mouth() && p.eyeOpenness() == resting.eyeOpenness() && p.wink() == resting.wink() : move + " at " + beat;
                 assert p.eyeSmile() == resting.eyeSmile() && p.sparkles().equals(resting.sparkles()) : move + " at " + beat;
             }
