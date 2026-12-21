@@ -502,16 +502,16 @@ public final class CasitaAnimatorTest {
         for (long ms = 0; ms < 6000; ms += 16) {
             Phase phase = ms < 1000 ? Phase.IDLE : ms < 3000 ? Phase.LISTENING : Phase.SPEAKING;
             Pose pose = moving.poseAt(ms, phase, 0.8f, MouthDrive.BABBLE), flat = still.poseAt(ms, phase, 0.8f, MouthDrive.BABBLE);
-            deepest = Math.max(deepest, Math.abs(pose.roofDragY()));
+            deepest = Math.max(deepest, Math.abs(pose.roofDip()));
             mostCurved = Math.max(mostCurved, Math.abs(pose.counterBend()));
-            assert flat.roofDragY() == 0 && flat.bend() == 0 && flat.counterBend() == 0 : "nothing trails without gestures at " + ms;
+            assert flat.roofDip() == 0 && flat.bend() == 0 && flat.counterBend() == 0 : "nothing trails without gestures at " + ms;
         }
         assert deepest > 0.005f : "the roof dips as the house lands: " + deepest;
         assert mostCurved > 0.1f : "the body trails as it curls: " + mostCurved;
         // Switched back on, it starts from rest, with no kick from the motion it missed.
         still.setBodyMotionEnabled(true);
         Pose back = still.poseAt(6000, Phase.SPEAKING, 0.8f, MouthDrive.BABBLE);
-        assert back.roofDragY() == 0 && back.counterBend() == 0 : "no kick when gestures come back";
+        assert back.roofDip() == 0 && back.counterBend() == 0 : "no kick when gestures come back";
     }
 
     static void breathesSmoothlyAfterWeeks() {

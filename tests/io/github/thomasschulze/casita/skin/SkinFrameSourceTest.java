@@ -96,7 +96,7 @@ public final class SkinFrameSourceTest {
             SkinFrame frame = i % 3 == 0 ? source.frameAt(t) : i % 3 == 1 ? source.frameAt(t, 0.01f, 0.3f)
                     : source.frameAt(t, -0.6f, 0);
             assert frame.pose().bend() == asleep.poseAt(t, Phase.SLEEPING).bend() && frame.pose().counterBend() == 0
-                    && frame.pose().roofDragY() == 0 : "no kick at " + t;
+                    && frame.pose().roofDip() == 0 : "no kick at " + t;
         }
     }
 

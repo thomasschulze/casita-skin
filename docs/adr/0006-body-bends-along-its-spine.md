@@ -11,8 +11,8 @@ what one side gains the other loses. `BentAxis` holds the map, in `render/`: the
 
 The outline is bent by mapping each of its segments to a quadratic with the same ends whose middle lands on the mapped
 middle. `HouseShape` puts the bend on steps of 0.25°, about 0.002 house widths at the tip, and keeps the last 1024 shapes
-drawn in a bounded LRU along with the roof drag's and the walls' bow (ADR 0007), so Android's path cache and the shading's
-ends still meet each shape again (the rim's crescents did too, until ADR 0009 removed the rim). At no bend, drag or bow it returns the resting outline itself, so a house
+drawn in a bounded LRU along with the roof's dip and the walls' bow (ADR 0007), so Android's path cache and the shading's
+ends still meet each shape again (the rim's crescents did too, until ADR 0009 removed the rim). At no bend, dip or bow it returns the resting outline itself, so a house
 standing straight draws exactly as before.
 
 The face and the accents that sit on the body do not bend. Each eye, the mouth, the sound waves at the walls, the tear
@@ -20,7 +20,7 @@ and the drop of sweat is drawn in a rigid frame at its own anchor (`BodyFrame.en
 the spine takes the anchor and turned as far as the body turns there. So the eyes stay round and the smile stays an
 arc, and they sit on the curve. The legs' hips go through the same map, by `BodyFrame.sceneX` and `sceneY`. What hangs
 on the roof, the thought bubbles, steam, glints and bulb, rides the bend the same way, each piece at its own place,
-then moves with the roof drag. The map keeps every point on its own side of the outline, so a bubble that hangs just
+then moves with the roof's dip. The map keeps every point on its own side of the outline, so a bubble that hangs just
 off the roof at rest still hangs just off it at any bend.
 
 ## Consequences

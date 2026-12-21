@@ -26,7 +26,7 @@ tests = [
     'io.github.thomasschulze.casita.animation.EasingTest',
     'io.github.thomasschulze.casita.animation.LoopTest',
     'io.github.thomasschulze.casita.animation.SaltTest',
-    'io.github.thomasschulze.casita.animation.RoofDragTest',
+    'io.github.thomasschulze.casita.animation.RoofDipTest',
     'io.github.thomasschulze.casita.animation.HopTest',
     'io.github.thomasschulze.casita.animation.JumpTest',
     'io.github.thomasschulze.casita.animation.FlipActTest',

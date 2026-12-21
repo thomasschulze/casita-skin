@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * The roof's tip dipping for a moment when the roof stops sharply on its way down, as the house lands or a squash ends
- * (see {@link Pose#roofDragY()}), and settling back in about 150 ms. A spring with no keyframes of its own, driven by
+ * (see {@link Pose#roofDip()}), and settling back in about 150 ms. A spring with no keyframes of its own, driven by
  * the body's motion. It is never more than {@link #CAP} either way and comes back to exactly 0 at rest. What trails
  * sideways is the whole body (see {@link BodyTrail}).
  *
@@ -11,9 +11,9 @@ package io.github.thomasschulze.casita.animation;
  * makes. Keeps state between frames: ask for frames in time order. The same moment twice gives the same dip; after a
  * gap of more than {@link CasitaAnimator#FRESH_START_AFTER_MS} it starts at rest. Not thread safe.
  */
-final class RoofDrag {
+final class RoofDip {
     /** The most the tip moves either way, in house widths. */
-    static final float CAP = Pose.MAX_ROOF_DRAG;
+    static final float CAP = Pose.MAX_ROOF_DIP;
     /** How hard a sharp stop on the way down throws the tip down: its speed for each unit of speed lost. */
     static final float DIP_SHARE = 0.6f;
     /** Slowing down on the way down more gently than this, in house widths per second squared, does not dip. */
@@ -52,7 +52,7 @@ final class RoofDrag {
     void apply(long nowMillis, Pose.Builder pose, float shiftX, float shiftY) {
         if (nowMillis != lastFrameAt) advance(nowMillis, pose, shiftX, shiftY);
         // Pressed softly into the cap: close to the spring's place for a small dip, never past it.
-        pose.roofDrag(0, y == 0 ? 0 : CAP * (float) Math.tanh(y / CAP));
+        pose.roofDip(y == 0 ? 0 : CAP * (float) Math.tanh(y / CAP));
     }
 
     private void advance(long nowMillis, Pose.Builder pose, float shiftX, float shiftY) {

@@ -26,7 +26,7 @@ public final class CasitaAnimator {
     private final Hop hop = new Hop();
     private final PerkUp perkUp = new PerkUp();
     private final Nod nod = new Nod();
-    private final RoofDrag roofDrag = new RoofDrag();
+    private final RoofDip roofDip = new RoofDip();
     private final BodyTrail bodyTrail = new BodyTrail();
     private boolean bodyMotionEnabled = true;
     private boolean acting;
@@ -48,7 +48,7 @@ public final class CasitaAnimator {
     }
 
     /**
-     * Whether the body moves: the hops, lean, sway, nod, breathing, body trail and roof drag. It stays as set for every
+     * Whether the body moves: the hops, lean, sway, nod, breathing, body trail and roof dip. It stays as set for every
      * following frame until set again. Off still moves the face: eyes, blinking, mouth, thought bubbles, sound waves and z's. On by default.
      */
     public void setBodyMotionEnabled(boolean enabled) { bodyMotionEnabled = enabled; }
@@ -82,11 +82,11 @@ public final class CasitaAnimator {
         if (lastPose == null) {
             // These go on last, so they see every motion; the screensaver lays its own over its acts.
             if (bodyMotionEnabled) {
-                roofDrag.apply(nowMillis, work, figureShiftX, figureShiftY);
+                roofDip.apply(nowMillis, work, figureShiftX, figureShiftY);
                 bodyTrail.apply(nowMillis, work, figureShiftX, figureShiftY);
                 last.set(work);
             } else {
-                roofDrag.reset();
+                roofDip.reset();
                 bodyTrail.reset();
             }
             lastPose = work.build();

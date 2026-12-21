@@ -45,7 +45,7 @@ public final class SkinFrameSource {
 
     /**
      * The frame at {@code nowMillis} for a look in which the house's middle moves {@code asideX} to the right and
-     * {@code asideY} down, in house widths, once fully aside: the glide drags the roof (see {@link
+     * {@code asideY} down, in house widths, once fully aside: the body trails the glide (see {@link
      * CasitaAnimator#setFigureShift}). Only the glide since the last frame counts, in the look that draws now.
      */
     public SkinFrame frameAt(long nowMillis, float asideX, float asideY) {

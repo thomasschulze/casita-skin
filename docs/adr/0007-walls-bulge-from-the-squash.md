@@ -15,7 +15,7 @@ area, as ADR 0003 asks. The floor stays planted, because `BodyFrame` scales the 
 
 - The bow is worked out in `render/`, from the pose. `Pose` has no channel for it, so `animation/` and its tests do not
   change, and a squash that ADR 0003's `ActAreaTest` passes still keeps its area as drawn.
-- The bow, the bend (ADR 0006) and the roof drag share one quantized shape key in `HouseShape`.
+- The bow, the bend (ADR 0006) and the roof's dip share one quantized shape key in `HouseShape`.
 - The face rides the squash as it did before, and the walls' bow does not touch it.
 
 ## Considered options

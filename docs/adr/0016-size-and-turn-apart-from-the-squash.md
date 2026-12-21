@@ -7,7 +7,7 @@ hardest and were hardly checked.
 
 `Pose` now has three separate things: the squash (`scaleX`, `scaleY`), the `size`, wide and high alike, and the
 `turnWidth`, 1 facing you, near 0 edge-on and −1 showing the mirror side. `drawnScaleX` and `drawnScaleY` multiply them
-together for whoever draws or measures the house: `BodyFrame`, `HouseShape`, the roof drag and the feet under its hips.
+together for whoever draws or measures the house: `BodyFrame`, `HouseShape`, the roof's dip and the feet under its hips.
 
 ## Consequences
 

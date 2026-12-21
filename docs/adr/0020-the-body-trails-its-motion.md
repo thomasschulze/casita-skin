@@ -5,8 +5,8 @@ the body moved as one stiff piece. In a drawn character the whole body trails, a
 step, so it passes through an S ([research/bending-body.md](../research/bending-body.md), item 2). `BodyTrail` now reads
 the finished pose, measures how fast the roof's tip moves across the body, and pulls two springs back against that: one of
 40 rad/s for the upper half and one of 20 rad/s for the lower half, both damped 0.6. Their sum adds to `Pose.bend`, their
-difference to `Pose.counterBend`. It goes on last, in the voice skin and in the screensaver. The sideways part of
-`RoofDrag` is gone; its dip on a hard stop stays.
+difference to `Pose.counterBend`. It goes on last, in the voice skin and in the screensaver. The tip's
+own sideways lag is gone; its dip on a hard stop stays, and `RoofDrag`, which did both, is `RoofDip` now.
 
 ## Consequences
 
