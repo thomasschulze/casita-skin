@@ -1,7 +1,9 @@
 # Casita – Kiosk Satellite plugin
 
 A voice skin and screensaver for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) (KS): an animated house
-drawn entirely in code. README.md is the user-facing spec; read the relevant section before changing behaviour.
+drawn entirely in code. The user-facing spec is `docs/voice-skin.md`, `docs/screensaver.md`, `docs/sky.md`,
+`docs/settings.md` and `docs/privacy.md`; read the relevant section before changing behaviour. README.md is a short
+introduction that links to them.
 
 Before changing how Casita moves, bends, squashes or is lit, or how the sky is painted, and before designing an act,
 read `docs/animation.md`, which maps each animation principle to its code and the test that holds it, and every ADR in
@@ -64,8 +66,9 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   each setting's `description` at most 400. `tools/test_casita_manifest.py` checks them.
 - **Terms come from `GLOSSARY.md`.** Read it before naming a class, a setting or a behaviour, or writing a text, and
   avoid the words it lists under _Avoid_. Older code still says `Trick` for an act and "rest" for a pause.
-- **Docs describe behaviour in numbers.** README and manifest state durations, defaults and the lists of acts and
-  weathers. Update them with every behaviour change, then have the `docs-sync-reviewer` agent check them.
+- **Docs describe behaviour in numbers.** The spec pages and the manifest state durations, defaults and the lists
+  of acts and weathers. Update them with every behaviour change, then have the `docs-sync-reviewer` agent check them.
+- **README.md stays short.** Details and numbers go to the page in `docs/` that covers them, and the README links there.
 - **Decisions and research.** A design decision gets an ADR, `docs/adr/NNNN-<decision>.md`: the context, then
   `## Consequences` and `## Considered options`. Research notes go in `docs/research/`, with every claim citing its
   source.

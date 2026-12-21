@@ -1,0 +1,84 @@
+# The screensaver
+
+Every act, the night rest and the dancing to music. The sky behind Casita, day, night and weather, is in [sky.md](sky.md).
+
+The **Casita** screensaver shows the house at the same size and in the same way as the voice skin in full screen, floating in
+its color as it does there, in front of a sky that follows the sun (see [Day and night](sky.md#day-and-night)): by day blue
+with the sun, by night a deep blue with twinkling stars and a cream moon in its real phase, and in between the colors of dawn,
+sunrise, sunset and dusk. The whole sky is drawn in code as if painted by the same hand as Casita: soft, rounded shapes
+in one light, deeper and paler with distance, and nothing that moves without easing in and out. Sun and moon are the same size; the moon and the high sun stand at the same spot in the top right, as
+far from the top edge as from the right one, and a lower sun stands straight below it, down to the bottom edge. Between acts it floats calmly as in the voice skin: it
+breathes, smiles, blinks and lets its eyes wander. After each pause, a random act follows, never the same one twice in
+a row as long as there is more than one to choose from. The **Dance party** plays only while [music](#music) plays,
+**Happy** and **Sad** only in [weather](sky.md#weather) that fits them:
+
+| Act | What happens |
+| --- | --- |
+| Chat | hops as for the wake word, listens with sound waves, thinks with thought bubbles and chats with a nodding mouth, like a voice turn in the voice skin |
+| Nap | falls asleep gray with "z", dozes briefly with half-open eyes and wakes up with a hop |
+| Sneeze | arches back 9° and draws a breath, sneezes forward with an "achoo!", its top whipping 14° ahead, eyes squeezed shut, shakes itself off |
+| Dance | bobs and sways to the beat, hips first, eyes happily closed, music notes rise |
+| Yawn | stretches long, arching 8° to the left, with a big, round mouth and closed eyes, shakes off the tiredness |
+| Somersault | crouches and holds it, springs off stretched tall, rises, turns a somersault around its middle, drawn up to 16 % smaller while it is turned, and lands upright and squashed, holding it for about 40 ms; the touchdown sets it wobbling by up to 3° for 0.65 seconds |
+| Wink | looks at you, winks with one eye and sends little hearts |
+| Shooting star | a shooting star crosses the sky, Casita follows it with big eyes, its body bending after it, and makes a wish with its eyes closed |
+| Hiccups | hops up suddenly a few times, with big eyes and a small "o" |
+| Wow | "Wow!": dips forward for an instant with narrowed eyes, then jerks back with a small hop, its top whipping back 12°, stretches up, makes huge eyes that pop a little past their size and settle, and a round mouth, golden sparkles twinkle around the roof, then it smiles happily |
+| Ponder | thinks really hard: looks up with "hmm", squints, sways heavily, scrunches up, a drop of sweat runs down the wall, steam rises from the roof, the thought bubbles bob twice as fast, until a light bulb lights up above the roof: "Aha!" with big eyes, a grin and a hop |
+| Kickflip | jumps onto a skateboard that appears beneath it, rolls happily to the right, across to the left and back to the middle, leaning into it in an S with its floor flat on the board, crouches and does a kickflip: the board spins a full turn beneath it, Casita watches it with big eyes, lands squashed on it, which sets it wobbling by up to 3° for 0.6 seconds, and beams with golden sparkles; then it hops off and the board rolls away |
+| Ollie | jumps onto a skateboard, rolls happily to the left, across to the right and back to the middle in the same S, crouches and pops an ollie: board and house tip nose up, its top bending back toward upright, and jump high into the air together, the board as if glued to it, and level out again at the top; Casita lands squashed, wobbles as after the kickflip, winks with a grin, hops off, and the board rolls away to the left |
+| Dance party | only while music plays: 16 seconds of eight different moves, two seconds each at 120 beats a minute, while music notes rise: a step touch to both sides, a low twist of its middle with a round "ooh", a spin about its own axis until it is only a sliver, a moonwalk on little legs, gliding backwards to the left, spinning on its toes and gliding back, two jumps with big eyes, rocking out with a squash on every beat, a slow lean far to the right and left, and as the finale a crouch and a high leap with golden sparkles, landing in a pose with a wink and a grin |
+| Moonwalk | grows little legs in white socks and black shoes and stands up on them, the house a little smaller, and moonwalks to the beat while music notes rise: facing right, it glides backwards to the left, one shoe planted on its toe while the other slides flat past it, the two swapping on every beat (120 a minute); it spins round on its toes, glides all the way across to the right facing left, spins again and glides back to the middle, where it rises onto the tips of both shoes with eyes shut and a round "ooh", then settles back down as the legs tuck away; 9.5 seconds, and a dance, so it also plays while music plays |
+| Happy | only in sun or snow: a wide, open grin, eyes squeezed shut with joy ("^ ^") and two happy hops; in snow its eyes follow the flakes; 6.5 seconds |
+| Sad | only in rain, thunderstorms, hail or sleet: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags and droops to one side, and a tear rolls down the wall; 7 seconds |
+
+![Casita moonwalking in the screensaver](screensaver.gif)
+
+In the screensaver the body trails every fast lean, bend and slide of the acts in the same way, the sneeze's whip and the
+dance's sway included, but not a turn of more than 300° a second, as in the flip, and the roof's tip dips when the roof
+stops sharply on its way down. What hangs on the roof goes with the dip and bends with the roof under it: the steam, the light bulb, the thought
+bubbles and the glints of amazement; the music notes and hearts
+stay put, and the drop of sweat stays on the wall, riding only the body's bend. It needs no setting.
+
+Against burn-in, the whole of Casita sways very slowly a little to the left and right, the stars drift to the left,
+the nearer the faster, coming round every 12 to 25 minutes, and clouds, the far cloud bank and fog drift too. Sun and moon stay in place, the sun apart from its slow climb and descent, but sway barely noticeably, and at random times, every 12 to 48 seconds
+and every 30 on average, they move more visibly for 4 seconds: the sun turns its rays a little back and forth, stretches them and lets
+its glow swell; the moon rocks back and forth and grows a little. For more protection, also turn on the
+screensaver's pixel shift in Kiosk Satellite.
+
+Select **Casita** under **Screensaver > Screensaver mode**, also in a schedule entry. As always,
+Kiosk Satellite decides when it starts, how bright it is and what ends it; widgets and At a Glance sit on top
+of it as usual. Whether the sky is day or night depends on the time of day, not on the theme.
+
+The screensaver needs a version of Kiosk Satellite with native screensavers. Older versions do not offer it and note
+that in the plugin's log; the voice skin works there all the same.
+
+## Night rest
+
+During night rest Casita mostly sleeps: gray, with closed eyes and rising "z". Now and then, in the middle of a pause,
+it looks around sleepily with half-open eyes and falls asleep again. The pauses are four times as long (at least one
+minute on average), and only the quiet acts **Yawn** and **Shooting star** (the latter only in the night sky) play; for
+them it wakes up drowsily, plays them and falls asleep again. All other acts wait for the morning, and Casita sleeps
+through [music](#music) too. When night rest begins, Casita slowly dozes off; in the morning it wakes up with a hop. An
+act in progress still plays to the end: in the evening it starts to doze off over the act's last 1.2 seconds, in the morning it hops only
+once the act is over. The weather stays in the sky as always, but Casita sleeps the same in all of it; only at lightning
+does it twitch briefly.
+
+Night rest follows the device's clock and time zone: by default from 22:00 to 7:00, spanning midnight. If start and end
+are the same or **Night rest** is off, Casita is awake around the clock.
+
+## Music
+
+If you pick a Home Assistant **Music player** in the settings (a `media_player` entity, say
+`media_player.living_room`), Casita dances while it plays: as long as its state is `playing`, the screensaver plays only
+the three dances, **Dance party**, **Dance** and **Moonwalk**, taking turns, and the pauses between them are a quarter as long as
+usual, but at least 2 seconds on average (with the default 15 seconds, 3.75 seconds, again randomly up to 30% shorter
+or longer).
+In those pauses Casita bops to the beat: it rocks 3 degrees to either side and bounces at 120 beats a minute. When the
+music starts during a pause, the pause starts over at the short length, so with the default pause the dancing begins
+within 5 seconds; the bop
+fades in and out over about a second. When the music stops (`paused`, `idle`, `off` or anything else), the act in
+progress still plays to the end, then the usual acts and pauses return, and the dance party waits for the next song.
+
+If all three dances are switched off, music changes nothing. Without a music player, while Home Assistant is unreachable or
+the entity has no state, the dance party never plays. During [night rest](#night-rest), Casita sleeps through the music.
