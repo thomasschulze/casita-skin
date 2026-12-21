@@ -18,7 +18,7 @@ public final class CloudsTest {
         theShadedSideIsBluerAndDarkerNeverGrey();
         theWorseTheWeatherTheDarkerItsClouds();
         aFlashLightsTheClouds();
-        theNearCrownsCatchTheLightOnTheirEdge();
+        lightGathersInTheNearCrownsNotOnTheirEdge();
         cloudsBeforeTheSunCatchItsWarmLight();
         farCloudsAreSmallerPalerAndSlower();
         theBillowsSwellEachAtItsPace();
@@ -116,23 +116,28 @@ public final class CloudsTest {
         assert light(Weather.STORM, SunPosition.TYPICAL_DAY, 1, 1280, 800).nearSun(sun.centerX(), sun.centerY(), 20) == 0 : "and outshines the sun";
     }
 
-    /** The silver edge by moonlight, gold at sunset: brighter than its cloud and behind it, peeking out toward the light. None under a closed sky. */
-    static void theNearCrownsCatchTheLightOnTheirEdge() {
-        for (SunPosition sun : new SunPosition[] {SunPosition.setting(0), SunPosition.TYPICAL_NIGHT}) {
+    /**
+     * Light gathers inside the near crowns of an open sky, as a glow. No strip of it lies along an edge: one
+     * a pixel or two wide between two drifting outlines flickers, as Android moves an outline's edge on in steps.
+     */
+    static void lightGathersInTheNearCrownsNotOnTheirEdge() {
+        for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(0), SunPosition.TYPICAL_NIGHT}) {
             for (Weather weather : new Weather[] {Weather.PARTLY_CLOUDY, Weather.CLOUDY}) {
                 PlacedFills recorder = new PlacedFills();
                 new Clouds().draw(recorder, Screen.of(1280, 800), 30, WeatherLook.of(weather, sun), light(weather, sun, 0, 1280, 800));
-                int edges = 0;
-                for (int i = 0; i < recorder.fills.size(); i++) {
-                    PlacedFills.Fill edge = recorder.fills.get(i);
-                    if (edge.kind != PlacedFills.Kind.OUTLINE) continue;
-                    PlacedFills.Fill crown = recorder.fills.get(i + 1);
-                    edges++;
-                    assert Colors.luminance(edge.from) > Colors.luminance(crown.from) : "brighter than the crown";
-                    double out = edge.x() - crown.x();
-                    assert out * (crown.startX - crown.endX) > 0 && Math.abs(out) < 6 : "a thin edge toward the light: " + out;
+                List<PlacedFills.Fill> shaded = recorder.of(PlacedFills.Kind.SHADED), gleams = recorder.of(PlacedFills.Kind.GLOW);
+                String where = weather + " with the sun at " + sun.elevation();
+                assert shaded.size() + gleams.size() == recorder.fills.size() : "nothing but billows and glows in " + where;
+                for (int i = 1; i < shaded.size(); i++) {
+                    PlacedFills.Fill behind = shaded.get(i - 1), before = shaded.get(i);
+                    assert Math.hypot(before.x() - behind.x(), before.y() - behind.y()) > 6 : "no billow peeks out behind its like in " + where;
                 }
-                assert edges == (weather == Weather.PARTLY_CLOUDY ? 3 : 0) : edges + " edges in " + weather;
+                // The glow under a closed sky is the moon's on its ceiling.
+                if (weather == Weather.CLOUDY) continue;
+                assert gleams.size() == 3 : gleams.size() + " gleams in " + where;
+                for (PlacedFills.Fill gleam : gleams) {
+                    assert shaded.stream().anyMatch(crown -> gleam.left > crown.left && gleam.right < crown.right && gleam.top > crown.top && gleam.bottom < crown.bottom) : "inside its crown in " + where;
+                }
             }
         }
     }

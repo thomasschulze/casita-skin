@@ -108,16 +108,16 @@ final class Clouds {
 
     /**
      * The cloud at {@code place}, the {@code index}th, drifting along its track at {@code pace} with its base {@code base}
-     * down from the top edge. Under an {@code open} sky its near crowns catch the light on their edge and gather it;
-     * under a closed one the light comes from everywhere, so no edge catches it, and its lit side is dimmer, so it stands
-     * darker before the ceiling.
+     * down from the top edge. Under an {@code open} sky its near crowns gather the light, with no thin edge of it,
+     * which would flicker as they drift (ADR 0014); under a closed one the light comes from everywhere, so none gathers,
+     * and its lit side is dimmer, so it stands darker before the ceiling.
      */
     private void drawCloud(Painter painter, Place place, int index, float base, Screen screen, float seconds, float pace, CloudLight light, boolean open) {
         float size = place.size * screen.side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[place.depth] * (1 + 0.06f * index);
         float x = Easing.fraction(place.start + seconds * pace / lap) * (screen.width + 2 * reach) - reach;
         float y = base + 0.04f * size * Easing.wave(seconds, 31 + 5 * index);
         int depth = place.depth, facing = place.facing;
-        boolean rimmed = open && depth > 0;
+        boolean gleams = open && depth > 0;
         // Its colors by its base, not where it bobs to, so they and the blends drawn with them stay as it floats.
         float down = base / screen.height, middle = y - 0.4f * size, scale = size / CloudLobe.DRAWN;
         double toward = Math.toRadians(light.degreesToward(x, middle));
@@ -131,13 +131,12 @@ final class Clouds {
             float swell = 1 + SWELL * Easing.wave(seconds, 9 + 7 * Easing.noise(index * 8 + i, Salt.CLOUD_SWELL));
             stands.moveTo(painter, x + facing * lobe.middle * size, y);
             stands.stretchTo(painter, facing * scale * swell, scale * swell);
-            if (i == 0 && rimmed) lobe.rim(painter, dx, dy, light.rim(depth, down));
             // About the billow's middle.
             float nearSun = light.nearSun(x + facing * lobe.middle * size, y - 0.3f * size, lobe.half * size);
             int lit = i == 0 ? light.crown(depth, down, nearSun) : light.billow(depth, down, nearSun);
             lobe.fill(painter, dx, dy, open ? lit : Colors.mix(shade, lit, CLOSED_LIT), shade);
             // The far ones are too small and pale for it to show, and under a closed sky no light gathers.
-            if (i == 0 && rimmed) lobe.gleam(painter, dx, dy, light.gleam(depth, down));
+            if (i == 0 && gleams) lobe.gleam(painter, dx, dy, light.gleam(depth, down));
         }
         painter.restore();
     }

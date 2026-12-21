@@ -63,7 +63,7 @@ final class Hail {
 
     /** The side toward the light of a stone at {@code depth} as {@link CloudLight} counts them, of its {@code own} color. */
     private static int lit(int own, CloudLight light, int depth) {
-        return Colors.mix(Colors.mix(own, light.rim(depth, 0.5f), LIT_BY_LIGHT), light.crown(depth, 0.5f, 0), LIT_AS_CLOUDS);
+        return Colors.mix(Colors.mix(own, light.brightest(depth, 0.5f), LIT_BY_LIGHT), light.crown(depth, 0.5f, 0), LIT_AS_CLOUDS);
     }
     /** Its side away from the light. */
     private static int shade(int own, CloudLight light, int depth) { return Colors.fade(Colors.mix(light.shade(depth, 0.5f), own, OWN_IN_SHADE), SHADE_OPACITY); }

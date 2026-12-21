@@ -51,7 +51,7 @@ final class CloudLight {
     /** Where the key light stands. */
     private final float keyX, keyY;
     private final float side;
-    private final int crown, shade, rim, gleam, lowSun;
+    private final int crown, shade, brightest, gleam, lowSun;
     private final float gleamStrength, afterglow, behind, fogGlow, flash, day;
 
     /**
@@ -80,7 +80,7 @@ final class CloudLight {
         crown = Colors.mix(lit, FLASH, 0.8f * flash);
         shade = Colors.mix(dark, FLASH_SHADE, 0.4f * flash);
         gleam = Colors.mix(Colors.mix(lit, key, 0.5f), FLASH, flash);
-        rim = Colors.mix(gleam, key, Easing.mix(0.25f, 0.5f, day));
+        brightest = Colors.mix(gleam, key, Easing.mix(0.25f, 0.5f, day));
         gleamStrength = Easing.mix(MOON_GLEAM, SUN_GLEAM, Math.max(day, flash));
         lowSun = Colors.mix(Colors.normalized(sky.bottom()), LOW_SUN, 0.5f);
         fogGlow = Easing.mix(0.28f, 0.5f, day);
@@ -114,8 +114,8 @@ final class CloudLight {
     int billow(int depth, float height, float nearSun) { return throughAir(sunlight.on(Colors.mix(shade, crown, 0.82f), nearSun), depth, height); }
     /** The side away from the light. */
     int shade(int depth, float height) { return throughAir(shade, depth, height); }
-    /** The light on a crown's very edge. */
-    int rim(int depth, float height) { return throughAir(rim, depth, height); }
+    /** The light where it falls brightest, as on a hailstone's side toward it. */
+    int brightest(int depth, float height) { return throughAir(brightest, depth, height); }
     /** The light that gathers on a crown. */
     int gleam(int depth, float height) { return Colors.fade(throughAir(gleam, depth, height), gleamStrength); }
 
