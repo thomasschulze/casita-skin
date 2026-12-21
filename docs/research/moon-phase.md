@@ -3,6 +3,10 @@
 Research notes, 21 December 2026. The question: can the moon phase be read from Home Assistant (HA), so that the
 screensaver's moon shows the real one? How, how reliably, what would Casita need, and what is the alternative?
 
+**Status:** built from the device's clock, as recommended below; [ADR 0013](../adr/0013-the-moon-shows-its-phase.md) has the
+decisions. A thin crescent stays at new moon, a switch gives the hemisphere, and the light does not follow the phase.
+Section 3 describes Casita before that.
+
 ## How this was researched, and how far to trust it
 
 - **HA was read as source** at `2026.12.3` (commit `88cf139`, the latest release), with its `astral` 2.2 library. The

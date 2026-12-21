@@ -46,6 +46,11 @@ The sky in the darker part of the **night**, once the stars shine at half streng
 **Deep night**:
 The darkest part of the **night**, with the sun 18° or more below the horizon.
 
+**Moon phase**:
+How much of the moon in the **night sky** is lit and on which side, as seen from the chosen hemisphere. It changes how the
+moon looks, never the light it gives.
+_Avoid_: Phase on its own, which in the code is a stage of the voice turn
+
 **Night rest**:
 The hours on the device's clock in which Casita mostly sleeps in the **screensaver**, whether or not it is **night**.
 _Avoid_: Night, rest
