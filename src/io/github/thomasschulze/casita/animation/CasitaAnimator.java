@@ -28,6 +28,7 @@ public final class CasitaAnimator {
     private final Nod nod = new Nod();
     private final RoofDrag roofDrag = new RoofDrag();
     private boolean bodyMotionEnabled = true;
+    private boolean acting;
     private float figureShiftX, figureShiftY;
     private Phase phase;
     private long startedAt;
@@ -50,6 +51,12 @@ public final class CasitaAnimator {
      * frame until set again. Off still moves the face: eyes, blinking, mouth, thought bubbles, sound waves and z's. On by default.
      */
     public void setBodyMotionEnabled(boolean enabled) { bodyMotionEnabled = enabled; }
+
+    /**
+     * Whether the caller lays an act over the pose, which takes over the gaze: the body then does not lean after the
+     * idle eyes, which nobody sees. It stays as set for every following frame until set again. Off at first.
+     */
+    void setActing(boolean acting) { this.acting = acting; }
 
     /**
      * Where the whole figure stands on screen, {@code x} to the right and {@code y} down, in house widths, as while the
@@ -115,7 +122,7 @@ public final class CasitaAnimator {
             speech = voiced ? eased : babble.openness(nowMillis);
             nod.listen(speech, nowMillis);
         }
-        moment.set(Clock.seconds(nowMillis - startedAt), eased, speech);
+        moment.set(Clock.seconds(nowMillis - startedAt), eased, speech, acting);
         phase.gesture().shape(moment, out.reset());
         if (!bodyMotionEnabled) out.withoutBodyMotion();
 

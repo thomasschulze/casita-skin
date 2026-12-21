@@ -108,6 +108,7 @@ public final class ShowAnimator {
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
         Phase phase = cue.phase();
         boolean asleep = asleep(phase);
+        casita.setActing(!cue.isRest());
         if (cue.isRest()) {
             casita.poseInto(uptimeMillis, phase, 0, MouthDrive.VOICE_LEVEL, pose);
             weatherOverlay.shape(pose, seconds, 0, asleep);

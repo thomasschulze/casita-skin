@@ -34,6 +34,7 @@ public final class ShowAnimatorTest {
         moonwalkGlidesBackAndForthOnItsToes();
         dancePartysMoonwalkStepsOnLegs();
         danceMovesLeaveThePoseAloneAtNoStrength();
+        anActTakesNoLeanFromTheIdleGaze();
         happyGrinsAndHopsForJoy();
         happyWatchesTheFlakesInSnowOnly();
         sadSagsAndShedsATear();
@@ -561,6 +562,28 @@ public final class ShowAnimatorTest {
         Pose.Builder pose = new Pose.Builder();
         trick.act().shape(ms, pose);
         return pose.build();
+    }
+
+    /**
+     * In an act the eyes look where the act has them look, so the house stands up from the lean it had after its own
+     * gaze and takes it up again only in the pause.
+     */
+    static void anActTakesNoLeanFromTheIdleGaze() {
+        float mostInPauses = 0;
+        for (int seed = 0; seed < 12; seed++) {
+            ShowAnimator animator = new ShowAnimator(new Random(seed));
+            animator.setProgram(new ShowProgram(EnumSet.of(Trick.HAPPY), 5000));
+            animator.setWeather(Weather.SNOW);
+            int intoAct = 0;
+            for (long ms = 0; ms < 40_000; ms += 16) {
+                ShowFrame frame = animator.frameAt(ms);
+                float lean = Math.abs(frame.pose().tilt());
+                intoAct = frame.trick().isPresent() ? intoAct + 16 : 0;
+                if (intoAct == 0) mostInPauses = Math.max(mostInPauses, lean);
+                if (intoAct > 500) assert lean < 0.01f : "upright " + intoAct + " ms into the act, seed " + seed + ": " + lean;
+            }
+        }
+        assert mostInPauses > 1 : "leans after its eyes in the pauses: " + mostInPauses;
     }
 
     static void happyGrinsAndHopsForJoy() {

@@ -141,7 +141,7 @@ a row as long as there is more than one to choose from. The **Dance party** play
 ![Casita moonwalking in the screensaver](docs/screensaver.gif)
 
 In the screensaver the roof's tip lags behind every fast lean, bend and slide of the acts in the same way, the flip's
-turn and the sneeze's whip included, and a little behind its lean after a far look, up to 3 % of the house's width, and dips when the roof stops sharply on its way
+turn and the sneeze's whip included, and in the pauses a little behind its lean after a far look, up to 3 % of the house's width, and dips when the roof stops sharply on its way
 down. What hangs on the roof goes with the tip and bends with the roof under it: the steam, the light bulb, the thought
 bubbles and the glints of amazement; the music notes and hearts
 stay put, and the drop of sweat stays on the wall, riding only the body's bend. It needs no setting.

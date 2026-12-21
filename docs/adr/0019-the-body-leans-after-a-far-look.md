@@ -11,7 +11,8 @@ lean's spring (ADR 0002), so it trails the eyes by about 160 ms.
 - About 23 times a minute the body shifts by more than 0.4°. Two looks in three leave it upright.
 - The tip of the roof trails the lean by up to 0.010 house widths, so the calm house's roof is no longer exactly in place
   all the time. It is again as soon as the lean has settled.
-- The acts lay their motion over the idle gesture, so they start and end with whatever lean it has, as with its bend.
+- An act has the eyes look where it wants, or shuts them, so while one plays the body does not lean after the idle gaze
+  underneath (`Moment.acting`): it stands up within half a second as the act begins and leans again in the pause.
 
 ## Considered options
 

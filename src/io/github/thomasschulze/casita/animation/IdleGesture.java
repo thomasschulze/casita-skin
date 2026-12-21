@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.animation;
 /**
  * Awake and content: breathes, smiles, bends a little from side to side over a long sway and lets its eyes
  * wander a little, resting on one spot and darting to the next, now and then with a blink. When they look far to one
- * side, it leans a little after them.
+ * side, it leans a little after them, unless an act plays, which has the eyes look elsewhere.
  */
 final class IdleGesture implements Gesture {
     /** How far to either side the eyes wander. */
@@ -22,8 +22,9 @@ final class IdleGesture implements Gesture {
 
     @Override public void shape(Moment m, Pose.Builder out) {
         float breath = BREATH.at(m.seconds);
+        float lean = m.acting ? 0 : LEAN_TILT * GLANCE.farX(m.seconds - LEAN_AFTER_SECONDS);
         out.scale(1 - 0.006f * breath, 1 + 0.015f * breath)
-                .tilt(LEAN_TILT * GLANCE.farX(m.seconds - LEAN_AFTER_SECONDS))
+                .tilt(lean)
                 .bend(SWAY_BEND * SWAY.at(m.seconds))
                 .look(GLANCE.x(m.seconds), GLANCE.y(m.seconds))
                 .mouth(MouthShape.SMILE);
