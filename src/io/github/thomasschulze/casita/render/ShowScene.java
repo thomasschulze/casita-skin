@@ -8,7 +8,7 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * Draws the screensaver's show: the sky as the sun's elevation colors it (see {@link SkyGradient}), from the dark
  * night through dawn, sunrise, day and noon to sunset and dusk; the sun climbing from the bottom edge to its place top
  * right and sinking again, red gold near the horizon, where its light spreads wide (see {@link HorizonGlow}); at night
- * and late in twilight the stars, the moon top right and now and then a shooting star; and the house floating in it just as large and in the same place as the voice skin draws
+ * and late in twilight the stars, the moon in its phase top right and now and then a shooting star; and the house floating in it just as large and in the same place as the voice skin draws
  * it full screen, lit by its sky if the style has a soft light (see {@link SkyLight}). The sky shows the weather as
  * its {@link WeatherLook} says: clouds, always a far bank of them low on the horizon, fog, rain, snow, hail, wind or a
  * storm, which grey the day and dim the night; the sun's light lies over the clouds that drift before it (see {@link
@@ -43,7 +43,7 @@ public final class ShowScene {
         if (starlight > 0) {
             SkyBodyPlace moonPlace = layout.moon();
             stars.draw(painter, screen, frame.seconds(), starlight, moonPlace);
-            moon.draw(painter, moonPlace, frame.skyBodyMotion(), starlight);
+            moon.draw(painter, moonPlace, frame.moon(), frame.skyBodyMotion(), starlight);
             if (frame.hasShootingStar()) shootingStar.draw(painter, layout, frame.shootingStarProgress(), starlight);
         }
         sun.draw(painter, sunPlace, sunPosition, frame.skyBodyMotion(), screen, look.skyLight);

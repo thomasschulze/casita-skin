@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.animation;
 /**
  * How the sun or the moon moves in one frame of the screensaver. Both sway very slowly all the time, and now and then,
  * every 30 seconds give or take 18, comes a moment of 4 seconds: the sun turns its rays to and fro while they
- * reach out and its glow swells, the moon rocks its crescent and swells a little. The moments are read off the
+ * reach out and its glow swells, the moon rocks and swells a little. The moments are read off the
  * screensaver's clock (see {@link Beats}), so they need no state and look random but are the same every time.
  * Immutable.
  */

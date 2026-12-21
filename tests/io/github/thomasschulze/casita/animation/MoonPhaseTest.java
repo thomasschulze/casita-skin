@@ -50,6 +50,7 @@ public final class MoonPhaseTest {
         assert !north.isFromSouth() && south.isFromSouth() : "from the north unless said otherwise";
         assert south.elongation() == 50 && south.litFraction() == north.litFraction() && south.isWaxing() : "as much lit, and waxing too";
         assert south.fromSouth().equals(south) : "not back to the north";
+        assert south.atElongation(-60).equals(MoonPhase.at(300).fromSouth()) && north.atElongation(-60).equals(MoonPhase.at(300)) : "at any phase";
     }
 
     static void equalPhasesAreEqual() {

@@ -92,6 +92,7 @@ tests = [
     'io.github.thomasschulze.casita.CasitaPluginTest',
     'io.github.thomasschulze.casita.preview.VoiceTurnScriptTest',
     'io.github.thomasschulze.casita.preview.FogFrameTest',
+    'io.github.thomasschulze.casita.preview.MoonFrameTest',
 ]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     compile_java(sources, directory, [platform])

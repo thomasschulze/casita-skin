@@ -22,12 +22,18 @@ public final class MoonPhase {
 
     /** The phase at {@code elongationDegrees}, any angle, as seen from the north; whole rounds are left out. */
     public static MoonPhase at(double elongationDegrees) {
-        double inRound = elongationDegrees % 360;
-        if (Double.isNaN(inRound)) throw new IllegalArgumentException("elongation must be an angle in degrees, was " + elongationDegrees);
-        double from0 = inRound < 0 ? inRound + 360 : inRound;
-        // An angle a hair below 0 rounds up to the full round; adding 0 makes a negative 0 a plain one.
-        return new MoonPhase(from0 >= 360 ? 0 : from0 + 0.0, false);
+        return new MoonPhase(inOneRound(elongationDegrees), false);
     }
+
+    private static double inOneRound(double degrees) {
+        // Twice, as an angle a hair below 0 comes to a full round at first.
+        double inRound = (degrees % 360 + 360) % 360;
+        if (Double.isNaN(inRound)) throw new IllegalArgumentException("elongation must be an angle in degrees, was " + degrees);
+        return inRound;
+    }
+
+    /** The phase at another elongation, any angle, seen from the same side. */
+    public MoonPhase atElongation(double elongationDegrees) { return new MoonPhase(inOneRound(elongationDegrees), fromSouth); }
 
     /** The same phase as seen from the south, where the moon stands upside down. */
     public MoonPhase fromSouth() { return new MoonPhase(elongation, true); }
