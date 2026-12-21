@@ -115,19 +115,21 @@ public final class CasitaAnimator {
             speech = voiced ? eased : babble.openness(nowMillis);
             nod.listen(speech, nowMillis);
         }
-        moment.set(Clock.seconds(nowMillis - startedAt), eased, speech, nod.depth(nowMillis));
+        moment.set(Clock.seconds(nowMillis - startedAt), eased, speech);
         phase.gesture().shape(moment, out.reset());
         if (!bodyMotionEnabled) out.withoutBodyMotion();
 
-        // The smoother keeps the pose before blinking, the hop and the perk-up, so none of them lingers into the next
-        // frame.
+        // The smoother keeps the pose before the nod, blinking, the hop and the perk-up, so none of them lingers into the
+        // next frame and each shows in the time it is set.
         smoother.follow(out, dt);
+        nod.applyToFace(nowMillis, out);
         if (phase != Phase.SLEEPING) {
             float gesture = gestureBlink.openness(phase.gesture().blinkOpenness(moment), samePhase, nowMillis);
             out.eyeOpenness(out.eyeOpenness() * blinker.openness(nowMillis) * gesture);
         }
         perkUp.applyToFace(nowMillis, out);
         if (bodyMotionEnabled) {
+            nod.applyToBody(nowMillis, out);
             hop.apply(nowMillis, out);
             perkUp.applyToBody(nowMillis, out);
         }

@@ -21,6 +21,9 @@ public final class CasitaAnimatorTest {
         envelopeIsFrameRateIndependent();
         mouthBabblesWithoutReactiveLevel();
         speakingNodsOnEmphasis();
+        theNodShowsAsDeepAsItIsSetAllInOneMoment();
+        aNodPlaysToItsEndThroughAChangeOfPhase();
+        theNodStopsWithoutAJolt();
         blinksWithinTheGap();
         blinksAtANaturalRateAndWithLargeDarts();
         aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart();
@@ -157,9 +160,70 @@ public final class CasitaAnimatorTest {
         nod.listen(1, 1000);
         float highest = 0;
         for (long ms = 1000; ms < 1000 + Nod.LIFT_MS; ms += 5) highest = Math.min(highest, nod.depth(ms));
-        assert highest < -0.25f && highest >= -Nod.LIFT : "lifts a hair before the dip: " + highest;
+        assert highest < -0.8f * Nod.LIFT && highest >= -Nod.LIFT : "lifts a hair before the dip: " + highest;
         assert nod.depth(1000 + Nod.LIFT_MS) == 0 && nod.depth(1000 + (Nod.LIFT_MS + Nod.DURATION_MS) / 2) > 0.99f : "then dips";
         assert nod.depth(1000 + Nod.DURATION_MS) == 0 : "and is done in " + Nod.DURATION_MS + " ms";
+    }
+
+    /**
+     * The nod's bend, dip, squash and gaze are deepest in the same frame, and as deep as they showed while the smoother
+     * still flattened them: 2.9 degrees, 0.025 and 0.032 house widths and 0.224 of the gaze's reach, within a tenth.
+     */
+    static void theNodShowsAsDeepAsItIsSetAllInOneMoment() {
+        Nod nod = new Nod();
+        nod.listen(1, 1000);
+        float[] deepest = new float[4];
+        long[] at = new long[4];
+        for (long ms = 1000; ms < 1400; ms += 8) {
+            Pose.Builder pose = new Pose.Builder();
+            nod.applyToFace(ms, pose);
+            assert pose.bend() == 0 && pose.offsetY() == 0 && pose.scaleY() == 1 : "the face alone, at " + ms;
+            nod.applyToBody(ms, pose);
+            float[] parts = {pose.bend(), pose.offsetY(), 1 - pose.scaleY(), pose.lookY()};
+            for (int i = 0; i < parts.length; i++) {
+                if (parts[i] <= deepest[i]) continue;
+                deepest[i] = parts[i];
+                at[i] = ms;
+            }
+        }
+        float[] shown = {2.91f, 0.0251f, 0.0323f, 0.224f};
+        for (int i = 0; i < shown.length; i++) {
+            assert Math.abs(deepest[i] / shown[i] - 1) < 0.1f : "part " + i + " goes as deep as " + deepest[i] + ", not " + shown[i];
+            assert at[i] == at[0] : "part " + i + " is deepest at " + at[i] + ", the bend at " + at[0];
+        }
+    }
+
+    /** A nod begun on the answer's last word goes on as the house calms down: its gaze ends where it would have, not cut off. */
+    static void aNodPlaysToItsEndThroughAChangeOfPhase() {
+        Nod reference = new Nod();
+        for (boolean moving : new boolean[] {true, false}) {
+            CasitaAnimator animator = new CasitaAnimator(new Random(4));
+            animator.setBodyMotionEnabled(moving);
+            run(animator, 0, 992, 125, Phase.SPEAKING, 0, MouthDrive.VOICE_LEVEL);
+            long nodsFrom = 0;
+            float deepest = 0, lowest = 0;
+            for (long ms = 1000; ms < 1800; ms += 8) {
+                boolean speaking = nodsFrom == 0 || ms < nodsFrom + 100;
+                Pose pose = animator.poseAt(ms, speaking ? Phase.SPEAKING : Phase.SLEEPING, speaking ? 1 : 0, MouthDrive.VOICE_LEVEL);
+                if (nodsFrom == 0 && pose.lookY() != 0) nodsFrom = ms - 8;
+                deepest = Math.max(deepest, pose.lookY());
+                lowest = Math.max(lowest, pose.offsetY());
+                if (nodsFrom != 0 && ms > nodsFrom + Nod.DURATION_MS + 16) assert Math.abs(pose.lookY()) < 1e-4f : "over at " + ms + ": " + pose.lookY();
+            }
+            assert deepest > 0.9f * Nod.LOOK_DOWN : "its gaze goes all the way down: " + deepest;
+            assert moving ? lowest > 0.8f * Nod.DIP : lowest < 1e-3f : "and its body with it, if gestures are on: " + lowest;
+        }
+    }
+
+    /** It comes to rest slowing down, as nothing rounds its stop off after it: the last steps are the smallest. */
+    static void theNodStopsWithoutAJolt() {
+        Nod nod = new Nod();
+        nod.listen(1, 1000);
+        long end = 1000 + Nod.DURATION_MS;
+        assert nod.depth(end - 8) < 0.02f : "nearly there 8 ms before the end: " + nod.depth(end - 8);
+        for (long ms = 1008; ms <= end + 8; ms += 8) {
+            assert Math.abs(nod.depth(ms) - nod.depth(ms - 8)) < 0.12f : "no jump at " + ms;
+        }
     }
 
     static void blinksWithinTheGap() {
@@ -275,7 +339,7 @@ public final class CasitaAnimatorTest {
     /** The pose the gesture of {@code phase} moves toward at {@code ms}, with no voice. */
     private static Pose.Builder gazeOf(Phase phase, long ms) {
         Pose.Builder pose = new Pose.Builder();
-        phase.gesture().shape(new Moment().set(Clock.seconds(ms), 0, 0, 0), pose);
+        phase.gesture().shape(new Moment().set(Clock.seconds(ms), 0, 0), pose);
         return pose;
     }
 

@@ -12,9 +12,8 @@ sleepy grey stay first-order too: a dart of the eyes should snap, not wind up.
 
 ## Consequences
 
-- The speaking nod drives both the bend (4°, ADR 0006) and the lift. Its bend rides the spring and trails its dip by
-  about 25 ms at the nod's speed. If that ever shows, lay the nod over the pose after the smoother, as the hop is,
-  rather than giving up the spring.
+- The speaking nod drove both the bend and the lift, so its bend, on the spring, trailed its dip. ADR 0017 lays the nod
+  over the pose after the smoother, and lets the darts of the eyes pass it.
 - The bend has its own spring, with the same constants as the lean's, so the two arrive together.
 
 ## Considered options
