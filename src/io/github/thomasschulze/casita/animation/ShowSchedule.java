@@ -14,8 +14,9 @@ import java.util.Random;
  * acts; when the night rest begins or ends it dozes, and in the morning it then wakes with a hop, both counted from
  * the end of an act that plays on, and neither when the change is undone before that act ends (see {@link
  * NightRest}). Acts that need the night sky wait until its stars are out, by the sun as shown, which glides to where
- * it should stand (see {@link SunGlide}). After a long gap, such as with the screen off, the show starts over, its
- * clock included. Pure Java and deterministic for a given {@link Random}. Ask it in time order. Not thread safe.
+ * it should stand (see {@link SunGlide}); acts that show a mood wait for weather that brings it. After a long gap, such
+ * as with the screen off, the show starts over, its clock included. Pure Java and deterministic for a given {@link
+ * Random}. Ask it in time order. Not thread safe.
  */
 final class ShowSchedule {
     /**
@@ -151,6 +152,7 @@ final class ShowSchedule {
     private boolean nightRestOn;
     private boolean musicPlaying;
     private SunPosition sun = SunPosition.TYPICAL_NIGHT;
+    private Weather weather = Weather.UNKNOWN;
 
     private boolean started;
     private long showStartedAt;
@@ -185,6 +187,9 @@ final class ShowSchedule {
      * at first.
      */
     void setSun(SunPosition sun) { this.sun = sun; }
+
+    /** The weather the next acts must {@link Trick#suits suit}, from the next cue on. {@link Weather#UNKNOWN} at first. */
+    void setWeather(Weather weather) { this.weather = weather; }
 
     /**
      * What the show plays at {@code uptimeMillis}, a monotonic clock in milliseconds; moves the show on to that moment.
@@ -259,13 +264,13 @@ final class ShowSchedule {
     }
 
     /**
-     * A random act of the program that the show mode allows and that suits the sky, not the last one if there is
-     * another; null when there is none.
+     * A random act of the program that the show mode allows and that suits the sky and the weather, not the last one if
+     * there is another; null when there is none.
      */
     private Trick pick(ShowMode showMode, boolean withoutNightSky) {
         List<Trick> choices = new ArrayList<>();
         for (Trick trick : program.tricks()) {
-            if (showMode.allows(trick) && !(withoutNightSky && trick.needsNightSky())) choices.add(trick);
+            if (showMode.allows(trick) && trick.suits(weather) && !(withoutNightSky && trick.needsNightSky())) choices.add(trick);
         }
         if (choices.size() > 1) choices.remove(last);
         return choices.isEmpty() ? null : choices.get(random.nextInt(choices.size()));

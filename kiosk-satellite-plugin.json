@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "casita-skin",
   "name": "Casita",
-  "version": "3.9.1",
+  "version": "3.9.2",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.casita.CasitaPlugin",
-  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a softly painted sky that follows Home Assistant's sun: stars and tonight's moon, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each of which can be turned off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie, dance party and moonwalk. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy about sun and snow. With a media player, Casita dances while music plays. During night rest it mostly sleeps.",
+  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a softly painted sky that follows Home Assistant's sun: stars and tonight's moon, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each of which can be turned off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie, dance party, moonwalk, happy and sad. With a weather entity, the sky shows the weather, and only then is Casita happy in sun or snow, sad in rain. With a media player, Casita dances while music plays. During night rest it mostly sleeps.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -204,6 +204,22 @@
       "description": "Grows little legs in white socks and black shoes and moonwalks back and forth across the screen, spinning on its toes at either end and ending on the tips of both shoes. A dance, so it also plays while music plays."
     },
     {
+      "key": "actHappy",
+      "type": "boolean",
+      "title": "Happy",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Needs a weather entity and plays only in sun or snow: grins with eyes squeezed shut for joy and hops twice. In snow its eyes follow the flakes."
+    },
+    {
+      "key": "actSad",
+      "type": "boolean",
+      "title": "Sad",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Needs a weather entity and plays only in rain, thunderstorms, hail or sleet: a sad mouth, tired eyes looking down, sags a little and sheds a tear."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather entity",
@@ -212,7 +228,7 @@
       "domains": [
         "weather"
       ],
-      "description": "Optional. A Home Assistant weather entity, such as weather.forecast_home. The screensaver then shows the current weather in both the day and the night sky: sun, drifting clouds or an overcast ceiling, fog, wind with leaves, rain, thunderstorms, hail, sleet or snow. Casita feels it: sad in the rain, happy about sun and snow. Leave empty for a sky without weather."
+      "description": "Optional. A Home Assistant weather entity, such as weather.forecast_home. The screensaver then shows the current weather in the day and the night sky: sun, clouds, fog, wind with leaves, rain, thunderstorms, hail, sleet or snow. The act Happy plays only in sun or snow, Sad only in rain, storm, hail or sleet. Leave empty for a sky without weather and without these two acts."
     },
     {
       "key": "sunEntity",

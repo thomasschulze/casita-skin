@@ -8,7 +8,7 @@ package io.github.thomasschulze.casita.animation;
  * and how far legs of a given visibility lift the house ({@link #liftAt}). The legs join the house at its hips and
  * follow its lean, squash and stretch; the feet stay on the resting floor, in the scene, sideways from the house's
  * resting middle, where the act put them. That is by design: body motion laid on afterwards, such as a bop to the
- * music or the weather's mood, moves the hips only, and the legs stretch or bend to reach their planted feet rather
+ * music or a flinch at lightning, moves the hips only, and the legs stretch or bend to reach their planted feet rather
  * than slide across the floor. An act whose own body motion should carry the feet along sets the legs after it.
  * Immutable.
  */

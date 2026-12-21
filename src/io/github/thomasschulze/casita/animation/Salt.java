@@ -9,8 +9,6 @@ package io.github.thomasschulze.casita.animation;
 public enum Salt {
     /** The clouds of light in the Milky Way's band. */
     BAND_CLOUD_PLACE(1), BAND_CLOUD_SIZE(2), BAND_CLOUD_LIGHT(27),
-    /** When a tear runs. */
-    TEAR(3),
     /** How far the shooting star's sparks fly. */
     SPARK_FLIGHT(5),
     /** When lightning strikes, and the shape of its bolt. */

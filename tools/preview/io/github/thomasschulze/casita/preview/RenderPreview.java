@@ -193,9 +193,9 @@ public final class RenderPreview {
             Weather.PARTLY_CLOUDY, Weather.POURING, Weather.HAIL, Weather.SLEET, Weather.WINDY, Weather.CLEAR_NIGHT};
 
     /**
-     * A row for every weather, the house resting in its mood by day and at night: a calm moment and, where the weather
-     * has one, the moment that shows it best (a hop of joy, a tear, a flash of lightning) or else the house in the
-     * middle of a dance, first under the day's sky and then under the night's.
+     * A row for every weather, by day and at night: the house resting and, where the weather has one, the moment that
+     * shows it best (a hop of joy in the happy act, a tear in the sad one, a flinch at a flash of lightning) or else the
+     * house in the middle of a dance, first under the day's sky and then under the night's.
      */
     private static void writeWeatherSheet(File file) throws IOException {
         int width = 240, height = 150, columns = 4;
@@ -340,20 +340,28 @@ public final class RenderPreview {
         }
     }
 
-    /** What to wait for to show a weather at its best, or null for none. */
-    private static Predicate<ShowFrame> momentOf(Weather weather) {
+    /** The moment that shows {@code weather} best under {@code sun}, or a dance where it has none. */
+    private static ShowFrame bestMomentOf(Weather weather, SunPosition sun) {
         switch (weather) {
-            case SUNNY: case SNOW: return frame -> frame.pose().offsetY() < -0.1f;
-            case RAIN: case POURING: case SLEET: case HAIL: return frame -> frame.pose().tear().visibility() > 0.9f && frame.pose().tear().cycle() > 0.45f;
-            case STORM: return frame -> frame.lightningFlash() > 0.9f;
-            default: return null;
+            case SUNNY: case SNOW: return momentOf(Trick.HAPPY, weather, sun, frame -> frame.pose().offsetY() < -0.1f);
+            case RAIN: case POURING: case SLEET: case HAIL: return momentOf(Trick.SAD, weather, sun, frame -> frame.pose().tear().cycle() > 0.45f);
+            case STORM: return restingIn(weather, sun, 6000, frame -> frame.lightningFlash() > 0.9f);
+            default: return stage(Trick.DANCE, weather, sun).frameInto(2600);
         }
     }
 
-    /** The moment that shows {@code weather} best under {@code sun}, or a dance where it has none. */
-    private static ShowFrame bestMomentOf(Weather weather, SunPosition sun) {
-        Predicate<ShowFrame> moment = momentOf(weather);
-        return moment == null ? dancingIn(weather, sun) : restingIn(weather, sun, 6000, moment);
+    /** {@code trick} alone on a stage in {@code weather} under {@code sun}. */
+    private static ActStage stage(Trick trick, Weather weather, SunPosition sun) {
+        ActStage stage = stage(trick, 3);
+        stage.animator().setWeather(weather);
+        stage.animator().setSun(sun);
+        return stage;
+    }
+
+    /** The first frame of {@code trick} that {@code moment} likes, in {@code weather} under {@code sun}. */
+    private static ShowFrame momentOf(Trick trick, Weather weather, SunPosition sun, Predicate<ShowFrame> moment) {
+        return stage(trick, weather, sun).act().stream().filter(moment).findFirst()
+                .orElseThrow(() -> new IllegalStateException("No such moment of " + trick + " in " + weather));
     }
 
     /** The house resting in {@code weather} under {@code sun} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
@@ -370,14 +378,6 @@ public final class RenderPreview {
             if (moment.test(frame)) return frame;
         }
         throw new IllegalStateException("No such moment in " + weather);
-    }
-
-    /** The house dancing in {@code weather}: the acts go on whatever the weather. */
-    private static ShowFrame dancingIn(Weather weather, SunPosition sun) {
-        ActStage stage = stage(Trick.DANCE, 3);
-        stage.animator().setWeather(weather);
-        stage.animator().setSun(sun);
-        return stage.frameInto(2600);
     }
 
     /** Every 40 ms of several acts in a row, the rests between them cut to a moment, at the kiosk's own pace. */

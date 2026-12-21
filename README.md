@@ -113,7 +113,8 @@ sunrise, sunset and dusk. The whole sky is drawn in code as if painted by the sa
 in one light, deeper and paler with distance, and nothing that moves without easing in and out. Sun and moon are the same size; the moon and the high sun stand at the same spot in the top right, as
 far from the top edge as from the right one, and a lower sun stands straight below it, down to the bottom edge. Between acts it floats calmly as in the voice skin: it
 breathes, smiles, blinks and lets its eyes wander. After each pause, a random act follows, never the same one twice in
-a row as long as there is more than one to choose from. The **Dance party** plays only while [music](#music) plays:
+a row as long as there is more than one to choose from. The **Dance party** plays only while [music](#music) plays,
+**Happy** and **Sad** only in [weather](#weather) that fits them:
 
 | Act | What happens |
 | --- | --- |
@@ -132,6 +133,8 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | Ollie | jumps onto a skateboard, rolls happily to the left, across to the right and back to the middle, crouches and pops an ollie: board and house tip nose up and jump high into the air together, the board as if glued to it, and level out again at the top; Casita lands squashed, wobbles as after the kickflip, winks with a grin, hops off, and the board rolls away to the left |
 | Dance party | only while music plays: 16 seconds of eight different moves, two seconds each at 120 beats a minute, while music notes rise: a step touch to both sides, a low twist with a round "ooh", a spin about its own axis until it is only a sliver, a moonwalk on little legs, gliding backwards to the left, spinning on its toes and gliding back, two jumps with big eyes, rocking out with a squash on every beat, a slow lean far to the right and left, and as the finale a crouch and a high leap with golden sparkles, landing in a pose with a wink and a grin |
 | Moonwalk | grows little legs in white socks and black shoes and stands up on them, the house a little smaller, and moonwalks to the beat while music notes rise: facing right, it glides backwards to the left, one shoe planted on its toe while the other slides flat past it, the two swapping on every beat (120 a minute); it spins round on its toes, glides all the way across to the right facing left, spins again and glides back to the middle, where it rises onto the tips of both shoes with eyes shut and a round "ooh", then settles back down as the legs tuck away; 9.5 seconds, and a dance, so it also plays while music plays |
+| Happy | only in sun or snow: a wide, open grin, eyes squeezed shut with joy ("^ ^") and two happy hops; in snow its eyes follow the flakes; 6.5 seconds |
+| Sad | only in rain, thunderstorms, hail or sleet: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags a little and a tear rolls down the wall; 7 seconds |
 
 ![Casita moonwalking in the screensaver](docs/screensaver.gif)
 
@@ -158,9 +161,9 @@ it looks around sleepily with half-open eyes and falls asleep again. The pauses 
 minute on average), and only the quiet acts **Yawn** and **Shooting star** (the latter only in the night sky) play; for
 them it wakes up drowsily, plays them and falls asleep again. All other acts wait for the morning, and Casita sleeps
 through [music](#music) too. When night rest begins, Casita slowly dozes off; in the morning it wakes up with a hop. An
-act in progress still plays to the end: in the evening it dozes off as soon as the act ends, in the morning it hops only
-once the act is over. The weather stays in the sky as always; while asleep, Casita shows its mood only quietly: a sad
-mouth in the rain but no tears, no happy hops, and at lightning it only twitches briefly.
+act in progress still plays to the end: in the evening it starts to doze off over the act's last 1.2 seconds, in the morning it hops only
+once the act is over. The weather stays in the sky as always, but Casita sleeps the same in all of it; only at lightning
+does it twitch briefly.
 
 Night rest follows the device's clock and time zone: by default from 22:00 to 7:00, spanning midnight. If start and end
 are the same or **Night rest** is off, Casita is awake around the clock.
@@ -258,12 +261,12 @@ weather appears in both the day and the night sky:
 
 | Weather in Home Assistant | Sky | Casita |
 | --- | --- | --- |
-| `sunny` | clear sky: blue with the sun by day | happy |
-| `snowy` | an overcast sky, pale and soft; fine snow dust far off, round flakes swaying down each on its own path, and a few large near ones, some of them six-armed crystals turning slowly | happy, watches the flakes |
-| `rainy`, `pouring` | an overcast sky, lower and darker with `pouring`; rain in three depths: a pale veil of fine rain far off, tapering drops, and a few long, soft ones before the house; `pouring` falls faster in longer drops and comes in broad sheets that sweep across | sad |
-| `lightning`, `lightning-rainy` | thunderstorm: a teal and indigo sky, thunderheads towering into a dark ceiling, rain driven at a slant, and a branching bolt of a shape of its own each time, whose cold light lights the sky, the clouds and Casita | sad, flinches at every flash |
-| `hail` | an overcast sky, cold; round, glassy hailstones with a bright spot on their lit side drop fast and nearly straight, many small pale ones far off, a few large ones before the house | sad |
-| `snowy-rainy` | sleet: an overcast sky, cold; thin rain with heavy, wet flakes that drop in it rather than drift, many small ones far off | sad |
+| `sunny` | clear sky: blue with the sun by day | now and then happy |
+| `snowy` | an overcast sky, pale and soft; fine snow dust far off, round flakes swaying down each on its own path, and a few large near ones, some of them six-armed crystals turning slowly | now and then happy, watching the flakes |
+| `rainy`, `pouring` | an overcast sky, lower and darker with `pouring`; rain in three depths: a pale veil of fine rain far off, tapering drops, and a few long, soft ones before the house; `pouring` falls faster in longer drops and comes in broad sheets that sweep across | now and then sad |
+| `lightning`, `lightning-rainy` | thunderstorm: a teal and indigo sky, thunderheads towering into a dark ceiling, rain driven at a slant, and a branching bolt of a shape of its own each time, whose cold light lights the sky, the clouds and Casita | now and then sad, flinches at every flash |
+| `hail` | an overcast sky, cold; round, glassy hailstones with a bright spot on their lit side drop fast and nearly straight, many small pale ones far off, a few large ones before the house | now and then sad |
+| `snowy-rainy` | sleet: an overcast sky, cold; thin rain with heavy, wet flakes that drop in it rather than drift, many small ones far off | now and then sad |
 | `partlycloudy` | a few rounded clouds drifting at three depths, lit by the sun or the moon | as always |
 | `cloudy` | an overcast sky, calm and soft: a layered ceiling high up, with larger, lower clouds drifting before it | as always |
 | `fog` | deep, soft banks of fog rolling across the lower sky, thickening toward the bottom; the sun or moon glows in them | as always |
@@ -292,15 +295,23 @@ core in a wide glow, which melts into a warm patch the thicker they are. The moo
 first and its lit part last, a full moon's the least (it keeps 83 % where a crescent keeps 59 %), so it stays cream in
 every phase. Through twilight the weather's colors turn gradually from the day's to the
 night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens; far hail and
-sleet fade into the night, to a quarter of their day strength. This is how the mood shows:
+sleet fade into the night, to a quarter of their day strength.
 
-| Mood | How |
-| --- | --- |
-| sad | a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags a little, and every 8 to 15 seconds a tear rolls down the wall |
-| happy | a wide, open grin, eyes squeezed shut with joy ("^ ^") and a small happy hop every few seconds between acts |
+Casita shows its mood only now and then, in one of two acts that come up at random like the others, but only in fitting
+weather:
 
-The mood blends smoothly when the weather changes. The acts keep playing in any weather; in the middle of an act, the
-act decides where the eyes look, and tears flow again only afterwards.
+| Mood | Act | How |
+| --- | --- | --- |
+| happy | **Happy**, 6.5 seconds | comes over 0.8 seconds and fades over the last 1.2: a wide, open grin, eyes squeezed shut with joy ("^ ^"), and a hop after 1.2 and after 3.8 seconds; in snow the eyes look up and follow the flakes from side to side |
+| sad | **Sad**, 7 seconds | comes over 1 second and fades over the last 1.2: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags 4 %, and one tear rolls down the wall from 2 to 4.6 seconds |
+
+With every act on and the default pause of 15 seconds, a mood comes roughly every 5 minutes by day. Neither act plays
+during [night rest](#night-rest), or while [music](#music) plays and a dance is switched on. An act in progress plays to
+the end when the weather changes.
+
+In pauses, in all other acts and asleep, Casita's face and movements are the same in any weather; only the soft light on
+it follows the sky (see [Day and night](#day-and-night)). The one exception is a storm: Casita flinches at every flash, also
+in the middle of an act, squashing by up to 8 % with eyes up to 45 % bigger for 0.7 seconds. Asleep it only twitches.
 
 ### Music
 
@@ -335,7 +346,7 @@ In the **Screensaver** group:
 | Pause between acts | 5 to 120 seconds, default 15. Each pause is randomly up to 30% shorter or longer. |
 | Night rest | On by default. During night rest Casita mostly sleeps and wakes only rarely and briefly (see [Night rest](#night-rest)). |
 | Night rest starts at, Night rest ends at | an hour of the day from 0 to 23 on the device's clock, by default 22 (22:00) and 7 (7:00). Night rest may span midnight; equal hours mean no night rest. |
-| Chat, Nap, Sneeze, Dance, Yawn, Somersault, Wink, Shooting star, Hiccups, Wow, Ponder, Kickflip, Ollie, Dance party, Moonwalk | one switch each, all on. The screensaver picks at random among those that are on; if all are off, Casita just stands calmly. Changes apply at once; an act in progress still plays to the end. |
+| Chat, Nap, Sneeze, Dance, Yawn, Somersault, Wink, Shooting star, Hiccups, Wow, Ponder, Kickflip, Ollie, Dance party, Moonwalk, Happy, Sad | one switch each, all on. The screensaver picks at random among those that are on and fit the moment: Happy and Sad need a weather entity and fitting weather (see [Weather](#weather)). If all are off or none fits, Casita just stands calmly. Changes apply at once; an act in progress still plays to the end. |
 | Weather entity | Optional, empty by default. A Home Assistant `weather` entity whose weather the screensaver shows (see [Weather](#weather)). The picker shows only weather entities (older Kiosk Satellite versions show all; anything other than `weather.*` is ignored). |
 | Sun entity | `sun.sun` by default. A Home Assistant `sun` entity whose elevation and times of dawn, sunrise, noon, sunset and dusk set the screensaver's sky and the sun's height, and the soft light on Casita in the voice skin (see [Day and night](#day-and-night)). Empty: day or night by the weather and the device's clock. |
 | Southern Hemisphere | Off by default. For homes south of the equator: shows the screensaver's moon the way it looks there: its maria upside down, lit on the lower left while it waxes and on the lower right while it wanes (see [Day and night](#day-and-night)). |
@@ -416,13 +427,13 @@ python3 tools/lint.py
 `tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states, one of the voice
 skin's light through the day (`dist/preview/voice-light.png`) and a GIF of a whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and the icon `assets/icon.png`. For
 the screensaver it adds a contact sheet of all acts with a last row for night rest (`dist/preview/screensaver-acts.png`),
-a still of the screensaver (`dist/preview/screensaver.png`), one of all weathers with Casita's mood
-(`dist/preview/screensaver-weather.png`), one of all weathers at sunset, at dusk and on a portrait screen
+a still of the screensaver (`dist/preview/screensaver.png`), one of all weathers, the house resting and at the weather's best
+moment: a hop of the happy act, the tear of the sad one, a flinch at lightning or else a dance (`dist/preview/screensaver-weather.png`), one of all weathers at sunset, at dusk and on a portrait screen
 (`dist/preview/screensaver-weather-hours.png`), one of the sun and moon in motion in
 landscape and portrait (`dist/preview/screensaver-sky.png`), one of the moon's phases from the north, from the south, in
 fog and at dusk (`dist/preview/screensaver-moon.png`), one of the sky through the sun's states from night to noon
 and back (`dist/preview/screensaver-sun.png`), a GIF of a whole day in ten seconds (`dist/preview/sun-day.gif`), a GIF of several acts with shortened pauses
-(`dist/preview/screensaver.gif`), a GIF of the moonwalk alone (`dist/preview/new-acts.gif`) and the two GIFs on this page, the voice turn
+(`dist/preview/screensaver.gif`), a GIF of the sad act alone (`dist/preview/new-acts.gif`) and the two GIFs on this page, the voice turn
 (`docs/casita.gif`) and the moonwalk under the day's sky (`docs/screensaver.gif`); they do not live under `assets/` so
 that they stay out of the package (needs Pillow).
 
@@ -430,7 +441,7 @@ that they stay out of the package (needs Pillow).
 
 | Package | Job |
 | --- | --- |
-| `animation` | plain Java, without Android: states, gestures per state, blinking (`GestureBlink` for the blinks that come with darts of the eyes), hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables, the voice of a pretend answer in the chat act and the GIF above (`PretendVoice`); `CasitaAnimator` yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent`, the skateboard a `Skateboard` and the legs it dances on `Legs` with a `Foot` each. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`; the acts switched on and the pause between them a `ShowProgram`), `ShowSchedule` for what plays when (pauses and random acts, which acts the kind of show allows, the usual show, the dances to music or the night rest, and how long its pauses last, the night rest's dozing, peeking and morning hop with `NightRest`, the sun's glide with `SunGlide` and the show's clock), `MusicRole` for whether an act is a dance or needs music, the dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`), the moonwalk's way (`MoonwalkRoute`: glides with `MoonwalkStep`, which says where each foot steps from its hip (`Stride`), spins with `SpinTurn`, a hold and a toe stand, shared by the moonwalk and the dance party) and `MusicBop` for bopping to the music between them, `MoodOverlay` for the mood per `Weather`, `SunPosition` for the sun's elevation and course and what follows from it (`Daylight` for day or night, the day's light, the starlight and whether the night sky is out for the shooting star), `MoonPhase` for the moon's phase and the hemisphere it is seen from, `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon, `Salt` for the numbers that give everything irregular, from the tears to the snowflakes, a pattern of its own, and `ShowAnimator`, which yields a `ShowFrame` per frame from the schedule's cue, and `ActStage`, which plays one act on its own for the tests and the preview; `StepAside` lets the voice skin glide smoothly aside and back; `RoofDrag` lets the roof's tip lag behind fast motion in the voice skin and the screensaver |
+| `animation` | plain Java, without Android: states, gestures per state, blinking (`GestureBlink` for the blinks that come with darts of the eyes), hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables, the voice of a pretend answer in the chat act and the GIF above (`PretendVoice`); `CasitaAnimator` yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent`, the skateboard a `Skateboard` and the legs it dances on `Legs` with a `Foot` each. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`; the acts switched on and the pause between them a `ShowProgram`), `ShowSchedule` for what plays when (pauses and random acts, which acts the weather, the night sky and the kind of show allow, the usual show, the dances to music or the night rest, and how long its pauses last, the night rest's dozing, peeking and morning hop with `NightRest`, the sun's glide with `SunGlide` and the show's clock), `MusicRole` for whether an act is a dance or needs music, the dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`), the moonwalk's way (`MoonwalkRoute`: glides with `MoonwalkStep`, which says where each foot steps from its hip (`Stride`), spins with `SpinTurn`, a hold and a toe stand, shared by the moonwalk and the dance party) and `MusicBop` for bopping to the music between them, `Mood` for how each `Weather` makes the house feel, which the happy and the sad act wait for, `WeatherOverlay` for the flinch at lightning and the happy act's gaze at the snowflakes, `SunPosition` for the sun's elevation and course and what follows from it (`Daylight` for day or night, the day's light, the starlight and whether the night sky is out for the shooting star), `MoonPhase` for the moon's phase and the hemisphere it is seen from, `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon, `Salt` for the numbers that give everything irregular, from the lightning to the snowflakes, a pattern of its own, and `ShowAnimator`, which yields a `ShowFrame` per frame from the schedule's cue, and `ActStage`, which plays one act on its own for the tests and the preview; `StepAside` lets the voice skin glide smoothly aside and back; `RoofDrag` lets the roof's tip lag behind fast motion in the voice skin and the screensaver |
 | `render` | `CasitaRenderer` draws a `Pose` through the `Painter` interface, independent of the drawing library, in a `HouseLight` when the `CasitaStyle` has a soft light (`LightTint` tints the body's color by the light, `Shading` fills it shaded and lays a low sun's golden `Sheen` in the same fill; `HourLight` is the key light by the sun's elevation, from which `SkyLight` makes the screensaver's light in its sky and weather and `VoiceLight` the voice skin's), the outline with the roof's tip where the roof drag puts it, its walls bowed by a squash (`WallBulge`) and its body bent along its spine (`BentAxis`), all three in `HouseShape`, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `LegsRenderer` draws the legs, socks and shoes under the house, a shoe up on its toe with the knee bent, the legs reaching up to their hips in the house's leaning, bending, stretching body (`BodyFrame`, in which the house, its face and its accents are drawn too); `VoiceHouse` draws the voice skin's house in the light of the hour; `ShowScene` draws the screensaver on a `Screen` from its `ShowLayout` (where the house, the sun, the moon and the shooting star sit on the screen, clear of each other) with the sky by the sun's elevation (`SkyGradient`, its color script in `SkyPalette`; `SteppedSky` keeps its colors and the clouds' light while the sun stays within a `SunStep`, a twentieth of a degree), the low sun's light along the horizon (`HorizonGlow`), the stars (`StarField`), the sun (`Sun`, its colors by how low and how veiled it is in `VeiledSun`) on its way up and down and the moon (`Moon`, its lit side, shade and maria by its phase in `MoonShape`), both placed by `SkyBodyPlace`, and the shooting star (`ShootingStar`); `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, `CloudLight` works out the one light all of it shares (with `SunOnClouds`, the sun's light on clouds before it, and `MoonOnCeiling`, the moon behind a closed sky), and `WeatherLayers` draws it: the clouds (`Clouds` with their shapes in `CloudShape` and `CloudLobe`, the overcast ceiling `CloudDeck`), the far cloud bank (`CloudBank`), fog (`FogBands`), rain (`Rain`, `RainVeil`, `RainSheets`, by its `Rainfall`), snow (`Snow`, `SnowDust`, `SnowCrystal`), sleet's wet flakes (`WetFlakes`), hail (`Hail`), all that falls leaning with the gusts (`LeaningFall`, `Gusts`, fine things far off as a `PatchField`, how many, how fast and how large as a `Swarm`, what the ice and snow share in `IceLight`), wind (`WindRibbons` along a `WindPath`, `Leaves`) and lightning (`LightningBolt`, `BoltShape`); `KeptBlends` keeps the color blends a painter draws with, so a steady frame makes none anew, and `Standpoint` moves the canvas from one thing to the next without saving it for each; `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
 | `skin` | `VoiceSkinSession` follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SkinFrameSource` hands both looks the same house, its pose, how far it has stepped aside and the sun that lights it, so switching between them keeps it where it is; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelExpectation` decides in one place from the turn's events whether a result panel is expected; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color, gestures and soft light, and the color and soft light apply to the screensaver too |
 | `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `Surroundings` follows the chosen weather entity, sun entity and media player (each named by an `EntityChoice`, which ignores entities of another domain; all through `EntityFeed`, which reads each state as an `EntityState`) and decides where the sun stands, for the screensaver and for the voice skin's light: by the sun entity, else by day or night as the weather or the clock tells, `WeatherConditions` names the weather of each Home Assistant condition, `SunReading` holds what the sun entity says and places the sun at any moment by the day's course (`SolarCurve`, times read by `IsoInstant`), `LunarCurve` works out the moon's phase from the device's clock, `ShowFrameSource` passes everything on to its animation |

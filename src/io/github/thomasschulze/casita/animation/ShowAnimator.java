@@ -6,8 +6,8 @@ import java.util.Random;
 /**
  * Animates the screensaver: the house rests as it does in the voice skin, breathing, blinking and looking about, and
  * now and then plays one of the program's acts. The whole house sways slowly from side to side, the sun or the moon
- * moves now and then (see {@link SkyBodyMotion}), and the house feels the weather: sad in the rain, happy in sunshine
- * and snow (see {@link MoodOverlay}). During the night rest it mostly sleeps (see {@link #setNightRest}): it rests
+ * moves now and then (see {@link SkyBodyMotion}), and the house feels the weather: in the rain it now and then plays a sad
+ * act, in sunshine and snow a happy one, and it flinches at lightning (see {@link WeatherOverlay}). During the night rest it mostly sleeps (see {@link #setNightRest}): it rests
  * asleep, peeks around now and then, and wakes gently only for the quiet acts (see {@link
  * Trick#playsDuringNightRest()}). While music plays and a dance is on it dances (see {@link #setMusicPlaying}): it
  * plays only the dances, with short rests, and bops along between them (see {@link MusicBop}); the acts that {@link
@@ -15,11 +15,11 @@ import java.util.Random;
  * state between frames, so ask it for frames in time order. Not thread safe: call it from the drawing thread only.
  */
 public final class ShowAnimator {
-    /** How long the mood takes to hand the eyes to an act and to take them back. */
+    /** How long the bop to music takes to give way to an act and to come back. */
     static final long CALM_EASE_MS = 500;
     private final CasitaAnimator casita;
     private final ShowSchedule schedule;
-    private final MoodOverlay mood = new MoodOverlay();
+    private final WeatherOverlay weatherOverlay = new WeatherOverlay();
     private final MusicBop bop = new MusicBop();
     private final RoofDrag roofDrag = new RoofDrag();
     /** The frame's pose, refilled every frame, so each frame builds only the one pose it shows. */
@@ -38,10 +38,14 @@ public final class ShowAnimator {
         schedule.setProgram(program);
     }
 
-    /** The weather to show and feel, from the next frame on; the house's mood follows it over a second or two. {@link Weather#UNKNOWN} at first. */
+    /**
+     * The weather to show and feel, from the next frame on: the acts that show a mood play only in weather that brings it,
+     * though one that is playing ends first. {@link Weather#UNKNOWN} at first.
+     */
     public void setWeather(Weather weather) {
         if (weather == null) throw new IllegalArgumentException("weather is required");
         this.weather = weather;
+        schedule.setWeather(weather);
     }
 
     /**
@@ -73,8 +77,8 @@ public final class ShowAnimator {
     /**
      * Whether the night rest is on, from the next frame on: the house mostly sleeps, with rests four times as long, but
      * at least a minute, and only the acts that {@link Trick#playsDuringNightRest() play during it}. It falls asleep,
-     * and when the night rest ends wakes with a hop. An act that is playing ends first, and the dozing off, or the
-     * waking and the hop, follow it. Off at first.
+     * and when the night rest ends wakes with a hop. An act that is playing ends first: the dozing off begins
+     * over its last {@link NightRest#DOZE_MS}, and the waking and the hop follow it. Off at first.
      */
     public void setNightRest(boolean nightRest) { schedule.setNightRest(nightRest); }
 
@@ -97,20 +101,18 @@ public final class ShowAnimator {
         // Random, so this order fixes the show for a seed.
         ShowSchedule.Cue cue = schedule.cueAt(uptimeMillis);
         float seconds = cue.seconds();
-        mood.follow(weather, cue.stepSeconds());
+        weatherOverlay.follow(weather, cue.stepSeconds());
         bop.follow(cue.dancesToMusic(), cue.stepSeconds());
         ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather)
                 .sun(cue.sun()).moon(moon).skyBodyMotion(SkyBodyMotion.at(seconds));
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
         Phase phase = cue.phase();
+        boolean asleep = asleep(phase);
         if (cue.isRest()) {
-            boolean asleep = asleep(phase);
             casita.poseInto(uptimeMillis, phase, 0, MouthDrive.VOICE_LEVEL, pose);
-            shapeOverlays(seconds, 1, asleep);
-            if (!asleep) {
-                mood.hopDuringRest(pose, cue.intoMillis(), cue.lengthMillis());
-                Hop.shape(cue.intoMorningHopMillis(), pose);
-            }
+            weatherOverlay.shape(pose, seconds, 0, asleep);
+            bop.shape(pose, seconds, 1, asleep);
+            if (!asleep) Hop.shape(cue.intoMorningHopMillis(), pose);
             roofDrag.apply(uptimeMillis, pose);
             return frame.pose(pose.build()).build();
         }
@@ -119,18 +121,13 @@ public final class ShowAnimator {
         casita.poseInto(uptimeMillis, phase, act.levelAt(into), MouthDrive.VOICE_LEVEL, pose);
         act.shape(into, pose);
         float calm = 1 - Easing.window(into, cue.lengthMillis(), CALM_EASE_MS, CALM_EASE_MS);
-        shapeOverlays(seconds, calm, asleep(phase));
+        weatherOverlay.shape(pose, seconds, act.flakeGazeAt(into), asleep);
+        bop.shape(pose, seconds, calm, asleep);
         roofDrag.apply(uptimeMillis, pose);
         return frame.trick(cue.trick()).pose(pose.build()).shootingStar(act.shootingStarAt(into)).build();
     }
 
-    /** Lays the weather's mood and the bop to music over the frame's pose, as {@link MoodOverlay#shape} says. */
-    private void shapeOverlays(float seconds, float calm, boolean asleep) {
-        mood.shape(pose, seconds, calm, asleep);
-        bop.shape(pose, seconds, calm, asleep);
-    }
-
-    /** Whether the house sleeps or dozes in {@code phase}, when the weather's mood shows only a little. */
+    /** Whether the house sleeps or dozes in {@code phase}, when it only stirs at lightning and does not bop. */
     private static boolean asleep(Phase phase) {
         return phase == Phase.SLEEPING || phase == Phase.DOZING;
     }

@@ -21,6 +21,15 @@ interface Act {
     /** How far a shooting star has crossed the sky {@code ms} into the act, 0 to 1, or {@link ShowFrame#NO_SHOOTING_STAR}. */
     default float shootingStarAt(long ms) { return ShowFrame.NO_SHOOTING_STAR; }
 
+    /**
+     * How far the house's eyes follow the flakes {@code ms} into the act while it snows, 0 to 1 (see {@link
+     * WeatherOverlay}); 0 leaves them to the act.
+     */
+    default float flakeGazeAt(long ms) { return 0; }
+
+    /** The mood the act shows: it plays only in weather that brings that mood, or in any weather if it is neutral. */
+    default Mood mood() { return Mood.NEUTRAL; }
+
     /** Whether the act needs the night sky, as one about a shooting star does; until the stars are out ({@link SunPosition#hasNightSky()}) it is not played. */
     default boolean needsNightSky() { return false; }
 

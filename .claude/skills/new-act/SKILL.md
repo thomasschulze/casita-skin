@@ -21,9 +21,11 @@ Take it from the request, ask the user for what is missing, and state it in one 
 - **Drawing.** Usually the existing levers, the setters of `Pose.Builder`, suffice. If the act needs a new accent or
   prop, read [NEW-DRAWING.md](NEW-DRAWING.md) now.
 - **Night.** Does it play during the night rest (quiet acts only), and does it need the night sky? Usually neither.
+- **Weather.** Its `Mood`: `NEUTRAL` (the default) plays in any weather, `HAPPY` or `SAD` only in weather that brings that
+  mood (`Weather.mood()`), and never without a weather entity.
 - **Music.** Its `MusicRole`: not a dance (the default), a dance, or a dance only to music.
 
-Done when every beat has a time and all five points are stated.
+Done when every beat has a time and all six points are stated.
 
 ## 2. Tests – `tests/io/github/thomasschulze/casita/animation/ShowAnimatorTest.java`
 
@@ -35,7 +37,8 @@ Done when every beat has a time and all five points are stated.
   music role and the night flags.
 - `everyActStartsAndEndsAtRest` covers the new act by itself.
 - Hand-written lists that name acts: a dance joins the one in `dancePartyDancesEveryMoveOfItsRoutine`; an act for the
-  night rest joins the two in `ShowScheduleTest.java`; an act with a prop or legs joins the one in
+  night rest joins the ones in `ShowScheduleTest.java`; an act with a mood joins `moodActsPlayOnlyInTheirWeather` there and
+  the weather check in `theStagePlaysAnyActOnItsOwn`; an act with a prop or legs joins the one in
   `skateboardActsStayInsideTheFigure` (`tests/.../render/CasitaRendererTest.java`).
 - Raise the act count in `test_every_act_is_a_switch_that_starts_on` (`tools/test_casita_manifest.py`) by one.
 
@@ -74,6 +77,7 @@ is the order in the settings, the docs and the acts sheet, and the last act is t
 - "## Settings": add the title to the end of the list of act switches.
 - "## Build and test": the sentence about `dist/preview/new-acts.gif` names the new act.
 - "### Music", for a dance: the number and names of the dances.
+- "### Weather", for an act with a mood: the table of moods.
 - "### Night rest", for an act that plays then: the quiet acts named there.
 - "## Structure", for new classes other than the act itself: the package's row.
 
@@ -87,7 +91,7 @@ every list.
 2. Look at the act with the `preview` skill: its row of `screensaver-acts.png` (the second to last; the last is the night
    rest) and a few frames of `new-acts-frames/`. Fix and render again until it passes that skill's "What to check".
 3. Run `/preview compare`. Expected to differ: `screensaver-acts.png` (one row taller, reported as "size changed"),
-   `new-acts-frames/` (the new act) and `screensaver-frames/` (the random choice now includes it). Find the cause of any
+   `new-acts-frames/` (the new act) and `screensaver-frames/` (the random choice now includes it, unless it has a mood: that show has no weather). Find the cause of any
    other difference before committing.
 
 Then finish with `CLAUDE.md`'s "Workflow" order from `simplify` on (step 1 was the design, step 2 the tests), with
