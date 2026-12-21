@@ -5,7 +5,7 @@ top right at any hour. So Casita came up as bright for a question at midnight as
 dark, and a sunset outside the window left no trace on it.
 
 Now the voice skin's light, full screen and docked, follows the same sun as the screensaver's sky
-(`SunPositionSource`: the sun entity, else the weather, else the clock):
+(`Surroundings.sun()`: the sun entity, else the weather, else the clock):
 
 - **One rule for both looks.** `HourLight` gives the light's color, its strength and the scene's brightness by the
   sun's elevation. `SkyLight` lays the screensaver's weather, lightning and direction over it, `VoiceLight` what the

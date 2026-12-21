@@ -10,21 +10,27 @@ import java.util.Map;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
- * How every entity feed follows its entity, tested once on a feed of a made-up domain; the weather, sun and music feeds'
- * tests cover only what each adds: its reading, its domain, its default and its note in the log.
+ * How every entity feed follows its entity, tested once on a feed of a made-up domain; {@link SurroundingsTest} covers
+ * only what the weather, the sun and the music each add: the reading, the domain, the default and the note in the log.
  */
 public final class EntityFeedTest {
-    /** Records subscriptions; an older host refuses them. */
+    /** Records subscriptions; a host may refuse all of them, as an older one does, or only one. */
     static final class Host implements PluginHost {
         final List<String> calls = new ArrayList<>();
         final List<String> logs = new ArrayList<>();
+        /** What this host throws when it refuses an event, or null to take them all. */
         RuntimeException refusal;
+        /** The only event {@link #refusal} concerns, such as one entity too many, or null for every event. */
+        String refusedEvent;
+        private void refuse(String event) {
+            if (refusal != null && (refusedEvent == null || refusedEvent.equals(event))) throw refusal;
+        }
         @Override public void subscribe(String event) {
-            if (refusal != null) throw refusal;
+            refuse(event);
             calls.add("+" + event);
         }
         @Override public void unsubscribe(String event) {
-            if (refusal != null) throw refusal;
+            refuse(event);
             calls.add("-" + event);
         }
         public void showWindow(String title, String message, String button) {}
@@ -32,10 +38,13 @@ public final class EntityFeedTest {
         public void log(String message) { logs.add(message); }
     }
 
+    /** The statuses with which Kiosk Satellite says an entity has no state; null for an event without a status. */
+    static final String[] UNAVAILABLE = {"unknown", "unavailable", "missing", "not_configured", "connecting", "disconnected", "too_large", null};
     private static final String KEY = "thingEntity", UNKNOWN = "(no state yet)", REFUSED = "cannot follow the thing";
 
     public static void main(String[] args) {
         subscribesToTheChosenEntity();
+        unknownUnlessAvailable();
         switchesEntitiesAndIgnoresTheOldOne();
         followsNothingWithoutAnEntity();
         refusedSubscriptionsFollowNothing();
@@ -44,10 +53,9 @@ public final class EntityFeedTest {
         System.out.println("EntityFeedTest passed");
     }
 
-    /** A feed of the domain thing that reads an available entity's state as it is. */
+    /** A feed of the domain thing that reads its entity's state as it is. */
     static EntityFeed<String> feed() {
-        return new EntityFeed<>(new EntityChoice(KEY, "thing", ""), entity -> entity.isAvailable() ? (String) entity.state() : UNKNOWN,
-                UNKNOWN, REFUSED);
+        return new EntityFeed<>(new EntityChoice(KEY, "thing", ""), entity -> (String) entity.state(), UNKNOWN, REFUSED);
     }
 
     static Map<String, Object> settings(Object entity) {
@@ -78,6 +86,19 @@ public final class EntityFeedTest {
         assert feed.current().equals("on") : "other events say nothing";
         feed.configure(settings("thing.home"));
         assert feed.current().equals("on") && host.calls.size() == 1 : "the same entity again changes nothing: " + host.calls;
+    }
+
+    /** Whatever state an event still names, it says nothing while Home Assistant has none for the entity. */
+    static void unknownUnlessAvailable() {
+        EntityFeed<String> feed = feed();
+        feed.configure(settings("thing.home"));
+        feed.start(new Host());
+        for (String status : UNAVAILABLE) {
+            feed.onEvent("ks.ha.entity.thing.home", state("available", "on"));
+            assert feed.current().equals("on");
+            feed.onEvent("ks.ha.entity.thing.home", state(status, "on"));
+            assert feed.current().equals(UNKNOWN) : status;
+        }
     }
 
     static void switchesEntitiesAndIgnoresTheOldOne() {

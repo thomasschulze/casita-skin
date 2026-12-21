@@ -18,7 +18,7 @@ public final class SunReadingTest {
         theTimesAloneTellTheElevation();
         theElevationAloneHoldsStill();
         theStateAloneIsATypicalDayOrNight();
-        nothingWhenUnavailable();
+        unknownKnowsNoPosition();
         ignoresWhatIsNoSunReading();
         aCurveThatStraysTooFarIsNotTrusted();
         takesTheTimeKioskSatelliteSentWithoutLastUpdated();
@@ -111,12 +111,7 @@ public final class SunReadingTest {
         assert !read(EntityFeedTest.state("available", "Above_Horizon")).positionAt(0).isPresent();
     }
 
-    static void nothingWhenUnavailable() {
-        for (String status : new String[] {"unknown", "unavailable", "missing", "disconnected", null}) {
-            Map<String, Object> payload = payload(SNAPSHOT_MILLIS);
-            payload.put("status", status);
-            assert read(payload) == SunReading.UNKNOWN : status;
-        }
+    static void unknownKnowsNoPosition() {
         assert !SunReading.UNKNOWN.positionAt(SNAPSHOT_MILLIS).isPresent();
     }
 

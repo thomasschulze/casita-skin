@@ -15,9 +15,9 @@ import java.util.OptionalLong;
  * sun moves on smoothly between Home Assistant's updates, a few minutes apart; the elevation the entity last reported
  * corrects that curve. Immutable.
  */
-public final class SunReading {
+final class SunReading {
     /** Nothing known: no entity, before its first state or when it has none. */
-    public static final SunReading UNKNOWN = new SunReading(Optional.<Daylight>empty(), OptionalDouble.empty(), OptionalLong.empty(),
+    static final SunReading UNKNOWN = new SunReading(Optional.<Daylight>empty(), OptionalDouble.empty(), OptionalLong.empty(),
             Optional.<Boolean>empty(), Optional.<SolarCurve>empty());
     /** The elevation at dawn and at dusk, the bounds of civil twilight, in degrees, as Home Assistant reckons them. */
     static final double CIVIL_TWILIGHT_DEGREES = -6;
@@ -39,9 +39,8 @@ public final class SunReading {
         this.curve = curve;
     }
 
-    /** What a state of the sun entity says, as Home Assistant names its state and attributes. */
+    /** What a state of the available sun entity says, as Home Assistant names its state and attributes. */
     static SunReading of(EntityState state) {
-        if (!state.isAvailable()) return UNKNOWN;
         Optional<Daylight> horizon = "above_horizon".equals(state.state()) ? Optional.of(Daylight.DAY)
                 : "below_horizon".equals(state.state()) ? Optional.of(Daylight.NIGHT) : Optional.<Daylight>empty();
         OptionalDouble elevation = state.number("elevation");
@@ -75,10 +74,10 @@ public final class SunReading {
      * Where the sun stands at {@code wallMillis}, milliseconds since 1970 UTC: by the day's curve, corrected by the
      * last elevation reported, with the day's noon elevation; by that elevation alone where there is no curve or it
      * strays too far, with the curve's noon if there is one; by the typical sun of a day or a night with
-     * only the state; and empty when nothing is known. A course the entity does not tell, with no curve to read it
-     * from, counts as setting, as the typical sun's does.
+     * only the state; and empty when nothing is known. A course the entity does not tell, with no trusted
+     * curve to read it from, counts as setting, as the typical sun's does.
      */
-    public Optional<SunPosition> positionAt(long wallMillis) {
+    Optional<SunPosition> positionAt(long wallMillis) {
         if (curve.isPresent()) {
             SolarCurve day = curve.get();
             double correction = elevation.isPresent() && elevationReadAtMillis.isPresent()

@@ -6,13 +6,10 @@ import io.github.thomasschulze.casita.android.ShowScreensaverFactory;
 import io.github.thomasschulze.casita.animation.CasitaAnimator;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.screensaver.DeviceClock;
-import io.github.thomasschulze.casita.screensaver.MusicFeed;
 import io.github.thomasschulze.casita.screensaver.ShowFrameSource;
 import io.github.thomasschulze.casita.screensaver.ShowScreensaver;
 import io.github.thomasschulze.casita.screensaver.ShowSettings;
-import io.github.thomasschulze.casita.screensaver.SunFeed;
-import io.github.thomasschulze.casita.screensaver.SunPositionSource;
-import io.github.thomasschulze.casita.screensaver.WeatherFeed;
+import io.github.thomasschulze.casita.screensaver.Surroundings;
 import io.github.thomasschulze.casita.skin.LiveSkinState;
 import io.github.thomasschulze.casita.skin.SkinFrameSource;
 import io.github.thomasschulze.casita.skin.SkinSettings;
@@ -33,33 +30,26 @@ public final class CasitaPlugin implements KioskPlugin {
     private final LiveSkinState state = new LiveSkinState();
     /** Written by configure on the plugin's worker, read by the screensaver on the main thread. */
     private volatile ShowSettings showSettings = ShowSettings.DEFAULT;
-    private final WeatherFeed weatherFeed = new WeatherFeed();
-    private final SunFeed sunFeed = new SunFeed();
-    private final MusicFeed musicFeed = new MusicFeed();
     private final DeviceClock clock = new DeviceClock();
+    private final Surroundings surroundings = new Surroundings(clock, System::currentTimeMillis);
     /** One sun for both: it colors the screensaver's sky and lights the house in the voice skin. */
-    private final SunPositionSource sun = new SunPositionSource(sunFeed::current, weatherFeed::current, clock, System::currentTimeMillis);
     private final VoiceSkinSession session = new VoiceSkinSession(
-            state, new CasitaOverlayLooks(state, new SkinFrameSource(state, sun, new CasitaAnimator(new Random()))));
+            state, new CasitaOverlayLooks(state, new SkinFrameSource(state, surroundings::sun, new CasitaAnimator(new Random()))));
     /** The screensaver has its own animation, so its show goes on undisturbed while the voice skin draws a turn. */
     private final ShowScreensaverFactory screensaver = new ShowScreensaverFactory(
-            new ShowFrameSource(() -> showSettings, weatherFeed::current, sun, musicFeed::isPlaying, clock, new ShowAnimator(new Random())), state::settings);
+            new ShowFrameSource(() -> showSettings, surroundings, clock, new ShowAnimator(new Random())), state::settings);
 
     @Override public void start(PluginHost host, Map<String, Object> settings) {
         configure(settings);
         session.start(host);
         ShowScreensaver.publish(host, screensaver);
-        weatherFeed.start(host);
-        sunFeed.start(host);
-        musicFeed.start(host);
+        surroundings.start(host);
     }
 
     @Override public void configure(Map<String, Object> settings) {
         state.setSettings(SkinSettings.from(settings));
         showSettings = ShowSettings.from(settings);
-        weatherFeed.configure(settings);
-        sunFeed.configure(settings);
-        musicFeed.configure(settings);
+        surroundings.configure(settings);
     }
 
     /** The plugin declares no commands. */
@@ -67,15 +57,11 @@ public final class CasitaPlugin implements KioskPlugin {
 
     @Override public void onEvent(String event, Map<String, Object> payload) {
         session.onEvent(event, payload);
-        weatherFeed.onEvent(event, payload);
-        sunFeed.onEvent(event, payload);
-        musicFeed.onEvent(event, payload);
+        surroundings.onEvent(event, payload);
     }
 
     @Override public void stop() {
         session.stop();
-        weatherFeed.stop();
-        sunFeed.stop();
-        musicFeed.stop();
+        surroundings.stop();
     }
 }

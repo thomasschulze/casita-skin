@@ -6,9 +6,9 @@ import java.util.function.Function;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
- * Follows the entity the user chose in one {@link EntityChoice} through Kiosk Satellite's entity events and keeps
- * what its latest state says, such as the weather. It reads that one entity's state and attributes and nothing else. Its calls come
- * on the plugin's worker; {@link #current()} may be read from any thread.
+ * Follows the entity the user chose in one {@link EntityChoice} through Kiosk Satellite's entity events and keeps what
+ * its latest state says, such as the weather. It reads that one entity's state and attributes and when they were last
+ * updated, and nothing else. Its calls come on the plugin's worker; {@link #current()} may be read from any thread.
  *
  * @param <T> what a state says
  */
@@ -30,7 +30,7 @@ final class EntityFeed<T> {
     private volatile T current;
 
     /**
-     * @param reading what an entity's state says, as an entity event brings it
+     * @param reading what the state of an available entity says, as an entity event brings it
      * @param unknown what to say with no entity, before its first state or when it has none
      * @param refusedNote what the plugin's log says when Kiosk Satellite cannot follow the entity
      */
@@ -67,7 +67,8 @@ final class EntityFeed<T> {
 
     synchronized void onEvent(String event, Map<String, Object> payload) {
         if (subscribedEvent == null || payload == null || !event.equals(subscribedEvent)) return;
-        current = reading.apply(EntityState.of(payload));
+        EntityState state = EntityState.of(payload);
+        current = state.isAvailable() ? reading.apply(state) : unknown;
     }
 
     synchronized void stop() {

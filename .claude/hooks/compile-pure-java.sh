@@ -22,8 +22,12 @@ elif ! command -v javac >/dev/null && [ -x "$studio/bin/javac" ]; then
 fi
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
-if ! errors=$(find "$base/animation" "$base/render" -name '*.java' -print0 \
-    | xargs -0 "$javac" -Xlint:-options -encoding UTF-8 --release 8 -d "$out" 2>&1); then
+# javac reads the sources from a file, one quoted path a line: on the command line a deep checkout passes Windows'
+# limit. The paths are relative to $base, so a Windows javac reads them without Git Bash converting them. The file is
+# UTF-8, which javac's JVM takes by default only from JDK 18 on.
+cd "$base" || exit 0
+find animation render -name '*.java' | sed 's/.*/"&"/' >"$out/sources"
+if ! errors=$("$javac" -J-Dfile.encoding=UTF-8 -Xlint:-options -encoding UTF-8 --release 8 -d "$out" "@$out/sources" 2>&1); then
   printf 'Java 8 compile of animation/ and render/ failed:\n%s\n' "$errors" >&2
   exit 2
 fi
