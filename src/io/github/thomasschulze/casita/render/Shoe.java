@@ -146,7 +146,7 @@ final class Shoe {
             outer = Outline.scaled(placed(SIDE, FRONT, null, heel, tip, turned, rise), CUTS, DRAWN);
             // The leather sits on the sole, which bends with it.
             float[] leather = placed(SIDE, FRONT, SOLE, heel, tip, turned, rise);
-            upper = Outline.scaled(inset(leather, RIM), CUTS, DRAWN);
+            upper = Outline.scaled(Outline.inset(leather, RIM), CUTS, DRAWN);
             // From the side the shine is brightest toward the toe and fades along the instep; toe on, from its top down.
             place(SHINE_SIDE[0], SHINE_SIDE[1], 0, SHINE_FRONT_FROM_Y, heel, tip, turned, rise, point);
             shineFromX = point[0] * DRAWN;
@@ -178,31 +178,6 @@ final class Shoe {
                 placed[2 * i + 1] = point[1];
             }
             return placed;
-        }
-
-        /** {@code points} moved in by {@code by} all round: each corner along the middle between its two edges' inward sides. */
-        private static float[] inset(float[] points, float by) {
-            int count = points.length / 2;
-            float area = 0;
-            for (int i = 0, j = count - 1; i < count; j = i++) area += points[2 * j] * points[2 * i + 1] - points[2 * i] * points[2 * j + 1];
-            float inward = area > 0 ? 1 : -1;
-            float[] moved = new float[points.length];
-            for (int i = 0; i < count; i++) {
-                int before = (i + count - 1) % count, after = (i + 1) % count;
-                float[] in = normal(points, before, i, inward), out = normal(points, i, after, inward);
-                float mx = in[0] + out[0], my = in[1] + out[1], length = (float) Math.hypot(mx, my);
-                float along = length > 1e-6f ? by / Math.max(0.35f, (mx * in[0] + my * in[1]) / length) / length : 0;
-                moved[2 * i] = points[2 * i] + mx * along;
-                moved[2 * i + 1] = points[2 * i + 1] + my * along;
-            }
-            return moved;
-        }
-
-        /** The unit normal of the edge from point {@code from} to point {@code to}, toward the inside. */
-        private static float[] normal(float[] points, int from, int to, float inward) {
-            float dx = points[2 * to] - points[2 * from], dy = points[2 * to + 1] - points[2 * from + 1], length = (float) Math.hypot(dx, dy);
-            if (length < 1e-6f) return new float[] {0, 0};
-            return new float[] {-dy / length * inward, dx / length * inward};
         }
     }
 }

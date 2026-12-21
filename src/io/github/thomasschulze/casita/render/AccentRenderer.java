@@ -4,13 +4,14 @@ package io.github.thomasschulze.casita.render;
 import static io.github.thomasschulze.casita.animation.Easing.bump;
 import static io.github.thomasschulze.casita.animation.Easing.clamp01;
 import static io.github.thomasschulze.casita.animation.Easing.fraction;
+import static io.github.thomasschulze.casita.animation.Easing.smooth;
 import static io.github.thomasschulze.casita.animation.Easing.wave;
 
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.Pose;
 
 /**
- * Draws what floats around the house: listening sound waves and snoring z's, and for the screensaver music notes,
+ * Draws what floats around the house: listening sound waves and bold comic z's as it sleeps, and for the screensaver music notes,
  * hearts, a tear, glints of amazement and a drop of sweat. The thoughts, steam and bulb have classes of their own
  * ({@link ThoughtBubbles}, {@link SteamPlume}, {@link IdeaBulb}). Everything stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
  * music notes, which rise about 0.009 house widths above it just before each third of their cycle: they play only in
@@ -22,6 +23,21 @@ import io.github.thomasschulze.casita.animation.Pose;
 final class AccentRenderer {
     private static final int WAVE_RINGS = 3;
     private static final int SNORE_LETTERS = 3;
+    /** A z's half height at its settled size, in house widths, and how thick its ink runs round it, in its own half heights. */
+    private static final float LETTER = 0.026f, INK = 0.2f;
+    /** How far each z leans, in degrees clockwise, and how far it rocks either way as it drifts. */
+    private static final float[] LETTER_TILTS = {-14, 9, -4};
+    private static final float LETTER_ROCK = 5;
+    /** The z's are made this many times larger than their half height, as the canvas keeps a path at its size. */
+    private static final float LETTER_DRAWN = 100;
+    /**
+     * A bold comic z one half height above and below its middle: a top bar rising a little to the right, a thick
+     * diagonal and a wider bottom bar. Its ink is the same letter grown by {@link #INK} all round.
+     */
+    private static final float[] Z = {-0.8f, -1, 0.85f, -1.08f, 0.85f, -0.62f, -0.18f, 0.52f, 0.88f, 0.5f, 0.9f, 1, -0.85f, 1.06f,
+        -0.85f, 0.62f, 0.15f, -0.55f, -0.8f, -0.55f};
+    private static final float[] Z_CUTS = {0.12f, 0.12f, 0.06f, 0.06f, 0.06f, 0.12f, 0.12f, 0.06f, 0.06f, 0.06f};
+    private static final Outline LETTER_FILL = letter(Z, 0), LETTER_INK = letter(Outline.inset(Z, -INK), INK);
     private static final int NOTES = 3;
     private static final float NOTE_RIM = 0.006f;
     private static final int HEARTS = 3;
@@ -50,7 +66,7 @@ final class AccentRenderer {
     /** Draws the accents of {@code pose} in the body {@code frame}, already entered, around the house. */
     void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
         if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color, frame);
-        if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
+        if (pose.snore().showing()) drawSnore(painter, pose.snore());
         if (pose.notes().showing()) drawNotes(painter, pose.notes());
         if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
         if (pose.tear().showing()) drawTear(painter, pose, frame);
@@ -74,19 +90,39 @@ final class AccentRenderer {
         }
     }
 
-    /** z's drift up and to the right, growing and fading. */
-    private void drawSnore(Painter painter, Accent snore, int color) {
+    /**
+     * Bold comic z's pop up one after another above the roof's right side, a little past their size, each leaning its own
+     * way, then sway up and to the right, rocking and growing, and fade.
+     */
+    private void drawSnore(Painter painter, Accent snore) {
         for (int i = 0; i < SNORE_LETTERS; i++) {
             float progress = fraction(snore.cycle() + i / (float) SNORE_LETTERS);
-            float x = 0.3f + 0.25f * progress;
-            float y = -0.3f - 0.28f * progress;
-            float half = 0.03f + 0.035f * progress;
-            int letter = Colors.fade(color, snore.visibility() * bump(progress));
-            float width = 0.022f;
-            painter.strokeLine(x - half, y - half, x + half, y - half, width, letter);
-            painter.strokeLine(x + half, y - half, x - half, y + half, width, letter);
-            painter.strokeLine(x - half, y + half, x + half, y + half, width, letter);
+            float seen = snore.visibility() * smooth(progress / 0.08f) * (1 - smooth((progress - 0.7f) / 0.3f));
+            if (seen <= 0) continue;
+            float x = 0.27f + 0.3f * progress + 0.02f * wave(progress, 0.5f), y = -0.27f - 0.29f * progress;
+            float size = LETTER * letterSize(progress) / LETTER_DRAWN;
+            painter.save();
+            painter.translate(x, y);
+            painter.rotate(LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f));
+            painter.scale(size, size);
+            // The white outlasts its ink, so a fading z dissolves white rather than going grey.
+            painter.fillOutline(LETTER_INK, Colors.fade(CasitaStyle.SNORE_INK, seen * seen));
+            painter.fillOutline(LETTER_FILL, Colors.fade(CasitaStyle.SNORE_FILL, seen));
+            painter.restore();
         }
+    }
+
+    /** How large a z is {@code progress} into its rise, 0 to 1, against its settled size: it pops past it, then grows. */
+    static float letterSize(float progress) {
+        float pop = 0.25f * bump(clamp01((progress - 0.04f) / 0.2f));
+        return smooth(progress / 0.12f) * (1 + pop) * (1 + progress);
+    }
+
+    /** A z through {@code points} in its half heights, its corners rounded {@code grown} more, made {@link #LETTER_DRAWN} times as large. */
+    private static Outline letter(float[] points, float grown) {
+        float[] cuts = new float[Z_CUTS.length];
+        for (int i = 0; i < cuts.length; i++) cuts[i] = Z_CUTS[i] + grown;
+        return Outline.scaled(points, cuts, LETTER_DRAWN);
     }
 
     /**

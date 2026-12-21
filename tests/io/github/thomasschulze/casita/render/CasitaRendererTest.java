@@ -162,7 +162,7 @@ public final class CasitaRendererTest {
         renderer.draw(asleep, Pose.NEUTRAL.toBuilder().sleepiness(1).eyeOpenness(0).snore(1, 0.4f).build(), style, 0, 0, 10);
         assert asleep.calls.get(0).equals("outline " + Recorder.hex(CasitaStyle.SLEEPING_BODY_COLOR));
         assert asleep.count("roundRect") == 2 : "closed eyes are lines";
-        assert asleep.count("line") == 9 : "three z's of three strokes";
+        assert asleep.count("outline") == 1 + 6 : "the body and three z's, each ink and fill: " + asleep.calls;
 
         Recorder listening = new Recorder();
         renderer.draw(listening, Pose.NEUTRAL.toBuilder().soundWaves(Accent.of(1, 0.2f), 0.5f).build(), style, 0, 0, 10);

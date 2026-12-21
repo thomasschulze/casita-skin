@@ -22,7 +22,7 @@ took the light (ADR 0008); every prop kept its own flat colors by day and by nig
   and only the cap's threads change their colors, warming with the glow; no thin strip of light along an edge (ADR 0014); outlines of few curves,
   made at about their size on the screen and kept: the board's for each whole degree of its roll (`BoardView`), the
   shoe's for steps of its heel, its tip and its turn, the leg's for steps of its knee, stretched along the leg.
-- **What keeps its own color.** The face; the music notes, hearts, glints, tear and drop of sweat, which float around
+- **What keeps its own color.** The face; the music notes, the sleeping house's comic "z", white inked in black, the hearts, glints, tear and drop of sweat, which float around
   the house as the props do; the grey of the shoes' soles and rims and of the trousers' rim, so they show on the night sky; the bulb's glow and
   filament, which are a light of their own, and the window it reflects; and the house's shadow on the deck.
 

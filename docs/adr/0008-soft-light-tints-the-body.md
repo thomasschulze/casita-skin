@@ -40,9 +40,9 @@ light that fills it, in daylight the blue of the sky (see `docs/research/shading
 - ADR 0009 later removed the rim altogether: with the body tinted and shaded, the rim only doubled the light.
 - ADR 0011 later lowered the tint's share under a low sun's golden sheen for colors with little red, so a blue house
   no longer turns teal at sunset.
-- ADR 0024 later gave the props the light as well: the skateboard, the socks and shoes, the steam and the bulb's glass
-  and cap take its tint and are shaded from its side; the shoes' grey soles and rims and the music notes keep their
-  colors.
+- ADR 0024 later gave the props the light as well: the skateboard, the legs, now in black trousers, the socks and shoes, the steam and the bulb's glass
+  and cap take its tint and are shaded from its side; the shoes' grey soles and rims, the music notes and the "z", now
+  white comic letters inked in black, keep their colors.
 
 ## Considered options
 

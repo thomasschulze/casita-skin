@@ -170,6 +170,34 @@ public final class Outline {
         return new float[] {(from[0] + to[0]) / 2 + bow * dy / length, (from[1] + to[1]) / 2 - bow * dx / length};
     }
 
+    /**
+     * The polygon through {@code points} moved in by {@code by} all round, out if it is negative: each corner along the
+     * middle between its two edges' inward sides.
+     */
+    static float[] inset(float[] points, float by) {
+        int count = points.length / 2;
+        float area = 0;
+        for (int i = 0, j = count - 1; i < count; j = i++) area += points[2 * j] * points[2 * i + 1] - points[2 * i] * points[2 * j + 1];
+        float inward = area > 0 ? 1 : -1;
+        float[] moved = new float[points.length];
+        for (int i = 0; i < count; i++) {
+            int before = (i + count - 1) % count, after = (i + 1) % count;
+            float[] in = normal(points, before, i, inward), out = normal(points, i, after, inward);
+            float mx = in[0] + out[0], my = in[1] + out[1], length = (float) Math.hypot(mx, my);
+            float along = length > 1e-6f ? by / Math.max(0.35f, (mx * in[0] + my * in[1]) / length) / length : 0;
+            moved[2 * i] = points[2 * i] + mx * along;
+            moved[2 * i + 1] = points[2 * i + 1] + my * along;
+        }
+        return moved;
+    }
+
+    /** The unit normal of the edge from point {@code from} to point {@code to}, toward the inside. */
+    private static float[] normal(float[] points, int from, int to, float inward) {
+        float dx = points[2 * to] - points[2 * from], dy = points[2 * to + 1] - points[2 * from + 1], length = (float) Math.hypot(dx, dy);
+        if (length < 1e-6f) return new float[] {0, 0};
+        return new float[] {-dy / length * inward, dx / length * inward};
+    }
+
     private static float[] toward(float fromX, float fromY, float toX, float toY, float distance) {
         float dx = toX - fromX, dy = toY - fromY;
         float length = (float) Math.sqrt(dx * dx + dy * dy);

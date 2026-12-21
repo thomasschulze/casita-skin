@@ -58,6 +58,7 @@ tests = [
     'io.github.thomasschulze.casita.render.SkateboardTest',
     'io.github.thomasschulze.casita.render.IdeaTest',
     'io.github.thomasschulze.casita.render.LegsTest',
+    'io.github.thomasschulze.casita.render.SnoreTest',
     'io.github.thomasschulze.casita.render.HouseShapeTest',
     'io.github.thomasschulze.casita.render.BentAxisTest',
     'io.github.thomasschulze.casita.render.WallBulgeTest',
