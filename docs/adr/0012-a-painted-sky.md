@@ -44,10 +44,10 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
 - `CloudBankTest.neverOlive` holds every weather's low sky and far clouds at sunset and dusk away from olive hues
   (between 45° and 170°) unless they are near grey or pale.
 - The sky's colors follow the sun in steps of a twentieth of a degree, as the voice skin's light does (ADR 0010).
-  `SteppedSky` keeps the `WeatherLook`, the `SkyGradient` and the `CloudLight` while the step, the sun's course, the
-  weather, the layout and the flash's step stay, so they are made about every 12 seconds rather than every frame. The
-  sun's disc and its glow on the horizon still follow the exact sun, since a disc moving in steps would jump about
-  2 px near the horizon.
+  `SteppedSky` keeps the `WeatherLook`, the `SkyGradient` and the `CloudLight` while the step, the sun's course and
+  noon, the weather, the layout and the flash's step stay, so they are made about every 12 seconds rather than every
+  frame. The sun's disc and its glow on the horizon still follow the exact sun, since a disc moving in steps would jump
+  about 2 px near the horizon.
 - On a portrait screen the deck's path is stretched up to about twice as tall. The hardware renderer of Android 7
   rasterizes paths into textures, so its edge may soften there. It has not yet been seen on a device.
 - The preview draws a sheet of every weather in landscape at sunset and dusk, and in portrait by day, at sunset and at

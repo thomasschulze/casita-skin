@@ -7,8 +7,8 @@ import io.github.thomasschulze.casita.animation.Weather;
 /**
  * What the sun colors in the screensaver's sky: the weather's {@link WeatherLook look}, the {@link SkyGradient sky} and
  * the {@link CloudLight light on the clouds}. They follow the sun in {@link SunStep steps} and are kept while the
- * step, the sun's course and the weather stay, the cloud light also while the layout and the lightning flash's step
- * do, so most frames work out none of them. A new noon is taken up with the next step. Main thread only.
+ * step, the sun's course, its noon and the weather stay, the cloud light also while the layout and the lightning
+ * flash's step do, so most frames work out none of them. Main thread only.
  */
 final class SteppedSky {
     private SunPosition sun;

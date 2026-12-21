@@ -84,6 +84,8 @@ public final class SunPositionTest {
         SunPosition winter = SunPosition.rising(5).withNoonElevation(15.5f);
         assert winter.noonElevation().getAsDouble() == 15.5f && winter.elevation() == 5 && winter.isRising();
         assert winter.atElevation(7).noonElevation().getAsDouble() == 15.5f : "kept at another elevation";
+        assert winter.onSameCourse(winter.atElevation(7)) && !winter.onSameCourse(SunPosition.rising(5)) && !winter.onSameCourse(SunPosition.setting(5).withNoonElevation(15.5f))
+                && SunPosition.rising(5).onSameCourse(SunPosition.rising(9)) : "the same course and noon, at any elevation";
         assert !winter.equals(SunPosition.rising(5)) && winter.equals(SunPosition.rising(5).withNoonElevation(15.5f))
                 && winter.hashCode() == SunPosition.rising(5).withNoonElevation(15.5f).hashCode();
         try {

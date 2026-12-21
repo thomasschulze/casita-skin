@@ -102,6 +102,11 @@ public final class SunPosition {
     /** The same course and noon at another elevation, -90 to 90. */
     public SunPosition atElevation(float elevationDegrees) { return new SunPosition(checked(elevationDegrees, "elevation"), rising, noonElevation); }
 
+    /** Whether {@code other} climbs or sinks as this sun does on a day with the same noon, or as unknown a noon; at any elevation. */
+    public boolean onSameCourse(SunPosition other) {
+        return rising == other.rising && Float.compare(noonElevation, other.noonElevation) == 0;
+    }
+
     @Override public boolean equals(Object other) {
         if (!(other instanceof SunPosition)) return false;
         SunPosition that = (SunPosition) other;

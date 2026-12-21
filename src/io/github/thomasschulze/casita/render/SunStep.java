@@ -16,9 +16,9 @@ final class SunStep {
     /** The step {@code sun}'s elevation rounds to. */
     static int of(SunPosition sun) { return Math.round(sun.elevation() * PER_DEGREE); }
 
-    /** Whether {@code sun} still stands at the step of {@code stepSun}, a sun at a step or null, and on its course. */
+    /** Whether {@code sun} still stands at the step of {@code stepSun}, a sun at a step or null, on its course and with its noon. */
     static boolean holds(SunPosition stepSun, SunPosition sun) {
-        return stepSun != null && of(sun) == of(stepSun) && sun.isRising() == stepSun.isRising();
+        return stepSun != null && of(sun) == of(stepSun) && sun.onSameCourse(stepSun);
     }
 
     /** The sun at {@code step}, on {@code sun}'s course and with its noon. */

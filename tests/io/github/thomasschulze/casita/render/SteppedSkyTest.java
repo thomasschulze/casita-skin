@@ -27,6 +27,8 @@ public final class SteppedSkyTest {
         assert SunStep.holds(step, SunPosition.setting(2.02f)) && SunStep.holds(step, SunPosition.setting(1.98f)) : "within the step";
         assert !SunStep.holds(step, SunPosition.setting(2.03f)) && !SunStep.holds(step, SunPosition.rising(2)) && !SunStep.holds(null, step)
                 : "another step, the other course, or none yet";
+        assert !SunStep.holds(step, SunPosition.setting(2).withNoonElevation(15)) && SunStep.holds(step.withNoonElevation(15), SunPosition.setting(2.01f).withNoonElevation(15))
+                : "a day with another noon, whose sun stands elsewhere";
     }
 
     /** A sun a hundredth of a degree on makes nothing new: the look, the sky and the cloud light are the same objects. */
@@ -55,6 +57,9 @@ public final class SteppedSkyTest {
         SkyGradient morning = colors.sky();
         colors.update(SunPosition.rising(2.03f), Weather.CLOUDY, LANDSCAPE, 0);
         assert colors.sky() != morning && colors.look().skyLight < 1 : "an overcast one";
+        CloudLight cloudy = colors.cloudLight();
+        colors.update(SunPosition.rising(2.03f).withNoonElevation(15), Weather.CLOUDY, LANDSCAPE, 0);
+        assert colors.cloudLight() != cloudy && colors.sun().noonElevation().isPresent() : "a noon that becomes known";
     }
 
     /** The light on the clouds is worked out anew for another screen and for each step of a flash, the sky not. */
