@@ -31,15 +31,14 @@ public final class CasitaRenderer {
 
     private void paint(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth, HouseLight light) {
         // The soft light tints the house's color, and what is drawn in it, its legs and accents, with it; the face keeps its white.
-        int own = style.bodyColorAt(pose.sleepiness());
         PropLight props = PropLight.of(style, light);
-        int body = props.lit(own);
+        int body = props.lit(style.bodyColorAt(pose.sleepiness()));
         // The board goes under the house and keeps level while the house leans, squashes and stretches on it.
         if (pose.skateboard().showing()) skateboard.draw(painter, pose, props, centerX, centerY, houseWidth);
         // The legs go behind the house, their tops hidden under its floor.
         BodyFrame frame = new BodyFrame(pose, centerX, centerY, houseWidth);
         // The steam rises from behind the roof.
-        steam.draw(painter, pose.steam(), frame, props);
+        steam.draw(painter, pose.steam(), frame);
         if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, props);
         painter.save();
         frame.enter(painter);
@@ -51,6 +50,6 @@ public final class CasitaRenderer {
         painter.restore();
         // The bulb and the thoughts hang in the scene before the house.
         bulb.draw(painter, pose.bulb(), frame, props);
-        thoughts.draw(painter, pose, frame, own, props);
+        thoughts.draw(painter, pose, frame);
     }
 }

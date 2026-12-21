@@ -27,7 +27,7 @@ public final class SnoreTest {
     private static List<String> letters(CasitaRendererTest.Recorder recorder) {
         List<String> letters = new ArrayList<>();
         for (String call : recorder.calls) {
-            if (call.startsWith("outline ") && (call.endsWith(rgb(CasitaStyle.SNORE_INK)) || call.endsWith(rgb(CasitaStyle.SNORE_FILL)))) letters.add(call);
+            if (call.startsWith("outline ") && (call.endsWith(rgb(CasitaStyle.COMIC_INK)) || call.endsWith(rgb(CasitaStyle.COMIC_FILL)))) letters.add(call);
         }
         return letters;
     }
@@ -39,7 +39,7 @@ public final class SnoreTest {
         List<String> letters = letters(recorder);
         assert letters.size() == 6 : "three letters, ink and fill: " + recorder.calls;
         for (int i = 0; i < letters.size(); i += 2) {
-            assert letters.get(i).endsWith(rgb(CasitaStyle.SNORE_INK)) && letters.get(i + 1).endsWith(rgb(CasitaStyle.SNORE_FILL)) : "the ink under the fill: " + letters;
+            assert letters.get(i).endsWith(rgb(CasitaStyle.COMIC_INK)) && letters.get(i + 1).endsWith(rgb(CasitaStyle.COMIC_FILL)) : "the ink under the fill: " + letters;
         }
         assert recorder.count("line") == 0 : "no strokes: " + recorder.calls;
     }

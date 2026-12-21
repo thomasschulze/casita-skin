@@ -15,9 +15,6 @@ public final class CasitaStyle {
     public static final int TEAR_COLOR = 0xFFCFEFFF;
     /** The glints that burst out when the house is amazed: a warm gold that shows on the night and the day sky. */
     public static final int SPARKLE_COLOR = 0xFFFFD23F;
-    /** The steam that puffs from the roof while the house thinks very hard: its lit crown and its shaded underside. */
-    public static final int STEAM_COLOR = 0xFFFBFCFE;
-    public static final int STEAM_SHADE = 0xFFA9B6D2;
     /**
      * The light bulb of an idea: its clear glass, the white of its middle, the warm yellow and amber it fills with as it
      * glows, its halo, the filament's wire cold and hot, and the metal of its cap and the shine on it.
@@ -57,8 +54,11 @@ public final class CasitaStyle {
     public static final int SHOE_SHINE = 0xFF8C95A8;
     /** The shoe's leather where the light falls on it. */
     static final int SHOE_LEATHER = 0xFF3B414D;
-    /** The z's of a sleeping house: bold white comic letters inked in black, which show on any sky and backdrop. */
-    static final int SNORE_FILL = 0xFFF7F8FB, SNORE_INK = 0xFF14161B;
+    /**
+     * The comic accents, the z's of a sleeping house, the thought bubbles and the steam: white inked in black, which show
+     * on any sky and backdrop.
+     */
+    static final int COMIC_FILL = 0xFFF7F8FB, COMIC_INK = 0xFF14161B;
     /** The music notes: black, with a thin grey rim as the shoes have, so they show on the night sky too. */
     public static final int NOTE_COLOR = SHOE_COLOR, NOTE_RIM = SHOE_RIM;
     /** The trousers: black cloth, and its dull sheen where the light falls on it. */

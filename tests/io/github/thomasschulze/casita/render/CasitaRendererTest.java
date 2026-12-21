@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public final class CasitaRendererTest {
     /** Records what is drawn, by operation and color, and the first translation. */
@@ -90,28 +91,26 @@ public final class CasitaRendererTest {
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
         aFlatHouseIsFilledOnceAndALitOneIsShaded();
-        theLightTintsTheLegsAndAccentsButNotTheFace();
+        theLightTintsTheLegsButNotTheFace();
         mixesColors();
         System.out.println("CasitaRendererTest passed");
     }
 
     /**
-     * By moonlight the legs and what floats in the house's color take its tinted shade, as the body does; the face stays
-     * its own white. Without a soft light every color is the style's own.
+     * By moonlight the legs take their tinted shade, as the body does; the face stays its own white. Without a soft light
+     * every color is the style's own. The comic accents keep theirs in any light (IdeaTest.theBubblesAreInkedInAnyLight).
      */
-    static void theLightTintsTheLegsAndAccentsButNotTheFace() {
+    static void theLightTintsTheLegsButNotTheFace() {
         HouseLight moon = LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE);
-        Pose pose = Pose.NEUTRAL.toBuilder().legs(Legs.of(1, 1, Foot.AT_REST, Foot.AT_REST)).thoughts(1, 0.25f).build();
+        Pose pose = Pose.NEUTRAL.toBuilder().legs(Legs.of(1, 1, Foot.AT_REST, Foot.AT_REST)).build();
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
         CasitaStyle style = CasitaStyle.of(0xFFE94F37);
         Recorder lit = new Recorder(), flat = new Recorder();
         new CasitaRenderer().draw(lit, pose, style.withSoftLight(true), fit, moon);
         new CasitaRenderer().draw(flat, pose, style, fit, moon);
-        int tinted = LightTint.lit(0xFFE94F37, moon);
         assert shadedLegs(lit, PropLight.of(style.withSoftLight(true), moon)) == 2 : "tinted legs: " + lit.calls;
-        assert lit.count("ball " + Recorder.hex(tinted)) == 3 : "tinted thought bubbles: " + lit.calls;
         assert lit.count("oval " + Recorder.hex(CasitaStyle.FEATURE_COLOR)) == 2 : "the eyes keep their white: " + lit.calls;
-        assert shadedLegs(flat, PropLight.of(style, moon)) == 2 && flat.count("ball FFE94F37") == 3 : "flat: " + flat.calls;
+        assert shadedLegs(flat, PropLight.of(style, moon)) == 2 : "flat: " + flat.calls;
     }
 
     /** How many legs {@code recorder} drew in black trousers, shaded across between their sheen and their shade in {@code light}. */
@@ -156,7 +155,7 @@ public final class CasitaRendererTest {
 
         Recorder thinking = new Recorder();
         renderer.draw(thinking, Pose.NEUTRAL.toBuilder().mouth(MouthShape.HMM).thoughts(1, 0).build(), style, 0, 0, 10);
-        assert thinking.count("ball") == 3 && thinking.count("roundRect") == 2 && thinking.count("arc") == 1 : "line, bump and its foot: " + thinking.calls;
+        assert thinking.count("circle") == 4 && inColor(thinking, "outline", CasitaStyle.COMIC_INK) == 1 && thinking.count("roundRect") == 2 && thinking.count("arc") == 1 : "line, bump and its foot: " + thinking.calls;
 
         Recorder asleep = new Recorder();
         renderer.draw(asleep, Pose.NEUTRAL.toBuilder().sleepiness(1).eyeOpenness(0).snore(1, 0.4f).build(), style, 0, 0, 10);
@@ -255,8 +254,8 @@ public final class CasitaRendererTest {
 
         Recorder strain = new Recorder();
         renderer.draw(strain, Pose.NEUTRAL.toBuilder().steam(1, 0.2f).sweat(1, 0.5f).build(), style, 0, 0, 10);
-        assert inColor(strain, "glow", CasitaStyle.STEAM_COLOR) >= 3 && inColor(strain, "glow", CasitaStyle.STEAM_SHADE) >= 3
-                : "a burst of steam, lit on top and shaded below: " + strain.calls;
+        assert inColor(strain, "outline", CasitaStyle.COMIC_INK) == 1 && inColor(strain, "outline", CasitaStyle.COMIC_FILL) == 1
+                : "a burst of steam, a white puff inked in black: " + strain.calls;
         assert inColor(strain, "outline", CasitaStyle.TEAR_COLOR) == 1 : "a drop of sweat";
         assert strain.depth == 0;
 
@@ -593,12 +592,12 @@ public final class CasitaRendererTest {
         for (float bend = -Pose.MAX_BEND; bend <= Pose.MAX_BEND; bend += 2) {
             for (float counterBend = -Pose.MAX_COUNTER_BEND; counterBend <= Pose.MAX_COUNTER_BEND; counterBend += 5) {
                 Pose pose = Pose.NEUTRAL.toBuilder().bend(bend).counterBend(counterBend).thoughts(1, 0.25f).build();
-                TurnedExtent painter = new TurnedExtent();
+                PlacedFills painter = new PlacedFills();
                 new CasitaRenderer().draw(painter, pose, CasitaStyle.of(0xFF112233), 0, 0, 1);
                 float[] outline = HouseShape.of(pose).points();
-                assert painter.circles.size() == 3 : "three bubbles: " + painter.circles.size();
-                for (float[] bubble : painter.circles) assert !inside(outline, bubble[0], bubble[1]) : "bubble in the roof at bend " + bend + ", " + counterBend + ": "
-                         + bubble[0] + ", " + bubble[1];
+                List<PlacedFills.Fill> bubbles = painter.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).collect(Collectors.toList());
+                assert bubbles.size() == 3 : "three bubbles: " + bubbles;
+                for (PlacedFills.Fill bubble : bubbles) assert !inside(outline, bubble.x(), bubble.y()) : "bubble in the roof at bend " + bend + ", " + counterBend + ": " + bubble;
             }
         }
     }
@@ -631,8 +630,6 @@ public final class CasitaRendererTest {
         private boolean houseDrawn;
         /** For each oval filled: where its middle lands and how far it is turned, in degrees. */
         final List<float[]> ovals = new ArrayList<>();
-        /** For each circle or ball filled: where its middle lands. */
-        final List<float[]> circles = new ArrayList<>();
         /** For each line stroked: where its two ends land, x1, y1, x2, y2. */
         final List<float[]> lines = new ArrayList<>();
         TurnedExtent() {}
@@ -651,7 +648,6 @@ public final class CasitaRendererTest {
             houseDrawn = true;
         }
         @Override public void fillCircle(float cx, float cy, float r, int argb) {
-            circles.add(onScreen(cx, cy));
             super.fillCircle(cx, cy, r, argb);
         }
         @Override public void fillOval(float l, float t, float r, float b, int argb) {
