@@ -34,11 +34,11 @@ final class SkateboardRenderer {
     private static final float THINNEST = 0.015f;
 
     /** Where the grip tape's colors sit along it, from the tail: close enough that its sheen swells and fades without a crease. */
-    private static final float[] GRIP_SHARES = {0, 0.2f, 0.32f, 0.42f, 0.52f, 0.62f, 0.7f, 0.78f, 0.86f, 0.94f, 1};
+    static final float[] GRIP_SHARES = {0, 0.2f, 0.32f, 0.42f, 0.52f, 0.62f, 0.7f, 0.78f, 0.86f, 0.94f, 1};
     /** Where the sheen on the grip tape is strongest, and how far it reaches toward the tail and toward the nose. */
     private static final float SHEEN_AT = 0.62f, SHEEN_TO_TAIL = 0.55f, SHEEN_TO_NOSE = 0.4f;
     /** The graphic's stripes across the bottom, from the nose, where the light falls: where each color starts and ends. */
-    private static final float[] GRAPHIC_SHARES = {0, 0.385f, 0.39f, 0.43f, 0.435f, 0.5f, 0.505f, 0.545f, 0.55f, 1};
+    static final float[] GRAPHIC_SHARES = {0, 0.385f, 0.39f, 0.43f, 0.435f, 0.5f, 0.505f, 0.545f, 0.55f, 1};
     /** Where a part's metal shows light and dark, from the side toward the light. */
     private static final float[] METAL_SHARES = {0, 0.35f, 0.6f, 1};
     private final int[] grip = new int[GRIP_SHARES.length], graphic = new int[GRAPHIC_SHARES.length], metal = new int[METAL_SHARES.length];
@@ -94,8 +94,10 @@ final class SkateboardRenderer {
 
     private void drawGrip(Painter painter, BoardView view, PropLight light, float seen) {
         int tape = Colors.fade(light.lit(CasitaStyle.BOARD_GRIP), seen), sheen = Colors.fade(light.lit(CasitaStyle.BOARD_GRIP_SHEEN), seen);
+        // The sheen lies toward the light: toward the nose with it on the right, mirrored toward the tail with it on the left.
+        boolean fromLeft = light.towardX() < 0;
         for (int i = 0; i < grip.length; i++) {
-            float off = GRIP_SHARES[i] - SHEEN_AT;
+            float off = (fromLeft ? 1 - GRIP_SHARES[i] : GRIP_SHARES[i]) - SHEEN_AT;
             grip[i] = Colors.mix(tape, sheen, Easing.smooth(1 - Math.abs(off) / (off < 0 ? SHEEN_TO_TAIL : SHEEN_TO_NOSE)));
         }
         float end = BoardView.HALF_LENGTH * BoardView.DRAWN;
@@ -104,12 +106,15 @@ final class SkateboardRenderer {
 
     /** Slanting stripes across the bright bottom: they slant on the board, so they stand up straighter the more of it shows. */
     private void drawGraphic(Painter painter, BoardView view, PropLight light, float seen) {
-        int bottom = CasitaStyle.BOARD_BOTTOM;
-        graphic[0] = graphic[1] = graphic[8] = Colors.fade(light.lit(bottom), seen);
+        int bottom = CasitaStyle.BOARD_BOTTOM, lit = Colors.fade(light.lit(bottom), seen), shade = Colors.fade(light.shade(bottom, 0.12f), seen);
+        // The stripes stay where they are printed; the bottom shades toward its end away from the light, the left with it on the right.
+        boolean fromLeft = light.towardX() < 0;
+        graphic[0] = fromLeft ? shade : lit;
+        graphic[1] = graphic[8] = lit;
         graphic[2] = graphic[3] = Colors.fade(light.lit(CasitaStyle.BOARD_STRIPES[0]), seen);
         graphic[4] = graphic[5] = Colors.fade(light.lit(CasitaStyle.BOARD_STRIPES[1]), seen);
         graphic[6] = graphic[7] = Colors.fade(light.lit(CasitaStyle.BOARD_STRIPES[2]), seen);
-        graphic[9] = Colors.fade(light.shade(bottom, 0.12f), seen);
+        graphic[9] = fromLeft ? lit : shade;
         // Along the board plus half as much across it, which the view has flattened by its sine.
         float across = 0.5f / Math.max(0.1f, view.sin), length = 1 + across * across, end = BoardView.HALF_LENGTH * BoardView.DRAWN / length;
         painter.fillOutlineGradient(view.face, end, end * across, -end, -end * across, graphic, GRAPHIC_SHARES);

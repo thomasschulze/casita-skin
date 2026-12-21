@@ -11,6 +11,7 @@ public final class SkateboardTest {
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaRendererTest.BODY);
 
     public static void main(String[] args) {
+        itsTapeAndBottomShineTowardTheLight();
         standingItShowsItsGripAndTurnedItsGraphic();
         theHouseStandsInFrontOfItInItsShadow();
         itsWheelsTurnAsFarAsItRolls();
@@ -47,6 +48,48 @@ public final class SkateboardTest {
         assert in(upright, CasitaStyle.BOARD_WHEEL).size() >= 4 && in(upright, CasitaStyle.BOARD_PLY).size() == 1 : "four wheels, and a dyed ply in the maple";
         // The trucks and wheels hang under the deck: hidden behind it from above, in front of it from below.
         assert lastOf(upright, CasitaStyle.BOARD_WHEEL) < firstOf(upright, CasitaStyle.BOARD_GRIP) && firstOf(over, CasitaStyle.BOARD_WHEEL) > firstOf(over, CasitaStyle.BOARD_BOTTOM);
+    }
+
+    /** The grip tape's sheen and the bright bottom's lit end lie toward the light, from whichever side it comes. */
+    static void itsTapeAndBottomShineTowardTheLight() {
+        for (int side = -1; side <= 1; side += 2) {
+            PropLight light = PropLight.of(STYLE.withSoftLight(true), HouseLight.toward(side, -1, 0xFFFFFFFF, 1, 1, 0xFF9DB4E0));
+            // The tape's stops run from the tail on the left to the nose, the bottom's from the right to the left.
+            float sheen = brightest(stops(on(Skateboard.of(1, 0, 0, 0, 0)), light, SkateboardRenderer.GRIP_SHARES.length), true);
+            float shade = brightest(stops(on(Skateboard.of(1, 0, 0, 0, 0.5f)), light, SkateboardRenderer.GRAPHIC_SHARES.length), false);
+            assert side > 0 ? sheen > 0.5f : sheen < 0.5f : "the sheen toward the light from " + side + ": " + sheen;
+            assert side > 0 ? shade > 0.5f : shade < 0.5f : "the bottom's shade away from the light from " + side + ": " + shade;
+        }
+    }
+
+    /** The stops of the one gradient of {@code count} stops drawn for {@code pose} in {@code light}: share, color. */
+    private static List<String[]> stops(Pose pose, PropLight light, int count) {
+        CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
+        new SkateboardRenderer().draw(recorder, pose, light, 0, 0, 1);
+        List<String[]> found = new ArrayList<>();
+        for (String call : recorder.calls) {
+            String[] parts = call.split(" ");
+            if (!parts[0].equals("shaded") || parts.length != 2 * count - 1) continue;
+            assert found.isEmpty() : "one gradient of " + count + " stops: " + recorder.calls;
+            found.add(new String[] {"0", parts[1]});
+            for (int i = 2; i < parts.length - 1; i += 2) found.add(new String[] {parts[i], parts[i + 1]});
+            found.add(new String[] {"1", parts[parts.length - 1]});
+        }
+        assert !found.isEmpty() : "a gradient of " + count + " stops: " + recorder.calls;
+        return found;
+    }
+
+    /** The share of the brightest stop, or of the darkest. */
+    private static float brightest(List<String[]> stops, boolean brightest) {
+        float share = 0, best = brightest ? -1 : 2;
+        for (String[] stop : stops) {
+            float luminance = Colors.luminance((int) Long.parseLong(stop[1], 16));
+            if (brightest ? luminance > best : luminance < best) {
+                best = luminance;
+                share = Float.parseFloat(stop[0]);
+            }
+        }
+        return share;
     }
 
     private static int firstOf(PlacedFills drawn, int color) { return drawn.fills.indexOf(in(drawn, color).get(0)); }
