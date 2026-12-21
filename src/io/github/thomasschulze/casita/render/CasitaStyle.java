@@ -21,12 +21,22 @@ public final class CasitaStyle {
     public static final int BULB_COLOR = 0xFFFFE45C;
     public static final int BULB_GLOW = 0xFFFFF2A8;
     public static final int BULB_BASE = 0xFFB9C2CF;
-    /** The skateboard: the maple edge of its deck, the grip tape on top, the bright bottom, its trucks and its wheels. */
-    public static final int BOARD_EDGE = 0xFFE8B878;
-    public static final int BOARD_GRIP = 0xFF3B4150;
+    /** The skateboard's deck: the maple of its edge and the dyed ply in it, the grip tape on top and the sheen on it, the bright bottom and its stripes. */
+    public static final int BOARD_EDGE = 0xFFEBBF82;
+    public static final int BOARD_PLY = 0xFFD9503F;
+    public static final int BOARD_GRIP = 0xFF2B303C;
+    public static final int BOARD_GRIP_SHEEN = 0xFF5D677C;
     public static final int BOARD_BOTTOM = 0xFFFF7A3D;
-    public static final int BOARD_TRUCK = 0xFFB9C2CF;
-    public static final int BOARD_WHEEL = 0xFFF7E6C4;
+    static final int[] BOARD_STRIPES = {0xFFFFC94D, 0xFFFFF1D6, 0xFF2FB5B0};
+    /** Its trucks, and the shine on them. */
+    public static final int BOARD_TRUCK = 0xFFA3ADBD;
+    public static final int BOARD_TRUCK_SHINE = 0xFFE9EEF5;
+    /** Its wheels: the urethane, the core in it and the mark on the core. */
+    public static final int BOARD_WHEEL = 0xFFF9EBCD;
+    public static final int BOARD_WHEEL_CORE = 0xFF2FA8A6;
+    public static final int BOARD_WHEEL_MARK = 0xFF17605F;
+    /** The shadow the house throws on what it stands on. */
+    static final int CONTACT_SHADOW = 0xFF0A0D16;
     /**
      * The legs the house dances on: white socks and black shoes with a grey rim, which shows on the night sky and the
      * day sky alike, and a soft shine along the top.

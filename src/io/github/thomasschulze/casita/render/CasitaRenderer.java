@@ -30,8 +30,9 @@ public final class CasitaRenderer {
         // The soft light tints the house's color, and what is drawn in it, its legs and accents, with it; the face keeps its white.
         int body = style.bodyColorAt(pose.sleepiness());
         if (style.hasSoftLight()) body = LightTint.lit(body, light);
+        PropLight props = PropLight.of(style, light);
         // The board goes under the house and keeps level while the house leans, squashes and stretches on it.
-        if (pose.skateboard().showing()) skateboard.draw(painter, pose.skateboard(), centerX, centerY, houseWidth);
+        if (pose.skateboard().showing()) skateboard.draw(painter, pose, props, centerX, centerY, houseWidth);
         // The legs go behind the house, their tops hidden under its floor.
         BodyFrame frame = new BodyFrame(pose, centerX, centerY, houseWidth);
         if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, CasitaStyle.legColorOf(body));

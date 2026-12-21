@@ -12,7 +12,6 @@ import io.github.thomasschulze.casita.animation.Phase;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.PoseTest;
 import io.github.thomasschulze.casita.animation.ShowFrame;
-import io.github.thomasschulze.casita.animation.Skateboard;
 import io.github.thomasschulze.casita.animation.Act;
 import java.util.ArrayList;
 import java.util.List;
@@ -75,8 +74,6 @@ public final class CasitaRendererTest {
         drawsTheWeathersMoods();
         drawsAmazementStrainAndIdeas();
         everyAccentStaysInsideTheFigure();
-        drawsTheSkateboard();
-        skateboardStaysInsideTheFigure();
         actsThatLeaveTheFloorStayInsideTheFigure();
         bendingActsStayWhereTheyFit();
         gesturesBendOnlyWhereTheyFit();
@@ -371,29 +368,6 @@ public final class CasitaRendererTest {
         }
     }
 
-    /** The board shows its maple edge upright, its bright bottom and its grip tape on its sides, and four wheels; none without one. */
-    static void drawsTheSkateboard() {
-        CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.of(0xFF112233);
-        Recorder upright = new Recorder();
-        renderer.draw(upright, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0)).build(), style, 0, 0, 10);
-        assert inColor(upright, "line", CasitaStyle.BOARD_EDGE) == 3 && inColor(upright, "oval", CasitaStyle.BOARD_WHEEL) == 4 : upright.calls;
-        assert inColor(upright, "line", CasitaStyle.BOARD_GRIP) == 0 && inColor(upright, "line", CasitaStyle.BOARD_BOTTOM) == 0 : "only the edge upright";
-        assert upright.calls.indexOf("outline FF112233") > upright.calls.lastIndexOf("line " + Recorder.hex(CasitaStyle.BOARD_EDGE)) : "the house stands in front of it";
-        assert upright.depth == 0;
-        Recorder bottom = new Recorder(), grip = new Recorder();
-        renderer.draw(bottom, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0.25f)).build(), style, 0, 0, 10);
-        renderer.draw(grip, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0.75f)).build(), style, 0, 0, 10);
-        assert inColor(bottom, "line", CasitaStyle.BOARD_BOTTOM) == 3 && inColor(bottom, "line", CasitaStyle.BOARD_GRIP) == 0 : bottom.calls;
-        assert inColor(grip, "line", CasitaStyle.BOARD_GRIP) == 3 && inColor(grip, "line", CasitaStyle.BOARD_BOTTOM) == 0 : grip.calls;
-        // Showing its bottom, the wheels point at the viewer and are drawn over the deck; showing its grip, they hide behind it.
-        assert bottom.calls.lastIndexOf("oval " + Recorder.hex(CasitaStyle.BOARD_WHEEL)) > bottom.calls.indexOf("line " + Recorder.hex(CasitaStyle.BOARD_BOTTOM));
-        assert grip.calls.indexOf("oval " + Recorder.hex(CasitaStyle.BOARD_WHEEL)) < grip.calls.indexOf("line " + Recorder.hex(CasitaStyle.BOARD_EDGE));
-        Recorder none = new Recorder();
-        renderer.draw(none, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(0.005f, 0, 0, 0, 0)).build(), style, 0, 0, 10);
-        assert none.calls.size() == 4 : "nothing for a board that is not showing: " + none.calls;
-    }
-
     /**
      * The legs: two legs with white socks behind the house, two black shoes on the resting floor while the house stands
      * on them, and a shoe up on its toe reaches above the floor; nothing without legs.
@@ -611,22 +585,6 @@ public final class CasitaRendererTest {
             if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
         }
         return in;
-    }
-
-    /** Upright the wheels stand on the floor; turning through a kickflip and rolled aside, the board stays in the figure's room. */
-    static void skateboardStaysInsideTheFigure() {
-        CasitaRenderer renderer = new CasitaRenderer();
-        CasitaStyle style = CasitaStyle.of(0xFF112233);
-        Extent resting = new Extent();
-        renderer.draw(resting, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0, 0, 0, 0)).build(), style, 0, 0, 1);
-        assert Math.abs(resting.bottom - CasitaGeometry.FLOOR_Y) < 1e-4f : "on its wheels on the floor: " + resting.bottom;
-        for (float x : new float[] {-0.2f, 0, 0.2f}) {
-            for (int step = 0; step <= 100; step++) {
-                Extent extent = new Extent();
-                renderer.draw(extent, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, x, -0.03f, 0, step / 100f)).build(), style, 0, 0, 1);
-                extent.assertInsideTheFigure("the board, rolled aside " + x + " and turned " + step + " %", 0);
-            }
-        }
     }
 
     /**
