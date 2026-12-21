@@ -32,7 +32,7 @@ off the roof at rest still hangs just off it at any bend.
   15.5 s.
 - The roof drag (`RoofDrag`) feeds on the bend as on the lean: a fast bend carries the tip sideways by (1 − cos θ) / θ
   of its height, and the tip trails that motion. A pull under 0.0005 house widths, a fifth of a drawn step, is ignored,
-  so the calm house's slow sway leaves the roof exactly in place.
+  so the calm house's slow sway leaves the roof exactly in place. Its lean after a far look (ADR 0019) does move it.
 - The bend rides the lean's spring in `PoseSmoother` (ADR 0002).
 - The shading's ends come from the bent outline whenever the house bends, measured once a frame. The light's direction
   in the body ignores the bend: the bend turns the top of the house, not the bulk of it.

@@ -35,12 +35,13 @@ checked, are in [research/animation-principles.md](research/animation-principles
 | Timing and holds for impact | `Hop` and `FlipAct` hold the deepest landing squash about 40 ms before letting go | `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash` |
 | Slow in and slow out | `Easing.smooth` and `Easing.keyed` in the acts; the spring in `PoseSmoother`; every jump flies on a parabola, `Easing.arc`, slowest at the top and at full speed as it leaves and lands | `EasingTest.keyedEasesFromKeyToKey`, `JumpTest`, `PoseSmootherTest.theLeanEasesOutOfItsOldPoseAndIntoTheNew` |
 | Arcs | the sneeze throws the house forward and, 110 ms later, down, so its way bows by a fifth of its length | `SneezeActTest` |
+| Eyes lead, the body follows | calm, a look past half the reach to one side draws a lean of up to 1.5° after it, about 160 ms behind the eyes (`Glance.farX`, ADR 0019) | `CasitaAnimatorTest.theBodyLeansAfterAFarLook`, `GlanceTest.onlyAFarLookCountsAsFar` |
 | Follow-through: overshoot and settle | `Easing.backOut` (10 % past at 58 % of the way) on the wow's eyes and the perk-up's swing back; `Easing.settle` for the shake after a sneeze, a yawn and the wow, and for the wobble from the touchdown on after the somersault and the board tricks; the roof drag (ADR 0004) | `EasingTest`, `LandingWobbleTest`, `WowActTest`, `PerkUpTest`, `RoofDragTest` |
 | Overlapping action | `PoseSmoother`'s staggered rates: eyes 90 % in about 0.09 s, face 0.13 s, body 0.19 s, grey 0.36 s | `PoseSmootherTest.theEyesLeadTheBodyFollowsAndTheGreySettlesLast` |
 | Staging and silhouette | each act's key pose changes the outline: a lean, a bend, a squash, an offset; the somersault turns near the top of its jump, up to 16 % smaller while it is turned, and lands upright, inside the figure's room | `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault and board tricks), `bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit` |
 | Eyes: saccades | `Glance` rests 0.6 to 3 s, then darts in 30 ms for a small step, up to 80 ms from one side to the other, and shows just so (ADR 0017) | `GlanceTest.restsThenDarts`, `GlanceTest.dartsTakeLongerTheFurtherTheyGo`, `CasitaAnimatorTest.theDartsShowExactlyAsTheyAreSet`, `CasitaAnimatorTest.theGazeNeverJumpsAtAChangeOfPhase` |
 | Eyes: blinks | `Blinker` shuts in 55 ms and opens in 105 ms every 2.5 to 6 s; `Glance` adds a blink to about half its large darts, for 12 to 20 a minute in all | `BlinkerTest`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts`, `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart` |
-| The moving hold | breath, sway and the wandering eyes keep every gesture alive at rest; each breath and sway is a `Loop`, whose rounds last up to 14 % more or less and go up to 20 % less far, so none repeats exactly | `LoopTest`, `CasitaAnimatorTest.breathesSmoothlyAfterWeeks` |
+| The moving hold | breath, sway and the wandering eyes keep every gesture alive at rest; each breath and sway is a `Loop`, whose rounds last up to 14 % more or less and go up to 20 % less far, so none repeats exactly (ADR 0018) | `LoopTest`, `CasitaAnimatorTest.breathesSmoothlyAfterWeeks` |
 | Exaggeration | the wow's eyes grow by half, the perk-up's by 15 %; the sneeze shakes itself off | `ShowAnimatorTest` |
 
 ## The sky behind it
@@ -83,5 +84,5 @@ moves or lights against the house (ADR 0012).
 
 The bending-body research ranks more that is not built: a follow-through spring that drives the bend, so the top trails
 the body's motion and passes through an S; a curvature profile, so the lower body can bend more than the top; smears on
-fast motion; and S curves for the dance and the board. The principles research ranks two more practices that are not
-in the code: a lean that follows a large dart of the eyes, and a silhouette check of every act's key poses.
+fast motion; and S curves for the dance and the board. The principles research ranks one more practice that is not
+in the code: a silhouette check of every act's key poses.

@@ -13,6 +13,7 @@ public final class GlanceTest {
         isTheSameEveryTime();
         dartsTakeLongerTheFurtherTheyGo();
         blinksWithAboutHalfTheLargeDarts();
+        onlyAFarLookCountsAsFar();
         System.out.println("GlanceTest passed");
     }
 
@@ -103,6 +104,20 @@ public final class GlanceTest {
         float perMinute = blinks / 10f;
         assert perMinute > 1 && perMinute < 6 : "blinks a minute from darts alone: " + perMinute;
         for (float s = 0; s < 60; s += 0.37f) assert glance.openness(s) >= 0 && glance.openness(s) <= 1;
+    }
+
+    /** Near straight ahead there is nothing to follow; toward the ends of the reach it grows to 1, on the side looked at. */
+    static void onlyAFarLookCountsAsFar() {
+        Glance glance = new Glance(0.2f, 0.1f, Salt.IDLE_GLANCE);
+        float farthest = 0;
+        for (float s = 0; s < 600; s += STEP) {
+            float share = glance.x(s) / 0.2f, far = glance.farX(s);
+            assert Math.abs(far) <= 1 && Math.abs(far) <= Math.abs(share) * 1.2f : far + " for a look of " + share;
+            if (Math.abs(share) <= Glance.FAR_FROM) assert far == 0 : "near ahead at " + s + ": " + share + " gives " + far;
+            else assert far * share > 0 : "to the side it looks at " + s + ": " + share + " gives " + far;
+            farthest = Math.max(farthest, Math.abs(far));
+        }
+        assert farthest > 0.95f : "the farthest look counts in full: " + farthest;
     }
 
     static void isTheSameEveryTime() {

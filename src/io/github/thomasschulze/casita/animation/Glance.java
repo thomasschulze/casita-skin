@@ -24,6 +24,9 @@ final class Glance {
     /** How close to straight ahead a look ahead is, as a share of the reach. */
     static final float AHEAD_SPREAD = 0.15f;
 
+    /** A look to the side farther than this, as a share of the reach, is far. */
+    static final float FAR_FROM = 0.5f;
+
     /** Which of the salt's numbers picks whether the eyes dart, whether they look ahead, where they look on the first axis, the next one on the second, and whether they blink. */
     private static final int DART = 0, AHEAD = 1, SPOT = 2, BLINK = 4;
 
@@ -42,6 +45,15 @@ final class Glance {
 
     /** How far the eyes look to the side at {@code seconds}, -reachX (left) to reachX (right). */
     float x(float seconds) { return at(seconds, 0); }
+
+    /**
+     * How much the body should follow the eyes at {@code seconds}, -1 (left) to 1 (right): 0 while they look nearly
+     * straight ahead, growing smoothly from {@link #FAR_FROM} on to the end of the reach.
+     */
+    float farX(float seconds) {
+        float share = x(seconds) / reachX;
+        return Math.signum(share) * Easing.smooth((Math.abs(share) - FAR_FROM) / (1 - FAR_FROM));
+    }
 
     /** How far the eyes look up or down at {@code seconds}, -reachY (up) to reachY (down). */
     float y(float seconds) { return at(seconds, 1); }
