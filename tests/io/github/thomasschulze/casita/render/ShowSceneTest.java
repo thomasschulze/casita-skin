@@ -428,7 +428,7 @@ public final class ShowSceneTest {
             assert inColor(rain, "oval", WeatherPalette.RAIN) > 0 && behind > drops / 2 && behind < drops : "most behind the house, some in front: " + behind + " of " + drops;
             assert stars(rain) == stars(draw(weather(Weather.CLEAR_NIGHT, 0, 3))) : "the stars still there";
         }
-        Recorder rain = draw(weather(Weather.RAIN, 0, 3)), clear = draw(weather(Weather.CLEAR_NIGHT, 0, 3));
+        Recorder clear = draw(weather(Weather.CLEAR_NIGHT, 0, 3));
         assert cornerAlpha(weather(Weather.RAIN, 0, 3)) < cornerAlpha(weather(Weather.CLEAR_NIGHT, 0, 3)) : "dimmer behind the rain";
         assert inColor(clear, "oval", WeatherPalette.RAIN) == 0 && clear.calls.size() == draw(weather(Weather.UNKNOWN, 0, 3)).calls.size()
                 : "a clear night is the plain night sky";

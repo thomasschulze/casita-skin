@@ -17,8 +17,7 @@ public final class SteppedSkyTest {
 
     /** The step's sun stands at the nearest twentieth of a degree, keeps its course and its noon. */
     static void theSunCountsInTwentiethsOfADegree() {
-        assert SunStep.PER_DEGREE == 20 : "a twentieth of a degree";
-        assert SunStep.of(SunPosition.setting(2.024f)) == 40 && SunStep.of(SunPosition.setting(2.026f)) == 41;
+        assert SunStep.of(SunPosition.setting(2.024f)) == 40 && SunStep.of(SunPosition.setting(2.026f)) == 41 : "a twentieth of a degree";
         assert SunStep.of(SunPosition.rising(-0.01f)) == 0 && SunStep.of(SunPosition.TYPICAL_NIGHT) == -600;
         SunPosition winter = SunPosition.rising(3.013f).withNoonElevation(14);
         assert SunStep.sun(SunStep.of(winter), winter).equals(SunPosition.rising(3).withNoonElevation(14)) : SunStep.sun(SunStep.of(winter), winter);
