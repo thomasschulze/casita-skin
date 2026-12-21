@@ -35,6 +35,7 @@ tests = [
     'io.github.thomasschulze.casita.animation.WowActTest',
     'io.github.thomasschulze.casita.animation.SneezeActTest',
     'io.github.thomasschulze.casita.animation.PerkUpTest',
+    'io.github.thomasschulze.casita.animation.SpringTest',
     'io.github.thomasschulze.casita.animation.PoseSmootherTest',
     'io.github.thomasschulze.casita.animation.GlanceTest',
     'io.github.thomasschulze.casita.animation.BlinkerTest',

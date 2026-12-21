@@ -16,7 +16,7 @@ package io.github.thomasschulze.casita.animation;
  * <p>The lean, the bend and the sideways offset ride a critically damped spring: they gather speed out of the old pose and slow
  * into the new one, slow in and slow out, without swinging past it. The squash and the offset up and down keep the
  * quicker body rate, as the speaking bounce and the listening pulse follow the voice through them and a spring would
- * fall behind it. See docs/adr/0002-body-blends-on-a-spring.md.
+ * fall behind it. See docs/adr/0002-body-blends-on-a-spring.md. No gesture sets the counter bend, so it passes through.
  */
 final class PoseSmoother {
     /** How fast the gaze moves to a new phase's, as a share of the way per 1/60 s: the eyes lead. */
@@ -34,7 +34,7 @@ final class PoseSmoother {
     static final float SLEEPINESS_RATE = 0.10f;
     /** The pose the last frame eased to, before anything was laid over it. */
     private final Pose.Builder current = new Pose.Builder();
-    private final Spring tilt = new Spring(), bend = new Spring(), offsetX = new Spring();
+    private final Spring tilt = new Spring(LEAN_STIFFNESS, 1), bend = new Spring(LEAN_STIFFNESS, 1), offsetX = new Spring(LEAN_STIFFNESS, 1);
     /** How far the gaze still is from the gesture's own, since the last change of phase. */
     private float awayX, awayY;
     private boolean started;
@@ -89,23 +89,5 @@ final class PoseSmoother {
 
     private static float ease(float from, float to, float keep) {
         return Easing.approachKeeping(from, to, keep);
-    }
-
-    /** The speed of one eased value, which with its position follows a critically damped spring to the target. */
-    private static final class Spring {
-        private float velocity;
-
-        void stop() { velocity = 0; }
-
-        /**
-         * Where the value is {@code dtSeconds} after {@code from}, pulled toward {@code to}: the spring's exact
-         * solution, so any frame rate ends up at the same place and no step can make it swing.
-         */
-        float follow(float from, float to, float dtSeconds) {
-            float away = from - to, push = velocity + LEAN_STIFFNESS * away;
-            float decay = (float) Math.exp(-LEAN_STIFFNESS * dtSeconds);
-            velocity = (velocity - LEAN_STIFFNESS * push * dtSeconds) * decay;
-            return to + (away + push * dtSeconds) * decay;
-        }
     }
 }
