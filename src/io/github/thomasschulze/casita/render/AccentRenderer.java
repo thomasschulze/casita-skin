@@ -24,7 +24,7 @@ final class AccentRenderer {
     private static final int WAVE_RINGS = 3;
     private static final int SNORE_LETTERS = 3;
     /** A z's half height at its settled size, in house widths, and how thick its ink runs round it, in its own half heights. */
-    private static final float LETTER = 0.026f, INK = 0.2f;
+    private static final float LETTER = 0.029f, INK = 0.34f;
     /** How far each z leans, in degrees clockwise, and how far it rocks either way as it drifts. */
     private static final float[] LETTER_TILTS = {-14, 9, -4};
     private static final float LETTER_ROCK = 5;
@@ -105,8 +105,8 @@ final class AccentRenderer {
             painter.translate(x, y);
             painter.rotate(LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f));
             painter.scale(size, size);
-            // The white outlasts its ink, so a fading z dissolves white rather than going grey.
-            painter.fillOutline(LETTER_INK, Colors.fade(CasitaStyle.SNORE_INK, seen * seen));
+            // Ink and white fade together, so a fading z still reads on a white card as on the night sky.
+            painter.fillOutline(LETTER_INK, Colors.fade(CasitaStyle.SNORE_INK, seen));
             painter.fillOutline(LETTER_FILL, Colors.fade(CasitaStyle.SNORE_FILL, seen));
             painter.restore();
         }
