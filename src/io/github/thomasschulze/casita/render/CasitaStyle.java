@@ -15,12 +15,22 @@ public final class CasitaStyle {
     public static final int TEAR_COLOR = 0xFFCFEFFF;
     /** The glints that burst out when the house is amazed: a warm gold that shows on the night and the day sky. */
     public static final int SPARKLE_COLOR = 0xFFFFD23F;
-    /** The steam that puffs from the roof while the house thinks very hard. */
-    public static final int STEAM_COLOR = 0xFFEEF2F6;
-    /** The light bulb of an idea, its soft glow and its screw base. */
-    public static final int BULB_COLOR = 0xFFFFE45C;
-    public static final int BULB_GLOW = 0xFFFFF2A8;
-    public static final int BULB_BASE = 0xFFB9C2CF;
+    /** The steam that puffs from the roof while the house thinks very hard: its lit crown and its shaded underside. */
+    public static final int STEAM_COLOR = 0xFFFBFCFE;
+    public static final int STEAM_SHADE = 0xFFA9B6D2;
+    /**
+     * The light bulb of an idea: its clear glass, the white of its middle, the warm yellow and amber it fills with as it
+     * glows, its halo, the filament's wire cold and hot, and the metal of its cap and the shine on it.
+     */
+    public static final int BULB_GLASS = 0xFFE6F0FA;
+    public static final int BULB_CORE = 0xFFFFFDF2;
+    public static final int BULB_COLOR = 0xFFFFE27A;
+    public static final int BULB_AMBER = 0xFFFFB640;
+    public static final int BULB_GLOW = 0xFFFFE9A0;
+    public static final int BULB_WIRE = 0xFF6B5A4C;
+    public static final int BULB_HOT = 0xFFFFF7D6;
+    public static final int BULB_CAP = 0xFFA9B2C0;
+    public static final int BULB_CAP_SHINE = 0xFFF1F5FA;
     /** The skateboard's deck: the maple of its edge and the dyed ply in it, the grip tape on top and the sheen on it, the bright bottom and its stripes. */
     public static final int BOARD_EDGE = 0xFFEBBF82;
     public static final int BOARD_PLY = 0xFFD9503F;

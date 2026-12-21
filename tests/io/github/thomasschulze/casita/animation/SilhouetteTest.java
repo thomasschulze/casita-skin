@@ -23,7 +23,7 @@ public final class SilhouetteTest {
         KEY_MOMENTS.put(Act.SHOOTING_STAR, ShootingStarAct.WISH_FROM_MS); // bent after the star, now gone
         KEY_MOMENTS.put(Act.HICCUP, HiccupAct.HICCUPS_AT_MS[0] + HiccupAct.HICCUP_MS / 2); // jolted up
         KEY_MOMENTS.put(Act.WOW, WowAct.GASP_AT_MS + 250); // jerked back
-        KEY_MOMENTS.put(Act.PONDER, PonderAct.AHA_AT_MS - 520); // straining for the idea
+        KEY_MOMENTS.put(Act.PONDER, PonderAct.LETS_GO_AT_MS - PonderAct.PRESS_MS / 2); // straining for the idea
         KEY_MOMENTS.put(Act.KICKFLIP, KickflipAct.POP_AT_MS + KickflipAct.AIR_MS / 2); // over the turning board
         KEY_MOMENTS.put(Act.OLLIE, OllieAct.POP_AT_MS + 210); // nose up in the air
         KEY_MOMENTS.put(Act.DANCE_PARTY, DancePartyAct.ROUTINE.indexOf(DanceMove.LEAN) * DanceMove.MOVE_MS + DanceBeat.BEAT_MS); // the lean at its widest

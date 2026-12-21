@@ -106,6 +106,33 @@ final class BodyFrame {
         return pose.offsetY() + CasitaGeometry.FLOOR_Y + across * sin + down * cos;
     }
 
+    /**
+     * Where something hung at the body's point {@code x}, {@code y} (body lengths, the house's middle at 0, 0) lies in the
+     * scene ({@link #enterScene}), sideways from the house's resting middle: carried by the roof's dip and the bend as
+     * what hangs on the roof is, then leaning, squashing and stretching with the body.
+     */
+    float hungX(float x, float y) {
+        float across = hungAcross(x, y), down = hungDown(x, y);
+        return pose.offsetX() + across * cos - down * sin;
+    }
+
+    /** Where that point lies in the scene below the house's resting middle. */
+    float hungY(float x, float y) {
+        float across = hungAcross(x, y), down = hungDown(x, y);
+        return pose.offsetY() + CasitaGeometry.FLOOR_Y + across * sin + down * cos;
+    }
+
+    /** How far the house has moved sideways in the scene, in house widths. */
+    float floorX() { return pose.offsetX(); }
+
+    private float hungAcross(float x, float y) {
+        return (axis.x(x, y) + shape.dipX()) * pose.drawnScaleX();
+    }
+
+    private float hungDown(float x, float y) {
+        return (axis.y(x, y) + shape.dipY() - CasitaGeometry.FLOOR_Y) * scaleY;
+    }
+
     private float across(float bodyX, float aboveFloor) {
         return axis.x(bodyX, CasitaGeometry.FLOOR_Y - aboveFloor) * pose.drawnScaleX();
     }

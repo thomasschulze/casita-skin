@@ -107,9 +107,9 @@ public final class CasitaRendererTest {
         new CasitaRenderer().draw(flat, pose, style, fit, moon);
         int tinted = LightTint.lit(0xFFE94F37, moon);
         assert lit.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(tinted))) : "tinted legs: " + lit.calls;
-        assert lit.calls.contains("circle " + Recorder.hex(tinted)) : "tinted thought bubbles: " + lit.calls;
+        assert lit.count("ball " + Recorder.hex(tinted)) == 3 : "tinted thought bubbles: " + lit.calls;
         assert lit.count("oval " + Recorder.hex(CasitaStyle.FEATURE_COLOR)) == 2 : "the eyes keep their white: " + lit.calls;
-        assert flat.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(style.bodyColorAt(0)))) && flat.calls.contains("circle FFE94F37") : "flat: " + flat.calls;
+        assert flat.calls.contains("line " + Recorder.hex(CasitaStyle.legColorOf(style.bodyColorAt(0)))) && flat.count("ball FFE94F37") == 3 : "flat: " + flat.calls;
     }
 
     /** Without a soft light the body is one fill, as it always was; with one, it is one shaded fill in the light's tint. */
@@ -141,7 +141,7 @@ public final class CasitaRendererTest {
 
         Recorder thinking = new Recorder();
         renderer.draw(thinking, Pose.NEUTRAL.toBuilder().mouth(MouthShape.HMM).thoughts(1, 0).build(), style, 0, 0, 10);
-        assert thinking.count("circle") == 3 && thinking.count("roundRect") == 2 && thinking.count("arc") == 1 : "line, bump and its foot: " + thinking.calls;
+        assert thinking.count("ball") == 3 && thinking.count("roundRect") == 2 && thinking.count("arc") == 1 : "line, bump and its foot: " + thinking.calls;
 
         Recorder asleep = new Recorder();
         renderer.draw(asleep, Pose.NEUTRAL.toBuilder().sleepiness(1).eyeOpenness(0).snore(1, 0.4f).build(), style, 0, 0, 10);
@@ -240,18 +240,19 @@ public final class CasitaRendererTest {
 
         Recorder strain = new Recorder();
         renderer.draw(strain, Pose.NEUTRAL.toBuilder().steam(1, 0.2f).sweat(1, 0.5f).build(), style, 0, 0, 10);
-        assert inColor(strain, "circle", CasitaStyle.STEAM_COLOR) == 3 : "three puffs of steam: " + strain.calls;
+        assert inColor(strain, "glow", CasitaStyle.STEAM_COLOR) >= 3 && inColor(strain, "glow", CasitaStyle.STEAM_SHADE) >= 3
+                : "a burst of steam, lit on top and shaded below: " + strain.calls;
         assert inColor(strain, "outline", CasitaStyle.TEAR_COLOR) == 1 : "a drop of sweat";
         assert strain.depth == 0;
 
         Recorder idea = new Recorder();
-        renderer.draw(idea, Pose.NEUTRAL.toBuilder().bulb(1, 0.2f).build(), style, 0, 0, 10);
-        assert inColor(idea, "circle", CasitaStyle.BULB_COLOR) == 1 && inColor(idea, "circle", CasitaStyle.BULB_GLOW) == 1
-                && inColor(idea, "roundRect", CasitaStyle.BULB_BASE) == 1 : "a glowing bulb on its base: " + idea.calls;
-        assert inColor(idea, "line", CasitaStyle.BULB_COLOR) == 5 : "flashing rays as it lights";
-        Recorder lit = new Recorder();
-        renderer.draw(lit, Pose.NEUTRAL.toBuilder().bulb(1, 0.8f).build(), style, 0, 0, 10);
-        assert inColor(lit, "line", CasitaStyle.BULB_COLOR) == 0 : "then it just glows";
+        renderer.draw(idea, Pose.NEUTRAL.toBuilder().bulb(1, 0.5f).build(), style, 0, 0, 10);
+        assert inColor(idea, "glow", CasitaStyle.BULB_GLOW) == 2 : "a halo in a wider one: " + idea.calls;
+        assert inColor(idea, "strokeArc", CasitaStyle.BULB_HOT) == 4 : "a glowing coil: " + idea.calls;
+        assert inColor(idea, "glow", CasitaStyle.BULB_COLOR) == 7 : "soft rays: " + idea.calls;
+        Recorder cold = new Recorder();
+        renderer.draw(cold, Pose.NEUTRAL.toBuilder().bulb(1, 0.15f).build(), style, 0, 0, 10);
+        assert cold.count("glow") == 0 && inColor(cold, "strokeArc", CasitaStyle.BULB_WIRE) == 4 : "clear glass before it lights: " + cold.calls;
         Recorder none = new Recorder();
         renderer.draw(none, Pose.NEUTRAL.toBuilder().bulb(0, 0.5f).steam(0.005f, 0.3f).build(), style, 0, 0, 10);
         assert none.calls.size() == 4 : "nothing for accents that are not showing: " + none.calls;
