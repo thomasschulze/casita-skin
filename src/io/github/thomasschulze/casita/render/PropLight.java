@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+/**
+ * The scene's light on what the house rides, wears and thinks of: its skateboard, its legs, socks and shoes, its thought
+ * bubbles, the steam and the bulb. Each material shows a lit color toward the light and a shade away from it, tinted as the house
+ * itself is ({@link LightTint}), so a prop stands in the same sunset or moonlight. A small thing turns away from the
+ * light faster than a wall does, so its shade is deeper than the house's. Without a soft light a prop keeps its form,
+ * lit from the top right, and its own colors. Immutable.
+ */
+final class PropLight {
+    /** How far a prop's shade is mixed toward the deep shadow the legs are shaded with. */
+    private static final float SHADE_DEPTH = 0.3f;
+
+    private final HouseLight light;
+    /** Whether the light colors what it falls on, or only gives it form. */
+    private final boolean tints;
+    private final float towardX, towardY;
+
+    private PropLight(HouseLight light, boolean tints, float towardX, float towardY) {
+        this.light = light;
+        this.tints = tints;
+        this.towardX = towardX;
+        this.towardY = towardY;
+    }
+
+    /** The light on the props of a house drawn in {@code style}: {@code light} if the style has a soft light. */
+    static PropLight of(CasitaStyle style, HouseLight light) {
+        HouseLight from = style.hasSoftLight() ? light : HouseLight.TOP_RIGHT;
+        return new PropLight(from, style.hasSoftLight(), from.towardX(), from.towardY());
+    }
+
+    /** The same light as seen on a canvas turned by {@code degrees}, clockwise, so a tipped prop is still lit from where the light stands. */
+    PropLight onTurned(float degrees) {
+        if (degrees == 0) return this;
+        double turn = Math.toRadians(degrees);
+        float cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
+        return new PropLight(light, tints, towardX * cos + towardY * sin, towardY * cos - towardX * sin);
+    }
+
+    /** The same light as seen on a canvas mirrored left to right. */
+    PropLight onMirrored() { return new PropLight(light, tints, -towardX, towardY); }
+
+    /** The direction toward the light, a unit vector, y down. */
+    float towardX() { return towardX; }
+    float towardY() { return towardY; }
+
+    /** The color {@code material} shows where the light falls on it. */
+    int lit(int material) { return tints ? LightTint.lit(material, light) : material; }
+
+    /** The color {@code material} shows on its side away from the light. */
+    int shade(int material) { return shade(material, SHADE_DEPTH); }
+
+    /** The same shade, {@code depth} of the way to the deep shadow, 0 to 1: less for a thing the light shines into. */
+    int shade(int material, float depth) {
+        int lit = lit(material);
+        return Colors.mix(tints ? LightTint.shadow(lit, light) : lit, Shading.SHADOW, depth);
+    }
+}

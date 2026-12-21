@@ -14,7 +14,7 @@ as a small card at the bottom edge when docked.
 | Thinking (`processing`) | looks up to the right, goes "hmm", sways slowly, its top bending up to 6° from side to side; three thought bubbles rise from the roof one after another |
 | Speaking (`responding`) | the mouth opens with every syllable of the answer and switches between wide and round; nods on stresses, its top bending 3° into the nod, sways and bounces along. It starts as soon as the voice level shows the answer is audible, even while Kiosk Satellite still reports `processing` |
 | Calm, overlay visible (`idle`, e.g. preview or an answer still fading out) | breathes about every 3.5 seconds, smiles, bends up to 2.5° from side to side over about 15.5 seconds, lets its eyes wander: they rest on one spot for 0.6 to 3 seconds, then dart to the next, now and then back to nearly straight ahead. A dart is timed at 30 ms for a small step, up to 80 ms from one side to the other, and about half the large darts come with a blink. About four times a minute, when they rest far out to one side for at least 1.8 seconds, the body leans up to 1.5° the same way, about 0.15 seconds behind them |
-| Voice Satellite is off (e.g. preview with Voice Satellite turned off) | sleeps: gray, eyes closed ("-  -"), a gentle smile, its top drooping 6° to the left, deep breaths, rising "z" |
+| Voice Satellite is off (e.g. preview with Voice Satellite turned off) | sleeps: gray, eyes closed ("-  -"), a gentle smile, its top drooping 6° to the left, deep breaths, and three bold comic "z" in white, inked in black, that pop up one after another, small to large, each leaning its own way, and sway up to the right as they grow and fade, one every second |
 
 In these states no breath and no sway is quite like the last, awake or asleep: each takes up to 14 % more or less time and goes up to 20 % less far.
 
@@ -44,12 +44,16 @@ and tints and shades the whole body, as light does a painted surface: the tint a
 no rim over them. The shading leans, bends and squashes with the house, so the light keeps coming from the same
 place. Casita's color takes 80 % of the light's hue, taken relative to the light's own brightness, so the light's
 color moves the hue and leaves the brightness; no color channel drops below 60 % of what it was for it, so a warm or
-cool light leans the color and never replaces it. The legs take the same tint, and so do the sound waves, thought
-bubbles and "z" drawn in Casita's color. Then the color grows lighter toward the light and darker away
+cool light leans the color and never replaces it. The legs' black trousers take the same tint, and so do the sound
+waves and thought bubbles drawn in Casita's color; the thought bubbles are shaded as balls, lit toward the light. The
+comic "z" keep their white and black ink. Then the color grows lighter toward the light and darker away
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
-the shade gives it, the blue `#9DB4E0` in the voice skin by day, then about 7 % toward the dark of the legs, so it works for
+the shade gives it, the blue `#9DB4E0` in the voice skin by day, then about 7 % toward a deep shadow, `#14161B`, so it works for
 any color, the sleeping grey and a blue in a blue sky too. The off-white face keeps
-its color, as do the socks, the shoes and the accents with colors of their own, such as the music notes, black with a thin grey rim; off, Casita is flat and untinted.
+its color, as do the music notes, black with a thin grey rim. The screensaver's props, the skateboard, the socks and
+shoes, the steam and the light bulb's glass and cap, take the light's tint too and are shaded from its side; the shoes'
+grey soles and rims keep their color so they show on the night sky, and the bulb's glow is a light of its own. Off,
+Casita is flat and untinted, and its props keep their form, lit from the top right.
 
 In the voice skin, full screen and docked, this light follows the time of day, by the same sun as the screensaver's
 sky (see [Day and night](sky.md#day-and-night)), while the backdrop and the card stay as they are:

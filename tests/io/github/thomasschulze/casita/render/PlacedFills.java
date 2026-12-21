@@ -51,6 +51,8 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
         /** How near to and how far from {@code x}, {@code y} the shape's edge comes. */
         float nearest(float x, float y) { return reach(x, y, false); }
         float farthest(float x, float y) { return reach(x, y, true); }
+        /** How far {@code x}, {@code y} lies from the nearest place on the shape's edge. */
+        double distanceTo(float x, float y) { return HouseShapeTest.distanceToOutline(points, x, y); }
         private float reach(float x, float y, boolean far) {
             double reach = far ? 0 : Double.MAX_VALUE;
             for (int i = 0; i < points.length; i += 2) {

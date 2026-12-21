@@ -39,7 +39,7 @@
       "type": "boolean",
       "title": "Soft light",
       "default": true,
-      "description": "A soft light tints Casita's color and shades it lighter toward the light, darker away. It follows the time of day by the Sun entity: warm white by day, warmer with a golden sheen at sunrise and sunset, darker and cooler at night. In the voice skin it comes from the top right, in the screensaver from the sun or moon, softer under clouds, bright at lightning. Off keeps the flat look."
+      "description": "A soft light tints Casita's color and shades it lighter toward the light, darker away. It follows the time of day by the Sun entity: warm white by day, warmer with a golden sheen at sunrise and sunset, darker and cooler at night. In the voice skin it comes from the top right, in the screensaver from the sun or moon, softer under clouds, bright at lightning. Off keeps Casita flat, props shaded."
     },
     {
       "key": "saverPause",
@@ -201,7 +201,7 @@
       "title": "Moonwalk",
       "group": "Screensaver",
       "default": true,
-      "description": "Grows little legs in white socks and black shoes and moonwalks back and forth across the screen, spinning on its toes at either end and ending on the tips of both shoes. A dance, so it also plays while music plays."
+      "description": "Grows little legs in black trousers, white socks and black shoes and moonwalks back and forth across the screen, spinning on its toes at either end and ending on the tips of both shoes. A dance, so it also plays while music plays."
     },
     {
       "key": "actHappy",

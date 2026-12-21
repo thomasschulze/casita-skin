@@ -59,3 +59,12 @@ _Avoid_: Phase on its own, which in the code is a stage of the voice turn
 **Night rest**:
 The hours on the device's clock in which Casita mostly sleeps in the **screensaver**, whether or not it is **night**.
 _Avoid_: Night, rest
+
+## What is drawn with Casita
+
+**Prop**:
+Anything drawn with Casita besides its body and face: what it stands on, the skateboard and the legs in socks and
+shoes, and what floats around it, such as the thought bubbles, the steam, the light bulb and the music notes, which
+the code calls accents. The skateboard, the legs, the steam, the thought bubbles and the bulb stand in the house's light
+(ADR 0024); the music notes, hearts, glints, tear and sweat keep their colors.
+_Avoid_: Accessory

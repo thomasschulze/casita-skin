@@ -31,6 +31,24 @@ public final class Outline {
     }
 
     /**
+     * {@link #roundedPolygon(float[], float[])} of {@code points} and {@code cornerCuts} made {@code scale} times as large,
+     * as a drawing in large units builds its shapes. Neither array changes.
+     */
+    static Outline scaled(float[] points, float[] cornerCuts, float scale) {
+        float[] scaledPoints = new float[points.length], scaledCuts = new float[cornerCuts.length];
+        for (int i = 0; i < points.length; i++) scaledPoints[i] = points[i] * scale;
+        for (int i = 0; i < cornerCuts.length; i++) scaledCuts[i] = cornerCuts[i] * scale;
+        return roundedPolygon(scaledPoints, scaledCuts);
+    }
+
+    /** A polygon whose every corner is cut as far as its edges allow, so its outline runs on one curve through their middles. */
+    static Outline smoothPolygon(float[] points) {
+        float[] cuts = new float[points.length / 2];
+        Arrays.fill(cuts, Float.MAX_VALUE);
+        return roundedPolygon(points, cuts);
+    }
+
+    /**
      * A polygon whose corners are rounded, as {@link #roundedPolygon(float[], float[])} makes it, and whose edges bow
      * out: {@code bows} holds one length per corner, how far the control point of the edge running into that corner
      * lies out from the edge's middle, so the edge bulges out by half that. 0 keeps the edge straight. The polygon runs
@@ -150,6 +168,34 @@ public final class Outline {
         float dx = to[0] - from[0], dy = to[1] - from[1];
         float length = (float) Math.sqrt(dx * dx + dy * dy);
         return new float[] {(from[0] + to[0]) / 2 + bow * dy / length, (from[1] + to[1]) / 2 - bow * dx / length};
+    }
+
+    /**
+     * The polygon through {@code points} moved in by {@code by} all round, out if it is negative: each corner along the
+     * middle between its two edges' inward sides.
+     */
+    static float[] inset(float[] points, float by) {
+        int count = points.length / 2;
+        float area = 0;
+        for (int i = 0, j = count - 1; i < count; j = i++) area += points[2 * j] * points[2 * i + 1] - points[2 * i] * points[2 * j + 1];
+        float inward = area > 0 ? 1 : -1;
+        float[] moved = new float[points.length];
+        for (int i = 0; i < count; i++) {
+            int before = (i + count - 1) % count, after = (i + 1) % count;
+            float[] in = normal(points, before, i, inward), out = normal(points, i, after, inward);
+            float mx = in[0] + out[0], my = in[1] + out[1], length = (float) Math.hypot(mx, my);
+            float along = length > 1e-6f ? by / Math.max(0.35f, (mx * in[0] + my * in[1]) / length) / length : 0;
+            moved[2 * i] = points[2 * i] + mx * along;
+            moved[2 * i + 1] = points[2 * i + 1] + my * along;
+        }
+        return moved;
+    }
+
+    /** The unit normal of the edge from point {@code from} to point {@code to}, toward the inside. */
+    private static float[] normal(float[] points, int from, int to, float inward) {
+        float dx = points[2 * to] - points[2 * from], dy = points[2 * to + 1] - points[2 * from + 1], length = (float) Math.hypot(dx, dy);
+        if (length < 1e-6f) return new float[] {0, 0};
+        return new float[] {-dy / length * inward, dx / length * inward};
     }
 
     private static float[] toward(float fromX, float fromY, float toX, float toY, float distance) {

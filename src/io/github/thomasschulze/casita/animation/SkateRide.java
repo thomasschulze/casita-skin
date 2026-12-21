@@ -17,7 +17,7 @@ final class SkateRide {
     static final long HOP_OFF_MS = 400, BOARD_OUT_AFTER_MS = 20, BOARD_OUT_MS = 160;
     static final float ROLL_AWAY_X = 0.2f;
     /** The house draws itself a little smaller in the air, so its roof stays inside the figure's room. */
-    static final float AIR_SHRINK = 0.1f;
+    static final float AIR_SHRINK = 0.12f;
     /**
      * Leaning into the roll, in degrees: an S, its floor flat on the deck, its middle over the way it rolls and its top
      * nearly upright again.
@@ -82,7 +82,7 @@ final class SkateRide {
         float air = air(ms);
         // Up to the deck and down again at an even pace, which with the hop's own arc is still the arc of a jump.
         float deck = Skateboard.STANDING_HEIGHT * (Easing.clamp01(hopOn) - Easing.clamp01(hopOff));
-        float lift = deck + 0.09f * Easing.arc(hopOn) + jump + 0.06f * Easing.arc(hopOff);
+        float lift = deck + 0.085f * Easing.arc(hopOn) + jump + 0.06f * Easing.arc(hopOff);
 
         float crouch = Easing.bump(ms / 400f)
                 + Easing.smooth((ms - crouchAtMs) / (float) (popAtMs - crouchAtMs)) * (1 - Easing.smooth((ms - popAtMs) / 100f));
