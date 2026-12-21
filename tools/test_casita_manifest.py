@@ -1,4 +1,4 @@
-"""Check that the manifest's settings match the keys and default color the Java code uses."""
+"""Check that the manifest, and the acts table in the docs, match the keys, acts and defaults in the Java code."""
 import json
 import re
 import unittest
@@ -25,11 +25,20 @@ SCREENSAVER_GROUP = 'Screensaver'
 
 
 def act_keys():
-    """The settings keys of the screensaver's acts, as each Trick declares it: NAME("key", new SomeAct())."""
-    keys = re.findall(r'^\s*[A-Z_]+\("(\w+)", new \w+Act\(\)\)', (CODE / 'animation/Trick.java').read_text(encoding='utf-8'), re.M)
+    """The settings keys of the screensaver's acts in order, from the one list of them: NAME("key", ...) in Trick."""
+    keys = re.findall(r'^    [A-Z][A-Z0-9_]*\("(\w+)",', (CODE / 'animation/Trick.java').read_text(encoding='utf-8'), re.M)
     if not keys:
         raise AssertionError('no act keys found in Trick.java')
     return keys
+
+
+def documented_acts():
+    """The titles in the acts table of docs/screensaver.md, in order."""
+    page = (ROOT / 'docs/screensaver.md').read_text(encoding='utf-8')
+    table = re.search(r'^\| Act \| What happens \|\n\| --- \| --- \|\n((?:\|.*\n)+)', page, re.M)
+    if not table:
+        raise AssertionError('no acts table found in docs/screensaver.md')
+    return [row.split('|')[1].strip() for row in table.group(1).splitlines()]
 
 
 class ManifestTests(unittest.TestCase):
@@ -47,12 +56,16 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(set(self.settings), keys)
 
     def test_every_act_is_a_switch_that_starts_on(self):
-        keys = act_keys()
-        self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(len(keys), 18)
-        for key in keys:
+        for key in act_keys():
             setting = self.settings[key]
             self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, SCREENSAVER_GROUP), key)
+
+    def test_act_switches_come_in_the_order_of_the_code(self):
+        keys = act_keys()
+        self.assertEqual([key for key in self.settings if key in keys], keys)
+
+    def test_docs_table_holds_every_act_by_its_title(self):
+        self.assertEqual(documented_acts(), [self.settings[key]['title'] for key in act_keys()])
 
     def test_pause_range_and_default_match_the_code(self):
         pause = self.settings[java_constant(SHOW, 'PAUSE_KEY')]

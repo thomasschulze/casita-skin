@@ -2,8 +2,8 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * The screensaver's acts. Each can be turned on or off in the settings, under its own key; the screensaver picks
- * among those on.
+ * The screensaver's acts: the one list of them, in the order the settings and the docs follow (ADR 0023). Each can be
+ * turned on or off in the settings, under its own key; the screensaver picks among those on.
  */
 public enum Trick {
     /** Listens, thinks and talks, as in a voice turn. */

@@ -43,7 +43,6 @@ Done when every beat has a time and all seven points are stated.
   night rest joins the ones in `ShowScheduleTest.java`; an act with a mood joins `moodActsPlayOnlyInTheirWeather` there and
   the weather check in `theStagePlaysAnyActOnItsOwn`; an act with a prop or legs joins the one in
   `actsThatLeaveTheFloorStayInsideTheFigure` (`tests/.../render/CasitaRendererTest.java`).
-- Raise the act count in `test_every_act_is_a_switch_that_starts_on` (`tools/test_casita_manifest.py`) by one.
 
 The tests are red, as they do not compile, until step 4.
 
@@ -63,8 +62,9 @@ The tests are red, as they do not compile, until step 4.
 
 ## 4. Register it – `animation/Trick.java`
 
-Append `NAME("act<Name>", new <Name>Act())` as the last constant, with a one-line Javadoc like its neighbours. This order
-is the order in the settings, the docs and the acts sheet, and the last act is the one the preview draws alone.
+Append `NAME("act<Name>", new <Name>Act())` as the last constant, with a one-line Javadoc like its neighbours. This is
+the one list of acts (ADR 0023): its order is the order in the settings, the docs and the acts sheet, and the last act is
+the one the preview draws alone.
 
 ## 5. Manifest – `kiosk-satellite-plugin.json`
 
@@ -76,15 +76,13 @@ is the order in the settings, the docs and the acts sheet, and the last act is t
 ## 6. Docs – `docs/`
 
 - `screensaver.md`, the acts table: a new last row `| <Title> | <what happens> |`, as vivid as its neighbours.
-- `settings.md`: add the title to the end of the list of act switches.
-- `development.md`, "Build and test": the sentence about `dist/preview/new-acts.gif` names the new act.
 - `screensaver.md`, "Music", for a dance: the number and names of the dances.
 - `sky.md`, "Weather", for an act with a mood: the table of moods.
 - `screensaver.md`, "Night rest", for an act that plays then: the quiet acts named there.
 - `development.md`, "Structure", for new classes other than the act itself: the package's row.
 
-Done when a search for the previous last act's title in `docs/*.md` and the manifest shows the new act beside it in
-every list.
+Done when `tools/test_casita_manifest.py` passes, which checks only the acts table here, and the other bullets that fit
+the act are done.
 
 ## 7. Check
 

@@ -25,7 +25,7 @@ moment: a hop of the happy act, the tear of the sad one, a flinch at lightning o
 landscape and portrait (`dist/preview/screensaver-sky.png`), one of the moon's phases from the north, from the south, in
 fog and at dusk (`dist/preview/screensaver-moon.png`), one of the sky through the sun's states from night to noon
 and back (`dist/preview/screensaver-sun.png`), a GIF of a whole day in ten seconds (`dist/preview/sun-day.gif`), a GIF of several acts with shortened pauses
-(`dist/preview/screensaver.gif`), a GIF of the Mini Casita act alone (`dist/preview/new-acts.gif`) and the two GIFs in the [README](../README.md), the voice turn
+(`dist/preview/screensaver.gif`), a GIF of the newest act alone, the last in `Trick` (`dist/preview/new-acts.gif`) and the two GIFs in the [README](../README.md), the voice turn
 (`docs/casita.gif`) and the moonwalk under the day's sky (`docs/screensaver.gif`); they do not live under `assets/` so
 that they stay out of the package (needs Pillow).
 
