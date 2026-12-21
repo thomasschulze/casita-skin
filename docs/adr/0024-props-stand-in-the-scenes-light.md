@@ -29,8 +29,8 @@ took the light (ADR 0008); every prop kept its own flat colors by day and by nig
 ## Consequences
 
 - By night every prop darkens with the house and takes the moon's tint, and a sunset warms it. `SkateboardTest`
-  and `LegsTest` hold that the board and the shoes darken by night, `IdeaTest` that the thought bubbles take the moon's
-  tint.
+  and `LegsTest` hold that the board and the shoes darken by night, `IdeaTest` held that the thought bubbles took the moon's
+  tint until ADR 0025 inked them.
 - A frame with a prop draws more fills than before. How smooth that runs on the kiosk can only be judged on the device.
 - The props have classes of their own: `ThoughtBubbles`, and Ponder's `SteamPlume` and `IdeaBulb`, took
   the thoughts, the steam and the bulb out of `AccentRenderer`, `Shoe` draws the shoes for `LegsRenderer`, and `BoardView` holds the board's outlines for a roll.
@@ -38,6 +38,8 @@ took the light (ADR 0008); every prop kept its own flat colors by day and by nig
   outline drawn, since a prop made of outlines is drawn before it; a glow may reach past the figure's room by the voice
   skin's full-screen padding, as it has no edge to be cut, a solid part may not.
 - ADR 0008's list of what takes the light now includes the props.
+- ADR 0025 later took the thought bubbles and the steam out of the light again: drawn as shaded balls and soft glows,
+  they did not match the comic "z", so they are now white and inked in black, as the "z" are.
 
 ## Considered options
 

@@ -37,7 +37,7 @@ final class AccentRenderer {
     private static final float[] Z = {-0.8f, -1, 0.85f, -1.08f, 0.85f, -0.62f, -0.18f, 0.52f, 0.88f, 0.5f, 0.9f, 1, -0.85f, 1.06f,
         -0.85f, 0.62f, 0.15f, -0.55f, -0.8f, -0.55f};
     private static final float[] Z_CUTS = {0.12f, 0.12f, 0.06f, 0.06f, 0.06f, 0.12f, 0.12f, 0.06f, 0.06f, 0.06f};
-    private static final Outline LETTER_FILL = letter(Z, 0), LETTER_INK = letter(Outline.inset(Z, -INK), INK);
+    private static final InkedShape LETTER_Z = InkedShape.polygon(Z, Z_CUTS, INK, LETTER_DRAWN);
     private static final int NOTES = 3;
     private static final float NOTE_RIM = 0.006f;
     private static final int HEARTS = 3;
@@ -100,15 +100,7 @@ final class AccentRenderer {
             float seen = snore.visibility() * smooth(progress / 0.08f) * (1 - smooth((progress - 0.7f) / 0.3f));
             if (seen <= 0) continue;
             float x = 0.27f + 0.3f * progress + 0.02f * wave(progress, 0.5f), y = -0.27f - 0.29f * progress;
-            float size = LETTER * letterSize(progress) / LETTER_DRAWN;
-            painter.save();
-            painter.translate(x, y);
-            painter.rotate(LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f));
-            painter.scale(size, size);
-            // Ink and white fade together, so a fading z still reads on a white card as on the night sky.
-            painter.fillOutline(LETTER_INK, Colors.fade(CasitaStyle.SNORE_INK, seen));
-            painter.fillOutline(LETTER_FILL, Colors.fade(CasitaStyle.SNORE_FILL, seen));
-            painter.restore();
+            LETTER_Z.draw(painter, x, y, LETTER * letterSize(progress), LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f), seen);
         }
     }
 
@@ -116,13 +108,6 @@ final class AccentRenderer {
     static float letterSize(float progress) {
         float pop = 0.25f * bump(clamp01((progress - 0.04f) / 0.2f));
         return smooth(progress / 0.12f) * (1 + pop) * (1 + progress);
-    }
-
-    /** A z through {@code points} in its half heights, its corners rounded {@code grown} more, made {@link #LETTER_DRAWN} times as large. */
-    private static Outline letter(float[] points, float grown) {
-        float[] cuts = new float[Z_CUTS.length];
-        for (int i = 0; i < cuts.length; i++) cuts[i] = Z_CUTS[i] + grown;
-        return Outline.scaled(points, cuts, LETTER_DRAWN);
     }
 
     /**

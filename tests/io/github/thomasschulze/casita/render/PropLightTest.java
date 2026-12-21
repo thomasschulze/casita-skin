@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.render;
 /** The props stand in the scene's light, as the house does. */
 public final class PropLightTest {
     static final CasitaStyle FLAT = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), SOFT = FLAT.withSoftLight(true);
-    private static final int[] MATERIALS = {CasitaStyle.BOARD_EDGE, CasitaStyle.BOARD_WHEEL, CasitaStyle.SOCK_COLOR, CasitaStyle.STEAM_COLOR, CasitaStyle.DEFAULT_BODY_COLOR};
+    private static final int[] MATERIALS = {CasitaStyle.BOARD_EDGE, CasitaStyle.BOARD_WHEEL, CasitaStyle.SOCK_COLOR, CasitaStyle.DEFAULT_BODY_COLOR};
 
     public static void main(String[] args) {
         theNightDarkensEveryMaterial();

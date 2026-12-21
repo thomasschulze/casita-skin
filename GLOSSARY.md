@@ -65,6 +65,7 @@ _Avoid_: Night, rest
 **Prop**:
 Anything drawn with Casita besides its body and face: what it stands on, the skateboard and the legs in socks and
 shoes, and what floats around it, such as the thought bubbles, the steam, the light bulb and the music notes, which
-the code calls accents. The skateboard, the legs, the steam, the thought bubbles and the bulb stand in the house's light
-(ADR 0024); the music notes, hearts, glints, tear and sweat keep their colors.
+the code calls accents. The skateboard, the legs and the bulb stand in the house's light
+(ADR 0024); the music notes, hearts, glints, tear and sweat keep their colors, and the "z", the thought bubbles and the
+steam are white, inked in black (ADR 0025).
 _Avoid_: Accessory

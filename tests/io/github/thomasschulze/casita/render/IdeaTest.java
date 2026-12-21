@@ -7,6 +7,7 @@ import io.github.thomasschulze.casita.animation.Idea;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.Act;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -34,7 +35,8 @@ public final class IdeaTest {
         theBulbWarmsUpAndDimsBeforeItFades();
         theBulbClearsTheRoofThroughTheHop();
         theBulbLightsTheRoofBesideIt();
-        theBubblesTakeTheHousesColorAndTheLight();
+        theBubblesAreInkedInAnyLight();
+        theSteamIsInkedInAnyLight();
         System.out.println("IdeaTest passed");
     }
 
@@ -65,14 +67,14 @@ public final class IdeaTest {
     private static void drawIdea(Painter painter, float seconds) {
         Pose pose = poseAt(Math.round(1000 * seconds));
         BodyFrame frame = frame(pose);
-        new SteamPlume().draw(painter, pose.steam(), frame, LIGHT);
+        new SteamPlume().draw(painter, pose.steam(), frame);
         new IdeaBulb().draw(painter, pose.bulb(), frame, LIGHT);
-        new ThoughtBubbles().draw(painter, pose, frame, CasitaRendererTest.BODY, LIGHT);
+        new ThoughtBubbles().draw(painter, pose, frame);
     }
 
     private static PlacedFills steam(float cycle) {
         PlacedFills fills = new PlacedFills();
-        new SteamPlume().draw(fills, Accent.of(1, cycle), frame(Pose.NEUTRAL), LIGHT);
+        new SteamPlume().draw(fills, Accent.of(1, cycle), frame(Pose.NEUTRAL));
         assert fills.depth == 0 : "every save is restored";
         return fills;
     }
@@ -86,11 +88,11 @@ public final class IdeaTest {
             PlacedFills now = steam(step / 420f);
             double strength = strength(now);
             assert Math.abs(strength - before) < 0.7 : "no puff pops in or out, at " + step + ": " + before + " to " + strength;
-            assert now.fills.size() <= 14 : "two bursts at once at most: " + now.fills.size();
+            assert now.fills.size() <= 4 : "two bursts at once at most, each a white puff in its ink: " + now.fills.size();
             before = strength;
             most = Math.max(most, strength);
         }
-        assert most > 4 : "and in between it steams: " + most;
+        assert most > 1.5 : "and in between it steams: " + most;
         Marks.assertNothingJumps("the steam", IdeaTest::drawIdea, STRAIN_FROM / 1000f, (LETS_GO - STRAIN_FROM) / 1000f, 9, WIDTH, HEIGHT);
     }
 
@@ -99,11 +101,12 @@ public final class IdeaTest {
         PlacedFills young = steam(0.55f / Idea.STEAM_PRESSES), old = steam(1.3f / Idea.STEAM_PRESSES);
         PlacedFills.Fill low = lowest(young), high = highest(old);
         assert low.bottom > HEIGHT / 2 + CasitaGeometry.ROOF_TIP_Y * HOUSE : "it comes from behind the roof's tip: " + low;
-        assert high.y() < low.y() - 0.08f * HOUSE && high.x() < WIDTH / 2 : "rises and curls to the left: " + high;
+        assert high.y() < low.y() - 0.06f * HOUSE && high.x() < WIDTH / 2 : "rises and curls to the left: " + high;
         assert widest(old) > 1.2f * widest(young) : "and swells: " + widest(young) + " to " + widest(old);
         PlacedFills whole = new PlacedFills();
         new CasitaRenderer().draw(whole, Pose.NEUTRAL.toBuilder().steam(1, 0.4f).build(), STYLE, 0, 0, 1);
-        assert whole.fills.get(0).kind == PlacedFills.Kind.GLOW : "the house stands before it: " + whole.fills.get(0);
+        PlacedFills.Fill first = whole.fills.get(0);
+        assert first.kind == PlacedFills.Kind.OUTLINE && first.isIn(CasitaStyle.COMIC_INK) : "the house stands before it: " + first;
     }
 
     private static float widest(PlacedFills fills) { return (float) fills.fills.stream().mapToDouble(PlacedFills.Fill::width).max().getAsDouble(); }
@@ -131,12 +134,14 @@ public final class IdeaTest {
         assert bubbles(poseAt(AHA + 20)).isEmpty() : "then only the bulb is left";
     }
 
-    /** Each thought bubble as x, y, radius and alpha, the smallest first. */
+    /** Each thought bubble's white as x, y, how far its edge reaches from its middle and alpha, the smallest first. */
     private static List<float[]> bubbles(Pose pose) {
         PlacedFills fills = new PlacedFills();
-        new ThoughtBubbles().draw(fills, pose, frame(pose), CasitaRendererTest.BODY, LIGHT);
+        new ThoughtBubbles().draw(fills, pose, frame(pose));
         List<float[]> bubbles = new ArrayList<>();
-        for (PlacedFills.Fill ball : fills.of(PlacedFills.Kind.BALL)) bubbles.add(new float[] {ball.x(), ball.y(), ball.width() / 2, ball.alpha()});
+        for (PlacedFills.Fill white : fills.fills) {
+            if (white.isIn(CasitaStyle.COMIC_FILL)) bubbles.add(new float[] {white.x(), white.y(), white.farthest(white.x(), white.y()), white.alpha()});
+        }
         return bubbles;
     }
 
@@ -207,16 +212,35 @@ public final class IdeaTest {
         return 0;
     }
 
-    static void theBubblesTakeTheHousesColorAndTheLight() {
-        CasitaStyle soft = CasitaStyle.of(0xFFE94F37).withSoftLight(true);
-        HouseLight moon = LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE);
+    /**
+     * The thought bubbles are white comic bubbles inked in black, the same by day, by moonlight and without a soft light:
+     * two round ones, each on its ink, and a large one with a cloud's scalloped edge, each fill drawn after its ink.
+     */
+    static void theBubblesAreInkedInAnyLight() {
         Pose thinking = Pose.NEUTRAL.toBuilder().thoughts(1, 0.25f).build();
-        PlacedFills lit = new PlacedFills();
-        new CasitaRenderer().draw(lit, thinking, soft, FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING), moon);
-        for (PlacedFills.Fill bubble : lit.of(PlacedFills.Kind.BALL)) {
-            assert bubble.from == LightTint.lit(0xFFE94F37, moon) : "tinted as the house is: " + bubble;
-            assert Colors.luminance(bubble.to) < Colors.luminance(bubble.from) && bubble.isRound() : "a shaded ball: " + bubble;
+        CasitaStyle style = CasitaStyle.of(0xFFE94F37);
+        FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
+        String ink = CasitaRendererTest.Recorder.hex(CasitaStyle.COMIC_INK), white = CasitaRendererTest.Recorder.hex(CasitaStyle.COMIC_FILL);
+        List<String> inked = Arrays.asList("circle " + ink, "circle " + white, "circle " + ink, "circle " + white, "outline " + ink, "outline " + white);
+        for (HouseLight light : new HouseLight[] {HouseLight.TOP_RIGHT, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE)}) {
+            for (CasitaStyle each : new CasitaStyle[] {style, style.withSoftLight(true)}) {
+                PlacedFills drawn = new PlacedFills();
+                new CasitaRenderer().draw(drawn, thinking, each, fit, light);
+                List<String> comic = new ArrayList<>();
+                for (String call : drawn.calls) if (call.endsWith(" " + ink) || call.endsWith(" " + white)) comic.add(call);
+                assert comic.equals(inked) : "white on black ink, in any light: " + comic;
+                PlacedFills.Fill cloud = drawn.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).reduce((a, b) -> b).get();
+                assert !cloud.isRound() : "the large one has a cloud's edge: " + cloud;
+            }
         }
-        assert lit.of(PlacedFills.Kind.BALL).size() == 3 : "three bubbles";
+    }
+
+    /** A burst of steam is a white puff with a scalloped edge on its black ink, whatever the light. */
+    static void theSteamIsInkedInAnyLight() {
+        PlacedFills burst = steam(1.2f / Idea.STEAM_PRESSES);
+        assert burst.fills.size() == 2 : "one puff: " + burst.fills;
+        PlacedFills.Fill ink = burst.fills.get(0), puff = burst.fills.get(1);
+        assert ink.isIn(CasitaStyle.COMIC_INK) && puff.isIn(CasitaStyle.COMIC_FILL) : "white on black ink: " + burst.fills;
+        assert ink.width() > puff.width() && !puff.isRound() : "inked all round, with a scalloped edge: " + burst.fills;
     }
 }
