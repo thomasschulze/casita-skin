@@ -9,7 +9,8 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * SkyBodyPlace}); and the shooting star's path, from the top left of the moon down to the left over the roof. Each
  * comes from fixed shares of the screen, chosen so that on every usual screen shape the sun's rays, the moon and the
  * shooting star keep off the roof and the shooting star off the moon, as ShowSceneTest checks with their sizes. How
- * each looks is left to its drawing. Immutable; one per screen size.
+ * each looks is left to its drawing. One per screen size; it remembers the sun's place last asked for, so it is not
+ * thread safe.
  */
 final class ShowLayout {
     /** How far the house sways to either side, as a share of the screen padding around it. */
@@ -55,9 +56,13 @@ final class ShowLayout {
     SkyBodyPlace moon() { return moon; }
 
     /** The sun's place where {@code sun} stands: in the moon's corner when high, straight below it when lower. */
-    SkyBodyPlace sunAt(SunPosition sun) {
-        return SkyBodyPlace.ofSun(width, height, sun);
-    }
+    SkyBodyPlace sunAt(SunPosition sun) { return SkyBodyPlace.ofSun(moon, height, sun); }
+
+    /** How long the screen's shorter side is. */
+    float side() { return side; }
+
+    /** How far down the screen the horizon lies: its bottom edge. */
+    float horizon() { return height; }
 
     /** Where the shooting star's head is at {@code progress} along its path, 0 to 1. */
     Spot shootingStarAt(float progress) {

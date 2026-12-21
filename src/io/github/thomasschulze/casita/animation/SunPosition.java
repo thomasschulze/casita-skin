@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.animation;
 import java.util.OptionalDouble;
 
 /**
- * Where the sun stands for the screensaver's sky: its elevation above the horizon in degrees, as Home Assistant's sun
+ * Where the sun stands, for the screensaver's sky and the light on the house: its elevation above the horizon in degrees, as Home Assistant's sun
  * entity gives it, whether it is climbing (morning) or sinking (afternoon and evening) and, where known, how high it
  * stands at the day's solar noon ({@link #noonElevation()}), so the sun can climb to its spot by noon in winter too. Everything the sky does by
  * the sun follows from it: whether it is day ({@link #daylight()}), how much of the day's light there is ({@link
@@ -101,6 +101,11 @@ public final class SunPosition {
 
     /** The same course and noon at another elevation, -90 to 90. */
     public SunPosition atElevation(float elevationDegrees) { return new SunPosition(checked(elevationDegrees, "elevation"), rising, noonElevation); }
+
+    /** Whether {@code other} climbs or sinks as this sun does on a day with the same noon, or as unknown a noon; at any elevation. */
+    public boolean onSameCourse(SunPosition other) {
+        return rising == other.rising && Float.compare(noonElevation, other.noonElevation) == 0;
+    }
 
     @Override public boolean equals(Object other) {
         if (!(other instanceof SunPosition)) return false;

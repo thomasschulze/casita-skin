@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
+
+import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Pose;
 
 public final class ShadingTest {
@@ -11,6 +16,12 @@ public final class ShadingTest {
         followsTheLightThroughTheLeanAndSquash();
         shadesTheBodyAndLaysNoRim();
         aFlatBodyIsFilledPlain();
+        aLowSunLaysAGoldenSheenOnTheLitSide();
+        theSheenFadesSmoothlyToNothingHalfWayAcross();
+        warmColorsTakeTheSheenOnlyFaintly();
+        aCoolColorStaysRecognizableUnderTheSheen();
+        theGoldRisesOutOfTheBlueSoftly();
+        theGoldStillShowsAtAGlance();
         System.out.println("ShadingTest passed");
     }
 
@@ -40,9 +51,9 @@ public final class ShadingTest {
     }
 
     static void aClearDayShadesFullyAndNothingShadesMore() {
-        assert Shading.depth(light(SkyLight.DAY_STRENGTH)) == Shading.DEPTH : "a clear day shades fully";
+        assert Shading.depth(light(HourLight.DAY_STRENGTH)) == Shading.DEPTH : "a clear day shades fully";
         assert Shading.depth(light(0.9f)) == Shading.DEPTH : "a lightning flash shades no more";
-        float night = Shading.depth(light(SkyLight.NIGHT_STRENGTH));
+        float night = Shading.depth(light(HourLight.NIGHT_STRENGTH));
         assert night > 0.6f * Shading.DEPTH && night < 0.7f * Shading.DEPTH : "about two thirds by night: " + night;
         assert Shading.depth(light(0)) == 0;
     }
@@ -51,10 +62,10 @@ public final class ShadingTest {
         // A blue in a blue fill too: the fill alone would leave its blue channel, so the far side must still darken.
         for (int body : new int[] {0xFF336699, CasitaStyle.SLEEPING_BODY_COLOR, 0xFFF0F0F0, 0xFF0000FF, 0xFF2040FF}) {
             CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
-            new Shading().fill(recorder, frame(Pose.NEUTRAL), body, light(SkyLight.DAY_STRENGTH));
+            new Shading().fill(recorder, frame(Pose.NEUTRAL), body, light(HourLight.DAY_STRENGTH));
             String[] call = recorder.calls.get(0).split(" ");
             int lit = (int) Long.parseLong(call[1], 16), far = (int) Long.parseLong(call[2], 16);
-            assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == Shading.farColor(body, light(SkyLight.DAY_STRENGTH)) : recorder.calls;
+            assert lit == Colors.mix(body, 0xFFFFFFFF, 0.08f) && far == Shading.farColor(body, light(HourLight.DAY_STRENGTH)) : recorder.calls;
             assert brightness(lit) > brightness(body) && brightness(far) < brightness(body) : "lighter toward the light, darker away: " + recorder.calls;
         }
     }
@@ -83,6 +94,160 @@ public final class ShadingTest {
         new Shading().fill(recorder, frame(Pose.NEUTRAL.toBuilder().scale(0, 0).build()), 0xFF336699, HouseLight.TOP_RIGHT);
         assert recorder.calls.size() == 1 && recorder.calls.get(0).equals("outline FF336699") : recorder.calls;
     }
+
+    /** The default blue, a navy, a green and a violet: cool colors a low sun's red light would only grey. */
+    private static final int[] COOL = {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A, 0xFF2E9E5B, 0xFF7A4FD0};
+    private static final int SUNSET_GOLD = 0xFFFDC070;
+
+    /** Still one fill: at the top right a warm gold over the blue, which becomes the plain shading further on. */
+    static void aLowSunLaysAGoldenSheenOnTheLitSide() {
+        for (int body : COOL) {
+            HouseLight light = sunset(1);
+            Blend blend = blend(body, light);
+            assert blend.calls == 1 && blend.argbs.length > 4 : "one fill through several colors";
+            int near = Shading.nearColor(body, light);
+            int first = blend.argbs[0];
+            assert red(first) - blue(first) > red(near) - blue(near) + 80 && red(first) > blue(first) : "warm at the top right: " + hex(first) + " over " + hex(near);
+            assert blend.argbs[blend.argbs.length - 1] == Shading.farColor(body, light) : "the far side as ever";
+        }
+        Blend none = blend(CasitaStyle.DEFAULT_BODY_COLOR, sunset(0));
+        assert none.argbs.length == 2 : "no sheen, the plain blend";
+    }
+
+    /** Falling all the way, without a step, to the plain shading before the middle of the blend, which it keeps from there. */
+    static void theSheenFadesSmoothlyToNothingHalfWayAcross() {
+        HouseLight light = sunset(1);
+        int body = CasitaStyle.DEFAULT_BODY_COLOR, near = Shading.nearColor(body, light), far = Shading.farColor(body, light);
+        Blend blend = blend(body, light);
+        float lastLift = Float.MAX_VALUE, lastStep = 0;
+        for (int i = 0; i < blend.argbs.length; i++) {
+            float share = blend.shares[i];
+            int plain = Colors.mix(near, far, share);
+            float lift = red(blend.argbs[i]) - red(plain);
+            assert lift <= lastLift + 1 : "always falling, at " + share;
+            if (share >= 0.65f) assert apart(blend.argbs[i], plain) <= 3 : "the plain shading from two thirds of the blend on, at " + share;
+            if (i > 0) {
+                float step = (lastLift - lift) / (share - blend.shares[i - 1]);
+                assert i < 3 || step >= 0 : "no edge";
+                if (i == 1) assert step < 300 : "it starts softly: " + step;
+                lastStep = step;
+            }
+            lastLift = lift;
+        }
+        assert lastStep < 50 : "and ends softly: " + lastStep;
+    }
+
+    /** A red, an orange and a yellow glow in the low sun already: a touch brighter at most. The sleeping grey turns faintly warm. */
+    static void warmColorsTakeTheSheenOnlyFaintly() {
+        for (int body : new int[] {0xFFE94F37, 0xFFFF8C1A, 0xFFF4C430, CasitaStyle.SLEEPING_BODY_COLOR, 0xFFF0F0F0}) {
+            HouseLight light = sunset(1);
+            int near = Shading.nearColor(body, light), first = blend(body, light).argbs[0];
+            assert apart(first, near) <= 60 && Colors.luminance(first) <= Colors.luminance(near) + 0.08f : hex(body) + ": " + hex(near) + " to " + hex(first);
+        }
+        int grey = blend(CasitaStyle.SLEEPING_BODY_COLOR, sunset(1)).argbs[0];
+        assert red(grey) > blue(grey) && red(grey) - blue(grey) < 40 : "a faint warmth: " + hex(grey);
+    }
+
+    /**
+     * Where the sheen shows strongly, more than 90 steps from the house's own shaded color, its channels' differences
+     * added up, it covers about a third of the house at the most (the sheen of ticket 07: 35 % to 39 %), and at least
+     * 45 % of the house stays within 30 steps of that color.
+     */
+    static void aCoolColorStaysRecognizableUnderTheSheen() {
+        for (int body : COOL) {
+            float changed = share(body, 90), kept = 1 - share(body, 30);
+            assert changed <= 0.33f && kept >= 0.45f : hex(body) + ": " + changed + " changed, " + kept + " kept";
+        }
+    }
+
+    /**
+     * Where the gold rises out of the blue, in the outer half of the sheen (less than half as far from the plain shading
+     * as at the far point), no neighbouring samples 4 % of the way apart differ by more than 8.4 steps for each 1 % (the
+     * sheen of ticket 07: 8.5).
+     */
+    static void theGoldRisesOutOfTheBlueSoftly() {
+        for (int body : COOL) {
+            HouseLight light = sunset(1);
+            int near = Shading.nearColor(body, light), far = Shading.farColor(body, light);
+            Blend blend = blend(body, light);
+            int strongest = apart(blend.at(0), near);
+            float steepest = 0;
+            for (int k = 4; k <= 100; k++) {
+                float from = (k - 4) / 100f;
+                if (apart(blend.at(from), Colors.mix(near, far, from)) * 2 > strongest) continue;
+                steepest = Math.max(steepest, apart(blend.at(k / 100f), blend.at(from)) / 4f);
+            }
+            assert steepest <= 8.4f : hex(body) + ": " + steepest + " steps for each 1 % where it rises out of the blue";
+        }
+    }
+
+    /**
+     * Turned down a little, the gold still shows at a glance on the default blue: strongly on at least a fifth of the
+     * house, at the far point between 220 and 300 steps from the plain shading (the sheen of ticket 07: 309).
+     */
+    static void theGoldStillShowsAtAGlance() {
+        int body = CasitaStyle.DEFAULT_BODY_COLOR;
+        HouseLight light = sunset(1);
+        float strong = share(body, 90);
+        int peak = apart(blend(body, light).argbs[0], Shading.nearColor(body, light));
+        assert strong >= 0.2f && peak >= 220 && peak <= 300 : strong + " strong, " + peak + " steps at the far point";
+    }
+
+    /** The share of the resting house where the sheen at sunset lies more than {@code steps} from the plain shading on {@code body}. */
+    private static float share(int body, int steps) {
+        float[] outline = CasitaGeometry.HOUSE_POINTS;
+        HouseLight light = sunset(1);
+        float[] ends = Shading.ends(HouseShape.REST, Shading.degreesInBody(frame(Pose.NEUTRAL), light), new float[4]);
+        float dx = ends[2] - ends[0], dy = ends[3] - ends[1], length2 = dx * dx + dy * dy;
+        int near = Shading.nearColor(body, light), far = Shading.farColor(body, light);
+        Blend blend = blend(body, light);
+        int inside = 0, over = 0;
+        for (float x = -0.5f; x <= 0.5f; x += 0.01f) {
+            for (float y = -0.5f; y <= 0.5f; y += 0.01f) {
+                if (!CasitaRendererTest.inside(outline, x, y)) continue;
+                float along = Easing.clamp01(((x - ends[0]) * dx + (y - ends[1]) * dy) / length2);
+                inside++;
+                if (apart(blend.at(along), Colors.mix(near, far, along)) > steps) over++;
+            }
+        }
+        return (float) over / inside;
+    }
+
+    /** A low sun's light from the top right, its sheen {@code sheen} strong. */
+    private static HouseLight sunset(float sheen) {
+        return HouseLight.toward(1, -1.25f, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, SUNSET_GOLD, sheen);
+    }
+
+    /** The colors and shares of the one blend {@link Shading#fill} lays on a resting house showing {@code body} in {@code light}. */
+    static Blend blend(int body, HouseLight light) {
+        Blend blend = new Blend();
+        new Shading().fill(blend, frame(Pose.NEUTRAL), body, light);
+        return blend;
+    }
+
+    /** Keeps the colors and shares of every blend laid on an outline. */
+    static final class Blend extends CasitaRendererTest.Recorder {
+        int[] argbs;
+        float[] shares;
+        int calls;
+        @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+            fillOutlineGradient(outline, fromX, fromY, toX, toY, new int[] {fromArgb, toArgb}, new float[] {0, 1});
+        }
+        @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+            super.fillOutlineGradient(outline, fromX, fromY, toX, toY, argbs, shares);
+            this.argbs = argbs.clone();
+            this.shares = shares.clone();
+            calls++;
+        }
+        /** The color {@code share} of the way along the blend. */
+        int at(float share) {
+            int i = 1;
+            while (shares[i] < share) i++;
+            return Colors.mix(argbs[i - 1], argbs[i], (share - shares[i - 1]) / (shares[i] - shares[i - 1]));
+        }
+    }
+
+    private static String hex(int argb) { return CasitaRendererTest.Recorder.hex(argb); }
 
     private static BodyFrame frame(Pose pose) { return new BodyFrame(pose, 0, 0, 1); }
 

@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "casita-skin",
   "name": "Casita",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.casita.CasitaPlugin",
-  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a sky that follows Home Assistant's sun: stars and moon at night, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each of which can be turned off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie, dance party and moonwalk. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy about sun and snow. With a media player, Casita dances while music plays. At night it mostly sleeps.",
+  "description": "A voice skin with Casita, an animated house in the style of the ESP32-S3-Box. Like Voice Only, it shows no text. Casita listens with big eyes, perks up at a follow-up question, thinks with thought bubbles, moves its mouth with the answer, nods, blinks, and sleeps while Voice Satellite is off. When Kiosk Satellite shows a result such as images, videos, the weather or prices, Casita moves aside. The plugin also brings a screensaver in which Casita floats in a softly painted sky that follows Home Assistant's sun: stars and moon at night, dawn, sunrise, noon, sunset and dusk. Now and then it performs a random act, each of which can be turned off: chat, nap, sneeze, dance, yawn, somersault, wink, shooting star, hiccups, wow, ponder, kickflip, ollie, dance party and moonwalk. With a weather entity, the sky shows the weather and Casita feels it: sad in the rain, happy about sun and snow. With a media player, Casita dances while music plays. At night it mostly sleeps.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -39,7 +39,7 @@
       "type": "boolean",
       "title": "Soft light",
       "default": true,
-      "description": "A soft light tints Casita's color and shades it lighter toward the light, darker away. In the voice skin a warm white from the top right; in the screensaver the sun or moon in the sky's colors: warmer at sunrise and sunset, darker and cooler at night, softer under clouds, bright at lightning. The color stays recognizable. Off keeps the flat look."
+      "description": "A soft light tints Casita's color and shades it lighter toward the light, darker away. It follows the time of day by the Sun entity: warm white by day, warmer with a golden sheen at sunrise and sunset, darker and cooler at night. In the voice skin it comes from the top right, in the screensaver from the sun or moon, softer under clouds, bright at lightning. Off keeps the flat look."
     },
     {
       "key": "saverPause",
@@ -212,7 +212,7 @@
       "domains": [
         "weather"
       ],
-      "description": "Optional. A Home Assistant weather entity, such as weather.forecast_home. The screensaver then shows the current weather in both the day and the night sky: sun, clouds, fog, wind, rain, thunderstorms, hail or snow. Casita feels it: sad in the rain, happy about sun and snow. Leave empty for a sky without weather."
+      "description": "Optional. A Home Assistant weather entity, such as weather.forecast_home. The screensaver then shows the current weather in both the day and the night sky: sun, drifting clouds or an overcast ceiling, fog, wind with leaves, rain, thunderstorms, hail, sleet or snow. Casita feels it: sad in the rain, happy about sun and snow. Leave empty for a sky without weather."
     },
     {
       "key": "sunEntity",
@@ -223,7 +223,7 @@
       "domains": [
         "sun"
       ],
-      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows the sun's elevation: night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12, a deeper noon blue from 50. The sun reaches its corner at 30 degrees or a lower noon and moves smoothly. Without it, the sky follows the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
+      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows its elevation: night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12, a deeper noon blue from 50. It also sets the soft light on Casita in the voice skin. Without it, both go by the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
     },
     {
       "key": "musicEntity",

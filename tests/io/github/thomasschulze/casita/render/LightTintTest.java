@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.green;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
+
 public final class LightTintTest {
     private static final int RED = 0xFFE94F37;
 
@@ -12,6 +17,7 @@ public final class LightTintTest {
         theLightsHueMovesTheColorOnlySoFar();
         theLightsColorSetsTheHueNotTheBrightness();
         theShadowSideTakesTheFillsCoolColor();
+        underTheSheenACoolColorKeepsItsOwnHue();
         System.out.println("LightTintTest passed");
     }
 
@@ -43,7 +49,7 @@ public final class LightTintTest {
     }
 
     static void moonlightDimsAndCoolsButKeepsTheColorRecognizable() {
-        for (float exposure : new float[] {SkyLight.NIGHT_EXPOSURE, SkyLight.NIGHT_EXPOSURE * SkyLight.OVERCAST_EXPOSURE}) {
+        for (float exposure : new float[] {HourLight.NIGHT_EXPOSURE, HourLight.NIGHT_EXPOSURE * SkyLight.OVERCAST_EXPOSURE}) {
             HouseLight moon = moonlight(exposure);
             int lit = LightTint.lit(RED, moon);
             assert Colors.luminance(lit) >= LightTint.MIN_LUMINANCE * Colors.luminance(RED) - 0.005f
@@ -65,7 +71,7 @@ public final class LightTintTest {
     /** As in a renderer, the light's color is divided by its own luminance: it moves the hue, and only the exposure dims. */
     static void theLightsColorSetsTheHueNotTheBrightness() {
         int grey = 0xFF606060; // dark enough that no channel clips at full
-        for (int color : new int[] {0xFFFF8030, HouseLight.WARM_WHITE, SkyLight.MOONLIGHT, 0xFF3060FF}) {
+        for (int color : new int[] {0xFFFF8030, HouseLight.WARM_WHITE, HourLight.MOONLIGHT, 0xFF3060FF}) {
             int lit = LightTint.lit(grey, HouseLight.toward(1, 0, color, 0.55f, 1, 0xFFFFFFFF));
             assert Colors.luminance(lit) >= Colors.luminance(grey) - 0.01f : "a grey keeps its brightness in " + Integer.toHexString(color) + ": " + Integer.toHexString(lit);
             assert lit != grey : "but takes the hue of " + Integer.toHexString(color);
@@ -80,12 +86,30 @@ public final class LightTintTest {
         assert shadow != body;
     }
 
-    /** The moon's light from the top right, in a scene {@code exposure} bright, the night sky filling its shade. */
-    static HouseLight moonlight(float exposure) {
-        return HouseLight.toward(1, -1, SkyLight.MOONLIGHT, SkyLight.NIGHT_STRENGTH, exposure, 0xFF0E1733);
+    /**
+     * The sheen carries a low sun's warmth to a blue, so its orange light no longer turns the whole house teal; a red or
+     * a yellow glows in that light as before, and the scene dims either.
+     */
+    static void underTheSheenACoolColorKeepsItsOwnHue() {
+        HouseLight plain = sunset(0), sheen = sunset(1);
+        int blue = CasitaStyle.DEFAULT_BODY_COLOR, lit = LightTint.lit(blue, sheen);
+        assert Math.abs(blue(lit) / (float) green(lit) - blue(blue) / (float) green(blue)) < 0.05f && red(lit) < red(blue) + 8 : "its own blue: " + Integer.toHexString(lit);
+        assert Math.abs(Colors.luminance(lit) - 0.85f * Colors.luminance(blue)) < 0.02f : "as dim as the scene: " + Integer.toHexString(lit);
+        assert blue(LightTint.lit(blue, plain)) < green(LightTint.lit(blue, plain)) : "and teal without the sheen";
+        for (int warm : new int[] {RED, 0xFFF4C430}) {
+            assert apart(LightTint.lit(warm, sheen), LightTint.lit(warm, plain)) <= 6 : "glowing as before: " + Integer.toHexString(warm);
+        }
+        HouseLight half = sunset(0.5f);
+        int between = LightTint.lit(blue, half), teal = LightTint.lit(blue, plain);
+        assert apart(between, teal) > 10 && apart(between, lit) > 10 : "half way with half a sheen";
     }
 
-    private static int red(int argb) { return (argb >> 16) & 0xFF; }
-    private static int green(int argb) { return (argb >> 8) & 0xFF; }
-    private static int blue(int argb) { return argb & 0xFF; }
+    private static HouseLight sunset(float sheen) { return HouseLight.toward(1, -1, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, 0xFFFDC070, sheen); }
+
+
+    /** The moon's light from the top right, in a scene {@code exposure} bright, the night sky filling its shade. */
+    static HouseLight moonlight(float exposure) {
+        return HouseLight.toward(1, -1, HourLight.MOONLIGHT, HourLight.NIGHT_STRENGTH, exposure, 0xFF0E1733);
+    }
+
 }

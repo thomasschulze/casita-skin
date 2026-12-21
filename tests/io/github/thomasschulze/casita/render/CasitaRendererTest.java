@@ -33,13 +33,37 @@ public final class CasitaRendererTest {
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
             calls.add("shaded " + hex(fromArgb) + " " + hex(toArgb));
         }
+        /** Recorded as "shaded" and its colors, with each stop's share after the first and before the last: "shaded A 0.3 B C". */
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+            assert argbs.length >= 2 && argbs.length == shares.length && shares[0] == 0 && shares[shares.length - 1] == 1 : "stops from one end to the other";
+            StringBuilder call = new StringBuilder("shaded");
+            for (int i = 0; i < argbs.length; i++) {
+                assert i == 0 || shares[i] > shares[i - 1] : "shares rise: " + shares[i];
+                if (i > 0 && i < argbs.length - 1) call.append(' ').append(shares[i]);
+                call.append(' ').append(hex(argbs[i]));
+            }
+            calls.add(call.toString());
+        }
         public void fillCircle(float cx, float cy, float radius, int argb) { calls.add("circle " + hex(argb)); }
         public void fillOval(float left, float top, float right, float bottom, int argb) { calls.add("oval " + hex(argb)); }
         public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) { calls.add("roundRect " + hex(argb)); }
         public void fillArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, int argb) { calls.add("arc " + hex(argb)); }
         public void strokeArc(float left, float top, float right, float bottom, float startDegrees, float sweepDegrees, float width, int argb) { calls.add("strokeArc " + hex(argb)); }
         public void strokeLine(float x1, float y1, float x2, float y2, float width, int argb) { calls.add("line " + hex(argb)); }
-        public void fillVerticalGradient(float left, float top, float right, float bottom, int topArgb, int bottomArgb) { calls.add("gradient " + hex(topArgb) + " " + hex(bottomArgb)); }
+        public void fillVerticalGradient(float left, float top, float right, float bottom, int[] argbs, float[] shares) {
+            assert argbs.length >= 2 && argbs.length == shares.length && shares[0] == 0 && shares[shares.length - 1] == 1 : "stops from the top to the bottom";
+            StringBuilder call = new StringBuilder("gradient");
+            for (int i = 0; i < argbs.length; i++) {
+                assert i == 0 || shares[i] > shares[i - 1] : "shares rise: " + shares[i];
+                call.append(' ').append(hex(argbs[i]));
+            }
+            calls.add(call.toString());
+        }
+        public void fillGlow(float cx, float cy, float radius, int argb) { calls.add("glow " + hex(argb)); }
+        public void fillBall(float cx, float cy, float radius, float lightX, float lightY, int litArgb, int shadeArgb) {
+            assert Math.hypot(lightX, lightY) < 1.001 : "a light's direction is at most 1 long: " + lightX + ", " + lightY;
+            calls.add("ball " + hex(litArgb) + " " + hex(shadeArgb));
+        }
         static String hex(int argb) { return String.format("%08X", argb); }
         long count(String prefix) { return calls.stream().filter(c -> c.startsWith(prefix)).count(); }
     }
@@ -72,7 +96,7 @@ public final class CasitaRendererTest {
      * its own white. Without a soft light every color is the style's own.
      */
     static void theLightTintsTheLegsAndAccentsButNotTheFace() {
-        HouseLight moon = LightTintTest.moonlight(SkyLight.NIGHT_EXPOSURE);
+        HouseLight moon = LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE);
         Pose pose = Pose.NEUTRAL.toBuilder().legs(Legs.of(1, 1, Foot.AT_REST, Foot.AT_REST)).thoughts(1, 0.25f).build();
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
         CasitaStyle style = CasitaStyle.of(0xFFE94F37);
@@ -226,6 +250,7 @@ public final class CasitaRendererTest {
         // A stamped shape reaches at most 1.25 units from its middle; the house itself is not an accent.
         public void fillOutline(Outline outline, int argb) { if (house) house = false; else cover(-1, -1.25f, 1, 1.25f); }
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { fillOutline(outline, fromArgb); }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) { fillOutline(outline, argbs[0]); }
         public void fillCircle(float cx, float cy, float r, int argb) { cover(cx - r, cy - r, cx + r, cy + r); }
         public void fillOval(float l, float t, float r, float b, int argb) { cover(l, t, r, b); }
         public void fillRoundRect(float l, float t, float r, float b, float radius, int argb) { cover(l, t, r, b); }
@@ -234,7 +259,9 @@ public final class CasitaRendererTest {
         public void strokeLine(float x1, float y1, float x2, float y2, float w, int argb) {
             cover(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.max(x1, x2) + w / 2, Math.max(y1, y2) + w / 2);
         }
-        public void fillVerticalGradient(float l, float t, float r, float b, int top, int bottom) { cover(l, t, r, b); }
+        public void fillVerticalGradient(float l, float t, float r, float b, int[] argbs, float[] shares) { cover(l, t, r, b); }
+        public void fillGlow(float cx, float cy, float r, int argb) { fillCircle(cx, cy, r, argb); }
+        public void fillBall(float cx, float cy, float r, float lightX, float lightY, int litArgb, int shadeArgb) { fillCircle(cx, cy, r, litArgb); }
     }
 
     /**
@@ -406,7 +433,7 @@ public final class CasitaRendererTest {
     }
 
     /** Whether x, y lies inside the polygon {@code outline}, as x, y pairs. */
-    private static boolean inside(float[] outline, float x, float y) {
+    static boolean inside(float[] outline, float x, float y) {
         boolean in = false;
         for (int i = 0, n = outline.length / 2, j = n - 1; i < n; j = i++) {
             float xi = outline[2 * i], yi = outline[2 * i + 1], xj = outline[2 * j], yj = outline[2 * j + 1];
@@ -464,6 +491,7 @@ public final class CasitaRendererTest {
         void box(float l, float t, float r, float bt) { point(l, t); point(r, t); point(l, bt); point(r, bt); }
         public void fillOutline(Outline outline, int argb) { if (!houseDrawn) outline.trace(this); houseDrawn = true; }
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { fillOutline(outline, fromArgb); }
+        public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) { fillOutline(outline, argbs[0]); }
         public void moveTo(float x, float y) { point(x, y); }
         public void lineTo(float x, float y) { point(x, y); }
         public void quadTo(float controlX, float controlY, float x, float y) { point(controlX, controlY); point(x, y); }
@@ -483,7 +511,9 @@ public final class CasitaRendererTest {
         public void strokeLine(float x1, float y1, float x2, float y2, float w, int argb) {
             box(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.max(x1, x2) + w / 2, Math.max(y1, y2) + w / 2);
         }
-        public void fillVerticalGradient(float l, float t, float r, float bt, int topArgb, int bottomArgb) {}
+        public void fillVerticalGradient(float l, float t, float r, float bt, int[] argbs, float[] shares) {}
+        public void fillGlow(float cx, float cy, float r, int argb) { fillCircle(cx, cy, r, argb); }
+        public void fillBall(float cx, float cy, float r, float lightX, float lightY, int litArgb, int shadeArgb) { fillCircle(cx, cy, r, litArgb); }
     }
 
     /** Somersaulting, riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
@@ -561,8 +591,8 @@ public final class CasitaRendererTest {
         }
 
         Recorder fitted = new Recorder();
-        new CasitaRenderer().draw(fitted, Pose.NEUTRAL, CasitaStyle.of(0xFF000000), wide);
-        assert near(fitted.firstX, wide.centerX()) && near(fitted.firstY, wide.centerY() + CasitaGeometry.FLOOR_Y * wide.houseWidth());
+        new CasitaRenderer().draw(fitted, Pose.NEUTRAL, CasitaStyle.of(0xFF000000), wide, HouseLight.TOP_RIGHT);
+        assert near(fitted.firstX, wide.centerX()) && near(fitted.firstY, wide.floorY());
     }
 
     static void tracesTheHouseOutline() {

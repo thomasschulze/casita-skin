@@ -47,7 +47,7 @@ public final class Easing {
     }
 
     /** 0 below 0, 1 above 1 and an S-curve between, with no jump in speed at either end. */
-    static float smooth(float progress) {
+    public static float smooth(float progress) {
         float t = clamp01(progress);
         return t * t * (3 - 2 * t);
     }

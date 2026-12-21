@@ -198,7 +198,7 @@ public final class SurroundingsTest {
     static void oneRefusedEntityLeavesTheOthersFollowed() {
         String[][] notes = {
                 {WEATHER, "This Kiosk Satellite cannot follow the weather entity, so the screensaver shows no weather."},
-                {SUN, "This Kiosk Satellite cannot follow the sun entity, so the screensaver tells day from night by the weather or the clock."},
+                {SUN, "This Kiosk Satellite cannot follow the sun entity, so the screensaver and the voice skin's light tell day from night by the weather or the clock."},
                 {MUSIC, "This Kiosk Satellite cannot follow the media player, so the screensaver does not dance to music."}};
         for (String[] note : notes) {
             String refused = note[0];

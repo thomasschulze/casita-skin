@@ -28,12 +28,13 @@ import me.jxl.kiosk.plugins.PluginHost;
  */
 public final class CasitaPlugin implements KioskPlugin {
     private final LiveSkinState state = new LiveSkinState();
-    private final VoiceSkinSession session = new VoiceSkinSession(
-            state, new CasitaOverlayLooks(state, new SkinFrameSource(state, new CasitaAnimator(new Random()))));
     /** Written by configure on the plugin's worker, read by the screensaver on the main thread. */
     private volatile ShowSettings showSettings = ShowSettings.DEFAULT;
     private final DeviceClock clock = new DeviceClock();
     private final Surroundings surroundings = new Surroundings(clock, System::currentTimeMillis);
+    /** One sun for both: it colors the screensaver's sky and lights the house in the voice skin. */
+    private final VoiceSkinSession session = new VoiceSkinSession(
+            state, new CasitaOverlayLooks(state, new SkinFrameSource(state, surroundings::sun, new CasitaAnimator(new Random()))));
     /** The screensaver has its own animation, so its show goes on undisturbed while the voice skin draws a turn. */
     private final ShowScreensaverFactory screensaver = new ShowScreensaverFactory(
             new ShowFrameSource(() -> showSettings, surroundings, clock, new ShowAnimator(new Random())), state::settings);

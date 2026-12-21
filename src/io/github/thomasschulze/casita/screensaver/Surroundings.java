@@ -13,10 +13,10 @@ import java.util.function.LongSupplier;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
- * What is around the house in the screensaver: the weather, where the sun stands and whether music plays. It follows
- * the weather entity, the sun entity and the media player the user chose through Kiosk Satellite's entity events and
- * reads those three entities and nothing else. An entity a host refuses leaves the others followed; the plugin's log
- * notes it once.
+ * What is around the house in the screensaver: the weather, where the sun stands, which also lights the house in the
+ * voice skin, and whether music plays. It follows the weather entity, the sun entity and the media player the user
+ * chose through Kiosk Satellite's entity events and reads those three entities and nothing else. An entity a host
+ * refuses leaves the others followed; the plugin's log notes it once.
  *
  * <p>{@link #start}, {@link #configure}, {@link #onEvent} and {@link #stop} come on the plugin's worker. {@link
  * #weather()} and {@link #musicPlaying()} may be read from any thread, {@link #sun()} only from the thread of the clock
@@ -41,7 +41,7 @@ public final class Surroundings {
             "This Kiosk Satellite cannot follow the weather entity, so the screensaver shows no weather.");
     private final EntityFeed<SunReading> sun = new EntityFeed<>(
             new EntityChoice(SUN_ENTITY_KEY, "sun", DEFAULT_SUN_ENTITY_ID), SunReading::of, SunReading.UNKNOWN,
-            "This Kiosk Satellite cannot follow the sun entity, so the screensaver tells day from night by the weather or the clock.");
+            "This Kiosk Satellite cannot follow the sun entity, so the screensaver and the voice skin's light tell day from night by the weather or the clock.");
     private final EntityFeed<Boolean> music = new EntityFeed<>(
             new EntityChoice(MUSIC_ENTITY_KEY, "media_player", ""), Surroundings::isPlaying, Boolean.FALSE,
             "This Kiosk Satellite cannot follow the media player, so the screensaver does not dance to music.");

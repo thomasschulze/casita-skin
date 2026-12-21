@@ -50,8 +50,10 @@ final class SkyBodyPlace {
      * slowly toward the top, as the sine of the share of its way. Below the horizon it sinks as on a day with its
      * corner at {@link #SUN_IN_CORNER_DEGREES}.
      */
-    static SkyBodyPlace ofSun(float width, float height, SunPosition sun) {
-        SkyBodyPlace corner = inCorner(width, height);
+    static SkyBodyPlace ofSun(float width, float height, SunPosition sun) { return ofSun(inCorner(width, height), height, sun); }
+
+    /** The same on a screen {@code height} high whose corner place, as {@link #inCorner} gives it, is {@code corner}. */
+    static SkyBodyPlace ofSun(SkyBodyPlace corner, float height, SunPosition sun) {
         // Below the horizon the way is that of a 30-degree day whatever the noon, so the sun sets out of sight alike every day.
         float topDegrees = sun.elevation() < 0 ? SUN_IN_CORNER_DEGREES : cornerDegrees(sun);
         float way = Math.max(-SUN_DEEPEST_SHARE, Math.min(1, sun.elevation() / topDegrees));

@@ -37,7 +37,7 @@ a moment when the roof stops sharply on its way down, as after the wake-up hop o
 portrait screen; then it settles back to its exact shape in about 150 ms. The eaves, walls and face never move with it;
 the thought bubbles go with the tip. With **Gestures** off the roof keeps its shape.
 
-With **Soft light** on, the default, a warm white light falls on Casita from the top right, as if the sun stood there,
+With **Soft light** on, the default, a light falls on Casita from the top right, as if the sun or the moon stood there,
 and tints and shades the whole body, as light does a painted surface: the tint and the shading are the light, with
 no rim over them. The shading leans, bends and squashes with the house, so the light keeps coming from the same
 place. Casita's color takes 80 % of the light's hue, taken relative to the light's own brightness, so the light's
@@ -45,10 +45,42 @@ color moves the hue and leaves the brightness; no color channel drops below 60 %
 cool light leans the color and never replaces it. The legs take the same tint, and so do the sound waves, thought
 bubbles, "z" and music notes drawn in Casita's color. Then the color grows lighter toward the light and darker away
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
-the shade gives it, the blue `#9DB4E0` in the voice skin, then about 7 % toward the dark of the legs, so it works for
-any color, the sleeping grey and a blue in a blue sky too. In the
-voice skin's warm white the default blue keeps its brightness within 3 % and only warms a little. The off-white face keeps
+the shade gives it, the blue `#9DB4E0` in the voice skin by day, then about 7 % toward the dark of the legs, so it works for
+any color, the sleeping grey and a blue in a blue sky too. The off-white face keeps
 its color, as do the socks, the shoes and the accents with colors of their own; off, Casita is flat and untinted.
+
+In the voice skin, full screen and docked, this light follows the time of day, by the same sun as the screensaver's
+sky (see [Day and night](#day-and-night)), while the backdrop and the card stay as they are:
+
+| Sun's elevation | Light on Casita |
+| --- | --- |
+| 15° and above | the plain warm white of the day, at full brightness; the default blue keeps its brightness within 3 % and only warms a little |
+| 15° to 0° | warmer and warmer toward sunset or sunrise; from 6° down also dimmer; a golden sheen grows on the top right, nearly full by 3° |
+| 0° to −6° | at its warmest at the horizon, then cooling slowly: from orange to ember in the evening, from peach to rose in the morning; the sheen full down to −2°, then fading |
+| −6° to −12° | the glow and the sheen fade into the night |
+| −12° and below | a pale, cool moonlight, two thirds as strong, that shades about 5 % each way instead of 7 %; Casita at 72 % of its own color's brightness |
+
+With no sky around to show the sunset, the light takes more of the low sky's color than in the screensaver: at the
+horizon and down to −6° it goes half of the rest of the way to it. The low sky's color is taken just above the
+horizon, 92 % of the way down the sky, where its gold meets the ember, rose or orange band over it. A red or yellow
+Casita glows in it. A blue one, with hardly any red to light up, would only turn teal, so the low sun lays a soft
+golden sheen on the side facing the light instead: strongest at the top right of the roof and fading along a wide
+curve, flat at the top and flatter still where it starts, so it shows strongly on about a quarter of the house and
+rises out of the blue with no line, gone a little past the middle. Its color is the low sky's lifted halfway to a light
+honey, `#FFE08A`, then a fifth of the way to a warm white, `#FFF8F0`, a pale gold, through a pale rose, so the blue
+under it turns lilac on the way and never grey or green. A fainter sheen,
+as it comes and goes, keeps closer to the top right. It grows from 15° down, is nearly full by 3°, full down to −2°
+and gone by −12°; a rising sun's is at most 85 % as strong and its color peach rather than honey. It lies at most 85 %
+over the color, in the same fill as the shading, under the face, and it leans, bends and squashes with the house.
+A color takes as much of it as it has little red: the default blue, a navy or a green all of it, a violet about
+half (a blue violet such as `#7A4FD0`; a pink violet, whose red is its brightest channel, as little as a red), and a
+red, orange, yellow or the sleeping grey 15 %, only a touch brighter at the top. Under the sheen such a
+color also takes that much less of the light's hue, so the default blue stays blue under the gold rather than turning
+teal (`#15A3D2` at sunset instead of `#1A989A`). The color of the clear sky's top gradually replaces the cool blue in
+the shade from 6° down. Clouds and lightning do not count here; the weather only tells day from night where the sun
+entity does not. The light keeps coming from the top right. When Casita appears, the light is at once that of the
+hour; should the sun jump while it shows, as when Home Assistant's first state arrives, the light glides there within
+a few seconds.
 
 The mouth follows the voice level that Kiosk Satellite also sends for its reactive bar (`voice.level`, about 30 times
 a second), opening quickly and closing a little more softly. If **Reactive activity bar** is turned off, Kiosk
@@ -75,9 +107,10 @@ has a thumbnail: Kiosk Satellite then shows no picture.
 ## Screensaver
 
 The **Casita** screensaver shows the house at the same size and in the same way as the voice skin in full screen, floating in
-its color as it does there, in front of a sky that follows the sun (see [Day and night](#day-and-night)): by day light
-blue with the sun, by night dark with twinkling stars and a crescent moon, and in between the colors of dawn, sunrise,
-sunset and dusk. Sun and moon are the same size; the moon and the high sun stand at the same spot in the top right, as
+its color as it does there, in front of a sky that follows the sun (see [Day and night](#day-and-night)): by day blue
+with the sun, by night a deep blue with twinkling stars and a cream crescent moon, and in between the colors of dawn,
+sunrise, sunset and dusk. The whole sky is drawn in code as if painted by the same hand as Casita: soft, rounded shapes
+in one light, deeper and paler with distance, and nothing that moves without easing in and out. Sun and moon are the same size; the moon and the high sun stand at the same spot in the top right, as
 far from the top edge as from the right one, and a lower sun stands straight below it, down to the bottom edge. Between acts it floats calmly as in the voice skin: it
 breathes, smiles, blinks and lets its eyes wander. After each pause, a random act follows, never the same one twice in
 a row as long as there is more than one to choose from. The **Dance party** plays only while [music](#music) plays:
@@ -108,8 +141,8 @@ down. What hangs on the roof goes with the tip and bends with the roof under it:
 bubbles and the glints of amazement; the music notes and hearts
 stay put, and the drop of sweat stays on the wall, riding only the body's bend. It needs no setting.
 
-Against burn-in, the whole of Casita sways very slowly a little to the left and right, and the stars drift across once
-every ten minutes. Sun and moon stay in place, the sun apart from its slow climb and descent, but sway barely noticeably, and at random times, every 12 to 48 seconds
+Against burn-in, the whole of Casita sways very slowly a little to the left and right, the stars drift to the left,
+the nearer the faster, coming round every 12 to 25 minutes, and clouds, the far cloud bank and fog drift too. Sun and moon stay in place, the sun apart from its slow climb and descent, but sway barely noticeably, and at random times, every 12 to 48 seconds
 and every 30 on average, they move more visibly for 4 seconds: the sun turns its rays a little back and forth, stretches them and lets
 its glow swell; the crescent moon rocks back and forth and grows a little. For more protection, also turn on the
 screensaver's pixel shift in Kiosk Satellite.
@@ -142,17 +175,28 @@ The screensaver's sky follows the sun's **elevation**, its height above the hori
 
 | Elevation | Sky | Sun, moon and stars |
 | --- | --- | --- |
-| −18° and below | night: dark, one color | stars and the crescent moon |
-| −12° | nautical twilight: deep blue | stars and moon in full |
-| −6° | dawn or dusk: blue above, rose at the bottom in the morning, ember in the evening | stars and moon at half strength |
-| 0° | sunrise or sunset: brighter blue above, peach in the morning, orange in the evening | the orange sun half above the bottom edge |
-| 6° | golden hour: nearly the day's blue, still warm at the bottom | the sun turning yellow, yellow from 10° |
-| 12° to 30° | day: the light blue day sky | the sun climbing to its spot top right, which it reaches at 30°, or at noon on a day whose noon is lower |
-| 50° and above | high noon: a deeper blue | the sun at its spot |
+| −18° and below | night: deep indigo into a blue-violet at the horizon, dim enough to sleep by | stars and the cream crescent moon |
+| −12° | nautical twilight: deep blue, the first rose of the morning or the last plum of the evening low down | stars and moon in full |
+| −6° | dawn: violet into rose and peach; dusk: plum under an ember afterglow | stars and moon at half strength |
+| 0° | sunrise in coral and gold; sunset in violet, magenta, ember and gold | the orange sun half above the bottom edge |
+| 6° | golden hour: nearly the day's blue, a fresh peach low down by morning, honey by evening | the sun turning yellow, yellow from 10° |
+| 12° to 30° | day: a clean cerulean into a pale turquoise and cream | the sun climbing to its spot top right, which it reaches at 30°, or at noon on a day whose noon is lower |
+| 50° and above | high noon: a deeper, crisper blue | the sun at its spot |
 
-Between these steps the colors blend smoothly, so the sky lightens through the morning and darkens through the
-evening. Stars and moon appear once the sun is 2° below the horizon and shine in full from 10° below; the sun has
-sunk below the bottom edge of the screen, its rays included, by about −3° on a landscape screen and sooner on a
+Each sky blends five colors from the top down to the horizon, set at 0, 34, 62, 84 and 100 % of the way, so the hue
+turns on the way down and the richest color lies in a band above the horizon; where blue meets the glow it passes
+through violet and rose, by day through turquoise and cream, never through grey. Mornings are cooler and pinker than
+evenings. Between the steps the colors blend smoothly, so the sky lightens through the morning and darkens through the
+evening. A low sun spreads its light along the horizon from 14° down, strongest from 4° to −2°; once it has set, a
+belt of rose or ember light stays until −14°. A far bank of clouds always lies low on the horizon behind the house, in
+three rows that drift and breathe, 10 % of the screen's height in clear weather and about 13 % under `pouring` or a storm, no higher on a portrait screen than on a square one; the
+sun rises out of it and sets into it, and a low sun shines through it from behind.
+
+The sun is a disc with a hot core, a tight corona, a wide bloom and twelve soft rays of uneven length. The moon is a
+cream crescent with three faint grey-beige maria, a cool earthshine on its dark part and a faint cream halo. The stars
+lie in three depths, the far ones tiny and gathered along a milky band, the near ones few and bright, some of them now
+and then sparkling; they thin out and dim toward the horizon and fade around the moon. Stars and moon appear once the sun is 2° below the horizon and shine in full from 10° below; the sun has
+sunk below the bottom edge of the screen, its rays included, by about −4° on a landscape screen and sooner on a
 portrait one. The sun climbs straight up from the bottom edge, quickly at first and
 then more slowly, as the sine of its share of the way to 30°. Where the day's solar noon stands lower than that, as in
 a German winter with a noon of about 15°, the way ends at that noon instead (but not below 5°), so the winter sun
@@ -165,7 +209,12 @@ With **Soft light** on, this sky also tints and shades Casita, from where the li
 day and from the moon by night, blended through twilight, so from the top right while they stand in their corner and
 from the lower right while a low sun sinks toward the bottom edge, more steeply on a portrait screen. By day it is a
 warm white; below 15° it warms toward the color of the low sky, most at the horizon, so Casita turns warmer at sunrise
-and sunset. By night it is a pale, cool moonlight, about two thirds as strong. Dense clouds, fog, rain, sleet, hail and
+and sunset. The low sun also lays the voice skin's golden sheen (see [What Casita does](#what-casita-does)) on the side
+facing it, by the same hours and strength, but from where the sun really stands: on the lower right as it sets, along
+the floor on a portrait screen, turning with the sun and the house as it leans, jumps and flips. While the sheen glows
+the light keeps to the sun; it turns to the moon only as the sheen fades through dusk, mostly while the sun sinks from
+about −7° to −11°. Light clouds leave about 70 % of the sheen, dense clouds, fog, rain, snow and storms none; a flash
+of lightning is white, not gold. By night it is a pale, cool moonlight, about two thirds as strong. Dense clouds, fog, rain, sleet, hail and
 snow make it greyer and fainter, to about 60 % of its strength and to about half in a downpour or a storm; light clouds
 dim it only a little, wind not at all. A flash of lightning makes it bright white for the length of the flash. The
 shading follows the light's strength: 8 % each way on a clear day, about 5 % by night or under dense clouds (about 3 %
@@ -192,7 +241,7 @@ If the sun entity is empty, unreachable or has no state, the screensaver goes by
 the time of day (`sunny` only by day, `clear-night` only by night), and otherwise by the device's clock: day from 7:00
 to 19:00, again with the plain day sky or the deep night. When the sun jumps, as when Home Assistant's first state
 arrives, it glides to its new place within a few seconds (two thirds of the way in one second); when the screensaver
-starts, it stands there at once.
+starts, it stands there at once. The same sun lights Casita in the voice skin.
 
 ### Weather
 
@@ -203,23 +252,40 @@ weather appears in both the day and the night sky:
 
 | Weather in Home Assistant | Sky | Casita |
 | --- | --- | --- |
-| `sunny` | clear sky: light blue with the sun by day | happy |
-| `snowy` | snowflakes dance down, a few light clouds | happy, watches the flakes |
-| `rainy`, `pouring` | dark clouds and rain, denser and heavier with `pouring` | sad |
-| `lightning`, `lightning-rainy` | thunderstorm: many clouds, rain, lightning lights up the sky | sad, flinches at every flash |
-| `hail` | hailstones pelt down fast | sad |
-| `snowy-rainy` | rain and snow mixed | sad |
-| `partlycloudy`, `cloudy` | drifting clouds, more and darker with `cloudy` | as always |
-| `fog` | banks of fog drift across the lower sky | as always |
-| `windy`, `windy-variant` | wind lines blow across the sky, clouds drift fast | as always |
+| `sunny` | clear sky: blue with the sun by day | happy |
+| `snowy` | an overcast sky, pale and soft; fine snow dust far off, round flakes swaying down each on its own path, and a few large near ones, some of them six-armed crystals turning slowly | happy, watches the flakes |
+| `rainy`, `pouring` | an overcast sky, lower and darker with `pouring`; rain in three depths: a pale veil of fine rain far off, tapering drops, and a few long, soft ones before the house; `pouring` falls faster in longer drops and comes in broad sheets that sweep across | sad |
+| `lightning`, `lightning-rainy` | thunderstorm: a teal and indigo sky, thunderheads towering into a dark ceiling, rain driven at a slant, and a branching bolt of a shape of its own each time, whose cold light lights the sky, the clouds and Casita | sad, flinches at every flash |
+| `hail` | an overcast sky, cold; round, glassy hailstones with a bright spot on their lit side drop fast and nearly straight, many small pale ones far off, a few large ones before the house | sad |
+| `snowy-rainy` | sleet: an overcast sky, cold; thin rain with heavy, wet flakes that drop in it rather than drift, many small ones far off | sad |
+| `partlycloudy` | a few rounded clouds drifting at three depths, lit by the sun or the moon | as always |
+| `cloudy` | an overcast sky, calm and soft: a layered ceiling high up, with larger, lower clouds drifting before it | as always |
+| `fog` | deep, soft banks of fog rolling across the lower sky, thickening toward the bottom; the sun or moon glows in them | as always |
+| `windy`, `windy-variant` | ribbons of air blow in from the left, some curling over on the way, leaves and petals tumble across, clouds drift four times as fast | as always |
 | `clear-night` | clear sky: stars and moon by night | as always |
 
-Through dense clouds, fog, rain, hail and snow, the sun, stars and moon shine only faintly, and the day sky turns
-gray; with light clouds (`partlycloudy`) only a little, with wind not at all.
-By day the clouds are white to gray, and rain, hail and wind are darker so they stand out against the bright sky.
-Through twilight their colors turn gradually from the day's to the night's, from 6° above the horizon down to 12°
-below it, the same way the overcast sky darkens. This
-is how the mood shows:
+The overcast sky is a ceiling of cloud hanging from the top edge, 17 % (snow) to 20 % (`pouring`, storm) of the
+screen's shorter side deep, in three rows that drift to the right at their own pace and breathe, its ragged lower edge
+catching the light, a little brighter sky glowing through where the near row hangs shallow. It is brighter and warmer
+where the sun stands behind it, warmed underneath by a low sun at sunset and faintly lit by the moon at night. Below
+it three larger clouds (four when `pouring`; in a storm two thunderheads and two heavy clouds) hang lower, darker and
+faster. On a portrait screen the ceiling hangs deeper and the clouds spread lower; more than a quarter taller than wide, two
+more join them, so the overcast reaches down to the roof. The sky under it brightens toward the horizon,
+blue-grey with a little warmth low down, a storm's teal and indigo above a pale rose-grey light far off.
+
+Clouds come in three depths: the farther, the smaller, paler and slower (a far one takes about twelve minutes to come round,
+a near one four to five), each floating up and down a little while its billows swell and settle. All of them, the
+cloud bank, the fog and the hail share one light: their side toward the sun or the moon takes its color, the side
+away from it a bluer, violet shade, and the sky's own color lies over the far ones. A cloud that drifts before the sun
+takes its warm light and never cuts it into a crescent.
+
+Light clouds (`partlycloudy`) leave 80 % of the light of the sun, the stars and the moon; dense clouds, fog, rain,
+hail, sleet and snow about a third (35 %), and `pouring` and storms a fifth; wind none of it. The day sky turns toward
+the overcast one by as much. Behind dense clouds the sun loses its rays and its edge and keeps its warmth: a bright, soft
+core in a wide glow, which melts into a warm patch the thicker they are. The moon behind them fades its dark part
+first, so it stays a cream crescent. Through twilight the weather's colors turn gradually from the day's to the
+night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens; far hail and
+sleet fade into the night, to a quarter of their day strength. This is how the mood shows:
 
 | Mood | How |
 | --- | --- |
@@ -253,7 +319,7 @@ Under **Settings > Plugin Manager > Casita**:
 | --- | --- |
 | Casita's color | Default is the ESP32-S3-Box blue (`#18BCF2`). Casita turns gray while asleep. Applies to the voice skin and the screensaver. |
 | Gestures | Voice skin only: hopping, tilting, bending, swaying, nodding, breathing and the roof's lag. When off, only eyes, mouth, thought bubbles, sound waves and "z" move. |
-| Soft light | On by default: Casita's color tinted by the light and the body shaded a little lighter toward it and darker away from it, warm white from the top right in the voice skin, from the sun or moon in the sky's colors in the screensaver (see [Day and night](#day-and-night)): warmer at sunrise and sunset, darker and cooler by night, never below 72 % of its brightness. When off, Casita is flat, as before 3.5.0. Applies to the voice skin and the screensaver. |
+| Soft light | On by default: Casita's color tinted by the light and the body shaded a little lighter toward it and darker away from it, from the top right in the voice skin, from the sun or moon in the screensaver. In both it follows the time of day: a warm white by day, warmer at sunrise and sunset with a soft golden sheen on the side facing the low sun, darker and cooler by night, never below 72 % of its brightness (see [Day and night](#day-and-night)); clouds and lightning change it only in the screensaver. When off, Casita is flat, as before 3.5.0. Applies to the voice skin and the screensaver. |
 
 In the **Screensaver** group:
 
@@ -264,7 +330,7 @@ In the **Screensaver** group:
 | Night rest starts at, Night rest ends at | an hour of the day from 0 to 23 on the device's clock, by default 22 (22:00) and 7 (7:00). Night rest may span midnight; equal hours mean no night rest. |
 | Chat, Nap, Sneeze, Dance, Yawn, Somersault, Wink, Shooting star, Hiccups, Wow, Ponder, Kickflip, Ollie, Dance party, Moonwalk | one switch each, all on. The screensaver picks at random among those that are on; if all are off, Casita just stands calmly. Changes apply at once; an act in progress still plays to the end. |
 | Weather entity | Optional, empty by default. A Home Assistant `weather` entity whose weather the screensaver shows (see [Weather](#weather)). The picker shows only weather entities (older Kiosk Satellite versions show all; anything other than `weather.*` is ignored). |
-| Sun entity | `sun.sun` by default. A Home Assistant `sun` entity whose elevation and times of dawn, sunrise, noon, sunset and dusk set the screensaver's sky and the sun's height (see [Day and night](#day-and-night)). Empty: day or night by the weather and the device's clock. |
+| Sun entity | `sun.sun` by default. A Home Assistant `sun` entity whose elevation and times of dawn, sunrise, noon, sunset and dusk set the screensaver's sky and the sun's height, and the soft light on Casita in the voice skin (see [Day and night](#day-and-night)). Empty: day or night by the weather and the device's clock. |
 | Music player | Optional, empty by default. A Home Assistant `media_player` entity; while it plays, Casita dances (see [Music](#music)). The picker shows only media players (older Kiosk Satellite versions show all; anything other than `media_player.*` is ignored). |
 
 Casita also follows **Voice Satellite > Appearance**: *Theme* (Auto, Light, Dark), *Background* (opacity of the
@@ -289,10 +355,10 @@ Conversation** shows those lines. Of that, the plugin looks only at the names of
 text is an announcement; it does not read the command or the answer, keeps nothing and writes nothing to the log. It
 sends nothing and needs no network. For the screensaver it asks for `screensaver`: it draws it, nothing more. Also with
 `host.read`, through Kiosk Satellite's connection to Home Assistant, it reads the state and attributes of exactly the
-chosen sun entity (such as `below_horizon` with its elevation and the times of sunrise and sunset) and, if chosen, the
-state of the weather entity (such as `rainy`) and of the music player (such as `playing`), each with the time of its
-last update, and nothing else from Home Assistant; it calls no services and writes nothing it reads from them to the
-log.
+chosen sun entity (such as `below_horizon` with its elevation and the times of sunrise and sunset), for the
+screensaver's sky and for the light on Casita in the voice skin, and, if chosen, the state of the weather entity (such
+as `rainy`) and of the music player (such as `playing`), each with the time of its last update, and nothing else from
+Home Assistant; it calls no services and writes nothing it reads from them to the log.
 
 ## Installation
 
@@ -338,11 +404,12 @@ python3 -m pip install -r requirements-lint.txt
 python3 tools/lint.py
 ```
 
-`tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states and a GIF of a
-whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and the icon `assets/icon.png`. For
+`tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states, one of the voice
+skin's light through the day (`dist/preview/voice-light.png`) and a GIF of a whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and the icon `assets/icon.png`. For
 the screensaver it adds a contact sheet of all acts with a last row for night rest (`dist/preview/screensaver-acts.png`),
 a still of the screensaver (`dist/preview/screensaver.png`), one of all weathers with Casita's mood
-(`dist/preview/screensaver-weather.png`), one of the sun and moon in motion in
+(`dist/preview/screensaver-weather.png`), one of all weathers at sunset, at dusk and on a portrait screen
+(`dist/preview/screensaver-weather-hours.png`), one of the sun and moon in motion in
 landscape and portrait (`dist/preview/screensaver-sky.png`), one of the sky through the sun's states from night to noon
 and back (`dist/preview/screensaver-sun.png`), a GIF of a whole day in ten seconds (`dist/preview/sun-day.gif`), a GIF of several acts with shortened pauses
 (`dist/preview/screensaver.gif`), a GIF of the moonwalk alone (`dist/preview/new-acts.gif`) and the two GIFs on this page, the voice turn
@@ -354,9 +421,9 @@ that they stay out of the package (needs Pillow).
 | Package | Job |
 | --- | --- |
 | `animation` | plain Java, without Android: states, gestures per state, blinking (`GestureBlink` for the blinks that come with darts of the eyes), hops, perking up at a follow-up question (`PerkUp`), nodding, level envelope, artificial syllables, the voice of a pretend answer in the chat act and the GIF above (`PretendVoice`); `CasitaAnimator` yields a `Pose` per frame whose extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an `Accent`, the skateboard a `Skateboard` and the legs it dances on `Legs` with a `Foot` each. For the screensaver the acts (`Trick` with the key of its switch, each an `Act`; the acts switched on and the rest between them a `ShowProgram`), `ShowSchedule` for what plays when (rests and random acts, which acts the kind of show allows, the usual show, the dances to music or the night rest, and how long its rests last, the night rest's dozing, peeking and morning hop with `NightRest`, the sun's glide with `SunGlide` and the show's clock), `MusicRole` for whether an act is a dance or needs music, the dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`), the moonwalk's way (`MoonwalkRoute`: glides with `MoonwalkStep`, which says where each foot steps from its hip (`Stride`), spins with `SpinTurn`, a hold and a toe stand, shared by the moonwalk and the dance party) and `MusicBop` for bopping to the music between them, `MoodOverlay` for the mood per `Weather`, `SunPosition` for the sun's elevation and course and what follows from it (`Daylight` for day or night, the day's light, the starlight and whether the night sky is out for the shooting star), `Lightning` for the flashes, `SkyBodyMotion` for the motion of sun and moon and `ShowAnimator`, which yields a `ShowFrame` per frame from the schedule's cue, and `ActStage`, which plays one act on its own for the tests and the preview; `StepAside` lets the voice skin glide smoothly aside and back; `RoofDrag` lets the roof's tip lag behind fast motion in both looks |
-| `render` | `CasitaRenderer` draws a `Pose` through the `Painter` interface, independent of the drawing library, in a `HouseLight` when the `CasitaStyle` has a soft light (`LightTint` tints the body's color by the light, `Shading` fills it shaded; `SkyLight` makes the screensaver's light from its sky), the outline with the roof's tip where the roof drag puts it, its walls bowed by a squash (`WallBulge`) and its body bent along its spine (`BentAxis`), all three in `HouseShape`, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `LegsRenderer` draws the legs, socks and shoes under the house, a shoe up on its toe with the knee bent, the legs reaching up to their hips in the house's leaning, bending, stretching body (`BodyFrame`, in which the house, its face and its accents are drawn too); `ShowScene` draws the screensaver from its `ShowLayout` (where the house, the sun, the moon and the shooting star sit on the screen, clear of each other) with the sky by the sun's elevation (`SkyGradient`, colors in `TwilightPalette`), the stars (`StarField`), the sun (`Sun`) on its way up and down and the moon (`Moon`), both placed by `SkyBodyPlace`, and the shooting star; `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, and `WeatherLayers` draws it (`Clouds`, `FogBands`, `Precipitation`, `WindStreaks`, `LightningBolt`); `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
-| `skin` | `VoiceSkinSession` follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SkinFrameSource` hands both looks the same house, its pose and how far it has stepped aside, so switching between them keeps it where it is; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelExpectation` decides in one place from the turn's events whether a result panel is expected; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color, gestures and soft light, and the color and soft light apply to the screensaver too |
-| `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `Surroundings` follows the chosen weather entity, sun entity and media player (each named by an `EntityChoice`, which ignores entities of another domain; all through `EntityFeed`, which reads each state as an `EntityState`) and decides where the sun stands: by the sun entity, else by day or night as the weather or the clock tells, `WeatherConditions` names the weather of each Home Assistant condition, `SunReading` holds what the sun entity says and places the sun at any moment by the day's course (`SolarCurve`, times read by `IsoInstant`), `ShowFrameSource` passes everything on to its animation |
+| `render` | `CasitaRenderer` draws a `Pose` through the `Painter` interface, independent of the drawing library, in a `HouseLight` when the `CasitaStyle` has a soft light (`LightTint` tints the body's color by the light, `Shading` fills it shaded and lays a low sun's golden sheen in the same fill; `HourLight` is the key light by the sun's elevation, from which `SkyLight` makes the screensaver's light in its sky and weather and `VoiceLight` the voice skin's), the outline with the roof's tip where the roof drag puts it, its walls bowed by a squash (`WallBulge`) and its body bent along its spine (`BentAxis`), all three in `HouseShape`, with hearts, notes, sparkles, steam, sweat and light bulb for the screensaver; `SkateboardRenderer` draws the board from the side, also mid-kickflip or tilted in the ollie; `LegsRenderer` draws the legs, socks and shoes under the house, a shoe up on its toe with the knee bent, the legs reaching up to their hips in the house's leaning, bending, stretching body (`BodyFrame`, in which the house, its face and its accents are drawn too); `VoiceHouse` draws the voice skin's house in the light of the hour; `ShowScene` draws the screensaver from its `ShowLayout` (where the house, the sun, the moon and the shooting star sit on the screen, clear of each other) with the sky by the sun's elevation (`SkyGradient`, its color script in `SkyPalette`), the low sun's light along the horizon (`HorizonGlow`), the stars (`StarField`), the sun (`Sun`) on its way up and down and the moon (`Moon`), both placed by `SkyBodyPlace`, and the shooting star (`ShootingStar`); `WeatherLook` says in one table how each weather looks by day and by night, `WeatherTint` gives its colors, blended between day and night through twilight, `CloudLight` works out the one light all of it shares, and `WeatherLayers` draws it: the clouds (`Clouds` with their shapes in `CloudShape` and `CloudLobe`, the overcast ceiling `CloudDeck`), the far cloud bank (`CloudBank`), fog (`FogBands`), rain (`Rain`, `RainVeil`, `RainSheets`, by its `Rainfall`), snow (`Snow`, `SnowDust`, `SnowCrystal`), sleet's wet flakes (`WetFlakes`), hail (`Hail`), all that falls leaning with the gusts (`LeaningFall`, `Gusts`, fine things far off as a `PatchField`), wind (`WindRibbons` along a `WindPath`, `Leaves`) and lightning (`LightningBolt`, `BoltShape`); `KeptBlends` keeps the color blends a painter draws with, so a steady frame makes none anew; `FigureFit` fits Casita into a frame, `PanelClearance` knows the room beside Kiosk Satellite's result |
+| `skin` | `VoiceSkinSession` follows Voice Satellite through the plugin SDK, holds the current state and shows or hides the overlay; `SkinFrameSource` hands both looks the same house, its pose, how far it has stepped aside and the sun that lights it, so switching between them keeps it where it is; `SpeechOnset` tells from the level when the answer can be heard; `ResultPanelExpectation` decides in one place from the turn's events whether a result panel is expected; `ResultPanelForecast` predicts from a turn's tools whether Kiosk Satellite will show a result; `SkinSettings` holds color, gestures and soft light, and the color and soft light apply to the screensaver too |
+| `screensaver` | without Android: offers the screensaver to Kiosk Satellite, without crashing on older versions; `ShowSettings` reads its settings, `NightHours` holds the night rest hours, `DeviceClock` reads the device's time, `Surroundings` follows the chosen weather entity, sun entity and media player (each named by an `EntityChoice`, which ignores entities of another domain; all through `EntityFeed`, which reads each state as an `EntityState`) and decides where the sun stands, for the screensaver and for the voice skin's light: by the sun entity, else by day or night as the weather or the clock tells, `WeatherConditions` names the weather of each Home Assistant condition, `SunReading` holds what the sun entity says and places the sun at any moment by the day's course (`SolarCurve`, times read by `IsoInstant`), `ShowFrameSource` passes everything on to its animation |
 | `android` | `Painter` on an Android `Canvas`, the views and the two overlay looks, the screensaver's view |
 
 `CasitaPlugin` only wires the parts together. The tests under `tests/` run without a device.

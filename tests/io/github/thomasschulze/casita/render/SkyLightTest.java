@@ -13,6 +13,9 @@ public final class SkyLightTest {
         cloudsSoftenItAndLightningBrightensIt();
         everyScreenGivesALight();
         itDimsByNightAndUnderCloudsAndTheSkyFillsTheShadow();
+        aLowSunLaysItsSheenFacingWhereItStands();
+        theLightTurnsToTheMoonOnlyAsTheSheenFades();
+        cloudsAndLightningTakeTheSheenAway();
         System.out.println("SkyLightTest passed");
     }
 
@@ -20,7 +23,7 @@ public final class SkyLightTest {
         HouseLight noon = light(SunPosition.TYPICAL_DAY, 1, 0);
         assert noon.towardX() > 0.5f && noon.towardY() < -0.3f : "from the top right: " + noon.towardX() + ", " + noon.towardY();
         HouseLight low = light(SunPosition.setting(1), 1, 0);
-        assert low.towardX() > 0.8f && Math.abs(low.towardY()) < 0.5f : "a low sun lights it from the side: " + low.towardY();
+        assert low.towardX() > 0.8f && low.towardY() > 0 && low.towardY() < 0.6f : "a low sun lights it from the lower right: " + low.towardY();
         HouseLight night = light(SunPosition.TYPICAL_NIGHT, 1, 0);
         assert night.towardX() > 0.5f && night.towardY() < -0.3f : "the moon in its corner";
     }
@@ -29,8 +32,8 @@ public final class SkyLightTest {
         HouseLight noon = light(SunPosition.TYPICAL_DAY, 1, 0), sunset = light(SunPosition.setting(1), 1, 0), night = light(SunPosition.TYPICAL_NIGHT, 1, 0);
         assert noon.color() == HouseLight.WARM_WHITE : "a warm white by day";
         assert warmth(sunset.color()) > warmth(noon.color()) + 30 : "warmer at sunset: " + Integer.toHexString(sunset.color());
-        assert night.color() == SkyLight.MOONLIGHT && night.strength() < noon.strength() : "pale moonlight, fainter";
-        assert noon.strength() == SkyLight.DAY_STRENGTH && night.strength() == SkyLight.NIGHT_STRENGTH;
+        assert night.color() == HourLight.MOONLIGHT && night.strength() < noon.strength() : "pale moonlight, fainter";
+        assert noon.strength() == HourLight.DAY_STRENGTH && night.strength() == HourLight.NIGHT_STRENGTH;
     }
 
     static void cloudsSoftenItAndLightningBrightensIt() {
@@ -42,15 +45,15 @@ public final class SkyLightTest {
 
     static void itDimsByNightAndUnderCloudsAndTheSkyFillsTheShadow() {
         assert light(SunPosition.TYPICAL_DAY, 1, 0).exposure() == 1 : "full by a clear day";
-        assert Math.abs(light(SunPosition.TYPICAL_NIGHT, 1, 0).exposure() - SkyLight.NIGHT_EXPOSURE) < 1e-6f : "dimmer by night";
+        assert Math.abs(light(SunPosition.TYPICAL_NIGHT, 1, 0).exposure() - HourLight.NIGHT_EXPOSURE) < 1e-6f : "dimmer by night";
         float overcastNight = light(SunPosition.TYPICAL_NIGHT, 0, 0).exposure();
-        assert Math.abs(overcastNight - SkyLight.NIGHT_EXPOSURE * SkyLight.OVERCAST_EXPOSURE) < 1e-6f : "dimmer still under clouds: " + overcastNight;
+        assert Math.abs(overcastNight - HourLight.NIGHT_EXPOSURE * SkyLight.OVERCAST_EXPOSURE) < 1e-6f : "dimmer still under clouds: " + overcastNight;
         HouseLight flash = light(SunPosition.TYPICAL_NIGHT, 0, 1);
         assert flash.exposure() == 1 && flash.fill() == 0xFFFFFFFF : "a flash lights it fully";
         for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(1), SunPosition.TYPICAL_NIGHT}) {
             assert light(sun, 0.7f, 0).fill() == SkyGradient.at(sun, 0.7f).top() : "the shadow side takes the top of the sky";
         }
-        assert SkyLight.NIGHT_EXPOSURE < SkyLight.OVERCAST_EXPOSURE && SkyLight.OVERCAST_EXPOSURE < 1;
+        assert HourLight.NIGHT_EXPOSURE < SkyLight.OVERCAST_EXPOSURE && SkyLight.OVERCAST_EXPOSURE < 1;
     }
 
     /** On a landscape or portrait screen, a house in any place, even on the sun's disc, gets a light, at any hour. */
@@ -72,10 +75,59 @@ public final class SkyLightTest {
         }
     }
 
+    /** The same sheen as the voice skin's, by the hour, but laid from where the sun stands: from the lower right as it sets. */
+    static void aLowSunLaysItsSheenFacingWhereItStands() {
+        for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(15), SunPosition.setting(-12), SunPosition.TYPICAL_NIGHT}) {
+            assert light(sun, 1, 0).sheen() == 0 : "none at " + sun;
+        }
+        for (float[] screen : new float[][] {{1600, 1000}, {800, 1280}}) {
+            ShowLayout layout = ShowLayout.of(screen[0], screen[1]);
+            for (SunPosition sun : new SunPosition[] {SunPosition.setting(3), SunPosition.setting(0), SunPosition.rising(1)}) {
+                HouseLight light = SkyLight.at(sun, layout, layout.houseAt(0), SkyGradient.at(sun, 1), 1, 0);
+                assert light.sheen() == HourLight.sheen(sun) && light.sheenColor() == HourLight.sheenColor(SkyGradient.at(sun, 1)) : "the hour's sheen at " + sun;
+                float[] toSun = SkyLight.toward(layout.sunAt(sun), layout.houseAt(0));
+                assert light.towardX() * toSun[0] + light.towardY() * toSun[1] > 0.99f : "facing the sun at " + sun + " on " + screen[0] + "x" + screen[1];
+            }
+            HouseLight sunset = SkyLight.at(SunPosition.setting(0), layout, layout.houseAt(0), SkyGradient.at(SunPosition.setting(0), 1), 1, 0);
+            assert sunset.towardX() > 0.3f && sunset.towardY() > 0 : "from the lower right: " + sunset.towardX() + ", " + sunset.towardY();
+        }
+    }
+
+    /**
+     * Through dusk the light turns from the sun to the moon without a jump, less than 7 degrees in each tenth of a degree
+     * the sun sinks, about half a minute, so a slow turn over some 5 degrees of the sun even on a portrait screen, where
+     * the sun sinks far below the house; while the sheen is strong it comes from the sun still.
+     */
+    static void theLightTurnsToTheMoonOnlyAsTheSheenFades() {
+        for (float[] screen : new float[][] {{1600, 1000}, {800, 1280}}) {
+            ShowLayout layout = ShowLayout.of(screen[0], screen[1]);
+            FigureFit house = layout.houseAt(0);
+            double last = Double.NaN;
+            for (int tenth = 60; tenth >= -150; tenth--) {
+                SunPosition sun = SunPosition.setting(tenth / 10f);
+                HouseLight light = SkyLight.at(sun, layout, house, SkyGradient.at(sun, 1), 1, 0);
+                double angle = Math.toDegrees(Math.atan2(light.towardY(), light.towardX()));
+                assert Double.isNaN(last) || Math.abs(angle - last) < 7 : "a step at " + sun + ": " + last + " to " + angle;
+                last = angle;
+                float[] toSun = SkyLight.toward(layout.sunAt(sun), house);
+                if (light.sheen() > 0.7f) assert light.towardX() * toSun[0] + light.towardY() * toSun[1] > 0.9f : "the sheen faces the sun at " + sun;
+            }
+        }
+    }
+
+    /** A few clouds leave most of it, dense clouds, rain and storms hardly any; a flash is white, not gold. */
+    static void cloudsAndLightningTakeTheSheenAway() {
+        SunPosition sun = SunPosition.setting(0);
+        float clear = light(sun, 1, 0).sheen(), partly = light(sun, 0.8f, 0).sheen();
+        assert partly > 0.5f * clear && partly < 0.85f * clear : "a few clouds: " + partly;
+        assert light(sun, 0.35f, 0).sheen() == 0 && light(sun, 0.2f, 0).sheen() == 0 : "dense clouds, rain, a storm";
+        assert light(sun, 1, 1).sheen() == 0 && Math.abs(light(sun, 1, 0.5f).sheen() - clear / 2) < 0.01f : "lightning";
+    }
+
     private static HouseLight light(SunPosition sun, float skyLight, float flash) {
         return SkyLight.at(sun, LAYOUT, LAYOUT.houseAt(0), SkyGradient.at(sun, skyLight), skyLight, flash);
     }
 
     /** Red minus blue: how warm a color is. */
-    private static int warmth(int argb) { return ((argb >> 16) & 0xFF) - (argb & 0xFF); }
+    static int warmth(int argb) { return ((argb >> 16) & 0xFF) - (argb & 0xFF); }
 }
