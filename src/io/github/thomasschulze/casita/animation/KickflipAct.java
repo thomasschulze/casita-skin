@@ -35,7 +35,7 @@ final class KickflipAct implements Act {
     @Override public void shape(long ms, Pose.Builder pose) {
         float air = RIDE.air(ms);
         boolean flying = SkateRide.flying(air);
-        float pop = flying ? Easing.bump(air) : 0;
+        float pop = Easing.arc(air);
         RIDE.carry(ms, pose, HOUSE_POP * pop, 0);
 
         float cruising = RIDE.cruising(ms);
@@ -46,8 +46,9 @@ final class KickflipAct implements Act {
         pose.eyeSmile(Math.max(pose.eyeSmile(), Math.max(0.5f * cruising, 0.85f * beaming)));
         pose.eyeOpenness(Easing.mix(pose.eyeOpenness(), 1, Math.max(focused, beaming)));
         if (flying) {
-            pose.eyeSize(pose.eyeSize() * (1 + 0.3f * pop)).eyeSmile(0)
-                    .mouth(MouthShape.OPEN).mouthOpenness(0.25f + 0.25f * pop).mouthWidth(0.55f);
+            float thrill = Easing.bump(air);
+            pose.eyeSize(pose.eyeSize() * (1 + 0.3f * thrill)).eyeSmile(0)
+                    .mouth(MouthShape.OPEN).mouthOpenness(0.25f + 0.25f * thrill).mouthWidth(0.55f);
         } else if (beaming > 0.05f) {
             pose.mouth(MouthShape.SMILE);
         }

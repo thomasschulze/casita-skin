@@ -26,6 +26,7 @@ final class AccentRenderer {
     private static final int WAVE_RINGS = 3;
     private static final int SNORE_LETTERS = 3;
     private static final int NOTES = 3;
+    private static final float NOTE_RIM = 0.006f;
     private static final int HEARTS = 3;
     /** The glints of amazement: the direction each flies off in, in degrees from straight up, in the order they pop. */
     private static final float[] SPARKLE_ANGLES = {-15, 45, -75, 15, -45, 75};
@@ -62,7 +63,7 @@ final class AccentRenderer {
             offRoof(painter, shape);
         }
         if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
-        if (pose.notes().showing()) drawNotes(painter, pose.notes(), color);
+        if (pose.notes().showing()) drawNotes(painter, pose.notes());
         if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
         if (pose.tear().showing()) drawTear(painter, pose, frame);
         if (pose.steam().showing() && onRoof(painter, shape)) {
@@ -142,19 +143,24 @@ final class AccentRenderer {
         }
     }
 
-    /** Eighth notes rise and sway on the left of the roof, growing and fading. */
-    private void drawNotes(Painter painter, Accent notes, int color) {
+    /** Eighth notes rise and sway on the left of the roof, growing and fading: black, on a thin rim. */
+    private void drawNotes(Painter painter, Accent notes) {
         for (int i = 0; i < NOTES; i++) {
             float progress = fraction(notes.cycle() + i / (float) NOTES);
             float x = -0.42f - 0.26f * progress + 0.04f * wave(progress * 1.5f + i * 0.3f, 1);
-            float y = -0.2f - 0.3f * progress;
-            float size = 1 + 0.4f * progress;
-            int note = Colors.fade(color, notes.visibility() * bump(progress));
-            float head = 0.045f * size, stemX = x + head * 0.85f, stemTop = y - 0.12f * size, width = 0.016f * size;
-            painter.fillOval(x - head, y - head * 0.75f, x + head, y + head * 0.75f, note);
-            painter.strokeLine(stemX, y, stemX, stemTop, width, note);
-            painter.strokeLine(stemX, stemTop, stemX + 0.045f * size, stemTop + 0.045f * size, width, note);
+            float y = -0.194f - 0.3f * progress;
+            float size = 1 + 0.4f * progress, visibility = notes.visibility() * bump(progress);
+            drawNote(painter, x, y, size, NOTE_RIM, Colors.fade(CasitaStyle.NOTE_RIM, visibility));
+            drawNote(painter, x, y, size, 0, Colors.fade(CasitaStyle.NOTE_COLOR, visibility));
         }
+    }
+
+    /** One note whose head is around {@code x}, {@code y}, each of its parts wider by {@code rim} all round. */
+    private static void drawNote(Painter painter, float x, float y, float size, float rim, int argb) {
+        float head = 0.045f * size, stemX = x + head * 0.85f, stemTop = y - 0.12f * size, width = 0.016f * size + 2 * rim;
+        painter.fillOval(x - head - rim, y - head * 0.75f - rim, x + head + rim, y + head * 0.75f + rim, argb);
+        painter.strokeLine(stemX, y, stemX, stemTop, width, argb);
+        painter.strokeLine(stemX, stemTop, stemX + 0.045f * size, stemTop + 0.045f * size, width, argb);
     }
 
     /** A tear wells up under the left eye, runs down the wall and fades before the floor. */

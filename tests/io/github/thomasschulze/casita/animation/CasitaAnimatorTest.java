@@ -31,6 +31,7 @@ public final class CasitaAnimatorTest {
         theGazeNeverJumpsAtAChangeOfPhase();
         aChangeOfPhaseInTheSameMomentLeavesTheGaze();
         thinkingShowsBubblesAndHmm();
+        theBodyLeansAfterAFarLook();
         sleepingIsGreyWithClosedEyes();
         theBodyBendsWithEachGesture();
         gesturesOffStillsTheBody();
@@ -349,11 +350,11 @@ public final class CasitaAnimatorTest {
 
     /** When the first large sideways dart of the idle glance after {@code ms} starts, on a 16 ms frame. */
     private static long largeDartAfter(long ms) {
-        // The idle eyes reach 0.22 to either side; a frame before the dart still shows the old spot.
+        // A frame before the dart still shows the old spot.
         for (long at = ms - ms % 16; ; at += 16) {
             float from = IdleGesture.GLANCE.x(Clock.seconds(at)), next = IdleGesture.GLANCE.x(Clock.seconds(at + 16));
             float to = IdleGesture.GLANCE.x(Clock.seconds(at) + Glance.MAX_DART_SECONDS + 0.016f);
-            if (next != from && Math.abs(to - from) > Glance.LARGE_DART * 0.22f) return at;
+            if (next != from && Math.abs(to - from) > Glance.LARGE_DART * IdleGesture.LOOK_REACH) return at;
         }
     }
 
@@ -387,6 +388,63 @@ public final class CasitaAnimatorTest {
         assert Math.abs(widest) > 5 : "thinking sways its top: " + widest;
         Pose asleep = run(new CasitaAnimator(new Random(3)), 0, 3000, 60, Phase.SLEEPING, 0, MouthDrive.VOICE_LEVEL);
         assert asleep.bend() < -5 && Math.abs(asleep.tilt()) < 1 : "its top droops: " + asleep.bend() + ", " + asleep.tilt();
+    }
+
+    /**
+     * Calm, the body follows the eyes when they rest far to one side for a while: a small lean the same way, a moment
+     * behind them, and none while they look nearly straight ahead. It happens seldom, or the house looks restless.
+     */
+    static void theBodyLeansAfterAFarLook() {
+        int frame = 10, frames = 60_000;
+        float[] look = new float[frames], lean = new float[frames];
+        CasitaAnimator animator = new CasitaAnimator(new Random(3));
+        float most = 0;
+        for (int i = 0; i < frames; i++) {
+            Pose pose = animator.poseAt((long) i * frame, Phase.IDLE);
+            look[i] = pose.lookX();
+            lean[i] = pose.tilt();
+            most = Math.max(most, Math.abs(lean[i]));
+        }
+        assert most > 1.2f && most <= IdleGesture.LEAN_TILT + 0.01f : "leans up to a little: " + most;
+        int bestLag = -1;
+        double best = -1;
+        for (int lag = 0; lag <= 50; lag++) {
+            double together = correlation(look, lean, lag);
+            if (together > best) { best = together; bestLag = lag; }
+        }
+        assert best > 0.3 : "to the side the eyes look: " + best;
+        assert bestLag * frame >= 80 && bestLag * frame <= 250 : "the lean trails the eyes by " + bestLag * frame + " ms";
+        int shifts = 0;
+        float stood = 0;
+        for (int i = 0; i < frames; i += 60) {
+            if (Math.abs(lean[i] - stood) <= 0.4f) continue;
+            shifts++;
+            stood = lean[i];
+        }
+        assert shifts >= 20 && shifts <= 60 : "shifts 2 to 6 times a minute: " + shifts + " in 10 minutes";
+        int still = 0, aheadFor = 0;
+        for (int i = 0; i < frames; i++) {
+            aheadFor = Math.abs(look[i]) < Glance.AHEAD_SPREAD * IdleGesture.LOOK_REACH ? aheadFor + 1 : 0;
+            if (aheadFor * frame <= 600) continue;
+            still++;
+            assert Math.abs(lean[i]) < 0.01f : "upright while it looks ahead at " + i * frame + ": " + lean[i];
+        }
+        assert still > 1000 : "it often looks ahead: " + still;
+    }
+
+    /** How alike {@code later}, taken {@code lag} frames on, runs to {@code first}: 1 for exactly alike, -1 for the opposite. */
+    private static double correlation(float[] first, float[] later, int lag) {
+        int n = first.length - lag;
+        double a = 0, b = 0, aa = 0, bb = 0, ab = 0;
+        for (int i = 0; i < n; i++) {
+            double x = first[i], y = later[i + lag];
+            a += x;
+            b += y;
+            aa += x * x;
+            bb += y * y;
+            ab += x * y;
+        }
+        return (n * ab - a * b) / Math.sqrt((n * aa - a * a) * (n * bb - b * b));
     }
 
     static void sleepingIsGreyWithClosedEyes() {

@@ -33,7 +33,10 @@ public enum Salt {
     /** The leaves in the wind. */
     LEAF_START(91), LEAF_LANE(92), LEAF_SIZE(93), LEAF_TUMBLE(94),
     /** Where the eyes wander while Casita is idle, and their blinks. */
-    IDLE_GLANCE(0x1D1E, 5);
+    IDLE_GLANCE(0x1D1E, 5),
+    /** How the breaths and the sways of a house at rest come unevenly, each {@link Loop} its own way. */
+    IDLE_BREATH(101, 2), IDLE_SWAY(103, 2), LISTENING_SWAY(105, 2), THINKING_SWAY(107, 2), SPEAKING_SWAY(109, 2),
+    SLEEPING_BREATH(111, 2), DOZING_BREATH(113, 2), DOZING_SWAY(115, 2);
 
     /** How far apart the rows of one constant are. */
     private static final int ROW = 100;

@@ -58,6 +58,7 @@ public final class SkinFrameSourceTest {
     /** Gliding left full screen, the roof trails to the right; docked, where the house stays put, it does not drag. */
     static void theGlideAsideDragsTheRoof() {
         LiveSkinState state = new LiveSkinState();
+        state.setPhase(Phase.SLEEPING); // Awake, its lean after the eyes would drag the roof as well.
         SkinFrameSource full = source(state, 4);
         SkinFrameSource docked = source(state, 4);
         full.frameAt(0, -0.6f, 0);
@@ -77,6 +78,7 @@ public final class SkinFrameSourceTest {
      */
     static void switchingLooksMidAsideMovesNothing() {
         LiveSkinState state = new LiveSkinState();
+        state.setPhase(Phase.SLEEPING); // Awake, its lean after the eyes would drag the roof as well.
         state.setResultPanelExpected(true);
         SkinFrameSource source = source(state, 5);
         long t = 0;

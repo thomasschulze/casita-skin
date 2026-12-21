@@ -59,8 +59,8 @@ changes for the classes under `src/io/github/thomasschulze/casita/animation/`.
    faster or heavier actions [2]. Robots and procedural characters that follow these rules are measurably easier to
    read [27][29].
 6. Casita already did several of these well before this work: staggered blend rates, the roof spring, the
-   asymmetric blink, the saccade-like glance, and the area-keeping hop. Its main gaps were the following; ADRs 0001 to 0005 closed
-   all but the periodic idle loops, as the [status table](#status-in-the-code) shows:
+   asymmetric blink, the saccade-like glance, and the area-keeping hop. Its main gaps were the following; most are closed since,
+   as the [status table](#status-in-the-code) shows:
    - Every blend *starts* at full speed, because `PoseSmoother` is first-order.
    - The somersault's crouch has let go before take-off, and the house never stretches in the air.
    - Several acts squash without keeping their area.
@@ -83,7 +83,7 @@ except where Lasseter's paper [2], which carried the principles into computer an
 | **Straight ahead and pose to pose** | Drawing frame by frame versus planning the key poses first and filling in between. Computer keyframing is pose to pose by nature [36]. | Acts are pose to pose: piecewise functions of `ms`. |
 | **Follow through and overlapping action** | Loose parts keep moving after the body stops and are pulled back. Parts move on different timings. Thomas and Johnston list the *moving hold* in this family [1 via 36]. | `RoofDrag` (an underdamped spring on the roof tip) and `PoseSmoother`'s staggered rates (eyes, then face, then body, then grey). Now `WowAct` and `PerkUp` overshoot with `Easing.backOut` (ADR 0004). |
 | **Slow in and slow out** | More frames near the extremes and fewer in the middle, so motion accelerates out of one pose and decelerates into the next [36]. Pixar shows it as Bézier curves replacing linear interpolation in the graph editor [7]. | `Easing.smooth` and `Easing.keyed` in the acts. Now `PoseSmoother` moves the lean and the sideways slide on a critically damped spring, so they ease out of the old pose too (ADR 0002); before, it eased into the new pose only (see §9, item 2). |
-| **Arcs** | Natural motion follows curved paths, not straight lines [36]. | Leans rotate around the floor, which makes arcs. Offsets driven by the same curve on x and y (`SneezeAct`) move in straight lines. |
+| **Arcs** | Natural motion follows curved paths, not straight lines [36]. | Leans rotate around the floor, which makes arcs. `SneezeAct` moves down 110 ms after it moves forward, so its path bows; one curve drove both before, in a straight line. |
 | **Secondary action** | A smaller action that supports the main one without competing with it [36]. | Thought bubbles, sparkles, steam and notes. The roof carries what hangs on it. |
 | **Timing** | The number of drawings, and so the time, an action takes. It defines weight, size and meaning: "Two objects, identical in size and shape, can appear to be two vastly different weights by manipulating timing alone" and "A giant ... moves more slowly" [2]. | Durations are constants in every act. `Hop` and `FlipAct` hold the landing squash about 40 ms (3.6.0). |
 | **Exaggeration** | Push the essence of an idea further so that it reads [36]. | Eye growth in `WowAct` (+50 %) and `PerkUp` (+15 %). |
@@ -166,8 +166,8 @@ application of all of the principles" [2].
   and the head-scratch example from a secondary page. Both are in *Improv* itself; Perlin 1995 does not mention
   blinking.
 - **Breathing at a living rate.** Resting adults breathe 12 to 20 times a minute (NIH StatPearls and OpenStax
-  nursing texts [34], secondary for this purpose). Casita's idle breath has a period of 3.2 s, 18.75 a minute
-  (computed here).
+  nursing texts [34], secondary for this purpose). Casita's idle breath has a period of about 3.5 s, 17 a minute,
+  each breath 3 to 4 s long (computed here; 3.2 s before).
 - **Blinking at a living rate.** People blink about 10 to 20 times a minute at rest; one optoelectronic study
   measured 19 a minute in women and 11 in men [33]. A review cites 10.5 to 32.5 a minute in conversation [12].
   Casita blinks every 2.5 to 6 s, one blink in about seven doubled. That is about 16 blinks a minute (computed here:
@@ -244,8 +244,8 @@ application of all of the principles" [2].
 | Blink rate | ~10–20/min at rest; 19 (women) and 11 (men) in one study; 10.5–32.5/min in conversation | [33], [12] | ≈ 16/min from the `Blinker` alone (computed here); 12–20/min with the dart blinks (`CasitaAnimatorTest`) |
 | Blink phases | close 70–215 ms (earlier reports), open ≈ 200–320 ms (voluntary blinks); close faster than open | [32], [10] | close 55 ms, open 105 ms |
 | Saccade duration | 20–30 ms + 2–2.7 ms/° (Eyes Alive); 37 ms + 2.7 ms/° (Baloh) | [13] reporting [11], [35] | 30 ms + 25 ms per reach, 30–80 ms; fixed 60 ms before 3.6.0 |
-| Eye-only vs. eye-head shift | ≈ 15–20° | [12] | the body does not follow the eyes |
-| Breathing | 12–20 breaths/min at rest | [34] | 18.75/min (3.2 s period) |
+| Eye-only vs. eye-head shift | ≈ 15–20° | [12] | calm, the body leans up to 1.5° after a long look past 60 % of the reach (ADR 0019) |
+| Breathing | 12–20 breaths/min at rest | [34] | ≈ 17/min (3.5 s period, each breath 3 to 4 s); 18.75/min (3.2 s) before |
 | Back-ease overshoot | 10.0 % at t ≈ 0.58 with s = 1.70158 | Penner [19]; peak computed here | `Easing.backOut` on the wow and the perk-up |
 | Critically damped lag | halflife / ln 2 behind a constant-speed target | Holden [20] | — |
 | Hitstop | short freeze on impact, capped; the shake starts large and decays | Sakurai [26], secondary | `Hop` and `FlipAct` hold the landing squash ≈ 40 ms |
@@ -279,7 +279,7 @@ version bump, and `/preview` to check the new pictures. `/preview compare` is ex
 This note was written against the code of version 3.5.1, and the observations of the code in the ranked items
 below describe it as it was then. The table says what has been built since, where it lives and which test holds it, as
 the code stands now; [../animation.md](../animation.md) maps every principle onto the code, and [../adr/](../adr/) records
-the decisions (ADRs 0001 to 0007). The same work also gave the house a bend along its spine and walls that bow on a
+the decisions (ADRs 0001 to 0007 and 0016 to 0019). The same work also gave the house a bend along its spine and walls that bow on a
 squash, which this ranking did not cover; [bending-body.md](bending-body.md) has that research.
 
 | # | Practice | Status | Where, and the test that holds it |
@@ -289,11 +289,11 @@ squash, which this ranking did not cover; [bending-body.md](bending-body.md) has
 | 3 | Overshoot and settle | Done | `Easing.backOut` (s = 1.70158, 10 % past at 58 % of the way) on `WowAct`'s eyes and stretch and `PerkUp`'s swing back to the listening lean; not in the smoother or the glide aside, and never through `mix` or `window`, which clamp it (ADR 0004); `EasingTest`, `WowActTest`, `PerkUpTest`. `ListeningGesture`'s lean, named in item 3, does not overshoot. |
 | 4 | Hold at impact | Done | `Hop` (still 450 ms in all) and `FlipAct` hold the landing squash about 40 ms; `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash`. `SkateRide` landings unchanged. |
 | 5 | Keep the volume when acts squash | Done | `squashOrStretch` in the sneeze, wow (stretch trimmed to 7 %), yawn (8 %), ponder (6 %), shooting star, the sad act (4 %) and `WeatherOverlay`'s flinch; the air shrink, the spins and the moonwalk's smaller house are size and turn, apart from the squash (ADRs 0003 and 0016); `ActAreaTest.everyActKeepsTheAreaAsItSquashes`, `WeatherOverlayTest.flinchesKeepTheArea`. |
-| 6 | Coherent noise on the idle loops | Not yet | Perlin's standing pose [8] and Improv's octave noise [9], read in full since, back it (§4). |
+| 6 | Coherent noise on the idle loops | Done | `Loop` shifts each round of a breath or a sway by up to 14 % of it and makes it up to 20 % shallower, on `Easing.smoothNoise`, in the idle, listening, thinking, speaking, sleeping and dozing gestures (ADR 0018); the idle breath went from 3.2 to about 3.5 s, so each stays within 3 to 4 s; `LoopTest`. Perlin's standing pose [8] and Improv's octave noise [9], read in full since, back it (§4). |
 | 7 | Saccades by distance, blinks with large shifts | Done | `Glance`: 30 ms + 25 ms per reach, so 30 to 80 ms; about half the darts over 1.2 reaches blink, laid over after the smoother through `Gesture.blinkOpenness` (ADR 0005), and `GestureBlink` plays each such 160 ms blink to its end across a change of phase; `GlanceTest.dartsTakeLongerTheFurtherTheyGo`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts` (12 to 20 a minute in all), `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart`. The darts show as they are set, past the eyes' easing (ADR 0017). |
-| 8 | Eyes lead, the body follows | Not yet | Perlin's gaze that outlasts the body (§5) argues for it on idle glances only. |
-| 9 | Curved paths | Not yet | |
-| 10 | Ballistic jump | Not yet | |
+| 8 | Eyes lead, the body follows | Done | `IdleGesture` leans up to 1.5° after a look past 60 % of the reach that rests for at least 1.8 s (`Glance.farX`), about 150 ms behind the eyes; `CasitaAnimatorTest.theBodyLeansAfterAFarLook`. On idle glances only, as Perlin's gaze that outlasts the body (§5) argues (ADR 0019). |
+| 9 | Curved paths | Done | `SneezeAct` moves down 110 ms after it moves forward, so its path bows by a fifth of its chord; `SneezeActTest.theSneezeThrowsTheHouseAlongAnArc`. |
+| 10 | Ballistic jump | Done | `Easing.arc`, 4u(1 − u), lifts `Hop`, `FlipAct`, the board tricks with their hops on and off, and the dance party's finale; eyes, mouths, bounces on the spot and the jolt of a hiccup keep `bump`; `JumpTest.everyJumpFallsAtOneRate`. |
 | 11 | Silhouette check of key poses | Partly | Only the figure-room check of the acts that leave the floor (the somersault and the board tricks), and a check that bending never takes an act or gesture out of the figure's room where it fits standing straight (`CasitaRendererTest.bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit`). |
 
 Two deeper changes that are not in this ranking are built too: the darts and the nod keep their own timing past the

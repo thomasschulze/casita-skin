@@ -41,6 +41,15 @@ public final class Easing {
         return (float) Math.sin(Math.PI * clamp01(progress));
     }
 
+    /**
+     * The height of a jump over {@code progress} 0 to 1: 0 at both ends, 1 at the top, on the parabola gravity gives. It
+     * leaves and lands at full speed and hangs longer at the top than {@link #bump}, which is for what eases, not flies.
+     */
+    static float arc(float progress) {
+        float t = clamp01(progress);
+        return 4 * t * (1 - t);
+    }
+
     /** The part of {@code value} after the decimal point, 0 to just under 1, also for negative values. */
     public static float fraction(float value) {
         return value - (float) Math.floor(value);
@@ -107,6 +116,15 @@ public final class Easing {
 
     /** As {@link #noise(int, Salt, int)}, with the {@code k}th number in one {@code row} of {@code salt}, counted from 0. */
     public static float noise(int n, Salt salt, int k, int row) { return hashed(n, salt.number(k, row)); }
+
+    /**
+     * The {@code k}th number of {@code salt} drifting with {@code position}: the {@link #noise(int, Salt, int)} of each
+     * whole number there, and a smooth way from one to the next between them. 0 to just under 1.
+     */
+    static float smoothNoise(float position, Salt salt, int k) {
+        int n = (int) Math.floor(position);
+        return mix(noise(n, salt, k), noise(n + 1, salt, k), smooth(position - n));
+    }
 
     private static float hashed(int n, int salt) {
         int h = n * 0x9E3779B1 + salt * 0x85EBCA77;

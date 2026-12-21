@@ -6,6 +6,7 @@ public final class EasingTest {
         backOutOvershootsByATenthAndSettlesOnTheTarget();
         backOutStartsAndEndsAtRest();
         keyedEasesFromKeyToKey();
+        smoothNoiseDriftsFromNumberToNumber();
         System.out.println("EasingTest passed");
     }
 
@@ -27,6 +28,17 @@ public final class EasingTest {
         assert Math.abs(Easing.keyed(at, values, 0.25f) - 1) < 1e-6f : "halfway between two keys, halfway between values";
         assert Easing.keyed(at, values, 0.1f) < 0.4f : "eases out of a key, not linearly";
         assert Easing.keyed(at, values, -1) == 0 && Easing.keyed(at, values, 2) == 1 : "held at the first and last key";
+    }
+
+    static void smoothNoiseDriftsFromNumberToNumber() {
+        for (int n = -3; n < 20; n++) {
+            float here = Easing.noise(n, Salt.IDLE_GLANCE, 1), next = Easing.noise(n + 1, Salt.IDLE_GLANCE, 1);
+            assert Easing.smoothNoise(n, Salt.IDLE_GLANCE, 1) == here : "the noise itself at " + n;
+            float halfway = Easing.smoothNoise(n + 0.5f, Salt.IDLE_GLANCE, 1);
+            assert Math.abs(halfway - (here + next) / 2) < 1e-6f : "halfway between them at " + n;
+            assert Math.abs(Easing.smoothNoise(n + 0.01f, Salt.IDLE_GLANCE, 1) - here) < 1e-3f : "leaves each at rest, at " + n;
+            assert Math.abs(Easing.smoothNoise(n - 0.01f, Salt.IDLE_GLANCE, 1) - here) < 1e-3f : "and comes to it at rest, at " + n;
+        }
     }
 
     static void backOutStartsAndEndsAtRest() {

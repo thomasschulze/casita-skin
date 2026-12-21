@@ -29,10 +29,10 @@ off the roof at rest still hangs just off it at any bend.
   Thinking: a 6° bend sway with 1° of tilt. Speaking: a 4° bend on the nod (2.9° since ADR 0017, which shows as much). Sleeping: −6° bend. Dozing: a 4° bend
   sway. Wow: a −12° bend on the gasp. Yawn: −8° bend. Sneeze: −9° bend breathing in and 14° in the snap. Ponder: an
   8° bend sway over 3.6 s with 2° of tilt, which replaces the thinking gesture's sway. Idle adds a 2.5° bend sway over
-  15.5 s.
+  about 15.5 s (uneven since ADR 0018).
 - The roof drag (`RoofDrag`) feeds on the bend as on the lean: a fast bend carries the tip sideways by (1 − cos θ) / θ
   of its height, and the tip trails that motion. A pull under 0.0005 house widths, a fifth of a drawn step, is ignored,
-  so the calm house's slow sway leaves the roof exactly in place.
+  so the calm house's slow sway leaves the roof exactly in place. Its lean after a far look (ADR 0019) does move it.
 - The bend rides the lean's spring in `PoseSmoother` (ADR 0002).
 - The shading's ends come from the bent outline whenever the house bends, measured once a frame. The light's direction
   in the body ignores the bend: the bend turns the top of the house, not the bulk of it.

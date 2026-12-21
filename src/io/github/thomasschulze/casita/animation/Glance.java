@@ -24,6 +24,11 @@ final class Glance {
     /** How close to straight ahead a look ahead is, as a share of the reach. */
     static final float AHEAD_SPREAD = 0.15f;
 
+    /** A look to the side farther than this, as a share of the reach, is far. */
+    static final float FAR_FROM = 0.6f;
+    /** The body follows a far look only if the eyes rest there for at least this many slots, so that it seldom moves. */
+    static final int FAR_SLOTS = 3;
+
     /** Which of the salt's numbers picks whether the eyes dart, whether they look ahead, where they look on the first axis, the next one on the second, and whether they blink. */
     private static final int DART = 0, AHEAD = 1, SPOT = 2, BLINK = 4;
 
@@ -42,6 +47,23 @@ final class Glance {
 
     /** How far the eyes look to the side at {@code seconds}, -reachX (left) to reachX (right). */
     float x(float seconds) { return at(seconds, 0); }
+
+    /**
+     * How much the body should follow the eyes at {@code seconds}, -1 (left) to 1 (right): 0 for a look that is not far
+     * or soon over, growing smoothly from {@link #FAR_FROM} on to the end of the reach for one that rests there.
+     */
+    float farX(float seconds) {
+        int dartAt = dartAt(seconds), fromAt = lastDartAtOrBefore(dartAt - 1);
+        float into = seconds - dartAt * SLOT_SECONDS;
+        return Easing.mix(far(fromAt), far(dartAt), Easing.smooth(into / dartSeconds(span(dartAt, fromAt))));
+    }
+
+    /** How far the look from the dart in {@code slot} on goes to the side for the body to follow it, -1 to 1. */
+    private float far(int slot) {
+        for (int next = 1; next < FAR_SLOTS; next++) if (darts(slot + next)) return 0;
+        float share = spot(slot, 0);
+        return Math.signum(share) * Easing.smooth((Math.abs(share) - FAR_FROM) / (1 - FAR_FROM));
+    }
 
     /** How far the eyes look up or down at {@code seconds}, -reachY (up) to reachY (down). */
     float y(float seconds) { return at(seconds, 1); }

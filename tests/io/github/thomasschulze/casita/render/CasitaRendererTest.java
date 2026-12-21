@@ -162,7 +162,8 @@ public final class CasitaRendererTest {
 
         Recorder music = new Recorder();
         renderer.draw(music, Pose.NEUTRAL.toBuilder().notes(1, 0.3f).build(), style, 0, 0, 10);
-        assert music.count("oval") == 2 + 3 && music.count("line") == 3 * 2 : "three notes, each a head, a stem and a flag";
+        assert music.count("oval") == 2 + 2 * 3 && music.count("line") == 2 * 3 * 2 : "three notes, each a head, a stem and a flag over their rim";
+        assert inColor(music, "oval", CasitaStyle.NOTE_RIM) + inColor(music, "oval", CasitaStyle.NOTE_COLOR) == 6 : "black in a grey rim, whatever the house's color: " + music.calls;
 
         Recorder love = new Recorder();
         renderer.draw(love, Pose.NEUTRAL.toBuilder().hearts(1, 0.3f).build(), style, 0, 0, 10);
@@ -564,19 +565,22 @@ public final class CasitaRendererTest {
         }
     }
 
-    /** On each side, the house in {@code pose} stays in the figure's room unless it already leaves it standing straight. */
+    /**
+     * On each side, the house in {@code pose} stays in the figure's room, within a rounding too small to see, unless it
+     * already leaves it standing straight.
+     */
     private static void fitsBentWhereItFitsStraight(String what, Pose pose) {
-        float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2 + 1e-4f, top = -CasitaGeometry.FIGURE_DROP - CasitaGeometry.FIGURE_HEIGHT / 2 - 1e-4f;
-        float bottom = top + CasitaGeometry.FIGURE_HEIGHT + 2e-4f;
+        float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, top = -CasitaGeometry.FIGURE_DROP - CasitaGeometry.FIGURE_HEIGHT / 2;
+        float bottom = top + CasitaGeometry.FIGURE_HEIGHT, unseen = 1e-4f;
         TurnedExtent curved = new TurnedExtent(), straight = new TurnedExtent();
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.of(0xFF112233);
         renderer.draw(curved, pose, style, 0, 0, 1);
         renderer.draw(straight, pose.toBuilder().bend(0).build(), style, 0, 0, 1);
-        assert curved.left >= -halfWidth || straight.left < -halfWidth : what + " left: " + curved.left;
-        assert curved.right <= halfWidth || straight.right > halfWidth : what + " right: " + curved.right;
-        assert curved.top >= top || straight.top < top : what + " top: " + curved.top;
-        assert curved.bottom <= bottom || straight.bottom > bottom : what + " bottom: " + curved.bottom;
+        assert curved.left >= -halfWidth - unseen || straight.left < -halfWidth : what + " left: " + curved.left;
+        assert curved.right <= halfWidth + unseen || straight.right > halfWidth : what + " right: " + curved.right;
+        assert curved.top >= top - unseen || straight.top < top : what + " top: " + curved.top;
+        assert curved.bottom <= bottom + unseen || straight.bottom > bottom : what + " bottom: " + curved.bottom;
     }
 
     static void fitsTheFigureInsideThePadding() {

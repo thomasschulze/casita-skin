@@ -30,7 +30,7 @@ final class OllieAct implements Act {
         float air = RIDE.air(ms);
         boolean flying = SkateRide.flying(air);
         // Board and house leap together, so the deck stays right under the house's floor.
-        float leap = flying ? POP * Easing.bump(air) : 0;
+        float leap = POP * Easing.arc(air);
         float boardTilt = flying ? -NOSE_UP * Easing.bump(air / 0.55f) + NOSE_DIP * Easing.bump((air - 0.45f) / 0.45f) : 0;
         // Its feet stay flat on the deck: the house tips with the board.
         RIDE.carry(ms, pose, leap, boardTilt);
@@ -44,9 +44,9 @@ final class OllieAct implements Act {
         pose.eyeSmile(Math.max(pose.eyeSmile(), Math.max(0.5f * cruising, 0.6f * proud)));
         pose.eyeOpenness(Easing.mix(pose.eyeOpenness(), 1, Math.max(focused, proud)));
         if (flying) {
-            float high = Easing.bump(air);
-            pose.eyeSize(pose.eyeSize() * (1 + 0.25f * high)).eyeSmile(0)
-                    .mouth(MouthShape.OPEN).mouthOpenness(0.3f + 0.3f * high).mouthWidth(0.6f);
+            float thrill = Easing.bump(air);
+            pose.eyeSize(pose.eyeSize() * (1 + 0.25f * thrill)).eyeSmile(0)
+                    .mouth(MouthShape.OPEN).mouthOpenness(0.3f + 0.3f * thrill).mouthWidth(0.6f);
         } else if (proud > 0.05f) {
             pose.mouth(MouthShape.SMILE);
         }

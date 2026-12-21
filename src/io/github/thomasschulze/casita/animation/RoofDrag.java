@@ -31,7 +31,7 @@ final class RoofDrag {
     private static final float TIP_HEIGHT = 2 * Pose.MIDDLE_ABOVE_FLOOR;
     /**
      * A pull smaller than this, in house widths, is no pull: the calm house's slow bend sway and other motions too
-     * slow to show leave the roof exactly in place. It is a fifth of the steps the drawn tip moves in.
+     * slow to show leave the roof exactly in place; its lean after a far look does not. It is a fifth of the steps the drawn tip moves in.
      */
     static final float UNSEEN_PULL = 0.0005f;
     /** Below this the tip is at rest, so the exact resting shape comes back. */

@@ -71,7 +71,6 @@ final class Hop {
 
     /** How high the house is in the air at {@code p} of the way through, in house widths. */
     private static float lift(float p) {
-        if (p < TAKE_OFF || p >= TOUCH_DOWN) return 0;
-        return 0.14f * Easing.bump((p - TAKE_OFF) / (TOUCH_DOWN - TAKE_OFF));
+        return 0.14f * Easing.arc((p - TAKE_OFF) / (TOUCH_DOWN - TAKE_OFF));
     }
 }
