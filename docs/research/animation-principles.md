@@ -59,8 +59,8 @@ changes for the classes under `src/io/github/thomasschulze/casita/animation/`.
    faster or heavier actions [2]. Robots and procedural characters that follow these rules are measurably easier to
    read [27][29].
 6. Casita already did several of these well before this work: staggered blend rates, the roof spring, the
-   asymmetric blink, the saccade-like glance, and the area-keeping hop. Its main gaps were the following; ADRs 0001 to 0005 closed
-   all but the periodic idle loops, as the [status table](#status-in-the-code) shows:
+   asymmetric blink, the saccade-like glance, and the area-keeping hop. Its main gaps were the following; most are closed since,
+   as the [status table](#status-in-the-code) shows:
    - Every blend *starts* at full speed, because `PoseSmoother` is first-order.
    - The somersault's crouch has let go before take-off, and the house never stretches in the air.
    - Several acts squash without keeping their area.
@@ -289,7 +289,7 @@ squash, which this ranking did not cover; [bending-body.md](bending-body.md) has
 | 3 | Overshoot and settle | Done | `Easing.backOut` (s = 1.70158, 10 % past at 58 % of the way) on `WowAct`'s eyes and stretch and `PerkUp`'s swing back to the listening lean; not in the smoother or the glide aside, and never through `mix` or `window`, which clamp it (ADR 0004); `EasingTest`, `WowActTest`, `PerkUpTest`. `ListeningGesture`'s lean, named in item 3, does not overshoot. |
 | 4 | Hold at impact | Done | `Hop` (still 450 ms in all) and `FlipAct` hold the landing squash about 40 ms; `HopTest.holdsTheLandingSquashForAFewFrames`, `FlipActTest.holdsTheLandingSquash`. `SkateRide` landings unchanged. |
 | 5 | Keep the volume when acts squash | Done | `squashOrStretch` in the sneeze, wow (stretch trimmed to 7 %), yawn (8 %), ponder (6 %), shooting star, the sad act (4 %) and `WeatherOverlay`'s flinch; the air shrink, the spins and the moonwalk's smaller house are size and turn, apart from the squash (ADRs 0003 and 0016); `ActAreaTest.everyActKeepsTheAreaAsItSquashes`, `WeatherOverlayTest.flinchesKeepTheArea`. |
-| 6 | Coherent noise on the idle loops | Not yet | Perlin's standing pose [8] and Improv's octave noise [9], read in full since, back it (§4). |
+| 6 | Coherent noise on the idle loops | Done | `Loop` shifts each round of a breath or a sway by up to 14 % of it and makes it up to 20 % shallower, on `Easing.smoothNoise`, in the idle, listening, thinking, speaking, sleeping and dozing gestures; the idle breath went from 3.2 to about 3.5 s, so each stays within 3 to 4 s; `LoopTest`. Perlin's standing pose [8] and Improv's octave noise [9], read in full since, back it (§4). |
 | 7 | Saccades by distance, blinks with large shifts | Done | `Glance`: 30 ms + 25 ms per reach, so 30 to 80 ms; about half the darts over 1.2 reaches blink, laid over after the smoother through `Gesture.blinkOpenness` (ADR 0005), and `GestureBlink` plays each such 160 ms blink to its end across a change of phase; `GlanceTest.dartsTakeLongerTheFurtherTheyGo`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts` (12 to 20 a minute in all), `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart`. The darts show as they are set, past the eyes' easing (ADR 0017). |
 | 8 | Eyes lead, the body follows | Not yet | Perlin's gaze that outlasts the body (§5) argues for it on idle glances only. |
 | 9 | Curved paths | Done | `SneezeAct` moves down 110 ms after it moves forward, so its path bows by a fifth of its chord; `SneezeActTest.theSneezeThrowsTheHouseAlongAnArc`. |

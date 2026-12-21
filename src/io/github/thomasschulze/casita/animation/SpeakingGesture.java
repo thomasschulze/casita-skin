@@ -6,8 +6,10 @@ package io.github.thomasschulze.casita.animation;
  * a little with the voice. The animator lays the nods on emphasis over it (see {@link Nod}).
  */
 final class SpeakingGesture implements Gesture {
+    static final Loop SWAY = new Loop(2, Salt.SPEAKING_SWAY);
+
     @Override public void shape(Moment m, Pose.Builder out) {
-        float sway = Easing.wave(m.seconds, 2.0f);
+        float sway = SWAY.at(m.seconds);
         float bounce = 0.03f * m.speech;
         float roundness = 0.5f + 0.5f * Easing.wave(m.seconds, 0.53f);
         out.tilt(2.5f * sway)

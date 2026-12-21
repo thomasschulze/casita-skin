@@ -8,10 +8,11 @@ package io.github.thomasschulze.casita.animation;
 final class DozingGesture implements Gesture {
     /** Half the drawing's resting eye height: open, but sleepy. */
     static final float EYE_SLIT = 0.5f;
+    static final Loop BREATH = new Loop(4, Salt.DOZING_BREATH), SWAY = new Loop(9, Salt.DOZING_SWAY);
 
     @Override public void shape(Moment m, Pose.Builder out) {
-        float breath = Easing.wave(m.seconds, 4f);
-        float sway = Easing.wave(m.seconds, 9f);
+        float breath = BREATH.at(m.seconds);
+        float sway = SWAY.at(m.seconds);
         out.tilt(0.5f * sway)
                 .bend(4 * sway)
                 .scale(1 - 0.01f * breath, 1.02f + 0.02f * breath)

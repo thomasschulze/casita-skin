@@ -55,8 +55,8 @@ public class RoofDragTest {
     static void aSwayTooSlowToShowLeavesTheRoofExact() {
         RoofDrag drag = new RoofDrag();
         Pose.Builder pose = new Pose.Builder();
-        for (long ms = 0; ms < 20_000; ms += FRAME_MS) {
-            float sway = Easing.wave(ms / 1000f, 15.5345f);
+        for (long ms = 0; ms < 600_000; ms += FRAME_MS) {
+            float sway = IdleGesture.SWAY.at(ms / 1000f);
             drag.apply(ms, pose.reset().bend(2.5f * sway).tilt(0.5f * sway));
             assert pose.roofDragX() == 0 && pose.roofDragY() == 0 : "still at " + ms + ": " + pose.roofDragX();
         }

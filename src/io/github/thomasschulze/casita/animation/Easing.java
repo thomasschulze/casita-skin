@@ -117,6 +117,15 @@ public final class Easing {
     /** As {@link #noise(int, Salt, int)}, with the {@code k}th number in one {@code row} of {@code salt}, counted from 0. */
     public static float noise(int n, Salt salt, int k, int row) { return hashed(n, salt.number(k, row)); }
 
+    /**
+     * The {@code k}th number of {@code salt} drifting with {@code position}: the {@link #noise(int, Salt, int)} of each
+     * whole number there, and a smooth way from one to the next between them. 0 to just under 1.
+     */
+    static float smoothNoise(float position, Salt salt, int k) {
+        int n = (int) Math.floor(position);
+        return mix(noise(n, salt, k), noise(n + 1, salt, k), smooth(position - n));
+    }
+
     private static float hashed(int n, int salt) {
         int h = n * 0x9E3779B1 + salt * 0x85EBCA77;
         h ^= h >>> 16;
