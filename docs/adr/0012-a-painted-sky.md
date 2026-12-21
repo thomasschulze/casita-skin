@@ -53,7 +53,7 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
   frame. The sun's disc and its glow on the horizon still follow the exact sun, since a disc moving in steps would jump
   about 2 px near the horizon.
 - On a portrait screen the deck's path is stretched up to about twice as tall. The hardware renderer of Android 7
-  rasterizes paths into textures, so its edge may soften there. It has not yet been seen on a device.
+  rasterizes paths into textures, so its edge may soften there. It has since been tested on a device.
 - The preview draws a sheet of every weather in landscape at sunset and dusk, and in portrait by day, at sunset and at
   night (`screensaver-weather-hours.png`).
 
