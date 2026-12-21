@@ -66,8 +66,10 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   each setting's `description` at most 400. `tools/test_casita_manifest.py` checks them.
 - **Terms come from `GLOSSARY.md`.** Read it before naming a class, a setting or a behaviour, or writing a text, and
   avoid the words it lists under _Avoid_. Older code still says `Trick` for an act and "rest" for a pause.
-- **Docs describe behaviour in numbers.** The spec pages and the manifest state durations, defaults and the lists
-  of acts and weathers. Update them with every behaviour change, then have the `docs-sync-reviewer` agent check them.
+- **Docs describe behaviour in numbers.** The spec pages and the manifest state durations, defaults and the list of
+  weathers. Update them with every behaviour change, then have the `docs-sync-reviewer` agent check them.
+- **`Trick` is the one list of acts.** The manifest's switches and the acts table in `docs/screensaver.md` follow it,
+  which `tools/test_casita_manifest.py` checks, and no other text lists them all (ADR 0023).
 - **README.md stays short.** Details and numbers go to the page in `docs/` that covers them, and the README links there.
 - **Decisions and research.** A design decision gets an ADR, `docs/adr/NNNN-<decision>.md`: the context, then
   `## Consequences` and `## Considered options`. Research notes go in `docs/research/`, with every claim citing its
