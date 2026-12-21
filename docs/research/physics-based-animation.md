@@ -7,8 +7,9 @@ Casita](#implications-for-casita), ranks concrete, testable changes for
 
 **Status.** The code builds item 4 of the implications: a landing's wobble starts at the touchdown. It keeps the existing
 `Easing.settle` rather than adding the `Easing.ring` proposed there, as the preview showed the landing squash still
-reading as an impact, and `LandingWobbleTest` holds it. The other items are not built. The rest of the note stays as
-written, a record of the research.
+reading as an impact, and `LandingWobbleTest` holds it. Items 1 and 2 are built too: `Spring` is the one exact spring,
+which `PoseSmoother`, the body's trail (`BodyTrail`, ADR 0020) and what is left of `RoofDrag`, now `RoofDip`, share, and
+`SpringTest` holds it. Items 3 and 5 are not built. The rest of the note stays as written, a record of the research.
 
 This note builds on [animation-principles.md](animation-principles.md) [E] (springs in §6) and
 [bending-body.md](bending-body.md) [B] (the follow-through spring, its item 2) and does not repeat them.

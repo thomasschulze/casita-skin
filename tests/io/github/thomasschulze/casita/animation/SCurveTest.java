@@ -94,4 +94,9 @@ public final class SCurveTest {
     static float turnAt(Pose pose, float share) {
         return pose.tilt() + share * (pose.bend() + pose.counterBend() * (1 - share));
     }
+
+    /** The furthest the body has turned to either side, at its middle or its top, in degrees. */
+    static float furthestTurn(Pose pose) {
+        return Math.max(Math.abs(turnAt(pose, 0.5f)), Math.abs(turnAt(pose, 1)));
+    }
 }

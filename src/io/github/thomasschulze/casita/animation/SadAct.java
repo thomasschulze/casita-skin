@@ -2,8 +2,8 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * Sad about the rain: frowns, sags a little, looks down with small, tired eyes and sheds one tear. Plays only in weather
- * that makes the house sad.
+ * Sad about the rain: frowns, sags a little and droops to one side, looks down with small, tired eyes and sheds one tear
+ * down that side. Plays only in weather that makes the house sad.
  */
 final class SadAct implements Act {
     static final long DURATION_MS = 7000;
@@ -24,6 +24,7 @@ final class SadAct implements Act {
         float down = 0.8f * sadness;
         pose.look(Easing.mix(pose.lookX(), 0.4f * pose.lookX(), down), Easing.mix(pose.lookY(), 0.85f, down));
         pose.squashOrStretch(-0.04f * sadness);
+        pose.bend(pose.bend() - 8 * sadness);
         long intoTear = ms - TEAR_AT_MS;
         if (intoTear >= 0 && intoTear < TEAR_MS) pose.tear(1, intoTear / (float) TEAR_MS);
     }

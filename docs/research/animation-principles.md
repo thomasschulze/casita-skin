@@ -79,9 +79,9 @@ except where Lasseter's paper [2], which carried the principles into computer an
 | --- | --- | --- |
 | **Squash and stretch** | The shape deforms to show weight and flexibility, and its volume stays constant however far it squashes or stretches [2]. It also tells what the material is: rigid or soft [2]. Pixar teaches it as the first animation-variable exercise on the bouncing ball [7]. | `Pose.Builder.squashOrStretch` keeps the area. Now every act and the flinch at lightning squash through it, and a smaller or turned house is set apart from the squash (ADRs 0003 and 0016); before, several acts used the plain `stretch` (see §9, item 5). |
 | **Anticipation** | A preparatory move, usually opposite to the action, that "catch[es] the audience's eye, to prepare them for the next movement". Without it "many actions are abrupt, stiff and unnatural" [2]. "The amount of anticipation used considerably affects the speed of the action which follows it", and "in a slow action the anticipation is often minimized" [2]. Anticipation can also emphasize heavy weight, as in a deep bend before lifting something heavy [2]. | `Hop`: 90 ms crouch. `Nod` lifts before it dips. `SneezeAct`: a 1.5 s inhale before a snap of about 120 ms. `WowAct` dips forward before jerking back. `FlipAct` holds its crouch until take-off (3.6.0). |
-| **Staging** | Present one idea so that it is unmistakably clear. Animators test a pose by its silhouette, because a pose that reads in solid black reads at any size [37]. | Gestures lean, squash and move the eyes. The acts that leave the floor are checked to stay inside the figure's room; legibility at small sizes (the docked card) has not been checked. |
+| **Staging** | Present one idea so that it is unmistakably clear. Animators test a pose by its silhouette, because a pose that reads in solid black reads at any size [37]. | Gestures lean, squash and move the eyes. The acts that leave the floor are checked to stay inside the figure's room; each act's key pose must change the outline by a lean, a squash or a shift that still reads at the docked card's size (see §9, item 11). |
 | **Straight ahead and pose to pose** | Drawing frame by frame versus planning the key poses first and filling in between. Computer keyframing is pose to pose by nature [36]. | Acts are pose to pose: piecewise functions of `ms`. |
-| **Follow through and overlapping action** | Loose parts keep moving after the body stops and are pulled back. Parts move on different timings. Thomas and Johnston list the *moving hold* in this family [1 via 36]. | `RoofDrag` (an underdamped spring on the roof tip) and `PoseSmoother`'s staggered rates (eyes, then face, then body, then grey). Now `WowAct` and `PerkUp` overshoot with `Easing.backOut` (ADR 0004). |
+| **Follow through and overlapping action** | Loose parts keep moving after the body stops and are pulled back. Parts move on different timings. Thomas and Johnston list the *moving hold* in this family [1 via 36]. | `BodyTrail` (two springs that bend the body back against fast motion, ADR 0020), `RoofDip` (a spring on the roof tip) and `PoseSmoother`'s staggered rates (eyes, then face, then body, then grey). Now `WowAct` and `PerkUp` overshoot with `Easing.backOut` (ADR 0004). |
 | **Slow in and slow out** | More frames near the extremes and fewer in the middle, so motion accelerates out of one pose and decelerates into the next [36]. Pixar shows it as Bézier curves replacing linear interpolation in the graph editor [7]. | `Easing.smooth` and `Easing.keyed` in the acts. Now `PoseSmoother` moves the lean and the sideways slide on a critically damped spring, so they ease out of the old pose too (ADR 0002); before, it eased into the new pose only (see §9, item 2). |
 | **Arcs** | Natural motion follows curved paths, not straight lines [36]. | Leans rotate around the floor, which makes arcs. `SneezeAct` moves down 110 ms after it moves forward, so its path bows; one curve drove both before, in a straight line. |
 | **Secondary action** | A smaller action that supports the main one without competing with it [36]. | Thought bubbles, sparkles, steam and notes. The roof carries what hangs on it. |
@@ -224,7 +224,7 @@ application of all of the principles" [2].
   They step with a constant 0.01 s [18, §5–6]. *Corrected (full text):* the note said "faster than earlier methods";
   the comparison is with that one predecessor. Jain et al. drive simulated
   cloth and particles from hand-drawn animation [17]. Both treat secondary motion as a layer driven by the main
-  performance, which is what Casita's `RoofDrag` does.
+  performance, which is what Casita's `BodyTrail` and `RoofDip` do (at the time of this research one class, `RoofDrag`).
 - **Filters that add anticipation and follow-through.** The Cartoon Animation Filter subtracts a smoothed (inverted
   Laplacian-of-Gaussian) copy of a motion signal from itself, like an unsharp mask. This adds anticipation before and
   follow-through after a movement, and applied to an outline with time shifts it adds squash and stretch. Its
@@ -261,7 +261,7 @@ anticipation to the speed and weight of the action instead [2]. Casita's wake-up
 | Smoothstep / cubic ease in-out | slow in and slow out between two keys | Pixar's Bézier timing curves [7]; Penner's equations [19] |
 | Back and elastic eases | anticipation (`easeInBack` dips below 0 first) and overshoot (`easeOutBack`) | Penner [19], read in full |
 | Critically damped spring | slow in *and* slow out toward a moving target, frame-rate independent | Holden [20], Chou [21], Lowe [22] |
-| Underdamped spring | follow-through and settle, secondary motion | [15][18][20][21]; Casita's `RoofDrag` |
+| Underdamped spring | follow-through and settle, secondary motion | [15][18][20][21]; Casita's `BodyTrail` and `RoofDip` |
 | Coherent noise on parameters | breathing, sway and gaze that never repeat exactly | Perlin [8][9] |
 | Event-driven decaying shake | impact, flinch | Eiserloh's trauma model [25]; Casita's `Easing.settle` |
 | Additive layers | idle + gesture + act + blink + hop + roof drag, each laid over the last | Improv [9], iCat [28], Disney's robot [30]; Casita's `CasitaAnimator.poseInto` |
@@ -279,7 +279,7 @@ version bump, and `/preview` to check the new pictures. `/preview compare` is ex
 This note was written against the code of version 3.5.1, and the observations of the code in the ranked items
 below describe it as it was then. The table says what has been built since, where it lives and which test holds it, as
 the code stands now; [../animation.md](../animation.md) maps every principle onto the code, and [../adr/](../adr/) records
-the decisions (ADRs 0001 to 0007 and 0016 to 0019). The same work also gave the house a bend along its spine and walls that bow on a
+the decisions (ADRs 0001 to 0007 and 0016 to 0021). The same work also gave the house a bend along its spine and walls that bow on a
 squash, which this ranking did not cover; [bending-body.md](bending-body.md) has that research.
 
 | # | Practice | Status | Where, and the test that holds it |
@@ -294,7 +294,7 @@ squash, which this ranking did not cover; [bending-body.md](bending-body.md) has
 | 8 | Eyes lead, the body follows | Done | `IdleGesture` leans up to 1.5° after a look past 60 % of the reach that rests for at least 1.8 s (`Glance.farX`), about 150 ms behind the eyes; `CasitaAnimatorTest.theBodyLeansAfterAFarLook`. On idle glances only, as Perlin's gaze that outlasts the body (§5) argues (ADR 0019). |
 | 9 | Curved paths | Done | `SneezeAct` moves down 110 ms after it moves forward, so its path bows by a fifth of its chord; `SneezeActTest.theSneezeThrowsTheHouseAlongAnArc`. |
 | 10 | Ballistic jump | Done | `Easing.arc`, 4u(1 − u), lifts `Hop`, `FlipAct`, the board tricks with their hops on and off, and the dance party's finale; eyes, mouths, bounces on the spot and the jolt of a hiccup keep `bump`; `JumpTest.everyJumpFallsAtOneRate`. |
-| 11 | Silhouette check of key poses | Partly | Only the figure-room check of the acts that leave the floor (the somersault and the board tricks), and a check that bending never takes an act or gesture out of the figure's room where it fits standing straight (`CasitaRendererTest.bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit`). |
+| 11 | Silhouette check of key poses | Done | `SilhouetteTest` lists the key moment of every act and holds each to the thresholds of item 11, a bend counting as a lean; an act that is not listed fails. The shooting star and the sad act missed them and got a stronger pose: the body leans 3° and bends 7° after the star, 10° at the roof's tip, and droops 8° when sad. The figure's room is checked for the acts that leave the floor (the somersault, the board tricks and the moonwalk), and bending never takes an act or gesture out of it where it fits standing straight (`CasitaRendererTest.bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit`). |
 
 Two deeper changes that are not in this ranking are built too: the darts and the nod keep their own timing past the
 smoother (ADR 0017), and `Pose` has a size and a turn apart from the squash, so `ActAreaTest` needs no list of exceptions

@@ -18,6 +18,8 @@ Take it from the request, ask the user for what is missing, and state it in one 
 - **Names.** English enum constant and class (`OLLIE`, `OllieAct`), settings key `act<Name>` (`actOllie`), title for the
   manifest and README (`Ollie`, `Ponder`, `Wow`).
 - **Beats.** What happens when, in milliseconds, and the total duration. Most acts run 3 to 11 seconds.
+- **Key pose.** The one moment that tells the act's story, and what changes the house's outline there: a lean or bend of
+  at least 5°, a squash or stretch of 8 %, or a shift of 0.05 house widths. Eyes and accents alone do not count.
 - **Drawing.** Usually the existing levers, the setters of `Pose.Builder`, suffice. If the act needs a new accent or
   prop, read [NEW-DRAWING.md](NEW-DRAWING.md) now.
 - **Night.** Does it play during the night rest (quiet acts only), and does it need the night sky? Usually neither.
@@ -25,7 +27,7 @@ Take it from the request, ask the user for what is missing, and state it in one 
   mood (`Weather.mood()`), and never without a weather entity.
 - **Music.** Its `MusicRole`: not a dance (the default), a dance, or a dance only to music.
 
-Done when every beat has a time and all six points are stated.
+Done when every beat has a time and all seven points are stated.
 
 ## 2. Tests – `tests/io/github/thomasschulze/casita/animation/ShowAnimatorTest.java`
 
@@ -36,10 +38,11 @@ Done when every beat has a time and all six points are stated.
 - Assert every beat of the design, with messages that say what should happen, and finish with the settings key, the
   music role and the night flags.
 - `everyActStartsAndEndsAtRest` covers the new act by itself.
+- Add the key pose's moment to `KEY_MOMENTS` in `SilhouetteTest.java`; it fails for an act that is not listed.
 - Hand-written lists that name acts: a dance joins the one in `dancePartyDancesEveryMoveOfItsRoutine`; an act for the
   night rest joins the ones in `ShowScheduleTest.java`; an act with a mood joins `moodActsPlayOnlyInTheirWeather` there and
   the weather check in `theStagePlaysAnyActOnItsOwn`; an act with a prop or legs joins the one in
-  `skateboardActsStayInsideTheFigure` (`tests/.../render/CasitaRendererTest.java`).
+  `actsThatLeaveTheFloorStayInsideTheFigure` (`tests/.../render/CasitaRendererTest.java`).
 - Raise the act count in `test_every_act_is_a_switch_that_starts_on` (`tools/test_casita_manifest.py`) by one.
 
 The tests are red, as they do not compile, until step 4.

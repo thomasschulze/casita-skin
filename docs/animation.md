@@ -39,7 +39,7 @@ checked, are in [research/animation-principles.md](research/animation-principles
 | Eyes lead, the body follows | calm, a look past 60 % of the reach to one side that rests there for at least 1.8 s draws a lean of up to 1.5° after it, about four times a minute, about 150 ms behind the eyes, but not while an act plays (`Glance.farX`, ADR 0019) | `CasitaAnimatorTest.theBodyLeansAfterAFarLook`, `ShowAnimatorTest.anActTakesNoLeanFromTheIdleGaze`, `GlanceTest.onlyAFarLookThatRestsCountsAsFar` |
 | Follow-through: overshoot and settle | `Easing.backOut` (10 % past at 58 % of the way) on the wow's eyes and the perk-up's swing back; `Easing.settle` for the shake after a sneeze, a yawn and the wow, and for the wobble from the touchdown on after the somersault and the board tricks (ADR 0004); the body bending back against fast motion by up to about 4°, its lower half later than its upper, so it passes through an S and past its pose once, still within 0.4 s (ADR 0020); the roof's dip on a hard stop | `EasingTest`, `LandingWobbleTest`, `WowActTest`, `PerkUpTest`, `BodyTrailTest`, `RoofDipTest` |
 | Overlapping action | `PoseSmoother`'s staggered rates: eyes 90 % in about 0.09 s, face 0.13 s, body 0.19 s, grey 0.36 s | `PoseSmootherTest.theEyesLeadTheBodyFollowsAndTheGreySettlesLast` |
-| Staging and silhouette | each act's key pose changes the outline: a lean, a bend, a squash, an offset; the somersault turns near the top of its jump, up to 16 % smaller while it is turned, and lands upright, inside the figure's room | `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault and board tricks), `bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit` |
+| Staging and silhouette | each act's key pose changes the outline enough to read filled in black at the docked card's size: a lean or bend of at least 5°, a squash or stretch of 8 % or a shift of 0.05 house widths. The body leans 3° and bends 7° after the shooting star, 10° at the roof's tip, about 0.15 s behind the eyes, and droops 8° when sad; the somersault turns near the top of its jump, up to 16 % smaller while it is turned, and lands upright, inside the figure's room | `SilhouetteTest`, `ShowAnimatorTest.theBodyBendsAfterTheShootingStar`, `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` (somersault, board tricks and moonwalk), `bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit` |
 | Eyes: saccades | `Glance` rests 0.6 to 3 s, then darts in 30 ms for a small step, up to 80 ms from one side to the other, and shows just so (ADR 0017) | `GlanceTest.restsThenDarts`, `GlanceTest.dartsTakeLongerTheFurtherTheyGo`, `CasitaAnimatorTest.theDartsShowExactlyAsTheyAreSet`, `CasitaAnimatorTest.theGazeNeverJumpsAtAChangeOfPhase` |
 | Eyes: blinks | `Blinker` shuts in 55 ms and opens in 105 ms every 2.5 to 6 s; `Glance` adds a blink to about half its large darts, for 12 to 20 a minute in all | `BlinkerTest`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts`, `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart` |
 | The moving hold | breath, sway and the wandering eyes keep every gesture alive at rest; each breath and sway is a `Loop`, whose rounds last up to 14 % more or less and go up to 20 % less far, so none repeats exactly (ADR 0018) | `LoopTest`, `CasitaAnimatorTest.breathesSmoothlyAfterWeeks` |
@@ -79,9 +79,10 @@ moves or lights against the house (ADR 0012).
 - **Keep it a function of the clock.** State goes into an animator (ADR 0001).
 - **Check the figure's room** for anything that turns or leaves the floor; add the act to
   `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure`.
+- **Make the key pose read in silhouette**, and put its moment into `SilhouetteTest.KEY_MOMENTS`; the test fails until it
+  is there.
 - **Look at it** with `/preview`, and state the new numbers in README.md.
 
-## Not done yet
+## Left out on purpose
 
-The principles research ranks one more practice that is not in the code: a silhouette check of every act's key poses. The
-bending-body research also ranks smears on fast motion; they were dropped once the body trailed its motion (ADR 0020).
+The bending-body research also ranks smears on fast motion. They were dropped once the body trailed its motion (ADR 0020).
