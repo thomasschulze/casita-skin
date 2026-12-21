@@ -83,6 +83,10 @@ public final class CasitaRendererTest {
         drawsTheLegs();
         bodyFramePlacesPointsWhereItDrawsThem();
         theFaceRidesTheBend();
+        lashesAreThreeStrokesPerEyeAndOnlyThereWhenGrown();
+        theLashesTurnWithTheirLid();
+        theLashesNeverJumpAsTheLidFalls();
+        theLashesStayOnTheHouseClearOfTheMouth();
         theThoughtsStayClearOfTheBentRoof();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
@@ -446,6 +450,97 @@ public final class CasitaRendererTest {
         assert axis.x(CasitaGeometry.EYE_X, CasitaGeometry.EYE_Y) > CasitaGeometry.EYE_X + 0.01f : "the bend carries the face over";
     }
 
+    static void lashesAreThreeStrokesPerEyeAndOnlyThereWhenGrown() {
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
+        for (Pose bare : new Pose[] {Pose.NEUTRAL, Pose.NEUTRAL.toBuilder().eyeOpenness(0).build(), Pose.NEUTRAL.toBuilder().eyeSmile(1).build()}) {
+            Recorder without = new Recorder(), with = new Recorder();
+            new CasitaRenderer().draw(without, bare, style, 0, 0, 1);
+            new CasitaRenderer().draw(with, bare.toBuilder().lashes(1).build(), style, 0, 0, 1);
+            assert without.count("line") == 0 : "no lashes on its everyday face: " + without.calls;
+            assert inColor(with, "line", CasitaStyle.FEATURE_COLOR) == 6 : "three on each eye, in the eyes' color: " + with.calls;
+            with.calls.removeIf(call -> call.startsWith("line"));
+            assert with.calls.equals(without.calls) : "and nothing else changes: " + with.calls;
+        }
+        float half = length(lashes(Pose.NEUTRAL.toBuilder().lashes(0.5f).build()).get(0));
+        assert Math.abs(half - length(lashes(Pose.NEUTRAL.toBuilder().lashes(1).build()).get(0)) / 2) < 1e-4f : "they grow: " + half;
+    }
+
+    /** Up on an open eye, level half way, hanging down on a shut one, always away from the nose and alike on both eyes. */
+    static void theLashesTurnWithTheirLid() {
+        Pose.Builder pose = Pose.NEUTRAL.toBuilder().lashes(1);
+        List<float[]> open = lashes(pose.build()), level = lashes(pose.eyeOpenness(0.5f).build()), shut = lashes(pose.eyeOpenness(0).build());
+        for (int i = 0; i < 6; i++) {
+            assert rise(open.get(i)) > 19 && rise(open.get(i)) < 80 : "up when open: " + rise(open.get(i));
+            assert Math.abs(rise(level.get(i))) < 10 : "level half way: " + rise(level.get(i));
+            assert rise(shut.get(i)) < -19 && rise(shut.get(i)) > -85 : "down when shut: " + rise(shut.get(i));
+        }
+        for (List<float[]> lashes : java.util.Arrays.asList(open, level, shut)) {
+            for (int i = 0; i < 3; i++) {
+                float[] left = lashes.get(i), right = lashes.get(i + 3);
+                assert right[2] > right[0] && right[0] >= CasitaGeometry.EYE_X : "outward from the outer half of the eye: " + right[0] + " to " + right[2];
+                for (int end = 0; end < 4; end++) {
+                    assert Math.abs(left[end] - (end % 2 == 0 ? -right[end] : right[end])) < 1e-5f : "both eyes alike";
+                }
+            }
+        }
+        List<float[]> wink = lashes(Pose.NEUTRAL.toBuilder().lashes(1).wink(1).build());
+        for (int i = 0; i < 6; i++) {
+            assert java.util.Arrays.equals(wink.get(i), (i < 3 ? open : shut).get(i)) : "a wink takes only the right eye's lashes down";
+        }
+    }
+
+    /** The eye turns from an oval into a line on its way down; its lashes glide on. */
+    static void theLashesNeverJumpAsTheLidFalls() {
+        for (float size : new float[] {1, 1.45f}) {
+            List<float[]> before = null;
+            for (int step = 0; step <= 1000; step++) {
+                List<float[]> now = lashes(Pose.NEUTRAL.toBuilder().lashes(1).eyeSize(size).eyeOpenness(step / 1000f).build());
+                for (int i = 0; before != null && i < 6; i++) {
+                    for (int end = 0; end < 4; end++) {
+                        assert Math.abs(now.get(i)[end] - before.get(i)[end]) < 5e-4f : "at " + step + ", eyes of " + size;
+                    }
+                }
+                before = now;
+            }
+        }
+    }
+
+    /** With the eyes open or shut, looking anywhere, upright or bent, the lashes stay inside the walls and off the mouth. */
+    static void theLashesStayOnTheHouseClearOfTheMouth() {
+        for (float bend : new float[] {-10, 0, 10}) {
+            for (float openness = 0; openness <= 1; openness += 0.125f) {
+                for (int gaze = 0; gaze < 9; gaze++) {
+                    Pose pose = Pose.NEUTRAL.toBuilder().lashes(1).bend(bend).eyeOpenness(openness).look(gaze % 3 - 1, gaze / 3 - 1).build();
+                    float[] walls = HouseShape.of(pose).points();
+                    BentAxis axis = HouseShape.of(pose).axis();
+                    float mouthX = axis.x(0, CasitaGeometry.MOUTH_Y), mouthY = axis.y(0, CasitaGeometry.MOUTH_Y);
+                    for (float[] lash : lashes(pose)) {
+                        for (int end = 0; end < 4; end += 2) {
+                            float x = lash[end], y = lash[end + 1], room = HouseShapeTest.distanceToOutline(walls, x, y);
+                            assert inside(walls, x, y) && room > 0.03f : "inside the walls, bent " + bend + ": " + room;
+                            assert y < mouthY || Math.hypot(x - mouthX, y - mouthY) > 0.17f : "clear of the smile, bent " + bend;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** The lashes of {@code pose}, each its root and its tip as x1, y1, x2, y2 on a house one wide: the left eye's first. */
+    private static List<float[]> lashes(Pose pose) {
+        TurnedExtent painter = new TurnedExtent();
+        new CasitaRenderer().draw(painter, pose, CasitaStyle.of(0xFF112233), 0, 0, 1);
+        assert painter.lines.size() == 6 : "three lashes on each eye: " + painter.lines.size();
+        return painter.lines;
+    }
+
+    private static float length(float[] lash) { return (float) Math.hypot(lash[2] - lash[0], lash[3] - lash[1]); }
+
+    /** How far a lash points up from level, in degrees; negative down. */
+    private static float rise(float[] lash) {
+        return (float) Math.toDegrees(Math.atan2(lash[1] - lash[3], Math.abs(lash[2] - lash[0])));
+    }
+
     /** However far the body bends either way, the thought bubbles hang off the roof and never sink into it. */
     static void theThoughtsStayClearOfTheBentRoof() {
         for (float bend = -Pose.MAX_BEND; bend <= Pose.MAX_BEND; bend += 2) {
@@ -512,6 +607,8 @@ public final class CasitaRendererTest {
         final List<float[]> ovals = new ArrayList<>();
         /** For each circle filled: where its middle lands. */
         final List<float[]> circles = new ArrayList<>();
+        /** For each line stroked: where its two ends land, x1, y1, x2, y2. */
+        final List<float[]> lines = new ArrayList<>();
         public void save() { saved.push(new float[] {a, b, c, d, tx, ty}); }
         public void restore() { float[] t = saved.pop(); a = t[0]; b = t[1]; c = t[2]; d = t[3]; tx = t[4]; ty = t[5]; }
         public void translate(float dx, float dy) { tx += a * dx + c * dy; ty += b * dx + d * dy; }
@@ -547,6 +644,7 @@ public final class CasitaRendererTest {
         public void fillArc(float l, float t, float r, float bt, float start, float sweep, int argb) { box(l, t, r, bt); }
         public void strokeArc(float l, float t, float r, float bt, float start, float sweep, float w, int argb) { box(l - w, t - w, r + w, bt + w); }
         public void strokeLine(float x1, float y1, float x2, float y2, float w, int argb) {
+            lines.add(new float[] {a * x1 + c * y1 + tx, b * x1 + d * y1 + ty, a * x2 + c * y2 + tx, b * x2 + d * y2 + ty});
             box(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.max(x1, x2) + w / 2, Math.max(y1, y2) + w / 2);
         }
         public void fillVerticalGradient(float l, float t, float r, float bt, int[] argbs, float[] shares) {}

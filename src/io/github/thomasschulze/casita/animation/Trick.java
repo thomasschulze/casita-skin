@@ -39,7 +39,9 @@ public enum Trick {
     /** Only in sun and snow: grins and hops for joy. */
     HAPPY("actHappy", new HappyAct()),
     /** Only in rain, storm, hail and sleet: frowns, sags and sheds a tear. */
-    SAD("actSad", new SadAct());
+    SAD("actSad", new SadAct()),
+    /** Turns aside shyly, bats its long lashes and glances back at you. */
+    MINI_CASITA("actMiniCasita", new MiniCasitaAct());
 
     private final String settingsKey;
     private final Act act;

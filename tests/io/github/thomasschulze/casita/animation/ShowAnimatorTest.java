@@ -40,6 +40,10 @@ public final class ShowAnimatorTest {
         happyWatchesTheFlakesInSnowOnly();
         sadSagsAndShedsATear();
         moodActsKeepAnotherMouth();
+        miniCasitaBatsItsLashesAndLooksBack();
+        miniCasitaHoldsItsBodyStillWhileItsEyesPlay();
+        miniCasitaKeepsItsOwnBlinksOutOfTheLashBat();
+        nightRestStartingDuringMiniCasitaDozesOffSmoothly();
         aMoodFlinchesAtLightningToo();
         nightRestStartingDuringSadDozesOffWithoutATear();
         withoutDancesMusicChangesNothing();
@@ -209,13 +213,16 @@ public final class ShowAnimatorTest {
                 float turn = shaped.tilt() % 360;
                 assert Math.abs(turn) < 0.5f && Math.abs(shaped.offsetX()) < 0.005f && Math.abs(shaped.offsetY()) < 0.005f : trick + " " + turn;
                 assert Math.abs(shaped.drawnScaleX() - 1) < 0.005f && Math.abs(shaped.drawnScaleY() - 1) < 0.005f : trick;
-                assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f : trick;
+                assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f && shaped.lashes() < 0.01f : trick;
                 for (Accent accent : accents(shaped)) assert !accent.showing() : trick + " " + accent;
                 assert !shaped.skateboard().showing() : trick + " " + shaped.skateboard();
                 assert !shaped.legs().showing() : trick + " " + shaped.legs();
             }
             assert act.phaseAt(act.durationMillis() - 1) == Phase.IDLE : trick + " ends awake";
-            for (ShowFrame frame : play(trick)) assert finite(frame.pose()) : trick;
+            for (ShowFrame frame : play(trick)) {
+                assert finite(frame.pose()) : trick;
+                assert trick == Trick.MINI_CASITA || frame.pose().lashes() == 0 : trick + " keeps its everyday face";
+            }
             List<ShowFrame> frames = play(trick);
             Pose last = frames.get(frames.size() - 1).pose();
             assert Math.abs(last.offsetY()) < 0.01f && Math.abs(last.tilt()) < 3 : trick + " settles: " + last.tilt();
@@ -694,6 +701,91 @@ public final class ShowAnimatorTest {
         assert !Trick.SAD.playsDuringNightRest() && !Trick.SAD.needsNightSky();
     }
 
+    /**
+     * Turns aside as its lids fall, opens them twice to look back at you against its lean, flutters three times, looks
+     * down and glances back once more.
+     */
+    static void miniCasitaBatsItsLashesAndLooksBack() {
+        long length = Trick.MINI_CASITA.durationMillis();
+        assert length == 6200 : length;
+        int flutters = 0, glances = 0;
+        boolean wasShut = false, wasBack = false;
+        for (long ms = 0; ms <= length; ms += 10) {
+            Pose pose = shaped(Trick.MINI_CASITA, ms);
+            boolean shut = pose.eyeOpenness() < 0.25f, back = pose.lookX() < -0.3f;
+            if (ms >= 800 && ms <= 1130 || ms >= 1930 && ms <= 2680) {
+                assert pose.eyeOpenness() == 0 : "shut at " + ms + ": " + pose.eyeOpenness();
+                assert pose.mouth() == MouthShape.SOFT_SMILE : "smiling on, so it is shy and not asleep, at " + ms;
+            }
+            if (ms >= 1360 && ms <= 1780 || ms >= 2930 && ms <= 3630) {
+                assert pose.eyeOpenness() == 1 : "wide open at " + ms + ": " + pose.eyeOpenness();
+                assert back && pose.lookY() == 0 : "looking back at you at " + ms + ": " + pose.lookX() + ", " + pose.lookY();
+            }
+            if (ms >= 3630 && ms <= 4500 && shut && !wasShut) flutters++;
+            if (ms > 4750 && back && !wasBack) glances++;
+            if (ms >= 800 && ms <= 5400) {
+                assert Math.abs(pose.bend() - 8) < 1e-3f && Math.abs(pose.tilt() - 2) < 1e-3f : "turned aside at " + ms + ": " + pose.bend() + ", " + pose.tilt();
+                assert pose.lashes() == 1 : "long lashes at " + ms + ": " + pose.lashes();
+            }
+            assert !pose.hearts().showing() && pose.wink() == 0 && pose.offsetY() == 0 : "no hearts, no wink, no hop at " + ms;
+            wasShut = shut;
+            wasBack = back;
+        }
+        assert flutters == 3 : "three quick blinks: " + flutters;
+        assert glances == 1 : "one glance back at the end: " + glances;
+        Pose shy = shaped(Trick.MINI_CASITA, 5000);
+        assert shy.lookX() > 0.5f && shy.lookY() > 0.5f : "looks down and away: " + shy.lookX() + ", " + shy.lookY();
+        assert Trick.MINI_CASITA.settingsKey().equals("actMiniCasita") && Trick.MINI_CASITA.act().mood() == Mood.NEUTRAL;
+        assert Trick.MINI_CASITA.musicRole() == MusicRole.NOT_A_DANCE && !Trick.MINI_CASITA.playsDuringNightRest() && !Trick.MINI_CASITA.needsNightSky();
+    }
+
+    /** In the show, where the idle house sways and breathes, the body rests while the eyes play, but breathes on. */
+    static void miniCasitaHoldsItsBodyStillWhileItsEyesPlay() {
+        List<ShowFrame> act = play(Trick.MINI_CASITA);
+        float least = Float.MAX_VALUE, most = 0;
+        for (int i = 1300 / 16; i <= 4500 / 16; i++) {
+            Pose pose = act.get(i).pose();
+            assert Math.abs(pose.bend() - 8) < 0.3f && Math.abs(pose.tilt() - 2) < 0.3f : "still at " + i * 16 + ": " + pose.bend() + ", " + pose.tilt();
+            least = Math.min(least, pose.scaleY());
+            most = Math.max(most, pose.scaleY());
+        }
+        assert most - least > 0.005f : "it breathes on: " + (most - least);
+    }
+
+    /** Whenever the house's own blinks fall, the eyes look back wide open; at its ends the act leaves the lids alone. */
+    static void miniCasitaKeepsItsOwnBlinksOutOfTheLashBat() {
+        for (int seed = 0; seed < 40; seed++) {
+            List<ShowFrame> act = playIn(Weather.UNKNOWN, Trick.MINI_CASITA, seed);
+            for (int i = 0; i < act.size(); i++) {
+                long ms = i * 16L;
+                // The first frame can be up to a step into the act, so stay a step inside each look.
+                if (ms < 1376 || ms > 1760 && ms < 2944 || ms > 3600) continue;
+                assert act.get(i).pose().eyeOpenness() == 1 : "open at " + ms + ", seed " + seed + ": " + act.get(i).pose().eyeOpenness();
+            }
+        }
+        for (long ms : new long[] {0, 500, 4700, 6200}) {
+            Pose.Builder blinking = new Pose.Builder().eyeOpenness(0.3f);
+            Trick.MINI_CASITA.act().shape(ms, blinking);
+            assert Math.abs(blinking.build().eyeOpenness() - 0.3f) < 1e-5f : "its own lids at " + ms;
+        }
+    }
+
+    static void nightRestStartingDuringMiniCasitaDozesOffSmoothly() {
+        List<ShowFrame> frames = playIntoNightRest(Trick.MINI_CASITA, Weather.UNKNOWN);
+        Pose previous = null;
+        for (int i = 0; i < frames.size(); i++) {
+            Pose pose = frames.get(i).pose();
+            long into = i * 16L;
+            if (into > 4700) {
+                assert Math.abs(pose.eyeOpenness() - previous.eyeOpenness()) < 0.35f && Math.abs(pose.lashes() - previous.lashes()) < 0.05f
+                        && Math.abs(pose.bend() - previous.bend()) < 1 : "nothing jumps at " + into;
+            }
+            if (into >= Trick.MINI_CASITA.durationMillis()) assert pose.lashes() == 0 : "no lashes on the sleeping house at " + into;
+            previous = pose;
+        }
+        assert asleep(previous) : "then it sleeps";
+    }
+
     /** The moods turn only a smile, so a house dozing off as its night begins keeps its sleepy mouth. */
     static void moodActsKeepAnotherMouth() {
         for (Trick trick : new Trick[] {Trick.HAPPY, Trick.SAD}) {
@@ -717,20 +809,29 @@ public final class ShowAnimatorTest {
         assert flinches > 0 : "lightning struck during the act";
     }
 
-    static void nightRestStartingDuringSadDozesOffWithoutATear() {
+    /** {@code trick} from its first frame until 5 seconds after its end, one every 16 ms, the night rest starting 3 seconds in. */
+    private static List<ShowFrame> playIntoNightRest(Trick trick, Weather weather) {
         ShowAnimator animator = new ShowAnimator(new Random(4));
-        animator.setProgram(new ShowProgram(EnumSet.of(Trick.SAD), 5000));
-        animator.setWeather(Weather.RAIN);
-        long ms = 0;
-        while (!animator.frameAt(ms).trick().isPresent()) ms += 16;
-        long start = ms;
+        animator.setProgram(new ShowProgram(EnumSet.of(trick), 5000));
+        animator.setWeather(weather);
+        long start = 0;
+        while (!animator.frameAt(start).trick().isPresent()) start += 16;
+        List<ShowFrame> frames = new ArrayList<>();
+        for (long into = 0; into < trick.durationMillis() + 5000; into += 16) {
+            if (into > 3000) animator.setNightRest(true);
+            frames.add(animator.frameAt(start + into));
+        }
+        return frames;
+    }
+
+    static void nightRestStartingDuringSadDozesOffWithoutATear() {
+        List<ShowFrame> frames = playIntoNightRest(Trick.SAD, Weather.RAIN);
         boolean cried = false;
         Pose previous = null;
-        for (; ms < start + Trick.SAD.durationMillis() + 5000; ms += 16) {
-            if (ms - start > 3000) animator.setNightRest(true);
-            ShowFrame frame = animator.frameAt(ms);
+        for (int i = 0; i < frames.size(); i++) {
+            ShowFrame frame = frames.get(i);
             Pose pose = frame.pose();
-            long into = ms - start;
+            long into = i * 16L;
             assert frame.trick().isPresent() == (into < Trick.SAD.durationMillis()) : "the act plays to its end: " + into;
             cried |= pose.tear().showing();
             assert !(pose.sleepiness() > 0.1f && pose.tear().showing()) : "no tear on a sleepy house at " + into;

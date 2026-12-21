@@ -30,6 +30,7 @@ public final class SilhouetteTest {
         KEY_MOMENTS.put(Trick.MOONWALK, 2100L); // glided aside
         KEY_MOMENTS.put(Trick.HAPPY, HappyAct.FIRST_HOP_AT_MS + (long) (Hop.APEX * Hop.DURATION_MS)); // at the top of the hop
         KEY_MOMENTS.put(Trick.SAD, SadAct.TEAR_AT_MS); // drooping as the tear wells up
+        KEY_MOMENTS.put(Trick.MINI_CASITA, 1500L); // turned aside, looking back
     }
 
     public static void main(String[] args) {

@@ -19,6 +19,17 @@ final class FaceRenderer {
     private static final float FROWN_RADIUS = 0.11f;
     /** Above this {@link Pose#eyeSmile()} the open eyes become happy arcs. */
     private static final float ARCS_ABOVE = 0.5f;
+    /** Half the width and half the thickness of the line a shut eye is drawn as. */
+    private static final float CLOSED_HALF_WIDTH = 0.065f, CLOSED_HALF_HEIGHT = 0.0225f;
+    /** How far up from level each lash points on an open eye, which is also where on the eye's rim it grows, and on a shut one. */
+    private static final float[] LASH_OPEN_DEGREES = {75, 48, 20}, LASH_SHUT_DEGREES = {-80, -62, -38};
+    /** Where along a shut eye each lash grows, from its middle, 0, to its outer end, 1. */
+    private static final float[] LASH_SHUT_ROOTS = {0, 0.5f, 0.95f};
+    /** How long each lash is and how thick they all are, as shares of the open eye's height. */
+    private static final float[] LASH_LENGTHS = {0.48f, 0.48f, 0.36f};
+    private static final float LASH_WIDTH = 0.12f;
+    /** Below this length, as a share of the full one, the lashes are not drawn. */
+    private static final float LASHES_FROM = 0.01f;
     private static final float OPEN_HALF_WIDTH = 0.175f;
     private static final float OPEN_MIN_DEPTH = 0.035f;
     private static final float OPEN_MAX_DEPTH = 0.17f;
@@ -41,7 +52,8 @@ final class FaceRenderer {
             float openness = side > 0 ? pose.eyeOpenness() * (1 - Easing.clamp01(pose.wink())) : pose.eyeOpenness();
             frame.enterAt(painter, x, y);
             if (openness < CLOSED_BELOW) {
-                painter.fillRoundRect(x - 0.065f, y - 0.0225f, x + 0.065f, y + 0.0225f, 0.0225f, color);
+                painter.fillRoundRect(x - CLOSED_HALF_WIDTH, y - CLOSED_HALF_HEIGHT, x + CLOSED_HALF_WIDTH, y + CLOSED_HALF_HEIGHT,
+                        CLOSED_HALF_HEIGHT, color);
             } else if (pose.eyeSmile() > ARCS_ABOVE) {
                 // Squinting with joy: an arch like a closed, smiling eye.
                 float arc = radius * 0.95f, top = y - arc * 0.45f;
@@ -51,7 +63,24 @@ final class FaceRenderer {
                 float half = Math.max(0.03f, radius * openness * (1 - 0.4f * Easing.clamp01(pose.eyeSmile() / ARCS_ABOVE)));
                 painter.fillOval(x - radius, y - half, x + radius, y + half, color);
             }
+            if (pose.lashes() > LASHES_FROM) drawLashes(painter, side, x, y, radius, openness, pose.lashes(), color);
             frame.leaveAt(painter);
+        }
+    }
+
+    /**
+     * Three lashes on the outer half of the upper lid of the eye at {@code x}, {@code y}. Where they grow and point
+     * follows from the lid's openness alone, whichever shape the eye is drawn as, so they never jump as it shuts.
+     */
+    private static void drawLashes(Painter painter, int side, float x, float y, float radius, float openness, float grown, int color) {
+        for (int i = 0; i < LASH_LENGTHS.length; i++) {
+            double root = Math.toRadians(LASH_OPEN_DEGREES[i]);
+            double points = Math.toRadians(Easing.mix(LASH_SHUT_DEGREES[i], LASH_OPEN_DEGREES[i], openness));
+            float length = 2 * radius * LASH_LENGTHS[i] * grown;
+            float rootX = x + side * Easing.mix(CLOSED_HALF_WIDTH * LASH_SHUT_ROOTS[i], radius * (float) Math.cos(root), openness);
+            float rootY = y + Easing.mix(CLOSED_HALF_HEIGHT, -radius * (float) Math.sin(root), openness);
+            painter.strokeLine(rootX, rootY, rootX + side * length * (float) Math.cos(points), rootY - length * (float) Math.sin(points),
+                    2 * radius * LASH_WIDTH * grown, color);
         }
     }
 

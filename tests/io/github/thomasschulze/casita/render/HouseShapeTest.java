@@ -214,7 +214,7 @@ public class HouseShapeTest {
                 - (double) (p[2 * to + 1] - p[2 * from + 1]) * (p[2 * point] - p[2 * from]);
     }
 
-    private static float distanceToOutline(float[] p, float x, float y) {
+    static float distanceToOutline(float[] p, float x, float y) {
         float nearest = Float.MAX_VALUE;
         for (int i = 0, n = p.length / 2; i < n; i++) nearest = Math.min(nearest, (float) Math.hypot(p[2 * i] - x, p[2 * i + 1] - y));
         return nearest;

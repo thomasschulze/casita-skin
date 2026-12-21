@@ -31,6 +31,7 @@ a row as long as there is more than one to choose from. The **Dance party** play
 | Moonwalk | grows little legs in white socks and black shoes and stands up on them, the house a little smaller, and moonwalks to the beat while music notes rise: facing right, it glides backwards to the left, one shoe planted on its toe while the other slides flat past it, the two swapping on every beat (120 a minute); it spins round on its toes, glides all the way across to the right facing left, spins again and glides back to the middle, where it rises onto the tips of both shoes with eyes shut and a round "ooh", then settles back down as the legs tuck away; 9.5 seconds, and a dance, so it also plays while music plays |
 | Happy | only in sun or snow: a wide, open grin, eyes squeezed shut with joy ("^ ^") and two happy hops; in snow its eyes follow the flakes; 6.5 seconds |
 | Sad | only in rain, thunderstorms, hail or sleet: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags and droops to one side, and a tear rolls down the wall; 7 seconds |
+| Mini Casita | turns shy, with a small smile: long lashes grow as it bends 8° aside and its lids fall; it opens its eyes twice to look back at you, shut for a third of a second first and three quarters the second time, flutters them three times, looks down and away, glances back once more and straightens up as the lashes go; its body holds still but for its breath while the eyes play; 6.2 seconds |
 
 ![Casita moonwalking in the screensaver](screensaver.gif)
 
