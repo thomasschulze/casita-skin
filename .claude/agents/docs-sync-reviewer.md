@@ -28,7 +28,7 @@ Some sections are decided in places the map does not suggest:
 
 | README section | Look also at |
 | --- | --- |
-| "What Casita does" | `animation/RoofDrag.java`, `animation/Nod.java`, `skin/VoicePhases.java` |
+| "What Casita does" | `animation/BodyTrail.java`, `animation/RoofDip.java`, `animation/Nod.java`, `skin/VoicePhases.java` |
 | "Night rest" | `animation/WeatherOverlay.java` (the stir at lightning while asleep), `screensaver/ShowSettings.java` (default hours) |
 | "Weather" | `screensaver/WeatherConditions.java` (Home Assistant states), `animation/Weather.java` (moods, and which weather reveals day or night), `animation/HappyAct.java` and `animation/SadAct.java` (the acts that show the moods), `animation/WeatherOverlay.java` (the flinch) |
 | "Settings" | the manifest, and `animation/ShowSchedule.java` (how far a pause varies) |

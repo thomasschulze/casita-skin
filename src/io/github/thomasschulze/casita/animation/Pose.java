@@ -11,15 +11,18 @@ public final class Pose {
      * little. The lean, squash and stretch turn around the middle of the floor; this says where the middle goes.
      */
     public static final float MIDDLE_ABOVE_FLOOR = 0.4875f;
-    /** The most the roof's tip lags either way, in house widths (see {@link #roofDragX()}). */
-    public static final float MAX_ROOF_DRAG = 0.03f;
+    /** The most the roof's tip dips or swings back up, in house widths (see {@link #roofDip()}). */
+    public static final float MAX_ROOF_DIP = 0.03f;
     /** The most the body bends either way, in degrees at its roof's tip (see {@link #bend()}). */
     public static final float MAX_BEND = 20f;
+    /** The most the body curves back either way, in degrees (see {@link #counterBend()}). */
+    public static final float MAX_COUNTER_BEND = 20f;
     /** The pose at rest: upright, eyes open, smiling, no decorations. */
     public static final Pose NEUTRAL = new Builder().build();
 
     private final float tilt;
     private final float bend;
+    private final float counterBend;
     private final float offsetX;
     private final float offsetY;
     private final float scaleX;
@@ -49,12 +52,12 @@ public final class Pose {
     private final Accent bulb;
     private final Skateboard skateboard;
     private final Legs legs;
-    private final float roofDragX;
-    private final float roofDragY;
+    private final float roofDip;
 
     private Pose(Builder b) {
         tilt = b.tilt;
         bend = b.bend;
+        counterBend = b.counterBend;
         offsetX = b.offsetX;
         offsetY = b.offsetY;
         scaleX = b.scaleX;
@@ -84,8 +87,7 @@ public final class Pose {
         bulb = b.bulb;
         skateboard = b.skateboard;
         legs = b.legs;
-        roofDragX = b.roofDragX;
-        roofDragY = b.roofDragY;
+        roofDip = b.roofDip;
     }
 
     /** Lean around the bottom center, in degrees. Positive leans right. */
@@ -96,6 +98,14 @@ public final class Pose {
      * the floor stays where it is. Drawn up to {@link #MAX_BEND} either way.
      */
     public float bend() { return bend; }
+
+    /**
+     * How much of the bend sits low in the body rather than high, in degrees: the lower half curves by half of it more
+     * and the upper half by half of it less, so the tip turns only as far as {@link #bend()} says. On a body with no
+     * bend it makes an S, curving right first and back again when positive. The floor stays where it is. Drawn up to
+     * {@link #MAX_COUNTER_BEND} either way.
+     */
+    public float counterBend() { return counterBend; }
     /** Shift from the resting place, in house widths. */
     public float offsetX() { return offsetX; }
     /** Shift from the resting place, in house widths. Negative is up. */
@@ -175,18 +185,17 @@ public final class Pose {
     /** The legs the house dances on, joined to its floor while their feet stay on the resting floor. Screensaver only. */
     public Legs legs() { return legs; }
     /**
-     * How far the roof's tip lags behind the house, in house widths in its body: x toward the house's right side, y
-     * down. 0, 0 is the exact resting shape; the eaves, walls and face never move with it (see {@link RoofDrag}).
+     * How far the roof's tip is down from its resting place, in house widths, negative up. 0 is the exact resting shape;
+     * the eaves, walls and face never move with it (see {@link RoofDip}).
      */
-    public float roofDragX() { return roofDragX; }
-    public float roofDragY() { return roofDragY; }
+    public float roofDip() { return roofDip; }
 
     public Builder toBuilder() { return new Builder(this); }
 
     /**
      * This pose with the body at rest: no lean ({@link #tilt()}), no shift ({@link #offsetX()}, {@link #offsetY()})
-     * no bend ({@link #bend()}), no squash or stretch ({@link #scaleX()}, {@link #scaleY()}), its
-     * resting size, facing you, and no roof drag ({@link #roofDragX()}). The face and the accents stay as they are.
+     * no bend ({@link #bend()}, {@link #counterBend()}), no squash or stretch ({@link #scaleX()}, {@link #scaleY()}), its
+     * resting size, facing you, and no dip of the roof ({@link #roofDip()}). The face and the accents stay as they are.
      */
     public Pose withoutBodyMotion() {
         return toBuilder().withoutBodyMotion().build();
@@ -196,6 +205,7 @@ public final class Pose {
     public static final class Builder {
         private float tilt;
         private float bend;
+        private float counterBend;
         private float offsetX;
         private float offsetY;
         private float scaleX;
@@ -225,8 +235,7 @@ public final class Pose {
         private Accent bulb;
         private Skateboard skateboard;
         private Legs legs;
-        private float roofDragX;
-        private float roofDragY;
+        private float roofDip;
 
         public Builder() { reset(); }
 
@@ -236,6 +245,7 @@ public final class Pose {
         Builder reset() {
             tilt = 0;
             bend = 0;
+            counterBend = 0;
             offsetX = 0;
             offsetY = 0;
             scaleX = 1;
@@ -265,8 +275,7 @@ public final class Pose {
             bulb = Accent.NONE;
             skateboard = Skateboard.NONE;
             legs = Legs.NONE;
-            roofDragX = 0;
-            roofDragY = 0;
+            roofDip = 0;
             return this;
         }
 
@@ -274,6 +283,7 @@ public final class Pose {
         Builder set(Pose p) {
             tilt = p.tilt;
             bend = p.bend;
+            counterBend = p.counterBend;
             offsetX = p.offsetX;
             offsetY = p.offsetY;
             scaleX = p.scaleX;
@@ -303,8 +313,7 @@ public final class Pose {
             bulb = p.bulb;
             skateboard = p.skateboard;
             legs = p.legs;
-            roofDragX = p.roofDragX;
-            roofDragY = p.roofDragY;
+            roofDip = p.roofDip;
             return this;
         }
 
@@ -312,6 +321,7 @@ public final class Pose {
         Builder set(Builder other) {
             tilt = other.tilt;
             bend = other.bend;
+            counterBend = other.counterBend;
             offsetX = other.offsetX;
             offsetY = other.offsetY;
             scaleX = other.scaleX;
@@ -341,17 +351,18 @@ public final class Pose {
             bulb = other.bulb;
             skateboard = other.skateboard;
             legs = other.legs;
-            roofDragX = other.roofDragX;
-            roofDragY = other.roofDragY;
+            roofDip = other.roofDip;
             return this;
         }
 
         /** Puts the body at rest, as {@link Pose#withoutBodyMotion()} says; the face and the accents stay. */
-        Builder withoutBodyMotion() { return tilt(0).bend(0).offset(0, 0).scale(1, 1).size(1).turnWidth(1).roofDrag(0, 0); }
+        Builder withoutBodyMotion() { return tilt(0).bend(0).counterBend(0).offset(0, 0).scale(1, 1).size(1).turnWidth(1).roofDip(0); }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
         /** Bends the body, as {@link Pose#bend()} says. */
         public Builder bend(float degrees) { bend = degrees; return this; }
+        /** Curves the body back on itself, as {@link Pose#counterBend()} says. */
+        public Builder counterBend(float degrees) { counterBend = degrees; return this; }
         public Builder offset(float x, float y) { offsetX = x; offsetY = y; return this; }
         public Builder scale(float x, float y) { scaleX = x; scaleY = y; return this; }
         /** Draws the whole house {@code factor} times its resting size, as {@link Pose#size()} says. */
@@ -397,8 +408,8 @@ public final class Pose {
             skateboard = board;
             return this;
         }
-        /** How far the roof's tip lags, as {@link Pose#roofDragX()} says. */
-        public Builder roofDrag(float x, float y) { roofDragX = x; roofDragY = y; return this; }
+        /** How far the roof's tip dips, as {@link Pose#roofDip()} says. */
+        public Builder roofDip(float down) { roofDip = down; return this; }
         public Builder legs(Legs dancingLegs) {
             if (dancingLegs == null) throw new IllegalArgumentException("legs are required; use Legs.NONE for none");
             legs = dancingLegs;
@@ -412,6 +423,7 @@ public final class Pose {
 
         float tilt() { return tilt; }
         float bend() { return bend; }
+        float counterBend() { return counterBend; }
         float offsetX() { return offsetX; }
         float offsetY() { return offsetY; }
         float scaleX() { return scaleX; }
@@ -435,8 +447,7 @@ public final class Pose {
         float soundLevel() { return soundLevel; }
         Accent snore() { return snore; }
         Legs legs() { return legs; }
-        float roofDragX() { return roofDragX; }
-        float roofDragY() { return roofDragY; }
+        float roofDip() { return roofDip; }
 
         public Pose build() { return new Pose(this); }
     }

@@ -10,7 +10,7 @@ change left the drawing alone), and the tests can sample any moment without play
 
 ## Consequences
 
-- Anything that must react to what happened a moment ago (easing toward a new target, a spring, the roof's drag) goes
+- Anything that must react to what happened a moment ago (easing toward a new target, a spring, the body's trail) goes
   into an animator, not into a gesture or an act.
 - Variation is drawn from `Easing.noise` with a salt per use, and `Salt` lists them all with the numbers each takes. A
   new kind of variation adds a constant of its own there, or it moves in lockstep with an existing one: `Easing.noise`

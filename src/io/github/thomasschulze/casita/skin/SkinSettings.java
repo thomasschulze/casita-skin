@@ -42,7 +42,7 @@ public final class SkinSettings {
     /** The house's color as opaque ARGB, or empty when none is set and the drawing's default applies. */
     public OptionalInt houseColor() { return houseColor; }
 
-    /** Whether the house moves its body: hop, lean, sway, nod, breathing and the roof's drag. The face always moves. */
+    /** Whether the house moves its body: hop, lean, sway, nod, breathing and the body trailing fast moves. The face always moves. */
     public boolean isBodyMotionEnabled() { return bodyMotionEnabled; }
 
     /** Whether a soft light tints and shades the house, in the voice skin and the screensaver; off is the flat look. */

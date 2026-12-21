@@ -21,7 +21,7 @@ public final class ShowAnimator {
     private final ShowSchedule schedule;
     private final WeatherOverlay weatherOverlay = new WeatherOverlay();
     private final MusicBop bop = new MusicBop();
-    private final RoofDrag roofDrag = new RoofDrag();
+    private final FollowThrough followThrough = new FollowThrough();
     /** The frame's pose, refilled every frame, so each frame builds only the one pose it shows. */
     private final Pose.Builder pose = new Pose.Builder();
     private Weather weather = Weather.UNKNOWN;
@@ -114,7 +114,7 @@ public final class ShowAnimator {
             weatherOverlay.shape(pose, seconds, 0, asleep);
             bop.shape(pose, seconds, 1, asleep);
             if (!asleep) Hop.shape(cue.intoMorningHopMillis(), pose);
-            roofDrag.apply(uptimeMillis, pose);
+            followThrough.apply(uptimeMillis, pose);
             return frame.pose(pose.build()).build();
         }
         Act act = cue.trick().act();
@@ -124,7 +124,7 @@ public final class ShowAnimator {
         float calm = 1 - Easing.window(into, cue.lengthMillis(), CALM_EASE_MS, CALM_EASE_MS);
         weatherOverlay.shape(pose, seconds, act.flakeGazeAt(into), asleep);
         bop.shape(pose, seconds, calm, asleep);
-        roofDrag.apply(uptimeMillis, pose);
+        followThrough.apply(uptimeMillis, pose);
         return frame.trick(cue.trick()).pose(pose.build()).shootingStar(act.shootingStarAt(into)).build();
     }
 

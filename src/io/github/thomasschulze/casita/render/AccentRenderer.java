@@ -15,7 +15,7 @@ import io.github.thomasschulze.casita.animation.Pose;
  * stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
  * music notes, which rise about 0.009 house widths above it just before each third of their cycle: they play only in
  * the screensaver, which has room around the figure. What hangs on the roof, the thought bubbles, steam, glints and
- * the bulb, moves with the roof's tip as the roof drags (see {@link HouseShape}) and rides the bend as the points of the
+ * the bulb, moves with the roof's tip as the roof dips (see {@link HouseShape}) and rides the bend as the points of the
  * roof under it do, so it hangs off the roof as it does at rest. What sits on the body,
  * the sound waves at its walls, the tear and the drop of sweat, rides the bend with it (see {@link BodyFrame#enterAt});
  * the rest stays put.
@@ -82,14 +82,14 @@ final class AccentRenderer {
     }
 
     /**
-     * Moves the painter along with the roof drag, for what hangs on the roof; each piece then rides the bend at its own
+     * Moves the painter along with the roof's dip, for what hangs on the roof; each piece then rides the bend at its own
      * place ({@link BodyFrame#enterAt}), as a point of the body would, so it hangs off the roof as it does at rest.
      * Always true.
      */
     private static boolean onRoof(Painter painter, HouseShape shape) {
         if (shape != HouseShape.REST) {
             painter.save();
-            painter.translate(shape.dragX(), shape.dragY());
+            painter.translate(shape.dipX(), shape.dipY());
         }
         return true;
     }
@@ -143,15 +143,18 @@ final class AccentRenderer {
         }
     }
 
-    /** Eighth notes rise and sway on the left of the roof, growing and fading: black, on a thin rim. */
+    /**
+     * Eighth notes rise and sway on the left of the roof, growing and fading: black, on a thin rim. The black comes in
+     * before the rim and leaves after it, so the rim hardly shines through and the notes are black for as long as they show.
+     */
     private void drawNotes(Painter painter, Accent notes) {
         for (int i = 0; i < NOTES; i++) {
             float progress = fraction(notes.cycle() + i / (float) NOTES);
             float x = -0.42f - 0.26f * progress + 0.04f * wave(progress * 1.5f + i * 0.3f, 1);
             float y = -0.194f - 0.3f * progress;
-            float size = 1 + 0.4f * progress, visibility = notes.visibility() * bump(progress);
-            drawNote(painter, x, y, size, NOTE_RIM, Colors.fade(CasitaStyle.NOTE_RIM, visibility));
-            drawNote(painter, x, y, size, 0, Colors.fade(CasitaStyle.NOTE_COLOR, visibility));
+            float size = 1 + 0.4f * progress, ink = clamp01(2 * notes.visibility() * bump(progress));
+            drawNote(painter, x, y, size, NOTE_RIM, Colors.fade(CasitaStyle.NOTE_RIM, ink * ink));
+            drawNote(painter, x, y, size, 0, Colors.fade(CasitaStyle.NOTE_COLOR, ink));
         }
     }
 

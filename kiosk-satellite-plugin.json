@@ -32,7 +32,7 @@
       "type": "boolean",
       "title": "Gestures",
       "default": true,
-      "description": "In the voice skin: hopping on wake-up and at a follow-up question, tilting, bending, swaying, nodding, breathing and the roof lagging behind fast moves. When off, only the eyes, mouth, thought bubbles, sound waves and \"z\" move. The screensaver has its own switches."
+      "description": "In the voice skin: hopping on wake-up and at a follow-up question, tilting, bending, swaying, nodding, breathing and the body trailing behind fast moves. When off, only the eyes, mouth, thought bubbles, sound waves and \"z\" move. The screensaver has its own switches."
     },
     {
       "key": "softLight",

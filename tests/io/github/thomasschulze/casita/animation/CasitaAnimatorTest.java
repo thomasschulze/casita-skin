@@ -37,7 +37,7 @@ public final class CasitaAnimatorTest {
         gesturesOffStillsTheBody();
         sameSeedSamePoses();
         askingTwiceAdvancesNothing();
-        theRoofDragsOnlyWithGestures();
+        theBodyTrailsOnlyWithGestures();
         System.out.println("CasitaAnimatorTest passed");
     }
 
@@ -494,22 +494,24 @@ public final class CasitaAnimatorTest {
         }
     }
 
-    /** The wake-up hop and the speaking nods drag the roof; with Gestures off the roof keeps its exact shape. */
-    static void theRoofDragsOnlyWithGestures() {
+    /** The body trails the curl toward the speaker and the wake-up hop dips the roof; with Gestures off it keeps its exact shape. */
+    static void theBodyTrailsOnlyWithGestures() {
         CasitaAnimator moving = new CasitaAnimator(new Random(5)), still = new CasitaAnimator(new Random(5));
         still.setBodyMotionEnabled(false);
-        float most = 0;
+        float deepest = 0, mostCurved = 0;
         for (long ms = 0; ms < 6000; ms += 16) {
             Phase phase = ms < 1000 ? Phase.IDLE : ms < 3000 ? Phase.LISTENING : Phase.SPEAKING;
             Pose pose = moving.poseAt(ms, phase, 0.8f, MouthDrive.BABBLE), flat = still.poseAt(ms, phase, 0.8f, MouthDrive.BABBLE);
-            most = Math.max(most, Math.max(Math.abs(pose.roofDragX()), Math.abs(pose.roofDragY())));
-            assert flat.roofDragX() == 0 && flat.roofDragY() == 0 : "no roof drag without gestures at " + ms;
+            deepest = Math.max(deepest, Math.abs(pose.roofDip()));
+            mostCurved = Math.max(mostCurved, Math.abs(pose.counterBend()));
+            assert flat.roofDip() == 0 && flat.bend() == 0 && flat.counterBend() == 0 : "nothing trails without gestures at " + ms;
         }
-        assert most > 0.005f : "the roof drags as the house moves: " + most;
+        assert deepest > 0.005f : "the roof dips as the house lands: " + deepest;
+        assert mostCurved > 0.1f : "the body trails as it curls: " + mostCurved;
         // Switched back on, it starts from rest, with no kick from the motion it missed.
         still.setBodyMotionEnabled(true);
         Pose back = still.poseAt(6000, Phase.SPEAKING, 0.8f, MouthDrive.BABBLE);
-        assert back.roofDragX() == 0 && back.roofDragY() == 0 : "no kick when gestures come back";
+        assert back.roofDip() == 0 && back.counterBend() == 0 : "no kick when gestures come back";
     }
 
     static void breathesSmoothlyAfterWeeks() {

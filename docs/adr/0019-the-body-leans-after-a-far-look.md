@@ -9,8 +9,8 @@ lean's spring (ADR 0002), so it trails the eyes by about 150 ms.
 
 - The lean is a function of the clock, as the glance is (`Glance.farX`).
 - About four times a minute the body shifts by more than 0.4°.
-- The tip of the roof trails the lean by up to 0.006 house widths, so the calm house's roof is no longer exactly in place
-  all the time. It is again as soon as the lean has settled.
+- The lean is too slow for the body to trail it (ADR 0020). Until then the tip of the roof did, by up to 0.006 house
+  widths.
 - An act has the eyes look where it wants, or shuts them, so while one plays the body does not lean after the idle gaze
   underneath (`Moment.acting`): it stands up within half a second as the act begins and leans again in the pause.
 
@@ -20,4 +20,5 @@ lean's spring (ADR 0002), so it trails the eyes by about 150 ms.
   minute of the second and found it restless.
 - **A lean while listening, thinking or speaking.** Rejected: there the eyes rest on one spot, and the gesture leans for
   its own reasons.
-- **Ignoring the lean in the roof drag.** Rejected: the same threshold would hide slow motions of the acts as well.
+- **Ignoring the lean in the roof drag.** Rejected at first, as the same threshold would hide slow motions of the acts as
+  well. ADR 0020 does so after all, now that the whole body trails.

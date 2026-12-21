@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.skin;
 
 import io.github.thomasschulze.casita.animation.CasitaAnimator;
 import io.github.thomasschulze.casita.animation.Phase;
+import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.PoseTest;
 import io.github.thomasschulze.casita.animation.StepAside;
 import io.github.thomasschulze.casita.animation.SunPosition;
@@ -14,7 +15,7 @@ public final class SkinFrameSourceTest {
         anExpectedPanelGlidesTheHouseAside();
         poseAndPlaceComeFromTheSameMoment();
         aLaterViewCarriesOnMidGlide();
-        theGlideAsideDragsTheRoof();
+        theBodyTrailsTheGlideAside();
         switchingLooksMidAsideMovesNothing();
         theSunStandsWhereItShouldAtOnce();
         aSunThatJumpsGlides();
@@ -55,10 +56,10 @@ public final class SkinFrameSourceTest {
         }
     }
 
-    /** Gliding left full screen, the roof trails to the right; docked, where the house stays put, it does not drag. */
-    static void theGlideAsideDragsTheRoof() {
+    /** Gliding left full screen, the body trails to the right, but not far; docked, where the house stays put, it does not. */
+    static void theBodyTrailsTheGlideAside() {
         LiveSkinState state = new LiveSkinState();
-        state.setPhase(Phase.SLEEPING); // Awake, its lean after the eyes would drag the roof as well.
+        state.setPhase(Phase.SLEEPING); // Awake, it could curl and lean by itself as well.
         SkinFrameSource full = source(state, 4);
         SkinFrameSource docked = source(state, 4);
         full.frameAt(0, -0.6f, 0);
@@ -66,29 +67,36 @@ public final class SkinFrameSourceTest {
         state.setResultPanelExpected(true);
         float most = 0;
         for (long t = 16; t <= StepAside.DURATION_MS; t += 16) {
-            most = Math.max(most, full.frameAt(t, -0.6f, 0).pose().roofDragX());
-            assert docked.frameAt(t).pose().roofDragX() == 0 : "docked at " + t;
+            Pose still = docked.frameAt(t).pose();
+            most = Math.max(most, full.frameAt(t, -0.6f, 0).pose().bend() - still.bend());
+            assert still.counterBend() == 0 : "docked at " + t;
         }
-        assert most > 0.01f : "the roof trails the glide: " + most;
+        assert most > 0.5f && most < 3 : "the body trails the glide: " + most;
     }
 
     /**
      * Once aside, the house stands at a different place in each look and each size of screen; switching between them
-     * is no glide, so the roof keeps still.
+     * is no glide, so the body keeps still.
      */
     static void switchingLooksMidAsideMovesNothing() {
         LiveSkinState state = new LiveSkinState();
-        state.setPhase(Phase.SLEEPING); // Awake, its lean after the eyes would drag the roof as well.
+        state.setPhase(Phase.SLEEPING); // Awake, it could curl and lean by itself as well.
         state.setResultPanelExpected(true);
         SkinFrameSource source = source(state, 5);
+        CasitaAnimator asleep = new CasitaAnimator(new Random(5));
         long t = 0;
-        for (; t <= StepAside.DURATION_MS + 500; t += 16) source.frameAt(t, -0.6f, 0);
-        assert source.frameAt(t, -0.6f, 0).pose().roofDragX() == 0 : "settled aside";
+        for (; t <= StepAside.DURATION_MS + 500; t += 16) {
+            source.frameAt(t, -0.6f, 0);
+            asleep.poseAt(t, Phase.SLEEPING);
+        }
+        assert source.frameAt(t, -0.6f, 0).pose().counterBend() == 0 : "settled aside";
+        asleep.poseAt(t, Phase.SLEEPING);
         for (int i = 0; i < 30; i++) {
             t += 16;
             SkinFrame frame = i % 3 == 0 ? source.frameAt(t) : i % 3 == 1 ? source.frameAt(t, 0.01f, 0.3f)
                     : source.frameAt(t, -0.6f, 0);
-            assert frame.pose().roofDragX() == 0 && frame.pose().roofDragY() == 0 : "no kick at " + t;
+            assert frame.pose().bend() == asleep.poseAt(t, Phase.SLEEPING).bend() && frame.pose().counterBend() == 0
+                    && frame.pose().roofDip() == 0 : "no kick at " + t;
         }
     }
 

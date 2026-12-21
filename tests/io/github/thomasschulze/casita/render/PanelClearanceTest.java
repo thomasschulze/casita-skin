@@ -24,7 +24,7 @@ public final class PanelClearanceTest {
         return a.centerX() == b.centerX() && a.centerY() == b.centerY() && a.houseWidth() == b.houseWidth();
     }
 
-    /** Left in landscape, down in portrait, in the resting house's widths, for the roof drag to feel the glide. */
+    /** Left in landscape, down in portrait, in the resting house's widths, for the body to trail the glide. */
     static void measuresTheStepInHouseWidths() {
         FigureFit centered = PanelClearance.fullScreenFit(1280, 800, 2, 0), aside = PanelClearance.fullScreenFit(1280, 800, 2, 1);
         float across = PanelClearance.asideAcross(1280, 800, 2), down = PanelClearance.asideDown(1280, 800, 2);
