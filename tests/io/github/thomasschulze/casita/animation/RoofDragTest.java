@@ -12,6 +12,7 @@ public class RoofDragTest {
         itSettlesBackToTheExactShapeSoonAfterAStop();
         itNeverPassesItsCap();
         aSharpStopOnTheWayDownDipsTheTipButOneOnTheWayUpDoesNot();
+        aChangeOfSizeIsNoLanding();
         theSameMomentTwiceGivesTheSameDrag();
         afterAGapItStartsAtRest();
         aStalledFrameDoesNotKick();
@@ -121,6 +122,21 @@ public class RoofDragTest {
             highest = Math.max(highest, Math.abs(pose.roofDragY()));
         }
         assert highest == 0 : "no dip when it stops rising: " + highest;
+    }
+
+    /** The somersault shrinks as it turns, high in the air: only its real landing dips the tip. */
+    static void aChangeOfSizeIsNoLanding() {
+        RoofDrag drag = new RoofDrag();
+        long touchDown = FlipAct.TAKE_OFF_MS + FlipAct.AIR_MS;
+        float deepestInTheAir = 0, deepestLanding = 0;
+        for (long ms = 0; ms < Trick.FLIP.durationMillis(); ms += 16) {
+            Pose.Builder pose = ShowAnimatorTest.shaped(Trick.FLIP, ms).toBuilder();
+            drag.apply(ms, pose);
+            if (ms > FlipAct.TAKE_OFF_MS + 200 && ms < touchDown) deepestInTheAir = Math.max(deepestInTheAir, Math.abs(pose.roofDragY()));
+            else if (ms >= touchDown) deepestLanding = Math.max(deepestLanding, pose.roofDragY());
+        }
+        assert deepestInTheAir < 0.00125f : "less than half a drawn step in the air: " + deepestInTheAir;
+        assert deepestLanding > 0.005f : "dips as it lands: " + deepestLanding;
     }
 
     static void theSameMomentTwiceGivesTheSameDrag() {

@@ -79,7 +79,7 @@ final class RoofDrag {
         lastBendShift = bendShift(pose.bend());
         lastOffsetX = pose.offsetX();
         lastOffsetY = pose.offsetY();
-        lastScaleY = pose.drawnScaleY();
+        lastScaleY = pose.scaleY();
         lastMirrored = pose.turnWidth() < 0;
         lastShiftX = shiftX;
         lastShiftY = shiftY;
@@ -98,9 +98,10 @@ final class RoofDrag {
         double tilt = Math.toRadians(pose.tilt());
         float cos = (float) Math.cos(tilt), sin = (float) Math.sin(tilt);
         // The tip's speed in the body: the slide along the body's own x, plus the lean swinging the tip around the floor
-        // and the bend carrying it over; down, the body's fall plus the squash, which brings the roof down toward the floor.
+        // and the bend carrying it over; down, the body's fall plus the squash, which brings the roof down toward the floor;
+        // a change of size is no fall, so the somersault's shrink in the air does not dip the tip as a landing does.
         float across = moveX * cos + moveY * sin + turn * TIP_HEIGHT * pose.drawnScaleY() + bending * Math.abs(pose.drawnScaleX());
-        float down = -moveX * sin + moveY * cos - TIP_HEIGHT * (pose.drawnScaleY() - lastScaleY) / gap;
+        float down = -moveX * sin + moveY * cos - TIP_HEIGHT * pose.size() * (pose.scaleY() - lastScaleY) / gap;
         // Turned to its mirror side, the body's x runs the other way on screen; as it turns over, the tip stays where
         // it is on screen.
         boolean mirrored = pose.turnWidth() < 0;
