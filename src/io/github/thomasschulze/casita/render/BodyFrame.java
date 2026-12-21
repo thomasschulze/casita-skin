@@ -96,14 +96,12 @@ final class BodyFrame {
      * squashes and stretches.
      */
     float sceneX(float bodyX, float aboveFloor) {
-        float across = across(bodyX, aboveFloor), down = down(bodyX, aboveFloor);
-        return pose.offsetX() + across * cos - down * sin;
+        return toSceneX(across(bodyX, aboveFloor), down(bodyX, aboveFloor));
     }
 
     /** Where that point lies in the scene below the house's resting middle. */
     float sceneY(float bodyX, float aboveFloor) {
-        float across = across(bodyX, aboveFloor), down = down(bodyX, aboveFloor);
-        return pose.offsetY() + CasitaGeometry.FLOOR_Y + across * sin + down * cos;
+        return toSceneY(across(bodyX, aboveFloor), down(bodyX, aboveFloor));
     }
 
     /**
@@ -112,18 +110,21 @@ final class BodyFrame {
      * what hangs on the roof is, then leaning, squashing and stretching with the body.
      */
     float hungX(float x, float y) {
-        float across = hungAcross(x, y), down = hungDown(x, y);
-        return pose.offsetX() + across * cos - down * sin;
+        return toSceneX(hungAcross(x, y), hungDown(x, y));
     }
 
     /** Where that point lies in the scene below the house's resting middle. */
     float hungY(float x, float y) {
-        float across = hungAcross(x, y), down = hungDown(x, y);
-        return pose.offsetY() + CasitaGeometry.FLOOR_Y + across * sin + down * cos;
+        return toSceneY(hungAcross(x, y), hungDown(x, y));
     }
 
     /** How far the house has moved sideways in the scene, in house widths. */
     float floorX() { return pose.offsetX(); }
+
+    /** Where a point {@code across} the house's axis and {@code down} from its floor's middle lies in the scene, as the house leans. */
+    private float toSceneX(float across, float down) { return pose.offsetX() + across * cos - down * sin; }
+
+    private float toSceneY(float across, float down) { return pose.offsetY() + CasitaGeometry.FLOOR_Y + across * sin + down * cos; }
 
     private float hungAcross(float x, float y) {
         return (axis.x(x, y) + shape.dipX()) * pose.drawnScaleX();

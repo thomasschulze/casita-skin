@@ -69,7 +69,7 @@ final class BoardView {
             set(points, i, x, -(middle + above + reach));
             set(points, 4 * half - 1 - i, x, -(middle + below - reach));
         }
-        return smooth(points);
+        return Outline.smoothPolygon(points);
     }
 
     /** A wheel, a short cylinder across the board, its rim swept from its far side to its near one. */
@@ -82,7 +82,7 @@ final class BoardView {
             float y = radius * (float) Math.sin(angle) * Math.abs(cos);
             set(points, i, radius * (float) Math.cos(angle), i < count / 2 ? y + half : y - half);
         }
-        return smooth(points);
+        return Outline.smoothPolygon(points);
     }
 
     /** Where the corners of a box show, as x, y pairs: {@code halfAlong} to either side, {@code halfAcross} nearer and farther, between two heights. */
@@ -94,13 +94,6 @@ final class BoardView {
     private static void set(float[] points, int i, float x, float y) {
         points[2 * i] = x * DRAWN;
         points[2 * i + 1] = y * DRAWN;
-    }
-
-    /** A curve along the polygon through {@code points}: each corner cut as far as it goes. */
-    private static Outline smooth(float[] points) {
-        float[] cuts = new float[points.length / 2];
-        Arrays.fill(cuts, Float.MAX_VALUE);
-        return Outline.roundedPolygon(points, cuts);
     }
 
     /** The tightest shape around {@code boxes}, its corners rounded from {@code cut} away. */

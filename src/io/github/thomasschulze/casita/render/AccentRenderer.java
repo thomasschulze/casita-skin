@@ -12,8 +12,7 @@ import io.github.thomasschulze.casita.animation.Pose;
 /**
  * Draws what floats around the house: listening sound waves and snoring z's, and for the screensaver music notes,
  * hearts, a tear, glints of amazement and a drop of sweat. The thoughts, steam and bulb have classes of their own
- * ({@link ThoughtBubbles}, {@link SteamPlume}, {@link IdeaBulb}). Everything
- * stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
+ * ({@link ThoughtBubbles}, {@link SteamPlume}, {@link IdeaBulb}). Everything stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
  * music notes, which rise about 0.009 house widths above it just before each third of their cycle: they play only in
  * the screensaver, which has room around the figure. The glints move with the roof's tip as the roof dips (see
  * {@link HouseShape}) and ride the bend as the points of the roof under them do. What sits on the body,

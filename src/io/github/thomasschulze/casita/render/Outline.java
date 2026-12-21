@@ -31,6 +31,24 @@ public final class Outline {
     }
 
     /**
+     * {@link #roundedPolygon(float[], float[])} of {@code points} and {@code cornerCuts} made {@code scale} times as large,
+     * as a drawing in large units builds its shapes. Neither array changes.
+     */
+    static Outline scaled(float[] points, float[] cornerCuts, float scale) {
+        float[] scaledPoints = new float[points.length], scaledCuts = new float[cornerCuts.length];
+        for (int i = 0; i < points.length; i++) scaledPoints[i] = points[i] * scale;
+        for (int i = 0; i < cornerCuts.length; i++) scaledCuts[i] = cornerCuts[i] * scale;
+        return roundedPolygon(scaledPoints, scaledCuts);
+    }
+
+    /** A polygon whose every corner is cut as far as its edges allow, so its outline runs on one curve through their middles. */
+    static Outline smoothPolygon(float[] points) {
+        float[] cuts = new float[points.length / 2];
+        Arrays.fill(cuts, Float.MAX_VALUE);
+        return roundedPolygon(points, cuts);
+    }
+
+    /**
      * A polygon whose corners are rounded, as {@link #roundedPolygon(float[], float[])} makes it, and whose edges bow
      * out: {@code bows} holds one length per corner, how far the control point of the edge running into that corner
      * lies out from the edge's middle, so the edge bulges out by half that. 0 keeps the edge straight. The polygon runs

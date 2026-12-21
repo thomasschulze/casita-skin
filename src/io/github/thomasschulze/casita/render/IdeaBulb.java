@@ -19,7 +19,7 @@ final class IdeaBulb {
     /** The outlines are made this many times larger than the glass's radius: about their size on the screen, as Android 7 smears a path it enlarges. */
     private static final float DRAWN = 50;
     /** The bulb's run in seconds, for its own slow motions; and when it is warm, settled, dimming and dark, as shares of the run. */
-    private static final float SECONDS = 2.5f, WARM_BY = Idea.GATHERED + 0.1f, SETTLED_BY = Idea.GATHERED + 0.16f, DIMS_FROM = 0.75f, DARK_BY = 0.89f;
+    private static final float SECONDS = Idea.BULB_MS / 1000f, WARM_BY = Idea.GATHERED + 0.1f, SETTLED_BY = Idea.GATHERED + 0.16f, DIMS_FROM = 0.75f, DARK_BY = 0.89f;
     /** How much of the gathering is over when the glass starts to show under the clearing bubble. */
     private static final float GLASS_FROM = 0.4f;
     private static final float OVERSHOOT = 0.1f, BREATH = 0.012f, BOB = 0.012f;
@@ -76,10 +76,7 @@ final class IdeaBulb {
 
     static float y(Accent bulb, BodyFrame body) { return Easing.mix(body.hungY(X, Y), Y, free(bulb)); }
 
-    /** How far the thoughts have gathered, 0 to 1. */
-    static float gathered(Accent bulb) { return bulb.showing() ? Easing.clamp01(bulb.cycle() / Idea.GATHERED) : 0; }
-
-    private static float free(Accent bulb) { return Easing.smooth(gathered(bulb)); }
+    private static float free(Accent bulb) { return Easing.smooth(Idea.gathered(bulb)); }
 
     /** How bright the bulb shines, 0 to 1: it warms up once the thoughts have gathered, and dims before it fades. */
     private static float glowOf(Accent bulb) {
@@ -185,7 +182,8 @@ final class IdeaBulb {
         }
         float[] neck = {0.5f, 0.86f, 0.36f, 1.06f, -0.36f, 1.06f, -0.5f, 0.86f};
         System.arraycopy(neck, 0, points, 2 * around, neck.length);
-        return drawn(points, Float.MAX_VALUE);
+        for (int i = 0; i < points.length; i++) points[i] *= DRAWN;
+        return Outline.smoothPolygon(points);
     }
 
     /** A piece of a ring between two radii and two angles in degrees, its corners soft. */
@@ -209,8 +207,7 @@ final class IdeaBulb {
 
     private static Outline drawn(float[] points, float cut) {
         float[] cuts = new float[points.length / 2];
-        Arrays.fill(cuts, cut == Float.MAX_VALUE ? cut : cut * DRAWN);
-        for (int i = 0; i < points.length; i++) points[i] *= DRAWN;
-        return Outline.roundedPolygon(points, cuts);
+        Arrays.fill(cuts, cut);
+        return Outline.scaled(points, cuts, DRAWN);
     }
 }

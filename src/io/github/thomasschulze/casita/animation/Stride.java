@@ -19,6 +19,6 @@ final class Stride {
         this.onTip = onTip;
     }
 
-    /** A foot right under its hip, its heel {@code heelLift} up. */
-    static Stride underHip(float heelLift) { return new Stride(0, heelLift); }
+    /** A foot right under its hip, its heel {@code heelLift} up and {@code onTip} on the tips of its toes. */
+    static Stride underHip(float heelLift, float onTip) { return new Stride(0, heelLift, onTip); }
 }

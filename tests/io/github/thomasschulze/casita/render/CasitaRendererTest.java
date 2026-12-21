@@ -14,8 +14,10 @@ import io.github.thomasschulze.casita.animation.PoseTest;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.Act;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 public final class CasitaRendererTest {
     /** Records what is drawn, by operation and color, and the first translation. */
@@ -115,10 +117,10 @@ public final class CasitaRendererTest {
 
     /** How many legs {@code recorder} drew in {@code leg}, shaded across between its lit side and its shade in {@code light}. */
     static long shadedLegs(Recorder recorder, PropLight light, int leg) {
-        java.util.Set<String> shades = new java.util.HashSet<>();
-        int lit = light.lit(leg), shade = light.shade(leg);
-        for (int step = 0; step <= 16; step++) {
-            shades.add(Recorder.hex(Colors.mix(shade, lit, step / 16f)));
+        Set<String> shades = new HashSet<>();
+        int lit = light.lit(leg), shade = light.shade(leg), steps = 2 * LegsRenderer.LIGHT_STEPS;
+        for (int step = 0; step <= steps; step++) {
+            shades.add(Recorder.hex(Colors.mix(shade, lit, step / (float) steps)));
         }
         return recorder.calls.stream().filter(c -> {
             String[] parts = c.split(" ");

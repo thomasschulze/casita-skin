@@ -100,9 +100,9 @@ final class MoonwalkRoute {
             this.right = right;
         }
 
-        /** Standing still at {@code x}, facing {@code facing}, feet under the hips with heels {@code heelLift} up. */
-        static Placement standing(float x, float facing, float width, float heelLift, float rise) {
-            Stride stride = Stride.underHip(heelLift);
+        /** Standing still at {@code x}, facing {@code facing}, feet under the hips with heels {@code heelLift} up and {@code onTip} on their toes. */
+        static Placement standing(float x, float facing, float width, float heelLift, float onTip, float rise) {
+            Stride stride = Stride.underHip(heelLift, onTip);
             return new Placement(x, facing, width, 0, rise, stride, stride);
         }
     }
@@ -157,7 +157,7 @@ final class MoonwalkRoute {
             float progress = intoBeats / beats;
             // Its shoes swing round with it, from the one way through the front to the other.
             return Placement.standing(fromX, facing * SpinTurn.pointingAt(progress), SpinTurn.widthAt(progress),
-                    SPIN_HEEL_LIFT * Easing.bump(progress), 0);
+                    SPIN_HEEL_LIFT * Easing.bump(progress), 0, 0);
         }
 
         @Override float flourish(float intoBeats) { return Easing.bump(intoBeats / beats); }
@@ -169,7 +169,7 @@ final class MoonwalkRoute {
     private static final class Hold extends Passage {
         Hold(float fromBeat, float beats, float fromX, float facing) { super(fromBeat, beats, fromX, facing); }
 
-        @Override Placement placeAt(float intoBeats) { return Placement.standing(fromX, facing, 1, 0, 0); }
+        @Override Placement placeAt(float intoBeats) { return Placement.standing(fromX, facing, 1, 0, 0, 0); }
     }
 
     /** Rises onto the tips of both shoes, the house lifted by its ankles, and comes down again. */
@@ -178,8 +178,7 @@ final class MoonwalkRoute {
 
         @Override Placement placeAt(float intoBeats) {
             float toes = toes(intoBeats);
-            Stride stride = new Stride(0, toes, toes);
-            return new Placement(fromX, facing, 1, 0, Legs.TOE_STAND_RISE * toes, stride, stride);
+            return Placement.standing(fromX, facing, 1, toes, toes, Legs.TOE_STAND_RISE * toes);
         }
 
         /** The face follows the feet up onto the toes and down again. */

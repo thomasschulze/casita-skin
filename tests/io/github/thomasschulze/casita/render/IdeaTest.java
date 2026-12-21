@@ -14,11 +14,17 @@ import java.util.Random;
 public final class IdeaTest {
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaRendererTest.BODY);
     private static final PropLight LIGHT = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
-    /** The pondering act: when it starts to strain, when it lets go and when the bulb lights up, in milliseconds. */
-    private static final int STRAIN_FROM = 2200, LETS_GO = 6400, AHA = 6800, LENGTH = 9000;
     /** A house 500 pixels wide in the middle of its screen. */
     private static final float WIDTH = 1280, HEIGHT = 800, HOUSE = 500;
-    private static final ActStage STAGE = new ActStage(Act.PONDER, new Random(3), 10);
+    private static final int STEP = 10;
+    private static final ActStage STAGE = new ActStage(Act.PONDER, new Random(3), STEP);
+    /**
+     * The pondering act, read off its poses: when it lets go, as the bulb's run starts; when it starts to strain, as the
+     * steam's run, which lasts until then, starts; and when the bulb lights up. In milliseconds into the act's frames.
+     */
+    private static final float LETS_GO_EXACT = letsGo();
+    private static final int LETS_GO = firstFrameFrom(LETS_GO_EXACT), STRAIN_FROM = firstFrameFrom(strainFrom()),
+            AHA = firstFrameFrom(LETS_GO_EXACT + Idea.GATHERED * Idea.BULB_MS), LENGTH = STAGE.actFrames().size() * STEP;
 
     public static void main(String[] args) {
         everyBurstOfSteamStartsAndEndsUnseen();
@@ -33,6 +39,25 @@ public final class IdeaTest {
     }
 
     private static Pose poseAt(int ms) { return STAGE.frameInto(ms).pose(); }
+
+    /** When the bulb's run starts: from the first frame partway into it, as far back as it has run. */
+    private static float letsGo() {
+        for (int ms = 0; ; ms += STEP) {
+            float into = poseAt(ms).bulb().cycle();
+            if (into > 0 && into < 1) return ms - into * Idea.BULB_MS;
+        }
+    }
+
+    /** When the steam's run starts: from the first frame partway into it, which runs on until the house lets go. */
+    private static float strainFrom() {
+        for (int ms = 0; ; ms += STEP) {
+            float into = poseAt(ms).steam().cycle();
+            if (into > 0 && into < 1) return (ms - into * LETS_GO_EXACT) / (1 - into);
+        }
+    }
+
+    /** The first frame on or after {@code ms}, as the act's frames lie one step apart from wherever it started. */
+    private static int firstFrameFrom(float ms) { return (int) Math.ceil(ms / STEP - 1e-3f) * STEP; }
 
     private static BodyFrame frame(Pose pose) { return new BodyFrame(pose, WIDTH / 2, HEIGHT / 2, HOUSE); }
 
@@ -86,7 +111,7 @@ public final class IdeaTest {
     private static PlacedFills.Fill highest(PlacedFills fills) { return fills.fills.stream().min((a, b) -> Float.compare(a.y(), b.y())).get(); }
 
     static void nothingJumpsFromTheBubblesToTheBulb() {
-        Marks.assertNothingJumps("the idea", IdeaTest::drawIdea, 5.9f, 3f, 9, WIDTH, HEIGHT);
+        Marks.assertNothingJumps("the idea", IdeaTest::drawIdea, (LETS_GO - 500) / 1000f, (LENGTH - 100 - (LETS_GO - 500)) / 1000f, 9, WIDTH, HEIGHT);
     }
 
     static void theBubblesGatherIntoTheBulb() {

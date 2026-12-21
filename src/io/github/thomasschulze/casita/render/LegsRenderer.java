@@ -4,7 +4,6 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Foot;
 import io.github.thomasschulze.casita.animation.Legs;
-import java.util.Arrays;
 import java.util.Map;
 
 /**
@@ -30,7 +29,7 @@ final class LegsRenderer {
     /** How far the folds go toward the sock's shade. */
     private static final float FOLD = 0.35f;
     /** How finely the shading follows where the light falls across the leg. */
-    private static final int LIGHT_STEPS = 8;
+    static final int LIGHT_STEPS = 8;
 
     private final Shoe shoe = new Shoe();
     private final Map<Integer, Outline> limbs = new KeptMap<>(64);
@@ -121,7 +120,7 @@ final class LegsRenderer {
      */
     private static Outline limb(float knee) {
         int count = ALONG.length;
-        float[] points = new float[4 * count], cuts = new float[2 * count];
+        float[] points = new float[4 * count];
         float out = knee * DRAWN;
         for (int i = 0; i < count; i++) {
             float t = ALONG[i];
@@ -134,7 +133,6 @@ final class LegsRenderer {
             points[4 * count - 2 * i - 2] = x - half;
             points[4 * count - 2 * i - 1] = t * DRAWN;
         }
-        Arrays.fill(cuts, Float.MAX_VALUE);
-        return Outline.roundedPolygon(points, cuts);
+        return Outline.smoothPolygon(points);
     }
 }

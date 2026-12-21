@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Idea;
 import io.github.thomasschulze.casita.animation.Pose;
 
 /**
@@ -12,8 +13,8 @@ import io.github.thomasschulze.casita.animation.Pose;
  * place in the scene where the bulb hangs. Stateless.
  */
 final class ThoughtBubbles {
-    /** The bubbles: x, y and radius, as on the ESP32-S3-Box casita. The large one hangs where the bulb lights up ({@link IdeaBulb#X}, {@link IdeaBulb#Y}). */
-    static final float[][] BUBBLES = {{0.2375f, -0.2625f, 0.028f}, {0.325f, -0.3375f, 0.05f}, {0.43f, -0.45f, 0.069f}};
+    /** The bubbles: x, y and radius, as on the ESP32-S3-Box casita. The large one hangs where the bulb lights up. */
+    private static final float[][] BUBBLES = {{0.2375f, -0.2625f, 0.028f}, {0.325f, -0.3375f, 0.05f}, {IdeaBulb.X, IdeaBulb.Y, 0.069f}};
     private static final int LARGE = BUBBLES.length - 1;
     /** By how much of the gathering each small bubble has reached the large one, and from when on that one clears to glass. */
     private static final float[] JOINED = {0.72f, 0.56f};
@@ -25,7 +26,7 @@ final class ThoughtBubbles {
     void draw(Painter painter, Pose pose, BodyFrame body, int color, PropLight light) {
         Accent thoughts = pose.thoughts();
         if (!thoughts.showing()) return;
-        float gathered = IdeaBulb.gathered(pose.bulb()), free = Easing.smooth(gathered);
+        float gathered = Idea.gathered(pose.bulb()), free = Easing.smooth(gathered);
         float size = (float) Math.sqrt(Math.abs(pose.drawnScaleX() * pose.drawnScaleY()));
         // The large one is where the bulb lights up, and draws the others there.
         float largeX = IdeaBulb.x(pose.bulb(), body), largeY = IdeaBulb.y(pose.bulb(), body);
@@ -37,7 +38,7 @@ final class ThoughtBubbles {
         for (int i = 0; i < BUBBLES.length; i++) {
             float grown = Easing.clamp01(thoughts.visibility() * BUBBLES.length - i);
             if (grown <= 0) continue;
-            float bob = (float) Math.sin(2 * Math.PI * (thoughts.cycle() - i * 0.2f)) * (1 - free);
+            float bob = Easing.wave(thoughts.cycle() - i * 0.2f, 1) * (1 - free);
             float x = largeX, y = largeY, radius = BUBBLES[i][2] * size;
             if (i == LARGE) {
                 radius = Easing.mix(radius, IdeaBulb.RADIUS, free);

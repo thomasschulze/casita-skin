@@ -16,6 +16,11 @@ public final class Idea {
      * pushes out a burst of steam, so the last burst has the time of a press to dissolve.
      */
     public static final int STEAM_PRESSES = 6;
+    /** How long the bulb's run lasts: the thoughts gather into it, then it shines. */
+    public static final long BULB_MS = 2500;
 
     private Idea() {}
+
+    /** How far the thoughts have gathered into the bulb, 0 to 1, from its {@code bulb} accent. */
+    public static float gathered(Accent bulb) { return bulb.showing() ? Easing.clamp01(bulb.cycle() / GATHERED) : 0; }
 }

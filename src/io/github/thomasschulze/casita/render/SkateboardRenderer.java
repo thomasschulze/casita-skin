@@ -28,6 +28,8 @@ final class SkateboardRenderer {
     private static final float SHADOW_OPACITY = 0.5f, SHADOW_REACH = 0.56f, SHADOW_ACROSS = 0.036f, SHADOW_GONE_AT = 0.09f;
     /** The parts of a wheel's face, as shares of its radius: the core and its bearing, and the mark's three parts, their size and how far out they sit. */
     private static final float CORE = 0.56f, BEARING = 0.22f, MARK = 0.13f, MARK_OUT = 0.39f;
+    /** How deep the deck's edge is shaded on its side away from the light (see {@link PropLight#shade(int, float)}). */
+    private static final float EDGE_SHADE = 0.16f;
     /** Below this share of its full width a side of the deck is too thin to see. */
     private static final float THINNEST = 0.015f;
 
@@ -76,18 +78,18 @@ final class SkateboardRenderer {
     }
 
     private void drawDeck(Painter painter, BoardView view, PropLight light, float seen) {
-        fillAlong(painter, view.deck, light, CasitaStyle.BOARD_EDGE, 0.16f, seen);
-        fillAlong(painter, view.plies, light, CasitaStyle.BOARD_PLY, 0.16f, seen);
-        fillAlong(painter, view.ply, light, CasitaStyle.BOARD_EDGE, 0.16f, seen);
+        fillAlong(painter, view.deck, light, CasitaStyle.BOARD_EDGE, seen);
+        fillAlong(painter, view.plies, light, CasitaStyle.BOARD_PLY, seen);
+        fillAlong(painter, view.ply, light, CasitaStyle.BOARD_EDGE, seen);
         if (Math.abs(view.sin) < THINNEST) return;
         if (view.showsTop()) drawGrip(painter, view, light, seen);
         else drawGraphic(painter, view, light, seen);
     }
 
     /** Fills a part as long as the deck, lit at its end toward the light. */
-    private static void fillAlong(Painter painter, Outline part, PropLight light, int material, float depth, float seen) {
+    private static void fillAlong(Painter painter, Outline part, PropLight light, int material, float seen) {
         float end = light.towardX() * BoardView.HALF_LENGTH * BoardView.DRAWN;
-        painter.fillOutlineGradient(part, end, 0, Colors.fade(light.lit(material), seen), -end, 0, Colors.fade(light.shade(material, depth), seen));
+        painter.fillOutlineGradient(part, end, 0, Colors.fade(light.lit(material), seen), -end, 0, Colors.fade(light.shade(material, EDGE_SHADE), seen));
     }
 
     private void drawGrip(Painter painter, BoardView view, PropLight light, float seen) {

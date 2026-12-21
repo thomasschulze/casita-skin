@@ -143,25 +143,10 @@ final class Shoe {
         Form(float heel, float tip, float turned) {
             float[] point = new float[2];
             float rise = rise(heel, tip, point);
-            int count = SIDE.length / 2;
-            float[] outside = new float[SIDE.length], leather = new float[SIDE.length];
-            for (int i = 0; i < count; i++) {
-                place(SIDE[2 * i], SIDE[2 * i + 1], FRONT[2 * i], FRONT[2 * i + 1], heel, tip, turned, rise, point);
-                outside[2 * i] = point[0];
-                outside[2 * i + 1] = point[1];
-                // The leather sits on the sole, which bends with it.
-                place(SIDE[2 * i], SIDE[2 * i + 1] - SOLE[i], FRONT[2 * i], FRONT[2 * i + 1] - SOLE[i], heel, tip, turned, rise, point);
-                leather[2 * i] = point[0];
-                leather[2 * i + 1] = point[1];
-            }
-            outer = drawn(outside, CUTS);
-            upper = drawn(inset(leather, RIM), CUTS);
-            float[] shining = new float[SHINE_SIDE.length];
-            for (int i = 0; i < shining.length / 2; i++) {
-                place(SHINE_SIDE[2 * i], SHINE_SIDE[2 * i + 1], SHINE_FRONT[2 * i], SHINE_FRONT[2 * i + 1], heel, tip, turned, rise, point);
-                shining[2 * i] = point[0];
-                shining[2 * i + 1] = point[1];
-            }
+            outer = Outline.scaled(placed(SIDE, FRONT, null, heel, tip, turned, rise), CUTS, DRAWN);
+            // The leather sits on the sole, which bends with it.
+            float[] leather = placed(SIDE, FRONT, SOLE, heel, tip, turned, rise);
+            upper = Outline.scaled(inset(leather, RIM), CUTS, DRAWN);
             // From the side the shine is brightest toward the toe and fades along the instep; toe on, from its top down.
             place(SHINE_SIDE[0], SHINE_SIDE[1], 0, SHINE_FRONT_FROM_Y, heel, tip, turned, rise, point);
             shineFromX = point[0] * DRAWN;
@@ -169,7 +154,8 @@ final class Shoe {
             place(SHINE_SIDE[4], SHINE_SIDE[5], 0, SHINE_FRONT_TO_Y, heel, tip, turned, rise, point);
             shineToX = point[0] * DRAWN;
             shineToY = point[1] * DRAWN;
-            shine = drawn(shining, SHINE_CUTS);
+            shine = Outline.scaled(placed(SHINE_SIDE, SHINE_FRONT, null, heel, tip, turned, rise), SHINE_CUTS, DRAWN);
+            int count = leather.length / 2;
             float sumX = 0, sumY = 0;
             for (int i = 0; i < count; i++) {
                 sumX += leather[2 * i];
@@ -179,12 +165,19 @@ final class Shoe {
             middleY = sumY / count * DRAWN;
         }
 
-        /** The outline through {@code points}, in shoe lengths, made in {@link #DRAWN} units; their array is scaled in place. */
-        private static Outline drawn(float[] points, float[] cuts) {
-            float[] scaled = new float[cuts.length];
-            for (int i = 0; i < scaled.length; i++) scaled[i] = cuts[i] * DRAWN;
-            for (int i = 0; i < points.length; i++) points[i] *= DRAWN;
-            return Outline.roundedPolygon(points, scaled);
+        /**
+         * The points {@code side} from the side and {@code front} from the front, each raised by its share of
+         * {@code sole} if given, as the shoe bends, rises and turns them (see {@link #place}).
+         */
+        private static float[] placed(float[] side, float[] front, float[] sole, float heel, float tip, float turned, float rise) {
+            float[] point = new float[2], placed = new float[side.length];
+            for (int i = 0; i < side.length / 2; i++) {
+                float up = sole == null ? 0 : sole[i];
+                place(side[2 * i], side[2 * i + 1] - up, front[2 * i], front[2 * i + 1] - up, heel, tip, turned, rise, point);
+                placed[2 * i] = point[0];
+                placed[2 * i + 1] = point[1];
+            }
+            return placed;
         }
 
         /** {@code points} moved in by {@code by} all round: each corner along the middle between its two edges' inward sides. */
