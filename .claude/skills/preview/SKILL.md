@@ -71,7 +71,9 @@ base in a temporary git worktree and the working tree into `dist/preview/`, and 
 - `0 differ`: the drawing is unchanged. Say so, with the base commit it names.
 - Each differing sheet with the changed area in sheet pixels, and a side-by-side image in `dist/preview-diff/`
   (before | after | changes in red). Crop to that area (on the diff image, add the sheet width to x for the "after"
-  third, twice for the red third) and read it. Map the y range to a row with the table above.
+  third, twice for the red third) and read it. Map the y range to a row with the table above. A step of one level in
+  one channel counts. Instead of an area it may say `size changed from WxH to WxH`, or `the same pixels` when only
+  the file's bytes differ.
 - Differing frame ranges per folder, and frames only in one side (an act got longer or shorter).
 
 Done when every difference is explained by the change, or fixed.
