@@ -33,6 +33,9 @@ what Android Studio installed:
 export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android/Android Studio/jbr"
 ```
 
+To run one test class there, call `"$JAVA_HOME/bin/javac"` and `"$JAVA_HOME/bin/java"`, as neither is on the PATH, and
+join the classpath with `;` in quotes, using `C:/...` paths.
+
 ## Code
 
 - **Java 8 on Android 7.** Write the Java 8 language and only library classes that API 24 (`minAndroidSdk`) has.
@@ -69,6 +72,8 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 
 ## Workflow
 
+- **Changes reach `main` only through a pull request.** Start a branch before the first commit. The `Check` action runs
+  the lint, the tests and the build on each pull request.
 - **Build a feature in this order**: design it with the `Plan` agent when it adds or reshapes a class, write each test
   before its code, run the built-in `simplify` on the changed code, run `tools/lint.py` and `tools/test.py` until both
   are green, commit, run the built-in `code-review` on the session's commits, and commit any fixes on top.
