@@ -42,6 +42,7 @@ public final class Pose {
     private final float soundLevel;
     private final Accent snore;
     private final float wink;
+    private final float lashes;
     private final Accent notes;
     private final Accent hearts;
     private final float eyeSmile;
@@ -77,6 +78,7 @@ public final class Pose {
         soundLevel = b.soundLevel;
         snore = b.snore;
         wink = b.wink;
+        lashes = b.lashes;
         notes = b.notes;
         hearts = b.hearts;
         eyeSmile = b.eyeSmile;
@@ -161,6 +163,8 @@ public final class Pose {
     public Accent snore() { return snore; }
     /** How far the right eye (as seen on screen) is shut on top of {@link #eyeOpenness()}: 0 open, 1 a wink. */
     public float wink() { return wink; }
+    /** How far the eyes' lashes have grown: 0 none, as on Casita's everyday face, 1 full length. Screensaver only. */
+    public float lashes() { return lashes; }
     /** The music notes, rising in their loop. Only the screensaver plays music. */
     public Accent notes() { return notes; }
     /** The little hearts, floating up in their loop. Only the screensaver shows them. */
@@ -225,6 +229,7 @@ public final class Pose {
         private float soundLevel;
         private Accent snore;
         private float wink;
+        private float lashes;
         private Accent notes;
         private Accent hearts;
         private float eyeSmile;
@@ -265,6 +270,7 @@ public final class Pose {
             soundLevel = 0;
             snore = Accent.NONE;
             wink = 0;
+            lashes = 0;
             notes = Accent.NONE;
             hearts = Accent.NONE;
             eyeSmile = 0;
@@ -303,6 +309,7 @@ public final class Pose {
             soundLevel = p.soundLevel;
             snore = p.snore;
             wink = p.wink;
+            lashes = p.lashes;
             notes = p.notes;
             hearts = p.hearts;
             eyeSmile = p.eyeSmile;
@@ -341,6 +348,7 @@ public final class Pose {
             soundLevel = other.soundLevel;
             snore = other.snore;
             wink = other.wink;
+            lashes = other.lashes;
             notes = other.notes;
             hearts = other.hearts;
             eyeSmile = other.eyeSmile;
@@ -388,6 +396,7 @@ public final class Pose {
         public Builder snore(float visibility, float cycle) { return snore(Accent.of(visibility, cycle)); }
         public Builder snore(Accent accent) { snore = required(accent); return this; }
         public Builder wink(float amount) { wink = amount; return this; }
+        public Builder lashes(float amount) { lashes = amount; return this; }
         public Builder notes(float visibility, float cycle) { return notes(Accent.of(visibility, cycle)); }
         public Builder notes(Accent accent) { notes = required(accent); return this; }
         public Builder hearts(float visibility, float cycle) { return hearts(Accent.of(visibility, cycle)); }
