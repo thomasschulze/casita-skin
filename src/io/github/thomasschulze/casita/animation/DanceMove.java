@@ -98,12 +98,13 @@ enum DanceMove {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
             if (!(strength > 0)) return;
             float crouch = Easing.bump(intoBeats);
-            float air = Easing.bump((intoBeats - 1) / 0.9f);
+            float leap = (intoBeats - 1) / 0.9f;
+            float air = Easing.bump(leap);
             float landing = Easing.bump((intoBeats - 1.9f) / 0.5f);
             float posing = Easing.smooth((intoBeats - 2.3f) / 0.5f);
             float squash = 0.1f * crouch + 0.08f * landing - 0.06f * air;
             pose.squashOrStretch(-strength * squash);
-            pose.offset(pose.offsetX(), pose.offsetY() - 0.16f * strength * air);
+            pose.offset(pose.offsetX(), pose.offsetY() - 0.16f * strength * Easing.arc(leap));
             pose.tilt(pose.tilt() - 8 * strength * posing);
             long sinceSparkles = (long) ((intoBeats - FINALE_SPARKLES_AT_BEAT) * DanceBeat.BEAT_MS);
             pose.sparkles(strength * Easing.window(sinceSparkles, FINALE_SPARKLES_MS, 80, 500),

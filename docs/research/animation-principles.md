@@ -292,8 +292,8 @@ squash, which this ranking did not cover; [bending-body.md](bending-body.md) has
 | 6 | Coherent noise on the idle loops | Not yet | Perlin's standing pose [8] and Improv's octave noise [9], read in full since, back it (§4). |
 | 7 | Saccades by distance, blinks with large shifts | Done | `Glance`: 30 ms + 25 ms per reach, so 30 to 80 ms; about half the darts over 1.2 reaches blink, laid over after the smoother through `Gesture.blinkOpenness` (ADR 0005), and `GestureBlink` plays each such 160 ms blink to its end across a change of phase; `GlanceTest.dartsTakeLongerTheFurtherTheyGo`, `GlanceTest.blinksWithAboutHalfTheLargeDarts`, `CasitaAnimatorTest.blinksAtANaturalRateAndWithLargeDarts` (12 to 20 a minute in all), `CasitaAnimatorTest.aDartBlinkPlaysToItsEndAndStartsOnlyWithItsDart`. The darts show as they are set, past the eyes' easing (ADR 0017). |
 | 8 | Eyes lead, the body follows | Not yet | Perlin's gaze that outlasts the body (§5) argues for it on idle glances only. |
-| 9 | Curved paths | Not yet | |
-| 10 | Ballistic jump | Not yet | |
+| 9 | Curved paths | Done | `SneezeAct` moves down 110 ms after it moves forward, so its path bows by a fifth of its chord; `SneezeActTest.theSneezeThrowsTheHouseAlongAnArc`. |
+| 10 | Ballistic jump | Done | `Easing.arc`, 4u(1 − u), lifts `Hop`, `FlipAct`, the board tricks with their hops on and off, and the dance party's finale; eyes, mouths and bounces on the spot keep `bump`; `JumpTest.everyJumpFallsAtOneRate`. |
 | 11 | Silhouette check of key poses | Partly | Only the figure-room check of the acts that leave the floor (the somersault and the board tricks), and a check that bending never takes an act or gesture out of the figure's room where it fits standing straight (`CasitaRendererTest.bendingActsStayWhereTheyFit`, `gesturesBendOnlyWhereTheyFit`). |
 
 Two deeper changes that are not in this ranking are built too: the darts and the nod keep their own timing past the

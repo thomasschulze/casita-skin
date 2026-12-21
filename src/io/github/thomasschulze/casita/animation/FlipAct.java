@@ -32,7 +32,7 @@ final class FlipAct implements Act {
     @Override public void shape(long ms, Pose.Builder pose) {
         float air = (ms - TAKE_OFF_MS) / (float) AIR_MS;
         boolean flying = air > 0 && air < 1;
-        float lift = flying ? LIFT * Easing.bump(air) : 0;
+        float lift = flying ? LIFT * Easing.arc(air) : 0;
         float wobble = Easing.settle(ms - TAKE_OFF_MS - AIR_MS, 3, 0.25f, 650);
         float turn = flying ? 360 * Easing.smooth((air - TURN_MARGIN) / (1 - 2 * TURN_MARGIN)) : 0;
 

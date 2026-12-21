@@ -41,6 +41,15 @@ public final class Easing {
         return (float) Math.sin(Math.PI * clamp01(progress));
     }
 
+    /**
+     * The height of a jump over {@code progress} 0 to 1: 0 at both ends, 1 at the top, on the parabola gravity gives. It
+     * leaves and lands at full speed and hangs longer at the top than {@link #bump}, which is for what eases, not flies.
+     */
+    static float arc(float progress) {
+        float t = clamp01(progress);
+        return 4 * t * (1 - t);
+    }
+
     /** The part of {@code value} after the decimal point, 0 to just under 1, also for negative values. */
     public static float fraction(float value) {
         return value - (float) Math.floor(value);

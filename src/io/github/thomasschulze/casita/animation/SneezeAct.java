@@ -9,6 +9,8 @@ final class SneezeAct implements Act {
     static final long INHALE_MS = 1500;
     static final long SNEEZE_AT_MS = 1700;
     static final long SNEEZE_MS = 550;
+    /** The sneeze throws the house forward first and down this much later, so it moves on an arc. */
+    private static final long DOWN_AFTER_MS = 110;
 
     @Override public long durationMillis() { return 3400; }
 
@@ -17,11 +19,12 @@ final class SneezeAct implements Act {
         float inhale = ms < SNEEZE_AT_MS ? Easing.smooth(ms / (float) INHALE_MS) : 1 - Easing.smooth((ms - SNEEZE_AT_MS) / 120f);
         float tremble = ms > INHALE_MS && ms < SNEEZE_AT_MS ? 0.6f * Easing.wave(ms / 1000f, 0.07f) : 0;
         float sneeze = Easing.bump((ms - SNEEZE_AT_MS) / (float) SNEEZE_MS);
+        float down = Easing.bump((ms - SNEEZE_AT_MS - DOWN_AFTER_MS) / (float) SNEEZE_MS);
         float shake = Easing.settle(ms - SNEEZE_AT_MS - SNEEZE_MS, 4, 0.18f, 900);
 
         pose.tilt(pose.tilt() - 3 * inhale + tremble + 5 * sneeze + shake);
         pose.bend(pose.bend() - 9 * inhale + 14 * sneeze);
-        pose.offset(pose.offsetX() + 0.05f * sneeze, pose.offsetY() + 0.02f * sneeze);
+        pose.offset(pose.offsetX() + 0.05f * sneeze, pose.offsetY() + 0.02f * down);
         pose.squashOrStretch(0.06f * inhale - 0.10f * sneeze);
         pose.look(Easing.mix(pose.lookX(), 0, inhale), Easing.mix(pose.lookY(), -0.5f, inhale));
         if (inhale > 0.15f) {

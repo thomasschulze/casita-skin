@@ -75,8 +75,9 @@ final class SkateRide {
         float hopOn = (ms - HOP_ON_AT_MS) / (float) HOP_ON_MS;
         float hopOff = (ms - hopOffAtMs) / (float) HOP_OFF_MS;
         float air = air(ms);
-        float riding = Easing.smooth(hopOn) * (1 - Easing.smooth(hopOff));
-        float lift = Skateboard.STANDING_HEIGHT * riding + 0.09f * hopBump(hopOn) + jump + 0.06f * hopBump(hopOff);
+        // Up to the deck and down again at an even pace, which with the hop's own arc is still the arc of a jump.
+        float deck = Skateboard.STANDING_HEIGHT * (Easing.clamp01(hopOn) - Easing.clamp01(hopOff));
+        float lift = deck + 0.09f * Easing.arc(hopOn) + jump + 0.06f * Easing.arc(hopOff);
 
         float crouch = Easing.bump(ms / 400f)
                 + Easing.smooth((ms - crouchAtMs) / (float) (popAtMs - crouchAtMs)) * (1 - Easing.smooth((ms - popAtMs) / 100f));
@@ -111,11 +112,6 @@ final class SkateRide {
         float boardOut = Easing.smooth((ms - hopOffAtMs - BOARD_OUT_AFTER_MS) / (float) BOARD_OUT_MS);
         float rollAway = direction * ROLL_AWAY_X * Easing.smooth((ms - hopOffAtMs) / 300f);
         return Skateboard.of(boardIn * (1 - boardOut), x(ms) + rollAway, y, tilt, flip);
-    }
-
-    /** The extra height of a hop over its progress 0 to 1; nothing before or after it. */
-    private static float hopBump(float progress) {
-        return progress > 0 && progress < 1 ? Easing.bump(progress) : 0;
     }
 
     /** The squash of a landing {@code sinceMs} after touching down. */
