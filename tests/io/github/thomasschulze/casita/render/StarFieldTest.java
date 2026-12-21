@@ -103,7 +103,6 @@ public final class StarFieldTest {
 
     /** From one frame to the next no star pops in or out: it fades near the moon, or crosses an edge of the screen. */
     static void starsComeAndGoUnseen() {
-        SkyBodyPlace moon = SkyBodyPlace.inCorner(WIDTH, HEIGHT);
         for (float seconds = 0; seconds < 4000; seconds += 3.7f) {
             List<Fill> now = points(seconds), next = points(seconds + 1 / 30f);
             for (List<Fill>[] pair : java.util.Arrays.asList(pair(now, next), pair(next, now))) {

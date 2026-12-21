@@ -15,8 +15,6 @@ final class CloudLobe {
     private static final float CURL = 0.1f;
     /** Where the blend to the shade starts, from the middle, 0, to the far edge toward the light, 1: up to it the side is fully lit. */
     private static final float LIT_FROM = 0.65f;
-    /** How wide the edge of light is at most, in units. */
-    private static final float RIM = 0.014f;
     /** How far toward the light the gleam on the crown sits, in the crown's radii. */
     private static final float GLEAM_ASIDE = 0.2f;
 
@@ -128,14 +126,6 @@ final class CloudLobe {
 
     /** Fills the lobe from its top, in {@code crown}, down to its base, in {@code foot}. */
     void fillDown(Painter painter, int crown, int foot) { painter.fillOutlineGradient(outline, 0, -height * DRAWN, crown, 0, 0, foot); }
-
-    /** A thin edge of light behind the lobe, showing only where its outline faces {@code dx}, {@code dy}, a unit vector. */
-    void rim(Painter painter, float dx, float dy, int argb) {
-        float aside = RIM * DRAWN;
-        painter.translate(dx * aside, dy * aside);
-        painter.fillOutline(outline, argb);
-        painter.translate(-dx * aside, -dy * aside);
-    }
 
     /** Light gathered on the crown toward {@code dx}, {@code dy}, a unit vector, fading out before its edge. */
     void gleam(Painter painter, float dx, float dy, int argb) {

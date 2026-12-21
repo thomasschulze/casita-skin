@@ -14,7 +14,7 @@ public final class BlinkerTest {
 
     static void shutsFastAndOpensSlowly() {
         assert Blinker.shape(0) == 1 && Blinker.shape(Blinker.CLOSE_MS) == 0;
-        assert Blinker.CLOSE_MS * 2 < Blinker.OPEN_MS + 10 : "it opens about twice as slowly as it shuts";
+        assert Blinker.shape(3 * Blinker.CLOSE_MS - 10) < 1 : "it opens about twice as slowly as it shuts";
         float halfShut = Blinker.shape(Blinker.CLOSE_MS / 2), halfOpen = Blinker.shape(Blinker.CLOSE_MS + Blinker.CLOSE_MS / 2);
         assert halfShut < 0.55f && halfOpen < 0.25f : "the same time after the turn, it is still nearly shut: " + halfShut + " " + halfOpen;
         assert Blinker.shape(Blinker.BLINK_MS - 1) > 0.99f;
