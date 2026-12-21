@@ -37,8 +37,7 @@ public final class ShowScene {
         SkyGradient sky = colors.sky();
         CloudLight cloudLight = colors.cloudLight();
         sky.draw(painter, width, height);
-        // Not the layout's: that keeps the place of the step's sun, which the clouds and the house ask for.
-        SkyBodyPlace sunPlace = SkyBodyPlace.ofSun(width, height, sunPosition);
+        SkyBodyPlace sunPlace = layout.sunAt(sunPosition);
         horizonGlow.draw(painter, sunPlace, sunPosition, width, height, look.skyLight);
         float starlight = look.skyLight * sunPosition.starlight();
         if (starlight > 0) {

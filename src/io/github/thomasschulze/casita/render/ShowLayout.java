@@ -24,9 +24,6 @@ final class ShowLayout {
     private final float side;
     private final SkyBodyPlace moon;
     private final float starFromX, starFromY, starRunX, starRunY;
-    /** The sun last asked for and its place: the clouds and the house ask for the sun of the {@link SunStep step}, which stays for many frames. Not thread safe. */
-    private SunPosition lastSun;
-    private SkyBodyPlace lastSunPlace;
 
     private ShowLayout(float width, float height) {
         this.width = width;
@@ -59,13 +56,7 @@ final class ShowLayout {
     SkyBodyPlace moon() { return moon; }
 
     /** The sun's place where {@code sun} stands: in the moon's corner when high, straight below it when lower. */
-    SkyBodyPlace sunAt(SunPosition sun) {
-        if (!sun.equals(lastSun)) {
-            lastSunPlace = SkyBodyPlace.ofSun(width, height, sun);
-            lastSun = sun;
-        }
-        return lastSunPlace;
-    }
+    SkyBodyPlace sunAt(SunPosition sun) { return SkyBodyPlace.ofSun(moon, height, sun); }
 
     /** How long the screen's shorter side is. */
     float side() { return side; }

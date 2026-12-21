@@ -23,6 +23,10 @@ public final class SteppedSkyTest {
         SunPosition winter = SunPosition.rising(3.013f).withNoonElevation(14);
         assert SunStep.sun(SunStep.of(winter), winter).equals(SunPosition.rising(3).withNoonElevation(14)) : SunStep.sun(SunStep.of(winter), winter);
         assert SunStep.sun(1800, SunPosition.setting(89.99f)).equals(SunPosition.setting(90)) : "the step at the zenith is still a sun";
+        SunPosition step = SunPosition.setting(2);
+        assert SunStep.holds(step, SunPosition.setting(2.02f)) && SunStep.holds(step, SunPosition.setting(1.98f)) : "within the step";
+        assert !SunStep.holds(step, SunPosition.setting(2.03f)) && !SunStep.holds(step, SunPosition.rising(2)) && !SunStep.holds(null, step)
+                : "another step, the other course, or none yet";
     }
 
     /** A sun a hundredth of a degree on makes nothing new: the look, the sky and the cloud light are the same objects. */

@@ -11,10 +11,9 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  */
 public final class VoiceHouse {
     private final CasitaRenderer casita = new CasitaRenderer();
-    /** The last light, and the sun it is for: its elevation in {@link SunStep steps} and whether it climbs. */
+    /** The last light, and the sun of the {@link SunStep step} it is for. */
     private HouseLight light;
-    private int lightStep;
-    private boolean lightRising;
+    private SunPosition lightSun;
 
     /** Draws the house where {@code fit} places it, by the light of the sun at {@code sun}; flat, it needs no light of the hour. */
     public void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, SunPosition sun) {
@@ -22,11 +21,9 @@ public final class VoiceHouse {
     }
 
     private HouseLight lightOf(SunPosition sun) {
-        int step = SunStep.of(sun);
-        if (light == null || step != lightStep || sun.isRising() != lightRising) {
-            light = VoiceLight.at(SunStep.sun(step, sun));
-            lightStep = step;
-            lightRising = sun.isRising();
+        if (!SunStep.holds(lightSun, sun)) {
+            lightSun = SunStep.sun(SunStep.of(sun), sun);
+            light = VoiceLight.at(lightSun);
         }
         return light;
     }
