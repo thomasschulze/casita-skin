@@ -108,17 +108,16 @@ public final class CasitaRendererTest {
         new CasitaRenderer().draw(lit, pose, style.withSoftLight(true), fit, moon);
         new CasitaRenderer().draw(flat, pose, style, fit, moon);
         int tinted = LightTint.lit(0xFFE94F37, moon);
-        int leg = CasitaStyle.legColorOf(style.bodyColorAt(0));
-        assert shadedLegs(lit, PropLight.of(style.withSoftLight(true), moon), leg) == 2 : "tinted legs: " + lit.calls;
+        assert shadedLegs(lit, PropLight.of(style.withSoftLight(true), moon)) == 2 : "tinted legs: " + lit.calls;
         assert lit.count("ball " + Recorder.hex(tinted)) == 3 : "tinted thought bubbles: " + lit.calls;
         assert lit.count("oval " + Recorder.hex(CasitaStyle.FEATURE_COLOR)) == 2 : "the eyes keep their white: " + lit.calls;
-        assert shadedLegs(flat, PropLight.of(style, moon), leg) == 2 && flat.count("ball FFE94F37") == 3 : "flat: " + flat.calls;
+        assert shadedLegs(flat, PropLight.of(style, moon)) == 2 && flat.count("ball FFE94F37") == 3 : "flat: " + flat.calls;
     }
 
-    /** How many legs {@code recorder} drew in {@code leg}, shaded across between its lit side and its shade in {@code light}. */
-    static long shadedLegs(Recorder recorder, PropLight light, int leg) {
+    /** How many legs {@code recorder} drew in black trousers, shaded across between their sheen and their shade in {@code light}. */
+    static long shadedLegs(Recorder recorder, PropLight light) {
         Set<String> shades = new HashSet<>();
-        int lit = light.lit(leg), shade = light.shade(leg), steps = 2 * LegsRenderer.LIGHT_STEPS;
+        int lit = light.lit(CasitaStyle.TROUSERS_SHEEN), shade = light.shade(CasitaStyle.TROUSERS), steps = 2 * LegsRenderer.LIGHT_STEPS;
         for (int step = 0; step <= steps; step++) {
             shades.add(Recorder.hex(Colors.mix(shade, lit, step / (float) steps)));
         }
@@ -397,10 +396,12 @@ public final class CasitaRendererTest {
         Recorder recorder = new Recorder();
         renderer.draw(recorder, standing, style, 0, 0, 10);
         PropLight light = PropLight.of(style, HouseLight.TOP_RIGHT);
-        assert shadedLegs(recorder, light, CasitaStyle.legColorOf(style.bodyColorAt(0))) == 2 : "two legs in the house's color: " + recorder.calls;
+        assert shadedLegs(recorder, light) == 2 : "two legs in black trousers: " + recorder.calls;
         String sock = "shaded " + Recorder.hex(CasitaStyle.SOCK_COLOR), rim = "shaded " + Recorder.hex(CasitaStyle.SHOE_RIM);
         String leather = Recorder.hex(light.shade(CasitaStyle.SHOE_COLOR));
         assert recorder.count(sock) == 2 && recorder.count(rim) == 2 : "white socks, a grey sole and rim: " + recorder.calls;
+        assert recorder.count("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) == 2 : "the trousers on a grey rim, to show on the night sky: " + recorder.calls;
+        assert recorder.calls.indexOf("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) < recorder.calls.indexOf("outline FF112233") : "behind the house";
         assert recorder.calls.stream().filter(c -> c.startsWith("shaded ") && c.endsWith(" " + leather)).count() == 2 : "black leather: " + recorder.calls;
         int house = recorder.calls.indexOf("outline FF112233");
         assert house > 0 : "the house is drawn: " + recorder.calls;
@@ -412,8 +413,10 @@ public final class CasitaRendererTest {
         Recorder none = new Recorder();
         renderer.draw(none, Pose.NEUTRAL.toBuilder().legs(Legs.of(0.005f, 1, Foot.AT_REST, Foot.AT_REST)).build(), style, 0, 0, 10);
         assert none.calls.size() == 4 : "nothing for legs that are not showing: " + none.calls;
-        assert CasitaStyle.legColorOf(style.bodyColorAt(0)) != style.bodyColorAt(0)
-                && CasitaStyle.legColorOf(style.bodyColorAt(1)) != CasitaStyle.legColorOf(style.bodyColorAt(0)) : "a shade of the house, grey as it sleeps";
+        Recorder red = new Recorder();
+        renderer.draw(red, standing, CasitaStyle.of(0xFFE94F37), 0, 0, 10);
+        assert shadedLegs(red, light) == 2 : "black trousers on a house of any color: " + red.calls;
+        assert Colors.luminance(CasitaStyle.TROUSERS) < 0.1f && Colors.luminance(CasitaStyle.TROUSERS_SHEEN) < 0.22f : "black, with a dark sheen";
         // The toe stand lifts the house a little less than the drawn ankles rise, so the legs reach with soft knees.
         float rise = LegsRenderer.ankleRiseOnToes();
         assert rise >= Legs.TOE_STAND_RISE && rise < Legs.TOE_STAND_RISE + 0.01f

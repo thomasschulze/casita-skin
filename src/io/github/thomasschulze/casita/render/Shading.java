@@ -21,8 +21,8 @@ final class Shading {
     static final float DEPTH = 0.08f;
     /** The light's strength that shades fully: that of a clear day. */
     static final float FULL_AT_STRENGTH = HourLight.DAY_STRENGTH;
-    /** What the far side is mixed toward: the deep shadow the legs are shaded with. */
-    static final int SHADOW = CasitaStyle.LEG_SHADOW;
+    /** What the far side is mixed toward: a deep, slightly blue shadow. */
+    static final int SHADOW = 0xFF14161B;
     private static final int LIGHT = 0xFFFFFFFF;
     /**
      * How far the sheen reaches across the blend at its full, as a share of the way; a fainter one keeps nearer the light.

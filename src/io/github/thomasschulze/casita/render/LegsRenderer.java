@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * Draws the little legs the house dances on: each one smooth limb, thicker at the hip than at the ankle and shaded across
- * in the house's color, from its hip under the house's floor, which leans, squashes and stretches with the house, down
+ * in black trousers on a thin grey rim, which shows on the night sky as the shoes' does, from its hip under the house's floor, which leans, squashes and stretches with the house, down
  * to a {@link Shoe} on the resting floor, a white sock with soft folds coming out of it. Where the leg is longer than
  * the way down, the knee bends out the way the shoes point, curving the limb, and as far as they are turned to the side:
  * seen toe on, the knee bends toward you and the leg looks straight. As the legs appear they grow out from under the
@@ -18,6 +18,8 @@ import java.util.Map;
 final class LegsRenderer {
     /** How thick a leg is at the hip and at the ankle, and how far up it the sock reaches from the ankle, in house widths. */
     static final float THIGH = 0.052f, ANKLE = 0.038f, SOCK_LENGTH = 0.065f;
+    /** How far the grey rim shows round a leg on either side, in house widths. */
+    private static final float RIM = 0.006f;
     /** Hip to ankle with the house standing on flat feet: a shorter reach bends the knee. */
     static final float LEG_LENGTH = Legs.liftAt(1) + Legs.HIP_UP - Shoe.ankleHeight();
     /** The limbs are made this many times larger than a house width, hip to ankle as long; how finely they follow the knee. */
@@ -32,17 +34,17 @@ final class LegsRenderer {
     static final int LIGHT_STEPS = 8;
 
     private final Shoe shoe = new Shoe();
-    private final Map<Integer, Outline> limbs = new KeptMap<>(64);
+    private final Map<Integer, Outline> limbs = new KeptMap<>(64), rims = new KeptMap<>(64);
     private final float[] ankle = new float[2];
     private final int[] sock = new int[SOCK_SHARES.length];
 
-    /** Draws {@code legs} in {@code legColor}, before the light falls on it, under the house's {@code body}, reaching up to their hips in it. */
-    void draw(Painter painter, Legs legs, BodyFrame body, int legColor, PropLight light) {
+    /** Draws {@code legs} under the house's {@code body}, reaching up to their hips in it, in {@code light}. */
+    void draw(Painter painter, Legs legs, BodyFrame body, PropLight light) {
         float seen = Easing.clamp01(legs.visibility()), size = 0.6f + 0.4f * seen;
         painter.save();
         body.enterScene(painter);
-        drawLeg(painter, body, -1, legs.left(), legs.facing(), size, seen, legColor, light);
-        drawLeg(painter, body, 1, legs.right(), legs.facing(), size, seen, legColor, light);
+        drawLeg(painter, body, -1, legs.left(), legs.facing(), size, seen, light);
+        drawLeg(painter, body, 1, legs.right(), legs.facing(), size, seen, light);
         shoe.draw(painter, legs.left(), legs.facing(), size, seen, light);
         shoe.draw(painter, legs.right(), legs.facing(), size, seen, light);
         painter.restore();
@@ -58,7 +60,7 @@ final class LegsRenderer {
     }
 
     /** The leg on {@code side} (-1 left, 1 right) from its hip, carried with the body, to the ankle of its shoe on {@code foot}. */
-    private void drawLeg(Painter painter, BodyFrame body, int side, Foot foot, float facing, float size, float seen, int color, PropLight light) {
+    private void drawLeg(Painter painter, BodyFrame body, int side, Foot foot, float facing, float size, float seen, PropLight light) {
         float bodyX = Legs.hipBodyX(side), hipX = body.sceneX(bodyX, Legs.HIP_UP), hipY = body.sceneY(bodyX, Legs.HIP_UP);
         shoe.ankle(foot, facing, size, ankle);
         float dx = ankle[0] - hipX, dy = ankle[1] - hipY, reach = (float) Math.hypot(dx, dy);
@@ -67,10 +69,14 @@ final class LegsRenderer {
         float length = LEG_LENGTH - (Legs.liftAt(1) - Legs.liftAt(seen));
         float bend = reach < length ? (float) Math.sqrt(length * length - reach * reach) / 2 : 0;
         int knee = Math.round(Math.max(-1, Math.min(1, facing)) * bend / KNEE_STEP);
-        Outline limb = limbs.get(knee);
+        Outline limb = limbs.get(knee), rim = rims.get(knee);
         if (limb == null) {
-            limb = limb(knee * KNEE_STEP);
+            limb = limb(knee * KNEE_STEP, 0);
             limbs.put(knee, limb);
+        }
+        if (rim == null) {
+            rim = limb(knee * KNEE_STEP, RIM);
+            rims.put(knee, rim);
         }
         double turn = Math.atan2(-dx, dy);
         float cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
@@ -81,7 +87,8 @@ final class LegsRenderer {
         painter.scale(1 / DRAWN, reach / DRAWN);
         // Lit on the side toward the light, as far as the light falls across the leg.
         float across = Math.round((light.towardX() * cos + light.towardY() * sin) * LIGHT_STEPS) / (float) LIGHT_STEPS;
-        int lit = light.lit(color), shade = light.shade(color);
+        painter.fillOutline(rim, Colors.fade(CasitaStyle.SHOE_RIM, seen));
+        int lit = light.lit(CasitaStyle.TROUSERS_SHEEN), shade = light.shade(CasitaStyle.TROUSERS);
         float half = THIGH * DRAWN / 2;
         painter.fillOutlineGradient(limb, half, DRAWN / 2, Colors.fade(Colors.mix(shade, lit, 0.5f + 0.5f * across), seen),
                 -half, DRAWN / 2, Colors.fade(Colors.mix(shade, lit, 0.5f - 0.5f * across), seen));
@@ -116,9 +123,10 @@ final class LegsRenderer {
     /**
      * A leg from its hip at 0, 0 down to its ankle at 0, {@link #DRAWN}, its knee {@code knee} house widths out to the
      * right (left if negative): its middle line runs on one curve through hip, knee and ankle, and it thins toward the
-     * ankle. Across it is in house widths times {@link #DRAWN}; along it, the hip-to-ankle line is {@link #DRAWN} long.
+     * ankle, wider by {@code widen} house widths on either side. Across it is in house widths times {@link #DRAWN}; along
+     * it, the hip-to-ankle line is {@link #DRAWN} long.
      */
-    private static Outline limb(float knee) {
+    private static Outline limb(float knee, float widen) {
         int count = ALONG.length;
         float[] points = new float[4 * count];
         float out = knee * DRAWN;
@@ -127,7 +135,7 @@ final class LegsRenderer {
             float x = 4 * out * t * (1 - t);
             // Thick enough across where the leg slants, as if it were as long as when it stands.
             float slant = 4 * knee * (1 - 2 * t) / LEG_LENGTH;
-            float half = Easing.mix(THIGH, ANKLE, t) / 2 * DRAWN * (float) Math.sqrt(1 + slant * slant);
+            float half = (Easing.mix(THIGH, ANKLE, t) / 2 + widen) * DRAWN * (float) Math.sqrt(1 + slant * slant);
             points[2 * i] = x + half;
             points[2 * i + 1] = t * DRAWN;
             points[4 * count - 2 * i - 2] = x - half;

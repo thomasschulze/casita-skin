@@ -14,7 +14,7 @@ took the light (ADR 0008); every prop kept its own flat colors by day and by nig
 - **Off means flat colors.** With soft light off a prop keeps its form, lit from the top right, but takes no tint: its
   lit color is its own.
 - **Drawn as solids.** The board is one projection seen 18° from above through its whole roll, its grip, maple edge,
-  bright underside, trucks and wheels each shaded; the legs are shaded across, the shoes' leather toward the light;
+  bright underside, trucks and wheels each shaded; the legs, in black trousers, are shaded across, the shoes' leather toward the light;
   the steam's puffs are shaded below and lit on their crowns, the thought bubbles are balls, the bulb has glass and a
   metal cap.
 - **Kept to what the sky uses.** Mostly the `Painter`'s gradient fills, balls and glows, with fades through alpha on
@@ -23,7 +23,7 @@ took the light (ADR 0008); every prop kept its own flat colors by day and by nig
   made at about their size on the screen and kept: the board's for each whole degree of its roll (`BoardView`), the
   shoe's for steps of its heel, its tip and its turn, the leg's for steps of its knee, stretched along the leg.
 - **What keeps its own color.** The face; the music notes, hearts, glints, tear and drop of sweat, which float around
-  the house as the props do; the grey of the shoes' soles and rims, so they show on the night sky; the bulb's glow and
+  the house as the props do; the grey of the shoes' soles and rims and of the trousers' rim, so they show on the night sky; the bulb's glow and
   filament, which are a light of their own, and the window it reflects; and the house's shadow on the deck.
 
 ## Consequences

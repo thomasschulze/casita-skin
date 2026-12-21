@@ -48,8 +48,8 @@ public final class CasitaStyle {
     /** The shadow the house throws on what it stands on. */
     static final int CONTACT_SHADOW = 0xFF0A0D16;
     /**
-     * The legs the house dances on: white socks and black shoes with a grey rim, which shows on the night sky and the
-     * day sky alike, and a soft shine along the top.
+     * The legs the house dances on: black trousers, white socks and black shoes with a grey rim, which shows on the night
+     * sky and the day sky alike, and a soft shine along the top.
      */
     public static final int SOCK_COLOR = 0xFFF7F8FB;
     public static final int SHOE_COLOR = 0xFF14161B;
@@ -59,9 +59,8 @@ public final class CasitaStyle {
     static final int SHOE_LEATHER = 0xFF3B414D;
     /** The music notes: black, with a thin grey rim as the shoes have, so they show on the night sky too. */
     public static final int NOTE_COLOR = SHOE_COLOR, NOTE_RIM = SHOE_RIM;
-    /** The legs themselves are the house's color, shaded this much toward a deep shadow. */
-    static final int LEG_SHADOW = 0xFF14161B;
-    static final float LEG_SHADE = 0.3f;
+    /** The trousers: black cloth, and its dull sheen where the light falls on it. */
+    static final int TROUSERS = 0xFF16181D, TROUSERS_SHEEN = 0xFF30343E;
 
     private final int bodyColor;
     private final boolean softLight;
@@ -86,6 +85,4 @@ public final class CasitaStyle {
     /** The house color for a pose that is {@code sleepiness} asleep, 0 to 1. */
     public int bodyColorAt(float sleepiness) { return Colors.mix(bodyColor, SLEEPING_BODY_COLOR, sleepiness); }
 
-    /** The color of the legs under a house that shows {@code body}: a darker shade of it. */
-    static int legColorOf(int body) { return Colors.mix(body, LEG_SHADOW, LEG_SHADE); }
 }

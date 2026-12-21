@@ -109,7 +109,7 @@ public final class LegsTest {
         Marks.assertNothingJumps("the moonwalk's legs", (painter, seconds) -> {
             Pose pose = stage.frameInto(Math.round(1000 * seconds)).pose();
             if (pose.legs().showing()) {
-                legs.draw(painter, pose.legs(), new BodyFrame(pose, width / 2, height / 2, house), CasitaStyle.legColorOf(CasitaRendererTest.BODY), LIGHT);
+                legs.draw(painter, pose.legs(), new BodyFrame(pose, width / 2, height / 2, house), LIGHT);
             }
         }, 0.4f, Act.MOONWALK.durationMillis() / 1000f - 0.5f, 9, width, height);
     }
