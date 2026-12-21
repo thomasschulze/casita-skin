@@ -20,7 +20,7 @@ final class PoseSmoother {
     static final float LOOK_RATE = 0.35f;
     /** The rate of the eyes' openness and size and the mouth's width. */
     static final float FACE_RATE = 0.25f;
-    /** The rate of the squash, the offset up and down and the accents. */
+    /** The rate of the squash, the size, the offset up and down and the accents. */
     static final float BODY_RATE = 0.18f;
     /**
      * The stiffness of the lean's, the bend's and the sideways offset's spring, in radians a second: critically damped, it is 90 %
@@ -55,6 +55,7 @@ final class PoseSmoother {
                     .bend(bend.follow(current.bend(), pose.bend(), dtSeconds))
                     .offset(offsetX.follow(current.offsetX(), pose.offsetX(), dtSeconds), ease(current.offsetY(), pose.offsetY(), keep))
                     .scale(ease(current.scaleX(), pose.scaleX(), keep), ease(current.scaleY(), pose.scaleY(), keep))
+                    .size(ease(current.size(), pose.size(), keep))
                     .sleepiness(ease(current.sleepiness(), pose.sleepiness(), sleepy))
                     .eyeOpenness(ease(current.eyeOpenness(), pose.eyeOpenness(), face))
                     .eyeSize(ease(current.eyeSize(), pose.eyeSize(), face))

@@ -12,6 +12,7 @@ public final class PoseSmootherTest {
         theLeanSettlesWithoutOvershootAtAnyFrameRate();
         resetForgetsTheLeansSpeed();
         theBendRidesTheLeansSpring();
+        theSizeEasesWithTheSquash();
         System.out.println("PoseSmootherTest passed");
     }
 
@@ -107,6 +108,16 @@ public final class PoseSmootherTest {
         smoother.follow(still, FRAME);
         smoother.follow(still = new Pose.Builder().bend(-4), FRAME);
         assert still.bend() == -4 : "taken as it is after a reset: " + still.bend();
+    }
+
+    static void theSizeEasesWithTheSquash() {
+        PoseSmoother smoother = new PoseSmoother();
+        smoother.follow(new Pose.Builder(), FRAME);
+        for (int frame = 0; frame < 20; frame++) {
+            Pose.Builder pose = new Pose.Builder().scale(1, 1.1f).size(1.1f);
+            smoother.follow(pose, FRAME);
+            assert pose.size() == pose.scaleY() && pose.size() > 1 && pose.size() < 1.1f : "frame " + frame + ": " + pose.size();
+        }
     }
 
     /** A target with every eased part moved: tilt 10, look 1, eyes half as large again, a 10 % stretch, lifted, fully asleep. */

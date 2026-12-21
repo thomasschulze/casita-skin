@@ -79,8 +79,8 @@ final class RoofDrag {
         lastBendShift = bendShift(pose.bend());
         lastOffsetX = pose.offsetX();
         lastOffsetY = pose.offsetY();
-        lastScaleY = pose.scaleY();
-        lastMirrored = pose.scaleX() < 0;
+        lastScaleY = pose.drawnScaleY();
+        lastMirrored = pose.drawnScaleX() < 0;
         lastShiftX = shiftX;
         lastShiftY = shiftY;
         dragX = capped(x);
@@ -99,11 +99,11 @@ final class RoofDrag {
         float cos = (float) Math.cos(tilt), sin = (float) Math.sin(tilt);
         // The tip's speed in the body: the slide along the body's own x, plus the lean swinging the tip around the floor
         // and the bend carrying it over; down, the body's fall plus the squash, which brings the roof down toward the floor.
-        float across = moveX * cos + moveY * sin + turn * TIP_HEIGHT * pose.scaleY() + bending * Math.abs(pose.scaleX());
-        float down = -moveX * sin + moveY * cos - TIP_HEIGHT * (pose.scaleY() - lastScaleY) / gap;
+        float across = moveX * cos + moveY * sin + turn * TIP_HEIGHT * pose.drawnScaleY() + bending * Math.abs(pose.drawnScaleX());
+        float down = -moveX * sin + moveY * cos - TIP_HEIGHT * (pose.drawnScaleY() - lastScaleY) / gap;
         // Turned to its mirror side, the body's x runs the other way on screen; as it turns over, the tip stays where
         // it is on screen.
-        boolean mirrored = pose.scaleX() < 0;
+        boolean mirrored = pose.drawnScaleX() < 0;
         if (mirrored != lastMirrored) {
             x = -x;
             xSpeed = -xSpeed;

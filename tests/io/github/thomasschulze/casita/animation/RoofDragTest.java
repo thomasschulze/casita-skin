@@ -70,7 +70,7 @@ public class RoofDragTest {
         for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(5_000 + ms, pose.reset(), 0.002f * ms, 0);
         assert pose.roofDragX() < -0.01f : "the figure moving right lags left: " + pose.roofDragX();
         // Turned to its mirror side the body's x runs the other way on screen, so the same lag is a positive x.
-        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(10_000 + ms, pose.reset().offset(0.002f * ms, 0).scale(-1, 1));
+        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(10_000 + ms, pose.reset().offset(0.002f * ms, 0).turnWidth(-1));
         assert pose.roofDragX() > 0.01f : "mirrored: " + pose.roofDragX();
     }
 
@@ -150,9 +150,9 @@ public class RoofDragTest {
     static void turningOverKeepsTheTipWhereItIs() {
         RoofDrag drag = new RoofDrag();
         Pose.Builder pose = new Pose.Builder();
-        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(ms, pose.reset().offset(0.002f * ms, 0).scale(0.05f, 1));
+        for (long ms = 0; ms <= 250; ms += FRAME_MS) drag.apply(ms, pose.reset().offset(0.002f * ms, 0).turnWidth(0.05f));
         float before = pose.roofDragX();
-        drag.apply(266, pose.reset().offset(0.002f * 266, 0).scale(-0.05f, 1));
+        drag.apply(266, pose.reset().offset(0.002f * 266, 0).turnWidth(-0.05f));
         assert before < 0 && pose.roofDragX() > 0 : "the same screen side, so the opposite body side: " + before + " then " + pose.roofDragX();
         assert Math.abs(pose.roofDragX() + before) < 0.2f * Math.abs(before) : "and about as far";
     }

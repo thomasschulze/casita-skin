@@ -24,6 +24,8 @@ public final class Pose {
     private final float offsetY;
     private final float scaleX;
     private final float scaleY;
+    private final float size;
+    private final float turnWidth;
     private final float sleepiness;
     private final float eyeOpenness;
     private final float eyeSize;
@@ -57,6 +59,8 @@ public final class Pose {
         offsetY = b.offsetY;
         scaleX = b.scaleX;
         scaleY = b.scaleY;
+        size = b.size;
+        turnWidth = b.turnWidth;
         sleepiness = b.sleepiness;
         eyeOpenness = b.eyeOpenness;
         eyeSize = b.eyeSize;
@@ -96,13 +100,27 @@ public final class Pose {
     public float offsetX() { return offsetX; }
     /** Shift from the resting place, in house widths. Negative is up. */
     public float offsetY() { return offsetY; }
-    /** Horizontal stretch around the bottom center; 1 is the resting width. */
+    /**
+     * Horizontal squash or stretch around the bottom center; 1 is the resting width. How wide the house is drawn also
+     * takes its size and its turn: {@link #drawnScaleX()}.
+     */
     public float scaleX() { return scaleX; }
-    /** Vertical stretch around the bottom center; 1 is the resting height. */
+    /** Vertical squash or stretch around the bottom center; 1 is the resting height. See {@link #drawnScaleY()}. */
     public float scaleY() { return scaleY; }
+    /** How large the house is drawn, wide and high alike, around the bottom center; 1 is its resting size. No squash or stretch. */
+    public float size() { return size; }
+    /**
+     * How wide the house looks as it turns about its upright axis: 1 facing you, near 0 edge-on, -1 showing its mirror
+     * side. No squash or stretch.
+     */
+    public float turnWidth() { return turnWidth; }
+    /** How wide the house is drawn, as a share of its resting width: squash, size and turn together. Negative when mirrored. */
+    public float drawnScaleX() { return scaleX * size * turnWidth; }
+    /** How high the house is drawn, as a share of its resting height: squash and size together. */
+    public float drawnScaleY() { return scaleY * size; }
     /**
      * How far the house is squashed or stretched, as {@code Builder.squashOrStretch} takes it: negative for flat and
-     * wide, positive for tall and slim, 0 when squeezed to nothing. A uniform change of size, or a mirror, is none.
+     * wide, positive for tall and slim, 0 when squeezed to nothing. Its {@link #size()} and its {@link #turnWidth() turn} are none.
      */
     public float squash() {
         float width = Math.abs(scaleX);
@@ -168,9 +186,8 @@ public final class Pose {
 
     /**
      * This pose with the body at rest: no lean ({@link #tilt()}), no shift ({@link #offsetX()}, {@link #offsetY()})
-     * no bend ({@link #bend()}), no squash or stretch ({@link #scaleX()}, {@link #scaleY()}) and no roof drag
-     * ({@link #roofDragX()}). The face and
-     * the accents stay as they are.
+     * no bend ({@link #bend()}), no squash or stretch ({@link #scaleX()}, {@link #scaleY()}), its
+     * resting size, facing you, and no roof drag ({@link #roofDragX()}). The face and the accents stay as they are.
      */
     public Pose withoutBodyMotion() {
         return toBuilder().withoutBodyMotion().build();
@@ -184,6 +201,8 @@ public final class Pose {
         private float offsetY;
         private float scaleX;
         private float scaleY;
+        private float size;
+        private float turnWidth;
         private float sleepiness;
         private float eyeOpenness;
         private float eyeSize;
@@ -222,6 +241,8 @@ public final class Pose {
             offsetY = 0;
             scaleX = 1;
             scaleY = 1;
+            size = 1;
+            turnWidth = 1;
             sleepiness = 0;
             eyeOpenness = 1;
             eyeSize = 1;
@@ -258,6 +279,8 @@ public final class Pose {
             offsetY = p.offsetY;
             scaleX = p.scaleX;
             scaleY = p.scaleY;
+            size = p.size;
+            turnWidth = p.turnWidth;
             sleepiness = p.sleepiness;
             eyeOpenness = p.eyeOpenness;
             eyeSize = p.eyeSize;
@@ -294,6 +317,8 @@ public final class Pose {
             offsetY = other.offsetY;
             scaleX = other.scaleX;
             scaleY = other.scaleY;
+            size = other.size;
+            turnWidth = other.turnWidth;
             sleepiness = other.sleepiness;
             eyeOpenness = other.eyeOpenness;
             eyeSize = other.eyeSize;
@@ -323,13 +348,17 @@ public final class Pose {
         }
 
         /** Puts the body at rest, as {@link Pose#withoutBodyMotion()} says; the face and the accents stay. */
-        Builder withoutBodyMotion() { return tilt(0).bend(0).offset(0, 0).scale(1, 1).roofDrag(0, 0); }
+        Builder withoutBodyMotion() { return tilt(0).bend(0).offset(0, 0).scale(1, 1).size(1).turnWidth(1).roofDrag(0, 0); }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
         /** Bends the body, as {@link Pose#bend()} says. */
         public Builder bend(float degrees) { bend = degrees; return this; }
         public Builder offset(float x, float y) { offsetX = x; offsetY = y; return this; }
         public Builder scale(float x, float y) { scaleX = x; scaleY = y; return this; }
+        /** Draws the whole house {@code factor} times its resting size, as {@link Pose#size()} says. */
+        public Builder size(float factor) { size = factor; return this; }
+        /** Turns the house about its upright axis, as {@link Pose#turnWidth()} says. */
+        public Builder turnWidth(float width) { turnWidth = width; return this; }
         /** Squashes or stretches the house further: multiplies the scale it has so far by {@code x} and {@code y}. */
         Builder stretch(float x, float y) { scaleX *= x; scaleY *= y; return this; }
         /**
@@ -389,6 +418,10 @@ public final class Pose {
         float offsetY() { return offsetY; }
         float scaleX() { return scaleX; }
         float scaleY() { return scaleY; }
+        float size() { return size; }
+        float turnWidth() { return turnWidth; }
+        float drawnScaleX() { return scaleX * size * turnWidth; }
+        float drawnScaleY() { return scaleY * size; }
         float sleepiness() { return sleepiness; }
         float eyeOpenness() { return eyeOpenness; }
         float eyeSize() { return eyeSize; }
