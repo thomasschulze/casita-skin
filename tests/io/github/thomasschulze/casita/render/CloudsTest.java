@@ -39,7 +39,7 @@ public final class CloudsTest {
     /** The clouds' billows, in the order they are drawn: the same at any time. */
     static List<PlacedFills.Fill> billows(Weather weather, SunPosition sun, float flash, float seconds, float width, float height) {
         PlacedFills recorder = new PlacedFills();
-        new Clouds().draw(recorder, width, height, seconds, WeatherLook.of(weather, sun), light(weather, sun, flash, width, height));
+        new Clouds().draw(recorder, Screen.of(width, height), seconds, WeatherLook.of(weather, sun), light(weather, sun, flash, width, height));
         return recorder.of(PlacedFills.Kind.SHADED);
     }
 
@@ -121,7 +121,7 @@ public final class CloudsTest {
         for (SunPosition sun : new SunPosition[] {SunPosition.setting(0), SunPosition.TYPICAL_NIGHT}) {
             for (Weather weather : new Weather[] {Weather.PARTLY_CLOUDY, Weather.CLOUDY}) {
                 PlacedFills recorder = new PlacedFills();
-                new Clouds().draw(recorder, 1280, 800, 30, WeatherLook.of(weather, sun), light(weather, sun, 0, 1280, 800));
+                new Clouds().draw(recorder, Screen.of(1280, 800), 30, WeatherLook.of(weather, sun), light(weather, sun, 0, 1280, 800));
                 int edges = 0;
                 for (int i = 0; i < recorder.fills.size(); i++) {
                     PlacedFills.Fill edge = recorder.fills.get(i);

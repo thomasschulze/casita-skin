@@ -150,7 +150,7 @@ public final class ShadingTest {
 
     /**
      * Where the sheen shows strongly, more than 90 steps from the house's own shaded color, its channels' differences
-     * added up, it covers about a third of the house at the most (the sheen of ticket 07: 35 % to 39 %), and at least
+     * added up, it covers about a third of the house at the most (before it was softened, 35 % to 39 %), and at least
      * 45 % of the house stays within 30 steps of that color.
      */
     static void aCoolColorStaysRecognizableUnderTheSheen() {
@@ -162,8 +162,8 @@ public final class ShadingTest {
 
     /**
      * Where the gold rises out of the blue, in the outer half of the sheen (less than half as far from the plain shading
-     * as at the far point), no neighbouring samples 4 % of the way apart differ by more than 8.4 steps for each 1 % (the
-     * sheen of ticket 07: 8.5).
+     * as at the far point), no neighbouring samples 4 % of the way apart differ by more than 8.4 steps for each 1 % (8.5
+     * before it was softened).
      */
     static void theGoldRisesOutOfTheBlueSoftly() {
         for (int body : COOL) {
@@ -183,7 +183,7 @@ public final class ShadingTest {
 
     /**
      * Turned down a little, the gold still shows at a glance on the default blue: strongly on at least a fifth of the
-     * house, at the far point between 220 and 300 steps from the plain shading (the sheen of ticket 07: 309).
+     * house, at the far point between 220 and 300 steps from the plain shading (309 before it was softened).
      */
     static void theGoldStillShowsAtAGlance() {
         int body = CasitaStyle.DEFAULT_BODY_COLOR;
@@ -215,7 +215,7 @@ public final class ShadingTest {
 
     /** A low sun's light from the top right, its sheen {@code sheen} strong. */
     private static HouseLight sunset(float sheen) {
-        return HouseLight.toward(1, -1.25f, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, SUNSET_GOLD, sheen);
+        return HouseLight.toward(1, -1.25f, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, Sheen.of(SUNSET_GOLD, sheen));
     }
 
     /** The colors and shares of the one blend {@link Shading#fill} lays on a resting house showing {@code body} in {@code light}. */

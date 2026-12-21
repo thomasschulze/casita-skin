@@ -6,10 +6,8 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.lang.reflect.Proxy;
 
 /** The screensaver animates all day on slow wall tablets, so what a frame of its sky and weather may cost is capped here. */
 public final class SkyBudgetTest {
@@ -30,15 +28,15 @@ public final class SkyBudgetTest {
     public static void main(String[] args) {
         theMeterMeasuresWhatItCovers();
         theCloudsAndTheFogKeepToTheirShare();
-        String most = everySkyStaysWithinItsBudget();
-        System.out.println("SkyBudgetTest passed: at most " + most);
+        double mostCover = everySkyStaysWithinItsBudget();
+        int mostCalls = noMomentOfAnySkyTakesMoreCalls();
+        System.out.println("SkyBudgetTest passed: at most " + mostCalls + " calls and " + Math.round(100 * mostCover) / 100.0 + " screens of translucent fills");
     }
 
     /** Counts every call and adds up how much of the screen the translucent fills cover, what lies off the screen left out. */
     static final class Meter implements Painter {
         private final float width, height;
-        private final Deque<AffineTransform> saved = new ArrayDeque<>();
-        private AffineTransform canvas = new AffineTransform();
+        final MovedCanvas canvas = new MovedCanvas();
         int calls;
         /** The translucent fills' area in pixels. */
         private double area;
@@ -51,10 +49,10 @@ public final class SkyBudgetTest {
         /** How many times over the translucent fills cover the screen. */
         double cover() { return area / (width * height); }
 
-        public void save() { calls++; saved.push(new AffineTransform(canvas)); }
-        public void restore() { calls++; canvas = saved.pop(); }
+        public void save() { calls++; canvas.save(); }
+        public void restore() { calls++; canvas.restore(); }
         public void translate(float dx, float dy) { calls++; canvas.translate(dx, dy); }
-        public void rotate(float degrees) { calls++; canvas.rotate(Math.toRadians(degrees)); }
+        public void rotate(float degrees) { calls++; canvas.rotate(degrees); }
         public void scale(float sx, float sy) { calls++; canvas.scale(sx, sy); }
 
         /** A fill of {@code shapeArea} in the box, in the canvas's units; of one partly off the screen, the share its box has on it. */
@@ -63,8 +61,8 @@ public final class SkyBudgetTest {
             boolean translucent = false;
             for (int argb : argbs) translucent |= argb >>> 24 < 255;
             if (!translucent) return;
-            Rectangle2D box = canvas.createTransformedShape(new Rectangle2D.Float(left, top, right - left, bottom - top)).getBounds2D();
-            area += shapeArea * Math.abs(canvas.getDeterminant()) * shareWithin(box.getMinX(), box.getMaxX(), width) * shareWithin(box.getMinY(), box.getMaxY(), height);
+            Rectangle2D box = canvas.toScreen().createTransformedShape(new Rectangle2D.Float(left, top, right - left, bottom - top)).getBounds2D();
+            area += shapeArea * Math.abs(canvas.toScreen().getDeterminant()) * shareWithin(box.getMinX(), box.getMaxX(), width) * shareWithin(box.getMinY(), box.getMaxY(), height);
         }
 
         private static double shareWithin(double from, double to, double size) {
@@ -141,9 +139,9 @@ public final class SkyBudgetTest {
                     WeatherLook look = WeatherLook.of(weather, sun);
                     for (float seconds : MOMENTS) {
                         Meter meter = new Meter(width, height);
-                        new Clouds().draw(meter, width, height, seconds, look, light);
-                        new CloudBank().draw(meter, width, height, seconds, look, light);
-                        if (look.fog) new FogBands().draw(meter, width, height, seconds, light);
+                        new Clouds().draw(meter, Screen.of(width, height), seconds, look, light);
+                        new CloudBank().draw(meter, Screen.of(width, height), seconds, look, light);
+                        if (look.fog) new FogBands().draw(meter, Screen.of(width, height), seconds, light);
                         assert meter.calls <= 150 && meter.cover() <= 2 : weather + " with the sun at " + sun.elevation() + " on " + width + "x" + height + ": "
                                 + meter.calls + " calls, " + meter.cover() + " screens";
                     }
@@ -154,10 +152,9 @@ public final class SkyBudgetTest {
 
     /**
      * Over all weathers, times of day, screens and moments, with a shooting star and lightning, what a frame draws besides
-     * the house. Returns the most it found, to see how near the cap a change comes.
+     * the house. Returns the most cover it found, to see how near the cap a change comes.
      */
-    static String everySkyStaysWithinItsBudget() {
-        int mostCalls = 0;
+    static double everySkyStaysWithinItsBudget() {
         double mostCover = 0;
         for (float[] screen : SCREENS) {
             float width = screen[0], height = screen[1];
@@ -176,16 +173,55 @@ public final class SkyBudgetTest {
                         assert calls <= MOST_CALLS : where + ": " + calls + " calls";
                         if (weather == Weather.UNKNOWN) {
                             Meter bank = new Meter(width, height);
-                            new CloudBank().draw(bank, width, height, seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
+                            new CloudBank().draw(bank, Screen.of(width, height), seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
                             assert calls - bank.calls <= MOST_CLEAR_CALLS && cover - bank.cover() <= MOST_CLEAR_COVER : where + ": " + (calls - bank.calls) + " calls, " + (cover - bank.cover()) + " screens";
                         }
                         assert cover <= MOST_COVER : where + ": the translucent fills cover the screen " + cover + " times";
-                        mostCalls = Math.max(mostCalls, calls);
                         mostCover = Math.max(mostCover, cover);
                     }
                 }
             }
         }
-        return mostCalls + " calls and " + Math.round(100 * mostCover) / 100.0 + " screens of translucent fills";
+        return mostCover;
+    }
+
+    /** The usual screens, portrait ones included, whose tall skies hold the most rain. */
+    private static final float[][] USUAL_SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 800}, {480, 480}, {1024, 600}, {600, 1024}, {1920, 1080}, {1080, 1920}, {1920, 1200}, {1200, 1920}, {2560, 1080}};
+
+    /**
+     * How many clouds, drops and stars show changes from moment to moment, so the calls are counted over many of them, and
+     * over the most of a stormy night's, with lightning while all three sparks of a shooting star fly. Returns the most it found.
+     */
+    static int noMomentOfAnySkyTakesMoreCalls() {
+        int most = 0;
+        for (float[] screen : USUAL_SCREENS) {
+            for (Weather weather : Weather.values()) {
+                for (float elevation : new float[] {8, -3, -7, -20}) {
+                    int moments = weather == Weather.STORM && elevation < -3 ? 1500 : 60;
+                    most = Math.max(most, mostCalls(weather, SunPosition.setting(elevation), moments, screen[0], screen[1]));
+                }
+            }
+        }
+        return most;
+    }
+
+    private static int mostCalls(Weather weather, SunPosition sun, int moments, float width, float height) {
+        int[] calls = new int[1];
+        Painter counter = (Painter) Proxy.newProxyInstance(Painter.class.getClassLoader(), new Class<?>[] {Painter.class}, (proxy, method, args) -> {
+            calls[0]++;
+            return null;
+        });
+        new CasitaRenderer().draw(counter, Pose.NEUTRAL, ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(0), HouseLight.TOP_RIGHT);
+        int house = calls[0], most = 0;
+        ShowScene scene = new ShowScene();
+        for (int i = 0; i < moments; i++) {
+            float seconds = 5.31f * i;
+            calls[0] = -house;
+            scene.draw(counter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
+                    .shootingStar(0.55f).lightning(weather == Weather.STORM ? 1 : 0, i).build(), ShowSceneTest.STYLE, width, height);
+            assert calls[0] <= MOST_CALLS : weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height + ": " + calls[0] + " calls";
+            most = Math.max(most, calls[0]);
+        }
+        return most;
     }
 }

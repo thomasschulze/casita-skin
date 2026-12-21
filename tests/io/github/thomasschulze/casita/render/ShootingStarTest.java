@@ -21,7 +21,7 @@ public final class ShootingStarTest {
 
     private static PlacedFills star(float progress, float starlight) {
         PlacedFills painter = new PlacedFills();
-        new ShootingStar().draw(painter, LAYOUT, progress, starlight, WIDTH, HEIGHT);
+        new ShootingStar().draw(painter, LAYOUT, progress, starlight);
         assert painter.depth == 0 : "every save is restored";
         return painter;
     }

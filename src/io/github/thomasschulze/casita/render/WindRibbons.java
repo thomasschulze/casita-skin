@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * Wind: long ribbons of air that flow in from the left, sometimes curling over themselves on the way, and run out again.
@@ -19,19 +20,18 @@ final class WindRibbons {
     /** The thin ribbon: how much smaller it is, how far above the broad one and how much later, in shares of the gust, and how strong. */
     private static final float THIN = 0.8f, ABOVE = 0.055f, LATER = 0.09f, THIN_STRENGTH = 0.6f;
     private static final float STRENGTH = 0.62f;
-    private static final int PLACE_SALT = 81, HEIGHT_SALT = 82, SHAPE_SALT = 83;
 
     /** Draws the gusts of the moment in {@code color}. */
-    void draw(Painter painter, float width, float height, float seconds, int color) {
-        float side = Math.min(width, height);
+    void draw(Painter painter, Screen screen, float seconds, int color) {
+        float side = screen.side;
         for (int lane = 0; lane < EVERY.length; lane++) {
             double turns = ((double) seconds + EVERY[lane] - START[lane]) / EVERY[lane];
             int gust = (int) Math.floor(turns) * EVERY.length + lane;
             float through = (float) (turns - Math.floor(turns)) * EVERY[lane] / BLOWS[lane];
             if (through >= 1 + LATER) continue;
-            WindPath path = WindPath.pick(Easing.noise(gust, SHAPE_SALT));
-            float x = Easing.mix(LEFTMOST, RIGHTMOST, Easing.noise(gust, PLACE_SALT)) * width + DRIFT * side * through;
-            float y = Easing.mix(HIGHEST, LOWEST, Easing.noise(gust, HEIGHT_SALT)) * height;
+            WindPath path = WindPath.pick(Easing.noise(gust, Salt.RIBBON_SHAPE));
+            float x = Easing.mix(LEFTMOST, RIGHTMOST, Easing.noise(gust, Salt.RIBBON_PLACE)) * screen.width + DRIFT * side * through;
+            float y = Easing.mix(HIGHEST, LOWEST, Easing.noise(gust, Salt.RIBBON_HEIGHT)) * screen.height;
             drawRibbon(painter, path, x, y, side, through, Colors.fade(color, STRENGTH));
             drawRibbon(painter, path, x - 0.05f * side, y - ABOVE * side, THIN * side, through - LATER, Colors.fade(color, STRENGTH * THIN_STRENGTH));
         }

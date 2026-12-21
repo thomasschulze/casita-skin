@@ -24,6 +24,7 @@ sources = [*sorted((root / 'sdk/src').rglob('*.java')), *sorted((root / 'src').r
 tests = [
     'io.github.thomasschulze.casita.animation.PoseTest',
     'io.github.thomasschulze.casita.animation.EasingTest',
+    'io.github.thomasschulze.casita.animation.SaltTest',
     'io.github.thomasschulze.casita.animation.RoofDragTest',
     'io.github.thomasschulze.casita.animation.HopTest',
     'io.github.thomasschulze.casita.animation.FlipActTest',

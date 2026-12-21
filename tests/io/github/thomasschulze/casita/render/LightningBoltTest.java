@@ -22,11 +22,11 @@ public final class LightningBoltTest {
     }
 
     private static Marks sky(float flash, int strike, float width, float height) {
-        return Marks.of((painter, seconds) -> new LightningBolt().drawSky(painter, width, height, flash, strike), 0, width, height);
+        return Marks.of((painter, seconds) -> new LightningBolt().drawSky(painter, Screen.of(width, height), flash, strike), 0, width, height);
     }
 
     private static Marks front(float flash, int strike, float width, float height) {
-        return Marks.of((painter, seconds) -> new LightningBolt().drawFront(painter, width, height, flash, strike), 0, width, height);
+        return Marks.of((painter, seconds) -> new LightningBolt().drawFront(painter, Screen.of(width, height), flash, strike), 0, width, height);
     }
 
     /** The bolt itself, the first and broadest of its outlines. */

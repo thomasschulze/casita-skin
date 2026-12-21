@@ -38,21 +38,18 @@ final class SkyBodyPlace {
         this.radius = radius;
     }
 
-    /** The place on a screen from 0, 0 to {@code width}, {@code height}. */
+    /** The corner on a screen from 0, 0 to {@code width}, {@code height}. */
     static SkyBodyPlace inCorner(float width, float height) {
         float side = Math.min(width, height);
         return new SkyBodyPlace(width - INSET * side, INSET * side, RADIUS * side);
     }
 
     /**
-     * The sun's place where {@code sun} stands on a screen from 0, 0 to {@code width}, {@code height}: in the corner
-     * from {@link #cornerDegrees} on, on the bottom edge at 0 degrees, and in between rising quickly at first and
-     * slowly toward the top, as the sine of the share of its way. Below the horizon it sinks as on a day with its
-     * corner at {@link #SUN_IN_CORNER_DEGREES}.
+     * The sun's place where {@code sun} stands on a screen {@code height} high whose corner place, as {@link #inCorner}
+     * gives it, is {@code corner}: there from {@link #cornerDegrees} on, on the bottom edge at 0 degrees, and in between
+     * rising quickly at first and slowly toward the top, as the sine of the share of its way. Below the horizon it sinks
+     * as on a day with its corner at {@link #SUN_IN_CORNER_DEGREES}.
      */
-    static SkyBodyPlace ofSun(float width, float height, SunPosition sun) { return ofSun(inCorner(width, height), height, sun); }
-
-    /** The same on a screen {@code height} high whose corner place, as {@link #inCorner} gives it, is {@code corner}. */
     static SkyBodyPlace ofSun(SkyBodyPlace corner, float height, SunPosition sun) {
         // Below the horizon the way is that of a 30-degree day whatever the noon, so the sun sets out of sight alike every day.
         float topDegrees = sun.elevation() < 0 ? SUN_IN_CORNER_DEGREES : cornerDegrees(sun);

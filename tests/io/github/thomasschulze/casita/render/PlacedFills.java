@@ -4,9 +4,7 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Easing;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -85,8 +83,7 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
     }
 
     final List<Fill> fills = new ArrayList<>();
-    private final Deque<AffineTransform> saved = new ArrayDeque<>();
-    private AffineTransform canvas = new AffineTransform();
+    private final MovedCanvas canvas = new MovedCanvas();
 
     List<Fill> of(Kind kind) { return fills.stream().filter(f -> f.kind == kind).collect(Collectors.toList()); }
 
@@ -97,10 +94,10 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
         return all.get(0);
     }
 
-    @Override public void save() { super.save(); saved.push(new AffineTransform(canvas)); }
-    @Override public void restore() { super.restore(); canvas = saved.pop(); }
+    @Override public void save() { super.save(); canvas.save(); }
+    @Override public void restore() { super.restore(); canvas.restore(); }
     @Override public void translate(float dx, float dy) { super.translate(dx, dy); canvas.translate(dx, dy); }
-    @Override public void rotate(float degrees) { canvas.rotate(Math.toRadians(degrees)); }
+    @Override public void rotate(float degrees) { canvas.rotate(degrees); }
     @Override public void scale(float sx, float sy) { canvas.scale(sx, sy); }
 
     @Override public void fillOutline(Outline outline, int argb) {
@@ -133,7 +130,7 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
     }
 
     private void add(Kind kind, float[] points, int from, int to) { add(kind, points, from, to, 0, 0, 0, 0); }
-    private void add(Kind kind, float[] points, int from, int to, float... ends) { fills.add(new Fill(kind, canvas, points, from, to, ends)); }
+    private void add(Kind kind, float[] points, int from, int to, float... ends) { fills.add(new Fill(kind, canvas.toScreen(), points, from, to, ends)); }
 
     private static float[] disc(float cx, float cy, float radius) {
         float[] points = new float[2 * 72];

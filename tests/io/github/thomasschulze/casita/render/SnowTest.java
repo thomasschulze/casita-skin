@@ -18,7 +18,7 @@ public final class SnowTest {
 
     static Marks snow(Layer layer, float seconds, float width, float height) {
         Snow snow = new Snow();
-        return Marks.of((painter, s) -> snow.draw(painter, width, height, s, layer, COLOR), seconds, width, height);
+        return Marks.of((painter, s) -> snow.draw(painter, Screen.of(width, height), s, layer, COLOR), seconds, width, height);
     }
 
     static void itIsFullOfFlakesButFewAreNear() {
@@ -35,7 +35,7 @@ public final class SnowTest {
         for (Layer layer : Layer.values()) {
             Snow snow = new Snow();
             // A hundredth of a second moves a flake at most two pixels: slower than a quarter of the screen a second.
-            Marks.assertNothingJumps("snow " + layer, (painter, s) -> snow.draw(painter, 1280, 800, s, layer, COLOR), 700, 12, 2, 1280, 800);
+            Marks.assertNothingJumps("snow " + layer, (painter, s) -> snow.draw(painter, Screen.of(1280, 800), s, layer, COLOR), 700, 12, 2, 1280, 800);
         }
     }
 

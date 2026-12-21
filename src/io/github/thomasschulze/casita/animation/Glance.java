@@ -24,14 +24,17 @@ final class Glance {
     /** How close to straight ahead a look ahead is, as a share of the reach. */
     static final float AHEAD_SPREAD = 0.15f;
 
+    /** Which of the salt's numbers picks whether the eyes dart, whether they look ahead, where they look on the first axis, the next one on the second, and whether they blink. */
+    private static final int DART = 0, AHEAD = 1, SPOT = 2, BLINK = 4;
+
     private final float reachX, reachY;
-    private final int salt;
+    private final Salt salt;
 
     /**
      * Eyes that wander up to {@code reachX} to either side and {@code reachY} up and down; {@code salt} gives each
      * use its own pattern.
      */
-    Glance(float reachX, float reachY, int salt) {
+    Glance(float reachX, float reachY, Salt salt) {
         this.reachX = reachX;
         this.reachY = reachY;
         this.salt = salt;
@@ -49,7 +52,7 @@ final class Glance {
      */
     float openness(float seconds) {
         int dartAt = dartAt(seconds);
-        boolean blinks = span(dartAt, lastDartAtOrBefore(dartAt - 1)) > LARGE_DART && Easing.noise(dartAt, salt + 4) < BLINK_CHANCE;
+        boolean blinks = span(dartAt, lastDartAtOrBefore(dartAt - 1)) > LARGE_DART && Easing.noise(dartAt, salt, BLINK) < BLINK_CHANCE;
         long intoMillis = (long) ((seconds - dartAt * SLOT_SECONDS) * 1000);
         return blinks ? Blinker.shape(intoMillis) : 1;
     }
@@ -91,7 +94,7 @@ final class Glance {
      * no rest outlasts that many slots, wherever on the clock it is.
      */
     private boolean darts(int slot) {
-        return Math.floorMod(slot, MAX_SLOTS) == 0 || Easing.noise(slot, salt) < DART_CHANCE;
+        return Math.floorMod(slot, MAX_SLOTS) == 0 || Easing.noise(slot, salt, DART) < DART_CHANCE;
     }
 
     /**
@@ -99,7 +102,7 @@ final class Glance {
      * straight ahead; close rather than exactly, so two such spots in a row still make a small dart.
      */
     private float spot(int slot, int axis) {
-        float spread = Easing.noise(slot, salt + 1) < AHEAD_CHANCE ? AHEAD_SPREAD : 1;
-        return spread * (2 * Easing.noise(slot, salt + 2 + axis) - 1);
+        float spread = Easing.noise(slot, salt, AHEAD) < AHEAD_CHANCE ? AHEAD_SPREAD : 1;
+        return spread * (2 * Easing.noise(slot, salt, SPOT + axis) - 1);
     }
 }

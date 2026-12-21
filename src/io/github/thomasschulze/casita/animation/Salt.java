@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.animation;
+
+/**
+ * What gives each irregular thing a pattern of its own in {@link Easing#noise(int, Salt)}. Every number taken is listed
+ * here, as two things on the same number would move in lockstep: a new thing adds a constant with numbers still free,
+ * which SaltTest checks. Changing a number changes the picture.
+ */
+public enum Salt {
+    /** The clouds of light in the Milky Way's band. */
+    BAND_CLOUD_PLACE(1), BAND_CLOUD_SIZE(2), BAND_CLOUD_LIGHT(27),
+    /** When a tear runs. */
+    TEAR(3),
+    /** How far the shooting star's sparks fly. */
+    SPARK_FLIGHT(5),
+    /** When lightning strikes, and the shape of its bolt. */
+    STRIKE(7),
+    BOLT_ZIGZAG(9), BOLT_WANDER(10), BOLT_SIDE(11), BOLT_PLACE(12), BOLT_JAG(13), BOLT_LEAN(14), BOLT_LENGTH(15), BOLT_FORK(16),
+    /** The sun's and the moon's moments. */
+    SKY_MOMENT_TIMING(17), SKY_MOMENT_DIRECTION(18), SKY_MOMENT_STRENGTH(19),
+    /** The raindrops' falls and sizes, and the fine rain far off. */
+    RAIN_FALLS(21, 3), RAIN_SIZE(24), RAIN_VEIL(31, 3, 3),
+    /** How the clouds' billows swell. */
+    CLOUD_SWELL(25),
+    /** How the sun's rays breathe. */
+    SUN_BREATH(26),
+    /** The snowflakes, and the two fields of dust far off. */
+    SNOW_X(41), SNOW_START(42), SNOW_PACE(43), SNOW_SIZE(44), SNOW_SWAY(45), FAR_DUST(51, 2, 3), NEAR_DUST(53, 2, 3),
+    /** The hailstones, and the pellets far off. */
+    HAIL_SIZE(61), HAIL_TUMBLE(62), HAIL_PHASE(65), HAIL_FALLS(66, 3), HAIL_PELLETS(63, 2, 3),
+    /** Sleet's wet flakes, and the specks far off. */
+    WET_FLAKE_SIZE(71), WET_FLAKE_TURN(72), WET_FLAKE_FALLS(75, 3), WET_SPECKS(73, 2, 3),
+    /** The ribbons of wind. */
+    RIBBON_PLACE(81), RIBBON_HEIGHT(82), RIBBON_SHAPE(83),
+    /** The leaves in the wind. */
+    LEAF_START(91), LEAF_LANE(92), LEAF_SIZE(93), LEAF_TUMBLE(94),
+    /** Where the eyes wander while Casita is idle, and their blinks. */
+    IDLE_GLANCE(0x1D1E, 5);
+
+    /** How far apart the rows of one constant are. */
+    private static final int ROW = 100;
+
+    private final int first, count, rows;
+
+    Salt(int first) { this(first, 1); }
+
+    /** Takes {@code count} numbers from {@code first} on. */
+    Salt(int first, int count) { this(first, count, 1); }
+
+    /** Takes {@code count} numbers from {@code first} on, and as many again 100 higher for each further one of {@code rows}. */
+    Salt(int first, int count, int rows) {
+        this.first = first;
+        this.count = count;
+        this.rows = rows;
+    }
+
+    /** How many numbers it takes in each row. */
+    public int count() { return count; }
+    int rows() { return rows; }
+
+    /** Its {@code k}th number in {@code row}, both counted from 0. */
+    int number(int k, int row) {
+        if (k < 0 || k >= count || row < 0 || row >= rows) throw new IllegalArgumentException(this + " has no number " + k + " in row " + row);
+        return first + k + ROW * row;
+    }
+}

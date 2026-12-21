@@ -52,7 +52,8 @@ final class CloudBank {
     /** The highest screen, in its widths, that the bank still grows with: on a portrait one it stays as flat as on a square one. */
     private static final float TALLEST = 1.1f;
 
-    void draw(Painter painter, float width, float height, float seconds, WeatherLook look, CloudLight light) {
+    void draw(Painter painter, Screen screen, float seconds, WeatherLook look, CloudLight light) {
+        float width = screen.width, height = screen.height;
         float unit = look.cloudBank * Math.min(height, TALLEST * width);
         for (int i = 0; i < ROWS.length; i++) {
             Row row = ROWS[i];

@@ -30,13 +30,13 @@ public final class HailTest {
     private static Marks.Scene hail(Layer layer, SunPosition sun) {
         CloudLight light = CloudsTest.light(Weather.HAIL, sun, 0, 1280, 800);
         int own = WeatherLook.of(Weather.HAIL, sun).tint.hail;
-        return (painter, s) -> new Hail().draw(painter, 1280, 800, s, layer, own, light);
+        return (painter, s) -> new Hail().draw(painter, Screen.of(1280, 800), s, layer, own, light);
     }
 
     private static Marks wetFlakes(Layer layer, float seconds) { return wetFlakes(layer, seconds, 1280, 800); }
 
     private static Marks wetFlakes(Layer layer, float seconds, float width, float height) {
-        return Marks.of((painter, s) -> new WetFlakes().draw(painter, width, height, s, Rainfall.THIN, layer, COLOR, 1), seconds, width, height);
+        return Marks.of((painter, s) -> new WetFlakes().draw(painter, Screen.of(width, height), s, Rainfall.THIN, layer, COLOR, 1), seconds, width, height);
     }
 
     static void hailstonesAreBallsWithoutATail() {
@@ -53,22 +53,32 @@ public final class HailTest {
         assert front > 0 && 5 * front <= behind : "at most every sixth in front: " + front + " and " + behind;
     }
 
+    /** The lit side and the bright spot face the sun or the moon where it stands, as the clouds' do, however the wind leans the hail. */
     static void eachStoneCatchesTheLightOnItsLitSideAndTumbles() {
         double turnedMost = 0;
-        for (Layer layer : Layer.values()) {
-            List<Marks.Mark> now = hail(layer, 5).all, later = hail(layer, 5.15f).all;
-            for (int i = 0; i < now.size(); i++) {
-                if (!now.get(i).kind.equals("ball")) continue;
-                Marks.Mark ball = now.get(i), spot = now.get(i + 1);
-                assert spot.kind.equals("circle") && spot.wide() < ball.wide() / 3 : "a small bright spot on each stone: " + spot + " on " + ball;
-                assert Colors.luminance(spot.argb) > Colors.luminance(ball.argb) : "brighter than the stone: " + spot + " on " + ball;
-                double angle = spotAngle(ball, spot);
-                assert Math.abs(angle - LIGHT) < 60 : "on the side the light comes from, up and to the right: " + angle + " degrees, " + spot + " on " + ball;
-                turnedMost = Math.max(turnedMost, Math.abs(angle - spotAngle(later.get(i), later.get(i + 1))));
+        for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(2), SunPosition.rising(0), SunPosition.TYPICAL_NIGHT}) {
+            double toward = towardLight(sun);
+            for (Layer layer : Layer.values()) {
+                List<Marks.Mark> now = hail(layer, 5, sun).all, later = hail(layer, 5.15f, sun).all;
+                for (int i = 0; i < now.size(); i++) {
+                    if (!now.get(i).kind.equals("ball")) continue;
+                    Marks.Mark ball = now.get(i), spot = now.get(i + 1);
+                    assert spot.kind.equals("circle") && spot.wide() < ball.wide() / 3 : "a small bright spot on each stone: " + spot + " on " + ball;
+                    assert Colors.luminance(spot.argb) > Colors.luminance(ball.argb) : "brighter than the stone: " + spot + " on " + ball;
+                    assert Math.abs(ball.lightDegrees - toward) < 5 : "lit from " + toward + " degrees by the sun at " + sun + ", not " + ball.lightDegrees;
+                    double angle = spotAngle(ball, spot);
+                    assert Math.abs(angle - toward) < 35 : "the spot about there, at " + toward + ": " + angle + " degrees, " + spot + " on " + ball;
+                    turnedMost = Math.max(turnedMost, Math.abs(angle - spotAngle(later.get(i), later.get(i + 1))));
+                }
             }
         }
         assert turnedMost > 8 : "the spot wanders as the stones tumble, at most " + turnedMost + " degrees";
+        assert towardLight(SunPosition.TYPICAL_DAY) > 40 && towardLight(SunPosition.TYPICAL_NIGHT) > 40 : "from the top right by a high sun and by the moon";
+        assert towardLight(SunPosition.setting(2)) < 10 : "from the right by a low sun, the sky's own light from above keeping it off the undersides";
     }
+
+    /** Where the light on the clouds comes from as seen from the middle of the screen, in degrees counterclockwise from the right. */
+    private static double towardLight(SunPosition sun) { return -CloudsTest.light(Weather.HAIL, sun, 0, 1280, 800).degreesToward(640, 400); }
 
     static void theyTakeTheLightOfTheirSky() {
         float[] day = meanStone(SunPosition.TYPICAL_DAY), sunset = meanStone(SunPosition.setting(2)), night = meanStone(SunPosition.TYPICAL_NIGHT);
@@ -84,13 +94,14 @@ public final class HailTest {
     }
 
     /** How much brighter than the sky half way down the far pellets show. */
-    private static float pelletContrast(SunPosition sun) {
-        WeatherLook look = WeatherLook.of(Weather.HAIL, sun);
-        float sky = Colors.luminance(SkyGradient.at(sun, look.skyLight, look.storm).colorAt(0.5f));
-        List<Marks.Mark> pellets = hail(Layer.BEHIND_HOUSE, 5, sun).of("outline");
-        assert !pellets.isEmpty() : "pellets far off";
-        int argb = pellets.get(0).argb;
-        return (argb >>> 24) / 255f * (Colors.luminance(argb) - sky);
+    private static float pelletContrast(SunPosition sun) { return contrast(hail(Layer.BEHIND_HOUSE, 5, sun), WeatherLook.of(Weather.HAIL, sun), sun); }
+
+    /** How much brighter than the sky of {@code look} half way down the fine ice far off among {@code marks} shows. */
+    private static float contrast(Marks marks, WeatherLook look, SunPosition sun) {
+        List<Marks.Mark> fine = marks.of("outline");
+        assert !fine.isEmpty() : "fine ice far off";
+        int argb = fine.get(0).argb;
+        return (argb >>> 24) / 255f * (Colors.luminance(argb) - Colors.luminance(SkyGradient.at(sun, look.skyLight, look.storm).colorAt(0.5f)));
     }
 
     /** Sleet's fine specks far off fade in the dark as hail's pellets do, so in a still they never read as stars either. */
@@ -103,12 +114,8 @@ public final class HailTest {
     /** How much brighter than the sky half way down sleet's far specks show. */
     private static float speckContrast(SunPosition sun) {
         WeatherLook look = WeatherLook.of(Weather.SLEET, sun);
-        float sky = Colors.luminance(SkyGradient.at(sun, look.skyLight, look.storm).colorAt(0.5f));
         float daylight = CloudsTest.light(Weather.SLEET, sun, 0, 1280, 800).daylight();
-        List<Marks.Mark> specks = Marks.of((painter, s) -> new WetFlakes().draw(painter, 1280, 800, s, look.rainfall, Layer.BEHIND_HOUSE, look.tint.snow, daylight), 5, 1280, 800).of("outline");
-        assert !specks.isEmpty() : "specks far off";
-        int argb = specks.get(0).argb;
-        return (argb >>> 24) / 255f * (Colors.luminance(argb) - sky);
+        return contrast(Marks.of((painter, s) -> new WetFlakes().draw(painter, Screen.of(1280, 800), s, look.rainfall, Layer.BEHIND_HOUSE, look.tint.snow, daylight), 5, 1280, 800), look, sun);
     }
 
     /** The stones' mean brightness, and how much redder than blue they are, as their lit sides show. */
@@ -121,9 +128,6 @@ public final class HailTest {
         }
         return new float[] {bright / balls.size(), warm / balls.size()};
     }
-
-    /** Where the light comes from, in degrees counterclockwise from the right as seen on the screen. */
-    private static final double LIGHT = Math.toDegrees(Math.atan2(-Snow.LIGHT_Y, Snow.LIGHT_X));
 
     /** Where on {@code ball} its {@code spot} sits, in degrees counterclockwise from the right. */
     private static double spotAngle(Marks.Mark ball, Marks.Mark spot) {
@@ -150,8 +154,8 @@ public final class HailTest {
 
     static void wetFlakesFallFasterThanSnowAndSlowerThanHail() {
         double hail = speed(hail(Layer.BEHIND_HOUSE, SunPosition.TYPICAL_DAY));
-        double wet = speed((painter, s) -> new WetFlakes().draw(painter, 1280, 800, s, Rainfall.THIN, Layer.BEHIND_HOUSE, COLOR, 1));
-        double snow = speed((painter, s) -> new Snow().draw(painter, 1280, 800, s, Layer.BEHIND_HOUSE, COLOR));
+        double wet = speed((painter, s) -> new WetFlakes().draw(painter, Screen.of(1280, 800), s, Rainfall.THIN, Layer.BEHIND_HOUSE, COLOR, 1));
+        double snow = speed((painter, s) -> new Snow().draw(painter, Screen.of(1280, 800), s, Layer.BEHIND_HOUSE, COLOR));
         assert hail > 2 * wet && wet > 3 * snow : "hail " + hail + ", wet flakes " + wet + ", snow " + snow + " screens a second";
     }
 
@@ -196,7 +200,7 @@ public final class HailTest {
     static void nothingJumps() {
         for (Layer layer : Layer.values()) {
             Marks.assertNothingJumps("hail " + layer, hail(layer, SunPosition.TYPICAL_DAY), 300, 3, 24, 1280, 800);
-            Marks.assertNothingJumps("wet flakes " + layer, (painter, s) -> new WetFlakes().draw(painter, 1280, 800, s, Rainfall.THIN, layer, COLOR, 1), 300, 6, 8, 1280, 800);
+            Marks.assertNothingJumps("wet flakes " + layer, (painter, s) -> new WetFlakes().draw(painter, Screen.of(1280, 800), s, Rainfall.THIN, layer, COLOR, 1), 300, 6, 8, 1280, 800);
         }
     }
 

@@ -37,9 +37,9 @@ public final class SunTest {
 
     private static PlacedFills sun(SunPosition at, SkyBodyMotion motion, float sunlight, float width, float height) {
         PlacedFills painter = new PlacedFills();
-        SkyBodyPlace place = SkyBodyPlace.ofSun(width, height, at);
-        new Sun().draw(painter, place, at, motion, width, height, sunlight);
-        new Sun().drawThroughClouds(painter, place, at, motion, height, sunlight);
+        SkyBodyPlace place = ShowLayout.of(width, height).sunAt(at);
+        new Sun().draw(painter, place, at, motion, Screen.of(width, height), sunlight);
+        new Sun().drawThroughClouds(painter, place, at, motion, Screen.of(width, height), sunlight);
         assert painter.depth == 0 : "every save is restored";
         return painter;
     }
@@ -113,7 +113,7 @@ public final class SunTest {
         Fill lowDisc = low.only(Kind.BALL), highDisc = high.only(Kind.BALL);
         assert green(lowDisc.to) < green(highDisc.to) - 60 && red(lowDisc.to) > 230 : "deep orange: " + lowDisc;
         assert blue(lowDisc.from) < blue(highDisc.from) : "red gold within: " + lowDisc;
-        assert Sun.lowness(SunPosition.TYPICAL_DAY.elevation()) == 0 && Sun.lowness(0) == 1 && Sun.lowness(5) > 0 && Sun.lowness(5) < 1;
+        assert VeiledSun.lowness(SunPosition.TYPICAL_DAY.elevation()) == 0 && VeiledSun.lowness(0) == 1 && VeiledSun.lowness(5) > 0 && VeiledSun.lowness(5) < 1;
     }
 
     /** The glow is much wider than the sun, so it must be gone by the time the sun is, not vanish with it. */
@@ -161,20 +161,20 @@ public final class SunTest {
 
     /**
      * What clouds pass before, the sun's light lies over: the clear sun's hot core, behind thicker ones its bloom and a
-     * sheen of its light. Split so, the clear sun is the same as before, its hot core drawn last.
+     * shine of its light. Split so, the clear sun is the same as before, its hot core drawn last.
      */
     static void itsLightLiesOverTheCloudsBeforeIt() {
         for (float light : new float[] {1, 0.8f, 0.35f, 0.2f}) {
             for (SunPosition at : new SunPosition[] {SunPosition.TYPICAL_DAY, LOW}) {
-                SkyBodyPlace place = SkyBodyPlace.ofSun(1280, 800, at);
+                SkyBodyPlace place = ShowLayout.of(1280, 800).sunAt(at);
                 PlacedFills behind = new PlacedFills(), over = new PlacedFills();
-                new Sun().draw(behind, place, at, SkyBodyMotion.REST, 1280, 800, light);
-                new Sun().drawThroughClouds(over, place, at, SkyBodyMotion.REST, 800, light);
-                Fill sheen = brightest(over);
-                assert sheen.kind == Kind.GLOW && near(sheen.x(), place.centerX()) && near(sheen.y(), place.centerY()) && sheen.width() / 2 > place.radius()
-                        : "over the clouds, a glow round the sun wider than its disc at " + light + ": " + sheen;
+                new Sun().draw(behind, place, at, SkyBodyMotion.REST, Screen.of(1280, 800), light);
+                new Sun().drawThroughClouds(over, place, at, SkyBodyMotion.REST, Screen.of(1280, 800), light);
+                Fill shine = brightest(over);
+                assert shine.kind == Kind.GLOW && near(shine.x(), place.centerX()) && near(shine.y(), place.centerY()) && shine.width() / 2 > place.radius()
+                        : "over the clouds, a glow round the sun wider than its disc at " + light + ": " + shine;
                 Fill last = over.fills.get(over.fills.size() - 1);
-                assert last.width() / 2 > place.radius() && last.width() / 2 < 4 * place.radius() : "its hot core or sheen last, over all else: " + last;
+                assert last.width() / 2 > place.radius() && last.width() / 2 < 4 * place.radius() : "its hot core or shine last, over all else: " + last;
                 if (light >= 0.8f) {
                     assert over.fills.size() == 1 && !behind.of(Kind.BALL).isEmpty() : "the clear sun's disc and bloom behind the clouds, only its core over them";
                 } else {
@@ -196,9 +196,9 @@ public final class SunTest {
      * them there leans to a peach cream instead: no more green over blue than red over green, and still warm.
      */
     static void overDenseCloudItsLightLeansToPeachNotYellow() {
-        SkyBodyPlace place = SkyBodyPlace.ofSun(1280, 800, SunPosition.TYPICAL_DAY);
+        SkyBodyPlace place = ShowLayout.of(1280, 800).sunAt(SunPosition.TYPICAL_DAY);
         PlacedFills over = new PlacedFills();
-        new Sun().drawThroughClouds(over, place, SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, 800, 0.2f);
+        new Sun().drawThroughClouds(over, place, SunPosition.TYPICAL_DAY, SkyBodyMotion.REST, Screen.of(1280, 800), 0.2f);
         for (Fill glow : over.of(Kind.GLOW)) {
             int r = red(glow.from), g = green(glow.from), b = blue(glow.from);
             assert g - b <= r - g && r - b >= 25 : "peach, not yellow: " + glow;

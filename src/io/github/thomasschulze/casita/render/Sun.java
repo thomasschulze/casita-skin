@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.animation.SunPosition;
 
@@ -35,30 +36,18 @@ final class Sun {
     /** How far the corona and the bloom reach, in disc radii, and how strong they are; the low sun's bloom is wider. */
     private static final float CORONA = 2.5f, CORONA_OPACITY = 0.7f, BLOOM = 6.5f, LOW_BLOOM = 9f, BLOOM_OPACITY = 0.42f;
 
-    /** The sun is fully orange at and below the first elevation, in degrees, and its plain gold from the second on. */
-    private static final float ORANGE_DEGREES = 0f;
-    static final float YELLOW_DEGREES = 10f;
-    /** How much sunlight leaves the sun its rays and its hard edge, below how much it has lost both and from how much down it melts into the clouds, to a mere glow at the last. */
-    private static final float CLEAR_LIGHT = 0.8f, VEILED_LIGHT = 0.4f, MELTS_FROM = 0.36f, DENSE_LIGHT = 0.2f;
-    /** How the disc shows behind clouds: this many times the light they let through, less what the thickest keep to themselves. */
-    private static final float DISC_SHOWS = 2, DISC_HIDDEN = 0.12f;
     /**
-     * Behind clouds, in disc radii, before it melts and after: how far the soft core shines, the corona and the sheen over
+     * Behind clouds, in disc radii, before it melts and after: how far the soft core shines, the corona and the shine over
      * the clouds reach; and the bloom's share of the clear sun's. No larger together than the clear sun's light behind clouds was.
      */
-    private static final float SOFT_CORE = 1.3f, MELTED_CORE = 2.1f, VEILED_CORONA = 2.6f, MELTED_CORONA = 2.4f, SHEEN = 2f, MELTED_SHEEN = 3f;
+    private static final float SOFT_CORE = 1.3f, MELTED_CORE = 2.1f, VEILED_CORONA = 2.6f, MELTED_CORONA = 2.4f, SHINE = 2f, MELTED_SHINE = 3f;
     private static final float VEILED_BLOOM = 0.95f, MELTED_BLOOM = 0.86f;
     /** How strong they are, and the bloom over the clouds, the first two of each before it melts and the last after. */
     private static final float SOFT_CORE_OPACITY = 1, MELTED_CORE_OPACITY = 0.2f, VEILED_CORONA_OPACITY = 0.8f, MELTED_CORONA_OPACITY = 0.35f;
-    private static final float SHEEN_OPACITY = 0.4f, MELTED_SHEEN_OPACITY = 0.45f, VEILED_BLOOM_OPACITY = 0.26f, MELTED_BLOOM_OPACITY = 0.2f;
+    private static final float SHINE_OPACITY = 0.4f, MELTED_SHINE_OPACITY = 0.45f, VEILED_BLOOM_OPACITY = 0.26f, MELTED_BLOOM_OPACITY = 0.2f;
 
     /** How far the rays reach at most, flare included, in disc radii. */
     static float farthestReach() { return LONGEST_RAY * (1 + RAY_REACH); }
-
-    /** How orange the sun is at {@code elevationDegrees}: 1 on the horizon and below, 0 from {@link #YELLOW_DEGREES} up. */
-    static float lowness(float elevationDegrees) {
-        return Easing.clamp01((YELLOW_DEGREES - elevationDegrees) / (YELLOW_DEGREES - ORANGE_DEGREES));
-    }
 
     /** Whether any of the sun in {@code place}, its rays at their farthest included, shows above the bottom edge at {@code height}. */
     static boolean reachesScreen(SkyBodyPlace place, float height) {
@@ -66,82 +55,51 @@ final class Sun {
     }
 
     /**
-     * Draws what of the sun in {@code place} lies behind any clouds, on a screen from 0, 0 to {@code width}, {@code
-     * height}, if any of it shows there, as orange as {@code sun}'s elevation makes it; {@link #drawThroughClouds} draws
-     * the rest after them. With no clouds between, the two make the whole sun.
+     * Draws what of the sun in {@code place} lies behind any clouds, on {@code screen}, if any of it shows there, as
+     * orange as {@code sun}'s elevation makes it; {@link #drawThroughClouds} draws the rest after them. With no clouds
+     * between, the two make the whole sun.
      *
      * @param sunlight how much of the sun shows through the weather, 0 to 1
      */
-    void draw(Painter painter, SkyBodyPlace place, SunPosition sun, SkyBodyMotion motion, float width, float height, float sunlight) {
+    void draw(Painter painter, SkyBodyPlace place, SunPosition sun, SkyBodyMotion motion, Screen screen, float sunlight) {
+        float height = screen.height;
         if (sunlight <= 0 || !reachesScreen(place, height)) return;
-        float lowness = lowness(sun.elevation()), veil = veil(sunlight), melted = melted(sunlight);
+        VeiledSun shows = VeiledSun.of(sun.elevation(), sunlight);
         float r = place.radius(), cx = place.centerX(), cy = place.centerY();
-        float shown = shown(sunlight), swell = 1 + GLOW_SWELL * motion.flare(), risen = risen(place, height);
+        float swell = 1 + GLOW_SWELL * motion.flare(), risen = risen(place, height);
         // Behind clouds the bloom lies over them, but never over the clear sun's disc.
-        if (veil == 0) drawBloom(painter, place, lowness, veil, melted, swell, shown * risen);
-        float coronaOpacity = veiled(CORONA_OPACITY * shown, VEILED_CORONA_OPACITY, MELTED_CORONA_OPACITY, veil, melted);
-        painter.fillGlow(cx, cy, r * veiled(CORONA, VEILED_CORONA, MELTED_CORONA, veil, melted) * swell, Colors.fade(corona(lowness, veil), coronaOpacity * risen));
-        if (veil < 1) drawRays(painter, cx, cy, r, motion, Colors.fade(Colors.mix(SunPalette.RAY, SunPalette.LOW_RAY, lowness), 1 - veil), height);
+        if (shows.veil == 0) drawBloom(painter, place, shows, swell, shows.shown * risen);
+        float coronaOpacity = shows.strength(CORONA_OPACITY * shows.shown, VEILED_CORONA_OPACITY, MELTED_CORONA_OPACITY);
+        painter.fillGlow(cx, cy, r * shows.strength(CORONA, VEILED_CORONA, MELTED_CORONA) * swell, Colors.fade(shows.corona(), coronaOpacity * risen));
+        if (shows.veil < 1) drawRays(painter, cx, cy, r, motion, Colors.fade(Colors.mix(SunPalette.RAY, SunPalette.LOW_RAY, shows.lowness), 1 - shows.veil), height);
         if (cy - r * CORE >= height) return;
-        int core = core(lowness, veil);
-        if (veil < 1) {
-            int rim = color(SunPalette.RIM, SunPalette.LOW_RIM, SunPalette.VEILED_CORE, SunPalette.LOW_VEILED_CORE, lowness, veil);
-            float edge = shown * (1 - veil);
-            painter.fillBall(cx, cy, r, 0, 0, Colors.fade(core, edge), Colors.fade(rim, edge));
+        int core = shows.core();
+        if (shows.veil < 1) {
+            float edge = shows.shown * (1 - shows.veil);
+            painter.fillBall(cx, cy, r, 0, 0, Colors.fade(core, edge), Colors.fade(shows.rim(), edge));
         }
-        if (veil > 0) painter.fillGlow(cx, cy, r * Easing.mix(SOFT_CORE, MELTED_CORE, melted), Colors.fade(core, veil * Easing.mix(SOFT_CORE_OPACITY, MELTED_CORE_OPACITY, melted)));
+        if (shows.veil > 0) painter.fillGlow(cx, cy, r * Easing.mix(SOFT_CORE, MELTED_CORE, shows.melted), Colors.fade(core, shows.veil * Easing.mix(SOFT_CORE_OPACITY, MELTED_CORE_OPACITY, shows.melted)));
     }
 
     /**
      * What of the sun shines through and over the clouds that pass before it, drawn after them: its hot core, behind
-     * thick clouds a wider sheen of its light and its bloom.
+     * thick clouds a wider shine of its light and its bloom.
      */
-    void drawThroughClouds(Painter painter, SkyBodyPlace place, SunPosition sun, SkyBodyMotion motion, float height, float sunlight) {
+    void drawThroughClouds(Painter painter, SkyBodyPlace place, SunPosition sun, SkyBodyMotion motion, Screen screen, float sunlight) {
+        float height = screen.height;
         if (sunlight <= 0 || !reachesScreen(place, height)) return;
-        float lowness = lowness(sun.elevation()), veil = veil(sunlight), melted = melted(sunlight), shown = shown(sunlight);
-        if (veil > 0) drawBloom(painter, place, lowness, veil, melted, 1 + GLOW_SWELL * motion.flare(), risen(place, height));
+        VeiledSun shows = VeiledSun.of(sun.elevation(), sunlight);
+        if (shows.veil > 0) drawBloom(painter, place, shows, 1 + GLOW_SWELL * motion.flare(), risen(place, height));
         if (place.centerY() - place.radius() * CORE >= height) return;
-        // Behind thicker clouds the sheen takes some of the corona's gold, behind dense ones their peach cream.
-        int sheen = meltedInto(Colors.mix(core(lowness, veil), corona(lowness, veil), melted), lowness, melted);
-        float radius = veiled(CORE, SHEEN, MELTED_SHEEN, veil, melted), opacity = veiled(shown, SHEEN_OPACITY, MELTED_SHEEN_OPACITY, veil, melted);
-        painter.fillGlow(place.centerX(), place.centerY(), place.radius() * radius, Colors.fade(sheen, opacity));
+        float radius = shows.strength(CORE, SHINE, MELTED_SHINE), opacity = shows.strength(shows.shown, SHINE_OPACITY, MELTED_SHINE_OPACITY);
+        painter.fillGlow(place.centerX(), place.centerY(), place.radius() * radius, Colors.fade(shows.overClouds(), opacity));
     }
 
-    /** The light of a sun as low as {@code lowness} behind clouds, which gathers on those that drift before it. */
-    static int veiledLight(float lowness) { return core(lowness, 1); }
-
-    private static void drawBloom(Painter painter, SkyBodyPlace place, float lowness, float veil, float melted, float swell, float strength) {
-        int bloom = meltedInto(color(SunPalette.BLOOM, SunPalette.LOW_BLOOM, SunPalette.VEILED_GLOW, SunPalette.LOW_VEILED_GLOW, lowness, veil), lowness, melted);
-        float opacity = veiled(BLOOM_OPACITY, VEILED_BLOOM_OPACITY, MELTED_BLOOM_OPACITY, veil, melted);
-        float radius = place.radius() * Easing.mix(BLOOM, LOW_BLOOM, lowness) * veiled(1, VEILED_BLOOM, MELTED_BLOOM, veil, melted) * swell;
-        painter.fillGlow(place.centerX(), place.centerY(), radius, Colors.fade(bloom, opacity * strength));
+    private static void drawBloom(Painter painter, SkyBodyPlace place, VeiledSun shows, float swell, float strength) {
+        float opacity = shows.strength(BLOOM_OPACITY, VEILED_BLOOM_OPACITY, MELTED_BLOOM_OPACITY);
+        float radius = place.radius() * Easing.mix(BLOOM, LOW_BLOOM, shows.lowness) * shows.strength(1, VEILED_BLOOM, MELTED_BLOOM) * swell;
+        painter.fillGlow(place.centerX(), place.centerY(), radius, Colors.fade(shows.bloom(), opacity * strength));
     }
-
-    /** The clear sun's {@code clear}, mixed by {@code veil} into its value behind clouds, which goes from {@code veiled} to {@code melted} as it melts into them. */
-    private static float veiled(float clear, float veiled, float melted, float veil, float melting) { return Easing.mix(clear, Easing.mix(veiled, melted, melting), veil); }
-
-    /** {@code color} turned, as far as the sun has {@code melted} into dense clouds, to the peach cream of its light over them. */
-    private static int meltedInto(int color, float lowness, float melted) {
-        if (melted <= 0) return color;
-        return Colors.mix(color, Colors.mix(SunPalette.MELTED_GLOW, SunPalette.LOW_MELTED_GLOW, lowness), melted);
-    }
-
-    private static int core(float lowness, float veil) { return color(SunPalette.CORE, SunPalette.LOW_CORE, SunPalette.VEILED_CORE, SunPalette.LOW_VEILED_CORE, lowness, veil); }
-
-    private static int corona(float lowness, float veil) { return color(SunPalette.CORONA, SunPalette.LOW_CORONA, SunPalette.VEILED_GLOW, SunPalette.LOW_VEILED_GLOW, lowness, veil); }
-
-    /** The clear sun's color, high or low, mixed by {@code veil} into the veiled sun's, as low. */
-    private static int color(int high, int low, int veiledHigh, int veiledLow, float lowness, float veil) {
-        return Colors.mix(Colors.mix(high, low, lowness), Colors.mix(veiledHigh, veiledLow, lowness), veil);
-    }
-
-    /** How far the weather has taken the sun's rays and its hard edge, 0 to 1. */
-    private static float veil(float sunlight) { return 1 - Easing.smooth((sunlight - VEILED_LIGHT) / (CLEAR_LIGHT - VEILED_LIGHT)); }
-
-    /** How far the sun has melted into the clouds, 0 to 1. */
-    private static float melted(float sunlight) { return Easing.smooth((MELTS_FROM - sunlight) / (MELTS_FROM - DENSE_LIGHT)); }
-
-    private static float shown(float sunlight) { return Easing.clamp01(DISC_SHOWS * sunlight - DISC_HIDDEN); }
 
     /** How far the sun in {@code place} has risen above the bottom edge at {@code height}, 0 to 1: its glow is wider than its rays, so it goes down to nothing as the last of them does. */
     static float risen(SkyBodyPlace place, float height) { return Easing.smooth((height - place.centerY()) / (place.radius() * farthestReach()) + 1); }
@@ -151,7 +109,7 @@ final class Sun {
         for (int i = 0; i < RAYS; i++) {
             float degrees = 360f * i / RAYS + RAY_OFFSETS[i] + RAY_TURN_DEGREES * motion.swing();
             // Each ray reaches out in its own measure.
-            float breath = motion.flare() * (0.65f + 0.35f * Easing.noise(i, RAYS)) * RAY_REACH;
+            float breath = motion.flare() * (0.65f + 0.35f * Easing.noise(i, Salt.SUN_BREATH)) * RAY_REACH;
             float length = r * LONGEST_RAY * RAY_LENGTHS[i] * (1 + breath);
             if (cy > height && cy + RAY_SHOWS * length * (float) Math.sin(Math.toRadians(degrees)) > height) continue;
             painter.save();

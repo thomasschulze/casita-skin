@@ -32,7 +32,7 @@ final class LightTint {
     static int lit(int body, HouseLight light) {
         int color = light.color();
         float luminance = Colors.luminance(color), exposure = light.exposure();
-        float share = TINT_SHARE * (1 - light.sheen() * redless(body));
+        float share = TINT_SHARE * (1 - light.sheen().strength() * redless(body));
         int lit = Colors.scaled(body, tint(color, 16, luminance, share) * exposure, tint(color, 8, luminance, share) * exposure,
                 tint(color, 0, luminance, share) * exposure);
         float floor = MIN_LUMINANCE * Colors.luminance(body), seen = Colors.luminance(lit);

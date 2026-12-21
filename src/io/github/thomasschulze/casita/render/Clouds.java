@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * Rounded, shaded clouds drifting slowly across the sky at three depths and coming round again off the screen: the far
@@ -9,7 +10,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  * ({@link CloudDeck}), below which a few larger clouds hang lower, darker and faster, and in a storm thunderheads tower
  * up into it. On a portrait screen they spread lower and two more join them, so the overcast reaches from the top down to
  * the roof. Each floats up and down a little and its billows swell and settle, each at a pace of its own. They are
- * opaque, lit by the frame's {@link CloudLight}. The same clouds every time. Immutable.
+ * opaque, lit by the frame's {@link CloudLight}. The same clouds every time. Main thread only.
  */
 final class Clouds {
     /** One cloud's place: where it starts on its track, its base's height and its size as shares of the screen and of its shorter side. */
@@ -81,25 +82,26 @@ final class Clouds {
     private static final float[] TALL_DROP = {0.02f, 0.04f, 0.22f};
 
     private final CloudDeck deck = new CloudDeck();
+    private final Standpoint stands = new Standpoint();
 
     /** Draws the ceiling of an overcast sky and as many clouds as {@code look} has before it, drifting at its pace. */
-    void draw(Painter painter, float width, float height, float seconds, WeatherLook look, CloudLight light) {
-        deck.draw(painter, width, height, seconds, look, light);
+    void draw(Painter painter, Screen screen, float seconds, WeatherLook look, CloudLight light) {
+        deck.draw(painter, screen, seconds, look, light);
         // Under a closed sky the clouds hang below its ceiling, measured in the shorter side, as large as they are; on a
         // tall screen from where the ceiling ends on a wide one, so the deck, hanging deeper there, overlaps their crowns.
         boolean closed = look.ceiling > 0;
         Place[] places = look.storm ? STORM : closed ? COVER : FAIR;
-        float side = Math.min(width, height), ceiling = look.ceiling * side, taller = closed ? height - side : 0;
+        float height = screen.height, side = screen.side, ceiling = look.ceiling * side, taller = closed ? height - side : 0;
         boolean tall = taller > TALL_FROM * side;
         for (int depth = 0; depth < CloudLight.DEPTHS; depth++) {
             for (int i = 0; i < look.clouds; i++) {
                 Place place = places[i];
-                if (place.depth == depth) drawCloud(painter, place, i, ceiling + TALL_DROP[depth] * taller + place.y * (closed ? side : height), side, width, height, seconds, look.cloudPace, light, !closed);
+                if (place.depth == depth) drawCloud(painter, place, i, ceiling + TALL_DROP[depth] * taller + place.y * (closed ? side : height), screen, seconds, look.cloudPace, light, !closed);
             }
             if (!tall) continue;
             // Counted on from the most clouds any sky has, so they keep their pace when the rain grows heavier.
             for (int k = 0; k < TALL.length; k++) {
-                if (TALL[k].depth == depth) drawCloud(painter, TALL[k], COVER_MAX + k, TALL[k].y * height, side, width, height, seconds, look.cloudPace, light, !closed);
+                if (TALL[k].depth == depth) drawCloud(painter, TALL[k], COVER_MAX + k, TALL[k].y * height, screen, seconds, look.cloudPace, light, !closed);
             }
         }
     }
@@ -110,25 +112,25 @@ final class Clouds {
      * under a closed one the light comes from everywhere, so no edge catches it, and its lit side is dimmer, so it stands
      * darker before the ceiling.
      */
-    private static void drawCloud(Painter painter, Place place, int index, float base, float side, float width, float height, float seconds, float pace,
-            CloudLight light, boolean open) {
-        float size = place.size * side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[place.depth] * (1 + 0.06f * index);
-        float x = Easing.fraction(place.start + seconds * pace / lap) * (width + 2 * reach) - reach;
+    private void drawCloud(Painter painter, Place place, int index, float base, Screen screen, float seconds, float pace, CloudLight light, boolean open) {
+        float size = place.size * screen.side, reach = place.shape.reach * (1 + 2 * SWELL) * size, lap = LAP_SECONDS[place.depth] * (1 + 0.06f * index);
+        float x = Easing.fraction(place.start + seconds * pace / lap) * (screen.width + 2 * reach) - reach;
         float y = base + 0.04f * size * Easing.wave(seconds, 31 + 5 * index);
         int depth = place.depth, facing = place.facing;
         boolean rimmed = open && depth > 0;
         // Its colors by its base, not where it bobs to, so they and the blends drawn with them stay as it floats.
-        float down = base / height, middle = y - 0.4f * size, scale = size / CloudLobe.DRAWN;
+        float down = base / screen.height, middle = y - 0.4f * size, scale = size / CloudLobe.DRAWN;
         double toward = Math.toRadians(light.degreesToward(x, middle));
         float dx = facing * (float) Math.cos(toward), dy = (float) Math.sin(toward);
         int shade = light.shade(depth, down);
         CloudLobe[] lobes = place.shape.lobes;
+        painter.save();
+        stands.start(1, 1);
         for (int i = 0; i < lobes.length; i++) {
             CloudLobe lobe = lobes[i];
-            float swell = 1 + SWELL * Easing.wave(seconds, 9 + 7 * Easing.noise(index * 8 + i, 21));
-            painter.save();
-            painter.translate(x + facing * lobe.middle * size, y);
-            painter.scale(facing * scale * swell, scale * swell);
+            float swell = 1 + SWELL * Easing.wave(seconds, 9 + 7 * Easing.noise(index * 8 + i, Salt.CLOUD_SWELL));
+            stands.moveTo(painter, x + facing * lobe.middle * size, y);
+            stands.stretchTo(painter, facing * scale * swell, scale * swell);
             if (i == 0 && rimmed) lobe.rim(painter, dx, dy, light.rim(depth, down));
             // About the billow's middle.
             float nearSun = light.nearSun(x + facing * lobe.middle * size, y - 0.3f * size, lobe.half * size);
@@ -136,7 +138,7 @@ final class Clouds {
             lobe.fill(painter, dx, dy, open ? lit : Colors.mix(shade, lit, CLOSED_LIT), shade);
             // The far ones are too small and pale for it to show, and under a closed sky no light gathers.
             if (i == 0 && rimmed) lobe.gleam(painter, dx, dy, light.gleam(depth, down));
-            painter.restore();
         }
+        painter.restore();
     }
 }

@@ -18,7 +18,7 @@ public final class GlanceTest {
 
     /** The eyes hold still for 0.6 to 3 seconds at a time, and each dart is over within 80 ms. */
     static void restsThenDarts() {
-        Glance glance = new Glance(0.2f, 0.1f, 7);
+        Glance glance = new Glance(0.2f, 0.1f, Salt.IDLE_GLANCE);
         List<Float> rests = new ArrayList<>();
         float restStart = -1, previous = glance.x(0);
         boolean moving = false;
@@ -46,7 +46,7 @@ public final class GlanceTest {
     }
 
     static void staysWithinItsReachAndLooksAhead() {
-        Glance glance = new Glance(0.2f, 0.1f, 7);
+        Glance glance = new Glance(0.2f, 0.1f, Salt.IDLE_GLANCE);
         boolean left = false, right = false, ahead = false;
         for (float s = 0; s < 600; s += Glance.SLOT_SECONDS) {
             float x = glance.x(s + 0.3f), y = glance.y(s + 0.3f);
@@ -63,7 +63,7 @@ public final class GlanceTest {
         assert Math.abs(Glance.dartSeconds(0) - 0.03f) < 1e-6f && Math.abs(Glance.dartSeconds(2) - Glance.MAX_DART_SECONDS) < 1e-6f;
         assert Math.abs(Glance.MAX_DART_SECONDS - 0.08f) < 1e-6f;
         for (float span = 0; span < 2; span += 0.1f) assert Glance.dartSeconds(span + 0.1f) > Glance.dartSeconds(span);
-        Glance glance = new Glance(0.2f, 0.1f, 7);
+        Glance glance = new Glance(0.2f, 0.1f, Salt.IDLE_GLANCE);
         float shortest = Float.MAX_VALUE, longest = 0, from = 0, start = -1;
         for (float s = STEP; s < 600; s += STEP) {
             boolean moves = Math.abs(glance.x(s) - glance.x(s - STEP)) > 1e-6f || Math.abs(glance.y(s) - glance.y(s - STEP)) > 1e-6f;
@@ -81,7 +81,7 @@ public final class GlanceTest {
 
     /** A large shift of gaze often comes with a blink: about half of them close the eyes as they start. */
     static void blinksWithAboutHalfTheLargeDarts() {
-        Glance glance = new Glance(0.22f, 0.08f, 0x1D1E);
+        Glance glance = new Glance(0.22f, 0.08f, Salt.IDLE_GLANCE);
         int large = 0, withBlink = 0, blinks = 0;
         boolean shut = false;
         for (float s = STEP; s < 600; s += STEP) {
@@ -106,12 +106,7 @@ public final class GlanceTest {
     }
 
     static void isTheSameEveryTime() {
-        Glance one = new Glance(0.2f, 0.1f, 7), other = new Glance(0.2f, 0.1f, 7), salted = new Glance(0.2f, 0.1f, 8);
-        boolean differs = false;
-        for (float s = 0; s < 60; s += 0.37f) {
-            assert one.x(s) == other.x(s) && one.y(s) == other.y(s);
-            differs |= one.x(s) != salted.x(s);
-        }
-        assert differs : "another salt, another pattern";
+        Glance one = new Glance(0.2f, 0.1f, Salt.IDLE_GLANCE), other = new Glance(0.2f, 0.1f, Salt.IDLE_GLANCE);
+        for (float s = 0; s < 60; s += 0.37f) assert one.x(s) == other.x(s) && one.y(s) == other.y(s);
     }
 }

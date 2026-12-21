@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * Sleet's wet snow: heavy, clotted flakes over many small ones far off, faint by night, that drop in the rain rather than
@@ -9,38 +10,35 @@ import io.github.thomasschulze.casita.animation.Easing;
  * Worked out from the clock alone. Main thread only.
  */
 final class WetFlakes {
-    private static final int SIZE_SALT = 71, TURN_SALT = 72;
-    private static final int FLAKES = 11, NEAR_FLAKES = 4;
-    /** How fast they fall, in screen heights a second. */
-    private static final float SPECK_PACE = 0.2f, PACE = 0.3f, NEAR_PACE = 0.42f;
+    /** The flakes behind the house, and a few large ones before it. */
+    private static final Swarm FLAKES = new Swarm(11, 0.3f, 0.005f, 0.0108f, 1), NEAR_FLAKES = new Swarm(4, 0.42f, 0.0115f, 0.016f, 1);
+    /** How fast the specks far off fall, in screen heights a second. */
+    private static final float SPECK_PACE = 0.2f;
     /** How strong the far specks show by day. */
     private static final float SPECKS = 0.6f;
-    /** The smallest and largest radius, as shares of the screen's shorter side. */
-    private static final float SMALLEST = 0.005f, LARGEST = 0.0108f, NEAR_SMALLEST = 0.0115f, NEAR_LARGEST = 0.016f;
 
-    private final PatchField specks = PatchField.ofDots(1.35f, 120, 0.0029f, 73);
-    private final LeaningFall falls = new LeaningFall();
+    private final PatchField specks = PatchField.ofDots(1.35f, 120, 0.0029f, Salt.WET_SPECKS);
+    private final LeaningFall falls = new LeaningFall(Salt.WET_FLAKE_FALLS);
 
     /** The wet flakes in {@code rainfall} on {@code layer}'s side of the house, in {@code color}, by {@code daylight} from 0 (night) to 1. */
-    void draw(Painter painter, float width, float height, float seconds, Rainfall rainfall, Layer layer, int color, float daylight) {
+    void draw(Painter painter, Screen screen, float seconds, Rainfall rainfall, Layer layer, int color, float daylight) {
         boolean near = layer == Layer.IN_FRONT;
-        float side = Math.min(width, height);
-        int shade = Snow.shadeOf(color);
-        falls.enter(painter, width, height, seconds, rainfall.lean, rainfall.gust);
+        int shade = IceLight.shadeOf(color);
+        falls.enter(painter, screen, seconds, rainfall.lean, rainfall.gust);
         if (!near) {
-            falls.drawField(painter, specks, SPECK_PACE, 0, Colors.fade(color, Hail.farIce(SPECKS, daylight)));
+            falls.drawField(painter, specks, SPECK_PACE, 0, Colors.fade(color, IceLight.farOff(SPECKS, daylight)));
         }
-        int few = near ? NEAR_FLAKES : FLAKES;
-        for (int k = 0; k < few; k++) {
-            int i = near ? -1 - k : k;
-            float size = Easing.noise(i, SIZE_SALT), radius = side * (near ? Easing.mix(NEAR_SMALLEST, NEAR_LARGEST, size) : Easing.mix(SMALLEST, LARGEST, size));
+        Swarm flakes = near ? NEAR_FLAKES : FLAKES;
+        for (int k = 0; k < flakes.count; k++) {
+            int i = layer.numbered(k);
+            float radius = flakes.radius(Easing.noise(i, Salt.WET_FLAKE_SIZE), screen);
             // They keep apart: two side by side would fall together as one bright clump.
-            falls.placeApart(i, k, few, near ? NEAR_PACE : PACE, 3 * radius);
+            falls.placeApart(i, k, flakes.count, flakes.pace, 3 * radius);
             // The clot hangs to one side of the flake and slowly rolls around it.
-            float turn = 6.28f * (Easing.noise(i, TURN_SALT) + 0.25f * seconds);
-            falls.standAtThing(painter, 1.5f * radius, 1);
+            float turn = 6.28f * (Easing.noise(i, Salt.WET_FLAKE_TURN) + 0.25f * seconds);
+            falls.standAtThing(painter, 1.5f * radius, flakes.stretch);
             painter.fillCircle(0.72f * radius * (float) Math.cos(turn), 0.72f * radius * (float) Math.sin(turn), 0.62f * radius, shade);
-            painter.fillBall(0, 0, radius, Snow.LIGHT_X, Snow.LIGHT_Y, color, shade);
+            painter.fillBall(0, 0, radius, IceLight.FLAKES_X, IceLight.FLAKES_Y, color, shade);
         }
         painter.restore();
     }

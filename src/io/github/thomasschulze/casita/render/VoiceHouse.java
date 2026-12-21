@@ -21,8 +21,9 @@ public final class VoiceHouse {
     }
 
     private HouseLight lightOf(SunPosition sun) {
-        if (!SunStep.holds(lightSun, sun)) {
-            lightSun = SunStep.sun(SunStep.of(sun), sun);
+        SunPosition stepSun = SunStep.follow(lightSun, sun);
+        if (stepSun != lightSun) {
+            lightSun = stepSun;
             light = VoiceLight.at(lightSun);
         }
         return light;

@@ -7,7 +7,7 @@ package io.github.thomasschulze.casita.animation;
  */
 final class IdleGesture implements Gesture {
     /** Where the eyes wander, and the blinks that come with their large darts. */
-    static final Glance GLANCE = new Glance(0.22f, 0.08f, 0x1D1E);
+    static final Glance GLANCE = new Glance(0.22f, 0.08f, Salt.IDLE_GLANCE);
     /** How far the body bends at most, in degrees, and the sway's period, in seconds: no whole multiple of the breath's. */
     static final float SWAY_BEND = 2.5f, SWAY_SECONDS = 15.5345f;
 

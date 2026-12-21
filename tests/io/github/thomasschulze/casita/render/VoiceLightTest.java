@@ -61,17 +61,17 @@ public final class VoiceLightTest {
     /** None by day or by night; full at sunset, a little softer and rosier at sunrise, a pale honey gold, fading through dusk. */
     static void theLowSunLaysAGoldenSheen() {
         for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(15), SunPosition.rising(15), SunPosition.setting(-12), SunPosition.TYPICAL_NIGHT}) {
-            assert VoiceLight.at(sun).sheen() == 0 : "no sheen at " + sun;
+            assert VoiceLight.at(sun).sheen().strength() == 0 : "no sheen at " + sun;
         }
         HouseLight sunset = VoiceLight.at(SunPosition.setting(0)), sunrise = VoiceLight.at(SunPosition.rising(0));
-        assert sunset.sheen() > 0.95f && sunrise.sheen() < sunset.sheen() && sunrise.sheen() > 0.7f : sunset.sheen() + ", " + sunrise.sheen();
-        float dusk = VoiceLight.at(SunPosition.setting(-6)).sheen(), late = VoiceLight.at(SunPosition.setting(-10)).sheen();
-        assert dusk > 0.5f && dusk < sunset.sheen() && late < 0.3f && late > 0 : "fading through dusk: " + dusk + ", " + late;
-        assert VoiceLight.at(SunPosition.setting(10)).sheen() > 0.2f && VoiceLight.at(SunPosition.setting(10)).sheen() < 0.7f : "growing from 15 degrees down";
-        float evening = hue(sunset.sheenColor()), morning = hue(sunrise.sheenColor());
-        assert evening > 30 && evening < 50 && Colors.luminance(sunset.sheenColor()) > 0.75f : "a light honey gold: " + Integer.toHexString(sunset.sheenColor());
-        assert morning < evening : "rosier in the morning: " + Integer.toHexString(sunrise.sheenColor());
-        float saturation = SkyGradientTest.saturation(sunset.sheenColor());
+        assert sunset.sheen().strength() > 0.95f && sunrise.sheen().strength() < sunset.sheen().strength() && sunrise.sheen().strength() > 0.7f : sunset.sheen().strength() + ", " + sunrise.sheen().strength();
+        float dusk = VoiceLight.at(SunPosition.setting(-6)).sheen().strength(), late = VoiceLight.at(SunPosition.setting(-10)).sheen().strength();
+        assert dusk > 0.5f && dusk < sunset.sheen().strength() && late < 0.3f && late > 0 : "fading through dusk: " + dusk + ", " + late;
+        assert VoiceLight.at(SunPosition.setting(10)).sheen().strength() > 0.2f && VoiceLight.at(SunPosition.setting(10)).sheen().strength() < 0.7f : "growing from 15 degrees down";
+        float evening = hue(sunset.sheen().color()), morning = hue(sunrise.sheen().color());
+        assert evening > 30 && evening < 50 && Colors.luminance(sunset.sheen().color()) > 0.75f : "a light honey gold: " + Integer.toHexString(sunset.sheen().color());
+        assert morning < evening : "rosier in the morning: " + Integer.toHexString(sunrise.sheen().color());
+        float saturation = SkyGradientTest.saturation(sunset.sheen().color());
         assert saturation <= 0.47f : "a pale gold, not a saturated honey: " + saturation;
     }
 
@@ -81,9 +81,9 @@ public final class VoiceLightTest {
             HouseLight last = VoiceLight.at(SunPosition.of(-25, rising));
             for (int tenth = -249; tenth <= 250; tenth++) {
                 HouseLight next = VoiceLight.at(SunPosition.of(tenth / 10f, rising));
-                assert Math.abs(next.sheen() - last.sheen()) <= 0.03f : "at " + tenth / 10f;
-                if (next.sheen() > 0 && last.sheen() > 0) {
-                    for (int shift = 0; shift <= 16; shift += 8) assert Math.abs(channel(next.sheenColor(), shift) - channel(last.sheenColor(), shift)) <= 3 : "at " + tenth / 10f;
+                assert Math.abs(next.sheen().strength() - last.sheen().strength()) <= 0.03f : "at " + tenth / 10f;
+                if (next.sheen().strength() > 0 && last.sheen().strength() > 0) {
+                    for (int shift = 0; shift <= 16; shift += 8) assert Math.abs(channel(next.sheen().color(), shift) - channel(last.sheen().color(), shift)) <= 3 : "at " + tenth / 10f;
                 }
                 last = next;
             }

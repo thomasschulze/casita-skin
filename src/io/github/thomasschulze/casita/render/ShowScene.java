@@ -29,32 +29,32 @@ public final class ShowScene {
 
     /** Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver. */
     public void draw(Painter painter, ShowFrame frame, CasitaStyle style, float width, float height) {
-        if (layout == null || !layout.isFor(width, height)) layout = ShowLayout.of(width, height);
+        if (layout == null || !layout.screen().isSized(width, height)) layout = ShowLayout.of(width, height);
+        Screen screen = layout.screen();
         SunPosition sunPosition = frame.sun();
-        float seconds = frame.seconds(), flash = frame.lightningFlash();
+        float flash = frame.lightningFlash();
         colors.update(sunPosition, frame.weather(), layout, flash);
         WeatherLook look = colors.look();
         SkyGradient sky = colors.sky();
-        CloudLight cloudLight = colors.cloudLight();
         sky.draw(painter, width, height);
         SkyBodyPlace sunPlace = layout.sunAt(sunPosition);
-        horizonGlow.draw(painter, sunPlace, sunPosition, width, height, look.skyLight);
+        horizonGlow.draw(painter, sunPlace, sunPosition, screen, look.skyLight);
         float starlight = look.skyLight * sunPosition.starlight();
         if (starlight > 0) {
             SkyBodyPlace moonPlace = layout.moon();
-            stars.draw(painter, width, height, seconds, starlight, moonPlace);
+            stars.draw(painter, screen, frame.seconds(), starlight, moonPlace);
             moon.draw(painter, moonPlace, frame.skyBodyMotion(), starlight);
-            if (frame.hasShootingStar()) shootingStar.draw(painter, layout, frame.shootingStarProgress(), starlight, width, height);
+            if (frame.hasShootingStar()) shootingStar.draw(painter, layout, frame.shootingStarProgress(), starlight);
         }
-        sun.draw(painter, sunPlace, sunPosition, frame.skyBodyMotion(), width, height, look.skyLight);
-        weather.drawClouds(painter, look, cloudLight, flash, frame.lightningStrike(), width, height, seconds);
-        sun.drawThroughClouds(painter, sunPlace, sunPosition, frame.skyBodyMotion(), height, look.skyLight);
-        weather.drawBankAndWind(painter, look, cloudLight, width, height, seconds);
+        sun.draw(painter, sunPlace, sunPosition, frame.skyBodyMotion(), screen, look.skyLight);
+        weather.drawClouds(painter, screen, frame, colors);
+        sun.drawThroughClouds(painter, sunPlace, sunPosition, frame.skyBodyMotion(), screen, look.skyLight);
+        weather.drawBankAndWind(painter, screen, frame, colors);
 
         FigureFit fit = layout.houseAt(frame.sway());
         HouseLight light = SkyLight.at(colors.sun(), layout, fit, sky, look.skyLight, flash);
-        weather.drawAround(painter, look, cloudLight, Layer.BEHIND_HOUSE, flash, frame.lightningStrike(), width, height, seconds);
+        weather.drawAround(painter, screen, frame, colors, Layer.BEHIND_HOUSE);
         casita.draw(painter, frame.pose(), style, fit, light);
-        weather.drawAround(painter, look, cloudLight, Layer.IN_FRONT, flash, frame.lightningStrike(), width, height, seconds);
+        weather.drawAround(painter, screen, frame, colors, Layer.IN_FRONT);
     }
 }

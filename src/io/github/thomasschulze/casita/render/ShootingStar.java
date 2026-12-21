@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
+import io.github.thomasschulze.casita.animation.Salt;
 
 /**
  * The shooting star: a bright head with a soft glow, one smooth tail that tapers and fades behind it, and a few warm
@@ -23,12 +24,12 @@ final class ShootingStar {
     private static final float SPARK_FLIGHT = 0.1f, SPARK_FALL = 0.06f;
 
     /**
-     * Draws it {@code progress} of the way along its path on a screen {@code width} by {@code height}, 0 to 1.
+     * Draws it {@code progress} of the way along its path, 0 to 1, on the screen of {@code layout}.
      *
      * @param starlight how much of it shows through the weather and the twilight, 0 to 1
      */
-    void draw(Painter painter, ShowLayout layout, float progress, float starlight, float width, float height) {
-        float side = Math.min(width, height), shown = starlight * (float) Math.sqrt(Easing.bump(progress));
+    void draw(Painter painter, ShowLayout layout, float progress, float starlight) {
+        float side = layout.screen().side, shown = starlight * (float) Math.sqrt(Easing.bump(progress));
         ShowLayout.Spot head = layout.shootingStarAt(progress);
         drawSparks(painter, layout, progress, starlight, side);
         painter.fillGlow(head.x(), head.y(), GLOW * HEAD * side, Colors.fade(NightPalette.SHOOTING_STAR_TAIL, GLOW_OPACITY * shown));
@@ -48,7 +49,7 @@ final class ShootingStar {
             float left = SPARK_FROM + i * SPARK_EVERY, age = (progress - left) / SPARK_LIFE;
             if (age <= 0 || age >= 1) continue;
             // It starts out as fast as the head and runs out of speed while it falls ever faster.
-            float spent = 1 - age, flown = SPARK_FLIGHT * (1 - spent * spent * spent) * (0.7f + 0.3f * Easing.noise(i, SPARKS));
+            float spent = 1 - age, flown = SPARK_FLIGHT * (1 - spent * spent * spent) * (0.7f + 0.3f * Easing.noise(i, Salt.SPARK_FLIGHT));
             ShowLayout.Spot from = layout.shootingStarAt(left);
             float x = from.x() + layout.shootingStarRunX() * flown, y = from.y() + layout.shootingStarRunY() * flown + SPARK_FALL * side * age * age;
             float size = HEAD * (0.75f - 0.12f * (i % 3)) * (1 - 0.5f * age);

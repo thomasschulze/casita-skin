@@ -14,7 +14,8 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
   overcast, a fifth when pouring or in a storm). A clear night stays dim, at most 0.12 mean
   luminance. A storm's low sky is rose-grey rather than olive.
 - **One key light.** `CloudLight` lights every cloud, the far bank, the overcast deck and the hail from where the sun or
-  the moon stands. Faces toward it are warm, faces away take the sky's color, and nothing is grey.
+  the moon stands; the hail as seen from the middle of the screen, so all stones share one light. Faces toward it are
+  warm, faces away take the sky's color, and nothing is grey.
 - **Depth by air.** Clouds stand at three depths. The far ones take 46 % of the sky's color, the middle ones 20 % and
   the near ones none. They come round in 620, 400 and 260 s and up to 6 % more for each further cloud, the stars in
   1500, 1000 and 700 s.
@@ -35,8 +36,11 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
 
 ## Consequences
 
-- Each rule has a test (`docs/animation.md`, *The sky behind it*). `SkyBudgetTest` holds the budget. The worst frame
-  makes 409 calls and covers 3.4 screens.
+- Each rule has a test (`docs/animation.md`, *The sky behind it*). `SkyBudgetTest` holds the 420 calls
+  over many moments on twelve screens, as the worst frame, a stormy night's with lightning and a shooting star, depends
+  on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. It makes 408 calls, and no frame covers more than 4 screens. Two things
+  keep it there: patches of fine rain, snow and hail that lie wholly off the screen are not drawn, and a cloud saves the
+  canvas once for all its billows.
 - `OvercastTest.noEmptyBandAboveTheRoof` measures cloud cover in the band between the ceiling and the roof on 800x1280,
   1080x1920 and 600x1024 over 20 minutes. It must average at least 30 %, which is what a landscape cloudy sky has there,
   and reach at least 20 % in every row. The result is 35 to 56 %, where bare rows stood before. A landscape frame is
@@ -49,7 +53,7 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
   frame. The sun's disc and its glow on the horizon still follow the exact sun, since a disc moving in steps would jump
   about 2 px near the horizon.
 - On a portrait screen the deck's path is stretched up to about twice as tall. The hardware renderer of Android 7
-  rasterizes paths into textures, so its edge may soften there. It has not yet been seen on a device.
+  rasterizes paths into textures, so its edge may soften there. It has since been tested on a device.
 - The preview draws a sheet of every weather in landscape at sunset and dusk, and in portrait by day, at sunset and at
   night (`screensaver-weather-hours.png`).
 

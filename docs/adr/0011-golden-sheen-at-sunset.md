@@ -25,8 +25,8 @@ such a control: laid over the color on the lit side, while the rest of the house
   by 3°, full down to −2° and fading out by −12°; a rising sun's at most 85 %. One rule for the voice skin's light
   and the screensaver's.
 - **For which colors.** As much as the color has little red against its brightest channel, times 1.25, from 15 % for a
-  red, orange, yellow, grey or white to all of it for a blue, navy or green; a blue violet such as `#7A4FD0` takes
-  about half. It is measured on the color as the light shows it.
+  red, orange, yellow, grey or white to all of it for the default blue; a navy takes nine tenths or more, a green 70 to
+  90 % and a blue violet such as `#7A4FD0` about half. It is measured on the color as the light shows it.
 - **The tint under it.** Under the sheen a color with little red takes that much less of the light's hue: the default
   blue at sunset takes none, so it stays its own blue (`#15A3D2`, not `#1A989A`) and only the scene's brightness dims it.
   The sheen carries the light's warmth instead.
