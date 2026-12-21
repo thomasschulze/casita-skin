@@ -28,7 +28,7 @@ Both are blends, which move on smoothly.
 - One fill and two moves of the canvas less for each near cloud under an open sky.
 - `CloudsTest.lightGathersInTheNearCrownsNotOnTheirEdge` holds that no billow peeks out behind its like. It checks what
   is drawn, not how a device rasterizes it.
-- Not yet tested on a device.
+- The user has tested it on a device.
 
 ## Considered options
 
