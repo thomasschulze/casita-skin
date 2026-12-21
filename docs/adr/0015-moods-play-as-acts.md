@@ -31,6 +31,7 @@ of lightning, in pauses and acts alike, and asleep only stir.
   right.
 - Tears no longer come at irregular moments, so the salt for them is gone.
 - `ActStage` plays an act in the first weather it suits, so the tests and the preview show both.
+- The user has tested it on a device.
 
 ## Considered options
 
