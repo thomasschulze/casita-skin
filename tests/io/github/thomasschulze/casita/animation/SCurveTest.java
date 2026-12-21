@@ -14,28 +14,28 @@ public final class SCurveTest {
 
     /** From where it starts to roll until it crouches for the trick, the house stands flat on the level board and leans into the roll in an S. */
     static void rollingTheFloorStaysFlatOnTheDeck() {
-        for (Trick trick : new Trick[] {Trick.KICKFLIP, Trick.OLLIE}) {
-            long until = trick == Trick.KICKFLIP ? KickflipAct.CROUCH_AT_MS : OllieAct.CROUCH_AT_MS;
-            float mostRight = 0, mostLeft = 0, lastX = ShowAnimatorTest.shaped(trick, SkateRide.RIDE_AT_MS).offsetX();
+        for (Act act : new Act[] {Act.KICKFLIP, Act.OLLIE}) {
+            long until = act == Act.KICKFLIP ? KickflipAct.CROUCH_AT_MS : OllieAct.CROUCH_AT_MS;
+            float mostRight = 0, mostLeft = 0, lastX = ShowAnimatorTest.shaped(act, SkateRide.RIDE_AT_MS).offsetX();
             for (long ms = SkateRide.RIDE_AT_MS + 16; ms <= until; ms += 16) {
-                Pose pose = ShowAnimatorTest.shaped(trick, ms);
-                assert pose.tilt() == 0 : trick + " tips by " + pose.tilt() + " at " + ms;
+                Pose pose = ShowAnimatorTest.shaped(act, ms);
+                assert pose.tilt() == 0 : act + " tips by " + pose.tilt() + " at " + ms;
                 float lean = turnAt(pose, 0.5f), rolled = pose.offsetX() - lastX;
-                if (Math.abs(lean) > 0.5f && Math.abs(rolled) > 1e-3f) assert lean * rolled > 0 : trick + " leans into the roll at " + ms;
-                if (Math.abs(lean) > 2) assert Math.abs(turnAt(pose, 1)) < 0.6f * Math.abs(lean) : trick + "'s top comes back upright at " + ms;
+                if (Math.abs(lean) > 0.5f && Math.abs(rolled) > 1e-3f) assert lean * rolled > 0 : act + " leans into the roll at " + ms;
+                if (Math.abs(lean) > 2) assert Math.abs(turnAt(pose, 1)) < 0.6f * Math.abs(lean) : act + "'s top comes back upright at " + ms;
                 mostRight = Math.max(mostRight, lean);
                 mostLeft = Math.min(mostLeft, lean);
                 lastX = pose.offsetX();
             }
             // It rolls across faster than it sets out, so it leans further one way.
-            assert Math.min(mostRight, -mostLeft) > 2 && Math.max(mostRight, -mostLeft) > 4.5f : trick + " leans to " + mostRight + " and " + mostLeft;
+            assert Math.min(mostRight, -mostLeft) > 2 && Math.max(mostRight, -mostLeft) > 4.5f : act + " leans to " + mostRight + " and " + mostLeft;
         }
     }
 
     static void inTheOllieTheFloorTipsWithTheBoardAndTheTopStaysMoreUpright() {
         float steepest = 0, top = 0;
         for (long ms = OllieAct.POP_AT_MS; ms < OllieAct.LANDED_AT_MS; ms += 16) {
-            Pose pose = ShowAnimatorTest.shaped(Trick.OLLIE, ms);
+            Pose pose = ShowAnimatorTest.shaped(Act.OLLIE, ms);
             assert Math.abs(pose.tilt() - pose.skateboard().tilt()) < 1e-4f : "its floor lies on the deck at " + ms;
             if (pose.tilt() < steepest) {
                 steepest = pose.tilt();
@@ -80,7 +80,7 @@ public final class SCurveTest {
     private interface Motion { void shape(float beat, Pose.Builder pose); }
 
     /** The dance act well into it, when it dances in full. */
-    private static final Motion SWAY = (beat, pose) -> Trick.DANCE.act().shape((long) ((4 + beat) * DanceBeat.BEAT_MS), pose);
+    private static final Motion SWAY = (beat, pose) -> Act.DANCE.choreography().shape((long) ((4 + beat) * DanceBeat.BEAT_MS), pose);
     private static final Motion STEP_TOUCH = (beat, pose) -> DanceMove.STEP_TOUCH.shape(beat, 1, pose);
     private static final Motion LEAN = (beat, pose) -> DanceMove.LEAN.shape(beat, 1, pose);
 

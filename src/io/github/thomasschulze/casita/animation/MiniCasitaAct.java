@@ -6,7 +6,7 @@ package io.github.thomasschulze.casita.animation;
  * away, glances back once more and straightens up. The body holds still while the eyes play. The timing of the slow
  * lash bat was measured in a film of 1928, see docs/research/minnie-mouse-gestures.md.
  */
-final class MiniCasitaAct implements Act {
+final class MiniCasitaAct implements Choreography {
     private static final long DURATION_MS = 6200;
     /** The turn aside, with which the lids fall and the lashes grow, and the way back up, with which they go. */
     private static final long TURN_AT_MS = 500, TURN_MS = 300, TURNED_AT_MS = TURN_AT_MS + TURN_MS, BACK_MS = 800;

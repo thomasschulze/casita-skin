@@ -18,22 +18,22 @@ public final class ActAreaTest {
     }
 
     static void everyActKeepsTheAreaAsItSquashes() {
-        for (Trick trick : Trick.values()) {
-            for (long ms = 0; ms < trick.act().durationMillis(); ms += FRAME_MS) {
-                Pose pose = ShowAnimatorTest.shaped(trick, ms);
+        for (Act act : Act.values()) {
+            for (long ms = 0; ms < act.choreography().durationMillis(); ms += FRAME_MS) {
+                Pose pose = ShowAnimatorTest.shaped(act, ms);
                 float area = pose.scaleX() * pose.scaleY();
-                assert Math.abs(area - 1) < TOLERANCE : trick + " area at " + ms + " ms: " + area;
+                assert Math.abs(area - 1) < TOLERANCE : act + " area at " + ms + " ms: " + area;
             }
         }
     }
 
     /** An act may draw the house smaller, to stay in the figure's room or on its legs, and turn it, but never larger or wider. */
     static void noActDrawsTheHouseLargerThanItIs() {
-        for (Trick trick : Trick.values()) {
-            for (long ms = 0; ms < trick.act().durationMillis(); ms += FRAME_MS) {
-                Pose pose = ShowAnimatorTest.shaped(trick, ms);
-                assert pose.size() <= 1 && pose.size() > 0.8f : trick + " size at " + ms + " ms: " + pose.size();
-                assert Math.abs(pose.turnWidth()) <= 1 : trick + " turn width at " + ms + " ms: " + pose.turnWidth();
+        for (Act act : Act.values()) {
+            for (long ms = 0; ms < act.choreography().durationMillis(); ms += FRAME_MS) {
+                Pose pose = ShowAnimatorTest.shaped(act, ms);
+                assert pose.size() <= 1 && pose.size() > 0.8f : act + " size at " + ms + " ms: " + pose.size();
+                assert Math.abs(pose.turnWidth()) <= 1 : act + " turn width at " + ms + " ms: " + pose.turnWidth();
             }
         }
     }

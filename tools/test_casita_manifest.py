@@ -25,10 +25,10 @@ SCREENSAVER_GROUP = 'Screensaver'
 
 
 def act_keys():
-    """The settings keys of the screensaver's acts in order, from the one list of them: NAME("key", ...) in Trick."""
-    keys = re.findall(r'^    [A-Z][A-Z0-9_]*\("(\w+)",', (CODE / 'animation/Trick.java').read_text(encoding='utf-8'), re.M)
+    """The settings keys of the screensaver's acts in order, from the one list of them: NAME("key", ...) in Act."""
+    keys = re.findall(r'^    [A-Z][A-Z0-9_]*\("(\w+)",', (CODE / 'animation/Act.java').read_text(encoding='utf-8'), re.M)
     if not keys:
-        raise AssertionError('no act keys found in Trick.java')
+        raise AssertionError('no act keys found in Act.java')
     return keys
 
 

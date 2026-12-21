@@ -12,7 +12,7 @@ public final class ShowFrame {
     /** The shooting star's progress in a frame without one. */
     public static final float NO_SHOOTING_STAR = -1;
 
-    private final Trick trick;
+    private final Act act;
     private final Pose pose;
     private final float sway;
     private final float shootingStar;
@@ -25,7 +25,7 @@ public final class ShowFrame {
     private final int lightningStrike;
 
     private ShowFrame(Builder b) {
-        trick = b.trick;
+        act = b.act;
         pose = b.pose;
         sway = b.sway;
         shootingStar = b.shootingStar;
@@ -39,7 +39,7 @@ public final class ShowFrame {
     }
 
     /** The act playing, or empty while the house rests between acts. */
-    public Optional<Trick> trick() { return Optional.ofNullable(trick); }
+    public Optional<Act> act() { return Optional.ofNullable(act); }
     public Pose pose() { return pose; }
     /** Where the whole house sways to, -1 (left) to 1 (right), so it does not burn into the screen. */
     public float sway() { return sway; }
@@ -70,7 +70,7 @@ public final class ShowFrame {
      * the pose is required. {@link #build()} refuses values out of range.
      */
     public static final class Builder {
-        private Trick trick;
+        private Act act;
         private Pose pose;
         private float sway;
         private float shootingStar = NO_SHOOTING_STAR;
@@ -83,7 +83,7 @@ public final class ShowFrame {
         private int lightningStrike;
 
         /** The act playing; null while the house rests. */
-        public Builder trick(Trick trick) { this.trick = trick; return this; }
+        public Builder act(Act act) { this.act = act; return this; }
         public Builder pose(Pose pose) { this.pose = pose; return this; }
         /** Where the whole house sways to, -1 (left) to 1 (right). */
         public Builder sway(float sway) { this.sway = sway; return this; }

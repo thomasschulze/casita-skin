@@ -40,26 +40,26 @@ final class ShowSchedule {
     static final long MIN_MUSIC_REST_MS = 2_000;
 
     /**
-     * What the show plays at one moment: a rest when {@link #trick} is null, or an act; how far into it and how long it
+     * What the show plays at one moment: a rest when {@link #act} is null, or an act; how far into it and how long it
      * lasts; what the house does; and the show's clock and sun at that moment. Immutable.
      */
     static final class Cue {
         private final float seconds;
         private final float stepSeconds;
         private final SunPosition sun;
-        private final Trick trick;
+        private final Act act;
         private final long intoMillis;
         private final long lengthMillis;
         private final Phase phase;
         private final long intoMorningHopMillis;
         private final boolean dancesToMusic;
 
-        private Cue(float seconds, float stepSeconds, SunPosition sun, Trick trick, long intoMillis, long lengthMillis,
+        private Cue(float seconds, float stepSeconds, SunPosition sun, Act act, long intoMillis, long lengthMillis,
                 Phase phase, long intoMorningHopMillis, boolean dancesToMusic) {
             this.seconds = seconds;
             this.stepSeconds = stepSeconds;
             this.sun = sun;
-            this.trick = trick;
+            this.act = act;
             this.intoMillis = intoMillis;
             this.lengthMillis = lengthMillis;
             this.phase = phase;
@@ -77,10 +77,10 @@ final class ShowSchedule {
         SunPosition sun() { return sun; }
 
         /** The act that plays, or null while the house rests. */
-        Trick trick() { return trick; }
+        Act act() { return act; }
 
         /** Whether the house rests: no act plays. */
-        boolean isRest() { return trick == null; }
+        boolean isRest() { return act == null; }
 
         /** How long the rest or the act has been going. */
         long intoMillis() { return intoMillis; }
@@ -110,7 +110,7 @@ final class ShowSchedule {
     private enum ShowMode {
         /** The usual show: every act but those that need music, with the program's rests. */
         USUAL {
-            @Override boolean allows(Trick trick) { return !trick.musicRole().needsMusic(); }
+            @Override boolean allows(Act act) { return !act.musicRole().needsMusic(); }
             @Override long restMillis(long programRestMillis) { return programRestMillis; }
         },
         /**
@@ -118,7 +118,7 @@ final class ShowSchedule {
          * as short as the program's, but at least {@link ShowSchedule#MIN_MUSIC_REST_MS}.
          */
         MUSIC {
-            @Override boolean allows(Trick trick) { return trick.musicRole().dances(); }
+            @Override boolean allows(Act act) { return act.musicRole().dances(); }
             @Override long restMillis(long programRestMillis) {
                 return Math.max(MIN_MUSIC_REST_MS, programRestMillis / MUSIC_REST_DIVISOR);
             }
@@ -128,16 +128,16 @@ final class ShowSchedule {
          * times as long as the program's, but at least {@link ShowSchedule#MIN_NIGHT_REST_MS}.
          */
         NIGHT_REST {
-            @Override boolean allows(Trick trick) {
-                return !trick.musicRole().needsMusic() && trick.playsDuringNightRest();
+            @Override boolean allows(Act act) {
+                return !act.musicRole().needsMusic() && act.playsDuringNightRest();
             }
             @Override long restMillis(long programRestMillis) {
                 return Math.max(MIN_NIGHT_REST_MS, programRestMillis * NIGHT_REST_FACTOR);
             }
         };
 
-        /** Whether {@code trick} may play in this show mode. */
-        abstract boolean allows(Trick trick);
+        /** Whether {@code act} may play in this show mode. */
+        abstract boolean allows(Act act);
 
         /** The rest length of this show mode for a program whose rest is {@code programRestMillis}. */
         abstract long restMillis(long programRestMillis);
@@ -159,8 +159,8 @@ final class ShowSchedule {
     private long lastMillis;
 
     /** The act that plays, or null while resting, and the act before it. */
-    private Trick playing;
-    private Trick last;
+    private Act playing;
+    private Act last;
     /** When the current rest or act began and when it ends. */
     private long cueFrom;
     private long cueEndsAt;
@@ -188,7 +188,7 @@ final class ShowSchedule {
      */
     void setSun(SunPosition sun) { this.sun = sun; }
 
-    /** The weather the next acts must {@link Trick#suits suit}, from the next cue on. {@link Weather#UNKNOWN} at first. */
+    /** The weather the next acts must {@link Act#suits suit}, from the next cue on. {@link Weather#UNKNOWN} at first. */
     void setWeather(Weather weather) { this.weather = weather; }
 
     /**
@@ -212,7 +212,7 @@ final class ShowSchedule {
         long intoMillis = uptimeMillis - cueFrom, lengthMillis = cueEndsAt - cueFrom;
         Phase phase = playing == null
                 ? nightRest.restPhase(uptimeMillis, intoMillis, lengthMillis)
-                : nightRest.actPhase(playing.act().phaseAt(intoMillis), intoMillis, lengthMillis);
+                : nightRest.actPhase(playing.choreography().phaseAt(intoMillis), intoMillis, lengthMillis);
         long intoMorningHop = playing == null ? nightRest.intoMorningHopMillis(uptimeMillis) : -1;
         return new Cue(seconds, stepSeconds, shownSun, playing, intoMillis, lengthMillis, phase, intoMorningHop,
                 showMode == ShowMode.MUSIC);
@@ -243,7 +243,7 @@ final class ShowSchedule {
                 last = playing;
                 rest(cueEndsAt, showMode);
             } else {
-                Trick next = pick(showMode, withoutNightSky);
+                Act next = pick(showMode, withoutNightSky);
                 if (next == null) {
                     rest(cueEndsAt, showMode);
                 } else {
@@ -267,17 +267,17 @@ final class ShowSchedule {
      * A random act of the program that the show mode allows and that suits the sky and the weather, not the last one if
      * there is another; null when there is none.
      */
-    private Trick pick(ShowMode showMode, boolean withoutNightSky) {
-        List<Trick> choices = new ArrayList<>();
-        for (Trick trick : program.tricks()) {
-            if (showMode.allows(trick) && trick.suits(weather) && !(withoutNightSky && trick.needsNightSky())) choices.add(trick);
+    private Act pick(ShowMode showMode, boolean withoutNightSky) {
+        List<Act> choices = new ArrayList<>();
+        for (Act act : program.acts()) {
+            if (showMode.allows(act) && act.suits(weather) && !(withoutNightSky && act.needsNightSky())) choices.add(act);
         }
         if (choices.size() > 1) choices.remove(last);
         return choices.isEmpty() ? null : choices.get(random.nextInt(choices.size()));
     }
 
     private static boolean hasDance(ShowProgram program) {
-        for (Trick trick : program.tricks()) if (ShowMode.MUSIC.allows(trick)) return true;
+        for (Act act : program.acts()) if (ShowMode.MUSIC.allows(act)) return true;
         return false;
     }
 }

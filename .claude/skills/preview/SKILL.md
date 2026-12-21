@@ -31,7 +31,7 @@ Then read every picture the change touches, and only those. All under `dist/prev
 | --- | --- |
 | `casita-sheet.png` (1600×1000) | Voice skin. Rows: IDLE, LISTENING, THINKING, SPEAKING, SLEEPING, on light and dark backdrops in turn; 8 moments 150 ms apart. 200 px cells. |
 | `voice-light.png` (2400×1350) | The voice skin's light through the day, the house at rest. Columns: the sun's states as in `screensaver-sun.png`. Rows: the default blue on the dark backdrop, on the light one, and docked (dark card left, light card right); the same three for a red (from y = 450) and a yellow (from y = 900). 240×150 px cells. |
-| `screensaver-acts.png` (1920 × 150·(acts + 1)) | One row per act in `Trick` order, then a last row for the night rest; 8 moments spread over each act. 240×150 px cells, so row *n* (from 0) is y = 150·n to 150·n+150. |
+| `screensaver-acts.png` (1920 × 150·(acts + 1)) | One row per act in the order of the `Act` enum, then a last row for the night rest; 8 moments spread over each act. 240×150 px cells, so row *n* (from 0) is y = 150·n to 150·n+150. |
 | `screensaver-weather.png` (960×1800) | Rows: SUNNY, SNOW, RAIN, STORM, CLOUDY, FOG, PARTLY_CLOUDY, POURING, HAIL, SLEET, WINDY, CLEAR_NIGHT. Columns: day resting, day at its best moment, night resting, night at its best. 240×150 px cells. |
 | `screensaver-weather-hours.png` (1200×2880) | The same rows, the house resting, through the hours and the portrait screen the weather sheet leaves out. Columns: sunset (1°, setting) and dusk (−5°) at 240×150, then day, sunset and night at 150×240 (portrait, left part of each 240 px column). Rows 240 px high, so row *n* (from 0) is y = 240·n. |
 | `screensaver-sky.png` (1920×780) | Sun and moon through one of their random moments, 8 frames 0.5 s apart. Rows: day and night at 240×150, then day and night at 150×240 (portrait, left part of each 240 px column). |
@@ -39,7 +39,7 @@ Then read every picture the change touches, and only those. All under `dist/prev
 | `screensaver-sun.png` (2400×540) | The sky through the sun's states, the house resting. Columns: −20° rising (night), −9° (nautical dawn), −4° (civil dawn), 0° (sunrise), 6°, 20°, 55° (noon), 1° setting (sunset), −4° (dusk), −14° (night). Rows: clear at 240×150, clear at 150×240 (portrait, left part of each 240 px column), partly cloudy at 240×150. |
 | `sun-day-frames/` → `sun-day.gif` | A whole day in 10 s, 250 frames at 320×200: midnight, sunrise, noon at 55°, sunset, midnight at −25°. |
 | `screensaver.png`, `skin.png` | 640×400 stills: the wink under the stars; the full-screen look while it answers. |
-| `new-acts-frames/` | Every 40 ms of the newest act, the last in `Trick`. |
+| `new-acts-frames/` | Every 40 ms of the newest act, the last in the `Act` enum. |
 | `screensaver-frames/`, `frames/`, `readme-show-frames/` | Several acts with short rests; a whole voice turn; the moonwalk by day for the README. |
 
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:

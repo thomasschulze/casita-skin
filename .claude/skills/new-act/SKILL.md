@@ -33,8 +33,8 @@ Done when every beat has a time and all seven points are stated.
 
 - Add a method named for the behaviour in plain English (`ollieLeapsWithTheBoardUnderItsFeet`) and call it from `main`
   next to the other act tests.
-- Two patterns exist: drive `Trick.<NAME>.act().shape(ms, builder)` over the whole duration (see `ollieLeaps…`), or
-  play it through the animator with `play(Trick.<NAME>)` and inspect the `ShowFrame`s (see `ponderStrains…`).
+- Two patterns exist: drive `Act.<NAME>.choreography().shape(ms, builder)` over the whole duration (see `ollieLeaps…`), or
+  play it through the animator with `play(Act.<NAME>)` and inspect the `ShowFrame`s (see `ponderStrains…`).
 - Assert every beat of the design, with messages that say what should happen, and finish with the settings key, the
   music role and the night flags.
 - `everyActStartsAndEndsAtRest` covers the new act by itself.
@@ -48,8 +48,8 @@ The tests are red, as they do not compile, until step 4.
 
 ## 3. The act class – `src/io/github/thomasschulze/casita/animation/<Name>Act.java`
 
-- Package-private `final class <Name>Act implements Act`, with a Javadoc sentence saying what the house does. Override
-  only what the design needs; `Act.java` documents each method.
+- Package-private `final class <Name>Act implements Choreography`, with a Javadoc sentence saying what the house does. Override
+  only what the design needs; `Choreography.java` documents each method.
 - Timing as `static final long` constants (`DURATION_MS`, `<BEAT>_AT_MS`) so tests can refer to them.
 - Fade the act in and out so it starts and ends at rest: `Easing.window(ms, DURATION_MS, inMs, outMs)`. The other
   curves live in `Easing`.
@@ -60,7 +60,7 @@ The tests are red, as they do not compile, until step 4.
 - Building blocks and models: `Hop` for hops, `SkateRide` for skateboard acts, `DanceBeat` for dances, `WinkAct` as the
   smallest complete example, `PonderAct` and `WowAct` for accent-heavy acts, `OllieAct` for many beats with a prop.
 
-## 4. Register it – `animation/Trick.java`
+## 4. Register it – `animation/Act.java`
 
 Append `NAME("act<Name>", new <Name>Act())` as the last constant, with a one-line Javadoc like its neighbours. This is
 the one list of acts (ADR 0023): its order is the order in the settings, the docs and the acts sheet, and the last act is

@@ -17,7 +17,7 @@ public enum Phase {
      * Half awake, as the screensaver shows it: eyes a slit, it looks slowly around. At the end of a nap, and during the
      * night rest while it falls asleep, peeks around or wakes. Voice Satellite's states never lead here.
      *
-     * @see Trick#NAP
+     * @see Act#NAP
      * @see NightRest
      */
     DOZING(new DozingGesture());

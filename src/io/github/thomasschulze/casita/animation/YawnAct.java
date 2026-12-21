@@ -5,7 +5,7 @@ package io.github.thomasschulze.casita.animation;
  * A big yawn: stretches tall, arching over to the left, with the eyes shut and the mouth wide and round, then shakes off
  * the sleepiness.
  */
-final class YawnAct implements Act {
+final class YawnAct implements Choreography {
     static final long DURATION_MS = 4200;
     static final long STRETCH_UNTIL_MS = 3400;
 

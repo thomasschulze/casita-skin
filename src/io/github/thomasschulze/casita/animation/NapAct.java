@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 /** A short nap: falls asleep with z's, dozes for a moment and wakes with a hop. */
-final class NapAct implements Act {
+final class NapAct implements Choreography {
     static final long SLEEP_UNTIL_MS = 8000;
     static final long DOZE_UNTIL_MS = 10_000;
 

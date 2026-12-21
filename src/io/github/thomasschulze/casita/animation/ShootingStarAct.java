@@ -5,7 +5,7 @@ package io.github.thomasschulze.casita.animation;
  * A shooting star crosses the sky: the house follows it with big eyes and an "oh", its body bending after it, then shuts
  * its eyes and wishes.
  */
-final class ShootingStarAct implements Act {
+final class ShootingStarAct implements Choreography {
     static final long DURATION_MS = 5200;
     static final long STAR_FROM_MS = 700;
     static final long STAR_MS = 1700;

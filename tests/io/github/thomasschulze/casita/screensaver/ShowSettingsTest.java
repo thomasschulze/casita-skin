@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.screensaver;
 
 import io.github.thomasschulze.casita.animation.ShowProgram;
-import io.github.thomasschulze.casita.animation.Trick;
+import io.github.thomasschulze.casita.animation.Act;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -26,22 +26,22 @@ public final class ShowSettingsTest {
     }
 
     static void defaultsPlayEveryActEvery15Seconds() {
-        assert ShowSettings.DEFAULT.program().tricks().equals(EnumSet.allOf(Trick.class));
+        assert ShowSettings.DEFAULT.program().acts().equals(EnumSet.allOf(Act.class));
         assert ShowSettings.DEFAULT.program().restMillis() == 15_000;
-        assert ShowSettings.DEFAULT.program().tricks().equals(ShowProgram.DEFAULT.tricks())
+        assert ShowSettings.DEFAULT.program().acts().equals(ShowProgram.DEFAULT.acts())
                 && ShowSettings.DEFAULT.program().restMillis() == ShowProgram.DEFAULT.restMillis() : "the settings' default is the animator's";
         assert ShowSettings.DEFAULT_PAUSE_SECONDS * 1000L == ShowProgram.DEFAULT.restMillis();
         java.util.Set<String> keys = new java.util.HashSet<>();
-        for (Trick act : Trick.values()) assert act.settingsKey().matches("act[A-Z][A-Za-z]+") && keys.add(act.settingsKey()) : act;
+        for (Act act : Act.values()) assert act.settingsKey().matches("act[A-Z][A-Za-z]+") && keys.add(act.settingsKey()) : act;
     }
 
     static void switchesTurnActsOff() {
-        ShowSettings some = ShowSettings.from(map(Trick.FLIP.settingsKey(), false, Trick.SNEEZE.settingsKey(), false, Trick.WINK.settingsKey(), true,
-                Trick.DANCE.settingsKey(), "nonsense"));
-        assert some.program().tricks().equals(EnumSet.complementOf(EnumSet.of(Trick.FLIP, Trick.SNEEZE))) : some.program().tricks();
+        ShowSettings some = ShowSettings.from(map(Act.FLIP.settingsKey(), false, Act.SNEEZE.settingsKey(), false, Act.WINK.settingsKey(), true,
+                Act.DANCE.settingsKey(), "nonsense"));
+        assert some.program().acts().equals(EnumSet.complementOf(EnumSet.of(Act.FLIP, Act.SNEEZE))) : some.program().acts();
         Map<String, Object> allOff = new HashMap<>();
-        for (Trick act : Trick.values()) allOff.put(act.settingsKey(), false);
-        assert ShowSettings.from(allOff).program().tricks().isEmpty();
+        for (Act act : Act.values()) allOff.put(act.settingsKey(), false);
+        assert ShowSettings.from(allOff).program().acts().isEmpty();
     }
 
     static void holdsThePauseToItsRange() {

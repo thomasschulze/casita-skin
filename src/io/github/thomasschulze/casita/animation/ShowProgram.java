@@ -9,18 +9,18 @@ import java.util.Set;
 /** What the screensaver may play: which acts, and the rest between them. Immutable. */
 public final class ShowProgram {
     /** Every act, with 15 seconds of rest between them. */
-    public static final ShowProgram DEFAULT = new ShowProgram(EnumSet.allOf(Trick.class), 15_000);
+    public static final ShowProgram DEFAULT = new ShowProgram(EnumSet.allOf(Act.class), 15_000);
 
-    private final Set<Trick> tricks;
+    private final Set<Act> acts;
     private final long restMillis;
 
     /**
-     * @param tricks the acts to pick from; none leaves the house resting all along
+     * @param acts the acts to pick from; none leaves the house resting all along
      * @param restMillis the usual rest between two acts; each rest is up to 30% shorter or longer at random
      */
-    public ShowProgram(Collection<Trick> tricks, long restMillis) {
+    public ShowProgram(Collection<Act> acts, long restMillis) {
         if (restMillis <= 0) throw new IllegalArgumentException("restMillis must be positive, was " + restMillis);
-        this.tricks = Collections.unmodifiableSet(tricks.isEmpty() ? EnumSet.noneOf(Trick.class) : EnumSet.copyOf(tricks));
+        this.acts = Collections.unmodifiableSet(acts.isEmpty() ? EnumSet.noneOf(Act.class) : EnumSet.copyOf(acts));
         this.restMillis = restMillis;
     }
 
@@ -29,7 +29,7 @@ public final class ShowProgram {
      * last, depends on the night rest and on music: see {@link ShowAnimator#setNightRest} and {@link
      * ShowAnimator#setMusicPlaying}.
      */
-    public Set<Trick> tricks() { return tricks; }
+    public Set<Act> acts() { return acts; }
 
     /** The usual rest between two acts; each rest is up to 30% shorter or longer at random, and the show mode stretches or shortens it. */
     public long restMillis() { return restMillis; }

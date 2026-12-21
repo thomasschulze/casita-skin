@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 /** Hiccups: a few sudden little jumps, each with wide eyes, and a surprised small mouth between them. */
-final class HiccupAct implements Act {
+final class HiccupAct implements Choreography {
     static final long DURATION_MS = 4600;
     static final long[] HICCUPS_AT_MS = {600, 1700, 2500, 3600};
     static final long HICCUP_MS = 240;

@@ -7,7 +7,7 @@ package io.github.thomasschulze.casita.animation;
  * stuck to its floor and its top bending back toward upright. High in the air the board levels out, it lands squashed on
  * it and winks with a grin, then hops off and the board rolls away.
  */
-final class OllieAct implements Act {
+final class OllieAct implements Choreography {
     static final long DURATION_MS = 5000;
     /** Rolling to the left, across to the right and back to the middle, the other way round than the kickflip. */
     static final long RIDE_MS = 1400;

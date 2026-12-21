@@ -5,7 +5,7 @@ package io.github.thomasschulze.casita.animation;
  * "Ah... ah... choo!": arches back breathing in with a rising "ah", whips its top forward in the sneeze with eyes
  * squeezed, shakes it off.
  */
-final class SneezeAct implements Act {
+final class SneezeAct implements Choreography {
     static final long INHALE_MS = 1500;
     static final long SNEEZE_AT_MS = 1700;
     static final long SNEEZE_MS = 550;

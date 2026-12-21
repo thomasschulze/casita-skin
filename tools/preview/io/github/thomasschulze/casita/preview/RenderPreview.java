@@ -12,7 +12,7 @@ import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.ShowProgram;
 import io.github.thomasschulze.casita.animation.SunPosition;
-import io.github.thomasschulze.casita.animation.Trick;
+import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.Weather;
 import io.github.thomasschulze.casita.render.CasitaRenderer;
 import io.github.thomasschulze.casita.render.CasitaStyle;
@@ -42,7 +42,7 @@ import javax.imageio.ImageIO;
  * Renders the skin off the kiosk: a contact sheet of every phase, a sheet of its light by the hour, an animation's frames, the skin picker thumbnail
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of every
  * weather at sunset, at dusk and on a portrait screen, a sheet of the sun and the moon moving, a sheet of the moon's phases, a sheet of the sky through the sun's states from night to noon and back, the frames of a
- * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Trick},
+ * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Act},
  * alone, and the frames of the moonwalk by day for the README. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
@@ -77,8 +77,8 @@ public final class RenderPreview {
         new File(previews, "screensaver-frames").mkdirs();
         writeScreensaverFrames(new File(previews, "screensaver-frames"));
         new File(previews, "new-acts-frames").mkdirs();
-        Trick[] tricks = Trick.values();
-        writeNewActsFrames(new File(previews, "new-acts-frames"), tricks[tricks.length - 1]);
+        Act[] acts = Act.values();
+        writeNewActsFrames(new File(previews, "new-acts-frames"), acts[acts.length - 1]);
         writeActsSheet(new File(previews, "screensaver-acts.png"));
         writeWeatherSheet(new File(previews, "screensaver-weather.png"));
         writeWeatherHoursSheet(new File(previews, "screensaver-weather-hours.png"));
@@ -92,14 +92,14 @@ public final class RenderPreview {
         writeReadmeShowFrames(new File(previews, "readme-show-frames"));
     }
 
-    /** {@code trick} alone on a stage, stepped as the preview steps. */
-    private static ActStage stage(Trick trick, long seed) {
-        return new ActStage(trick, new Random(seed), SHOW_STEP_MS);
+    /** {@code act} alone on a stage, stepped as the preview steps. */
+    private static ActStage stage(Act act, long seed) {
+        return new ActStage(act, new Random(seed), SHOW_STEP_MS);
     }
 
     /** Every 40 ms of the act on {@code stage} and the short rest after it, at {@code width} by {@code height}; returns the next index. */
     private static int writeActFrames(File dir, ActStage stage, int width, int height, int index) throws IOException {
-        List<ShowFrame> frames = new ArrayList<>(stage.act());
+        List<ShowFrame> frames = new ArrayList<>(stage.actFrames());
         frames.addAll(stage.restAfter(GIF_REST_MS));
         long ms = stage.actStartMillis();
         for (ShowFrame frame : frames) {
@@ -111,18 +111,18 @@ public final class RenderPreview {
 
     /** 640 by 400: the house winking with hearts rising, under the stars. */
     private static BufferedImage screensaverStill() {
-        return show(640, 400, stage(Trick.WINK, 5).frameInto(1500));
+        return show(640, 400, stage(Act.WINK, 5).frameInto(1500));
     }
 
     /** A row for every act: eight moments spread over it, on a phone-like 16:10 screen; and a last row for the night. */
     private static void writeActsSheet(File file) throws IOException {
         int width = 240, height = 150, columns = 8;
-        Trick[] tricks = Trick.values();
-        BufferedImage sheet = new BufferedImage(width * columns, height * (tricks.length + 1), BufferedImage.TYPE_INT_ARGB);
+        Act[] acts = Act.values();
+        BufferedImage sheet = new BufferedImage(width * columns, height * (acts.length + 1), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = sheet.createGraphics();
-        for (int row = 0; row < tricks.length; row++) {
-            ActStage stage = stage(tricks[row], 3);
-            long length = tricks[row].durationMillis();
+        for (int row = 0; row < acts.length; row++) {
+            ActStage stage = stage(acts[row], 3);
+            long length = acts[row].durationMillis();
             for (int column = 0; column < columns; column++) {
                 ShowFrame frame = stage.frameInto(length * (2 * column + 1) / (2 * columns));
                 g.drawImage(show(width, height, frame), column * width, row * height, null);
@@ -130,7 +130,7 @@ public final class RenderPreview {
         }
         ShowFrame[] night = nightMoments();
         for (int column = 0; column < columns; column++) {
-            g.drawImage(show(width, height, night[column]), column * width, tricks.length * height, null);
+            g.drawImage(show(width, height, night[column]), column * width, acts.length * height, null);
         }
         g.dispose();
         ImageIO.write(sheet, "png", file);
@@ -142,31 +142,31 @@ public final class RenderPreview {
      */
     private static ShowFrame[] nightMoments() {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.of(Trick.YAWN, Trick.SHOOTING_STAR), SHOW_REST_MS));
+        animator.setProgram(new ShowProgram(EnumSet.of(Act.YAWN, Act.SHOOTING_STAR), SHOW_REST_MS));
         animator.setNightRest(true);
         ShowFrame[] moments = new ShowFrame[8];
-        Map<Trick, Long> started = new EnumMap<>(Trick.class);
+        Map<Act, Long> started = new EnumMap<>(Act.class);
         boolean slept = false, peeked = false;
-        Trick previous = null;
+        Act previous = null;
         for (long ms = 0; ms < 30 * 60_000L && Arrays.asList(moments).contains(null); ms += SHOW_STEP_MS) {
             ShowFrame frame = animator.frameAt(ms);
-            Trick now = frame.trick().orElse(null);
+            Act now = frame.act().orElse(null);
             if (now != null && now != previous && !started.containsKey(now)) started.put(now, ms);
             previous = now;
             Pose pose = frame.pose();
             if (!slept && ms > 8000 && now == null) { moments[0] = frame; slept = true; }
             if (slept && !peeked && now == null && pose.eyeOpenness() > 0.45f && pose.sleepiness() < 0.7f && ms > 20_000) { moments[1] = frame; peeked = true; }
-            Long yawn = started.get(Trick.YAWN), star = started.get(Trick.SHOOTING_STAR);
-            if (yawn != null && now == Trick.YAWN) {
+            Long yawn = started.get(Act.YAWN), star = started.get(Act.SHOOTING_STAR);
+            if (yawn != null && now == Act.YAWN) {
                 if (moments[2] == null && ms - yawn >= 400) moments[2] = frame;
                 if (moments[3] == null && ms - yawn >= 2200) moments[3] = frame;
-                if (moments[4] == null && ms - yawn >= Trick.YAWN.durationMillis() - 500) moments[4] = frame;
+                if (moments[4] == null && ms - yawn >= Act.YAWN.durationMillis() - 500) moments[4] = frame;
             }
-            if (star != null && now == Trick.SHOOTING_STAR) {
+            if (star != null && now == Act.SHOOTING_STAR) {
                 if (moments[5] == null && ms - star >= 1500) moments[5] = frame;
                 if (moments[6] == null && ms - star >= 3400) moments[6] = frame;
             }
-            if (moments[6] != null && star != null && now == null && ms - star > Trick.SHOOTING_STAR.durationMillis() + 4000) moments[7] = frame;
+            if (moments[6] != null && star != null && now == null && ms - star > Act.SHOOTING_STAR.durationMillis() + 4000) moments[7] = frame;
         }
         for (int i = 0; i < moments.length; i++) if (moments[i] == null) throw new IllegalStateException("The night misses moment " + i);
         return moments;
@@ -177,15 +177,15 @@ public final class RenderPreview {
      * its act rather than taking the newest, so the README keeps its picture when an act is added.
      */
     private static void writeReadmeShowFrames(File dir) throws IOException {
-        ActStage stage = stage(Trick.MOONWALK, 3);
+        ActStage stage = stage(Act.MOONWALK, 3);
         stage.animator().setSun(SunPosition.TYPICAL_DAY);
         writeActFrames(dir, stage, 400, 250, 0);
     }
 
-    /** Every 40 ms of {@code tricks}, one after another with a short rest between them, at 480 by 300. */
-    private static void writeNewActsFrames(File dir, Trick... tricks) throws IOException {
+    /** Every 40 ms of {@code acts}, one after another with a short rest between them, at 480 by 300. */
+    private static void writeNewActsFrames(File dir, Act... acts) throws IOException {
         int index = 0;
-        for (Trick trick : tricks) index = writeActFrames(dir, stage(trick, 3), 480, 300, index);
+        for (Act act : acts) index = writeActFrames(dir, stage(act, 3), 480, 300, index);
     }
 
     /** The weathers in the order the weather sheets show them. */
@@ -246,7 +246,7 @@ public final class RenderPreview {
         for (int[] screen : screens) {
             for (Daylight daylight : new Daylight[] {Daylight.DAY, Daylight.NIGHT}) {
                 ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-                animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+                animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
                 animator.setDaylight(daylight);
                 long ms = 0;
                 while (animator.frameAt(ms).skyBodyMotion().flare() == 0) ms += SHOW_STEP_MS;
@@ -304,7 +304,7 @@ public final class RenderPreview {
         for (int row = 0; row < rows.length; row++) {
             for (int column = 0; column < SUN_STATES.length; column++) {
                 ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-                animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+                animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
                 animator.setWeather(weathers[row]);
                 animator.setSun(SUN_STATES[column]);
                 ShowFrame frame = null;
@@ -327,7 +327,7 @@ public final class RenderPreview {
      */
     private static void writeSunDayFrames(File dir) throws IOException {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
         double high = Math.sin(Math.toRadians(SUN_DAY_NOON)), low = Math.sin(Math.toRadians(SUN_DAY_MIDNIGHT));
         int index = 0;
         for (long ms = 0; ms < SUN_DAY_MS; ms += 40) {
@@ -343,31 +343,31 @@ public final class RenderPreview {
     /** The moment that shows {@code weather} best under {@code sun}, or a dance where it has none. */
     private static ShowFrame bestMomentOf(Weather weather, SunPosition sun) {
         switch (weather) {
-            case SUNNY: case SNOW: return momentOf(Trick.HAPPY, weather, sun, frame -> frame.pose().offsetY() < -0.1f);
-            case RAIN: case POURING: case SLEET: case HAIL: return momentOf(Trick.SAD, weather, sun, frame -> frame.pose().tear().cycle() > 0.45f);
+            case SUNNY: case SNOW: return momentOf(Act.HAPPY, weather, sun, frame -> frame.pose().offsetY() < -0.1f);
+            case RAIN: case POURING: case SLEET: case HAIL: return momentOf(Act.SAD, weather, sun, frame -> frame.pose().tear().cycle() > 0.45f);
             case STORM: return restingIn(weather, sun, 6000, frame -> frame.lightningFlash() > 0.9f);
-            default: return stage(Trick.DANCE, weather, sun).frameInto(2600);
+            default: return stage(Act.DANCE, weather, sun).frameInto(2600);
         }
     }
 
-    /** {@code trick} alone on a stage in {@code weather} under {@code sun}. */
-    private static ActStage stage(Trick trick, Weather weather, SunPosition sun) {
-        ActStage stage = stage(trick, 3);
+    /** {@code act} alone on a stage in {@code weather} under {@code sun}. */
+    private static ActStage stage(Act act, Weather weather, SunPosition sun) {
+        ActStage stage = stage(act, 3);
         stage.animator().setWeather(weather);
         stage.animator().setSun(sun);
         return stage;
     }
 
-    /** The first frame of {@code trick} that {@code moment} likes, in {@code weather} under {@code sun}. */
-    private static ShowFrame momentOf(Trick trick, Weather weather, SunPosition sun, Predicate<ShowFrame> moment) {
-        return stage(trick, weather, sun).act().stream().filter(moment).findFirst()
-                .orElseThrow(() -> new IllegalStateException("No such moment of " + trick + " in " + weather));
+    /** The first frame of {@code act} that {@code moment} likes, in {@code weather} under {@code sun}. */
+    private static ShowFrame momentOf(Act act, Weather weather, SunPosition sun, Predicate<ShowFrame> moment) {
+        return stage(act, weather, sun).actFrames().stream().filter(moment).findFirst()
+                .orElseThrow(() -> new IllegalStateException("No such moment of " + act + " in " + weather));
     }
 
     /** The house resting in {@code weather} under {@code sun} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
     private static ShowFrame restingIn(Weather weather, SunPosition sun, long fromMs, Predicate<ShowFrame> moment) {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
         animator.setWeather(weather);
         animator.setSun(sun);
         ShowFrame frame = null;
@@ -383,13 +383,13 @@ public final class RenderPreview {
     /** Every 40 ms of several acts in a row, the rests between them cut to a moment, at the kiosk's own pace. */
     private static void writeScreensaverFrames(File dir) throws IOException {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.allOf(Trick.class), SHOW_REST_MS));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Act.class), SHOW_REST_MS));
         int index = 0, acts = 0;
         long restingSince = 0;
         boolean playing = false;
         for (long ms = 0; acts < GIF_ACTS || playing; ms += SHOW_STEP_MS) {
             ShowFrame frame = animator.frameAt(ms);
-            boolean now = frame.trick().isPresent();
+            boolean now = frame.act().isPresent();
             if (now && !playing) acts++;
             if (!now && playing) restingSince = ms;
             playing = now;

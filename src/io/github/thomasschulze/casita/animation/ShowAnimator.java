@@ -9,7 +9,7 @@ import java.util.Random;
  * moves now and then (see {@link SkyBodyMotion}), and the house feels the weather: in the rain it now and then plays a sad
  * act, in sunshine and snow a happy one, and it flinches at lightning (see {@link WeatherOverlay}). During the night rest it mostly sleeps (see {@link #setNightRest}): it rests
  * asleep, peeks around now and then, and wakes gently only for the quiet acts (see {@link
- * Trick#playsDuringNightRest()}). While music plays and a dance is on it dances (see {@link #setMusicPlaying}): it
+ * Act#playsDuringNightRest()}). While music plays and a dance is on it dances (see {@link #setMusicPlaying}): it
  * plays only the dances, with short rests, and bops along between them (see {@link MusicBop}); the acts that {@link
  * MusicRole#needsMusic() need music} play only then. Pure Java and deterministic for a given {@link Random}. It keeps
  * state between frames, so ask it for frames in time order. Not thread safe: call it from the drawing thread only.
@@ -52,7 +52,7 @@ public final class ShowAnimator {
      * Where the sun stands, from the next frame on, whatever the weather: the sky's colors, the sun's height and the
      * stars follow it. A sun far from the last one glides there within a few seconds (see {@link SunGlide}); when the
      * show starts it stands there at once. Until the {@link SunPosition#hasNightSky() night sky is out} acts that
-     * {@link Trick#needsNightSky() need it} are not picked. {@link SunPosition#TYPICAL_NIGHT} at first.
+     * {@link Act#needsNightSky() need it} are not picked. {@link SunPosition#TYPICAL_NIGHT} at first.
      */
     public void setSun(SunPosition sun) {
         if (sun == null) throw new IllegalArgumentException("sun is required");
@@ -76,7 +76,7 @@ public final class ShowAnimator {
 
     /**
      * Whether the night rest is on, from the next frame on: the house mostly sleeps, with rests four times as long, but
-     * at least a minute, and only the acts that {@link Trick#playsDuringNightRest() play during it}. It falls asleep,
+     * at least a minute, and only the acts that {@link Act#playsDuringNightRest() play during it}. It falls asleep,
      * and when the night rest ends wakes with a hop. An act that is playing ends first: the dozing off begins
      * over its last {@link NightRest#DOZE_MS}, and the waking and the hop follow it. Off at first.
      */
@@ -117,15 +117,15 @@ public final class ShowAnimator {
             followThrough.apply(uptimeMillis, pose);
             return frame.pose(pose.build()).build();
         }
-        Act act = cue.trick().act();
+        Choreography choreography = cue.act().choreography();
         long into = cue.intoMillis();
-        casita.poseInto(uptimeMillis, phase, act.levelAt(into), MouthDrive.VOICE_LEVEL, pose);
-        act.shape(into, pose);
+        casita.poseInto(uptimeMillis, phase, choreography.levelAt(into), MouthDrive.VOICE_LEVEL, pose);
+        choreography.shape(into, pose);
         float calm = 1 - Easing.window(into, cue.lengthMillis(), CALM_EASE_MS, CALM_EASE_MS);
-        weatherOverlay.shape(pose, seconds, act.flakeGazeAt(into), asleep);
+        weatherOverlay.shape(pose, seconds, choreography.flakeGazeAt(into), asleep);
         bop.shape(pose, seconds, calm, asleep);
         followThrough.apply(uptimeMillis, pose);
-        return frame.trick(cue.trick()).pose(pose.build()).shootingStar(act.shootingStarAt(into)).build();
+        return frame.act(cue.act()).pose(pose.build()).shootingStar(choreography.shootingStarAt(into)).build();
     }
 
     /** Whether the house sleeps or dozes in {@code phase}, when it only stirs at lightning and does not bop. */

@@ -13,7 +13,7 @@ import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.PoseTest;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.Skateboard;
-import io.github.thomasschulze.casita.animation.Trick;
+import io.github.thomasschulze.casita.animation.Act;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -657,13 +657,13 @@ public final class CasitaRendererTest {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.of(0xFF112233);
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, middle = -CasitaGeometry.FIGURE_DROP, halfHeight = CasitaGeometry.FIGURE_HEIGHT / 2;
-        for (Trick trick : new Trick[] {Trick.FLIP, Trick.KICKFLIP, Trick.OLLIE, Trick.MOONWALK}) {
-            for (ShowFrame frame : new ActStage(trick, new Random(4), 16).act()) {
+        for (Act act : new Act[] {Act.FLIP, Act.KICKFLIP, Act.OLLIE, Act.MOONWALK}) {
+            for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
                 TurnedExtent extent = new TurnedExtent();
                 renderer.draw(extent, frame.pose(), style, 0, 0, 1);
-                assert extent.left >= -halfWidth && extent.right <= halfWidth : trick + " inside sideways: " + extent.left + ", " + extent.right;
+                assert extent.left >= -halfWidth && extent.right <= halfWidth : act + " inside sideways: " + extent.left + ", " + extent.right;
                 assert extent.top >= middle - halfHeight && extent.bottom <= middle + halfHeight
-                        : trick + " inside up and down: " + extent.top + ", " + extent.bottom;
+                        : act + " inside up and down: " + extent.top + ", " + extent.bottom;
             }
         }
     }
@@ -671,11 +671,11 @@ public final class CasitaRendererTest {
     /** Wherever an act keeps the house in the figure's room standing straight, it keeps it there bent too. */
     static void bendingActsStayWhereTheyFit() {
         int bent = 0;
-        for (Trick trick : Trick.values()) {
-            for (ShowFrame frame : new ActStage(trick, new Random(4), 16).act()) {
+        for (Act act : Act.values()) {
+            for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
                 if (frame.pose().bend() == 0 && frame.pose().counterBend() == 0) continue;
                 bent++;
-                fitsBentWhereItFitsStraight(trick.toString(), frame.pose());
+                fitsBentWhereItFitsStraight(act.toString(), frame.pose());
             }
         }
         assert bent > 100 : "the acts bend: " + bent;

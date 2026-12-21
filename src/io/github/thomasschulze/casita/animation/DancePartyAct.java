@@ -10,7 +10,7 @@ import java.util.List;
  * ({@link DanceBeat}), each {@link DanceMove#BEATS_PER_MOVE} beats long, in the order of {@link #ROUTINE}, while music
  * notes rise all along. Between two moves it eases back to rest for a moment, so each move starts clean.
  */
-final class DancePartyAct implements Act {
+final class DancePartyAct implements Choreography {
     /** The moves, in the order the house dances them; the finale comes last. */
     static final List<DanceMove> ROUTINE = Collections.unmodifiableList(Arrays.asList(DanceMove.STEP_TOUCH, DanceMove.TWIST,
             DanceMove.SPIN, DanceMove.MOONWALK, DanceMove.JUMP, DanceMove.ROCK_OUT, DanceMove.LEAN, DanceMove.FINALE));

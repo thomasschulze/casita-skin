@@ -5,7 +5,7 @@ package io.github.thomasschulze.casita.animation;
  * Happy about the sun or the snow: grins with its eyes squeezed shut for joy and hops twice; in snow its eyes follow the
  * flakes (see {@link WeatherOverlay}). Plays only in weather that makes the house happy.
  */
-final class HappyAct implements Act {
+final class HappyAct implements Choreography {
     static final long DURATION_MS = 6500;
     /** How long the joy takes to come and to go; it goes as fast as the house dozes off, should its night begin. */
     static final long IN_MS = 800, OUT_MS = NightRest.DOZE_MS;

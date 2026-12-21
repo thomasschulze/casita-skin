@@ -25,7 +25,7 @@ public final class WeatherOverlayTest {
     /** An animator that only rests, in {@code weather}. */
     static ShowAnimator resting(Weather weather, long seed) {
         ShowAnimator animator = new ShowAnimator(new Random(seed));
-        animator.setProgram(new ShowProgram(EnumSet.noneOf(Trick.class), 15_000));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
         animator.setWeather(weather);
         return animator;
     }
@@ -184,9 +184,9 @@ public final class WeatherOverlayTest {
 
     /** An act without a mood of its own plays in the rain just as it does without weather. */
     static void actsPlayOnInAnyWeather() {
-        ActStage rain = new ActStage(Trick.DANCE, new Random(6), STEP_MS), plain = new ActStage(Trick.DANCE, new Random(6), STEP_MS);
+        ActStage rain = new ActStage(Act.DANCE, new Random(6), STEP_MS), plain = new ActStage(Act.DANCE, new Random(6), STEP_MS);
         rain.animator().setWeather(Weather.RAIN);
-        for (long ms = 0; ms < Trick.DANCE.durationMillis() - STEP_MS; ms += STEP_MS) {
+        for (long ms = 0; ms < Act.DANCE.durationMillis() - STEP_MS; ms += STEP_MS) {
             PoseTest.assertSamePose(plain.frameInto(ms).pose(), rain.frameInto(ms).pose(), "dancing in the rain at " + ms);
         }
     }

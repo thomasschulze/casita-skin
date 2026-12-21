@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 /** Dances to a beat it hears in its head: sways, hips first, and bounces on every beat, eyes happily shut, music notes rising. */
-final class DanceAct implements Act {
+final class DanceAct implements Choreography {
     static final long DURATION_MS = 6000;
 
     @Override public long durationMillis() { return DURATION_MS; }
