@@ -137,6 +137,16 @@ public final class IdeaTest {
         float[] before = halo(LENGTH - 700), late = halo(LENGTH - 280);
         assert late[0] / before[0] < 0.5f * late[1] / before[1] && late[1] > 0.3f : "its light goes before the glass does: " + late[0] + " of " + before[0] + ", " + late[1] + " of " + before[1];
         assert !poseAt(LENGTH - 90).bulb().showing() : "and it is gone before the act ends";
+        float popped = glassWidth(AHA + 200), settled = glassWidth(AHA + 800);
+        assert popped > 1.06f * settled && popped < 1.14f * settled : "it swells a tenth past its size as it lights, then settles: " + popped + " to " + settled;
+    }
+
+    /** How wide the bulb's glass is {@code ms} into the act, in pixels. */
+    private static float glassWidth(int ms) {
+        Pose pose = poseAt(ms);
+        PlacedFills fills = new PlacedFills();
+        new IdeaBulb().draw(fills, pose.bulb(), frame(pose), LIGHT);
+        return fills.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.BULB_GLASS)).findFirst().get().width();
     }
 
     static void theBulbClearsTheRoofThroughTheHop() {
