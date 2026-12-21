@@ -8,6 +8,7 @@ import static io.github.thomasschulze.casita.render.SkyGradientTest.saturation;
 
 import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
+import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.render.PlacedFills.Fill;
 import io.github.thomasschulze.casita.render.PlacedFills.Kind;
 import java.util.ArrayList;
@@ -38,6 +39,8 @@ public final class MoonTest {
         itRocksAndSwellsInItsPlace();
         weatherDimsIt();
         aFaintMoonStaysCream();
+        aFaintFullMoonFadesLess();
+        noMoonComesOutSuddenlyAtDusk();
         System.out.println("MoonTest passed");
     }
 
@@ -272,6 +275,35 @@ public final class MoonTest {
             Fill limb = brightest(dim), disc = dim.only(Kind.BALL);
             assert limb.alpha() >= 0.55f && limb.isIn(NightPalette.MOON) : "the limb still a clear cream: " + limb;
             assert disc.alpha() <= 0.3f : "the dark part sinks into the sky first: " + disc;
+        }
+    }
+
+    /** How strongly the lit side of the moon at {@code degrees} shows through {@code starlight}. */
+    private static float limb(double degrees, float starlight) { return brightest(drawn(new Moon(), MoonPhase.at(degrees), SkyBodyMotion.REST, starlight)).alpha(); }
+
+    /** A full moon has no dark part to set it off, so it would turn grey-beige where a crescent still looks cream. */
+    static void aFaintFullMoonFadesLess() {
+        assert limb(180, 0.35f) > 0.8f && limb(90, 0.35f) < 0.6f : "in fog: " + limb(180, 0.35f) + ", a half moon " + limb(90, 0.35f);
+        for (float starlight : new float[] {0.05f, 0.2f, 0.35f, 0.8f}) {
+            assert limb(90, starlight) == limb(20, starlight) : "up to a half moon all fade alike";
+            for (int degrees = 90; degrees < 180; degrees += 5) {
+                assert limb(degrees + 5, starlight) >= limb(degrees, starlight) : "the fuller, the clearer: at " + degrees + " through " + starlight;
+                assert limb(degrees, starlight) == limb(360 - degrees, starlight) : "waning as waxing, at " + degrees;
+            }
+            assert limb(180, starlight) > limb(90, starlight) + 0.05f : "a full moon shows more through " + starlight;
+        }
+    }
+
+    /** As the sun sinks by a twentieth of a degree, about 20 seconds, even a full moon brightens by a hair. */
+    static void noMoonComesOutSuddenlyAtDusk() {
+        for (double degrees : new double[] {20, 90, 135, 180}) {
+            float last = 0;
+            for (int step = 1; step <= 160; step++) {
+                float starlight = SunPosition.setting(SunPosition.STARS_FROM_DEGREES - step / 20f).starlight(), now = limb(degrees, starlight);
+                assert now >= last && now - last < 0.03f : "at " + degrees + " from " + last + " to " + now + " through " + starlight;
+                last = now;
+            }
+            assert last == 1 : "and shines in full when the stars do";
         }
     }
 

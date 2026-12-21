@@ -9,8 +9,8 @@ import io.github.thomasschulze.casita.animation.SkyBodyMotion;
  * honey, gentle grey-beige maria on it, and a cool earthshine on the dark part, which is a disc of its own, so no star
  * shines through. A full moon is cream all over. As it moves, it rocks a little one way and back and swells a little.
  * Clouds, fog or rain dim it like the stars, and twilight before it shines in full; the dark part sinks into the sky first
- * and the lit limb last, so a faint moon still shows its phase in cream rather than as a grey disc. What the phase gives
- * it is its {@link MoonShape}, kept while the phase stays within a step. Main thread only.
+ * and the lit limb last, a full moon's the least, so a faint moon still shows its phase in cream rather than as a grey
+ * disc. What the phase gives it is its {@link MoonShape}, kept while the phase stays within a step. Main thread only.
  */
 final class Moon {
     /** How far the moon rocks at a full swing, in degrees. */
@@ -38,7 +38,7 @@ final class Moon {
         painter.scale(scale, scale);
         painter.fillGlow(0, 0, HALO * r, Colors.fade(NightPalette.MOON_HALO, HALO_OPACITY * starlight));
         painter.fillGlow(0, 0, GLOW * r, Colors.fade(NightPalette.MOON_HALO, GLOW_OPACITY * starlight));
-        float dark = starlight * starlight, lit = (float) Math.sqrt(starlight);
+        float dark = starlight * starlight, lit = litShown(starlight, shape.fullness());
         painter.fillBall(0, 0, r, 0.5f, 0, Colors.fade(NightPalette.EARTHSHINE, dark), Colors.fade(NightPalette.EARTHSHINE_SHADE, dark));
         for (int i = 0; i < MoonShape.LAYER_OPACITIES.length; i++) {
             float shown = MoonShape.LAYER_OPACITIES[i] * lit;
@@ -49,4 +49,10 @@ final class Moon {
         }
         painter.restore();
     }
+
+    /**
+     * How strongly the lit side shows, 0 to 1: the root of {@code starlight} up to a half moon, rising to 1 - (1 - root)²
+     * at full moon, as a faint disc with no dark part beside it would look grey-beige. Every phase comes out gently at dusk.
+     */
+    private static float litShown(float starlight, float fullness) { return 1 - (float) Math.pow(1 - Math.sqrt(starlight), 1 + fullness); }
 }

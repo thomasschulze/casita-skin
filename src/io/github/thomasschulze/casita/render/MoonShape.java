@@ -43,6 +43,7 @@ final class MoonShape {
     private final Outline[] layers = new Outline[LAYER_OFFSETS.length];
     private final float shadeX;
     private final int shade;
+    private final float fullness;
     private final float[][] maria = new float[MARIA.length][];
 
     private MoonShape(MoonPhase phase) {
@@ -52,8 +53,9 @@ final class MoonShape {
         double lit = Math.max(LEAST_LIT, phase.litFraction()), edge = 1 - 2 * lit, spread = Math.sqrt(1 - edge * edge);
         for (int i = 0; i < layers.length; i++) layers[i] = litSide(Math.max(-1, edge + spread * LAYER_OFFSETS[i]));
         shadeX = UNITS * (float) Math.min(SHADE_X, edge);
+        fullness = Easing.smooth((float) (2 * lit - 1));
         // The shadow leaves a full moon, and its honey with it.
-        shade = Colors.mix(NightPalette.MOON_SHADE, NightPalette.MOON, Easing.smooth((float) (2 * lit - 1)));
+        shade = Colors.mix(NightPalette.MOON_SHADE, NightPalette.MOON, fullness);
         double brightEdge = edge + spread * LAYER_OFFSETS[LAYER_OFFSETS.length - 1];
         for (int i = 0; i < maria.length; i++) maria[i] = mare(MARIA[i], brightEdge);
     }
@@ -75,6 +77,9 @@ final class MoonShape {
 
     /** The color toward the shadow, of a full moon the limb's own. */
     int shade() { return shade; }
+
+    /** How near the phase is to full moon: 0 up to a half moon, 1 at full moon. */
+    float fullness() { return fullness; }
 
     /** The maria, each x, y, radius and how much of it shows, 0 to 1. */
     float[][] maria() { return maria; }
