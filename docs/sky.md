@@ -1,0 +1,145 @@
+# The sky of the screensaver
+
+How the sun, the moon, the stars and the weather look in the [screensaver](screensaver.md), and how they light Casita.
+
+## Day and night
+
+The screensaver's sky follows the sun's **elevation**, its height above the horizon in degrees, in any weather:
+
+| Elevation | Sky | Sun, moon and stars |
+| --- | --- | --- |
+| −18° and below | deep night: deep indigo into a blue-violet at the horizon, dim enough to sleep by | stars and the cream moon in its phase |
+| −12° | nautical twilight: deep blue, the first rose of the morning or the last plum of the evening low down | stars and moon in full |
+| −6° | dawn: violet into rose and peach; dusk: plum under an ember afterglow | stars at half strength, the moon's lit part at 71 %, a full moon's at 91 % |
+| 0° | sunrise in coral and gold; sunset in violet, magenta, ember and gold | the orange sun half above the bottom edge |
+| 6° | golden hour: nearly the day's blue, a fresh peach low down by morning, honey by evening | the sun turning yellow, yellow from 10° |
+| 12° to 30° | day: a clean cerulean into a pale turquoise and cream | the sun climbing to its spot top right, which it reaches at 30°, or at noon on a day whose noon is lower |
+| 50° and above | high noon: a deeper, crisper blue | the sun at its spot |
+
+Each sky blends five colors from the top down to the horizon, set at 0, 34, 62, 84 and 100 % of the way, so the hue
+turns on the way down and the richest color lies in a band above the horizon; where blue meets the glow it passes
+through violet and rose, by day through turquoise and cream, never through grey. Mornings are cooler and pinker than
+evenings. Between the steps the colors blend smoothly, so the sky lightens through the morning and darkens through the
+evening. A low sun spreads its light along the horizon from 14° down, strongest from 4° to −2°; once it has set, a
+belt of rose or ember light stays until −14°. A far bank of clouds always lies low on the horizon behind the house, in
+three rows that drift and breathe, 10 % of the screen's height in clear weather and about 13 % under `pouring` or a storm, no higher on a portrait screen than on a square one; the
+sun rises out of it and sets into it, and a low sun shines through it from behind.
+
+The sun is a disc with a hot core, a tight corona, a wide bloom and twelve soft rays of uneven length. The moon is
+cream, with up to five faint grey-beige maria, a cool earthshine on its dark part and a faint cream halo. The stars
+lie in three depths, the far ones tiny and gathered along a milky band, the near ones few and bright, some of them now
+and then sparkling; they thin out and dim toward the horizon and fade around the moon. Stars and moon appear once the sun is 2° below the horizon and shine in full from 10° below; the sun has
+sunk below the bottom edge of the screen, its rays included, by about −4° on a landscape screen and sooner on a
+portrait one. The sun climbs straight up from the bottom edge, quickly at first and
+then more slowly, as the sine of its share of the way to 30°. Where the day's solar noon stands lower than that, as in
+a German winter with a noon of about 15°, the way ends at that noon instead (but not below 5°), so the winter sun
+too climbs to its spot by noon rather than staying near the bottom edge all day; below the horizon it sinks as on any
+other day. The shooting star comes only once the stars are out, while the
+sun is 6° or more below the horizon and they shine at half strength or more. This has nothing to do with
+[night rest](screensaver.md#night-rest): that decides when Casita sleeps, not what the sky looks like.
+
+The moon shows its real phase, worked out from the device's clock to within about an hour, in steps of about half an
+hour. As seen from the north, a waxing moon is lit on the lower right and a waning one on the lower left; with
+**Southern Hemisphere** on it is the other way round, with the maria upside down. Around new moon, when the real moon
+cannot be seen, a thin crescent of 4 % of the disc stays, and the light turns through straight down from one side to the
+other. A full moon is cream all over and shows all five maria. The phase changes only how the moon looks: its place in the
+top right and its light on Casita and the clouds are the same every night.
+
+With **Soft light** on, this sky also tints and shades Casita, from where the light really is: from the sun by
+day and from the moon by night, blended through twilight, so from the top right while they stand in their corner and
+from the lower right while a low sun sinks toward the bottom edge, more steeply on a portrait screen. By day it is a
+warm white; below 15° it warms toward the color of the low sky, most at the horizon, so Casita turns warmer at sunrise
+and sunset. The low sun also lays the voice skin's golden sheen (see [Soft light](voice-skin.md#soft-light)) on the side
+facing it, by the same hours and strength, but from where the sun really stands: on the lower right as it sets, along
+the floor on a portrait screen, turning with the sun and the house as it leans, jumps and flips. While the sheen glows
+the light keeps to the sun; it turns to the moon only as the sheen fades through dusk, mostly while the sun sinks from
+about −7° to −11°. Light clouds leave about 70 % of the sheen, dense clouds, fog, rain, snow and storms none; a flash
+of lightning is white, not gold. By night it is a pale, cool moonlight, about two thirds as strong. Dense clouds, fog, rain, sleet, hail and
+snow make it greyer and fainter, to about 60 % of its strength and to about half in a downpour or a storm; light clouds
+dim it only a little, wind not at all. A flash of lightning makes it bright white for the length of the flash. The
+shading follows the light's strength: 8 % each way on a clear day, about 5 % by night or under dense clouds (about 3 %
+with both), about 4 % in a downpour or a storm, and never more than 8 %, not even in a flash. The tint follows the
+scene's brightness too: a clear night lets 60 % of the day's light reach Casita's color, dense clouds about 88 % and a
+downpour or a storm about 86 % (light clouds about 96 %), both together the product, and a flash of lightning brings it
+back to full. However dark the scene, Casita keeps at least 72 % of its own color's brightness, so a red house stays
+red under the moon, only darker and cooler. The side away from the light leans 35 % toward the color the top of
+the sky gives it, and not at all in a flash.
+
+The screensaver learns where the sun stands from the Home Assistant **Sun entity**, `sun.sun` by default, which Home
+Assistant creates by itself. It reads the entity's state (`above_horizon` or `below_horizon`) and its attributes: the
+`elevation`, whether it is `rising`, and the times of the next dawn, sunrise, solar noon, sunset, dusk and solar
+midnight (`next_dawn`, `next_rising`, `next_noon`, `next_setting`, `next_dusk`, `next_midnight`). These are the same
+values the sensors `sensor.sun_next_dawn` to `sensor.sun_next_midnight`, `sensor.sun_solar_elevation` and
+`binary_sensor.sun_solar_rising` show, so they need not be enabled or chosen. From solar noon (or midnight), sunrise
+and dawn (or sunset and dusk) the screensaver works out the sun's course through the day, so the sun rises and sets
+smoothly between Home Assistant's updates, minutes apart; the elevation Home Assistant last reported corrects that
+course. If the reported elevation strays more than 5° from the course, the screensaver uses that elevation alone
+and keeps only the day's noon from the times. With only the state, the sky is the plain day sky (the sun at 30°) or the deep night (−30°).
+Without the times the noon is unknown, and the sun's way always ends at 30°.
+
+If the sun entity is empty, unreachable or has no state, the screensaver goes by the weather as far as that gives away
+the time of day (`sunny` only by day, `clear-night` only by night), and otherwise by the device's clock: day from 7:00
+to 19:00, again with the plain day sky or the deep night. When the sun jumps, as when Home Assistant's first state
+arrives, it glides to its new place within a few seconds (two thirds of the way in one second); when the screensaver
+starts, it stands there at once. The same sun lights Casita in the voice skin.
+
+## Weather
+
+If you pick a Home Assistant **Weather entity** in the settings (say `weather.forecast_home`), the current weather
+appears in the screensaver's sky, and Casita reacts to it. Without an entity, while Home Assistant is unreachable or the
+entity has no state or one not listed here (such as `exceptional`), the day or night sky stays without weather. Every
+weather appears in both the day and the night sky:
+
+| Weather in Home Assistant | Sky | Casita |
+| --- | --- | --- |
+| `sunny` | clear sky: blue with the sun by day | now and then happy |
+| `snowy` | an overcast sky, pale and soft; fine snow dust far off, round flakes swaying down each on its own path, and a few large near ones, some of them six-armed crystals turning slowly | now and then happy, watching the flakes |
+| `rainy`, `pouring` | an overcast sky, lower and darker with `pouring`; rain in three depths: a pale veil of fine rain far off, tapering drops, and a few long, soft ones before the house; `pouring` falls faster in longer drops and comes in broad sheets that sweep across | now and then sad |
+| `lightning`, `lightning-rainy` | thunderstorm: a teal and indigo sky, thunderheads towering into a dark ceiling, rain driven at a slant, and a branching bolt of a shape of its own each time, whose cold light lights the sky, the clouds and Casita | now and then sad, flinches at every flash |
+| `hail` | an overcast sky, cold; round, glassy hailstones with a bright spot on their lit side drop fast and nearly straight, many small pale ones far off, a few large ones before the house | now and then sad |
+| `snowy-rainy` | sleet: an overcast sky, cold; thin rain with heavy, wet flakes that drop in it rather than drift, many small ones far off | now and then sad |
+| `partlycloudy` | a few rounded clouds drifting at three depths, lit by the sun or the moon | as always |
+| `cloudy` | an overcast sky, calm and soft: a layered ceiling high up, with larger, lower clouds drifting before it | as always |
+| `fog` | deep, soft banks of fog rolling across the lower sky, thickening toward the bottom; the sun or moon glows in them | as always |
+| `windy`, `windy-variant` | ribbons of air blow in from the left, some curling over on the way, leaves and petals tumble across, clouds drift four times as fast | as always |
+| `clear-night` | clear sky: stars and moon by night | as always |
+
+The overcast sky is a ceiling of cloud hanging from the top edge, 17 % (snow) to 20 % (`pouring`, storm) of the
+screen's shorter side deep, in three rows that drift to the right at their own pace and breathe, its ragged lower edge
+catching the light, a little brighter sky glowing through where the near row hangs shallow. It is brighter and warmer
+where the sun stands behind it, warmed underneath by a low sun at sunset and faintly lit by the moon at night. Below
+it three larger clouds (four when `pouring`; in a storm two thunderheads and two heavy clouds) hang lower, darker and
+faster. On a portrait screen the ceiling hangs deeper and the clouds spread lower; more than a quarter taller than wide, two
+more join them, so the overcast reaches down to the roof. The sky under it brightens toward the horizon,
+blue-grey with a little warmth low down, a storm's teal and indigo above a pale rose-grey light far off.
+
+Clouds come in three depths: the farther, the smaller, paler and slower (a far one takes about twelve minutes to come round,
+a near one four to five), each floating up and down a little while its billows swell and settle. All of them, the
+cloud bank, the fog and the hail share one light: their side toward the sun or the moon takes its color, the side
+away from it a bluer, violet shade, and the sky's own color lies over the far ones. A cloud that drifts before the sun
+takes its warm light and never cuts it into a crescent.
+
+Light clouds (`partlycloudy`) leave 80 % of the light of the sun, the stars and the moon; dense clouds, fog, rain,
+hail, sleet and snow about a third (35 %), and `pouring` and storms a fifth; wind none of it. The day sky turns toward
+the overcast one by as much. Behind dense clouds the sun loses its rays and its edge and keeps its warmth: a bright, soft
+core in a wide glow, which melts into a warm patch the thicker they are. The moon behind them, as in twilight, fades its dark part
+first and its lit part last, a full moon's the least (it keeps 83 % where a crescent keeps 59 %), so it stays cream in
+every phase. Through twilight the weather's colors turn gradually from the day's to the
+night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens; far hail and
+sleet fade into the night, to a quarter of their day strength.
+
+Casita shows its mood only now and then, in one of two acts that come up at random like the others, but only in fitting
+weather:
+
+| Mood | Act | How |
+| --- | --- | --- |
+| happy | **Happy**, 6.5 seconds | comes over 0.8 seconds and fades over the last 1.2: a wide, open grin, eyes squeezed shut with joy ("^ ^"), and a hop after 1.2 and after 3.8 seconds; in snow the eyes look up and follow the flakes from side to side |
+| sad | **Sad**, 7 seconds | comes over 1 second and fades over the last 1.2: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags 4 % and its roof droops 8° to the left, and one tear rolls down the wall from 2 to 4.6 seconds |
+
+With every act on and the default pause of 15 seconds, a mood comes roughly every 5 minutes by day. Neither act plays
+during [night rest](screensaver.md#night-rest), or while [music](screensaver.md#music) plays and a dance is switched on. An act in progress plays to
+the end when the weather changes.
+
+In pauses, in all other acts and asleep, Casita's face and movements are the same in any weather; only the soft light on
+it follows the sky (see [Day and night](#day-and-night)). The one exception is a storm: Casita flinches at every flash, also
+in the middle of an act, squashing by up to 8 % with eyes up to 45 % bigger for 0.7 seconds. Asleep it only twitches.

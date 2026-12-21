@@ -16,7 +16,7 @@ milliseconds into the act it is. Work through the steps in order; each names the
 Take it from the request, ask the user for what is missing, and state it in one short list before writing code:
 
 - **Names.** English enum constant and class (`OLLIE`, `OllieAct`), settings key `act<Name>` (`actOllie`), title for the
-  manifest and README (`Ollie`, `Ponder`, `Wow`).
+  manifest and docs (`Ollie`, `Ponder`, `Wow`).
 - **Beats.** What happens when, in milliseconds, and the total duration. Most acts run 3 to 11 seconds.
 - **Key pose.** The one moment that tells the act's story, and what changes the house's outline there: a lean or bend of
   at least 5°, a squash or stretch of 8 %, or a shift of 0.05 house widths. Eyes and accents alone do not count.
@@ -74,17 +74,17 @@ is the order in the settings, the docs and the acts sheet, and the last act is t
   length limit: if the manifest test fails on it, shorten the text elsewhere.
 - Leave `version` alone: `CLAUDE.md` says when it is raised.
 
-## 6. README – `README.md`
+## 6. Docs – `docs/`
 
-- Acts table under "## Screensaver": a new last row `| <Title> | <what happens> |`, as vivid as its neighbours.
-- "## Settings": add the title to the end of the list of act switches.
-- "## Build and test": the sentence about `dist/preview/new-acts.gif` names the new act.
-- "### Music", for a dance: the number and names of the dances.
-- "### Weather", for an act with a mood: the table of moods.
-- "### Night rest", for an act that plays then: the quiet acts named there.
-- "## Structure", for new classes other than the act itself: the package's row.
+- `screensaver.md`, the acts table: a new last row `| <Title> | <what happens> |`, as vivid as its neighbours.
+- `settings.md`: add the title to the end of the list of act switches.
+- `development.md`, "Build and test": the sentence about `dist/preview/new-acts.gif` names the new act.
+- `screensaver.md`, "Music", for a dance: the number and names of the dances.
+- `sky.md`, "Weather", for an act with a mood: the table of moods.
+- `screensaver.md`, "Night rest", for an act that plays then: the quiet acts named there.
+- `development.md`, "Structure", for new classes other than the act itself: the package's row.
 
-Done when a search for the previous last act's title in `README.md` and the manifest shows the new act beside it in
+Done when a search for the previous last act's title in `docs/*.md` and the manifest shows the new act beside it in
 every list.
 
 ## 7. Check

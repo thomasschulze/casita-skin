@@ -81,7 +81,8 @@ moves or lights against the house (ADR 0012).
   `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure`.
 - **Make the key pose read in silhouette**, and put its moment into `SilhouetteTest.KEY_MOMENTS`; the test fails until it
   is there.
-- **Look at it** with `/preview`, and state the new numbers in README.md.
+- **Look at it** with `/preview`, and state the new numbers in [voice-skin.md](voice-skin.md) or
+  [screensaver.md](screensaver.md).
 
 ## Left out on purpose
 
