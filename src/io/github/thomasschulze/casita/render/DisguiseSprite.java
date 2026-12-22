@@ -26,9 +26,12 @@ final class DisguiseSprite {
     private static final int[] OWNER = {0, BROW_LEFT, BROW_RIGHT, MOUSTACHE, WING_LEFT, WING_RIGHT, NOSE, FRAME, LENS_LEFT, LENS_RIGHT, 0, NOSE};
     /** The layer each part lies in, from the back: a part gets an edge where it meets the face or a layer behind it. */
     private static final int[] LAYER = {0, 1, 1, 1, 2, 2, 3, 4, 5, 5, 5, 3};
-    /** How each part is colored: on the ramp of one of {@link #MATERIALS}, as a lens's landscape, or as a lens's glint. */
+    /**
+     * How each part is colored: on the ramp of one of {@link #MATERIALS}, as a lens's landscape, or as a glint, in the
+     * top tone of the part it lies on, or in the bulb's white on a lens, which has no ramp.
+     */
     private static final int HAIR = 0, WING = 1, SKIN = 2, RIM = 3, LENS = -1, GLINT = -2;
-    private static final int[] MATERIAL = {0, HAIR, HAIR, HAIR, WING, WING, SKIN, RIM, LENS, LENS, GLINT, SKIN};
+    private static final int[] MATERIAL = {0, HAIR, HAIR, HAIR, WING, WING, SKIN, RIM, LENS, LENS, GLINT, GLINT};
     private static final int[] MATERIALS = {CasitaStyle.DISGUISE_HAIR, CasitaStyle.DISGUISE_NOSE_WING, CasitaStyle.DISGUISE_NOSE, CasitaStyle.DISGUISE_FRAME};
     private static final int PARTS = OWNER.length;
     /** The landscape the lenses mirror, from the top down: deep sky, pale sky, the horizon, the ground, deep ground. */
@@ -100,10 +103,9 @@ final class DisguiseSprite {
         int number = part[row * COLUMNS + column];
         if (number == 0) return 0;
         int material = MATERIAL[number], owner = OWNER[number];
-        if (material == GLINT) return CasitaStyle.BULB_CORE;
+        if (material == GLINT) return owner == 0 ? CasitaStyle.BULB_CORE : ramps[MATERIAL[owner]].tone(PixelRamp.TONES - 1);
         if (material == LENS) return landscapeAt(owner, row, column);
         PixelRamp ramp = ramps[material];
-        if (number == NOSE_GLINT) return ramp.tone(PixelRamp.TONES - 1);
         if (edge[row * COLUMNS + column]) return ramp.edge();
         // How far toward the light the cell lies across its part, -1 to 1.
         float halfX = (toColumn[owner] - fromColumn[owner] + 1) / 2f, halfY = (toRow[owner] - fromRow[owner] + 1) / 2f;
