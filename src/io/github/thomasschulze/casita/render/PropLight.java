@@ -14,7 +14,7 @@ import io.github.thomasschulze.casita.animation.Pose;
 final class PropLight {
     /** How far a prop's shade is mixed toward the deep shadow the legs are shaded with. */
     private static final float SHADE_DEPTH = 0.3f;
-    /** The steps the house's lean turns the light in on a pixel sprite, in degrees. */
+    /** The steps the house's lean turns the light in on a pixel sprite in the body, in degrees. */
     private static final float LEAN_STEP = 15;
 
     private final HouseLight light;
@@ -47,7 +47,7 @@ final class PropLight {
     PropLight onMirrored() { return new PropLight(light, tints, -towardX, towardY); }
 
     /**
-     * The same light as a pixel sprite sees it in the body of {@code pose}: turned back by the lean in steps of
+     * The same light as a pixel sprite in the body of {@code pose} sees it, pixel Casita or the disguise: turned back by the lean in steps of
      * {@link #LEAN_STEP}, so its tones hold still while the house sways or wobbles, and mirrored with the house.
      */
     PropLight inBody(Pose pose) {
