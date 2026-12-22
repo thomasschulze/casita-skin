@@ -71,6 +71,8 @@ public final class CasitaStyle {
     public static final int NOTE_COLOR = SHOE_COLOR, NOTE_RIM = SHOE_RIM;
     /** The trousers: black cloth, and its dull sheen where the light falls on it. */
     static final int TROUSERS = 0xFF16181D, TROUSERS_SHEEN = 0xFF30343E;
+    /** The pale silver-grey stripe down the trousers' outer seam. */
+    static final int TROUSER_STRIPE = 0xFFC4C9D2;
 
     private final int bodyColor;
     private final boolean softLight;

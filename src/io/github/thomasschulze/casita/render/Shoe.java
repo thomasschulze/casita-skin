@@ -6,10 +6,11 @@ import io.github.thomasschulze.casita.animation.Foot;
 import java.util.Map;
 
 /**
- * A shoe of the legs the house dances on: a slim, low, glossy black loafer with a toe box, an instep, an opening that
- * shows the white sock and a sole with a heel block, its leather painted as a cloud's lobe is ({@link CloudLobe#fillPart}),
- * lit from the side the light comes from with a soft gleam on the toe, the grey of its sole and rim keeping it apart from
- * the night sky. Seen from the side it points the way the house faces; as the house spins, its
+ * A shoe of the legs the house dances on: a glossy black loafer, tall at its heel counter and low at its blunt, round
+ * toe, its opening cut in a straight line sloping down from the heel to a small tongue, so the white sock shows in a
+ * wedge, the vamp falling from the tongue to the toe, and a black sole with a block heel apart from the ball by an
+ * arch, its leather painted as a cloud's lobe is ({@link CloudLobe#fillPart}), lit from the side the light comes from
+ * with a bright gleam on the toe, the grey of its rim keeping it apart from the night sky. Seen from the side it points the way the house faces; as the house spins, its
  * outline blends into the shoe seen toe on, the same from either side, and out into the other side, so nothing flips. As
  * its heel comes up the shoe bends at the ball, its toes staying on the floor; on the tips of its toes it turns about its
  * tip as well. As it steps it gives about where it stands, flatter and wider by as much. Its outlines are kept for
@@ -17,7 +18,7 @@ import java.util.Map;
  */
 final class Shoe {
     /** How long a shoe is, in house widths. */
-    static final float LENGTH = 0.22f;
+    static final float LENGTH = 0.2f;
     /** How far it bends at the ball with its heel all the way up, and how far it turns up about its tip on the tips of its toes, in degrees. */
     static final float BALL_ANGLE = 30, TIP_ANGLE = 34;
     /** The outlines are made this many times larger than a shoe's length: about their size on the screen, as Android 7 smears a path it enlarges. */
@@ -26,27 +27,30 @@ final class Shoe {
     private static final int LIFT_STEPS = 32, TURN_STEPS = 40;
     /** Where the shoe bends, and the tip it turns about on its toes: on the sole, in shoe lengths from its middle toward the toe. */
     private static final float BALL_X = 0.18f, TIP_X = 0.44f;
+    /** How far the sole's grey goes to black at the floor: the sole and heel are black, the rim above them grey. */
+    private static final float SOLE_BLACK = 0.85f;
     /** How wide the grey rim is around the leather, in shoe lengths. */
     private static final float RIM = 0.035f;
 
     /**
      * The shoe seen from the side, pointing right, and toe on, in shoe lengths around the middle of its sole, y down: toe,
-     * toe box, instep, the opening's front and back, the heel and its block, the arch, the ball and the toe's underside.
+     * toe box, vamp, the tongue at the opening's front, the opening's back, the heel counter and the block heel, the arch, the
+     * ball and the toe's underside.
      */
-    private static final float[] SIDE = {0.5f, -0.06f, 0.38f, -0.17f, 0.12f, -0.26f, -0.06f, -0.3f, -0.36f, -0.29f, -0.5f, -0.25f,
-        -0.49f, 0, -0.3f, 0, -0.13f, -0.035f, BALL_X, 0, TIP_X, 0};
-    private static final float[] FRONT = {0.19f, -0.06f, 0.18f, -0.2f, 0.09f, -0.27f, 0, -0.29f, -0.09f, -0.27f, -0.18f, -0.2f,
-        -0.19f, -0.06f, -0.15f, 0, -0.05f, 0, 0.05f, 0, 0.15f, 0};
+    private static final float[] SIDE = {0.5f, -0.085f, 0.36f, -0.155f, 0.17f, -0.2f, -0.02f, -0.255f, -0.4f, -0.32f, -0.5f, -0.3f,
+        -0.495f, 0, -0.22f, 0, -0.1f, -0.035f, BALL_X, 0, TIP_X, 0};
+    private static final float[] FRONT = {0.2f, -0.08f, 0.19f, -0.22f, 0.1f, -0.29f, 0, -0.31f, -0.1f, -0.29f, -0.19f, -0.22f,
+        -0.2f, -0.08f, -0.15f, 0, -0.05f, 0, 0.05f, 0, 0.15f, 0};
     /** How far each corner is rounded, in shoe lengths; a large one runs the outline smoothly through the edges' middles. */
-    private static final float[] CUTS = {0.05f, 1, 1, 0.05f, 0.06f, 0.07f, 0.03f, 0.015f, 1, 0.1f, 0.05f};
+    private static final float[] CUTS = {0.1f, 1, 1, 0.02f, 0.06f, 0.08f, 0.03f, 0.015f, 1, 0.1f, 0.06f};
     /** How thick the sole is under each point of the outline: thickest under the heel, wrapping a little around the toe. */
     private static final float[] SOLE = {0.015f, 0, 0, 0, 0, 0, 0.09f, 0.09f, 0.03f, 0.03f, 0.03f};
     /** Where the gleam on the toe box sits, seen from the side and toe on, and its radius, in shoe lengths, small enough to stay on the low toe box; and how strong it is. */
-    private static final float GLEAM_SIDE_X = 0.11f, GLEAM_SIDE_Y = -0.085f, GLEAM_FRONT_X = 0.04f, GLEAM_FRONT_Y = -0.13f, GLEAM = 0.07f, GLEAM_STRENGTH = 0.5f;
+    private static final float GLEAM_SIDE_X = 0.28f, GLEAM_SIDE_Y = -0.085f, GLEAM_FRONT_X = 0.04f, GLEAM_FRONT_Y = -0.13f, GLEAM = 0.07f, GLEAM_STRENGTH = 0.75f;
     /** How far the leather's light reaches along the shoe and up it from its middle, in shoe lengths. */
     private static final float LIGHT_ALONG = 0.4f, LIGHT_UP = 0.14f;
     /** Where the leg meets the shoe, seen from the side and toe on: in its opening, so the sock comes out of it. */
-    private static final float ANKLE_SIDE_X = -0.18f, ANKLE_Y = -0.24f;
+    private static final float ANKLE_SIDE_X = -0.19f, ANKLE_Y = -0.215f;
 
     private final Map<Integer, Form> forms = new KeptMap<>(96);
     private final float[] ankle = new float[2];
@@ -83,9 +87,9 @@ final class Shoe {
         // It gives about where it stands, so its kept outlines serve squashed too.
         float give = 1 + foot.squash();
         painter.scale(ahead * scale / give, scale * give);
-        // The sole and rim keep their grey, so the shoe stands out on the night sky.
+        // The rim keeps its grey up the shoe, so the shoe stands out on the night sky; the sole and heel below are black.
         painter.fillOutlineGradient(form.outer, 0, -0.4f * DRAWN, Colors.fade(CasitaStyle.SHOE_RIM, seen),
-                0, 0, Colors.fade(Colors.mix(CasitaStyle.SHOE_RIM, CasitaStyle.SHOE_COLOR, 0.35f), seen));
+                0, 0, Colors.fade(Colors.mix(CasitaStyle.SHOE_RIM, CasitaStyle.SHOE_COLOR, SOLE_BLACK), seen));
         int leather = lit.lit(CasitaStyle.SHOE_LEATHER);
         CloudLobe.fillPart(painter, form.upper, form.middleX, form.middleY, LIGHT_ALONG * DRAWN, LIGHT_UP * DRAWN, lit.towardX(), lit.towardY(),
                 Colors.fade(leather, seen), Colors.fade(lit.shade(CasitaStyle.SHOE_COLOR), seen));

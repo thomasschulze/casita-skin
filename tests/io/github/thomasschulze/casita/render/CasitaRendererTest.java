@@ -117,15 +117,31 @@ public final class CasitaRendererTest {
 
     /** How many legs {@code recorder} drew in black trousers, shaded across between their sheen and their shade in {@code light}. */
     static long shadedLegs(Recorder recorder, PropLight light) {
+        Set<String> shades = trouserShades(light);
+        return recorder.calls.stream().filter(c -> isTrousers(c, shades)).count();
+    }
+
+    /** The colors the trousers take across in {@code light}, from their shade to their sheen. */
+    static Set<String> trouserShades(PropLight light) {
         Set<String> shades = new HashSet<>();
         int lit = light.lit(CasitaStyle.TROUSERS_SHEEN), shade = light.shade(CasitaStyle.TROUSERS), steps = 2 * LegsRenderer.LIGHT_STEPS;
         for (int step = 0; step <= steps; step++) {
             shades.add(Recorder.hex(Colors.mix(shade, lit, step / (float) steps)));
         }
-        return recorder.calls.stream().filter(c -> {
-            String[] parts = c.split(" ");
-            return parts.length == 3 && parts[0].equals("shaded") && shades.contains(parts[1]) && shades.contains(parts[2]) && !parts[1].equals(parts[2]);
-        }).count();
+        return shades;
+    }
+
+    /** {@code call} with each of its colors made fully opaque, so a fill that fades can be matched by its colors. */
+    static String fullyOpaque(String call) {
+        String[] parts = call.split(" ");
+        for (int i = 1; i < parts.length; i++) if (parts[i].length() == 8) parts[i] = "FF" + parts[i].substring(2);
+        return String.join(" ", parts);
+    }
+
+    /** Whether {@code call} fills a trouser leg, shaded across between two of {@code shades}. */
+    static boolean isTrousers(String call, Set<String> shades) {
+        String[] parts = call.split(" ");
+        return parts.length == 3 && parts[0].equals("shaded") && shades.contains(parts[1]) && shades.contains(parts[2]) && !parts[1].equals(parts[2]);
     }
 
     /** Without a soft light the body is one fill, as it always was; with one, it is one shaded fill in the light's tint. */
@@ -440,10 +456,12 @@ public final class CasitaRendererTest {
         renderer.draw(recorder, standing, style, 0, 0, 10);
         PropLight light = PropLight.of(style, HouseLight.TOP_RIGHT);
         assert shadedLegs(recorder, light) == 2 : "two legs in black trousers: " + recorder.calls;
-        String sock = "shaded " + Recorder.hex(CasitaStyle.SOCK_COLOR), rim = "shaded " + Recorder.hex(CasitaStyle.SHOE_RIM);
+        String rim = "shaded " + Recorder.hex(CasitaStyle.SHOE_RIM);
+        long socks = recorder.calls.stream().filter(c -> c.startsWith("shaded ")
+                && Colors.luminance((int) Long.parseLong(c.split(" ")[1], 16)) > 0.8f && Colors.luminance((int) Long.parseLong(c.split(" ")[2], 16)) > 0.8f).count();
         String leather = Recorder.hex(light.shade(CasitaStyle.SHOE_COLOR));
-        assert recorder.count(sock) == 2 && recorder.count(rim) == 2 : "white socks, a grey sole and rim: " + recorder.calls;
-        assert recorder.count("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) == 2 : "the trousers on a grey rim, to show on the night sky: " + recorder.calls;
+        assert socks == 2 && recorder.count(rim) == 2 : "white socks, a grey sole and rim: " + recorder.calls;
+        assert recorder.count("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) == 4 : "the socks and trousers on a grey rim, to show on the night sky: " + recorder.calls;
         assert recorder.calls.indexOf("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) < recorder.calls.indexOf("outline FF112233") : "behind the house";
         // Growing in, the black covers its rim, which comes in after it, so the leg fades in black, not grey.
         Recorder growing = new Recorder();
@@ -452,8 +470,12 @@ public final class CasitaRendererTest {
         int rimAt = -1;
         for (int i = 0; i < growing.calls.size() && rimAt < 0; i++) if (growing.calls.get(i).startsWith("outline ") && growing.calls.get(i).endsWith(rgbRim)) rimAt = i;
         assert rimAt >= 0 : "a rim: " + growing.calls;
-        int rimAlpha = Integer.parseInt(growing.calls.get(rimAt).substring(8, 10), 16), legAlpha = Integer.parseInt(growing.calls.get(rimAt + 1).substring(7, 9), 16);
-        assert rimAlpha < 0.7f * legAlpha : "the rim fades in after the black: " + growing.calls.get(rimAt) + ", " + growing.calls.get(rimAt + 1);
+        // The trousers in the half light of legs half grown: faded, so matched by their colors alone.
+        int legAt = rimAt;
+        Set<String> shades = trouserShades(light);
+        while (!isTrousers(fullyOpaque(growing.calls.get(legAt)), shades)) legAt++;
+        int rimAlpha = Integer.parseInt(growing.calls.get(rimAt).substring(8, 10), 16), legAlpha = Integer.parseInt(growing.calls.get(legAt).substring(7, 9), 16);
+        assert rimAlpha < 0.7f * legAlpha : "the rim fades in after the black: " + growing.calls.get(rimAt) + ", " + growing.calls.get(legAt);
         assert recorder.calls.stream().filter(c -> c.startsWith("shaded ") && c.endsWith(" " + leather)).count() == 2 : "black leather: " + recorder.calls;
         int house = recorder.calls.indexOf("outline FF112233");
         assert house > 0 : "the house is drawn: " + recorder.calls;

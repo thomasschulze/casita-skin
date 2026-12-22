@@ -26,7 +26,9 @@ public final class LegsTest {
         theShoeIsASlimGlossyLoafer();
         theGleamStaysOnTheShoe();
         theShoeGivesWhereItSteps();
-        theSockIsPlainWhite();
+        theSockIsWhite();
+        theTrousersEndAtAHem();
+        aStripeRunsDownTheOuterSeam();
         nothingJumpsWhileItMoonwalks();
         System.out.println("LegsTest passed");
     }
@@ -114,7 +116,7 @@ public final class LegsTest {
         PlacedFills drawn = shoe(Foot.AT_REST, 1, LIGHT);
         assert drawn.fills.size() == 3 : "its sole and rim, its leather and a gleam: " + drawn.fills;
         PlacedFills.Fill outer = drawn.fills.get(0), upper = drawn.fills.get(1), gleam = drawn.only(PlacedFills.Kind.GLOW);
-        assert outer.height() < 0.32f * Shoe.LENGTH * SCALE : "slim and low: " + outer.height() / (Shoe.LENGTH * SCALE) + " of its length";
+        assert outer.height() < 0.36f * Shoe.LENGTH * SCALE : "a loafer, about a third as tall as long: " + outer.height() / (Shoe.LENGTH * SCALE) + " of its length";
         assert upper.kind == PlacedFills.Kind.SHADED && upper.from != upper.to && (upper.startX - upper.endX) * LIGHT.towardX() > 0 && upper.startY < upper.endY
                 : "the leather lit toward the light: " + upper;
         assert gleam.x() > upper.x() && upper.covers(gleam.x(), gleam.y()) : "the gleam on the toe: " + gleam + " on " + upper;
@@ -147,25 +149,112 @@ public final class LegsTest {
         assert Math.abs(given.bottom - FLOOR) < 0.5f : "still on the floor: " + given;
     }
 
-    /** The sock is plain white up the shin, without folds, fading out only at its top. */
-    static void theSockIsPlainWhite() {
-        Pose pose = Pose.NEUTRAL.toBuilder().legs(Legs.of(1, 1, Foot.AT_REST, Foot.AT_REST)).build();
-        CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
-        new LegsRenderer().draw(recorder, pose.legs(), new BodyFrame(pose, 0, 0, 1), LIGHT);
-        int white = LIGHT.lit(CasitaStyle.SOCK_COLOR);
-        List<String[]> socks = new ArrayList<>();
-        for (String call : recorder.calls) {
-            String[] parts = call.split(" ");
-            if (parts[0].equals("shaded") && color(parts[1]) == white) socks.add(parts);
+    /** The legs standing on flat feet, pointing {@code facing}, as their fills land on a screen {@link #SCALE} pixels to a house width. */
+    private static PlacedFills standing(float facing) {
+        Pose pose = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1))
+                .legs(Legs.of(1, facing, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build();
+        PlacedFills fills = new PlacedFills();
+        fills.scale(SCALE, SCALE);
+        new LegsRenderer().draw(fills, pose.legs(), new BodyFrame(pose, 0, 0, 1), LIGHT);
+        assert fills.depth == 0 : "every save is restored";
+        return fills;
+    }
+
+    /** The fills of {@code kind} in {@code legs} whose colors lie between {@code material}'s shade {@code depth} deep and its lit color, left leg first. */
+    private static List<PlacedFills.Fill> in(PlacedFills legs, PlacedFills.Kind kind, int material, float depth) {
+        return in(legs, kind, LIGHT.lit(material), LIGHT.shade(material, depth));
+    }
+
+    /** The fills of {@code kind} in {@code legs} whose colors lie between {@code lit} and {@code shade}, left leg first. */
+    private static List<PlacedFills.Fill> in(PlacedFills legs, PlacedFills.Kind kind, int lit, int shade) {
+        List<PlacedFills.Fill> found = new ArrayList<>();
+        for (PlacedFills.Fill fill : legs.of(kind)) if (between(fill.from, lit, shade) && between(fill.to, lit, shade)) found.add(fill);
+        return found;
+    }
+
+    /** Whether each of {@code argb}'s channels lies between those of {@code a} and {@code b}. */
+    private static boolean between(int argb, int a, int b) {
+        for (int shift = 0; shift < 24; shift += 8) {
+            int c = argb >> shift & 0xFF, x = a >> shift & 0xFF, y = b >> shift & 0xFF;
+            if (c < Math.min(x, y) || c > Math.max(x, y)) return false;
         }
-        assert socks.size() == 2 : "a sock on each leg: " + recorder.calls;
-        for (String[] sock : socks) {
-            for (int i = 1; i < sock.length - 1; i += 2) assert color(sock[i]) == white : "plain white, no folds: " + String.join(" ", sock);
-            assert color(sock[sock.length - 1]) >>> 24 == 0 : "fading out at its top: " + String.join(" ", sock);
+        return true;
+    }
+
+    /** The trousers of {@code legs}: shaded across from their sheen to their shade, left leg first. */
+    private static List<PlacedFills.Fill> trousers(PlacedFills legs) {
+        return in(legs, PlacedFills.Kind.SHADED, LIGHT.lit(CasitaStyle.TROUSERS_SHEEN), LIGHT.shade(CasitaStyle.TROUSERS));
+    }
+
+    /** A white sock under each trouser leg, softly shaded across, narrower than its hem, from the ankle up into the trousers. */
+    static void theSockIsWhite() {
+        PlacedFills legs = standing(1);
+        List<PlacedFills.Fill> socks = in(legs, PlacedFills.Kind.SHADED, CasitaStyle.SOCK_COLOR, LegsRenderer.SOCK_SHADE), trousers = trousers(legs);
+        assert socks.size() == 2 && trousers.size() == 2 : "a white sock in each black trouser leg: " + legs.calls;
+        assert LegsRenderer.SOCK_SHADE < 0.25f : "white, its shade soft";
+        for (int i = 0; i < 2; i++) {
+            PlacedFills.Fill sock = socks.get(i), leg = trousers.get(i);
+            assert sock.from != sock.to : "shaded across: " + sock;
+            assert sock.width() < leg.width() - 0.006f * SCALE : "the trousers hang wider than the sock: " + sock + " in " + leg;
+            assert sock.top < leg.bottom - 0.01f * SCALE : "the sock reaches up into the trousers: " + sock + " in " + leg;
+            assert legs.fills.indexOf(sock) < legs.fills.indexOf(leg) : "the trousers over the sock";
         }
     }
 
-    private static int color(String hex) { return (int) Long.parseLong(hex, 16); }
+    /** The trousers end at a hem, the sock's length up the shin from the ankle, wider there than at the hip. Seen toe on, the legs hang straight. */
+    static void theTrousersEndAtAHem() {
+        PlacedFills legs = standing(0);
+        float ankle = FLOOR - Shoe.ankleHeight() * SCALE;
+        for (PlacedFills.Fill leg : trousers(legs)) {
+            assert Math.abs(ankle - leg.bottom - LegsRenderer.SOCK_LENGTH * SCALE) < 0.004f * SCALE
+                    : "the hem the sock's length above the ankle: " + leg + " ankle at " + ankle;
+            float hem = widthAt(leg, leg.bottom - 0.004f * SCALE), hip = widthAt(leg, leg.top + 0.02f * SCALE);
+            assert hem > hip + 0.004f * SCALE : "wider at the hem than at the hip: " + hem + " and " + hip;
+        }
+    }
+
+    /** How wide {@code fill} is across the screen at height {@code y}. */
+    private static float widthAt(PlacedFills.Fill fill, float y) {
+        float[] span = spanAt(fill, y);
+        return span[1] - span[0];
+    }
+
+    /** Where the middle of {@code fill} lies across the screen at height {@code y}. */
+    private static float middleAt(PlacedFills.Fill fill, float y) {
+        float[] span = spanAt(fill, y);
+        return (span[0] + span[1]) / 2;
+    }
+
+    /** From where to where {@code fill} reaches across the screen at height {@code y}. */
+    private static float[] spanAt(PlacedFills.Fill fill, float y) {
+        float left = Float.MAX_VALUE, right = -Float.MAX_VALUE;
+        for (float x = fill.left - 1; x <= fill.right + 1; x += 0.05f) {
+            if (fill.covers(x, y)) {
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+            }
+        }
+        return new float[] {left, right};
+    }
+
+    /** A pale stripe down each trouser leg's outer seam: down its middle seen from the side, toward its outer edge seen toe on. */
+    static void aStripeRunsDownTheOuterSeam() {
+        for (float facing : new float[] {1, 0, -1}) {
+            PlacedFills legs = standing(facing);
+            List<PlacedFills.Fill> trousers = trousers(legs), stripes = in(legs, PlacedFills.Kind.OUTLINE, CasitaStyle.TROUSER_STRIPE, 0.3f);
+            assert stripes.size() == 2 : "a pale stripe on each leg, facing " + facing + ": " + legs.calls;
+            for (int i = 0; i < 2; i++) {
+                PlacedFills.Fill stripe = stripes.get(i), leg = trousers.get(i);
+                float y = (leg.top + leg.bottom) / 2, across = widthAt(leg, y);
+                assert widthAt(stripe, y) < 0.25f * across : "a thin stripe: " + stripe + " on " + leg;
+                assert Math.abs(stripe.bottom - leg.bottom) < 0.006f * SCALE && stripe.top < leg.top + 0.01f * SCALE : "from the hip to the hem: " + stripe + " on " + leg;
+                assert legs.fills.indexOf(stripe) > legs.fills.indexOf(leg) : "on the trousers";
+                float aside = (middleAt(stripe, y) - middleAt(leg, y)) / (across / 2), out = i == 0 ? -1 : 1;
+                if (facing == 0) assert aside * out > 0.4f : "toward the outer edge, toe on: " + aside;
+                else assert Math.abs(aside) < 0.15f : "down the middle, from the side: " + aside;
+            }
+        }
+    }
 
     /** Through the whole moonwalk, its glides, spins and toe stand, no part of the legs or shoes jumps from one frame to the next. */
     static void nothingJumpsWhileItMoonwalks() {
