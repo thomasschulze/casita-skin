@@ -4,8 +4,8 @@ package io.github.thomasschulze.casita.render;
 /**
  * The tones of one material as pixel art shades it: a ramp of five from a deep shade, shifted toward indigo, through the
  * material's own color to a highlight shifted warm, and a dark edge, the color mixed far toward a deeper indigo. Where
- * one tone gives way to the next, a checkerboard dithers between them, the same cells on every frame. The house's pixel
- * sprite and the disguise share it. Reused from frame to frame on the main thread.
+ * one tone gives way to the next, a checkerboard dithers between them, the same cells on every frame. Pixel Casita and
+ * the disguise share it. Reused from frame to frame on the main thread.
  */
 final class PixelRamp {
     /** How many tones the ramp has, and which of them is the material's own color. */
