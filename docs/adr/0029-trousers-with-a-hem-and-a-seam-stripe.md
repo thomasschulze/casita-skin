@@ -59,8 +59,9 @@ down the side, and asked for the legs to follow that look, then for the socks an
 - The leg's outlines depend on its reach as well as on the knee's bend, since the hem lies a fixed length up the shin.
   They are kept, 256 at most, for steps of 0.002 house widths of the bend and 0.008 of the reach, each drawn to the
   leg's exact reach, so the hem lies at most 0.0016 house widths from its place; a leg keeps its stripe for four steps of its place to
-  either side. The sock joins the leg to the shoe, both moving, so its outline and its rim's are made anew each frame:
-  four corners each, two shapes a leg.
+  either side. The sock joins the leg to the shoe, both moving, so its corners and its rim's are worked out each frame,
+  four each, two shapes a leg, and filled from them (`Painter.fillRoundedPolygon`): no outline is made of them, and
+  the Android painter traces them into one path it reuses.
 - `LegsTest` holds the hem's height, its width against the hip's, the sock narrower than the hem, under it and shaded
   across, the stripe's place seen from the side and toe on, the sole black and the instep without a notch however far
   the heel comes up, and the clothes without color in any light. Its other tests hold the shoe: the toes on the floor as the heel comes up, the ankle and the sock's ends inside the shoe, the gleam on it.

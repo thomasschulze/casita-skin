@@ -73,7 +73,7 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
             return lowest;
         }
         /** Whether {@code x}, {@code y} lies inside its edge. */
-        boolean covers(float x, float y) { return x >= left && x <= right && y >= top && y <= bottom && CasitaRendererTest.inside(points, x, y); }
+        boolean covers(float x, float y) { return x >= left && x <= right && y >= top && y <= bottom && PixelGrid.inside(points, x, y); }
         /** Whether it is a disc, not stretched along a line. */
         boolean isRound() { return farthest(x(), y()) < 1.05f * nearest(x(), y()); }
         /** Whether it reaches more than {@code inset} into a screen of that size. */

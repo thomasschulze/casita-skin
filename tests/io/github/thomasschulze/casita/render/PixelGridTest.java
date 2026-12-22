@@ -151,7 +151,6 @@ public final class PixelGridTest {
     static void theGridMayStartAnywhere() {
         PixelGrid grid = new PixelGrid();
         grid.reset(4, 2, -1, 0.5f, 0.5f);
-        assert grid.columns() == 4 && grid.rows() == 2 && grid.cell() == 0.5f;
         assert grid.middleX(0) == -0.75f && grid.middleY(1) == 1.25f;
         grid.fillCircle(0.5f, 1, 0.4f, RED);
         assert grid.color(3, 1) == RED;

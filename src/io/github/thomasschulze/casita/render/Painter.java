@@ -25,6 +25,15 @@ public interface Painter {
      * color. At least two stops, the shares rising from 0 to 1. The painter keeps neither array.
      */
     void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares);
+    /**
+     * Fills {@link Outline#roundedPolygon(float[], float[])} of {@code points} and {@code cornerCuts}, for a shape that
+     * changes on every frame: the painter keeps neither array, nor anything made of them.
+     */
+    default void fillRoundedPolygon(float[] points, float[] cornerCuts, int argb) { fillOutline(Outline.roundedPolygon(points, cornerCuts), argb); }
+    /** {@link #fillRoundedPolygon} with the blend of {@link #fillOutlineGradient(Outline, float, float, int, float, float, int)}. */
+    default void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+        fillOutlineGradient(Outline.roundedPolygon(points, cornerCuts), fromX, fromY, fromArgb, toX, toY, toArgb);
+    }
     void fillCircle(float cx, float cy, float radius, int argb);
     void fillOval(float left, float top, float right, float bottom, int argb);
     void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb);

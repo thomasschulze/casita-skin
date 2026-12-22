@@ -38,6 +38,14 @@ final class CanvasPainter implements Painter {
     private float lastLightX = Float.NaN, lastLightY = Float.NaN, lastLightDegrees;
     /** Outlines are immutable and few, so each becomes an Android path once. */
     private final Map<Outline, Path> paths = new WeakHashMap<>();
+    /** The path a shape that changes on every frame is traced into, made once and emptied for each. */
+    private final Path changing = new Path();
+    private final PathSink intoChanging = new PathSink() {
+        @Override public void moveTo(float x, float y) { changing.moveTo(x, y); }
+        @Override public void lineTo(float x, float y) { changing.lineTo(x, y); }
+        @Override public void quadTo(float controlX, float controlY, float x, float y) { changing.quadTo(controlX, controlY, x, y); }
+        @Override public void close() { changing.close(); }
+    };
     private Canvas canvas;
 
     CanvasPainter() {
@@ -62,11 +70,22 @@ final class CanvasPainter implements Painter {
     @Override public void fillOutline(Outline outline, int argb) { canvas.drawPath(path(outline), fill(argb)); }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+        fillGradient(path(outline), fromX, fromY, fromArgb, toX, toY, toArgb);
+    }
+
+    @Override public void fillRoundedPolygon(float[] points, float[] cornerCuts, int argb) { canvas.drawPath(changing(points, cornerCuts), fill(argb)); }
+
+    @Override public void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+        fillGradient(changing(points, cornerCuts), fromX, fromY, fromArgb, toX, toY, toArgb);
+    }
+
+    /** Fills {@code path} with a blend from {@code fromArgb} at the first point to {@code toArgb} at the second. */
+    private void fillGradient(Path path, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
         if (toX == fromX && toY == fromY) {
-            fillOutline(outline, fromArgb);
+            canvas.drawPath(path, fill(fromArgb));
             return;
         }
-        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(fromArgb, toArgb));
+        fillAlong(path, fromX, fromY, toX, toY, blends.outline(fromArgb, toArgb));
     }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
@@ -74,16 +93,16 @@ final class CanvasPainter implements Painter {
             fillOutline(outline, argbs[0]);
             return;
         }
-        fillAlong(outline, fromX, fromY, toX, toY, blends.outline(argbs, shares));
+        fillAlong(path(outline), fromX, fromY, toX, toY, blends.outline(argbs, shares));
     }
 
-    /** Fills {@code outline} with {@code blend}, the one last asked for, laid from y 0 at the first point to y 1 at the second. */
-    private void fillAlong(Outline outline, float fromX, float fromY, float toX, float toY, Shader blend) {
+    /** Fills {@code path} with {@code blend}, the one last asked for, laid from y 0 at the first point to y 1 at the second. */
+    private void fillAlong(Path path, float fromX, float fromY, float toX, float toY, Shader blend) {
         // Turns y 1 onto the blend's length and direction: the rotation's sine and cosine, scaled by that length.
         outlineEnds.setSinCos(-(toX - fromX), toY - fromY);
         outlineEnds.postTranslate(fromX, fromY);
         blend.setLocalMatrix(outlineEnds);
-        canvas.drawPath(path(outline), blended(blend));
+        canvas.drawPath(path, blended(blend));
     }
 
     @Override public void fillCircle(float cx, float cy, float radius, int argb) { canvas.drawCircle(cx, cy, radius, fill(argb)); }
@@ -159,6 +178,14 @@ final class CanvasPainter implements Painter {
         stroke.setStrokeWidth(width);
         stroke.setColor(argb);
         return stroke;
+    }
+
+    /** The rounded polygon through {@code points}, traced anew into the one path kept for shapes that change. */
+    private Path changing(float[] points, float[] cornerCuts) {
+        changing.rewind();
+        Outline.traceRoundedPolygon(points, cornerCuts, intoChanging);
+        changing.close();
+        return changing;
     }
 
     private Path path(Outline outline) {

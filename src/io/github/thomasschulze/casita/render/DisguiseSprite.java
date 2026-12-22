@@ -7,7 +7,8 @@ package io.github.thomasschulze.casita.render;
  * {@link PixelRamp}, by how far the cell lies toward the light across its part, dithered between tones, a tone up
  * inside the edge that faces the light, and a dark edge one cell wide where a part meets the face or a part behind it.
  * The lenses instead mirror a landscape in bands down them, the sky, the horizon and the ground, and the glints are
- * the brightest tone. Reused from frame to frame on the main thread.
+ * the brightest tone of the part they lie on, or the bulb's white on a lens. Reused from frame to frame on the main
+ * thread.
  */
 final class DisguiseSprite {
     /** A cell's width in house widths: 48 across the house. */
@@ -26,9 +27,12 @@ final class DisguiseSprite {
     private static final int[] OWNER = {0, BROW_LEFT, BROW_RIGHT, MOUSTACHE, WING_LEFT, WING_RIGHT, NOSE, FRAME, LENS_LEFT, LENS_RIGHT, 0, NOSE};
     /** The layer each part lies in, from the back: a part gets an edge where it meets the face or a layer behind it. */
     private static final int[] LAYER = {0, 1, 1, 1, 2, 2, 3, 4, 5, 5, 5, 3};
-    /** How each part is colored: on the ramp of one of {@link #MATERIALS}, as a lens's landscape, or as a lens's glint. */
+    /**
+     * How each part is colored: on the ramp of one of {@link #MATERIALS}, as a lens's landscape, or as a glint, in the
+     * top tone of the part it lies on, or in the bulb's white on a lens, which has no ramp.
+     */
     private static final int HAIR = 0, WING = 1, SKIN = 2, RIM = 3, LENS = -1, GLINT = -2;
-    private static final int[] MATERIAL = {0, HAIR, HAIR, HAIR, WING, WING, SKIN, RIM, LENS, LENS, GLINT, SKIN};
+    private static final int[] MATERIAL = {0, HAIR, HAIR, HAIR, WING, WING, SKIN, RIM, LENS, LENS, GLINT, GLINT};
     private static final int[] MATERIALS = {CasitaStyle.DISGUISE_HAIR, CasitaStyle.DISGUISE_NOSE_WING, CasitaStyle.DISGUISE_NOSE, CasitaStyle.DISGUISE_FRAME};
     private static final int PARTS = OWNER.length;
     /** The landscape the lenses mirror, from the top down: deep sky, pale sky, the horizon, the ground, deep ground. */
@@ -37,14 +41,8 @@ final class DisguiseSprite {
     /** Where down a lens each band of {@link #LANDSCAPE} lies. */
     private static final float[] BANDS = {0.12f, 0.36f, 0.5f, 0.6f, 0.9f};
 
-    /** How many tones the ramp climbs from the far side of a part to the near one, and how many cells wide the dither is. */
-    private static final float RAMP = 4.6f, DITHER_CELLS = 2;
     /** How far the light must lean along a row or a column for the cells inside the edge on that side to take a tone more. */
     private static final float LEANS = 0.38f;
-    /** How far a run of cells reaches under the next one, as a share of a cell, so no seam shows between them. */
-    private static final float OVERLAP = 0.25f;
-    /** The four sides of a cell, as row and column steps. */
-    private static final int[][] SIDES = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 
     private final PixelGrid grid = new PixelGrid();
     private final PixelRamp[] ramps = {new PixelRamp(), new PixelRamp(), new PixelRamp(), new PixelRamp()};
@@ -106,18 +104,16 @@ final class DisguiseSprite {
         int number = part[row * COLUMNS + column];
         if (number == 0) return 0;
         int material = MATERIAL[number], owner = OWNER[number];
-        if (material == GLINT) return CasitaStyle.BULB_CORE;
+        if (material == GLINT) return owner == 0 ? CasitaStyle.BULB_CORE : ramps[MATERIAL[owner]].tone(PixelRamp.TONES - 1);
         if (material == LENS) return landscapeAt(owner, row, column);
         PixelRamp ramp = ramps[material];
-        if (number == NOSE_GLINT) return ramp.tone(PixelRamp.TONES - 1);
         if (edge[row * COLUMNS + column]) return ramp.edge();
         // How far toward the light the cell lies across its part, -1 to 1.
         float halfX = (toColumn[owner] - fromColumn[owner] + 1) / 2f, halfY = (toRow[owner] - fromRow[owner] + 1) / 2f;
         float reach = halfX * Math.abs(lightX) + halfY * Math.abs(lightY);
         float x = column + 0.5f - (fromColumn[owner] + halfX), y = row + 0.5f - (fromRow[owner] + halfY);
         float toward = Math.max(-1, Math.min(1, (x * lightX + y * lightY) / reach));
-        float dither = Math.min(0.5f, DITHER_CELLS * RAMP / reach / 4);
-        int step = PixelRamp.step(PixelRamp.OWN_TONE + RAMP / 2 * toward, dither, row, column);
+        int step = PixelRamp.shaded(toward, PixelRamp.dither(reach), row, column);
         // A tone up just inside the edge on the side the light falls on.
         if (stepX != 0 && edgeOf(owner, row, column + stepX) || stepY != 0 && edgeOf(owner, row + stepY, column)) step++;
         return ramp.tone(step);
@@ -136,7 +132,7 @@ final class DisguiseSprite {
     /** Whether the cell lies on its part's edge: next to the face or to a part in a layer behind it. */
     private boolean isEdge(int row, int column) {
         int layer = LAYER[part[row * COLUMNS + column]];
-        for (int[] side : SIDES) if (layerAt(row + side[0], column + side[1]) < layer) return true;
+        for (int[] side : PixelGrid.SIDES) if (layerAt(row + side[0], column + side[1]) < layer) return true;
         return false;
     }
 
@@ -162,7 +158,7 @@ final class DisguiseSprite {
                 end = column + 1;
                 while (end < COLUMNS && colors[row * COLUMNS + end] == color && goesOnBelow(row, end) == goesOn) end++;
                 if (color == 0) continue;
-                float right = end < COLUMNS && colors[row * COLUMNS + end] != 0 ? OVERLAP : 0, down = goesOn ? OVERLAP : 0;
+                float right = end < COLUMNS && colors[row * COLUMNS + end] != 0 ? PixelGrid.RUN_OVERLAP : 0, down = goesOn ? PixelGrid.RUN_OVERLAP : 0;
                 float y = TOP + row * CELL, x = LEFT + end * CELL;
                 if (right > 0 && down > 0 && !goesOnBelow(row, end)) {
                     painter.fillRoundRect(LEFT + column * CELL, y, x, y + (1 + down) * CELL, 0, color);

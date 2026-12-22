@@ -67,6 +67,8 @@ public final class CasitaRendererTest {
             calls.add("ball " + hex(litArgb) + " " + hex(shadeArgb));
         }
         static String hex(int argb) { return String.format("%08X", argb); }
+        /** The color a recorded call names in {@link #hex}. */
+        static int color(String hex) { return (int) Long.parseLong(hex, 16); }
         long count(String prefix) { return calls.stream().filter(c -> c.startsWith(prefix)).count(); }
     }
 
@@ -459,7 +461,7 @@ public final class CasitaRendererTest {
         assert shadedLegs(recorder, light) == 2 : "two legs in black trousers: " + recorder.calls;
         String rim = "shaded " + Recorder.hex(CasitaStyle.SHOE_RIM);
         long socks = recorder.calls.stream().filter(c -> c.startsWith("shaded ")
-                && Colors.luminance((int) Long.parseLong(c.split(" ")[1], 16)) > 0.8f && Colors.luminance((int) Long.parseLong(c.split(" ")[2], 16)) > 0.8f).count();
+                && Colors.luminance(Recorder.color(c.split(" ")[1])) > 0.8f && Colors.luminance(Recorder.color(c.split(" ")[2])) > 0.8f).count();
         String leather = Recorder.hex(light.neutralShade(CasitaStyle.SHOE_COLOR));
         assert socks == 2 && recorder.count(rim) == 2 : "white socks, a grey rim round each shoe's leather: " + recorder.calls;
         assert recorder.count("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) == 4 : "the socks and trousers on a grey rim, to show on the night sky: " + recorder.calls;
@@ -629,7 +631,7 @@ public final class CasitaRendererTest {
                     for (float[] lash : lashes(pose)) {
                         for (int end = 0; end < 4; end += 2) {
                             float x = lash[end], y = lash[end + 1], room = HouseShapeTest.distanceToOutline(walls, x, y);
-                            assert inside(walls, x, y) && room > 0.03f : "inside the walls, bent " + bend + ": " + room;
+                            assert PixelGrid.inside(walls, x, y) && room > 0.03f : "inside the walls, bent " + bend + ": " + room;
                             assert y < mouthY || Math.hypot(x - mouthX, y - mouthY) > 0.17f : "clear of the smile, bent " + bend;
                         }
                     }
@@ -663,7 +665,7 @@ public final class CasitaRendererTest {
                 float[] outline = HouseShape.of(pose).points();
                 List<PlacedFills.Fill> bubbles = painter.fills.stream().filter(f -> f.kind == PlacedFills.Kind.CIRCLE && f.isIn(0xFF112233)).collect(Collectors.toList());
                 assert bubbles.size() == 3 : "three bubbles: " + bubbles;
-                for (PlacedFills.Fill bubble : bubbles) assert !inside(outline, bubble.x(), bubble.y()) : "bubble in the roof at bend " + bend + ", " + counterBend + ": " + bubble;
+                for (PlacedFills.Fill bubble : bubbles) assert !PixelGrid.inside(outline, bubble.x(), bubble.y()) : "bubble in the roof at bend " + bend + ", " + counterBend + ": " + bubble;
             }
         }
     }
@@ -678,7 +680,6 @@ public final class CasitaRendererTest {
     }
 
     /** Whether x, y lies inside the polygon {@code outline}, as x, y pairs. */
-    static boolean inside(float[] outline, float x, float y) { return PixelGrid.inside(outline, x, y); }
 
     /**
      * The extent of the house and of what is drawn before it, its board, its legs and its steam, turned, leaning and

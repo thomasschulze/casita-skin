@@ -10,6 +10,10 @@ package io.github.thomasschulze.casita.render;
 final class PixelRamp {
     /** How many tones the ramp has, and which of them is the material's own color. */
     static final int TONES = 5, OWN_TONE = 2;
+    /** How many tones the ramp climbs from a part's far side from the light to its near one. */
+    private static final float RAMP = 4.6f;
+    /** How many cells wide the dither is where one tone gives way to the next. */
+    private static final float DITHER_CELLS = 2;
     private static final int[] TOWARD = {0xFF2A1450, 0xFF2A1450, 0, 0xFFFFFFFF, 0xFFFFEFC8};
     private static final float[] MIXES = {0.66f, 0.36f, 0, 0.3f, 0.66f};
     private static final int EDGE_TOWARD = 0xFF180A2C;
@@ -40,5 +44,19 @@ final class PixelRamp {
         float within = level - step;
         if (within > 0.5f + dither || within > 0.5f - dither && Math.floorMod(row + column, 2) == 0) step++;
         return step;
+    }
+
+    /**
+     * How far either side of a tone's middle the dither reaches, as a share of a tone, on a part that reaches
+     * {@code reachInCells} cells toward the light either way from its middle: {@link #DITHER_CELLS} wide, at most half.
+     */
+    static float dither(float reachInCells) { return Math.min(0.5f, DITHER_CELLS * RAMP / reachInCells / 4); }
+
+    /**
+     * The step on a ramp of the cell at {@code row}, {@code column} that lies {@code toward} the light across its part,
+     * -1 on the far side to 1 on the near one, dithered within {@code dither} of a tone's middle.
+     */
+    static int shaded(float toward, float dither, int row, int column) {
+        return step(OWN_TONE + RAMP / 2 * toward, dither, row, column);
     }
 }

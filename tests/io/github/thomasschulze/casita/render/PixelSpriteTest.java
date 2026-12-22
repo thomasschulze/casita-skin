@@ -24,6 +24,8 @@ public final class PixelSpriteTest {
         stepsGetCoarserAndHold();
         cellsLieOnTheGridAndCoverTheHouse();
         aBreathLeavesThePixelsAlone();
+        itsTonesHoldStillAsTheHouseSwaysALittle();
+        aShapeMetAgainIsNotMeasuredAgain();
         shadedInARampOfTonesWithADitherAndADarkerEdge();
         theRoundMouthIsARingAtEveryStep();
         theEyesShutSquintAndLookAroundInPixels();
@@ -121,7 +123,7 @@ public final class PixelSpriteTest {
         }
         for (Fill fill : fills.rects) {
             assert onGrid(fill.left / COARSEST) && onGrid(fill.right / COARSEST) : "on the columns: " + fill.left + " to " + fill.right;
-            assert onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST) || onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST + PixelSprite.ROW_OVERLAP)
+            assert onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST) || onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST + PixelGrid.RUN_OVERLAP)
                     : "rows from the floor: " + fill.bottom;
             assert onGrid((CasitaGeometry.FLOOR_Y - fill.top) / COARSEST) : "rows from the floor: " + fill.top;
             assert fill.bottom <= CasitaGeometry.FLOOR_Y + 1e-4f : "never below the floor: " + fill.bottom;
@@ -131,7 +133,7 @@ public final class PixelSpriteTest {
         for (int row = 0; row < ACROSS + 2; row++) {
             for (int column = -ACROSS / 2 - 1; column < ACROSS / 2 + 1; column++) {
                 float x = (column + 0.5f) * COARSEST, y = CasitaGeometry.FLOOR_Y - (row + 0.5f) * COARSEST;
-                boolean in = CasitaRendererTest.inside(house, x, y), drawn = fills.at(column, row, COARSEST) != 0;
+                boolean in = PixelGrid.inside(house, x, y), drawn = fills.at(column, row, COARSEST) != 0;
                 assert in == drawn : "a cell is drawn just where its middle lies in the house: " + column + ", " + row;
                 if (in) cells++;
             }
@@ -150,6 +152,33 @@ public final class PixelSpriteTest {
     static void aBreathLeavesThePixelsAlone() {
         Fills still = draw(pixel(1)), breathing = draw(pixel(1).toBuilder().scale(0.99f, 1.01f).build());
         assert still.picture(COARSEST).equals(breathing.picture(COARSEST)) : "the same cells in the same colors";
+    }
+
+    /**
+     * The house's lean turns the light in steps of 15°, as on the disguise, so while it sways or leans a little no cell
+     * changes its tone; the top-right light lies just 1.2° from the edge of a step of its own direction.
+     */
+    static void itsTonesHoldStillAsTheHouseSwaysALittle() {
+        String still = draw(pixel(1)).picture(COARSEST);
+        for (float tilt : new float[] {-7, -1.5f, 1.5f, 7}) {
+            assert draw(pixel(1).toBuilder().tilt(tilt).build()).picture(COARSEST).equals(still) : "leaning " + tilt + "°, every cell holds its tone";
+        }
+        assert !draw(pixel(1).toBuilder().tilt(15).build()).picture(COARSEST).equals(still) : "leaning far, the light falls elsewhere";
+    }
+
+    /**
+     * The cells inside a shape and its stepped outline are kept for each shape and step, so as the house leans back and
+     * forth the same outline comes again, and a canvas keeps its path.
+     */
+    static void aShapeMetAgainIsNotMeasuredAgain() {
+        final List<Outline> underlays = new ArrayList<>();
+        CasitaRendererTest.Recorder painter = new CasitaRendererTest.Recorder() {
+            @Override public void fillOutline(Outline outline, int argb) { underlays.add(outline); }
+        };
+        CasitaRenderer renderer = new CasitaRenderer();
+        for (float bend : new float[] {0, 6, 0, 6}) renderer.draw(painter, pixel(1).toBuilder().bend(bend).build(), CasitaStyle.of(BODY), 0, 0, 1);
+        assert underlays.size() == 4 && underlays.get(0) != underlays.get(1) : "an outline for each shape: " + underlays.size();
+        assert underlays.get(2) == underlays.get(0) && underlays.get(3) == underlays.get(1) : "the same outline when a shape comes again";
     }
 
     /**
@@ -241,7 +270,7 @@ public final class PixelSpriteTest {
                     for (int row = 0; row < 2 * half; row++) {
                         for (int column = -half; column < half; column++) {
                             if (fills.at(column, row, cell) != WHITE || whiteSides(fills, column, row, cell) != 1) continue;
-                            for (int[] side : PixelSprite.SIDES) {
+                            for (int[] side : PixelGrid.SIDES) {
                                 int c = column + side[0], r = row + side[1];
                                 assert fills.at(c, r, cell) != WHITE || whiteSides(fills, c, r, cell) < 4
                                         : "a nub at " + column + ", " + row + " at " + pixelation + " looking " + look + " with eyes " + eyes;
@@ -255,7 +284,7 @@ public final class PixelSpriteTest {
 
     private static int whiteSides(Fills fills, int column, int row, float cell) {
         int white = 0;
-        for (int[] side : PixelSprite.SIDES) if (fills.at(column + side[0], row + side[1], cell) == WHITE) white++;
+        for (int[] side : PixelGrid.SIDES) if (fills.at(column + side[0], row + side[1], cell) == WHITE) white++;
         return white;
     }
 

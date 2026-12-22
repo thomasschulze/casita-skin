@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Pose;
+import java.util.Map;
 
 /**
  * The house as a pixel sprite, as in an old video game: square cells on a grid that lies in the body, so it leans,
@@ -16,39 +17,47 @@ import io.github.thomasschulze.casita.animation.Pose;
 final class PixelSprite {
     /** How many cells across the house each step of pixelation has, from the first step to the coarsest. */
     private static final int[] CELLS_ACROSS = {64, 48, 32};
-    /** How far a run of a solid sprite reaches into the row below where that row goes on in its color, as a share of a cell. */
-    static final float ROW_OVERLAP = 0.25f;
-    /** How many tones the ramp climbs from the far side of the house to the near one. */
-    private static final float RAMP = 4.6f;
-    /** How many cells wide the dither is where one tone gives way to the next. */
-    private static final float DITHER_CELLS = 2;
-    /** The steps the light's direction is taken in, in degrees, so the tones hold still while the house breathes and sways. */
-    private static final float LIGHT_STEP = 15;
     /** How squarely the edge must face the light for the cells inside it to take the next tone up. */
     private static final float FACING = 0.35f;
-    /** The four sides of a cell, as row and column steps. */
-    static final int[][] SIDES = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
     /** The neighbours a sweep down the rows has passed already, and those a sweep back up has, as row and column steps. */
     private static final int[][] SWEPT_BEFORE = {{0, -1}, {-1, -1}, {-1, 0}, {-1, 1}}, SWEPT_AFTER = {{0, 1}, {1, -1}, {1, 0}, {1, 1}};
 
     private final PixelGrid face = new PixelGrid();
     /** The tones of the house's color and its edge. */
     private final PixelRamp ramp = new PixelRamp();
+    /**
+     * Each shape's {@link Measured} at each step, found once and kept, as the house meets the same shapes again while it
+     * leans back and forth: about fifty in the Pixel act.
+     */
+    private final Map<HouseShape, Measured[]> measured = new KeptMap<>(64);
+    /** The grid of the shape being drawn, from its {@link Measured}. */
     private int columns, rows, firstColumn;
     /** For each cell, how many cells in it lies from the outside: 0 outside, 1 the edge. */
-    private int[] depth = new int[0];
+    private int[] depth;
     private int[] colors = new int[0];
-    /** The shape and the step the depths and the underlay were found for, kept as they change only now and then. */
-    private HouseShape measuredShape;
-    private int measuredAcross;
     /** The cells of the house as one stepped outline, filled in its own color under the cells of a solid sprite. */
     private Outline underlay;
 
-    /** How many cells across the house the sprite has at {@code pixelation}, or 0 while the house is smooth. */
-    static int cellsAcross(float pixelation) {
-        if (!(pixelation > 0)) return 0;
-        return CELLS_ACROSS[Math.min(CELLS_ACROSS.length - 1, (int) (pixelation * CELLS_ACROSS.length))];
+    /** What a shape's cells are at one step: the grid's size and its first column, each cell's depth and the underlay. */
+    private static final class Measured {
+        final int columns, rows, firstColumn;
+        final int[] depth;
+        final Outline underlay;
+
+        Measured(int columns, int rows, int firstColumn, int[] depth, Outline underlay) {
+            this.columns = columns;
+            this.rows = rows;
+            this.firstColumn = firstColumn;
+            this.depth = depth;
+            this.underlay = underlay;
+        }
     }
+
+    /** How many cells across the house the sprite has at {@code pixelation}, or 0 while the house is smooth. */
+    static int cellsAcross(float pixelation) { return pixelation > 0 ? CELLS_ACROSS[step(pixelation)] : 0; }
+
+    /** Which step of {@link #CELLS_ACROSS} a sprite takes at {@code pixelation}, above 0. */
+    private static int step(float pixelation) { return Math.min(CELLS_ACROSS.length - 1, (int) (pixelation * CELLS_ACROSS.length)); }
 
     /** How strongly the sprite covers the smooth house at {@code pixelation}: it fades in over the first step, 0 to 1. */
     static float opacity(float pixelation) { return Easing.smooth(pixelation * CELLS_ACROSS.length); }
@@ -57,14 +66,14 @@ final class PixelSprite {
      * Draws the sprite of {@code pose} at {@code opacity} on {@code painter}, already in the body {@code frame} ({@link
      * BodyFrame#enter}), in tones of {@code body} lit by {@code light}, its face drawn by {@code faces} in {@code featureColor}.
      */
-    void draw(Painter painter, BodyFrame frame, Pose pose, int body, HouseLight light, float opacity, FaceRenderer faces, int featureColor) {
-        int across = cellsAcross(pose.pixelation());
-        if (across == 0) return;
-        float cell = 1f / across;
-        if (frame.shape() != measuredShape || across != measuredAcross) measure(frame.shape(), across, cell);
+    void draw(Painter painter, BodyFrame frame, Pose pose, int body, PropLight light, float opacity, FaceRenderer faces, int featureColor) {
+        if (!(pose.pixelation() > 0)) return;
+        int step = step(pose.pixelation());
+        float cell = 1f / CELLS_ACROSS[step];
+        use(measured(frame.shape(), step, cell));
         face.reset(columns, rows, firstColumn * cell, CasitaGeometry.FLOOR_Y - rows * cell, cell);
         faces.draw(face, pose, featureColor, frame);
-        color(body, lightDegrees(light, pose), frame.shape().points(), cell);
+        color(body, light.inBody(pose), frame.shape().points(), cell);
         if (opacity >= 1) {
             painter.fillOutline(underlay, ramp.tone(PixelRamp.OWN_TONE));
             paintSolid(painter, cell);
@@ -73,17 +82,28 @@ final class PixelSprite {
         }
     }
 
-    /**
-     * Where {@code light} comes from in the body of {@code pose}, in degrees (0 is right, 90 down): turned back by the
-     * lean, in steps of {@link #LIGHT_STEP}. The squash is left out, so a breath never moves a tone.
-     */
-    static int lightDegrees(HouseLight light, Pose pose) {
-        double degrees = Math.toDegrees(Math.atan2(light.towardY(), light.towardX())) - pose.tilt();
-        return (int) Math.floorMod(Math.round(degrees / LIGHT_STEP) * (long) LIGHT_STEP, 360L);
+    /** The cells of {@code shape} at {@code step}, {@code cell} wide: as kept, or found now. */
+    private Measured measured(HouseShape shape, int step, float cell) {
+        Measured[] steps = measured.get(shape);
+        if (steps == null) {
+            steps = new Measured[CELLS_ACROSS.length];
+            measured.put(shape, steps);
+        }
+        if (steps[step] == null) steps[step] = measure(shape, cell);
+        return steps[step];
+    }
+
+    private void use(Measured cells) {
+        columns = cells.columns;
+        rows = cells.rows;
+        firstColumn = cells.firstColumn;
+        depth = cells.depth;
+        underlay = cells.underlay;
+        if (colors.length < columns * rows) colors = new int[columns * rows];
     }
 
     /** Sizes the grid around {@code shape}, finds each cell's depth and traces the underlay. */
-    private void measure(HouseShape shape, int across, float cell) {
+    private Measured measure(HouseShape shape, float cell) {
         float[] points = shape.points();
         float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minY = Float.MAX_VALUE;
         for (int i = 0; i < points.length; i += 2) {
@@ -94,10 +114,7 @@ final class PixelSprite {
         firstColumn = (int) Math.floor(minX / cell);
         columns = (int) Math.ceil(maxX / cell) - firstColumn;
         rows = (int) Math.ceil((CasitaGeometry.FLOOR_Y - minY) / cell - 1e-3f);
-        if (depth.length < columns * rows) {
-            depth = new int[columns * rows];
-            colors = new int[columns * rows];
-        }
+        depth = new int[columns * rows];
         float left = firstColumn * cell, top = CasitaGeometry.FLOOR_Y - rows * cell;
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
@@ -112,9 +129,7 @@ final class PixelSprite {
         for (int row = rows - 1; row >= 0; row--) {
             for (int column = columns - 1; column >= 0; column--) relax(row, column, SWEPT_AFTER);
         }
-        underlay = trace(left, top, cell);
-        measuredShape = shape;
-        measuredAcross = across;
+        return new Measured(columns, rows, firstColumn, depth, trace(left, top, cell));
     }
 
     /** Lowers the cell's depth to one more than that of its neighbours already swept, the {@code swept} ones. */
@@ -157,18 +172,17 @@ final class PixelSprite {
     }
 
     /**
-     * Colors each cell: its tone on the ramp by how far it lies toward the light at {@code lightDegrees} across the
+     * Colors each cell: its tone on the ramp by how far it lies toward {@code light}, as the body sees it, across the
      * house's {@code points}, dithered between tones, a tone up inside an edge facing the light, the edge
-     * itself dark, then the face over it.
+     * itself dark, then the face over it. The squash is left out, so a breath never moves a tone.
      */
-    private void color(int body, int lightDegrees, float[] points, float cell) {
+    private void color(int body, PropLight light, float[] points, float cell) {
         int edge = ramp.of(body).edge();
-        double radians = Math.toRadians(lightDegrees);
-        float lightX = (float) Math.cos(radians), lightY = (float) Math.sin(radians);
+        float lightX = light.towardX(), lightY = light.towardY();
         // How far toward the light the house reaches either way from its middle.
         float reach = 0;
         for (int i = 0; i < points.length; i += 2) reach = Math.max(reach, Math.abs(points[i] * lightX + points[i + 1] * lightY));
-        float perCell = reach > 0 ? RAMP * cell / reach / 2 : 0, dither = Math.min(0.5f, DITHER_CELLS * perCell / 2);
+        float dither = reach > 0 ? PixelRamp.dither(reach / cell) : 0;
         float left = firstColumn * cell, top = CasitaGeometry.FLOOR_Y - rows * cell;
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
@@ -178,7 +192,7 @@ final class PixelSprite {
                 } else if (deep > 1) {
                     float toward = reach > 0 ? ((left + (column + 0.5f) * cell) * lightX + (top + (row + 0.5f) * cell) * lightY) / reach : 0;
                     // Dithered on a checkerboard of the house's columns, the same cells on every frame.
-                    int step = PixelRamp.step(PixelRamp.OWN_TONE + RAMP / 2 * toward, dither, row, firstColumn + column);
+                    int step = PixelRamp.shaded(toward, dither, row, firstColumn + column);
                     if (deep == 2 && facesTheLight(row, column, lightX, lightY)) step++;
                     tone = ramp.tone(step);
                 }
@@ -200,7 +214,7 @@ final class PixelSprite {
      */
     private boolean nub(int row, int column) {
         if (!covered(row, column) || sides(row, column) != 1) return false;
-        for (int[] side : SIDES) {
+        for (int[] side : PixelGrid.SIDES) {
             if (covered(row + side[0], column + side[1])) return sides(row + side[0], column + side[1]) == 4;
         }
         return false;
@@ -209,7 +223,7 @@ final class PixelSprite {
     /** How many of the cell's four sides the face covers. */
     private int sides(int row, int column) {
         int covered = 0;
-        for (int[] side : SIDES) if (covered(row + side[0], column + side[1])) covered++;
+        for (int[] side : PixelGrid.SIDES) if (covered(row + side[0], column + side[1])) covered++;
         return covered;
     }
 
@@ -236,7 +250,7 @@ final class PixelSprite {
                 boolean goesOn = goesOnBelow(row, column);
                 end = column + 1;
                 while (end < columns && colors[row * columns + end] == color && goesOnBelow(row, end) == goesOn) end++;
-                fill(painter, row, column, end, cell, color, goesOn ? ROW_OVERLAP * cell : 0);
+                fill(painter, row, column, end, cell, color, goesOn ? PixelGrid.RUN_OVERLAP * cell : 0);
             }
         }
     }

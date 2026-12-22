@@ -32,28 +32,23 @@ final class DisguiseRenderer {
     private static final float LENS_GLINT = 0.9f * DisguiseSprite.CELL, NOSE_GLINT = DisguiseSprite.CELL;
     /** How far the corner of a strand's tip is rounded, in house widths. */
     private static final float TIP_CUT = 0.004f;
-    /**
-     * The steps the house's lean turns the light in, in degrees: the light keeps its own direction and the tones hold
-     * still while the house sways or wobbles, as they do on the pixel sprite.
-     */
-    private static final float LEAN_STEP = 15;
     /** From this size on the moustache covers the mouth, which is not drawn. */
     private static final float HIDES_THE_MOUTH_FROM = 0.6f;
 
     private static final Outline[] LENSES = {Outline.smoothPolygon(lens(-1, 0)), Outline.smoothPolygon(lens(1, 0))};
     private static final Outline[] RIMS = {Outline.smoothPolygon(lens(-1, RIM)), Outline.smoothPolygon(lens(1, RIM))};
-    private static final Outline BRIDGE = rounded(new float[] {-0.13f, -0.078f, 0.13f, -0.078f, 0.13f, -0.038f, -0.13f, -0.038f}, 0.014f,
-            new float[] {0, 0.03f, 0, -0.03f});
+    /** The bridge between the rims, its corners rounded and its long edges bowed up. */
+    private static final Outline BRIDGE = Outline.roundedPolygon(new float[] {-0.13f, -0.078f, 0.13f, -0.078f, 0.13f, -0.038f, -0.13f, -0.038f},
+            new float[] {0.014f, 0.014f, 0.014f, 0.014f}, new float[] {0, 0.03f, 0, -0.03f});
     private static final float TEMPLE_FROM = EYE_X + LENS_HALF + RIM - 0.02f, TEMPLE_TO = EYE_X + LENS_HALF + RIM + 0.055f;
-    private static final Outline[] TEMPLES = {temple(-1), temple(1)};
-    private static final Outline[] BROWS = {brow().mirrored().outline(), brow().outline()};
+    private static final Outline[] TEMPLES = pair(temple());
+    private static final Outline[] BROWS = pair(brow());
     /** The nose's long column, from the bridge down to its rounded tip, widening as it goes. */
-    private static final Outline NOSE = Outline.smoothPolygon(symmetric(0.034f, -0.02f, 0.038f, 0.05f, 0.046f, 0.12f, 0.056f, 0.19f, 0.064f, 0.25f,
-            0.064f, 0.295f, 0.05f, 0.322f, 0.024f, 0.336f));
+    private static final Outline NOSE = Corners.allSoft(0.034f, -0.02f, 0.038f, 0.05f, 0.046f, 0.12f, 0.056f, 0.19f, 0.064f, 0.25f,
+            0.064f, 0.295f, 0.05f, 0.322f, 0.024f, 0.336f).symmetric().outline();
     /** The nose's wings either side of its lower half, each a drop pointing up toward the bridge. */
-    private static final float[] WING = {0.035f, 0.13f, 0.07f, 0.17f, 0.11f, 0.22f, 0.132f, 0.27f, 0.122f, 0.31f, 0.088f, 0.332f, 0.052f, 0.324f,
-        0.03f, 0.29f, 0.024f, 0.2f};
-    private static final Outline[] WINGS = {Outline.smoothPolygon(mirrored(WING)), Outline.smoothPolygon(WING)};
+    private static final Outline[] WINGS = pair(Corners.allSoft(0.035f, 0.13f, 0.07f, 0.17f, 0.11f, 0.22f, 0.132f, 0.27f, 0.122f, 0.31f, 0.088f,
+            0.332f, 0.052f, 0.324f, 0.03f, 0.29f, 0.024f, 0.2f));
     private static final Outline MOUSTACHE = moustache().outline();
 
     private final DisguiseSprite sprite = new DisguiseSprite();
@@ -68,8 +63,7 @@ final class DisguiseRenderer {
     void draw(Painter painter, Pose pose, BodyFrame frame, PropLight light) {
         Disguise disguise = pose.disguise();
         if (!disguise.showing()) return;
-        PropLight on = light.onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP));
-        if (pose.drawnScaleX() < 0) on = on.onMirrored();
+        PropLight on = light.inBody(pose);
         float size = disguise.size();
         PixelGrid grid = sprite.start();
 
@@ -154,13 +148,15 @@ final class DisguiseRenderer {
         return points;
     }
 
-    /** A temple on the {@code side} given, from the rim out toward the wall, a little lower at its end. */
-    private static Outline temple(int side) {
-        float near = side * TEMPLE_FROM, far = side * TEMPLE_TO, left = Math.min(near, far), right = Math.max(near, far);
-        float leftDrop = left == far ? 0.008f : 0, rightDrop = right == far ? 0.008f : 0;
-        return rounded(new float[] {left, -0.066f + leftDrop, right, -0.066f + rightDrop, right, -0.034f + rightDrop, left, -0.034f + leftDrop}, 0.012f,
-                new float[4]);
+    /** The right temple, from the rim out toward the wall, a little lower at its end. Clockwise, in house widths. */
+    private static Corners temple() {
+        float cut = 0.012f, drop = 0.008f;
+        return new Corners().corner(TEMPLE_FROM, -0.066f, cut).corner(TEMPLE_TO, -0.066f + drop, cut).corner(TEMPLE_TO, -0.034f + drop, cut)
+                .corner(TEMPLE_FROM, -0.034f, cut);
     }
+
+    /** The left and the right of a pair of parts, the left one {@code right} mirrored. */
+    private static Outline[] pair(Corners right) { return new Outline[] {right.mirrored().outline(), right.outline()}; }
 
     /**
      * The right eyebrow, round its middle over the eye: a gently arched lower edge, and a row of spiky strands along the
@@ -199,10 +195,17 @@ final class DisguiseRenderer {
         private float[] points = new float[64], cuts = new float[32];
         private int count;
 
-        Corners soft(float x, float y) { return add(x, y, Float.MAX_VALUE); }
-        Corners sharp(float x, float y) { return add(x, y, TIP_CUT); }
+        /** Corners at the x, y pairs {@code points}, each rounded as far as its edges allow. */
+        static Corners allSoft(float... points) {
+            Corners corners = new Corners();
+            for (int i = 0; i < points.length; i += 2) corners.soft(points[i], points[i + 1]);
+            return corners;
+        }
 
-        private Corners add(float x, float y, float cut) {
+        Corners soft(float x, float y) { return corner(x, y, Float.MAX_VALUE); }
+        Corners sharp(float x, float y) { return corner(x, y, TIP_CUT); }
+
+        Corners corner(float x, float y, float cut) {
             if (count == cuts.length) {
                 points = Arrays.copyOf(points, 4 * count);
                 cuts = Arrays.copyOf(cuts, 2 * count);
@@ -216,16 +219,17 @@ final class DisguiseRenderer {
         /** The same corners mirrored left to right and walked the other way, so the outline stays clockwise. */
         Corners mirrored() {
             Corners mirror = new Corners();
-            for (int i = count - 1; i >= 0; i--) mirror.add(-points[2 * i], points[2 * i + 1], cuts[i]);
+            for (int i = count - 1; i >= 0; i--) mirror.corner(-points[2 * i], points[2 * i + 1], cuts[i]);
             return mirror;
         }
 
         /**
-         * These corners, the right half of a shape from its top middle on x 0 round to its bottom, made whole: the left
-         * half is the right one mirrored and walked back up, so the whole runs clockwise.
+         * These corners, the right half of a shape from its top middle round to its bottom, made whole: the left half is
+         * the right one mirrored and walked back up, so the whole runs clockwise. The top middle corner is not doubled
+         * if it lies on x 0; the bottom middle one lies on x 0 only if the right half ends there.
          */
         Corners symmetric() {
-            for (int i = count - 1; i >= 1; i--) add(-points[2 * i], points[2 * i + 1], cuts[i]);
+            for (int i = count - 1, first = points[0] == 0 ? 1 : 0; i >= first; i--) corner(-points[2 * i], points[2 * i + 1], cuts[i]);
             return this;
         }
 
@@ -239,38 +243,5 @@ final class DisguiseRenderer {
         }
 
         Outline outline() { return Outline.roundedPolygon(Arrays.copyOf(points, 2 * count), Arrays.copyOf(cuts, count)); }
-    }
-
-    /**
-     * The right half of a shape symmetric about x 0, from its top middle round to its bottom, made whole: the left half
-     * is the right one mirrored and walked back up, so the whole runs clockwise. The bottom middle point lies on x 0
-     * only if the right half ends there.
-     */
-    private static float[] symmetric(float... right) {
-        int half = right.length / 2, first = right[0] == 0 ? 1 : 0;
-        float[] points = new float[2 * (2 * half - first)];
-        System.arraycopy(right, 0, points, 0, right.length);
-        for (int i = half - 1, at = right.length; i >= first; i--, at += 2) {
-            points[at] = -right[2 * i];
-            points[at + 1] = right[2 * i + 1];
-        }
-        return points;
-    }
-
-    /** {@code points} mirrored left to right and walked the other way, so a clockwise outline stays clockwise. */
-    private static float[] mirrored(float[] points) {
-        float[] mirror = new float[points.length];
-        for (int i = 0, n = points.length / 2; i < n; i++) {
-            mirror[2 * i] = -points[2 * (n - 1 - i)];
-            mirror[2 * i + 1] = points[2 * (n - 1 - i) + 1];
-        }
-        return mirror;
-    }
-
-    /** A polygon with its corners rounded from {@code cut} away and its edges bowed by {@code bows}, in house widths. */
-    private static Outline rounded(float[] points, float cut, float[] bows) {
-        float[] cuts = new float[points.length / 2];
-        Arrays.fill(cuts, cut);
-        return Outline.roundedPolygon(points, cuts, bows);
     }
 }

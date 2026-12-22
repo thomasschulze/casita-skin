@@ -370,7 +370,17 @@ public final class ShowAnimatorTest {
         Pose.Builder gasping = new Pose.Builder();
         new WowAct().shape(WowAct.GASP_AT_MS + 150, gasping);
         assert gasping.bend() < -8 && gasping.tilt() < -1 : "then the gasp whips its top back: " + gasping.bend() + ", " + gasping.tilt();
-        assert Act.WOW.settingsKey().equals("actWow") && !Act.WOW.playsDuringNightRest();
+        assertTraits(Act.WOW, "actWow", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /**
+     * {@code act} has the switch {@code settingsKey}, the mood {@code mood} and the part {@code role} in the music, and
+     * like most acts it stays out of the night rest and needs no night sky.
+     */
+    private static void assertTraits(Act act, String settingsKey, Mood mood, MusicRole role) {
+        assert act.settingsKey().equals(settingsKey) : act + "'s switch: " + act.settingsKey();
+        assert act.choreography().mood() == mood && act.musicRole() == role : act + ": " + act.choreography().mood() + ", " + act.musicRole();
+        assert !act.playsDuringNightRest() && !act.needsNightSky() : act + " stays out of the night rest";
     }
 
     static void kickflipRidesAndFlipsTheBoard() {
@@ -407,7 +417,7 @@ public final class ShowAnimatorTest {
         assert mostRide > 0.15f && mostAcross > 0.15f : "rolls to the right, then across to the left: " + mostRide + ", " + mostAcross;
         assert watched : "watches the board flip with big eyes";
         assert mostSparkles > 0.9f : "and glints when it lands";
-        assert Act.KICKFLIP.settingsKey().equals("actKickflip") && !Act.KICKFLIP.playsDuringNightRest() && !Act.KICKFLIP.needsNightSky();
+        assertTraits(Act.KICKFLIP, "actKickflip", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     static void ollieLeapsWithTheBoardUnderItsFeet() {
@@ -447,7 +457,7 @@ public final class ShowAnimatorTest {
         assert mostRide > 0.13f && mostAcross > 0.13f : "rolls to the left, then across to the right: " + mostRide + ", " + mostAcross;
         assert lookedUp : "looks up with big eyes while it leaps";
         assert mostWink > 0.95f : "and winks when it has landed";
-        assert Act.OLLIE.settingsKey().equals("actOllie") && !Act.OLLIE.playsDuringNightRest() && !Act.OLLIE.needsNightSky();
+        assertTraits(Act.OLLIE, "actOllie", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     static void dancePartyDancesEveryMoveOfItsRoutine() {
@@ -490,8 +500,7 @@ public final class ShowAnimatorTest {
             assert seen.get(move)[8] > 0.99f : "notes rise all along: " + move;
             if (move != DanceMove.FINALE) assert seen.get(move)[6] < 0.01f && seen.get(move)[7] < 0.01f : "only the finale sparkles and winks: " + move;
         }
-        assert Act.DANCE_PARTY.settingsKey().equals("actDanceParty") && Act.DANCE_PARTY.musicRole() == MusicRole.DANCE_ONLY_TO_MUSIC;
-        assert !Act.DANCE_PARTY.playsDuringNightRest() && !Act.DANCE_PARTY.needsNightSky();
+        assertTraits(Act.DANCE_PARTY, "actDanceParty", Mood.NEUTRAL, MusicRole.DANCE_ONLY_TO_MUSIC);
         for (Act act : Act.values()) {
             assert act.musicRole().needsMusic() == (act == Act.DANCE_PARTY) : act;
             assert act.musicRole().dances() == (act == Act.DANCE || act == Act.DANCE_PARTY || act == Act.MOONWALK) : act;
@@ -547,8 +556,7 @@ public final class ShowAnimatorTest {
             assert frame.pose().notes().visibility() < 0.01f || frame.pose().legs().visibility() > 0 : "notes only while it dances";
         }
         assert facedLeft && spunNarrow : "turns round with a spin to glide back";
-        assert Act.MOONWALK.settingsKey().equals("actMoonwalk") && Act.MOONWALK.musicRole() == MusicRole.DANCE;
-        assert !Act.MOONWALK.playsDuringNightRest() && !Act.MOONWALK.needsNightSky();
+        assertTraits(Act.MOONWALK, "actMoonwalk", Mood.NEUTRAL, MusicRole.DANCE);
     }
 
     /** The dance party's moonwalk stands on the same legs and steps, and no other move grows legs. */
@@ -633,8 +641,7 @@ public final class ShowAnimatorTest {
         assert waggles == 2 : "waggles its eyebrows twice: " + waggles;
         assert mostLeft > 5 && mostRight > 5 : "looks about, bending either way: " + mostLeft + ", " + mostRight;
         assert mostSmile > 0.5f : "smiles once the disguise is off: " + mostSmile;
-        assert Act.ZAK_CASITA.settingsKey().equals("actZakCasita") && Act.ZAK_CASITA.musicRole() == MusicRole.NOT_A_DANCE
-                && Act.ZAK_CASITA.choreography().mood() == Mood.NEUTRAL && !Act.ZAK_CASITA.playsDuringNightRest() && !Act.ZAK_CASITA.needsNightSky();
+        assertTraits(Act.ZAK_CASITA, "actZakCasita", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /** {@code act} alone, {@code ms} into it, on a house at rest. */
@@ -689,8 +696,7 @@ public final class ShowAnimatorTest {
         long takeOff = (long) (Hop.TAKE_OFF * Hop.DURATION_MS);
         assert Math.abs(hops.get(0) - 1200 - takeOff) <= 10 && Math.abs(hops.get(1) - 3800 - takeOff) <= 10 : "at 1.2 and 3.8 s: " + hops;
         assert shaped(Act.HAPPY, 1200 + (long) (Hop.APEX * Hop.DURATION_MS)).offsetY() < -0.13f : "full hops";
-        assert Act.HAPPY.settingsKey().equals("actHappy") && Act.HAPPY.choreography().mood() == Mood.HAPPY && Act.HAPPY.musicRole() == MusicRole.NOT_A_DANCE;
-        assert !Act.HAPPY.playsDuringNightRest() && !Act.HAPPY.needsNightSky();
+        assertTraits(Act.HAPPY, "actHappy", Mood.HAPPY, MusicRole.NOT_A_DANCE);
     }
 
     /** {@code act} from its first frame to its last, in {@code weather}, in the show of {@code seed}. */
@@ -750,8 +756,7 @@ public final class ShowAnimatorTest {
             cycle = pose.tear().cycle();
         }
         assert firstTear == 2000 && lastTear == 4590 && cycle > 0.99f : "the tear from 2.0 to 4.6 s: " + firstTear + " to " + lastTear + ", " + cycle;
-        assert Act.SAD.settingsKey().equals("actSad") && Act.SAD.choreography().mood() == Mood.SAD && Act.SAD.musicRole() == MusicRole.NOT_A_DANCE;
-        assert !Act.SAD.playsDuringNightRest() && !Act.SAD.needsNightSky();
+        assertTraits(Act.SAD, "actSad", Mood.SAD, MusicRole.NOT_A_DANCE);
     }
 
     /**
@@ -788,8 +793,7 @@ public final class ShowAnimatorTest {
         assert glances == 1 : "one glance back at the end: " + glances;
         Pose shy = shaped(Act.MINI_CASITA, 5000);
         assert shy.lookX() > 0.5f && shy.lookY() > 0.5f : "looks down and away: " + shy.lookX() + ", " + shy.lookY();
-        assert Act.MINI_CASITA.settingsKey().equals("actMiniCasita") && Act.MINI_CASITA.choreography().mood() == Mood.NEUTRAL;
-        assert Act.MINI_CASITA.musicRole() == MusicRole.NOT_A_DANCE && !Act.MINI_CASITA.playsDuringNightRest() && !Act.MINI_CASITA.needsNightSky();
+        assertTraits(Act.MINI_CASITA, "actMiniCasita", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /** In the show, where the idle house sways and breathes, the body rests while the eyes play, but breathes on. */
@@ -869,8 +873,7 @@ public final class ShowAnimatorTest {
         Pose smiling = shaped(Act.PIXEL, PixelAct.SMILE_AT_MS + 200);
         assert smiling.mouth() == MouthShape.SMILE && smiling.pixelation() == 0 : "smiles once it is smooth again";
 
-        assert Act.PIXEL.settingsKey().equals("actPixel") && Act.PIXEL.choreography().mood() == Mood.NEUTRAL;
-        assert Act.PIXEL.musicRole() == MusicRole.NOT_A_DANCE && !Act.PIXEL.playsDuringNightRest() && !Act.PIXEL.needsNightSky();
+        assertTraits(Act.PIXEL, "actPixel", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     static void nightRestStartingDuringMiniCasitaDozesOffSmoothly() {

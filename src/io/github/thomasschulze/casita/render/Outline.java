@@ -55,29 +55,53 @@ public final class Outline {
      * clockwise on screen, y down, so out is to the left of the way it runs.
      */
     static Outline roundedPolygon(float[] points, float[] cornerCuts, float[] bows) {
+        if (bows.length != points.length / 2) throw new IllegalArgumentException("Need one bow per corner, got " + bows.length);
+        Recorded recorded = new Recorded();
+        tracePolygon(points, cornerCuts, bows, recorded);
+        return new Outline(recorded.steps);
+    }
+
+    /**
+     * Traces {@link #roundedPolygon(float[], float[])} of {@code points} and {@code cornerCuts} into {@code sink}, short
+     * of closing it, and keeps nothing: for a shape that changes on every frame, which a painter draws through one path.
+     */
+    public static void traceRoundedPolygon(float[] points, float[] cornerCuts, PathSink sink) { tracePolygon(points, cornerCuts, null, sink); }
+
+    /** The steps of a rounded polygon, its edges bowed by {@code bows} unless that is null, into {@code sink}, short of closing it. */
+    private static void tracePolygon(float[] points, float[] cornerCuts, float[] bows, PathSink sink) {
         int count = points.length / 2;
-        if (points.length % 2 != 0 || cornerCuts.length != count || bows.length != count || count < 3) {
+        if (points.length % 2 != 0 || cornerCuts.length != count || count < 3) {
             throw new IllegalArgumentException("Need at least 3 x, y pairs and one corner cut per corner, got "
                     + points.length + " coordinates and " + cornerCuts.length + " corner cuts");
         }
-        List<Step> steps = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             float cx = points[2 * i], cy = points[2 * i + 1];
             int prev = (i + count - 1) % count, next = (i + 1) % count;
-            float[] in = toward(cx, cy, points[2 * prev], points[2 * prev + 1], cornerCuts[i]);
-            float[] out = toward(cx, cy, points[2 * next], points[2 * next + 1], cornerCuts[i]);
+            float prevX = points[2 * prev], prevY = points[2 * prev + 1], nextX = points[2 * next], nextY = points[2 * next + 1];
+            float in = share(cx, cy, prevX, prevY, cornerCuts[i]), out = share(cx, cy, nextX, nextY, cornerCuts[i]);
+            float inX = cx + (prevX - cx) * in, inY = cy + (prevY - cy) * in;
             if (i == 0) {
-                steps.add(sink -> sink.moveTo(in[0], in[1]));
-            } else if (bows[i] == 0) {
-                steps.add(sink -> sink.lineTo(in[0], in[1]));
+                sink.moveTo(inX, inY);
+            } else if (bows == null || bows[i] == 0) {
+                sink.lineTo(inX, inY);
             } else {
-                float[] from = toward(points[2 * prev], points[2 * prev + 1], cx, cy, cornerCuts[prev]);
-                float[] control = bowed(from, in, bows[i]);
-                steps.add(sink -> sink.quadTo(control[0], control[1], in[0], in[1]));
+                // The control point bows the edge out by half of the bow.
+                float from = share(prevX, prevY, cx, cy, cornerCuts[prev]);
+                float fromX = prevX + (cx - prevX) * from, fromY = prevY + (cy - prevY) * from;
+                float dx = inX - fromX, dy = inY - fromY, length = (float) Math.sqrt(dx * dx + dy * dy);
+                sink.quadTo((fromX + inX) / 2 + bows[i] * dy / length, (fromY + inY) / 2 - bows[i] * dx / length, inX, inY);
             }
-            steps.add(sink -> sink.quadTo(cx, cy, out[0], out[1]));
+            sink.quadTo(cx, cy, cx + (nextX - cx) * out, cy + (nextY - cy) * out);
         }
-        return new Outline(steps);
+    }
+
+    /** Keeps the steps traced into it, as an outline replays them. */
+    private static final class Recorded implements PathSink {
+        final List<Step> steps = new ArrayList<>();
+        @Override public void moveTo(float x, float y) { steps.add(sink -> sink.moveTo(x, y)); }
+        @Override public void lineTo(float x, float y) { steps.add(sink -> sink.lineTo(x, y)); }
+        @Override public void quadTo(float controlX, float controlY, float x, float y) { steps.add(sink -> sink.quadTo(controlX, controlY, x, y)); }
+        @Override public void close() {}
     }
 
     /**
@@ -163,45 +187,47 @@ public final class Outline {
         }
     }
 
-    /** The control point that bows the edge from {@code from} to {@code to} out by half of {@code bow}. */
-    private static float[] bowed(float[] from, float[] to, float bow) {
-        float dx = to[0] - from[0], dy = to[1] - from[1];
-        float length = (float) Math.sqrt(dx * dx + dy * dy);
-        return new float[] {(from[0] + to[0]) / 2 + bow * dy / length, (from[1] + to[1]) / 2 - bow * dx / length};
-    }
-
     /**
      * The polygon through {@code points} moved in by {@code by} all round, out if it is negative: each corner along the
      * middle between its two edges' inward sides.
      */
     static float[] inset(float[] points, float by) {
+        float[] moved = new float[points.length];
+        insetInto(points, by, moved);
+        return moved;
+    }
+
+    /** {@link #inset} of {@code points} by {@code by}, written into {@code into}, as long as they: for a shape that moves on every frame. */
+    static void insetInto(float[] points, float by, float[] into) {
         int count = points.length / 2;
         float area = 0;
         for (int i = 0, j = count - 1; i < count; j = i++) area += points[2 * j] * points[2 * i + 1] - points[2 * i] * points[2 * j + 1];
         float inward = area > 0 ? 1 : -1;
-        float[] moved = new float[points.length];
         for (int i = 0; i < count; i++) {
             int before = (i + count - 1) % count, after = (i + 1) % count;
-            float[] in = normal(points, before, i, inward), out = normal(points, i, after, inward);
-            float mx = in[0] + out[0], my = in[1] + out[1], length = (float) Math.hypot(mx, my);
-            float along = length > 1e-6f ? by / Math.max(0.35f, (mx * in[0] + my * in[1]) / length) / length : 0;
-            moved[2 * i] = points[2 * i] + mx * along;
-            moved[2 * i + 1] = points[2 * i + 1] + my * along;
+            float inX = normalX(points, before, i, inward), inY = normalY(points, before, i, inward);
+            float mx = inX + normalX(points, i, after, inward), my = inY + normalY(points, i, after, inward), length = (float) Math.hypot(mx, my);
+            float along = length > 1e-6f ? by / Math.max(0.35f, (mx * inX + my * inY) / length) / length : 0;
+            into[2 * i] = points[2 * i] + mx * along;
+            into[2 * i + 1] = points[2 * i + 1] + my * along;
         }
-        return moved;
     }
 
-    /** The unit normal of the edge from point {@code from} to point {@code to}, toward the inside. */
-    private static float[] normal(float[] points, int from, int to, float inward) {
+    /** The unit normal of the edge from point {@code from} to point {@code to}, toward the inside: its x, then its y. */
+    private static float normalX(float[] points, int from, int to, float inward) {
         float dx = points[2 * to] - points[2 * from], dy = points[2 * to + 1] - points[2 * from + 1], length = (float) Math.hypot(dx, dy);
-        if (length < 1e-6f) return new float[] {0, 0};
-        return new float[] {-dy / length * inward, dx / length * inward};
+        return length < 1e-6f ? 0 : -dy / length * inward;
     }
 
-    private static float[] toward(float fromX, float fromY, float toX, float toY, float distance) {
+    private static float normalY(float[] points, int from, int to, float inward) {
+        float dx = points[2 * to] - points[2 * from], dy = points[2 * to + 1] - points[2 * from + 1], length = (float) Math.hypot(dx, dy);
+        return length < 1e-6f ? 0 : dx / length * inward;
+    }
+
+    /** How far a point {@code distance} from {@code fromX}, {@code fromY} toward {@code toX}, {@code toY} lies along the way, at most half of it. */
+    private static float share(float fromX, float fromY, float toX, float toY, float distance) {
         float dx = toX - fromX, dy = toY - fromY;
         float length = (float) Math.sqrt(dx * dx + dy * dy);
-        float t = length == 0 ? 0 : Math.min(0.5f, distance / length);
-        return new float[] {fromX + dx * t, fromY + dy * t};
+        return length == 0 ? 0 : Math.min(0.5f, distance / length);
     }
 }
