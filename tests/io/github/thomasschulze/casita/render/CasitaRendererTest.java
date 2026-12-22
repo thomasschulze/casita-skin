@@ -902,7 +902,7 @@ public final class CasitaRendererTest {
         static TurnedExtent of(Pose pose) {
             CasitaStyle style = CasitaStyle.of(BODY);
             TurnedExtent extent = new TurnedExtent(style.bodyColorAt(pose.sleepiness()));
-            // A pixel sprite has no outline to measure; PixelSpriteTest keeps it inside its smooth house.
+            // Pixel Casita has no outline to measure; PixelCasitaTest keeps it inside its smooth house.
             new CasitaRenderer().draw(extent, pose.toBuilder().pixelation(0).build(), style, 0, 0, 1);
             assert extent.houseDrawn : "the house is known by its color";
             return extent;

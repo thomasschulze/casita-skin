@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-/** The house drawn as a pixel sprite: whole cells on a grid in the body, a dithered ramp of tones, a darker edge and its face in pixels. */
-public final class PixelSpriteTest {
+/** Pixel Casita, the house drawn as a pixel sprite: whole cells on a grid in the body, a dithered ramp of tones, a darker edge and its face in pixels. */
+public final class PixelCasitaTest {
     private static final int BODY = 0xFF2A7FD4;
     private static final int WHITE = CasitaStyle.FEATURE_COLOR;
     /** How many cells across the house the coarsest step has, and how wide they are. */
@@ -34,7 +34,7 @@ public final class PixelSpriteTest {
         fadesInOverTheSmoothHouseThenAlone();
         everyFrameOfPixelStaysOnItsSmoothHouse();
         withoutSoftLightTheSpriteIsLitFromTheTopRight();
-        System.out.println("PixelSpriteTest passed");
+        System.out.println("PixelCasitaTest passed");
     }
 
     /** A rectangle the sprite filled, in body lengths. */
@@ -103,10 +103,10 @@ public final class PixelSpriteTest {
 
     /** The cells grow in three steps, each held, from 64 across the house to 32. */
     static void stepsGetCoarserAndHold() {
-        assert PixelSprite.cellsAcross(0) == 0 : "a smooth house has no cells";
+        assert PixelCasita.cellsAcross(0) == 0 : "a smooth house has no cells";
         List<Integer> steps = new ArrayList<>();
         for (int i = 1; i <= 100; i++) {
-            int across = PixelSprite.cellsAcross(i / 100f);
+            int across = PixelCasita.cellsAcross(i / 100f);
             if (steps.isEmpty() || steps.get(steps.size() - 1) != across) steps.add(across);
         }
         assert steps.toString().equals("[64, 48, 32]") : steps;
@@ -233,7 +233,7 @@ public final class PixelSpriteTest {
     /** At every step the "O" is a ring of white cells around cells of the body. */
     static void theRoundMouthIsARingAtEveryStep() {
         for (float pixelation : new float[] {0.4f, 0.7f, 1}) {
-            float cell = 1f / PixelSprite.cellsAcross(pixelation);
+            float cell = 1f / PixelCasita.cellsAcross(pixelation);
             Fills fills = draw(pixel(pixelation).toBuilder().mouth(MouthShape.ROUND).mouthOpenness(1).build());
             float y = CasitaGeometry.MOUTH_Y + 0.075f, r = 0.085f;
             assert fills.at(cell / 2, y, cell) != WHITE && fills.at(-cell / 2, y, cell) != WHITE : "open in the middle at " + pixelation;
@@ -261,7 +261,7 @@ public final class PixelSpriteTest {
      */
     static void theFaceHasNoNubs() {
         for (float pixelation : new float[] {0.4f, 0.7f, 1}) {
-            float cell = 1f / PixelSprite.cellsAcross(pixelation);
+            float cell = 1f / PixelCasita.cellsAcross(pixelation);
             for (float look = -1; look <= 1; look += 0.25f) {
                 for (float eyes = 1; eyes <= 1.3f; eyes += 0.1f) {
                     Pose pose = pixel(pixelation).toBuilder().look(look, 0.5f * look).eyeSize(eyes).mouth(MouthShape.ROUND).mouthOpenness(1).build();
@@ -346,7 +346,7 @@ public final class PixelSpriteTest {
         int sprites = 0;
         for (ShowFrame frame : new ActStage(Act.PIXEL, new Random(4), 16).actFrames()) {
             Pose pose = frame.pose();
-            int across = PixelSprite.cellsAcross(pose.pixelation());
+            int across = PixelCasita.cellsAcross(pose.pixelation());
             if (across == 0) continue;
             sprites++;
             float half = 0.5f / across;
@@ -370,7 +370,7 @@ public final class PixelSpriteTest {
         assert sprites > 200 : "a sprite for most of the act: " + sprites;
     }
 
-    private static boolean opaque(Pose pose) { return PixelSprite.opacity(pose.pixelation()) >= 1; }
+    private static boolean opaque(Pose pose) { return PixelCasita.opacity(pose.pixelation()) >= 1; }
 
     private static String hex(int argb) { return CasitaRendererTest.Recorder.hex(argb); }
 

@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * The disguise as a pixel sprite, shaded as the house's pixel sprite is: its parts are sampled into a {@link PixelGrid}
+ * The disguise as a pixel sprite, shaded as pixel Casita is: its parts are sampled into a {@link PixelGrid}
  * that lies in the body, each by its number, and each cell then takes a tone of its part's material on a
  * {@link PixelRamp}, by how far the cell lies toward the light across its part, dithered between tones, a tone up
  * inside the edge that faces the light, and a dark edge one cell wide where a part meets the face or a part behind it.

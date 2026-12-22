@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * A grid of square cells that drawing is sampled into, for the pixel sprite: whatever covers a cell's middle colors
+ * A grid of square cells that drawing is sampled into, for pixel Casita and the disguise: whatever covers a cell's middle colors
  * the whole cell, translucent paint blending over what is there. It moves, turns and scales as any canvas does. A
  * sprite has no blends, so each is drawn in the color half way along it, a glow as a disc of half its reach; and what
  * is thinner than a cell is drawn a cell thick, so no line of the face breaks up or vanishes. A disc, an oval, a wedge

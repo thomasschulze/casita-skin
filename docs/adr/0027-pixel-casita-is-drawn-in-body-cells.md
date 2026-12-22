@@ -1,6 +1,6 @@
-# The pixel sprite is drawn in cells of the body
+# Pixel Casita is drawn in cells of the body
 
-The Pixel act turns Casita into a pixelated version of itself, gaping and looking around confused, and back. The owner
+The Pixel act turns Casita into pixel Casita, a pixel sprite of itself, gaping and looking around confused, and back. The owner
 chose a sprite as in an old video game over a mosaic of the smooth drawing, shaded as in a study of pixel-art shading
 they showed: a ramp of tones from a pale
 highlight to a deep, purple shade, dithered between, with a dark outline; and pixels no coarser than 32 across the
@@ -43,7 +43,7 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
 - Each step is a visible jump, on purpose; the cells never shimmer as the house breathes or sways, because they move
   with it.
 - The tests that measure the house by its outline (`CasitaRendererTest.TurnedExtent`) measure the pose drawn smooth;
-  `PixelSpriteTest` keeps the sprite on its smooth house.
+  `PixelCasitaTest` keeps the sprite on its smooth house.
 
 ## Considered options
 

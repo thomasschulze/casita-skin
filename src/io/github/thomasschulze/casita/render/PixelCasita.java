@@ -6,7 +6,7 @@ import io.github.thomasschulze.casita.animation.Pose;
 import java.util.Map;
 
 /**
- * The house as a pixel sprite, as in an old video game: square cells on a grid that lies in the body, so it leans,
+ * Pixel Casita, the house as a pixel sprite, as in an old video game: square cells on a grid that lies in the body, so it leans,
  * bends, squashes and stretches with it, and a cell belongs to the house if its middle lies inside the house's outline.
  * It is shaded as pixel art is: a ramp of five tones of the house's color from a pale highlight toward the light to a
  * deep shade away from it, the highlights shifted warm and the shades toward indigo, a checkerboard dither where one
@@ -14,7 +14,7 @@ import java.util.Map;
  * round. The face is drawn in cells too, through a {@link PixelGrid}. The grid's columns lie on the middle and the walls
  * and its rows on the floor, so the sprite stands where the house stood. Reused from frame to frame on the main thread.
  */
-final class PixelSprite {
+final class PixelCasita {
     /** How many cells across the house each step of pixelation has, from the first step to the coarsest. */
     private static final int[] CELLS_ACROSS = {64, 48, 32};
     /** How squarely the edge must face the light for the cells inside it to take the next tone up. */

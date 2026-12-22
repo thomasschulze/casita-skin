@@ -39,6 +39,11 @@ VGA adventure games, so he is pixel art, drawn with the scene:
   into it he is. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but Pixelguy.
 - `PixelguyFrames` holds the generated frames; `PixelguySprite` reads them once, picks a move's frame and paints it;
   `PixelguyRenderer` places it on the floor line. `PixelRuns` fills the cells in runs, as it does the disguise's.
+- Pixelguy is the one pixel sprite whose cells are authored ahead. Pixel Casita and the disguise ride the house's bend
+  and its live face, so their cells are sampled from their shapes each frame (ADR 0027, ADR 0028); Pixelguy never
+  bends with the house, so nothing in him needs sampling at run time.
+- The scene's light tints him but does not turn his shading: facing right he is lit from the top right, facing left
+  from the top left, so at times his highlights face away from the sun or the moon that lights the house.
 - A pose or a stamp changes in `tools/pixelguy/`, and the tool is run again; nobody edits `PixelguyFrames.java`.
 - `PixelguyTest` holds the boxes, the floor row, the palette's size, the few lone cells, the floor line, the size, the
   whole cells, the mirror image, the lift, the frames by move, the wave's hand at the eye with sky between, the face
@@ -63,4 +68,12 @@ VGA adventure games, so he is pixel art, drawn with the scene:
 - **The frames in a file beside the code.** Not taken: `src/` uses `java.util` alone and loads no files.
 - **A prop of the pose, as the skateboard is.** Not taken: props stay inside the figure's room, which the tests hold,
   and Pixelguy runs off the screen.
-- **A grid in the body, as the pixel sprite's (ADR 0027).** Not taken: Pixelguy does not lean or bend with the house.
+- **A grid in the body, as pixel Casita's (ADR 0027).** Not taken: Pixelguy does not lean or bend with the house.
+- **The cells of the other pixel sprites**, 32 to 64 across the house for pixel Casita, 48 for the disguise. Not
+  taken: standing, he would be 11 to 21 rows tall, too few for realistic proportions, a face or a cartwheel. His cells
+  are a quarter to an eighth of theirs, which pixel artists avoid within one picture, but he never shares the screen
+  with another pixel sprite.
+- **Tones and edge from `PixelRamp`**, five tones toward indigo and cream, a checkerboard dither between them and an
+  edge mixed 78 % toward `#180A2C`, as on pixel Casita and the disguise. Not taken: at about 2 px a cell on a
+  1280x800 screen the checkerboard blurs into a flat middle tone, and an indigo edge would outline the white hoodie in
+  purple.
