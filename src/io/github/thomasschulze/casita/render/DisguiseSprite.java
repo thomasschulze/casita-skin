@@ -7,7 +7,7 @@ package io.github.thomasschulze.casita.render;
  * {@link PixelRamp}, by how far the cell lies toward the light across its part, dithered between tones, a tone up
  * inside the edge that faces the light, and a dark edge one cell wide where a part meets the face or a part behind it.
  * The lenses instead mirror a landscape in bands down them, the sky, the horizon and the ground, and the glints are
- * the brightest tone of the part they lie on, or the bulb's white on a lens. Reused from frame to frame on the main
+ * the brightest tone of the part they lie on, or the bulb's white on a lens. The cells are filled in {@link PixelRuns}. Reused from frame to frame on the main
  * thread.
  */
 final class DisguiseSprite {
@@ -77,7 +77,7 @@ final class DisguiseSprite {
         for (int row = 0; row < ROWS; row++) {
             for (int column = 0; column < COLUMNS; column++) colors[row * COLUMNS + column] = colorOf(row, column, stepX, stepY);
         }
-        fillRuns(painter);
+        PixelRuns.fill(painter, colors, COLUMNS, ROWS, LEFT, TOP, CELL);
     }
 
     /** Reads each cell's part off the grid, and finds each part's extent. */
@@ -143,32 +143,4 @@ final class DisguiseSprite {
     private int layerAt(int row, int column) { return onGrid(row, column) ? LAYER[part[row * COLUMNS + column]] : 0; }
 
     private static boolean onGrid(int row, int column) { return row >= 0 && row < ROWS && column >= 0 && column < COLUMNS; }
-
-    /**
-     * Fills the cells in runs of one color along each row. A run reaches a quarter cell under the next run in its row
-     * and under the row below where the disguise goes on there, both drawn after it, so no seam shows the face between
-     * cells. Where the cell below the next run is bare, the reach under the next run is a strip of its own, one row high,
-     * so no corner of the run lies on the face.
-     */
-    private void fillRuns(Painter painter) {
-        for (int row = 0; row < ROWS; row++) {
-            for (int column = 0, end; column < COLUMNS; column = end) {
-                int color = colors[row * COLUMNS + column];
-                boolean goesOn = goesOnBelow(row, column);
-                end = column + 1;
-                while (end < COLUMNS && colors[row * COLUMNS + end] == color && goesOnBelow(row, end) == goesOn) end++;
-                if (color == 0) continue;
-                float right = end < COLUMNS && colors[row * COLUMNS + end] != 0 ? PixelGrid.RUN_OVERLAP : 0, down = goesOn ? PixelGrid.RUN_OVERLAP : 0;
-                float y = TOP + row * CELL, x = LEFT + end * CELL;
-                if (right > 0 && down > 0 && !goesOnBelow(row, end)) {
-                    painter.fillRoundRect(LEFT + column * CELL, y, x, y + (1 + down) * CELL, 0, color);
-                    painter.fillRoundRect(x - right * CELL, y, x + right * CELL, y + CELL, 0, color);
-                } else {
-                    painter.fillRoundRect(LEFT + column * CELL, y, x + right * CELL, y + (1 + down) * CELL, 0, color);
-                }
-            }
-        }
-    }
-
-    private boolean goesOnBelow(int row, int column) { return row + 1 < ROWS && colors[(row + 1) * COLUMNS + column] != 0; }
 }
