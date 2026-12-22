@@ -67,7 +67,10 @@ join the classpath with `;` in quotes, using `C:/...` paths.
 - **Terms come from `GLOSSARY.md`.** Read it before naming a class, a setting or a behaviour, or writing a text, and
   avoid the words it lists under _Avoid_. Older code still says "rest" for a pause.
 - **Docs describe behaviour in numbers.** The spec pages and the manifest state durations, defaults and the list of
-  weathers. Update them with every behaviour change, then have the `docs-sync-reviewer` agent check them.
+  weathers. Update them with every behaviour change, and with them its row in `docs/animation.md`, its entry in
+  `GLOSSARY.md`, the class's row in the Structure table of `docs/development.md` and every ADR that states it. Then
+  have the `docs-sync-reviewer` agent check them; it reads only README.md, the spec pages, `docs/development.md` and
+  the manifest.
 - **The `Act` enum is the one list of acts.** The manifest's switches and the acts table in `docs/screensaver.md` follow it,
   which `tools/test_casita_manifest.py` checks, and no other text lists them all (ADR 0023).
 - **README.md stays short.** Details and numbers go to the page in `docs/` that covers them, and the README links there.
