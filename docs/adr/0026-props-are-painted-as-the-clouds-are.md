@@ -11,7 +11,8 @@ by side, that and four other looks were turned down (see the options below); wha
 the sky's clouds are painted. The sky is what the props stand in front of, so painted alike they belong to the scene
 without matching Casita's flat body, which stays as it is.
 
-**The rule.** Every part of a solid prop is painted as a cloud's lobe is (`CloudLobe.fill` and `gleam`):
+**The rule.** Every part of a solid prop is painted as a cloud's lobe is (`CloudLobe.fill` and `gleam`), but for the
+trousers and socks, which keep their shading across the limb:
 
 - **One soft outline**, rounded, with no rim, ink, hard highlight or material detail on it.
 - **One two-color blend along the light**: fully lit up to 0.65 of the way toward the light from the part's middle,
@@ -34,14 +35,15 @@ What it means for each prop:
   the cap's threads and the filament's wires and coils are gone. It still lights the roof.
 - **The steam** is no longer inked (ADR 0025): each burst is a small cloud billow of three puffs, painted as the sky's
   are, lit nearly white in any light (its lit side 85 % of the way to white, its shade 60 %), with a gleam. A burst
-  grows from 0.045 to 0.08 house widths, tips gently as it curls, and fades as it dissolves.
+  grows from 0.045 to 0.08 house widths to either side of its middle, tips gently as it curls, and fades as it dissolves.
 
 **What stays inked.** The comic signs keep ADR 0025's white and black ink: the "z" and the thought bubbles, whose
 large one is now a round bubble, not a cloud of seven bumps, so it swells into the round glass of the bulb. The hearts
 join them, red inked in black. The music notes, the tear, the sweat, the glints and the sound waves stay as they are.
 
 **Squash.** The board and the shoes squash a little where they land or step, keeping their area (ADR 0003), so they
-give under the house as a character's props do, not as furniture.
+give under the house as a character's props do, not as furniture: the board by 4 % as the house hops on, 5 % as it
+lands the Kickflip and 6 % the Ollie; a Moonwalk shoe by up to 6 % as its heel comes down.
 
 This replaces, from ADR 0024, the "drawn as solids" list of parts and the bulb's bloom, rays and window; it keeps the
 one light for all, the flat colors when soft light is off, the board's one projection, the kept outlines and the grey
@@ -50,10 +52,10 @@ rims. It takes the steam out of ADR 0025's inked accents and adds the hearts to 
 ## Consequences
 
 - A frame with the board draws fewer fills, four parts instead of eleven, and a frame with the lit bulb one soft halo
-  instead of a halo, a bloom and seven rays. `CasitaStyle` loses the board's ply, graphic, core, mark and metal sheen colors,
-  the shoe's shine and the bulb's window, thread and coil colors.
+  instead of a halo, a bloom and seven rays. `CasitaStyle` loses the board's ply, grip sheen, graphic, truck shine, wheel core
+  and wheel mark colors, the shoe's shine and the bulb cap's shine, and gains the steam's near white.
 - The steam takes the light again: `SteamPlume` is handed the `PropLight`. Its billow's outline is kept as the sky's
-  lobes are, so the steam adds no outline per frame. `InkedShape.cloud` is no longer used by the props.
+  lobes are, so the steam adds no outline per frame. `InkedShape.cloud` is gone.
 - The large bubble and the bulb's glass are both round and white, so the bubble turns into the bulb without a seam.
   The glass is fully seen before the bubble's white starts to clear, so no sky shows through between them.
 - `Skateboard` and `Foot` carry a squash, set by the acts at a landing or a step and read off the clock as all motion
