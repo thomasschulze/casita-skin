@@ -19,22 +19,56 @@ final class BoardView {
     static final float DRAWN = 400;
 
     /** The deck: half its length, where its nose and tail start to curve up and how far they do, its thickness and its width. */
-    static final float HALF_LENGTH = 0.58f, KICK_FROM = 0.4f, KICK = 0.08f, THICKNESS = 0.049f, WIDTH = 0.18f;
+    static final float HALF_LENGTH = 0.58f, KICK_FROM = 0.4f, KICK = 0.08f, THICKNESS = 0.03f, WIDTH = 0.18f;
     /** The deck's edges: half way down the kick its sides start to round off into the nose. */
     private static final float ROUND_FROM = HALF_LENGTH - WIDTH / 2;
     /** Where along one half of the deck the points of its outline lie, from the middle out: along the flat, the kick, round the nose. */
     private static final float[] ALONG = {0.3f, 0.4f, 0.46f, ROUND_FROM + 0.02f, ROUND_FROM + 0.05f, ROUND_FROM + 0.075f, HALF_LENGTH - 0.003f, HALF_LENGTH};
     /** The deck's bottom and top. */
-    private static final float BOTTOM = -THICKNESS / 2, TOP = THICKNESS / 2;
+    static final float BOTTOM = -THICKNESS / 2, TOP = THICKNESS / 2;
+    /** The maple plies the deck is pressed from, each as thick. */
+    static final int PLIES = 7;
 
     /** The cosine and sine of the turn as the viewer sees it: at a cosine of 0 the deck stands on its edge, below a sine of 0 its top shows. */
     final float cos, sin;
     /** The whole deck, then the side that shows, drawn over it. */
     final Outline deck, face;
-    /** How far a truck reaches to either side of its middle along the board, and how far its corners are rounded, in house widths. */
-    static final float TRUCK_HALF = 0.06f, TRUCK_ROUND = 0.02f;
-    /** A truck, from the deck down to its axle in one rounded block, and a wheel around its own middle, its rim as wide as it shows. */
-    final Outline truck, wheel;
+    /**
+     * The darker plies, every other one from the second up, each a band along the deck's near edge, the side of it that
+     * shows, drawn over the maple deck; the outer plies and those between are the deck's own maple.
+     */
+    final Outline[] darkPlies = new Outline[PLIES / 2];
+    /**
+     * A truck, in house widths: how thick its plate is below the deck, how far along the plate's middle lies inward from
+     * the axle and how far it reaches to either side, how far in the kingpin sits, how tall its bushing is, and how far down
+     * the bushing the hanger's pivot starts.
+     */
+    private static final float PLATE = 0.008f, PLATE_IN = 0.02f, PLATE_HALF = 0.056f, KINGPIN_IN = 0.052f, BUSHING = 0.022f, PIVOT = 0.015f;
+    /**
+     * A truck's parts, from the deck down, drawn with the middle of the board toward larger x: the plate screwed to the
+     * deck, the urethane bushing on the kingpin below it, inward of the axle, the hanger that runs from its pivot round
+     * the bushing down and out to the axle, and the axle through both wheels.
+     */
+    final Part plate, bushing, hanger, axle;
+    /**
+     * A wheel around its own middle, its rim as wide as it shows; and on its outer face, each round its middle and as flat
+     * as that face shows: the face, the bearing set in it, the hex nut on the axle and the nut's top.
+     */
+    final Outline wheel, rim, bearing, nut, nutTop;
+
+    /** A part's outline, drawn, and where it lies: its middle and how far it reaches from there to either side, drawn. */
+    static final class Part {
+        final Outline outline;
+        final float x, y, halfX, halfY;
+
+        private Part(Outline outline, float x, float y, float halfX, float halfY) {
+            this.outline = outline;
+            this.x = x;
+            this.y = y;
+            this.halfX = halfX;
+            this.halfY = halfY;
+        }
+    }
 
     /** The board turned {@code degrees} about its long axis, 0 on its wheels. */
     BoardView(int degrees) {
@@ -42,11 +76,21 @@ final class BoardView {
         cos = (float) Math.cos(turn);
         sin = (float) Math.sin(turn);
         boolean top = showsTop();
-        deck = slab(BOTTOM, TOP);
-        face = top ? slab(TOP, TOP) : slab(BOTTOM, BOTTOM);
-        float drop = SkateboardRenderer.AXLE;
-        truck = around(TRUCK_ROUND, box(TRUCK_HALF, 0.036f, BOTTOM, BOTTOM), box(0.022f, SkateboardRenderer.WHEEL_SPREAD - 0.004f, drop - 0.016f, drop + 0.012f));
+        deck = slab(BOTTOM, TOP, false);
+        face = top ? slab(TOP, TOP, false) : slab(BOTTOM, BOTTOM, false);
+        float ply = THICKNESS / PLIES;
+        for (int i = 0; i < darkPlies.length; i++) darkPlies[i] = slab(BOTTOM + (2 * i + 1) * ply, BOTTOM + (2 * i + 2) * ply, true);
+        float drop = SkateboardRenderer.AXLE, under = BOTTOM - PLATE, spread = SkateboardRenderer.WHEEL_SPREAD;
+        plate = around(0.006f, box(PLATE_IN, PLATE_HALF, 0.03f, under, BOTTOM));
+        bushing = around(0.008f, box(KINGPIN_IN, 0.011f, 0.012f, under - BUSHING, under));
+        hanger = around(0.008f, box(KINGPIN_IN, 0.013f, 0.016f, under - PIVOT, under - PIVOT), box(0, 0.012f, spread - 0.006f, drop - 0.011f, drop + 0.008f));
+        axle = around(0.005f, box(0, 0.006f, spread + SkateboardRenderer.WHEEL_WIDTH / 2 + 0.004f, drop - 0.006f, drop + 0.006f));
         wheel = wheel();
+        float r = SkateboardRenderer.WHEEL_RADIUS;
+        rim = disc(r);
+        bearing = disc(SkateboardRenderer.BEARING * r);
+        nut = hexagon(SkateboardRenderer.NUT * r);
+        nutTop = hexagon(SkateboardRenderer.NUT_TOP * r);
     }
 
     /** Whether the deck's top faces the viewer, and not its bottom. */
@@ -55,17 +99,23 @@ final class BoardView {
     /** How far below the middle of the deck a point lies on the screen, {@code up} from it and {@code across} away from the viewer, drawn. */
     float down(float up, float across) { return -(up * cos - across * sin) * DRAWN; }
 
-    /** The part of the deck between two heights in it, as it shows: its outline swept from one to the other. */
-    private Outline slab(float from, float to) {
+    /**
+     * The part of the deck between two heights in it, as it shows: its outline swept from one to the other; or, at its
+     * {@code edge}, only the band along the side nearer the viewer.
+     */
+    private Outline slab(float from, float to, boolean edge) {
         int half = ALONG.length;
         float[] points = new float[8 * half];
         float above = Math.max(from * cos, to * cos), below = Math.min(from * cos, to * cos);
+        // The face that shows covers the slab's far side; its edge shows beyond it: below while the face lies above the rest of the deck on the screen.
+        float faceAbove = showsTop() == cos > 0 ? 1 : -1;
         for (int i = 0; i < 2 * half; i++) {
             float x = i < half ? -ALONG[half - 1 - i] : ALONG[i - half];
             float kick = Math.max(0, (Math.abs(x) - KICK_FROM) / (HALF_LENGTH - KICK_FROM)), round = Math.max(0, (Math.abs(x) - ROUND_FROM) / (HALF_LENGTH - ROUND_FROM));
-            float middle = KICK * kick * kick * cos, reach = WIDTH / 2 * (float) Math.sqrt(Math.max(0, 1 - round * round)) * Math.abs(sin);
-            set(points, i, x, -(middle + above + reach));
-            set(points, 4 * half - 1 - i, x, -(middle + below - reach));
+            float middle = KICK * kick * kick * cos, halfWidth = WIDTH / 2 * (float) Math.sqrt(Math.max(0, 1 - round * round));
+            float reach = halfWidth * Math.abs(sin), near = -faceAbove * reach;
+            set(points, i, x, -(middle + above + (edge ? near : reach)));
+            set(points, 4 * half - 1 - i, x, -(middle + below + (edge ? near : -reach)));
         }
         return Outline.smoothPolygon(points);
     }
@@ -73,20 +123,45 @@ final class BoardView {
     /** A wheel, a short cylinder across the board, its rim swept from its far side to its near one. */
     private Outline wheel() {
         int count = 14;
-        float[] points = new float[2 * count];
-        float half = SkateboardRenderer.WHEEL_WIDTH / 2 * Math.abs(sin), radius = SkateboardRenderer.WHEEL_RADIUS / (float) Math.cos(Math.PI / count);
-        for (int i = 0; i < count; i++) {
-            double angle = 2 * Math.PI * (i + 0.5) / count;
-            float y = radius * (float) Math.sin(angle) * Math.abs(cos);
-            set(points, i, radius * (float) Math.cos(angle), i < count / 2 ? y + half : y - half);
-        }
+        float[] points = ring(count, SkateboardRenderer.WHEEL_RADIUS / (float) Math.cos(Math.PI / count), 0.5);
+        float half = SkateboardRenderer.WHEEL_WIDTH / 2 * Math.abs(sin) * DRAWN;
+        for (int i = 0; i < count; i++) points[2 * i + 1] += i < count / 2 ? half : -half;
         return Outline.smoothPolygon(points);
     }
 
-    /** Where the corners of a box show, as x, y pairs: {@code halfAlong} to either side, {@code halfAcross} nearer and farther, between two heights. */
-    private float[] box(float halfAlong, float halfAcross, float from, float to) {
+    /** A round face of {@code radius} on a wheel, as flat as the wheel's face shows. */
+    private Outline disc(float radius) {
+        int count = 12;
+        return Outline.smoothPolygon(ring(count, radius / (float) Math.cos(Math.PI / count), 0.5));
+    }
+
+    /** A hexagon of {@code radius} to its corners on a wheel's face, a flat side up, as flat as the face shows; its corners a little rounded. */
+    private Outline hexagon(float radius) {
+        float[] cuts = new float[6];
+        Arrays.fill(cuts, 0.12f * radius * DRAWN);
+        return Outline.roundedPolygon(ring(6, radius, 0), cuts);
+    }
+
+    /**
+     * {@code count} points round a wheel's middle at {@code radius}, the first {@code phase} of a step past the right, as
+     * flat as the wheel's face shows, drawn.
+     */
+    private float[] ring(int count, float radius, double phase) {
+        float[] points = new float[2 * count];
+        for (int i = 0; i < count; i++) {
+            double angle = 2 * Math.PI * (i + phase) / count;
+            set(points, i, radius * (float) Math.cos(angle), radius * (float) Math.sin(angle) * Math.abs(cos));
+        }
+        return points;
+    }
+
+    /**
+     * Where the corners of a box show, as x, y pairs: {@code halfAlong} to either side of {@code along}, {@code halfAcross}
+     * nearer and farther, between two heights.
+     */
+    private float[] box(float along, float halfAlong, float halfAcross, float from, float to) {
         float above = Math.max(from * cos, to * cos) + halfAcross * Math.abs(sin), below = Math.min(from * cos, to * cos) - halfAcross * Math.abs(sin);
-        return new float[] {-halfAlong, -above, halfAlong, -above, halfAlong, -below, -halfAlong, -below};
+        return new float[] {along - halfAlong, -above, along + halfAlong, -above, along + halfAlong, -below, along - halfAlong, -below};
     }
 
     private static void set(float[] points, int i, float x, float y) {
@@ -94,8 +169,8 @@ final class BoardView {
         points[2 * i + 1] = y * DRAWN;
     }
 
-    /** The tightest shape around {@code boxes}, its corners rounded from {@code cut} away. */
-    private static Outline around(float cut, float[]... boxes) {
+    /** The tightest shape around {@code boxes}, its corners rounded from {@code cut} away, and where it lies. */
+    private static Part around(float cut, float[]... boxes) {
         List<float[]> corners = new ArrayList<>();
         for (float[] box : boxes) for (int i = 0; i < box.length; i += 2) corners.add(new float[] {box[i], box[i + 1]});
         float[] first = corners.get(0);
@@ -114,9 +189,16 @@ final class BoardView {
             if (distance(at, first) < 1e-5f) break;
         }
         float[] points = new float[2 * hull.size()], cuts = new float[hull.size()];
-        for (int i = 0; i < cuts.length; i++) set(points, i, hull.get(i)[0], hull.get(i)[1]);
+        float left = Float.MAX_VALUE, right = -Float.MAX_VALUE, top = Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
+        for (int i = 0; i < cuts.length; i++) {
+            set(points, i, hull.get(i)[0], hull.get(i)[1]);
+            left = Math.min(left, points[2 * i]);
+            right = Math.max(right, points[2 * i]);
+            top = Math.min(top, points[2 * i + 1]);
+            bottom = Math.max(bottom, points[2 * i + 1]);
+        }
         Arrays.fill(cuts, cut * DRAWN);
-        return Outline.roundedPolygon(points, cuts);
+        return new Part(Outline.roundedPolygon(points, cuts), (left + right) / 2, (top + bottom) / 2, (right - left) / 2, (bottom - top) / 2);
     }
 
     private static float distance(float[] a, float[] b) { return (float) Math.hypot(a[0] - b[0], a[1] - b[1]); }

@@ -8,8 +8,10 @@ import java.util.Map;
 
 /**
  * Draws the skateboard from the side and a little from above, in the scene's light, each part painted as a cloud's lobe
- * is ({@link CloudLobe#fillPart}): the maple deck and the side of it that shows, dark grip tape on top and orange below,
- * a rounded truck at either end and four wheels, each with a gleam and a faint soft mark that shows it turn as it rolls.
+ * is ({@link CloudLobe#fillPart}): the deck pressed from seven maple plies, which show on its edge, and the side of it
+ * that shows, dark grip tape on top with the trucks' bolts and orange below; at either end a truck of a plate, a yellow
+ * bushing, a hanger and an axle; and four wheels, their treads in the shade and the near ones' faces lit, each face with
+ * its bearing, the hex nut and the axle's tip in the middle, a gleam and a faint soft mark that shows it turn as it rolls.
  * As it turns about its long axis in a kickflip it shows each side in turn ({@link BoardView}). The house on it throws a
  * soft shadow on the deck, which fades as the house lifts off. Main thread only.
  */
@@ -28,9 +30,23 @@ final class SkateboardRenderer {
     /** How strong the gleam on a wheel is. */
     private static final float GLEAM = 0.45f;
     /** A wheel's mark: its radius and how far out it sits, as shares of the wheel's, and how strong it is. */
-    private static final float MARK = 0.3f, MARK_OUT = 0.45f, MARK_STRENGTH = 0.35f;
+    private static final float MARK = 0.2f, MARK_OUT = 0.68f, MARK_STRENGTH = 0.35f;
+    /**
+     * What sits in the middle of a wheel's outer face, as shares of the wheel's radius: the bearing, the hex nut on the axle
+     * to its corners, the nut's top face, and the axle's tip; and how far the nut's top lies toward the light, so the nut
+     * shows its bevel.
+     */
+    static final float BEARING = 0.44f, NUT = 0.3f, NUT_TOP = 0.2f, TIP = 0.09f, NUT_TOWARD = 0.05f;
+    /** How deep the shade on the wheels' tread goes (see {@link PropLight#shade(int, float)}), below the faces' shade. */
+    static final float TREAD_SHADE = 0.75f;
+    /** How far toward the deep shadow the lit side of a near wheel's tread goes, and of a far wheel's. */
+    private static final float NEAR_TREAD = 0.3f, FAR_TREAD = 0.55f;
+    /** From how far the wheels' faces show, as the cosine of the board's turn, the near wheels stand fully apart from the far ones. */
+    private static final float FACE_FULL = 0.3f;
     /** How far the mark's color goes toward the wheel's shade (see {@link PropLight#shade(int, float)}). */
     static final float MARK_DEPTH = 0.5f;
+    /** The bolts that hold a truck: their heads' radius, and how far from the middle of the truck they sit along the board and across it, in house widths. */
+    static final float BOLT = 0.0075f, BOLT_ALONG = 0.022f, BOLT_ACROSS = 0.02f;
     /** Below this share of its full width a side of the deck is too thin to see. */
     private static final float THINNEST = 0.015f;
 
@@ -71,19 +87,45 @@ final class SkateboardRenderer {
         return view;
     }
 
-    /** The deck, lit along its length, and over it its grip tape or its bottom, whichever shows. */
+    /** The deck, lit along its length, its darker plies on its edge, and over them its grip tape and bolts or its bottom, whichever shows. */
     private static void drawDeck(Painter painter, BoardView view, PropLight light, float seen) {
         float along = 0.6f * BoardView.HALF_LENGTH * BoardView.DRAWN, thick = BoardView.THICKNESS * BoardView.DRAWN;
-        fill(painter, view.deck, 0, along, thick, light, CasitaStyle.BOARD_EDGE, seen);
+        fill(painter, view.deck, 0, 0, along, thick, light, CasitaStyle.BOARD_EDGE, seen);
+        for (Outline ply : view.darkPlies) fill(painter, ply, 0, 0, along, thick, light, CasitaStyle.BOARD_PLY, seen);
         if (Math.abs(view.sin) < THINNEST) return;
         float across = thick + BoardView.WIDTH / 2 * Math.abs(view.sin) * BoardView.DRAWN;
-        fill(painter, view.face, 0, along, across, light, view.showsTop() ? CasitaStyle.BOARD_GRIP : CasitaStyle.BOARD_BOTTOM, seen);
+        fill(painter, view.face, 0, 0, along, across, light, view.showsTop() ? CasitaStyle.BOARD_GRIP : CasitaStyle.BOARD_BOTTOM, seen);
+        if (view.showsTop()) drawBolts(painter, view, light, seen);
     }
 
-    /** Paints {@code part} in {@code material} as a lobe is, round {@code y} below the deck's middle, reaching {@code halfX} and {@code halfY} from there. */
-    private static void fill(Painter painter, Outline part, float y, float halfX, float halfY, PropLight light, int material, float seen) {
-        CloudLobe.fillPart(painter, part, 0, y, halfX, halfY, light.towardX(), light.towardY(),
-                Colors.fade(light.lit(material), seen), Colors.fade(light.shade(material), seen));
+    /** Four bolt heads on the grip over each truck, domed: in the shade, with a lit cap toward the light. */
+    private static void drawBolts(Painter painter, BoardView view, PropLight light, float seen) {
+        float rx = BOLT * BoardView.DRAWN, ry = rx * Math.abs(view.sin), capX = 0.25f * rx * light.towardX(), capY = 0.25f * ry * light.towardY();
+        int shade = Colors.fade(light.shade(CasitaStyle.BOARD_BOLT), seen), lit = Colors.fade(light.lit(CasitaStyle.BOARD_BOLT), seen);
+        for (int end = -1; end <= 1; end += 2) {
+            for (int along = -1; along <= 1; along += 2) {
+                for (int across = -1; across <= 1; across += 2) {
+                    float x = (end * WHEEL_X + along * BOLT_ALONG) * BoardView.DRAWN, y = view.down(BoardView.TOP, across * BOLT_ACROSS);
+                    painter.fillOval(x - rx, y - ry, x + rx, y + ry, shade);
+                    painter.fillOval(x + capX - 0.6f * rx, y + capY - 0.6f * ry, x + capX + 0.6f * rx, y + capY + 0.6f * ry, lit);
+                }
+            }
+        }
+    }
+
+    /** Paints {@code part}, drawn where it lies, in {@code material} as a lobe is round {@code x}, {@code y}, reaching {@code halfX} and {@code halfY} from there. */
+    private static void fill(Painter painter, Outline part, float x, float y, float halfX, float halfY, PropLight light, int material, float seen) {
+        fill(painter, part, x, y, halfX, halfY, light, light.lit(material), light.shade(material), seen);
+    }
+
+    /** Paints {@code part} as a lobe is, from {@code lit} toward the light to {@code shade} away from it. */
+    private static void fill(Painter painter, Outline part, float x, float y, float halfX, float halfY, PropLight light, int lit, int shade, float seen) {
+        CloudLobe.fillPart(painter, part, x, y, halfX, halfY, light.towardX(), light.towardY(), Colors.fade(lit, seen), Colors.fade(shade, seen));
+    }
+
+    /** Paints a truck's {@code part} in {@code material} as a lobe is, where it lies. */
+    private static void fill(Painter painter, BoardView.Part part, PropLight light, int material, float seen) {
+        fill(painter, part.outline, part.x, part.y, part.halfX, part.halfY, light, material, seen);
     }
 
     /** The house's shadow on the deck, where the house stands on it or hovers over it. */
@@ -99,37 +141,77 @@ final class SkateboardRenderer {
         painter.restore();
     }
 
-    /** The trucks and the wheels, the farther ones first. */
+    /**
+     * The trucks and the wheels, the farther ones first: at each end the far wheel, the truck, its kingpin turned toward
+     * the middle of the board, and the near wheel.
+     */
     private static void drawUnderneath(Painter painter, BoardView view, PropLight light, double rolled, float seen) {
         float nearer = view.cos > 0 ? -WHEEL_SPREAD : WHEEL_SPREAD;
-        float deck = view.down(-BoardView.THICKNESS / 2, 0), axle = view.down(AXLE, 0);
         for (int end = -1; end <= 1; end += 2) {
             painter.save();
             painter.translate(end * WHEEL_X * BoardView.DRAWN, 0);
             drawWheel(painter, view, light, -nearer, rolled, seen);
-            float truckHalf = BoardView.TRUCK_HALF * BoardView.DRAWN, truckTall = Math.abs(axle - deck) / 2 + BoardView.TRUCK_ROUND * BoardView.DRAWN;
-            fill(painter, view.truck, (deck + axle) / 2, truckHalf, truckTall, light, CasitaStyle.BOARD_TRUCK, seen);
+            // The trucks are drawn for the left end; the right one is its mirror.
+            painter.save();
+            if (end > 0) painter.scale(-1, 1);
+            drawTruck(painter, view, end > 0 ? light.onMirrored() : light, seen);
+            painter.restore();
             drawWheel(painter, view, light, nearer, rolled, seen);
             painter.restore();
         }
     }
 
-    /** A wheel {@code across} the board from its middle: the wheel, its mark on the face toward the viewer, and its gleam. */
+    /** A truck seen from the middle of its axle, the middle of the board toward larger x: the axle, the plate, the bushing and the hanger. */
+    private static void drawTruck(Painter painter, BoardView view, PropLight light, float seen) {
+        fill(painter, view.axle, light, CasitaStyle.BOARD_PLATE, seen);
+        fill(painter, view.plate, light, CasitaStyle.BOARD_PLATE, seen);
+        fill(painter, view.bushing, light, CasitaStyle.BOARD_BUSHING, seen);
+        fill(painter, view.hanger, light, CasitaStyle.BOARD_TRUCK, seen);
+    }
+
+    /**
+     * The middle of a wheel's face, {@code radius} round and shown {@code face} as tall as wide: the dark bearing, the hex
+     * nut on the axle, in the shade with its top lit toward the light, and the axle's tip.
+     */
+    private static void drawAxleEnd(Painter painter, BoardView view, PropLight light, float radius, float face, float seen) {
+        float r = BEARING * radius, nut = NUT * radius, top = NUT_TOP * radius, tip = TIP * radius, toward = NUT_TOWARD * radius;
+        fill(painter, view.bearing, 0, 0, r, r * face, light, light.shade(CasitaStyle.BOARD_PLATE), light.shade(CasitaStyle.BOARD_PLATE, 0.6f), seen);
+        fill(painter, view.nut, 0, 0, nut, nut * face, light, CasitaStyle.BOARD_TRUCK, seen);
+        painter.save();
+        painter.translate(toward * light.towardX(), toward * light.towardY() * face);
+        fill(painter, view.nutTop, 0, 0, top, top * face, light, light.lit(CasitaStyle.BOARD_BOLT), light.lit(CasitaStyle.BOARD_TRUCK), seen);
+        painter.restore();
+        painter.fillOval(-tip, -tip * face, tip, tip * face, Colors.fade(light.shade(CasitaStyle.BOARD_PLATE, 0.5f), seen));
+    }
+
+    /**
+     * A wheel {@code across} the board from its middle: its tread, in the shade; and, on the side nearer the viewer, on its
+     * face toward the viewer the lit face, its mark, its bearing, nut and axle tip, and a gleam. The far wheels show only their tread, deeper in
+     * the shade, so the near ones stand apart from them. As the faces turn away, with the board on its edge, the near
+     * treads darken and the gleams fade to the far ones', so nothing jumps where near and far change over.
+     */
     private static void drawWheel(Painter painter, BoardView view, PropLight light, float across, double rolled, float seen) {
-        float radius = WHEEL_RADIUS * BoardView.DRAWN, facing = view.cos > 0 ? -1 : 1;
-        int lit = light.lit(CasitaStyle.BOARD_WHEEL);
+        float radius = WHEEL_RADIUS * BoardView.DRAWN, facing = view.cos > 0 ? -1 : 1, face = Math.abs(view.cos);
+        // Nearer the viewer than the middle of the board, a wheel shows its face, the more the more it is turned toward them.
+        float shown = Easing.clamp01(-across * view.cos / (WHEEL_SPREAD * FACE_FULL));
+        int lit = light.lit(CasitaStyle.BOARD_WHEEL), shade = light.shade(CasitaStyle.BOARD_WHEEL), deep = light.shade(CasitaStyle.BOARD_WHEEL, TREAD_SHADE);
         painter.save();
         painter.translate(0, view.down(AXLE, across));
-        fill(painter, view.wheel, 0, radius, radius, light, CasitaStyle.BOARD_WHEEL, seen);
-        if (Math.abs(view.cos) > THINNEST) {
+        int tread = light.shade(CasitaStyle.BOARD_WHEEL, Easing.mix(FAR_TREAD, NEAR_TREAD, shown));
+        fill(painter, view.wheel, 0, 0, radius, radius, light, tread, deep, seen);
+        if (shown > 0 && face > THINNEST) {
             painter.save();
             painter.translate(0, facing * WHEEL_WIDTH / 2 * view.sin * BoardView.DRAWN);
-            painter.scale(radius, radius * Math.abs(view.cos));
+            fill(painter, view.rim, 0, 0, radius, radius * face, light, lit, shade, seen);
+            painter.save();
+            painter.scale(radius, radius * face);
             painter.fillGlow(MARK_OUT * (float) Math.cos(rolled), -facing * MARK_OUT * (float) Math.sin(rolled), MARK,
                     Colors.fade(light.shade(CasitaStyle.BOARD_WHEEL, MARK_DEPTH), MARK_STRENGTH * seen));
             painter.restore();
+            drawAxleEnd(painter, view, light, radius, face, seen);
+            painter.restore();
+            CloudLobe.gleamPart(painter, 0, 0, radius, light.towardX(), light.towardY(), Colors.fade(Colors.mix(lit, 0xFFFFFFFF, 0.5f), GLEAM * shown * seen));
         }
-        CloudLobe.gleamPart(painter, 0, 0, radius, light.towardX(), light.towardY(), Colors.fade(Colors.mix(lit, 0xFFFFFFFF, 0.5f), GLEAM * seen));
         painter.restore();
     }
 }

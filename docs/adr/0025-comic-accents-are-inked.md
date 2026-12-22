@@ -38,6 +38,8 @@ The thought bubbles and the steam are now drawn as the "z" are:
 - A frame with steam draws two fills per burst instead of seven glows.
 - ADR 0026 later took the steam out of the ink, painting it as a cloud's billow, made the large thought bubble round,
   and inked the hearts the same way, red in black.
+- ADR 0027 later took the ink away altogether: the thought bubbles are flat discs in Casita's color, as on the
+  ESP32-S3-Box, the "z" three strokes in its color and the hearts plain red. `InkedShape` is gone.
 
 ## Considered options
 
