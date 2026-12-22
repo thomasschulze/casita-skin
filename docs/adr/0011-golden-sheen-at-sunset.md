@@ -19,11 +19,12 @@ such a control: laid over the color on the lit side, while the rest of the house
   It leans, bends and squashes with the house and stays under the face.
 - **Its color.** The low sky's color lifted halfway to a light honey, `#FFE08A`, then three tenths of the way to a warm
   white, `#FFF8F0`, while the sun is up (`HourLight.sheenColor`): a pale honey gold by evening, a pale peach by morning,
-  so Casita's own blue stays the lead. Below the horizon it is lifted ever less toward the white, along a smooth curve,
-  and not at all by −6°: so pale a gold over a blue turned a grey beige at dusk, and the afterglow keeps it warm. Where
-  the sheen is faint it turns to a pale rose, `#FFB4BA`, by the square of its strength, so over a blue it passes through
-  lilac rather than green on its way to gold. While the whole sheen is faint, above about 5° and below −6°, the top
-  right of a blue is only a pale, greyish light.
+  so Casita's own blue stays the lead. Below the horizon, at dusk and at dawn, it is lifted ever less toward the white,
+  along a smooth curve, and not at all by −6°, so the afterglow keeps a blue under it warm. Where the sheen is faint it
+  turns to a pale rose, `#FFB4BA`, by the square of its strength, so over a blue it passes through lilac rather than
+  green on its way to gold. Where the gold and the blue cancel, the top right of a blue passes through a pale, greyish
+  light: by evening as the sheen grows, at about 5° to 6°, and as it fades, at about −7°; by morning, under a rising
+  sun's softer sheen, from about 5° down to −6°.
 - **When.** By the sun's elevation (`HourLight.sheen`): none from 15° up, growing along a smooth curve to nearly full
   by 3°, full down to −2° and fading out by −12°; a rising sun's at most 85 %. One rule for the voice skin's light
   and the screensaver's.
@@ -87,6 +88,8 @@ Each was drawn on the default blue, then a navy, a green, a violet, a red, a yel
   gold larger. With the same gold, a reach of a third makes the edge harder, not softer: a softer edge takes a paler
   gold. Taken first: 85 % of a gold lifted a fifth of the way to a warm white, faded over 60 % of the way along
   (1 − x)³ (1 + 3x), whose faint end kept the strong gold to 28 % of the default blue.
+- **The same pale gold at every hour.** Lifted three tenths of the way to the warm white below the horizon too, the
+  gold turned a blue a grey beige at dusk, its weakest channel 93 % of its strongest at −6°.
 - **A paler gold over less of the house.** The user asked to make the sun's light on Casita "a little lighter and
   less". Tried on the default blue, a navy, a green and a violet, with the edge held to 8.4 steps for each 1 %: a reach
   of 50 % or 55 % stays that soft only at 72 % to 75 % of the sheen's color, where the top right turns a sage cream
