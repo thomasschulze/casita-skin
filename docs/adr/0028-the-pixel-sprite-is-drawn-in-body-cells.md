@@ -1,0 +1,57 @@
+# The pixel sprite is drawn in cells of the body
+
+The Pixel act turns Casita into a pixelated version of itself, gaping and looking around confused, and back. The owner
+chose a sprite as in an old video game over a mosaic of the smooth drawing, first in two or three flat tones of its
+color with a darker edge, then shaded as in a study of pixel-art shading they showed: a ramp of tones from a pale
+highlight to a deep, purple shade, dithered between, with a dark outline; and pixels no coarser than 32 across the
+house. `Painter` has no offscreen canvas to draw small and scale up, so the sprite is drawn as cells.
+
+- **The grid lies in the body**, inside `BodyFrame.enter`, so it leans, bends, squashes and stretches with the house.
+  Its columns lie on the middle and the walls, as every step has an even number of them, and its rows on the floor, so
+  the sprite is mirrored like the house and stands where it stood. A cell belongs to the house if its middle lies inside
+  the house's bent outline (`HouseShape.points`), so the sprite never reaches more than half a cell past it.
+- **Three steps**: 64, 48 and 32 cells across the house, each held while the act's `Pose.pixelation` passes a third
+  of its way. The sprite fades in over the smooth house during the first step, then is drawn alone.
+- **Tones**: five, from the house's color, as the light tints it, mixed 66 % and 36 % toward a deep indigo, through
+  its own color, to 30 % toward white and 66 % toward a warm cream: the shades shift cool and the highlights warm, as
+  pixel artists shift hue along a ramp. A cell's tone follows how far it lies toward the light across the house, the
+  ramp climbing 4.6 tones from the far side to the near one, so the house's own color holds the middle; where one tone
+  gives way to the next, a checkerboard two cells wide dithers between them. The cells just inside an edge that faces
+  the light take a tone more, a highlight along that edge, and the edge itself, the first cell all round, is the
+  house's color mixed 78 % toward a darker indigo. The light's direction is the house light's, turned back by the lean
+  and taken in steps of 15°, so the tones hold still as the house breathes and sways; the squash is left out for the
+  same reason. Fixed mixes, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
+  keeps its shading, lit from the top right as the props are.
+- **The face is sampled into a `PixelGrid`**, a `Painter` that keeps its own moves of the canvas and colors each cell
+  whose middle a shape covers. `FaceRenderer` draws into it as it draws on the screen, so the eyes look, blink and squint
+  in cells. A disc, an oval or a ring lands with its middle on the nearest corner of a cell, so the eyes and the "O"
+  come out even and alike, and the eyes move a whole pixel at a time. Lines thinner than a cell are drawn a cell thick, so the mouth and a shut eye never break up, and a cell that
+  hangs by one side from a cell covered all round is dropped, as a pixel artist cleans the nub a round shape leaves.
+- **The accents stay smooth**, drawn over the sprite: they float around the house rather than sit on it.
+- **No seams**: the house's cells are filled first as one stepped outline in its own color, and each run of another
+  color over it reaches a quarter cell into the row below where that row goes on in its color, so where cells meet
+  the seam shows one of their colors, never the sky.
+- **The round "O"** is a new mouth, `MouthShape.ROUND`: a ring, which in cells still reads as an "O", where the open
+  mouth's half disc reads as a "U".
+
+## Consequences
+
+- The sprite has an outline, which the smooth house has not (ADR 0009): it is part of the sprite's look and shows only
+  in this act.
+- The cells inside the house and the stepped outline are found again only when the house's shape or the step changes;
+  the tones and the face each frame. The act draws the sprite for about 5 of its 6.2 seconds.
+- Each step is a visible jump, on purpose; the cells never shimmer as the house breathes or sways, because they move
+  with it.
+- The tests that measure the house by its outline (`CasitaRendererTest.TurnedExtent`) measure the pose drawn smooth;
+  `PixelSpriteTest` keeps the sprite on its smooth house.
+
+## Considered options
+
+- **A grid upright on the screen.** Rejected: the cells under the breathing, swaying house would change every frame.
+- **Cells that shrink and grow smoothly.** Rejected for the same shimmer.
+- **A mosaic of the smooth drawing**, each cell the shaded color under its middle. The owner chose the flat sprite.
+- **The soft shading in steps.** Rejected: its blend is 8 % deep by day and fades by night, so its steps would vanish.
+- **Two or three flat tones in a band along the edge.** The first version; the owner asked for the shading of pixel
+  art instead.
+- **Coarser steps, down to 18 cells across.** The first version; too raw for the owner.
+- **A face drawn for the sprite alone.** Rejected: it would copy `FaceRenderer` and drift from it.

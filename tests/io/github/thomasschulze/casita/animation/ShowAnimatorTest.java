@@ -43,6 +43,7 @@ public final class ShowAnimatorTest {
         miniCasitaBatsItsLashesAndLooksBack();
         miniCasitaHoldsItsBodyStillWhileItsEyesPlay();
         miniCasitaKeepsItsOwnBlinksOutOfTheLashBat();
+        pixelTurnsIntoPixelsGapesAndLooksAroundConfused();
         nightRestStartingDuringMiniCasitaDozesOffSmoothly();
         aMoodFlinchesAtLightningToo();
         nightRestStartingDuringSadDozesOffWithoutATear();
@@ -217,6 +218,7 @@ public final class ShowAnimatorTest {
                 for (Accent accent : accents(shaped)) assert !accent.showing() : act + " " + accent;
                 assert !shaped.skateboard().showing() : act + " " + shaped.skateboard();
                 assert !shaped.legs().showing() : act + " " + shaped.legs();
+                assert shaped.pixelation() == 0 : act + " is drawn smooth: " + shaped.pixelation();
             }
             assert choreography.phaseAt(choreography.durationMillis() - 1) == Phase.IDLE : act + " ends awake";
             for (ShowFrame frame : play(act)) {
@@ -768,6 +770,56 @@ public final class ShowAnimatorTest {
             Act.MINI_CASITA.choreography().shape(ms, blinking);
             assert Math.abs(blinking.build().eyeOpenness() - 0.3f) < 1e-5f : "its own lids at " + ms;
         }
+    }
+
+    /**
+     * Ducks, then turns into a pixel sprite step by step with a stretch, gapes with a round "O", looks left leaning left,
+     * right leaning right and down at itself with a blink, and turns smooth again before it smiles.
+     */
+    static void pixelTurnsIntoPixelsGapesAndLooksAroundConfused() {
+        long length = Act.PIXEL.durationMillis();
+        assert length == PixelAct.DURATION_MS && length >= 5000 && length <= 8000 : length;
+        float ducked = 0, stretched = 0, before = 0;
+        boolean blinked = false;
+        for (long ms = 0; ms <= length; ms += 10) {
+            Pose pose = shaped(Act.PIXEL, ms);
+            assert pose.pixelation() >= 0 && pose.pixelation() <= 1 : "pixelation at " + ms + ": " + pose.pixelation();
+            if (ms < PixelAct.PIXELATE_AT_MS) {
+                assert pose.pixelation() == 0 : "smooth until it pixelates, at " + ms;
+                ducked = Math.min(ducked, pose.squash());
+            } else if (ms <= PixelAct.PIXELATE_AT_MS + PixelAct.MORPH_MS) {
+                assert pose.pixelation() >= before : "turns into pixels without going back, at " + ms;
+                stretched = Math.max(stretched, pose.squash());
+            }
+            if (ms >= PixelAct.PIXELATE_AT_MS + PixelAct.MORPH_MS && ms <= PixelAct.SMOOTH_AT_MS) {
+                assert pose.pixelation() == 1 : "a whole sprite at " + ms + ": " + pose.pixelation();
+            }
+            if (ms > PixelAct.SMOOTH_AT_MS && ms <= PixelAct.SMOOTH_AT_MS + PixelAct.MORPH_MS) {
+                assert pose.pixelation() <= before : "turns smooth without going back, at " + ms;
+            }
+            if (ms >= PixelAct.SMOOTH_AT_MS + PixelAct.MORPH_MS) assert pose.pixelation() == 0 : "smooth again at " + ms;
+            if (ms >= PixelAct.GAPE_AT_MS + 200 && ms <= PixelAct.SMOOTH_AT_MS) {
+                assert pose.mouth() == MouthShape.ROUND && pose.mouthOpenness() > 0.9f : "a big O at " + ms + ": " + pose.mouth() + " " + pose.mouthOpenness();
+            }
+            if (ms >= PixelAct.LOOK_DOWN_AT_MS && ms <= PixelAct.SMOOTH_AT_MS) blinked |= pose.eyeOpenness() < 0.2f;
+            before = pose.pixelation();
+        }
+        assert ducked < -0.06f : "ducks before it pixelates: " + ducked;
+        assert stretched > 0.08f : "pops up tall as it turns into pixelation: " + stretched;
+        assert blinked : "blinks while it looks itself over";
+        Pose whole = shaped(Act.PIXEL, PixelAct.GAPE_AT_MS - 50);
+        assert Math.abs(whole.eyeSize() - 1 - PixelAct.EYES_GROW) < 1e-4f : "wide eyes in the whole sprite, before it gapes: " + whole.eyeSize();
+
+        Pose left = shaped(Act.PIXEL, PixelAct.LOOK_LEFT_AT_MS + 400), right = shaped(Act.PIXEL, PixelAct.LOOK_RIGHT_AT_MS + 400);
+        assert left.lookX() < -0.8f && left.tilt() + left.bend() < -6 : "looks left, leaning that way: " + left.lookX() + ", " + left.tilt();
+        assert right.lookX() > 0.8f && right.tilt() + right.bend() > 6 : "then right, leaning that way: " + right.lookX() + ", " + right.tilt();
+        Pose down = shaped(Act.PIXEL, PixelAct.LOOK_DOWN_AT_MS + 300);
+        assert down.lookY() > 0.6f && Math.abs(down.lookX()) < 0.2f : "then down at itself: " + down.lookX() + ", " + down.lookY();
+        Pose smiling = shaped(Act.PIXEL, PixelAct.SMILE_AT_MS + 200);
+        assert smiling.mouth() == MouthShape.SMILE && smiling.pixelation() == 0 : "smiles once it is smooth again";
+
+        assert Act.PIXEL.settingsKey().equals("actPixel") && Act.PIXEL.choreography().mood() == Mood.NEUTRAL;
+        assert Act.PIXEL.musicRole() == MusicRole.NOT_A_DANCE && !Act.PIXEL.playsDuringNightRest() && !Act.PIXEL.needsNightSky();
     }
 
     static void nightRestStartingDuringMiniCasitaDozesOffSmoothly() {

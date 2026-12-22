@@ -76,6 +76,7 @@ public final class CasitaRendererTest {
         theNotesAreBlackForAsLongAsTheyShow();
         theHeartsAreSolidRedMostOfTheirWay();
         drawsTheWeathersMoods();
+        theRoundMouthIsARingThatGrows();
         drawsAmazementStrainAndIdeas();
         everyAccentStaysInsideTheFigure();
         actsThatLeaveTheFloorStayInsideTheFigure();
@@ -251,6 +252,33 @@ public final class CasitaRendererTest {
         Recorder starting = new Recorder();
         renderer.draw(starting, Pose.NEUTRAL.toBuilder().eyeSmile(0.3f).build(), style, 0, 0, 10);
         assert starting.count("oval") == 2 : "round eyes until the smile is half in";
+    }
+
+    /** The "O" is a whole ring in the face's color, below the eyes, and it grows as it opens. */
+    static void theRoundMouthIsARingThatGrows() {
+        float[] small = roundMouth(0), big = roundMouth(1);
+        assert small[0] == 360 && big[0] == 360 : "a whole ring: " + small[0] + ", " + big[0];
+        assert big[1] > 1.8f * small[1] : "it grows as it opens: " + small[1] + " to " + big[1];
+        float eyesBottom = CasitaGeometry.EYE_Y + CasitaGeometry.EYE_RADIUS * 1.2f;
+        assert big[2] - big[1] - CasitaGeometry.STROKE / 2 > eyesBottom : "below even wide eyes: " + (big[2] - big[1]);
+    }
+
+    /** The sweep, radius and middle's height of the round mouth's ring at {@code openness}, in house widths. */
+    private static float[] roundMouth(float openness) {
+        float[] ring = new float[3];
+        Recorder recorder = new Recorder() {
+            @Override public void strokeArc(float left, float top, float right, float bottom, float start, float sweep, float width, int argb) {
+                super.strokeArc(left, top, right, bottom, start, sweep, width, argb);
+                assert argb == CasitaStyle.FEATURE_COLOR && width == CasitaGeometry.STROKE && near(right - left, bottom - top) : "a round ring in the face's line";
+                ring[0] = sweep;
+                ring[1] = (right - left) / 2;
+                ring[2] = (top + bottom) / 2;
+            }
+        };
+        new CasitaRenderer().draw(recorder, Pose.NEUTRAL.toBuilder().mouth(MouthShape.ROUND).mouthOpenness(openness).build(),
+                CasitaStyle.of(0xFF112233), 0, 0, 1);
+        assert recorder.count("strokeArc") == 1 && recorder.count("oval") == 2 : "two eyes and a ring: " + recorder.calls;
+        return ring;
     }
 
     static long inColor(Recorder recorder, String operation, int color) {
@@ -628,14 +656,7 @@ public final class CasitaRendererTest {
     }
 
     /** Whether x, y lies inside the polygon {@code outline}, as x, y pairs. */
-    static boolean inside(float[] outline, float x, float y) {
-        boolean in = false;
-        for (int i = 0, n = outline.length / 2, j = n - 1; i < n; j = i++) {
-            float xi = outline[2 * i], yi = outline[2 * i + 1], xj = outline[2 * j], yj = outline[2 * j + 1];
-            if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
-        }
-        return in;
-    }
+    static boolean inside(float[] outline, float x, float y) { return PixelGrid.inside(outline, x, y); }
 
     /**
      * The extent of the house and of what is drawn before it, its board, its legs and its steam, turned, leaning and
@@ -654,7 +675,8 @@ public final class CasitaRendererTest {
         static TurnedExtent of(Pose pose) {
             CasitaStyle style = CasitaStyle.of(BODY);
             TurnedExtent extent = new TurnedExtent(style.bodyColorAt(pose.sleepiness()));
-            new CasitaRenderer().draw(extent, pose, style, 0, 0, 1);
+            // A pixel sprite has no outline to measure; PixelSpriteTest keeps it inside its smooth house.
+            new CasitaRenderer().draw(extent, pose.toBuilder().pixelation(0).build(), style, 0, 0, 1);
             assert extent.houseDrawn : "the house is known by its color";
             return extent;
         }
@@ -771,6 +793,10 @@ public final class CasitaRendererTest {
         assert Colors.mix(0xFF000000, 0xFFFFFFFF, 0.5f) == 0xFF808080;
         assert Colors.mix(0x00102030, 0xFF102030, 1) == 0xFF102030;
         assert Colors.fade(0xFF123456, 0) == 0x00123456;
+        assert Colors.over(0xFF000000, 0x80FFFFFF) == 0xFF808080 : "half white over black";
+        assert Colors.over(0xFF123456, 0x00FFFFFF) == 0xFF123456 && Colors.over(0, 0x80123456) == 0x80123456 : "nothing over, or over nothing";
+        int faint = Colors.over(0x80FF0000, 0x800000FF);
+        assert faint >>> 24 == 0xC0 && (faint & 0xFF) > ((faint >>> 16) & 0xFF) : "two halves make three quarters, the top one stronger: " + Integer.toHexString(faint);
         assert CasitaStyle.of(0xFF112233).bodyColorAt(1) == CasitaStyle.SLEEPING_BODY_COLOR;
     }
 

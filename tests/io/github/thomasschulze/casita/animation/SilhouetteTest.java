@@ -31,6 +31,7 @@ public final class SilhouetteTest {
         KEY_MOMENTS.put(Act.HAPPY, HappyAct.FIRST_HOP_AT_MS + (long) (Hop.APEX * Hop.DURATION_MS)); // at the top of the hop
         KEY_MOMENTS.put(Act.SAD, SadAct.TEAR_AT_MS); // drooping as the tear wells up
         KEY_MOMENTS.put(Act.MINI_CASITA, 1500L); // turned aside, looking back
+        KEY_MOMENTS.put(Act.PIXEL, PixelAct.LOOK_LEFT_AT_MS + 400); // a pixel sprite, leaning after its glance to the left
     }
 
     public static void main(String[] args) {

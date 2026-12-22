@@ -41,7 +41,9 @@ public enum Act {
     /** Only in rain, storm, hail and sleet: frowns, sags and sheds a tear. */
     SAD("actSad", new SadAct()),
     /** Turns aside shyly, bats its long lashes and glances back at you. */
-    MINI_CASITA("actMiniCasita", new MiniCasitaAct());
+    MINI_CASITA("actMiniCasita", new MiniCasitaAct()),
+    /** Turns into a pixel sprite, gapes with a round "O", looks itself over in confusion and turns smooth again. */
+    PIXEL("actPixel", new PixelAct());
 
     private final String settingsKey;
     private final Choreography choreography;

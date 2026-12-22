@@ -54,6 +54,7 @@ public final class Pose {
     private final Skateboard skateboard;
     private final Legs legs;
     private final float roofDip;
+    private final float pixelation;
 
     private Pose(Builder b) {
         tilt = b.tilt;
@@ -90,6 +91,7 @@ public final class Pose {
         skateboard = b.skateboard;
         legs = b.legs;
         roofDip = b.roofDip;
+        pixelation = b.pixelation;
     }
 
     /** Lean around the bottom center, in degrees. Positive leans right. */
@@ -149,7 +151,7 @@ public final class Pose {
     /** Where the eyes look, -1 (up) to 1 (down). */
     public float lookY() { return lookY; }
     public MouthShape mouth() { return mouth; }
-    /** How far an {@link MouthShape#OPEN} mouth is open. */
+    /** How far an {@link MouthShape#OPEN} or {@link MouthShape#ROUND} mouth is open. */
     public float mouthOpenness() { return mouthOpenness; }
     /** 1 for the resting mouth width; narrower makes a rounder "o". */
     public float mouthWidth() { return mouthWidth; }
@@ -193,6 +195,11 @@ public final class Pose {
      * the eaves, walls and face never move with it (see {@link RoofDip}).
      */
     public float roofDip() { return roofDip; }
+    /**
+     * How far the house has turned into a pixel sprite, its face in pixels too: 0 drawn smooth, 1 its coarsest
+     * pixels. Screensaver only.
+     */
+    public float pixelation() { return pixelation; }
 
     public Builder toBuilder() { return new Builder(this); }
 
@@ -241,6 +248,7 @@ public final class Pose {
         private Skateboard skateboard;
         private Legs legs;
         private float roofDip;
+        private float pixelation;
 
         public Builder() { reset(); }
 
@@ -282,6 +290,7 @@ public final class Pose {
             skateboard = Skateboard.NONE;
             legs = Legs.NONE;
             roofDip = 0;
+            pixelation = 0;
             return this;
         }
 
@@ -321,6 +330,7 @@ public final class Pose {
             skateboard = p.skateboard;
             legs = p.legs;
             roofDip = p.roofDip;
+            pixelation = p.pixelation;
             return this;
         }
 
@@ -360,6 +370,7 @@ public final class Pose {
             skateboard = other.skateboard;
             legs = other.legs;
             roofDip = other.roofDip;
+            pixelation = other.pixelation;
             return this;
         }
 
@@ -419,6 +430,8 @@ public final class Pose {
         }
         /** How far the roof's tip dips, as {@link Pose#roofDip()} says. */
         public Builder roofDip(float down) { roofDip = down; return this; }
+        /** How far the house has turned into pixels, as {@link Pose#pixelation()} says. */
+        public Builder pixelation(float amount) { pixelation = amount; return this; }
         public Builder legs(Legs dancingLegs) {
             if (dancingLegs == null) throw new IllegalArgumentException("legs are required; use Legs.NONE for none");
             legs = dancingLegs;

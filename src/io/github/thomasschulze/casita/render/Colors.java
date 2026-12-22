@@ -50,6 +50,17 @@ public final class Colors {
         return (0.299f * ((argb >>> 16) & 0xFF) + 0.587f * ((argb >>> 8) & 0xFF) + 0.114f * (argb & 0xFF)) / 255f;
     }
 
+    /** {@code top} painted over {@code below}, as a translucent paint covers what is under it. Neither is premultiplied. */
+    static int over(int below, int top) {
+        float topAlpha = (top >>> 24) / 255f, belowAlpha = (below >>> 24) / 255f * (1 - topAlpha), alpha = topAlpha + belowAlpha;
+        if (topAlpha <= 0) return below;
+        int argb = Math.round(alpha * 255) << 24;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            argb |= Math.round((((top >>> shift) & 0xFF) * topAlpha + ((below >>> shift) & 0xFF) * belowAlpha) / alpha) << shift;
+        }
+        return argb;
+    }
+
     /** The color with its alpha multiplied by {@code opacity}, 0 to 1. */
     public static int fade(int argb, float opacity) {
         int alpha = Math.round(((argb >>> 24) & 0xFF) * Easing.clamp01(opacity));
