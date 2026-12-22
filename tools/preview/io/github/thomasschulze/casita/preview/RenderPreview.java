@@ -101,10 +101,8 @@ public final class RenderPreview {
     private static int writeActFrames(File dir, ActStage stage, int width, int height, int index) throws IOException {
         List<ShowFrame> frames = new ArrayList<>(stage.actFrames());
         frames.addAll(stage.restAfter(ANIMATION_REST_MS));
-        long ms = stage.actStartMillis();
-        for (ShowFrame frame : frames) {
-            if (onAnimationBeat(ms)) ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
-            ms += SHOW_STEP_MS;
+        for (ShowFrame frame : onAnimationBeat(frames, stage.actStartMillis())) {
+            ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
         }
         return index;
     }
@@ -113,6 +111,16 @@ public final class RenderPreview {
     private static boolean onAnimationBeat(long ms) {
         return ms % 40 == 0;
     }
+
+    /** Those of {@code frames}, one step apart from {@code startMs} on the show's clock, that go into an animation. */
+    private static List<ShowFrame> onAnimationBeat(List<ShowFrame> frames, long startMs) {
+        List<ShowFrame> kept = new ArrayList<>();
+        for (int i = 0; i < frames.size(); i++) if (onAnimationBeat(startMs + i * SHOW_STEP_MS)) kept.add(frames.get(i));
+        return kept;
+    }
+
+    /** A frame lit by a flash of lightning. */
+    private static final Predicate<ShowFrame> LIGHTNING = frame -> frame.lightningFlash() > 0.9f;
 
     /** 640 by 400: the house winking with hearts rising, under the stars. */
     private static BufferedImage screensaverStill() {
@@ -190,18 +198,12 @@ public final class RenderPreview {
      * when an act is added.
      */
     private static void writeReadmeActFrames(File dir) throws IOException {
-        writeReadmeAct(new File(dir, "kickflip-in-snow"), stage(Act.KICKFLIP, Weather.SNOW, SunPosition.TYPICAL_DAY, 3));
-        writeReadmeAct(new File(dir, "pixelguy-at-sunset"), stage(Act.PIXELGUY, Weather.UNKNOWN, SunPosition.setting(1), 3));
+        writeReadmeAct(new File(dir, "kickflip-in-snow"), stage(Act.KICKFLIP, Weather.SNOW, SunPosition.TYPICAL_DAY));
+        writeReadmeAct(new File(dir, "pixelguy-at-sunset"), stage(Act.PIXELGUY, Weather.UNKNOWN, SunPosition.setting(1)));
         ActStage party = stage(Act.DANCE_PARTY, Weather.STORM, SunPosition.TYPICAL_NIGHT, STORM_SEED);
-        long ms = party.actStartMillis();
-        boolean flashes = false;
-        for (ShowFrame frame : party.actFrames()) {
-            flashes |= onAnimationBeat(ms) && frame.lightningFlash() > 0.9f;
-            ms += SHOW_STEP_MS;
-        }
-        if (!flashes) throw new IllegalStateException("No lightning flashes during the dance party; choose another STORM_SEED");
+        if (onAnimationBeat(party.actFrames(), party.actStartMillis()).stream().noneMatch(LIGHTNING)) throw new IllegalStateException("No lightning flashes during the dance party; choose another STORM_SEED");
         writeReadmeAct(new File(dir, "dance-party-in-storm"), party);
-        writeReadmeAct(new File(dir, "shooting-star"), stage(Act.SHOOTING_STAR, Weather.CLEAR_NIGHT, SunPosition.TYPICAL_NIGHT, 3));
+        writeReadmeAct(new File(dir, "shooting-star"), stage(Act.SHOOTING_STAR, Weather.CLEAR_NIGHT, SunPosition.TYPICAL_NIGHT));
     }
 
     private static void writeReadmeAct(File dir, ActStage stage) throws IOException {
@@ -372,7 +374,7 @@ public final class RenderPreview {
         switch (weather) {
             case SUNNY: case SNOW: return momentOf(Act.HAPPY, weather, sun, frame -> frame.pose().offsetY() < -0.1f);
             case RAIN: case POURING: case SLEET: case HAIL: return momentOf(Act.SAD, weather, sun, frame -> frame.pose().tear().cycle() > 0.45f);
-            case STORM: return restingIn(weather, sun, 6000, frame -> frame.lightningFlash() > 0.9f);
+            case STORM: return restingIn(weather, sun, 6000, LIGHTNING);
             default: return stage(Act.DANCE, weather, sun).frameInto(2600);
         }
     }
@@ -449,7 +451,7 @@ public final class RenderPreview {
         int index = 0;
         for (long ms = 0; ms < VoiceTurnScript.END_MS; ms += 20) {
             Pose pose = animator.poseAt(ms, VoiceTurnScript.phaseAt(ms), VoiceTurnScript.levelAt(ms), MouthDrive.VOICE_LEVEL);
-            if (ms % 40 != 0) continue;
+            if (!onAnimationBeat(ms)) continue;
             BufferedImage frame = screen(360, 240, pose, STYLE, false, SunPosition.TYPICAL_DAY, true);
             ImageIO.write(frame, "png", new File(dir, String.format("f%04d.png", index++)));
         }
@@ -550,10 +552,7 @@ public final class RenderPreview {
         }
         g.fillRect(0, 0, width, height);
         FigureFit fit = FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING);
-        if (centered) {
-            float drop = fit.centerY() - height / 2f;
-            fit = FigureFit.within(0, -drop, width, height - drop, FigureFit.FULL_SCREEN_PADDING);
-        }
+        if (centered) g.translate(0, height / 2f - fit.centerY());
         VOICE.draw(new Java2DPainter(g), pose, style, fit, sun);
         g.dispose();
         return image;

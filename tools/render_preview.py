@@ -43,10 +43,10 @@ animation(frames, out / 'casita.webp')
 # The README's animations are for that page only, so they stay out of assets/, which goes into the package.
 (ROOT / 'docs').mkdir(exist_ok=True)
 shutil.copyfile(out / 'casita.webp', ROOT / 'docs/casita.webp')
-# RenderPreview names each README act's folder for its animation.
-readme_acts = [ROOT / 'docs' / f'{folder.name}.webp' for folder in sorted((out / 'readme-acts').iterdir())]
-for target in readme_acts:
-    animation(out / 'readme-acts' / target.stem, target)
+readme_acts = []
+for folder in sorted((out / 'readme-acts').iterdir()):
+    readme_acts.append(ROOT / 'docs' / f'{folder.name}.webp')
+    animation(folder, readme_acts[-1])
 animation(out / 'screensaver-frames', out / 'screensaver.webp')
 animation(out / 'new-acts-frames', out / 'new-acts.webp')
 animation(out / 'sun-day-frames', out / 'sun-day.webp')
