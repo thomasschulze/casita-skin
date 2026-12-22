@@ -74,6 +74,7 @@ public final class CasitaRendererTest {
         drawsEachPart();
         drawsTheScreensaversExtras();
         theNotesAreBlackForAsLongAsTheyShow();
+        theHeartsAreRedOnBlackInk();
         drawsTheWeathersMoods();
         drawsAmazementStrainAndIdeas();
         everyAccentStaysInsideTheFigure();
@@ -183,8 +184,13 @@ public final class CasitaRendererTest {
 
         Recorder love = new Recorder();
         renderer.draw(love, Pose.NEUTRAL.toBuilder().hearts(1, 0.3f).build(), style, 0, 0, 10);
-        String heart = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2);
+        String heart = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2), ink = Recorder.hex(CasitaStyle.COMIC_INK).substring(2);
         assert love.calls.stream().filter(c -> c.startsWith("outline") && c.endsWith(heart)).count() == 3 : "three hearts, each one shape";
+        for (int i = 0; i < love.calls.size(); i++) {
+            if (love.calls.get(i).startsWith("outline") && love.calls.get(i).endsWith(heart)) {
+                assert love.calls.get(i - 1).startsWith("outline") && love.calls.get(i - 1).endsWith(ink) : "each on its black ink: " + love.calls;
+            }
+        }
         assert love.depth == 0;
     }
 
@@ -210,6 +216,30 @@ public final class CasitaRendererTest {
             }
         }
         assert solid > seen / 2 : "black through most of its way: " + solid + " of " + seen;
+    }
+
+    /** Red hearts inked in black, as the bubbles are: fading in and out, the black never shows through the red, which goes pale, not brown. */
+    static void theHeartsAreRedOnBlackInk() {
+        String inkColor = Recorder.hex(CasitaStyle.COMIC_INK).substring(2), heartColor = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2);
+        int seen = 0, solid = 0;
+        for (float visibility : new float[] {0.3f, 0.7f, 1}) {
+            for (float cycle = 0; cycle < 1; cycle += 0.01f) {
+                Recorder love = new Recorder();
+                new CasitaRenderer().draw(love, Pose.NEUTRAL.toBuilder().hearts(visibility, cycle).build(), CasitaStyle.of(0xFF112233), 0, 0, 10);
+                float ink = -1;
+                for (String call : love.calls) {
+                    if (!call.startsWith("outline ")) continue;
+                    float opacity = Integer.parseInt(call.substring(8, 10), 16) / 255f;
+                    if (call.endsWith(inkColor)) ink = opacity;
+                    if (!call.endsWith(heartColor)) continue;
+                    assert ink >= 0 && ink * (1 - opacity) < 0.15f : "the ink shows through the red: " + ink + " under " + opacity;
+                    if (visibility < 1) continue;
+                    seen++;
+                    if (opacity == 1) solid++;
+                }
+            }
+        }
+        assert solid > seen / 2 : "solid red through most of its way: " + solid + " of " + seen;
     }
 
     static void drawsTheWeathersMoods() {

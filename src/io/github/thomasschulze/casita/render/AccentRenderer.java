@@ -37,7 +37,7 @@ final class AccentRenderer {
     private static final float[] Z = {-0.8f, -1, 0.85f, -1.08f, 0.85f, -0.62f, -0.18f, 0.52f, 0.88f, 0.5f, 0.9f, 1, -0.85f, 1.06f,
         -0.85f, 0.62f, 0.15f, -0.55f, -0.8f, -0.55f};
     private static final float[] Z_CUTS = {0.12f, 0.12f, 0.06f, 0.06f, 0.06f, 0.12f, 0.12f, 0.06f, 0.06f, 0.06f};
-    private static final InkedShape LETTER_Z = InkedShape.polygon(Z, Z_CUTS, INK, LETTER_DRAWN);
+    private static final InkedShape LETTER_Z = InkedShape.polygon(Z, Z_CUTS, INK, LETTER_DRAWN, CasitaStyle.COMIC_FILL);
     private static final int NOTES = 3;
     private static final float NOTE_RIM = 0.006f;
     private static final int HEARTS = 3;
@@ -46,12 +46,14 @@ final class AccentRenderer {
     /** Where the glints burst from, above the middle of the roof. */
     private static final float SPARKLE_FROM_Y = -0.22f;
     /**
-     * A heart one unit wide either side of its middle, drawn as one shape so a fading heart shows no seams: two
-     * rounded lobes meeting in a notch at the top and a rounded point at the bottom.
+     * A red heart one unit wide either side of its middle, inked in black as the thought bubbles are, its red and its ink
+     * one shape each so a fading heart shows no seams: two rounded lobes meeting in a notch at the top and a rounded point
+     * at the bottom. Its ink is {@link #HEART_INK} of a unit thick, made {@link #HEART_DRAWN} times as large.
      */
-    static final Outline HEART = Outline.roundedPolygon(
+    private static final float HEART_INK = 0.2f, HEART_DRAWN = 100;
+    private static final InkedShape HEART = InkedShape.polygon(
             new float[] {0, -0.42f, 0.5f, -0.98f, 1.08f, -0.5f, 0.78f, 0.22f, 0, 1, -0.78f, 0.22f, -1.08f, -0.5f, -0.5f, -0.98f},
-            new float[] {0.1f, 0.4f, 0.42f, 0.3f, 0.14f, 0.3f, 0.42f, 0.4f});
+            new float[] {0.1f, 0.4f, 0.42f, 0.3f, 0.14f, 0.3f, 0.42f, 0.4f}, HEART_INK, HEART_DRAWN, CasitaStyle.HEART_COLOR);
 
     /** A four-pointed glint one unit either side of its middle. */
     static final Outline GLINT = Outline.roundedPolygon(
@@ -158,14 +160,18 @@ final class AccentRenderer {
         painter.restore();
     }
 
-    /** Little hearts float up on the right of the roof, growing and fading. */
+    /**
+     * Little hearts float up on the right of the roof, growing and fading. They come in and go fast, solid red most of
+     * their way, and their ink fades ahead of the red, so a fading heart goes pale, not brown.
+     */
     private void drawHearts(Painter painter, Accent hearts) {
         for (int i = 0; i < HEARTS; i++) {
             float progress = fraction(hearts.cycle() + i / (float) HEARTS);
             float x = 0.24f + 0.2f * progress + 0.03f * wave(progress + i * 0.4f, 1);
             float y = -0.3f - 0.26f * progress;
             float half = 0.04f + 0.03f * progress;
-            stamp(painter, HEART, x, y, half, Colors.fade(CasitaStyle.HEART_COLOR, hearts.visibility() * bump(progress)));
+            float seen = clamp01(2 * hearts.visibility() * bump(progress));
+            HEART.draw(painter, x, y, half, 0, seen, seen * seen);
         }
     }
 

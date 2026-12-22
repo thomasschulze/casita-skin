@@ -48,7 +48,7 @@ public final class CasitaStyle {
     static final int SHOE_LEATHER = 0xFF3B414D;
     /**
      * The comic accents, the z's of a sleeping house and the thought bubbles: white inked in black, which show on any sky
-     * and backdrop.
+     * and backdrop. The hearts take the same ink round their red.
      */
     static final int COMIC_FILL = 0xFFF7F8FB, COMIC_INK = 0xFF14161B;
     /** The steam: white, painted nearly white in any light. */
