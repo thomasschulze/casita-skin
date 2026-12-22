@@ -234,22 +234,32 @@ public final class IdeaTest {
     }
 
     /**
-     * As the large bubble clears, the glass has already come in under it: between the two, the sky never shows through,
-     * which would flash grey for a few frames.
+     * As the large bubble clears, the glass has already come in under it, as large as the bubble: between the two, the
+     * sky never shows through, neither where the bubble is nor in a ring round the glass, which would flash grey for a
+     * few frames.
      */
     static void noSkyShowsBetweenTheBubbleAndTheGlass() {
+        boolean clearing = false;
         for (int ms = LETS_GO; ms <= AHA + 50; ms += STEP) {
             Pose pose = poseAt(ms);
             PlacedFills bubbles = new PlacedFills();
             new ThoughtBubbles().draw(bubbles, pose, frame(pose), BUBBLE);
-            float bubble = bubbles.fills.stream().filter(f -> f.isIn(BUBBLE)).reduce((a, b) -> b).map(PlacedFills.Fill::alpha).orElse(0f);
-            float glass = glass(bulb(ms)).map(PlacedFills.Fill::alpha).orElse(0f);
-            assert 1 - (1 - bubble) * (1 - glass) >= 0.97f : "the sky shows through at " + ms + ": the bubble " + bubble + ", the glass " + glass;
+            PlacedFills.Fill large = bubbles.fills.stream().filter(f -> f.isIn(BUBBLE)).reduce((a, b) -> b).orElse(null);
+            Optional<PlacedFills.Fill> glass = glass(bulb(ms));
+            float bubble = large == null ? 0 : large.alpha(), seen = glass.map(PlacedFills.Fill::alpha).orElse(0f);
+            assert 1 - (1 - bubble) * (1 - seen) >= 0.97f : "the sky shows through at " + ms + ": the bubble " + bubble + ", the glass " + seen;
+            // A tenth of the sky through the bubble would show; less does not.
+            if (large == null || bubble > 0.9f) continue;
+            PlacedFills.Fill under = glass.get();
+            assert under.left <= large.left + 1 && under.right >= large.right - 1 && under.top <= large.top + 1
+                    : "the glass as large as the clearing bubble at " + ms + ": " + under + " under " + large;
+            clearing = true;
         }
+        assert clearing : "the bubble clears to glass";
     }
 
     /**
-     * While the thoughts gather, the glass coming in under the large bubble swells with it, a little smaller, so no white
+     * While the thoughts gather, the glass coming in under the large bubble swells with it, smaller at first, so no white
      * shows past the bubble's edge as it bobs, and the glass's neck stays hidden behind it until the bubble clears.
      */
     static void theGlassSwellsUnderTheBubble() {
@@ -263,7 +273,7 @@ public final class IdeaTest {
             if (large == null || glass == null || large.alpha() < 0.1f) continue;
             // Once the bubble clears, the glass's neck may run on below it, as the cap comes in.
             boolean whole = large.alpha() > 0.99f;
-            assert glass.left >= large.left - 1 && glass.right <= large.right + 1 && glass.top >= large.top - 1 && (!whole || glass.bottom <= large.bottom)
+            assert glass.left >= large.left - 1 && glass.right <= large.right + 1 && glass.top >= large.top - 1 && (!whole || glass.bottom <= large.bottom + 1)
                     : "the glass inside the bubble at " + ms + ": " + glass + " in " + large;
             under = true;
         }

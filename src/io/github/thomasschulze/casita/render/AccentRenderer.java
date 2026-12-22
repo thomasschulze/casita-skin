@@ -9,6 +9,7 @@ import static io.github.thomasschulze.casita.animation.Easing.wave;
 
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.Pose;
+import java.util.Map;
 
 /**
  * Draws what floats around the house: listening sound waves and z's as it sleeps, both in its color, and for the screensaver music notes,
@@ -28,6 +29,10 @@ final class AccentRenderer {
     /** How far each z leans, in degrees clockwise, and how far it rocks either way as it drifts. */
     private static final float[] LETTER_TILTS = {-14, 9, -4};
     private static final float LETTER_ROCK = 5;
+    /** A z is made this many times larger than its half height, as the canvas keeps a path at its size. */
+    private static final float LETTER_DRAWN = 100;
+    /** The z's, one for each hundredth of their strokes' width against their half height, which narrows as they grow past their size. */
+    private final Map<Integer, Outline> letters = new KeptMap<>(64);
     private static final int NOTES = 3;
     private static final float NOTE_RIM = 0.006f;
     private static final int HEARTS = 3;
@@ -113,16 +118,41 @@ final class AccentRenderer {
             float seen = snore.visibility() * smooth(progress / 0.08f) * (1 - smooth((progress - 0.7f) / 0.3f));
             if (seen <= 0) continue;
             float x = 0.27f + 0.3f * progress + 0.02f * wave(progress, 0.5f), y = -0.27f - 0.29f * progress;
-            float size = letterSize(progress), half = LETTER * size, width = LETTER_STROKE * Math.min(1, size);
-            int letter = Colors.fade(color, seen);
+            float size = letterSize(progress), half = LETTER * size;
+            // Its strokes thicken as it pops up, then keep their width as it grows on.
+            int stroke = Math.round(100 * LETTER_STROKE / LETTER / Math.max(1, size));
             painter.save();
             painter.translate(x, y);
             painter.rotate(LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f));
-            painter.strokeLine(-half, -half, half, -half, width, letter);
-            painter.strokeLine(half, -half, -half, half, width, letter);
-            painter.strokeLine(-half, half, half, half, width, letter);
+            painter.scale(half / LETTER_DRAWN, half / LETTER_DRAWN);
+            painter.fillOutline(letter(stroke), Colors.fade(color, seen));
             painter.restore();
         }
+    }
+
+    /** The z whose strokes are {@code stroke} hundredths of its half height wide, kept once made. */
+    private Outline letter(int stroke) {
+        Outline letter = letters.get(stroke);
+        if (letter == null) {
+            letter = z(stroke / 100f);
+            letters.put(stroke, letter);
+        }
+        return letter;
+    }
+
+    /**
+     * A z one unit high either side of its middle, made {@link #LETTER_DRAWN} times as large, as one shape: a top bar, a
+     * diagonal down to the left and a bottom bar, each {@code stroke} wide, their outer corners rounded as a stroke's
+     * round ends are, so a fading z shows no darker spots where its strokes would overlap.
+     */
+    private static Outline z(float stroke) {
+        float h = 1, t = stroke / 2, slant = t * (float) (Math.sqrt(2) - 1), across = t * (float) (Math.sqrt(2) + 1);
+        float[] points = {
+            -h - t, -h - t, h + t, -h - t, h + t, -h + t, h + slant, -h + t, -h + across, h - t, h + t, h - t,
+            h + t, h + t, -h - t, h + t, -h - t, h - t, -h - slant, h - t, h - across, -h + t, -h - t, -h + t,
+        };
+        float[] cuts = {t, t, t, 0, 0, t, t, t, t, 0, 0, t};
+        return Outline.scaled(points, cuts, LETTER_DRAWN);
     }
 
     /** How large a z is {@code progress} into its rise, 0 to 1, against its settled size: it pops past it, then grows. */

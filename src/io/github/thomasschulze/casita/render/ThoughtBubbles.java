@@ -29,11 +29,21 @@ final class ThoughtBubbles {
      */
     static final float CLEARS_FROM = IdeaBulb.GLASS_BY;
 
+    /**
+     * By how much of the gathering the large bubble has settled on the glass: a little after it starts to clear, so the
+     * glass's neck, which reaches past its round, stays hidden while the bubble is whole, and the glass is as large as the
+     * bubble before the sky could show round it.
+     */
+    private static final float SETTLED_BY = 0.75f;
+
+    /** How far the large bubble has settled on the glass, 0 to 1: it bobs less and less, and the glass under it grows to its size. */
+    static float settled(float gathered) { return Easing.smooth(gathered / SETTLED_BY); }
+
     /** Draws the thoughts of {@code pose} around the house whose body is {@code body}, in the house's {@code color}. */
     void draw(Painter painter, Pose pose, BodyFrame body, int color) {
         Accent thoughts = pose.thoughts();
         if (!thoughts.showing()) return;
-        float gathered = Idea.gathered(pose.bulb()), free = Easing.smooth(gathered);
+        float gathered = Idea.gathered(pose.bulb()), free = Easing.smooth(gathered), still = 1 - settled(gathered);
         float size = (float) Math.sqrt(Math.abs(pose.drawnScaleX() * pose.drawnScaleY()));
         // The large one is where the bulb lights up, and draws the others there.
         float largeX = IdeaBulb.x(pose.bulb(), body), largeY = IdeaBulb.y(pose.bulb(), body);
@@ -45,7 +55,7 @@ final class ThoughtBubbles {
         for (int i = 0; i < BUBBLES.length; i++) {
             float grown = Easing.clamp01(thoughts.visibility() * BUBBLES.length - i);
             if (grown <= 0) continue;
-            float bob = Easing.wave(thoughts.cycle() - i * 0.2f, 1) * (1 - free);
+            float bob = Easing.wave(thoughts.cycle() - i * 0.2f, 1) * still;
             float x = largeX, y = largeY, radius = BUBBLES[i][2] * size;
             if (i == LARGE) {
                 radius = Easing.mix(radius, IdeaBulb.RADIUS, free);

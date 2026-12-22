@@ -13,13 +13,16 @@ of each truck merged into one pale pill, the truck into it, and the deck was thi
 with clearly drawn wheels, then for its screws, its trucks and its seven-ply maple.
 
 - **The thought bubbles** are flat discs in Casita's color as its light tints it, the color the sound waves take: no
-  ink, no shading. Their places, sizes, bob and gathering stay as they were. When an idea comes, the large one still
+  ink, no shading. Their places, sizes and gathering stay as they were. When an idea comes, the large one still
   swells into the bulb's glass and fades as the glass shows. As a disc has no ink to hide the glass's edge, the glass
-  comes in under it at half its size and catches up as both swell, so neither its edge nor its neck shows past the
-  bubble as it bobs. The cap comes in as the bubble starts to clear, at 0.6 of the gathering, with the glass by then
-  fully there under it.
+  comes in under it at half its size and catches up as both swell, while the bubble bobs less and less, so neither the
+  glass's edge nor its neck shows past the bubble. The bubble starts to clear at 0.6 of the gathering, with the glass by
+  then fully there under it and the cap coming in; by 0.75 it has settled, still, on a glass as large as it is, so no
+  sky shows in a ring round the glass as it fades.
 - **The "z"** are three strokes each, a top bar, a diagonal and a bottom bar, 0.022 house widths thick once grown to size and
-  thinner while they grow in, in the sleeping gray as the light tints it. Their motion stays: each pops up a quarter past its
+  thinner while they grow in, in the sleeping gray as the light tints it. Each is filled as one shape, its outer corners
+  rounded as a stroke's round ends are, so a fading z shows no darker spots where three strokes would overlap; as its
+  strokes keep their width while it grows on, one shape is kept for each hundredth of their width against its size. Their motion stays: each pops up a quarter past its
   size, leans its own way, rocks, grows and fades as it sways up to the right.
 - **The hearts** are plain red, `#F0476C` instead of `#FF6F91`, with no ink. Their outline is one smooth curve through
   32 points: the classic heart curve, x = sin³ t, for the lobes and the notch, and below the widest point x taken 60 %
@@ -51,7 +54,7 @@ with clearly drawn wheels, then for its screws, its trucks and its seven-ply map
   and 2 for the axles' tips while the wheels' faces do. `BoardView` keeps the darker plies', the truck parts' and the wheel faces' outlines for each degree
   of roll, as it kept the others, and with each truck part where it lies, so its blend is laid over it.
 - `IdeaTest.theBubblesAreFlatDiscsInTheHousesColor`, `theGlassSwellsUnderTheBubble` and `theCapWaitsForTheBubbleToGiveWay`
-  hold the bubbles; `SnoreTest` the stroked "z" in the house's tinted gray; `CasitaRendererTest` the plain hearts
+  hold the bubbles; `SnoreTest` the "z", each one shape, in the house's tinted gray; `CasitaRendererTest` the plain hearts
   (`theHeartsAreSolidRedMostOfTheirWay`);
   `SkateboardTest` the thin deck, its seven plies, the trucks' parts, the bolts, the wheels' faces, nuts and bearings,
   and the change from near to far without a jump.
@@ -66,6 +69,8 @@ with clearly drawn wheels, then for its screws, its trucks and its seven-ply map
   60 % one below.
 - **Each ply drawn whole over the deck, every one covering less than the one before.** Tried first: six fills where
   three bands do, each laid over most of the deck.
+- **Each "z" as three stroked lines**, as Casita's first "z" were drawn. Rejected in review: where the round ends overlap
+  at the corners, a fading z showed darker spots.
 - **A metal hub disc on each wheel.** Tried first; replaced by the bearing, nut and axle tip, which the owner asked to be
   more detailed.
 - **A truck above its axle, as ADR 0026's block was.** Rejected: the near wheel hides it all. Set in toward the middle, as

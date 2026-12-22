@@ -63,8 +63,10 @@ final class IdeaBulb {
         painter.save();
         body.enterScene(painter);
         painter.translate(x(bulb, body), y(bulb, body) - up);
-        // While the thoughts gather, the glass swells behind the large bubble, so it never shows round the bubble's edge.
-        float grow = Easing.mix(UNDER * ThoughtBubbles.LARGE_RADIUS / RADIUS, 1, free(bulb)), size = RADIUS / DRAWN * grow * (1 + pop + BREATH * wave);
+        // While the thoughts gather, the glass swells behind the large bubble, so it never shows round the bubble's edge, and
+        // is as large as the bubble once that starts to clear.
+        float under = Easing.mix(UNDER, 1, ThoughtBubbles.settled(gathered));
+        float grow = under * Easing.mix(ThoughtBubbles.LARGE_RADIUS / RADIUS, 1, free(bulb)), size = RADIUS / DRAWN * grow * (1 + pop + BREATH * wave);
         painter.scale(size, size);
         if (glow > 0) painter.fillGlow(0, 0, HALO * (1 + HALO_BREATH * wave) * DRAWN, Colors.fade(CasitaStyle.BULB_GLOW, HALO_OPACITY * glow));
         drawCap(painter, light, bulb.visibility() * Easing.smooth((gathered - ThoughtBubbles.CLEARS_FROM) / (1 - ThoughtBubbles.CLEARS_FROM)));

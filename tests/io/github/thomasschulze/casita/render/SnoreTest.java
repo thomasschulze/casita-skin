@@ -10,7 +10,7 @@ public final class SnoreTest {
     private static final float SNORE_SECONDS = 3;
 
     public static void main(String[] args) {
-        theZsAreThreeStrokesEach();
+        eachZIsOneShape();
         theyTakeTheHousesColorInItsLight();
         eachLetterPopsPastItsSizeAndGrowsAsItRises();
         nothingJumpsWhileItSnores();
@@ -19,13 +19,15 @@ public final class SnoreTest {
 
     private static Pose asleep(float cycle) { return Pose.NEUTRAL.toBuilder().sleepiness(1).eyeOpenness(0).snore(1, cycle).build(); }
 
-
-    /** Three z's, each a top bar, a diagonal and a bottom bar, as the house's first z's were: no filled letters. */
-    static void theZsAreThreeStrokesEach() {
+    /**
+     * Three z's, each a top bar, a diagonal and a bottom bar, as the house's first z's were, but each one shape, so a
+     * fading z shows no darker spots where its strokes meet.
+     */
+    static void eachZIsOneShape() {
         CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
         new CasitaRenderer().draw(recorder, asleep(0.4f), CasitaStyle.of(CasitaRendererTest.BODY), 0, 0, 10);
-        assert CasitaRendererTest.inColor(recorder, "line", CasitaStyle.SLEEPING_BODY_COLOR) == 9 : "three letters of three strokes: " + recorder.calls;
-        assert recorder.count("outline") == 1 : "only the body is filled: " + recorder.calls;
+        assert CasitaRendererTest.inColor(recorder, "outline", CasitaStyle.SLEEPING_BODY_COLOR) == 1 + 3 : "the body and three letters: " + recorder.calls;
+        assert recorder.count("line") == 0 : "no strokes laid over each other: " + recorder.calls;
     }
 
     /** They are drawn in the sleeping house's color as its light tints it, as the sound waves are. */
@@ -36,7 +38,7 @@ public final class SnoreTest {
         HouseLight moon = LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE);
         new CasitaRenderer().draw(recorder, asleep(0.4f), style, fit, moon);
         int tinted = PropLight.of(style, moon).lit(style.bodyColorAt(1));
-        assert tinted != CasitaStyle.SLEEPING_BODY_COLOR && CasitaRendererTest.inColor(recorder, "line", tinted) == 9 : "the grey in the moon's tint: " + recorder.calls;
+        assert tinted != CasitaStyle.SLEEPING_BODY_COLOR && CasitaRendererTest.inColor(recorder, "outline", tinted) == 3 : "the grey in the moon's tint: " + recorder.calls;
     }
 
     /** A letter pops up a little past its size, settles, then grows slowly as it drifts away. */
