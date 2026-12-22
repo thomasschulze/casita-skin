@@ -9,6 +9,7 @@ import static io.github.thomasschulze.casita.animation.Easing.wave;
 
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.Pose;
+import java.util.Arrays;
 import java.util.Map;
 
 /**
@@ -25,20 +26,18 @@ import java.util.Map;
 final class AccentRenderer {
     private static final int WAVE_RINGS = 3;
     private static final int SNORE_LETTERS = 3;
+    /** The z's, the notes and the hearts are made this many times larger than their units, as the canvas keeps a path at its size. */
+    private static final float DRAWN = 100;
     /** A z's half height at its settled size, and how thick its strokes are once it has popped up, in house widths. */
     private static final float LETTER = 0.029f, LETTER_STROKE = 0.022f;
     /** How far each z leans, in degrees clockwise, and how far it rocks either way as it drifts. */
     private static final float[] LETTER_TILTS = {-14, 9, -4};
     private static final float LETTER_ROCK = 5;
-    /** A z is made this many times larger than its half height, as the canvas keeps a path at its size. */
-    private static final float LETTER_DRAWN = 100;
     /** The z's, one for each hundredth of their strokes' width against their half height, which narrows as they grow past their size. */
     private final Map<Integer, Outline> letters = new KeptMap<>(64);
     private static final int NOTES = 3;
     /** A note's head is this wide either side of its middle at its starting size, in house widths, and its other parts are measured in it. */
     private static final float NOTE_HEAD = 0.045f;
-    /** The note is made this many times larger than its head's half width, as the canvas keeps a path at its size. */
-    private static final float NOTE_DRAWN = 100;
     /** An eighth note, its head's middle at the origin, drawn as one shape so a fading note shows no darker joins. */
     static final Outline NOTE = note();
     private static final int HEARTS = 3;
@@ -46,8 +45,6 @@ final class AccentRenderer {
     private static final float[] SPARKLE_ANGLES = {-15, 45, -75, 15, -45, 75};
     /** Where the glints burst from, above the middle of the roof. */
     private static final float SPARKLE_FROM_Y = -0.22f;
-    /** The heart is made this many times larger than its units, as the canvas keeps a path at its size. */
-    private static final float HEART_DRAWN = 100;
     /** How far the heart's lower sides swell out from the classic curve's toward a sine's, 0 to 1. */
     private static final float HEART_PLUMP = 0.6f;
     /** How far the heart is raised, in its units, so it reaches about as far above its middle as below: its point reaches lower than its lobes. */
@@ -62,7 +59,7 @@ final class AccentRenderer {
      * A heart through {@code count} points: the classic heart curve, x = sin³ t and y from four cosines, for its lobes and
      * notch; below its widest, x is taken {@link #HEART_PLUMP} of the way to sin t, so its lower sides swell out and its
      * point is round rather than pinched. Both halves meet at the widest, where x is 1 either way and runs straight down,
-     * so no kink shows. One unit wide either side of its middle and about as tall, made {@link #HEART_DRAWN} times as
+     * so no kink shows. One unit wide either side of its middle and about as tall, made {@link #DRAWN} times as
      * large. The outline runs through the middles of its edges.
      */
     private static Outline heart(int count) {
@@ -71,14 +68,14 @@ final class AccentRenderer {
             double t = 2 * Math.PI * i / count, sin = Math.sin(t);
             double y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
             double plump = Math.cos(t) < 0 ? HEART_PLUMP : 0;
-            points[2 * i] = (float) (sin * (plump + (1 - plump) * sin * sin)) * HEART_DRAWN;
-            points[2 * i + 1] = (float) (-y / 16 - HEART_RAISE) * HEART_DRAWN;
+            points[2 * i] = (float) (sin * (plump + (1 - plump) * sin * sin)) * DRAWN;
+            points[2 * i + 1] = (float) (-y / 16 - HEART_RAISE) * DRAWN;
         }
         return Outline.smoothPolygon(points);
     }
 
     /**
-     * An eighth note in units of its head's half width, made {@link #NOTE_DRAWN} times as large: an oval head; a stem
+     * An eighth note in units of its head's half width, made {@link #DRAWN} times as large: an oval head; a stem
      * whose right edge runs straight up from the head's right end; and a flag as wide running down to the right from the
      * stem's top, one head's half width across and as far down. Its round ends and the head are traced through points on
      * them; the head runs smoothly on into the stem, the other joins are sharp.
@@ -86,9 +83,9 @@ final class AccentRenderer {
     private static Outline note() {
         float half = 0.008f / NOTE_HEAD, stemX = 1 - half, top = -0.12f / NOTE_HEAD;
         float headHeight = 0.75f, joinAngle = -(float) Math.acos(stemX - half);
-        int flagEnd = 6, stemTop = 5, steps = 20, corners = 3 + (flagEnd + 1) + (stemTop + 1) + (steps - 1);
+        int flagEnd = 6, stemTop = 5, steps = 20;
         double step = (2 * Math.PI + joinAngle) / steps;
-        float[] points = new float[2 * corners], cuts = new float[corners];
+        float[] points = new float[128], cuts = new float[64];
         int count = 0;
         // Up the stem's right edge to the flag's lower edge, the flag's round end, the stem's round top, down to the head.
         // The head's right end is cut to the middle of its last chord, so the head runs on into the stem without a kink.
@@ -102,7 +99,7 @@ final class AccentRenderer {
             double angle = joinAngle - i * step;
             count = corner(points, cuts, count, (float) Math.cos(angle), headHeight * (float) Math.sin(angle), Float.MAX_VALUE);
         }
-        return Outline.scaled(points, cuts, NOTE_DRAWN);
+        return Outline.scaled(Arrays.copyOf(points, 2 * count), Arrays.copyOf(cuts, count), DRAWN);
     }
 
     /** Puts the corner {@code x}, {@code y} with its cut at {@code count} and returns the next free place. */
@@ -179,7 +176,7 @@ final class AccentRenderer {
             painter.save();
             painter.translate(x, y);
             painter.rotate(LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f));
-            painter.scale(half / LETTER_DRAWN, half / LETTER_DRAWN);
+            painter.scale(half / DRAWN, half / DRAWN);
             painter.fillOutline(letter(stroke), Colors.fade(color, seen));
             painter.restore();
         }
@@ -196,7 +193,7 @@ final class AccentRenderer {
     }
 
     /**
-     * A z one unit high either side of its middle, made {@link #LETTER_DRAWN} times as large, as one shape: a top bar, a
+     * A z one unit high either side of its middle, made {@link #DRAWN} times as large, as one shape: a top bar, a
      * diagonal down to the left and a bottom bar, each {@code stroke} wide, their outer corners rounded as a stroke's
      * round ends are, so a fading z shows no darker spots where its strokes would overlap.
      */
@@ -207,7 +204,7 @@ final class AccentRenderer {
             h + t, h + t, -h - t, h + t, -h - t, h - t, -h - slant, h - t, h - across, -h + t, -h - t, -h + t,
         };
         float[] cuts = {t, t, t, 0, 0, t, t, t, t, 0, 0, t};
-        return Outline.scaled(points, cuts, LETTER_DRAWN);
+        return Outline.scaled(points, cuts, DRAWN);
     }
 
     /** How large a z is {@code progress} into its rise, 0 to 1, against its settled size: it pops past it, then grows. */
@@ -226,7 +223,7 @@ final class AccentRenderer {
             float x = -0.42f - 0.26f * progress + 0.04f * wave(progress * 1.5f + i * 0.3f, 1);
             float y = -0.194f - 0.3f * progress;
             float size = 1 + 0.4f * progress, seen = clamp01(2 * notes.visibility() * bump(progress));
-            stamp(painter, NOTE, x, y, NOTE_HEAD * size / NOTE_DRAWN, Colors.fade(color, seen));
+            stamp(painter, NOTE, x, y, NOTE_HEAD * size / DRAWN, Colors.fade(color, seen));
         }
     }
 
@@ -262,7 +259,7 @@ final class AccentRenderer {
             float y = -0.3f - 0.26f * progress;
             float half = 0.04f + 0.03f * progress;
             float seen = clamp01(2 * hearts.visibility() * bump(progress));
-            stamp(painter, HEART, x, y, half / HEART_DRAWN, Colors.fade(CasitaStyle.HEART_COLOR, seen));
+            stamp(painter, HEART, x, y, half / DRAWN, Colors.fade(CasitaStyle.HEART_COLOR, seen));
         }
     }
 

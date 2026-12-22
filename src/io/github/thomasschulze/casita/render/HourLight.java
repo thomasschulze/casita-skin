@@ -71,7 +71,7 @@ final class HourLight {
     static float sheen(SunPosition sun) {
         float elevation = sun.elevation();
         float rise = Easing.smooth(warmth(sun));
-        float fall = Easing.smooth(Easing.clamp01((elevation - SunPosition.DARK_DEGREES) / (SHEEN_FULL_DOWN_TO_DEGREES - SunPosition.DARK_DEGREES)));
+        float fall = Easing.smooth((elevation - SunPosition.DARK_DEGREES) / (SHEEN_FULL_DOWN_TO_DEGREES - SunPosition.DARK_DEGREES));
         float share = Math.min(rise, fall);
         return (1 - (1 - share) * (1 - share)) * (sun.isRising() ? MORNING_SHEEN : 1);
     }
@@ -82,7 +82,7 @@ final class HourLight {
      * horizon it is lifted ever less, along a smooth curve, and not at all by {@link #UNLIFTED_BY_DEGREES}.
      */
     static int sheenColor(SunPosition sun, SkyGradient sky) {
-        float set = Easing.smooth(Easing.clamp01(sun.elevation() / UNLIFTED_BY_DEGREES));
+        float set = Easing.smooth(sun.elevation() / UNLIFTED_BY_DEGREES);
         return Colors.mix(Colors.mix(lowSky(sky), HONEY, HONEY_SHARE), PALE, PALE_SHARE * (1 - set));
     }
 
