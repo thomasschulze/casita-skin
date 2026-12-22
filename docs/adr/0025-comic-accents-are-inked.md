@@ -36,6 +36,7 @@ The thought bubbles and the steam are now drawn as the "z" are:
 - `CasitaStyle.COMIC_FILL` and `COMIC_INK`, before `SNORE_FILL` and `SNORE_INK`, are the colors of every comic accent.
   The steam's own colors are gone.
 - A frame with steam draws two fills per burst instead of seven glows.
+- ADR 0026 later inked the light bulb, the tear, the sweat, the hearts and the glints the same way.
 
 ## Considered options
 

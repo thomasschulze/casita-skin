@@ -40,6 +40,8 @@ took the light (ADR 0008); every prop kept its own flat colors by day and by nig
 - ADR 0008's list of what takes the light now includes the props.
 - ADR 0025 later took the thought bubbles and the steam out of the light again: drawn as shaded balls and soft glows,
   they did not match the comic "z", so they are now white and inked in black, as the "z" are.
+- ADR 0026 later drew the props as cartoons: the board, the legs and the shoes keep this light but lose the detail
+  listed under "drawn as solids" and shade only as deep as the house; the bulb left the light to become an inked sign.
 
 ## Considered options
 
