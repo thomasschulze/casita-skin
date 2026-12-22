@@ -7,8 +7,10 @@ import static io.github.thomasschulze.casita.render.DisguiseSprite.ROWS;
 
 import io.github.thomasschulze.casita.animation.Disguise;
 import io.github.thomasschulze.casita.animation.Pose;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.IntPredicate;
 
@@ -52,8 +54,10 @@ public final class DisguiseTest {
     }
 
     /** Each cell's color, row by row, of the disguise of a house in {@code pose} in {@code light}. */
-    private static int[] cells(Pose pose, PropLight light) {
-        DisguiseSprite sprite = draw(new CasitaRendererTest.Recorder(), pose, light);
+    private static int[] cells(Pose pose, PropLight light) { return colors(draw(new CasitaRendererTest.Recorder(), pose, light)); }
+
+    /** Each cell's color of {@code sprite} as last painted, row by row. */
+    private static int[] colors(DisguiseSprite sprite) {
         int[] colors = new int[COLUMNS * ROWS];
         for (int at = 0; at < colors.length; at++) colors[at] = sprite.color(at % COLUMNS, at / COLUMNS);
         return colors;
@@ -113,13 +117,18 @@ public final class DisguiseTest {
         return colors::contains;
     }
 
+    /** Whether {@code at} lies on a line of the grid that starts at {@code from}, or a quarter cell to either side of one. */
     private static boolean onTheGrid(float at, float from) {
-        float cells = (at - from) / CELL;
-        return Math.abs(cells - Math.round(cells)) < 1e-3f || Math.abs(cells - 0.25f - Math.floor(cells)) < 1e-3f;
+        float off = (at - from) / CELL - (float) Math.floor((at - from) / CELL + 0.5f);
+        return Math.abs(off) < 1e-3f || Math.abs(Math.abs(off) - 0.25f) < 1e-3f;
     }
 
-    /** It is drawn in square cells of the body alone, each run of them starting on the grid and reaching at most a quarter cell past it. */
+    /**
+     * It is drawn in square cells of the body alone, in runs one row high that reach at most a quarter cell past the
+     * grid, to hide the seams, and only into cells of the disguise: no speck of it lies on the bare face.
+     */
     static void itIsDrawnInCellsOfTheBody() {
+        final List<float[]> runs = new ArrayList<>();
         CasitaRendererTest.Recorder drawn = new CasitaRendererTest.Recorder() {
             @Override public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) {
                 super.fillRoundRect(left, top, right, bottom, radius, argb);
@@ -127,10 +136,23 @@ public final class DisguiseTest {
                 assert onTheGrid(left, DisguiseSprite.LEFT) && onTheGrid(top, DisguiseSprite.TOP) : "a run starts on the grid: " + left + ", " + top;
                 assert onTheGrid(right, DisguiseSprite.LEFT) && onTheGrid(bottom, DisguiseSprite.TOP) : "and ends on it or a quarter cell past: " + right + ", " + bottom;
                 assert bottom - top < 1.3f * CELL : "one row high: " + (bottom - top) / CELL;
+                runs.add(new float[] {left, top, right, bottom});
             }
         };
-        draw(drawn, wearing(WORN), FLAT);
-        assert drawn.count("roundRect") > 100 && drawn.count("roundRect") == drawn.calls.size() : "runs of cells and nothing else: " + drawn.calls.size();
+        for (Disguise disguise : new Disguise[] {WORN, Disguise.of(1, 1), Disguise.of(0.5f, 0)}) {
+            drawn.calls.clear();
+            runs.clear();
+            int[] cells = colors(draw(drawn, wearing(disguise), FLAT));
+            assert drawn.count("roundRect") > 30 && drawn.count("roundRect") == drawn.calls.size() : "runs of cells and nothing else: " + drawn.calls.size();
+            float inset = 0.01f * CELL;
+            for (float[] run : runs) {
+                for (float x : new float[] {run[0] + inset, run[2] - inset}) {
+                    for (float y : new float[] {run[1] + inset, run[3] - inset}) {
+                        assert cells[rowOf(y) * COLUMNS + columnOf(x)] != 0 : disguise + ": the run " + Arrays.toString(run) + " reaches onto the bare face at " + x + ", " + y;
+                    }
+                }
+            }
+        }
     }
 
     /** Each part has a dark edge one cell wide where it meets the face or a part behind it, as pixel art outlines a sprite. */
