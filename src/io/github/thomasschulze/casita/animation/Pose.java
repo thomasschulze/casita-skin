@@ -53,6 +53,7 @@ public final class Pose {
     private final Accent bulb;
     private final Skateboard skateboard;
     private final Legs legs;
+    private final Disguise disguise;
     private final float roofDip;
     private final float pixelation;
 
@@ -90,6 +91,7 @@ public final class Pose {
         bulb = b.bulb;
         skateboard = b.skateboard;
         legs = b.legs;
+        disguise = b.disguise;
         roofDip = b.roofDip;
         pixelation = b.pixelation;
     }
@@ -190,6 +192,8 @@ public final class Pose {
     public Skateboard skateboard() { return skateboard; }
     /** The legs the house dances on, joined to its floor while their feet stay on the resting floor. Screensaver only. */
     public Legs legs() { return legs; }
+    /** The glasses, nose, eyebrows and moustache the house wears in disguise, drawn on its face. Screensaver only. */
+    public Disguise disguise() { return disguise; }
     /**
      * How far the roof's tip is down from its resting place, in house widths, negative up. 0 is the exact resting shape;
      * the eaves, walls and face never move with it (see {@link RoofDip}).
@@ -247,6 +251,7 @@ public final class Pose {
         private Accent bulb;
         private Skateboard skateboard;
         private Legs legs;
+        private Disguise disguise;
         private float roofDip;
         private float pixelation;
 
@@ -289,6 +294,7 @@ public final class Pose {
             bulb = Accent.NONE;
             skateboard = Skateboard.NONE;
             legs = Legs.NONE;
+            disguise = Disguise.NONE;
             roofDip = 0;
             pixelation = 0;
             return this;
@@ -329,6 +335,7 @@ public final class Pose {
             bulb = p.bulb;
             skateboard = p.skateboard;
             legs = p.legs;
+            disguise = p.disguise;
             roofDip = p.roofDip;
             pixelation = p.pixelation;
             return this;
@@ -369,6 +376,7 @@ public final class Pose {
             bulb = other.bulb;
             skateboard = other.skateboard;
             legs = other.legs;
+            disguise = other.disguise;
             roofDip = other.roofDip;
             pixelation = other.pixelation;
             return this;
@@ -435,6 +443,12 @@ public final class Pose {
         public Builder legs(Legs dancingLegs) {
             if (dancingLegs == null) throw new IllegalArgumentException("legs are required; use Legs.NONE for none");
             legs = dancingLegs;
+            return this;
+        }
+
+        public Builder disguise(Disguise worn) {
+            if (worn == null) throw new IllegalArgumentException("disguise is required; use Disguise.NONE for none");
+            disguise = worn;
             return this;
         }
 

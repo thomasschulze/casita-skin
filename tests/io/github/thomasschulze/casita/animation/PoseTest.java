@@ -129,6 +129,7 @@ public final class PoseTest {
             else if (type == Accent.class) filling = Accent.of(value, value / 2);
             else if (type == MouthShape.class) filling = MouthShape.HMM;
             else if (type == Skateboard.class) filling = Skateboard.of(value, 0.05f, -0.03f, 12, 0.25f);
+            else if (type == Disguise.class) filling = Disguise.of(value, 0.4f);
             else if (type == Legs.class) filling = Legs.of(value, -0.5f, Foot.of(-0.2f, 0.3f), Foot.of(0.1f, 1));
             else throw new AssertionError("PoseTest does not know how to fill " + field.getName() + " of type " + type);
             try {

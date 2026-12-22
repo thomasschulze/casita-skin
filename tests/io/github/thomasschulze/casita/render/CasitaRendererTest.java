@@ -703,7 +703,7 @@ public final class CasitaRendererTest {
 
     /** Somersaulting, riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
     static void actsThatLeaveTheFloorStayInsideTheFigure() {
-        for (Act act : new Act[] {Act.FLIP, Act.KICKFLIP, Act.OLLIE, Act.MOONWALK}) {
+        for (Act act : new Act[] {Act.FLIP, Act.KICKFLIP, Act.OLLIE, Act.MOONWALK, Act.ZAK_CASITA}) {
             for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
                 TurnedExtent.of(frame.pose()).assertInsideTheFigure(act.toString(), 0);
             }

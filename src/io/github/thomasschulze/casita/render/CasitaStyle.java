@@ -40,6 +40,21 @@ public final class CasitaStyle {
     public static final int BOARD_BOLT = 0xFFC9CFD9;
     /** Its wheels. */
     public static final int BOARD_WHEEL = 0xFFF9EBCD;
+    /**
+     * The disguise: its black frames, lit and in their shade; the landscape its lenses mirror, a blue sky paling toward
+     * the horizon, a bright band and brown ground, darker below; the nose's warm pink, deeper on its wings; and the
+     * eyebrows' and moustache's dark grey hair.
+     */
+    public static final int DISGUISE_FRAME = 0xFF434856;
+    public static final int DISGUISE_FRAME_SHADE = 0xFF121419;
+    public static final int DISGUISE_LENS = 0xFF3F6FD6;
+    public static final int DISGUISE_LENS_PALE = 0xFF9EC3F7;
+    public static final int DISGUISE_LENS_HORIZON = 0xFFE9F0FB;
+    public static final int DISGUISE_LENS_GROUND = 0xFFA88C5E;
+    public static final int DISGUISE_LENS_GROUND_DEEP = 0xFF5F4B32;
+    public static final int DISGUISE_NOSE = 0xFFF4BC9C;
+    public static final int DISGUISE_NOSE_WING = 0xFFE19C7E;
+    public static final int DISGUISE_HAIR = 0xFF4B4D57;
     /** The shadow the house throws on what it stands on. */
     static final int CONTACT_SHADOW = 0xFF0A0D16;
     /**

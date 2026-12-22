@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /** A painter that keeps each fill with its place on the screen, whatever the canvas was moved, turned and stretched by. */
-final class PlacedFills extends CasitaRendererTest.Recorder {
+class PlacedFills extends CasitaRendererTest.Recorder {
     /** What filled a shape. */
     enum Kind { CIRCLE, GLOW, BALL, OUTLINE, SHADED, GRADIENT }
 
@@ -74,6 +74,11 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
         }
         /** Whether {@code x}, {@code y} lies inside its edge. */
         boolean covers(float x, float y) { return x >= left && x <= right && y >= top && y <= bottom && CasitaRendererTest.inside(points, x, y); }
+        /** Whether every point of its edge lies inside {@code other}'s. */
+        boolean liesWithin(Fill other) {
+            for (int i = 0; i < points.length; i += 2) if (!other.covers(points[i], points[i + 1])) return false;
+            return true;
+        }
         /** Whether it is a disc, not stretched along a line. */
         boolean isRound() { return farthest(x(), y()) < 1.05f * nearest(x(), y()); }
         /** Whether it reaches more than {@code inset} into a screen of that size. */

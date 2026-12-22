@@ -44,6 +44,7 @@ public final class ShowAnimatorTest {
         miniCasitaHoldsItsBodyStillWhileItsEyesPlay();
         miniCasitaKeepsItsOwnBlinksOutOfTheLashBat();
         pixelTurnsIntoPixelsGapesAndLooksAroundConfused();
+        zakCasitaPopsOnADisguiseWagglesItsBrowsAndPopsItOff();
         nightRestStartingDuringMiniCasitaDozesOffSmoothly();
         aMoodFlinchesAtLightningToo();
         nightRestStartingDuringSadDozesOffWithoutATear();
@@ -219,6 +220,7 @@ public final class ShowAnimatorTest {
                 assert !shaped.skateboard().showing() : act + " " + shaped.skateboard();
                 assert !shaped.legs().showing() : act + " " + shaped.legs();
                 assert shaped.pixelation() == 0 : act + " is drawn smooth: " + shaped.pixelation();
+                assert !shaped.disguise().showing() : act + " " + shaped.disguise();
             }
             assert choreography.phaseAt(choreography.durationMillis() - 1) == Phase.IDLE : act + " ends awake";
             for (ShowFrame frame : play(act)) {
@@ -587,6 +589,55 @@ public final class ShowAnimatorTest {
     }
 
     /** {@code act} alone, {@code ms} into it, on a house at rest. */
+    static void zakCasitaPopsOnADisguiseWagglesItsBrowsAndPopsItOff() {
+        long length = Act.ZAK_CASITA.durationMillis();
+        float leftmost = 0, rightmost = 0, mostShut = 1, mostCrouch = 0, mostSize = 0, mostStretch = 0, mostLeft = 0, mostRight = 0;
+        float mostSmile = 0, worn = Float.MAX_VALUE;
+        int waggles = 0;
+        boolean browsUp = false;
+        for (long ms = 0; ms <= length; ms += 10) {
+            Pose pose = shaped(Act.ZAK_CASITA, ms);
+            Disguise disguise = pose.disguise();
+            if (ms < ZakCasitaAct.POP_AT_MS) {
+                assert !disguise.showing() : "no disguise before it pops on, at " + ms;
+                leftmost = Math.min(leftmost, pose.lookX());
+                rightmost = Math.max(rightmost, pose.lookX());
+                if (ms >= ZakCasitaAct.CROUCH_AT_MS) {
+                    mostShut = Math.min(mostShut, pose.eyeOpenness());
+                    mostCrouch = Math.min(mostCrouch, pose.squash());
+                }
+            } else if (ms < ZakCasitaAct.POP_AT_MS + ZakCasitaAct.POP_MS) {
+                mostSize = Math.max(mostSize, disguise.size());
+                mostStretch = Math.max(mostStretch, pose.squash());
+            } else if (ms < ZakCasitaAct.OFF_AT_MS) {
+                worn = Math.min(worn, disguise.size());
+                // Each waggle raises the eyebrows high and lets them down again.
+                if (!browsUp && disguise.browLift() > 0.9f) {
+                    waggles++;
+                    browsUp = true;
+                } else if (disguise.browLift() < 0.5f) {
+                    browsUp = false;
+                }
+                mostLeft = Math.max(mostLeft, -pose.bend());
+                mostRight = Math.max(mostRight, pose.bend());
+                assert Math.abs(pose.lookX()) < 0.05f && Math.abs(pose.lookY()) < 0.05f : "the eyes stay behind the lenses at " + ms;
+            } else if (ms >= ZakCasitaAct.OFF_AT_MS + ZakCasitaAct.OFF_MS) {
+                assert !disguise.showing() : "the disguise is gone at " + ms;
+                mostSmile = Math.max(mostSmile, pose.eyeSmile());
+            }
+        }
+        assert leftmost < -0.6f && rightmost > 0.6f : "glances left and right before it disguises itself: " + leftmost + ", " + rightmost;
+        assert mostShut < 0.2f && mostCrouch < -0.06f : "crouches with its eyes squeezed shut: " + mostShut + ", " + mostCrouch;
+        assert mostSize > 1.05f : "the disguise pops on past its size: " + mostSize;
+        assert mostStretch > 0.1f : "and the house stretches tall with it: " + mostStretch;
+        assert worn > 0.95f : "then wears it at its size: " + worn;
+        assert waggles == 2 : "waggles its eyebrows twice: " + waggles;
+        assert mostLeft > 5 && mostRight > 5 : "looks about, bending either way: " + mostLeft + ", " + mostRight;
+        assert mostSmile > 0.5f : "smiles once the disguise is off: " + mostSmile;
+        assert Act.ZAK_CASITA.settingsKey().equals("actZakCasita") && Act.ZAK_CASITA.musicRole() == MusicRole.NOT_A_DANCE
+                && Act.ZAK_CASITA.choreography().mood() == Mood.NEUTRAL && !Act.ZAK_CASITA.playsDuringNightRest() && !Act.ZAK_CASITA.needsNightSky();
+    }
+
     static Pose shaped(Act act, long ms) {
         Pose.Builder pose = new Pose.Builder();
         act.choreography().shape(ms, pose);
