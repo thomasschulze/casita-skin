@@ -30,6 +30,14 @@ final class FaceRenderer {
     private static final float LASH_WIDTH = 0.12f;
     /** Below this length, as a share of the full one, the lashes are not drawn. */
     private static final float LASHES_FROM = 0.01f;
+    /** Below this growth the brows are not drawn. */
+    private static final float BROWS_FROM = 0.01f;
+    /** A grown brow's half width and thickness, as shares of the eye's radius, and how far its middle sits above the eye's top, in house widths. */
+    private static final float BROW_HALF_WIDTH = 1.0f, BROW_WIDTH = 0.42f, BROW_GAP = 0.035f;
+    /** How far a fully raised brow rises, in house widths, how far its inner end turns up, in degrees, and how much more it arches. */
+    private static final float BROW_RISE = 0.06f, BROW_TURN = 8, BROW_ARCH = 0.35f;
+    /** The part of its circle a brow is drawn along: from where it starts, in degrees clockwise from the right, over how many. */
+    private static final float BROW_START = 200, BROW_SWEEP = 140;
     private static final float OPEN_HALF_WIDTH = 0.175f;
     private static final float OPEN_MIN_DEPTH = 0.035f;
     private static final float OPEN_MAX_DEPTH = 0.17f;
@@ -67,6 +75,7 @@ final class FaceRenderer {
                 painter.fillOval(x - radius, y - half, x + radius, y + half, color);
             }
             if (pose.lashes() > LASHES_FROM) drawLashes(painter, side, x, y, radius, openness, pose.lashes(), color);
+            if (pose.brows() > BROWS_FROM) drawBrow(painter, side, x, y - radius, radius, pose.brows(), pose.browLift(), color);
             frame.leaveAt(painter);
         }
     }
@@ -85,6 +94,22 @@ final class FaceRenderer {
             painter.strokeLine(rootX, rootY, rootX + side * length * (float) Math.cos(points), rootY - length * (float) Math.sin(points),
                     2 * radius * LASH_WIDTH * grown, color);
         }
+    }
+
+    /**
+     * The brow over the eye at {@code x} whose top is at {@code eyeTop}: a flat arch that grows out from its middle and,
+     * raised, rises, arches more and turns its inner end, by the nose, up.
+     */
+    private static void drawBrow(Painter painter, int side, float x, float eyeTop, float radius, float grown, float lift, int color) {
+        float half = BROW_HALF_WIDTH * radius * grown, arch = half * (BROW_ARCH + BROW_ARCH * lift);
+        // The brow's middle, its highest point, is the top of the arc's box.
+        float middle = eyeTop - BROW_GAP - BROW_RISE * lift;
+        painter.save();
+        painter.translate(x, middle);
+        painter.rotate(side * BROW_TURN * lift);
+        painter.translate(-x, -middle);
+        painter.strokeArc(x - half, middle, x + half, middle + 2 * arch, BROW_START, BROW_SWEEP, BROW_WIDTH * radius * grown, color);
+        painter.restore();
     }
 
     private void drawMouth(Painter painter, Pose pose, int color) {

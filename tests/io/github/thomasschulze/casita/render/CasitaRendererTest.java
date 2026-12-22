@@ -92,6 +92,11 @@ public final class CasitaRendererTest {
         theLashesTurnWithTheirLid();
         theLashesNeverJumpAsTheLidFalls();
         theLashesStayOnTheHouseClearOfTheMouth();
+        browsAreTwoArcsAndOnlyThereWhenGrown();
+        theBrowsStayOnTheHouseAboveTheEyes();
+        raisedBrowsSitHigherTheirInnerEndsMost();
+        theBrowsRideTheBend();
+        theBrowsNeverJumpAsTheyGrowOrRise();
         theThoughtsStayClearOfTheBentRoof();
         fitsTheFigureInsideThePadding();
         tracesTheHouseOutline();
@@ -721,6 +726,136 @@ public final class CasitaRendererTest {
         return (float) Math.toDegrees(Math.atan2(lash[1] - lash[3], Math.abs(lash[2] - lash[0])));
     }
 
+    /** A face with a round open mouth, so the only arcs stroked are the brows. */
+    private static Pose.Builder browFace() { return Pose.NEUTRAL.toBuilder().mouth(MouthShape.OPEN); }
+
+    static void browsAreTwoArcsAndOnlyThereWhenGrown() {
+        CasitaStyle style = CasitaStyle.of(0xFF112233);
+        for (Pose bare : new Pose[] {Pose.NEUTRAL, Pose.NEUTRAL.toBuilder().eyeOpenness(0).build(), Pose.NEUTRAL.toBuilder().lashes(1).build()}) {
+            Recorder without = new Recorder(), with = new Recorder(), barely = new Recorder();
+            new CasitaRenderer().draw(without, bare, style, 0, 0, 1);
+            new CasitaRenderer().draw(with, bare.toBuilder().brows(1).browLift(1).build(), style, 0, 0, 1);
+            new CasitaRenderer().draw(barely, bare.toBuilder().brows(0.005f).build(), style, 0, 0, 1);
+            assert barely.calls.equals(without.calls) : "no brows on its everyday face: " + barely.calls;
+            assert inColor(with, "strokeArc", CasitaStyle.FEATURE_COLOR) == inColor(without, "strokeArc", CasitaStyle.FEATURE_COLOR) + 2
+                    : "one on each eye, in the eyes' color: " + with.calls;
+        }
+        // The disguise hides the eyes and brings brows of its own.
+        Pose disguised = Pose.NEUTRAL.toBuilder().disguise(io.github.thomasschulze.casita.animation.Disguise.of(1, 0)).build();
+        Recorder plain = new Recorder(), browed = new Recorder();
+        new CasitaRenderer().draw(plain, disguised, style, 0, 0, 1);
+        new CasitaRenderer().draw(browed, disguised.toBuilder().brows(1).build(), style, 0, 0, 1);
+        assert browed.calls.equals(plain.calls) : "the disguise's brows only: " + browed.calls;
+        float half = width(brows(browFace().brows(0.5f).build()).get(0)), full = width(brows(browFace().brows(1).build()).get(0));
+        assert Math.abs(half - full / 2) < 1e-3f : "they grow: " + half + " of " + full;
+    }
+
+    /**
+     * Resting or raised past the top, open, shut or wide, looking anywhere and bent either way, the brows stay inside the
+     * walls, clear of the roof's edge, and above the eyes.
+     */
+    static void theBrowsStayOnTheHouseAboveTheEyes() {
+        for (float bend : new float[] {-10, 0, 10}) {
+            for (float lift : new float[] {0, 0.5f, 1, 1.25f}) {
+                for (float size : new float[] {1, 1.15f}) {
+                    for (int gaze = 0; gaze < 9; gaze++) {
+                        float lookY = gaze / 3 - 1;
+                        Pose pose = browFace().brows(1).browLift(lift).eyeSize(size).bend(bend).look(gaze % 3 - 1, lookY).build();
+                        float[] walls = HouseShape.of(pose).points();
+                        float eyeTop = CasitaGeometry.EYE_Y + 0.03f * lookY - CasitaGeometry.EYE_RADIUS * size;
+                        for (float[] brow : brows(pose)) {
+                            for (int i = 0; i < brow.length; i += 2) {
+                                float x = brow[i], y = brow[i + 1], room = HouseShapeTest.distanceToOutline(walls, x, y);
+                                assert PixelGrid.inside(walls, x, y) && room > 0.03f : "inside the walls, bent " + bend + ", lifted " + lift + ": " + room;
+                                assert bend != 0 || y < eyeTop - 0.01f : "above the eye, lifted " + lift + ": " + y + " not above " + eyeTop;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Raised, the brows sit higher, and their inner ends, by the nose, higher than their outer ones. */
+    static void raisedBrowsSitHigherTheirInnerEndsMost() {
+        List<float[]> resting = brows(browFace().brows(1).build()), raised = brows(browFace().brows(1).browLift(1).build());
+        for (int side = 0; side < 2; side++) {
+            float[] rest = resting.get(side), up = raised.get(side);
+            assert top(rest) - top(up) > 0.05f : "up by at least a twentieth of the house: " + (top(rest) - top(up));
+            int last = up.length - 2, inner = Math.abs(up[0]) < Math.abs(up[last]) ? 0 : last, outer = last - inner;
+            assert up[inner + 1] < up[outer + 1] - 0.005f : "the inner end higher: " + up[inner + 1] + " and " + up[outer + 1];
+            assert Math.abs(rest[1] - rest[last + 1]) < 1e-4f : "level at rest";
+            float[] other = raised.get(1 - side);
+            for (int i = 0; i < up.length; i += 2) {
+                assert Math.abs(up[i] + other[last - i]) < 1e-4f && Math.abs(up[i + 1] - other[last - i + 1]) < 1e-4f : "both brows alike, mirrored";
+            }
+        }
+    }
+
+    /** Bent, each brow stays where it sits over its eye, turned with the eye as the body turns there. */
+    static void theBrowsRideTheBend() {
+        Pose straight = browFace().brows(1).build(), bent = straight.toBuilder().bend(Pose.MAX_BEND).build();
+        TurnedExtent upright = new TurnedExtent(), curved = new TurnedExtent();
+        new CasitaRenderer().draw(upright, straight, CasitaStyle.of(0xFF112233), 0, 0, 1);
+        new CasitaRenderer().draw(curved, bent, CasitaStyle.of(0xFF112233), 0, 0, 1);
+        for (int eye = 0; eye < 2; eye++) {
+            float[] restEye = upright.ovals.get(eye), bentEye = curved.ovals.get(eye);
+            float[] restBrow = middle(upright.arcs.get(eye)), bentBrow = middle(curved.arcs.get(eye));
+            double above = restEye[1] - restBrow[1], turn = Math.toRadians(bentEye[2]);
+            assert Math.abs(restBrow[0] - restEye[0]) < 1e-4f && above > 0.05f : "over its eye: " + above;
+            assert Math.abs(bentBrow[0] - (bentEye[0] + above * Math.sin(turn))) < 1e-3f
+                    && Math.abs(bentBrow[1] - (bentEye[1] - above * Math.cos(turn))) < 1e-3f : "turned with the eye by " + bentEye[2];
+        }
+        assert curved.ovals.get(1)[2] > 3 : "the bend turns the face";
+    }
+
+    /** Growing in and shooting up, every point of the brows glides. */
+    static void theBrowsNeverJumpAsTheyGrowOrRise() {
+        List<float[]> before = null;
+        for (int step = 15; step <= 1000; step++) {
+            List<float[]> now = brows(browFace().brows(step / 1000f).build());
+            assertGlides(before, now, "growing at " + step);
+            before = now;
+        }
+        before = null;
+        for (int step = 0; step <= 1250; step++) {
+            List<float[]> now = brows(browFace().brows(1).browLift(step / 1000f).build());
+            assertGlides(before, now, "rising at " + step);
+            before = now;
+        }
+    }
+
+    private static void assertGlides(List<float[]> before, List<float[]> now, String when) {
+        for (int brow = 0; before != null && brow < 2; brow++) {
+            for (int i = 0; i < now.get(brow).length; i++) {
+                assert Math.abs(now.get(brow)[i] - before.get(brow)[i]) < 1e-3f : when + ": " + now.get(brow)[i] + " from " + before.get(brow)[i];
+            }
+        }
+    }
+
+    /** The brows of {@code pose}, which strokes no other arc, each as points along it on a house one wide: the left brow's first. */
+    private static List<float[]> brows(Pose pose) {
+        TurnedExtent painter = new TurnedExtent();
+        new CasitaRenderer().draw(painter, pose, CasitaStyle.of(0xFF112233), 0, 0, 1);
+        assert painter.arcs.size() == 2 : "one brow on each eye: " + painter.arcs.size();
+        return painter.arcs;
+    }
+
+    private static float width(float[] brow) { return Math.abs(brow[brow.length - 2] - brow[0]); }
+
+    /** The highest point of {@code brow}. */
+    private static float top(float[] brow) {
+        float top = Float.MAX_VALUE;
+        for (int i = 1; i < brow.length; i += 2) top = Math.min(top, brow[i]);
+        return top;
+    }
+
+    /** The point half way along {@code arc}. */
+    private static float[] middle(float[] arc) {
+        int half = arc.length / 4 * 2;
+        return new float[] {arc[half], arc[half + 1]};
+    }
+
     /** However far the body bends either way, the thought bubbles hang off the roof and never sink into it. */
     static void theThoughtsStayClearOfTheBentRoof() {
         for (float bend = -Pose.MAX_BEND; bend <= Pose.MAX_BEND; bend += 2) {
@@ -758,6 +893,9 @@ public final class CasitaRendererTest {
         final List<float[]> ovals = new ArrayList<>();
         /** For each line stroked: where its two ends land, x1, y1, x2, y2. */
         final List<float[]> lines = new ArrayList<>();
+        /** For each arc stroked: where {@link #ARC_POINTS} points evenly along it land, x, y pairs from its start. */
+        final List<float[]> arcs = new ArrayList<>();
+        static final int ARC_POINTS = 9;
         TurnedExtent() {}
         TurnedExtent(int house) { super(house); }
         /** What {@code pose} draws on a house one wide around 0, 0. */
@@ -787,6 +925,17 @@ public final class CasitaRendererTest {
             float[] from = onScreen(x1, y1), to = onScreen(x2, y2);
             lines.add(new float[] {from[0], from[1], to[0], to[1]});
             super.strokeLine(x1, y1, x2, y2, w, argb);
+        }
+        @Override public void strokeArc(float l, float t, float r, float b, float start, float sweep, float w, int argb) {
+            float[] points = new float[2 * ARC_POINTS];
+            for (int i = 0; i < ARC_POINTS; i++) {
+                double at = Math.toRadians(start + sweep * i / (ARC_POINTS - 1));
+                float[] point = onScreen((l + r) / 2 + (r - l) / 2 * (float) Math.cos(at), (t + b) / 2 + (b - t) / 2 * (float) Math.sin(at));
+                points[2 * i] = point[0];
+                points[2 * i + 1] = point[1];
+            }
+            arcs.add(points);
+            super.strokeArc(l, t, r, b, start, sweep, w, argb);
         }
     }
 

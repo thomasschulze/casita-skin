@@ -1,0 +1,66 @@
+# Pixelguy is a pixel sprite on the floor line
+
+The Pixelguy act has a boy run, tumble and wave in front of the house. Pixelguy is an original character of about
+eight: straight black hair, tousled over the forehead and the top of the ear, a baggy white hoodie with a cuffed hood,
+baggy black jeans and black sneakers on black soles. He is drawn with realistic proportions, in the look of the early
+VGA adventure games, so he is pixel art, drawn with the scene:
+
+- **A scene element, carried by the frame.** Pixelguy runs far out of the figure's room, so he is not a prop of the
+  pose. `ShowFrame` carries him as it carries the shooting star, and `ShowScene` draws him after the house and before
+  the weather in front of it: he is in front of the house, and the rain falls in front of both.
+- **Frames authored by a tool, with hand-pixeled stamps.** `tools/pixelguy/author.py` places shapes on a skeleton, two
+  legs bent at the knee, two arms bent at the elbow and a roomy hoodie, samples them at the cells' centres and shades
+  each part toward the light from the top right: three tones per material, a dark outline where a part meets the sky
+  or a part behind it, and a tone less where a part in front casts a shadow. A cell whose four neighbours all differ
+  from it takes their most common color. Over that it stamps what a skeleton cannot draw, each pixeled by hand: the
+  head seen from the side and looking up, the cuffed hood and the waving hand. That makes 69 frames for 13 moves.
+- **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 22
+  colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs. A string a frame stays
+  under Java's 64 KB per constant and per method. `tools/test_pixelguy_author.py` draws the frames again and fails
+  while the Java source differs.
+- **Shading drawn in.** The tones are in the frames. The scene's light only tints each of the 22 colors once a frame
+  (`PropLight.lit`), so by moonlight Pixelguy darkens with the house.
+- **Mirrored to face left.** The frames face right. Facing left, each frame is drawn as its mirror image about the hip,
+  so his light then falls from the top left.
+- **On the floor line, upright, a cell at a time.** The canvas has 256 cells to a house width. Standing, Pixelguy is 85
+  rows tall, 0.33 house widths, a third of the house's height. His soles fill the canvas's row 148, whose bottom lies on
+  the house's resting floor line; a toe tipped down reaches the row below. Column 55 is his hip, which his x places
+  from the house's middle where it stands in the scene, so he drifts with its slow sway and keeps his place beside it.
+  The canvas stays upright on the screen and moves a whole cell at a time, as pixel art moves; his lift raises it by
+  whole rows.
+- **Frames by move.** A gait, walking, running, jogging or strolling, plays its frames over and over, a cycle each two
+  steps, so his feet follow the distance and never slide. The wave swings the hand out and in, a frame each swing. Every
+  other move, a still pose, the skid, the crouch, the landing or a stunt, goes through its frames once as its progress
+  goes from 0 to 1.
+
+## Consequences
+
+- `Pixelguy` holds where his hip is and how high he flies in house widths, which way he faces, his move and how far
+  into it he is. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but Pixelguy.
+- `PixelguyFrames` holds the generated frames; `PixelguySprite` reads them once, picks a move's frame and paints it;
+  `PixelguyRenderer` places it on the floor line. `PixelRuns` fills the cells in runs, as it does the disguise's.
+- A pose or a stamp changes in `tools/pixelguy/`, and the tool is run again; nobody edits `PixelguyFrames.java`.
+- `PixelguyTest` holds the boxes, the floor row, the palette's size, the few lone cells, the floor line, the size, the
+  whole cells, the mirror image, the lift, the frames by move, the wave's hand at the eye with sky between, the face
+  kept clear while he stands beside the house, the ends of his way off every usual screen, the night and the scene's
+  order.
+
+## Considered options
+
+- **A walker drawn cell by cell in letters, one per material, and shaded at run time.** Built first: a sailor 56 by 72
+  cells with a `PixelRamp` per material and a dark edge all round. Replaced: a cartwheel, a flick-flack and a
+  somersault need dozens of frames, more than can be drawn by hand at that size, and the owner asked for a boy in
+  realistic proportions.
+- **His x from the screen's resting middle, apart from the house's sway.** Not taken: the house sways up to 0.06 house
+  widths either way, so standing beside it he would cover its eye; with the house, he drifts at most 3 cells while
+  he stands and waves.
+- **The figure built from shapes at run time.** Not taken: sampling a dozen shapes into some 3,400 cells each frame
+  costs far more than reading them, and the hand-pixeled head and hand could not be laid over it.
+- **Painted as the props are, one soft outline and one blend per part (ADR 0025).** Not taken: the owner asked for the
+  Pixel act's style.
+- **Frames of their own for facing left.** Not taken: they would double the frames, and his light falling from the
+  other side shows in no frame.
+- **The frames in a file beside the code.** Not taken: `src/` uses `java.util` alone and loads no files.
+- **A prop of the pose, as the skateboard is.** Not taken: props stay inside the figure's room, which the tests hold,
+  and Pixelguy runs off the screen.
+- **A grid in the body, as the pixel sprite's (ADR 0027).** Not taken: Pixelguy does not lean or bend with the house.

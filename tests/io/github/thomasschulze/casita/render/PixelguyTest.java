@@ -1,0 +1,387 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.Pixelguy;
+import io.github.thomasschulze.casita.animation.Pixelguy.Move;
+import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.ShowFrame;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.function.IntPredicate;
+
+/** Pixelguy: a hand-pixeled sprite on the house's floor line, a cell at a time, his frames following his moves. */
+public final class PixelguyTest {
+    private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
+    private static final FigureFit FIT = FigureFit.within(0, 0, 1280, 800, FigureFit.FULL_SCREEN_PADDING);
+    private static final PropLight DAY = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
+    private static final PropLight NIGHT = PropLight.of(STYLE, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
+    /** Where Pixelguy stands in his act while he looks up and waves, in house widths from the house's middle. */
+    private static final float BESIDE = waveSpot();
+    /** The usual screens, landscape and portrait, down to a phone's 21:9. */
+    private static final int[][] SCREENS = {{1280, 800}, {800, 480}, {1920, 1080}, {2400, 1080}, {2520, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280},
+        {1080, 1920}, {1080, 2520}, {600, 1024}};
+    /** The four tones of his skin and the white of his eyes, as the author tool's palette has them. */
+    private static final Set<Integer> SKIN = new HashSet<>(Arrays.asList(0xFFBC745A, 0xFFCF8B66, 0xFFECAF87, 0xFFF8CFAB));
+    private static final int EYE_WHITE = 0xFFF4F1EA;
+    /** The most cells of a frame that share their color with none of their four neighbours, as measured. */
+    private static final int MOST_LONE_CELLS = 90;
+
+    /** Records each rectangle filled: left, top, right, bottom and its color. */
+    static final class Cells extends CasitaRendererTest.Recorder {
+        final List<float[]> rects = new ArrayList<>();
+        @Override public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) {
+            rects.add(new float[] {left, top, right, bottom, argb});
+            super.fillRoundRect(left, top, right, bottom, radius, argb);
+        }
+        float left() { return extreme(0, false); }
+        float top() { return extreme(1, false); }
+        float right() { return extreme(2, true); }
+        float bottom() { return extreme(3, true); }
+        private float extreme(int at, boolean most) {
+            float value = most ? -Float.MAX_VALUE : Float.MAX_VALUE;
+            for (float[] rect : rects) value = most ? Math.max(value, rect[at]) : Math.min(value, rect[at]);
+            return value;
+        }
+
+        /** The color of each cell drawn, keyed by its column on the screen's grid and its row up from {@code floor}. */
+        Map<Long, Integer> grid(float cell, float floor) {
+            Map<Long, Integer> grid = new HashMap<>();
+            for (float[] rect : rects) {
+                for (int column = (int) Math.ceil(rect[0] / cell - 0.5f); (column + 0.5f) * cell < rect[2]; column++) {
+                    for (int row = (int) Math.ceil((floor - rect[3]) / cell - 0.5f); floor - (row + 0.5f) * cell > rect[1]; row++) {
+                        grid.put(key(column, row), (int) rect[4]);
+                    }
+                }
+            }
+            return grid;
+        }
+    }
+
+    private static long key(int column, int row) { return (long) column << 32 | (row & 0xFFFFFFFFL); }
+
+    public static void main(String[] args) {
+        everyFrameFillsItsBox();
+        everyFrameRestsOnTheFloorRow();
+        itHasAtMost24Colors();
+        itsFramesHaveFewLoneCells();
+        itStandsInCellsOnTheFloorLine();
+        itIsAThirdAsTallAsTheHouse();
+        itMovesAWholeCellAtATime();
+        facingLeftItIsMirroredAboutItsHip();
+        liftRaisesItWholeRows();
+        itsFramesFollowItsMoves();
+        itWavesWithTheHandUpAtTheEyeAndSkyBetween();
+        besideTheHouseItCoversNeitherEyeNorMouth();
+        hisActStartsAndEndsOffEveryScreen();
+        hisActStopsHimBesideTheHouse();
+        theNightDarkensIt();
+        theSceneDrawsItInFrontOfTheHouse();
+        System.out.println("PixelguyTest passed");
+    }
+
+    private static Cells draw(Pixelguy guy, FigureFit fit, PropLight light) {
+        Cells cells = new Cells();
+        new PixelguyRenderer().draw(cells, guy, fit, light);
+        return cells;
+    }
+
+    private static Cells draw(Pixelguy guy) { return draw(guy, FIT, DAY); }
+
+    private static Pixelguy standing(float x) { return Pixelguy.of(x, 0, false, Move.STAND, 0); }
+
+    private static float cell(FigureFit fit) { return fit.houseWidth() / Pixelguy.CELLS_PER_HOUSE; }
+
+    private static float floor(FigureFit fit) { return fit.centerY() + CasitaGeometry.FLOOR_Y * fit.houseWidth(); }
+
+    private static int frames() { return PixelguyFrames.NAMES.length; }
+
+    /** The first and last column and row of a frame's cells in the canvas. */
+    private static int[] extent(int frame) { return extent(frame, color -> color != 0); }
+
+    /** The first and last column and row of a frame's cells of the colors {@code of} picks, in the canvas. */
+    private static int[] extent(int frame, IntPredicate of) {
+        int[] extent = {Integer.MAX_VALUE, -1, Integer.MAX_VALUE, -1};
+        for (int row = 0; row < PixelguyFrames.CANVAS_HEIGHT; row++) {
+            for (int column = 0; column < PixelguyFrames.CANVAS_WIDTH; column++) {
+                if (!of.test(PixelguySprite.colorAt(frame, column, row))) continue;
+                extent[0] = Math.min(extent[0], column);
+                extent[1] = Math.max(extent[1], column);
+                extent[2] = Math.min(extent[2], row);
+                extent[3] = Math.max(extent[3], row);
+            }
+        }
+        return extent;
+    }
+
+    /** Each frame's runs fill its box exactly, with a cell on each of the box's edges, and only palette colors. */
+    static void everyFrameFillsItsBox() {
+        assert frames() == PixelguyFrames.BOXES.length && frames() == PixelguyFrames.RUNS.length;
+        Set<Integer> palette = new HashSet<>();
+        for (int color : PixelguyFrames.PALETTE) palette.add(color);
+        for (int frame = 0; frame < frames(); frame++) {
+            int[] box = PixelguyFrames.BOXES[frame], extent = extent(frame);
+            String name = PixelguyFrames.NAMES[frame];
+            assert extent[0] == box[0] && extent[1] == box[0] + box[2] - 1 && extent[2] == box[1] && extent[3] == box[1] + box[3] - 1
+                    : name + " fills its box: " + Arrays.toString(extent) + " in " + Arrays.toString(box);
+            for (int row = 0; row < PixelguyFrames.CANVAS_HEIGHT; row++) {
+                for (int column = 0; column < PixelguyFrames.CANVAS_WIDTH; column++) {
+                    assert palette.contains(PixelguySprite.colorAt(frame, column, row)) : name + " has only palette colors";
+                }
+            }
+        }
+        assert PixelguySprite.colorAt(0, -1, 0) == 0 && PixelguySprite.colorAt(0, 0, PixelguyFrames.CANVAS_HEIGHT) == 0 : "nothing off the canvas";
+    }
+
+    /**
+     * Every frame stands on the floor row, a toe tipped down reaching at most the row below, but for a gait's frames in
+     * flight, which float over it.
+     */
+    static void everyFrameRestsOnTheFloorRow() {
+        Set<Integer> inFlight = new HashSet<>();
+        for (int frame = 0; frame < frames(); frame++) {
+            int bottom = extent(frame)[3];
+            assert bottom <= PixelguyFrames.FLOOR_ROW + 1 : PixelguyFrames.NAMES[frame] + " sinks into the floor: " + bottom;
+            if (bottom < PixelguyFrames.FLOOR_ROW) inFlight.add(frame);
+        }
+        Set<Integer> gaits = new HashSet<>();
+        for (Move move : EnumSet.of(Move.RUN, Move.JOG)) for (int frame : PixelguyFrames.of(move)) gaits.add(frame);
+        assert gaits.containsAll(inFlight) && !inFlight.isEmpty() : "only running and jogging leave the floor: " + inFlight;
+        int[] stand = PixelguyFrames.of(Move.STAND);
+        assert extent(stand[0])[3] == PixelguyFrames.FLOOR_ROW : "standing, the soles fill the floor row";
+    }
+
+    /** Pixel art keeps a small palette: at most 24 colors. */
+    static void itHasAtMost24Colors() {
+        assert PixelguyFrames.PALETTE.length - 1 <= 24 : "colors: " + (PixelguyFrames.PALETTE.length - 1);
+        assert PixelguyFrames.PALETTE[0] == 0 : "index 0 is no cell";
+    }
+
+    /** Few cells share their color with none of their four neighbours: the shading reads as areas, not as noise. */
+    static void itsFramesHaveFewLoneCells() {
+        for (int frame = 0; frame < frames(); frame++) {
+            int lone = 0;
+            for (int row = 0; row < PixelguyFrames.CANVAS_HEIGHT; row++) {
+                for (int column = 0; column < PixelguyFrames.CANVAS_WIDTH; column++) {
+                    int color = PixelguySprite.colorAt(frame, column, row);
+                    if (color != 0 && color != PixelguySprite.colorAt(frame, column + 1, row) && color != PixelguySprite.colorAt(frame, column - 1, row)
+                            && color != PixelguySprite.colorAt(frame, column, row + 1) && color != PixelguySprite.colorAt(frame, column, row - 1)) lone++;
+                }
+            }
+            assert lone <= MOST_LONE_CELLS : PixelguyFrames.NAMES[frame] + " has " + lone + " lone cells";
+        }
+    }
+
+    /** He draws whole cells, the soles' bottom on the house's resting floor line. */
+    static void itStandsInCellsOnTheFloorLine() {
+        for (float sway : new float[] {-1, 0, 1}) {
+            FigureFit fit = ShowLayout.of(1280, 800).houseAt(sway);
+            Cells cells = draw(standing(BESIDE), fit, DAY);
+            assert cells.rects.size() > 100 : "he draws: " + cells.rects.size();
+            assert Math.abs(cells.bottom() - floor(fit)) < 1e-3f : "on the floor: " + cells.bottom() + " not " + floor(fit);
+            float rows = (cells.bottom() - cells.top()) / cell(fit);
+            assert Math.abs(rows - Math.round(rows)) < 1e-3f : "whole rows: " + rows;
+        }
+    }
+
+    /** Standing, he is about a third as tall as the house and much narrower. */
+    static void itIsAThirdAsTallAsTheHouse() {
+        for (Pixelguy guy : new Pixelguy[] {standing(0), Pixelguy.of(0, 0, false, Move.WAVE, 0.5f)}) {
+            Cells cells = draw(guy);
+            float house = 2 * CasitaGeometry.FLOOR_Y * FIT.houseWidth(), tall = (cells.bottom() - cells.top()) / house;
+            assert tall > 0.3f && tall < 0.36f : "a third as tall: " + tall;
+            assert cells.right() - cells.left() < FIT.houseWidth() / 4 : "narrow: " + (cells.right() - cells.left()) / FIT.houseWidth();
+        }
+    }
+
+    /** As pixel art does, he moves on the screen's grid a whole cell at a time, drawn alike wherever he stands. */
+    static void itMovesAWholeCellAtATime() {
+        float cell = cell(FIT);
+        Cells home = draw(standing(0));
+        int stand = PixelguyFrames.of(Move.STAND)[0];
+        for (int step = 0; step < 40; step++) {
+            float x = step * 0.1f * cell / FIT.houseWidth();
+            Cells moved = draw(standing(x));
+            float shift = (moved.left() - home.left()) / cell;
+            assert Math.abs(shift - Math.round(shift)) < 1e-3f : "whole cells: " + shift;
+            assert Math.abs(moved.left() / cell - Math.round(moved.left() / cell)) < 1e-3f : "on the screen's grid: " + moved.left() / cell;
+            float hip = moved.left() + (PixelguyFrames.HIP_COLUMN + 0.5f - extent(stand)[0]) * cell, stands = FIT.centerX() + x * FIT.houseWidth();
+            assert Math.abs(hip - stands) <= cell / 2 + 1e-3f : "his hip in the cell nearest where he stands: " + (hip - stands) / cell;
+            assert moved.rects.size() == home.rects.size() : "the same drawing";
+            for (int i = 0; i < home.rects.size(); i++) {
+                assert Math.abs(moved.rects.get(i)[0] - home.rects.get(i)[0] - shift * cell) < 1e-3f && moved.rects.get(i)[4] == home.rects.get(i)[4];
+            }
+        }
+    }
+
+    /** Facing left, every frame is the same frame mirrored about the hip's cell, which stays where it was. */
+    static void facingLeftItIsMirroredAboutItsHip() {
+        float cell = cell(FIT), floor = floor(FIT);
+        for (Move move : new Move[] {Move.STAND, Move.WAVE, Move.RUN, Move.SOMERSAULT}) {
+            Pixelguy right = Pixelguy.of(BESIDE, 0, false, move, 0.5f), left = Pixelguy.of(BESIDE, 0, true, move, 0.5f);
+            Map<Long, Integer> rightCells = draw(right).grid(cell, floor), leftCells = draw(left).grid(cell, floor);
+            int hip = Math.round((FIT.centerX() + BESIDE * FIT.houseWidth()) / cell - 0.5f);
+            assert rightCells.size() == leftCells.size() && rightCells.size() > 1000 : move + " draws as many cells: " + rightCells.size() + ", " + leftCells.size();
+            for (Map.Entry<Long, Integer> entry : rightCells.entrySet()) {
+                int column = (int) (entry.getKey() >> 32), row = (int) (long) entry.getKey();
+                assert entry.getValue().equals(leftCells.get(key(2 * hip - column, row))) : move + " mirrored at " + column + ", " + row;
+            }
+        }
+    }
+
+    /** His lift raises the whole drawing by whole rows, the nearest to it. */
+    static void liftRaisesItWholeRows() {
+        float cell = cell(FIT);
+        Cells ground = draw(Pixelguy.of(0, 0, false, Move.SOMERSAULT, 0.5f));
+        for (float lift : new float[] {1 / 256f, 0.1f, 0.25f}) {
+            Cells up = draw(Pixelguy.of(0, lift, false, Move.SOMERSAULT, 0.5f));
+            float rows = (ground.bottom() - up.bottom()) / cell;
+            assert Math.abs(rows - Math.round(lift * Pixelguy.CELLS_PER_HOUSE)) < 1e-3f : "raised " + rows + " rows by " + lift;
+            assert Math.abs(up.left() - ground.left()) < 1e-3f : "straight up";
+        }
+    }
+
+    /**
+     * A gait shows each of its frames for an equal share of two steps, the same again two steps on; the wave swings out
+     * and in by turns; a move that runs once goes through its frames in order, from its first at 0 to its last at 1.
+     */
+    static void itsFramesFollowItsMoves() {
+        for (Move move : Move.values()) {
+            int[] frames = PixelguyFrames.of(move);
+            assert frames.length > 0 : move;
+            if (move.loops()) {
+                for (int k = 0; k < frames.length; k++) {
+                    float progress = 2 * (k + 0.5f) / frames.length;
+                    assert PixelguySprite.frameOf(Pixelguy.of(0, 0, false, move, progress)) == frames[k] : move + " frame " + k;
+                    assert PixelguySprite.frameOf(Pixelguy.of(0, 0, false, move, progress + 6)) == frames[k] : move + " the same three cycles on";
+                }
+            } else {
+                assert PixelguySprite.frameOf(Pixelguy.of(0, 0, false, move, 0)) == frames[0] : move + " starts at its first frame";
+                assert PixelguySprite.frameOf(Pixelguy.of(0, 0, false, move, 1)) == frames[frames.length - 1] : move + " ends at its last frame";
+                for (int k = 0; k < frames.length; k++) {
+                    assert PixelguySprite.frameOf(Pixelguy.of(0, 0, false, move, (k + 0.5f) / frames.length)) == frames[k] : move + " frame " + k;
+                }
+            }
+        }
+        Set<Integer> wave = new HashSet<>();
+        for (float swing : new float[] {0.5f, 1.5f}) wave.add(PixelguySprite.frameOf(Pixelguy.of(0, 0, false, Move.WAVE, swing)));
+        assert wave.size() == 2 : "out, then in";
+    }
+
+    /** Waving, his hand is up at his eye and away from his face, with sky between them. */
+    static void itWavesWithTheHandUpAtTheEyeAndSkyBetween() {
+        for (int frame : PixelguyFrames.of(Move.WAVE)) {
+            int[] eye = extent(frame, color -> color == EYE_WHITE);
+            assert eye[1] >= 0 : "an eye in " + PixelguyFrames.NAMES[frame];
+            boolean apart = false;
+            for (int row = eye[2]; row <= eye[3] && !apart; row++) {
+                int column = eye[1];
+                while (column < PixelguyFrames.CANVAS_WIDTH && PixelguySprite.colorAt(frame, column, row) != 0) column++;
+                int sky = column;
+                while (column < PixelguyFrames.CANVAS_WIDTH && PixelguySprite.colorAt(frame, column, row) == 0) column++;
+                apart = column > sky && column < PixelguyFrames.CANVAS_WIDTH && SKIN.contains(PixelguySprite.colorAt(frame, column, row));
+            }
+            assert apart : "the hand at the eye's height with sky between in " + PixelguyFrames.NAMES[frame];
+        }
+    }
+
+    /**
+     * Standing beside the house, looking up or waving, he covers neither eye, wide and looking his way, nor the mouth,
+     * as a smile or a round "o", with the body bent toward him.
+     */
+    static void besideTheHouseItCoversNeitherEyeNorMouth() {
+        float house = FIT.houseWidth();
+        for (Pixelguy guy : new Pixelguy[] {standing(BESIDE), Pixelguy.of(BESIDE, 0, false, Move.LOOK_UP, 0),
+                Pixelguy.of(BESIDE, 0, false, Move.WAVE, 0.5f), Pixelguy.of(BESIDE, 0, false, Move.WAVE, 1.5f)}) {
+            Cells cells = draw(guy);
+            float right = (cells.right() - FIT.centerX()) / house, top = (cells.top() - FIT.centerY()) / house;
+            for (float bend : new float[] {0, -5}) {
+                BentAxis axis = HouseShape.of(Pose.NEUTRAL.toBuilder().bend(bend).build()).axis();
+                float eyeLeft = axis.x(-CasitaGeometry.EYE_X - 0.035f, CasitaGeometry.EYE_Y) - 1.15f * CasitaGeometry.EYE_RADIUS;
+                float eyeBottom = axis.y(-CasitaGeometry.EYE_X, CasitaGeometry.EYE_Y) + 0.03f + 1.15f * CasitaGeometry.EYE_RADIUS;
+                assert right < eyeLeft || top > eyeBottom : "clear of the eye: " + guy + " at " + right + ", " + top;
+                float mouthLeft = axis.x(-0.131f - CasitaGeometry.STROKE / 2, CasitaGeometry.MOUTH_Y);
+                assert right < mouthLeft - 0.02f : "clear of the mouth: " + guy + " reaches " + right + ", the mouth " + mouthLeft;
+            }
+        }
+    }
+
+    /** His act's frames, played on their own. */
+    private static List<ShowFrame> actFrames() { return new ActStage(Act.PIXELGUY, new Random(5), 20).actFrames(); }
+
+    /** Where he waves in his act. */
+    private static float waveSpot() {
+        for (ShowFrame frame : actFrames()) if (frame.pixelguy().move() == Move.WAVE && frame.pixelguy().showing()) return frame.pixelguy().x();
+        throw new AssertionError("he waves in his act");
+    }
+
+    /** His act brings him from beyond the edge and takes him there again, on every usual screen, swayed either way. */
+    static void hisActStartsAndEndsOffEveryScreen() {
+        List<Pixelguy> showing = new ArrayList<>();
+        for (ShowFrame frame : actFrames()) if (frame.pixelguy().showing()) showing.add(frame.pixelguy());
+        assert showing.size() > 100 : "he shows: " + showing.size();
+        for (Pixelguy guy : new Pixelguy[] {showing.get(0), showing.get(showing.size() - 1)}) {
+            for (int[] screen : SCREENS) {
+                for (float sway : new float[] {-1, 0, 1}) {
+                    Cells cells = draw(guy, ShowLayout.of(screen[0], screen[1]).houseAt(sway), DAY);
+                    assert cells.right() <= 0 || cells.left() >= screen[0] : guy + " off " + screen[0] + "x" + screen[1] + ", swayed " + sway;
+                }
+            }
+        }
+    }
+
+    /** He looks up and waves from one place, facing the house, the place {@link #besideTheHouseItCoversNeitherEyeNorMouth} checks. */
+    static void hisActStopsHimBesideTheHouse() {
+        int waving = 0;
+        for (ShowFrame frame : actFrames()) {
+            Pixelguy guy = frame.pixelguy();
+            if (guy.move() != Move.WAVE && guy.move() != Move.LOOK_UP || !guy.showing()) continue;
+            assert guy.x() == BESIDE && !guy.facingLeft() : "beside the house, facing it: " + guy;
+            waving++;
+        }
+        assert waving > 50 : "he waves: " + waving;
+    }
+
+    /** By moonlight he is darker than by day. */
+    static void theNightDarkensIt() {
+        double byDay = meanLuminance(draw(standing(0), FIT, DAY)), byNight = meanLuminance(draw(standing(0), FIT, NIGHT));
+        assert byNight < byDay - 0.05 : "darker by night, as the disguise is: " + byDay + " to " + byNight;
+    }
+
+    private static double meanLuminance(Cells cells) {
+        double sum = 0, area = 0;
+        for (float[] rect : cells.rects) {
+            double size = (rect[2] - rect[0]) * (rect[3] - rect[1]);
+            sum += size * Colors.luminance((int) rect[4]);
+            area += size;
+        }
+        return sum / area;
+    }
+
+    /** The scene draws Pixelguy after the house, so he is in front of it, and draws nothing for no Pixelguy. */
+    static void theSceneDrawsItInFrontOfTheHouse() {
+        ShowFrame without = new ShowFrame.Builder().pose(Pose.NEUTRAL).build();
+        ShowFrame with = new ShowFrame.Builder().pose(Pose.NEUTRAL).pixelguy(standing(BESIDE)).build();
+        // Without a soft light he keeps his own colors, so he is drawn alike alone.
+        CasitaStyle flat = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR);
+        Cells plain = new Cells(), visited = new Cells();
+        new ShowScene().draw(plain, without, flat, 1280, 800);
+        new ShowScene().draw(visited, with, flat, 1280, 800);
+        Cells alone = draw(standing(BESIDE), ShowLayout.of(1280, 800).houseAt(0), PropLight.of(flat, HouseLight.TOP_RIGHT));
+        assert visited.rects.size() == plain.rects.size() + alone.rects.size() : "his cells and nothing else";
+        int house = visited.calls.indexOf(plain.calls.stream().filter(c -> c.startsWith("shaded")).reduce((a, b) -> b).orElse("none"));
+        int firstCell = -1;
+        for (int i = 0; i < visited.calls.size() && firstCell < 0; i++) {
+            if (i >= plain.calls.size() || !visited.calls.get(i).equals(plain.calls.get(i))) firstCell = i;
+        }
+        assert house >= 0 && firstCell > house : "after the house: " + firstCell + " after " + house;
+    }
+}

@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.animation;
+
+/**
+ * Pixelguy, the boy who runs, tumbles and waves in front of the house: where he stands, how high he flies, which way he
+ * faces, the move he makes and how far into it he is. He is drawn with the scene, not with the house, as he runs out of
+ * the figure's room. Immutable.
+ */
+public final class Pixelguy {
+    /** What Pixelguy does: a gait or the wave, which repeat, or a move that runs once. */
+    public enum Move {
+        WALK(true), RUN(true), JOG(true), STROLL(true), STAND(false), LOOK_UP(false), WAVE(true), SKID(false),
+        CROUCH(false), LAND(false), CARTWHEEL(false), FLICK_FLACK(false), SOMERSAULT(false);
+
+        private final boolean loops;
+
+        Move(boolean loops) { this.loops = loops; }
+
+        /**
+         * Whether the move repeats, so its progress counts cycles from 0: steps for a gait, so the feet follow the
+         * distance and never slide, and swings for the wave. Every other move runs once, its progress 0 to 1.
+         */
+        public boolean loops() { return loops; }
+    }
+
+    /** How many cells of his sprite fit across the house, which sets his size and how high a cell lifts him. */
+    public static final float CELLS_PER_HOUSE = 256;
+
+    /** No Pixelguy at all. */
+    public static final Pixelguy NONE = new Pixelguy(false, 0, 0, false, Move.STAND, 0);
+
+    private final boolean showing;
+    private final float x;
+    private final float lift;
+    private final boolean facingLeft;
+    private final Move move;
+    private final float progress;
+
+    private Pixelguy(boolean showing, float x, float lift, boolean facingLeft, Move move, float progress) {
+        this.showing = showing;
+        this.x = x;
+        this.lift = lift;
+        this.facingLeft = facingLeft;
+        this.move = move;
+        this.progress = progress;
+    }
+
+    /**
+     * Pixelguy {@code x} house widths from the house's resting middle, positive right, which drifts slowly with the
+     * house's sway, so he keeps his place beside it, {@code lift} house widths above
+     * the floor, facing left or right, {@code progress} into his {@code move}: cycles if it {@link Move#loops loops},
+     * else 0 to 1.
+     */
+    public static Pixelguy of(float x, float lift, boolean facingLeft, Move move, float progress) {
+        if (!Float.isFinite(x) || !Float.isFinite(lift)) throw new IllegalArgumentException("Pixelguy stands somewhere: " + x + ", " + lift);
+        if (!(lift >= 0)) throw new IllegalArgumentException("Pixelguy never sinks below the floor: " + lift);
+        if (move == null) throw new IllegalArgumentException("Pixelguy always makes a move");
+        if (!(progress >= 0) || !Float.isFinite(progress) || !move.loops() && progress > 1) {
+            throw new IllegalArgumentException(move + " runs from 0" + (move.loops() ? "" : " to 1") + ": " + progress);
+        }
+        return new Pixelguy(true, x, lift, facingLeft, move, progress);
+    }
+
+    /** Whether there is a Pixelguy to draw. */
+    public boolean showing() { return showing; }
+    /** Where his hip is, in house widths from the house's resting middle, positive right. */
+    public float x() { return x; }
+    /** How high he flies, in house widths above the floor; 0 on his feet. */
+    public float lift() { return lift; }
+    /** Whether he faces left; his frames face right and are mirrored for the left. */
+    public boolean facingLeft() { return facingLeft; }
+    /** The move he makes. */
+    public Move move() { return move; }
+    /** How far into his move he is: cycles if it {@link Move#loops loops}, else 0 to 1. */
+    public float progress() { return progress; }
+
+    @Override public boolean equals(Object other) {
+        if (!(other instanceof Pixelguy)) return false;
+        Pixelguy that = (Pixelguy) other;
+        return showing == that.showing && Float.compare(x, that.x) == 0 && Float.compare(lift, that.lift) == 0
+                && facingLeft == that.facingLeft && move == that.move && Float.compare(progress, that.progress) == 0;
+    }
+
+    @Override public int hashCode() {
+        int h = Boolean.hashCode(showing);
+        h = 31 * h + Float.hashCode(x);
+        h = 31 * h + Float.hashCode(lift);
+        h = 31 * h + Boolean.hashCode(facingLeft);
+        h = 31 * h + move.hashCode();
+        return 31 * h + Float.hashCode(progress);
+    }
+
+    @Override public String toString() {
+        return showing ? "Pixelguy(" + x + ", " + lift + ", " + (facingLeft ? "left" : "right") + ", " + move + " " + progress + ")"
+                : "Pixelguy.NONE";
+    }
+}

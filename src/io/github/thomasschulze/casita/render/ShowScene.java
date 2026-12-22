@@ -9,7 +9,8 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * night through dawn, sunrise, day and noon to sunset and dusk; the sun climbing from the bottom edge to its place top
  * right and sinking again, red gold near the horizon, where its light spreads wide (see {@link HorizonGlow}); at night
  * and late in twilight the stars, the moon in its phase top right and now and then a shooting star; and the house floating in it just as large and in the same place as the voice skin draws
- * it full screen, lit by its sky if the style has a soft light (see {@link SkyLight}). The sky shows the weather as
+ * it full screen, lit by its sky if the style has a soft light (see {@link SkyLight}), with Pixelguy in front of it while
+ * his act plays ({@link PixelguyRenderer}). The sky shows the weather as
  * its {@link WeatherLook} says: clouds, always a far bank of them low on the horizon, fog, rain, snow, hail, wind or a
  * storm, which grey the day and dim the night; the sun's light lies over the clouds that drift before it (see {@link
  * Sun#drawThroughClouds}). Where each sits comes from its {@link ShowLayout}, kept until the
@@ -24,6 +25,7 @@ public final class ShowScene {
     private final ShootingStar shootingStar = new ShootingStar();
     private final WeatherLayers weather = new WeatherLayers();
     private final CasitaRenderer casita = new CasitaRenderer();
+    private final PixelguyRenderer pixelguy = new PixelguyRenderer();
     private final SteppedSky colors = new SteppedSky();
     private ShowLayout layout;
 
@@ -55,6 +57,7 @@ public final class ShowScene {
         HouseLight light = SkyLight.at(colors.sun(), layout, fit, sky, look.skyLight, flash);
         weather.drawAround(painter, screen, frame, colors, Layer.BEHIND_HOUSE);
         casita.draw(painter, frame.pose(), style, fit, light);
+        if (frame.pixelguy().showing()) pixelguy.draw(painter, frame.pixelguy(), fit, PropLight.of(style, light));
         weather.drawAround(painter, screen, frame, colors, Layer.IN_FRONT);
     }
 }
