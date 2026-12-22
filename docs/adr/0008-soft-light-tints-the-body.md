@@ -20,9 +20,9 @@ light that fills it, in daylight the blue of the sky (see `docs/research/shading
   `#9DB4E0`, which blends to the clear sky's top as the sun goes down. In the screensaver `SkyLight` multiplies the
   exposure by 1 − 0.18 × the weather's overcast and sets it to 1 at a flash; the fill is the top of the sky, white at a
   flash.
-- **What takes it.** The body and the accents drawn in its color: the sound waves, the thought bubbles and the "z". The
-  props stand in the same light (ADR 0024). The face stays off-white, so it reads the same in any light, and the
-  accents with colors of their own, the music notes, hearts, glints, tear and sweat, keep them. With soft light off
+- **What takes it.** The body and the accents drawn in its color: the sound waves, the thought bubbles, the "z" and the
+  music notes. The props stand in the same light (ADR 0024). The face stays off-white, so it reads the same in any
+  light, and the accents with colors of their own, the hearts, glints, tear and sweat, keep them. With soft light off
   nothing is tinted.
 
 ## Consequences

@@ -5,11 +5,18 @@ signs from a comic, not as Casita's own. The ESP32-S3-Box casita that Casita fol
 [esphome/wake-word-voice-assistants](https://github.com/esphome/wake-word-voice-assistants)) draws its thought bubbles
 as three flat circles in the house's own blue. The owner asked for that look, the hearts without ink, a little
 darker and rounder, and the "z" as plainly as the house is drawn; the S3-Box has no sleeping "z", so they take the
-style of Casita's first "z", three strokes in its color.
+style of Casita's first "z", three strokes in its color. The owner asked for one style for every accent, the music
+notes in Casita's color like the "z" and the bubbles.
 
 A skateboard of a few soft parts reads as a vague shape: the near and far wheel of each truck merge into one pale pill,
 the truck into it, under a thick deck. The owner asked for a thin board with clearly drawn wheels, its screws, its
 trucks and its seven-ply maple, each part painted as ADR 0025's rule paints a prop.
+
+Every accent but the steam and the light bulb, which are painted as props (ADR 0025), is one flat shape in one color,
+with no ink and no shading, and each is filled as one shape, so a fading accent shows no darker joins where its parts
+would overlap. The sound waves, the thought bubbles, the "z" and the music
+notes take Casita's color as its light tints it, so they show on the day and the night sky alike; the hearts are red,
+the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
 
 - **The thought bubbles** are flat discs in Casita's color as its light tints it, the color the sound waves take: no
   ink, no shading. Their places and sizes are the S3-Box's: radii of 0.028, 0.05 and 0.069 house widths, the large one
@@ -27,6 +34,11 @@ trucks and its seven-ply maple, each part painted as ADR 0025's rule paints a pr
   32 points: the classic heart curve, x = sin³ t, for the lobes and the notch, and below the widest point x taken 60 %
   of the way to sin t, so the lower sides swell out and the point is round. Both halves meet where x is 1 either way, so
   no kink shows.
+- **The music notes** are eighth notes in Casita's tinted color, each one shape: an oval head 0.045 house widths
+  either side of its middle and 0.75 as high, a stem 0.016 wide rising from the head's right end, its right edge running
+  straight on from the head's, its round top centred 0.12 above the head's middle, and a flag as wide running from the
+  stem's top 0.045 to the right and as far down, with a round end. They grow to 1.4 times that size as they rise, and come in and go fast, solid
+  most of their way, as the hearts do.
 - **The deck** is 0.03 house widths thick, its kick 0.08, pressed from seven plies that show on its edge in strips, the
   maple `#EBBF82` and a darker maple `#C78C50` by turns, the outer ones light: the deck is painted in the maple, and the
   second, fourth and sixth ply as three darker bands over it along the edge that shows. The board stands 0.175 house widths high, so
@@ -49,13 +61,15 @@ trucks and its seven-ply maple, each part painted as ADR 0025's rule paints a pr
 
 - `CasitaStyle` holds `BULB_WHITE` for the glass, apart from the bubbles' color, and `BOARD_PLY`, `BOARD_PLATE`,
   `BOARD_BUSHING` and `BOARD_BOLT`.
-- `ThoughtBubbles` is handed Casita's color, as `AccentRenderer` is for the sound waves and the "z".
+- `ThoughtBubbles` is handed Casita's color, as `AccentRenderer` is for the sound waves, the "z" and the music notes.
+  `CasitaStyle` holds no color for the notes.
 - A frame with the board draws 25 shaded parts, and 16 small ovals for the eight bolts, a head and a lit cap each,
   while the grip shows and 2 for the axles' tips while the wheels' faces do. `BoardView` keeps the darker plies', the
   truck parts' and the wheel faces' outlines for each degree of roll, with each truck part where it lies, so its blend is laid over it.
 - `IdeaTest.theBubblesAreFlatDiscsInTheHousesColor`, `theGlassSwellsUnderTheBubble` and `theCapWaitsForTheBubbleToGiveWay`
   hold the bubbles; `SnoreTest` the "z", each one shape, in the house's tinted gray; `CasitaRendererTest` the plain hearts
-  (`theHeartsAreSolidRedMostOfTheirWay`);
+  (`theHeartsAreSolidRedMostOfTheirWay`) and the notes, each one shape in the house's tinted color
+  (`theNotesAreFlatInTheHousesColor`);
   `SkateboardTest` the thin deck, its seven plies, the trucks' parts, the bolts, the wheels' faces, nuts and bearings,
   and the change from near to far without a jump.
 

@@ -12,10 +12,11 @@ import io.github.thomasschulze.casita.animation.Pose;
 import java.util.Map;
 
 /**
- * Draws what floats around the house: listening sound waves and z's as it sleeps, both in its color, and for the screensaver music notes,
- * hearts, a tear, glints of amazement and a drop of sweat. The thoughts, steam and bulb have classes of their own
+ * Draws what floats around the house: listening sound waves, z's as it sleeps and, for the screensaver, music notes, all
+ * in its color, and hearts, a tear, glints of amazement and a drop of sweat: all flat, in one color each, with no ink
+ * or shading. The thoughts, steam and bulb have classes of their own
  * ({@link ThoughtBubbles}, {@link SteamPlume}, {@link IdeaBulb}). Everything stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
- * music notes, which rise about 0.009 house widths above it just before each third of their cycle: they play only in
+ * music notes, which rise about 0.002 house widths above it just before each third of their cycle: they play only in
  * the screensaver, which has room around the figure. The glints move with the roof's tip as the roof dips (see
  * {@link HouseShape}) and ride the bend as the points of the roof under them do. What sits on the body,
  * the sound waves at its walls, the tear and the drop of sweat, rides the bend with it (see {@link BodyFrame#enterAt});
@@ -34,7 +35,12 @@ final class AccentRenderer {
     /** The z's, one for each hundredth of their strokes' width against their half height, which narrows as they grow past their size. */
     private final Map<Integer, Outline> letters = new KeptMap<>(64);
     private static final int NOTES = 3;
-    private static final float NOTE_RIM = 0.006f;
+    /** A note's head is this wide either side of its middle at its starting size, in house widths, and its other parts are measured in it. */
+    private static final float NOTE_HEAD = 0.045f;
+    /** The note is made this many times larger than its head's half width, as the canvas keeps a path at its size. */
+    private static final float NOTE_DRAWN = 100;
+    /** An eighth note, its head's middle at the origin, drawn as one shape so a fading note shows no darker joins. */
+    private static final Outline NOTE = note();
     private static final int HEARTS = 3;
     /** The glints of amazement: the direction each flies off in, in degrees from straight up, in the order they pop. */
     private static final float[] SPARKLE_ANGLES = {-15, 45, -75, 15, -45, 75};
@@ -71,6 +77,55 @@ final class AccentRenderer {
         return Outline.smoothPolygon(points);
     }
 
+    /**
+     * An eighth note in units of its head's half width, made {@link #NOTE_DRAWN} times as large: an oval head; a stem
+     * whose right edge runs straight up from the head's right end; and a flag as wide running down to the right from the
+     * stem's top, one head's half width across and as far down. Its round ends and the head are traced through points on
+     * them; the head runs smoothly on into the stem, the other joins are sharp.
+     */
+    private static Outline note() {
+        float half = 0.008f / NOTE_HEAD, stemX = 1 - half, top = -0.12f / NOTE_HEAD;
+        float headHeight = 0.75f, joinAngle = -(float) Math.acos(stemX - half);
+        int flagEnd = 6, stemTop = 5, steps = 20, corners = 3 + (flagEnd + 1) + (stemTop + 1) + (steps - 1);
+        double step = (2 * Math.PI + joinAngle) / steps;
+        float[] points = new float[2 * corners], cuts = new float[corners];
+        int count = 0;
+        // Up the stem's right edge to the flag's lower edge, the flag's round end, the stem's round top, down to the head.
+        // The head's right end is cut to the middle of its last chord, so the head runs on into the stem without a kink.
+        count = corner(points, cuts, count, 1, 0, (float) Math.hypot(1 - Math.cos(step), headHeight * Math.sin(step)) / 2);
+        count = corner(points, cuts, count, 1, top + half * (1 + (float) Math.sqrt(2)), 0);
+        count = arc(points, cuts, count, stemX + 1, top + 1, half, 135, -45, flagEnd);
+        count = arc(points, cuts, count, stemX, top, half, -45, -180, stemTop);
+        count = corner(points, cuts, count, stemX - half, headHeight * (float) Math.sin(joinAngle), 0);
+        // Round the head the long way, from where the stem leaves it back to its right end.
+        for (int i = 1; i < steps; i++) {
+            double angle = joinAngle - i * step;
+            count = corner(points, cuts, count, (float) Math.cos(angle), headHeight * (float) Math.sin(angle), Float.MAX_VALUE);
+        }
+        return Outline.scaled(points, cuts, NOTE_DRAWN);
+    }
+
+    /** Puts the corner {@code x}, {@code y} with its cut at {@code count} and returns the next free place. */
+    private static int corner(float[] points, float[] cuts, int count, float x, float y, float cut) {
+        points[2 * count] = x;
+        points[2 * count + 1] = y;
+        cuts[count] = cut;
+        return count + 1;
+    }
+
+    /**
+     * Puts {@code steps} + 1 points along a circle around {@code cx}, {@code cy}, {@code radius} large, from {@code from}
+     * to {@code to} degrees clockwise from the right on screen, each cut to the middles of the chords between them.
+     */
+    private static int arc(float[] points, float[] cuts, int count, float cx, float cy, float radius, float from, float to, int steps) {
+        float step = (to - from) / steps, cut = radius * (float) Math.abs(Math.sin(Math.toRadians(step / 2)));
+        for (int i = 0; i <= steps; i++) {
+            double angle = Math.toRadians(from + i * step);
+            count = corner(points, cuts, count, cx + radius * (float) Math.cos(angle), cy + radius * (float) Math.sin(angle), cut);
+        }
+        return count;
+    }
+
     /** A four-pointed glint one unit either side of its middle. */
     static final Outline GLINT = Outline.roundedPolygon(
             new float[] {0, -1, 0.2f, -0.2f, 1, 0, 0.2f, 0.2f, 0, 1, -0.2f, 0.2f, -1, 0, -0.2f, -0.2f},
@@ -85,7 +140,7 @@ final class AccentRenderer {
     void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
         if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color, frame);
         if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
-        if (pose.notes().showing()) drawNotes(painter, pose.notes());
+        if (pose.notes().showing()) drawNotes(painter, pose.notes(), color);
         if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
         if (pose.tear().showing()) drawTear(painter, pose, frame);
         if (pose.sweat().showing()) drawSweat(painter, pose.sweat(), frame);
@@ -162,26 +217,17 @@ final class AccentRenderer {
     }
 
     /**
-     * Eighth notes rise and sway on the left of the roof, growing and fading: black, on a thin rim. The black comes in
-     * before the rim and leaves after it, so the rim hardly shines through and the notes are black for as long as they show.
+     * Eighth notes in the house's color rise and sway on the left of the roof, growing and fading. They come in and go
+     * fast, solid most of their way.
      */
-    private void drawNotes(Painter painter, Accent notes) {
+    private void drawNotes(Painter painter, Accent notes, int color) {
         for (int i = 0; i < NOTES; i++) {
             float progress = fraction(notes.cycle() + i / (float) NOTES);
             float x = -0.42f - 0.26f * progress + 0.04f * wave(progress * 1.5f + i * 0.3f, 1);
             float y = -0.194f - 0.3f * progress;
-            float size = 1 + 0.4f * progress, ink = clamp01(2 * notes.visibility() * bump(progress));
-            drawNote(painter, x, y, size, NOTE_RIM, Colors.fade(CasitaStyle.NOTE_RIM, ink * ink));
-            drawNote(painter, x, y, size, 0, Colors.fade(CasitaStyle.NOTE_COLOR, ink));
+            float size = 1 + 0.4f * progress, seen = clamp01(2 * notes.visibility() * bump(progress));
+            stamp(painter, NOTE, x, y, NOTE_HEAD * size / NOTE_DRAWN, Colors.fade(color, seen));
         }
-    }
-
-    /** One note whose head is around {@code x}, {@code y}, each of its parts wider by {@code rim} all round. */
-    private static void drawNote(Painter painter, float x, float y, float size, float rim, int argb) {
-        float head = 0.045f * size, stemX = x + head * 0.85f, stemTop = y - 0.12f * size, width = 0.016f * size + 2 * rim;
-        painter.fillOval(x - head - rim, y - head * 0.75f - rim, x + head + rim, y + head * 0.75f + rim, argb);
-        painter.strokeLine(stemX, y, stemX, stemTop, width, argb);
-        painter.strokeLine(stemX, stemTop, stemX + 0.045f * size, stemTop + 0.045f * size, width, argb);
     }
 
     /** A tear wells up under the left eye, runs down the wall and fades before the floor. */

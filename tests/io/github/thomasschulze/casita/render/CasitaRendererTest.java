@@ -75,7 +75,7 @@ public final class CasitaRendererTest {
     public static void main(String[] args) {
         drawsEachPart();
         drawsTheScreensaversExtras();
-        theNotesAreBlackForAsLongAsTheyShow();
+        theNotesAreFlatInTheHousesColor();
         theHeartsAreSolidRedMostOfTheirWay();
         drawsTheWeathersMoods();
         theRoundMouthIsARingThatGrows();
@@ -200,8 +200,8 @@ public final class CasitaRendererTest {
 
         Recorder music = new Recorder();
         renderer.draw(music, Pose.NEUTRAL.toBuilder().notes(1, 0.3f).build(), style, 0, 0, 10);
-        assert music.count("oval") == 2 + 2 * 3 && music.count("line") == 2 * 3 * 2 : "three notes, each a head, a stem and a flag over their rim";
-        assert inColor(music, "oval", CasitaStyle.NOTE_RIM) + inColor(music, "oval", CasitaStyle.NOTE_COLOR) == 6 : "black in a grey rim, whatever the house's color: " + music.calls;
+        assert inColor(music, "outline", 0xFF112233) == 1 + 3 && music.count("outline") == 1 + 3 : "the body and three notes, each one shape in its color: " + music.calls;
+        assert music.count("oval") == 2 && music.count("line") == 0 : "no head, stem or flag drawn apart: " + music.calls;
 
         Recorder love = new Recorder();
         renderer.draw(love, Pose.NEUTRAL.toBuilder().hearts(1, 0.3f).build(), style, 0, 0, 10);
@@ -209,28 +209,30 @@ public final class CasitaRendererTest {
         assert love.depth == 0;
     }
 
-    /** Fading in and out with the note or with the whole dance, the grey rim never shines through the black. */
-    static void theNotesAreBlackForAsLongAsTheyShow() {
-        String rimColor = Recorder.hex(CasitaStyle.NOTE_RIM).substring(2), noteColor = Recorder.hex(CasitaStyle.NOTE_COLOR).substring(2);
+    /**
+     * Flat, in the house's color as its light tints it, like the z's and the thoughts, so they show on the day and the
+     * night sky alike: they come in and go fast, solid most of their way.
+     */
+    static void theNotesAreFlatInTheHousesColor() {
+        HouseLight moon = LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE);
+        CasitaStyle style = CasitaStyle.of(0xFFE94F37).withSoftLight(true);
+        String tinted = Recorder.hex(PropLight.of(style, moon).lit(0xFFE94F37)).substring(2);
+        assert !tinted.equals("E94F37") : "the moon tints the house's color";
+        FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
         int seen = 0, solid = 0;
-        for (float visibility : new float[] {0.3f, 0.7f, 1}) {
-            for (float cycle = 0; cycle < 1; cycle += 0.01f) {
-                Recorder music = new Recorder();
-                new CasitaRenderer().draw(music, Pose.NEUTRAL.toBuilder().notes(visibility, cycle).build(), CasitaStyle.of(0xFF112233), 0, 0, 10);
-                float rim = -1;
-                for (String call : music.calls) {
-                    if (!call.startsWith("oval ")) continue;
-                    float opacity = Integer.parseInt(call.substring(5, 7), 16) / 255f;
-                    if (call.endsWith(rimColor)) rim = opacity;
-                    if (!call.endsWith(noteColor)) continue;
-                    assert rim >= 0 && rim * (1 - opacity) < 0.15f : "the rim shines through: " + rim + " under " + opacity;
-                    if (visibility < 1) continue;
-                    seen++;
-                    if (opacity == 1) solid++;
-                }
+        for (float cycle = 0; cycle < 1; cycle += 0.01f) {
+            Recorder music = new Recorder();
+            new CasitaRenderer().draw(music, Pose.NEUTRAL.toBuilder().notes(1, cycle).build(), style, fit, moon);
+            int notes = 0;
+            for (String call : music.calls) {
+                if (!call.startsWith("outline ") || !call.endsWith(tinted)) continue;
+                notes++;
+                if (call.startsWith("outline FF")) solid++;
             }
+            assert notes <= 3 : "three notes at the most: " + music.calls;
+            seen += notes;
         }
-        assert solid > seen / 2 : "black through most of its way: " + solid + " of " + seen;
+        assert seen > 100 && solid > seen / 2 : "solid through most of their way: " + solid + " of " + seen;
     }
 
     /** Plain red hearts, without ink: they come in and go fast, solid red most of their way. */
@@ -413,10 +415,10 @@ public final class CasitaRendererTest {
 
     /**
      * How far the music notes may rise above the figure's room, in house widths: they play only in the screensaver's
-     * dances, where the scene has room around the figure, and reach about 0.0092 higher just before each third of
+     * dances, where the scene has room around the figure, and reach about 0.0017 higher just before each third of
      * their cycle, as a note starts over.
      */
-    static final float NOTES_ABOVE_THE_FIGURE = 0.0095f;
+    static final float NOTES_ABOVE_THE_FIGURE = 0.002f;
 
     /**
      * Every accent draws something and stays in the figure's room at every moment of its cycle, so nothing is cut off at

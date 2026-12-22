@@ -51,8 +51,7 @@ down the side, and asked for the legs to follow that look, then for the socks an
   the stripe `#C9C9C9` and the socks `#F7F7F7`. Their shaded sides go toward plain black (`PropLight.neutralShade`),
   not into the sky-tinted shadow the other props take (ADR 0024), which on black and white clothes read as blue. Their
   lit sides take only the brightness of the scene's light, not its hue (`PropLight.neutralLit`), so they stay black,
-  grey and white under the blue moon and the warm sunset too. The rims and the soles take no light at all. The music
-  notes keep their bluish black and grey.
+  grey and white under the blue moon and the warm sunset too. The rims and the soles take no light at all.
 
 ## Consequences
 

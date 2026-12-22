@@ -66,9 +66,9 @@ _Avoid_: Night, rest
 Anything drawn with Casita besides its body and face: what it stands on, the skateboard and the legs in socks and
 shoes, what it wears, the disguise, and what floats around it, such as the thought bubbles, the steam, the light bulb and the music notes, which
 the code calls accents. The skateboard, the legs and the bulb stand in the house's light
-(ADR 0024), and the skateboard, the shoes, the bulb and the steam are painted as the clouds are (ADR 0025), and the disguise is pixel art (ADR 0028); the music notes, glints, tear, sweat
-and hearts keep their colors, and the "z" and the thought bubbles are drawn flat in Casita's color, as on the
-ESP32-S3-Box (ADR 0026).
+(ADR 0024), and the skateboard, the shoes, the bulb and the steam are painted as the clouds are (ADR 0025), and the disguise is pixel art (ADR 0028); every other accent is one flat
+shape in one color: the glints, tear, sweat and hearts keep their colors, and the sound waves, the "z", the thought
+bubbles and the music notes are drawn in Casita's color, as the ESP32-S3-Box draws its thought bubbles (ADR 0026).
 _Avoid_: Accessory
 
 **Pixel sprite**:

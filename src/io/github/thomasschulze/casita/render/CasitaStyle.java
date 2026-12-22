@@ -68,8 +68,6 @@ public final class CasitaStyle {
     static final int SHOE_LEATHER = 0xFF424242;
     /** The steam: white, painted nearly white in any light. */
     static final int STEAM_COLOR = 0xFFF7F8FB;
-    /** The music notes: black, with a thin grey rim, so they show on the night sky too. */
-    public static final int NOTE_COLOR = 0xFF14161B, NOTE_RIM = 0xFF7A8396;
     /** The trousers: black cloth, and its dull sheen where the light falls on it. */
     static final int TROUSERS = 0xFF181818, TROUSERS_SHEEN = 0xFF363636;
     /** The pale grey stripe down the trousers' outer seam. */
