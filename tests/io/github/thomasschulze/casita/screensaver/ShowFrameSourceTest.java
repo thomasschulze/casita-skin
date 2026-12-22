@@ -159,7 +159,9 @@ public final class ShowFrameSourceTest {
 
         settings.put(ShowSettings.NIGHT_REST_KEY, false);
         minute[0] = 23 * 60;
-        assert sleeping(frames, 65 * 60_000L, 10, played) < 0.05f : "no night rest when it is off";
+        // Without the night rest the night is as the day: only the nap act sleeps, a few seconds now and then.
+        float rested = sleeping(frames, 65 * 60_000L, 10, played);
+        assert rested < 0.1f : "no night rest when it is off: asleep " + rested;
     }
 
     static void readsTheDevicesTimeOfDay() {

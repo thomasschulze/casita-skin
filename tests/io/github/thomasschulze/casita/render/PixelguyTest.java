@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.Pixelguy;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import io.github.thomasschulze.casita.animation.Pose;
@@ -12,6 +14,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
 /** Pixelguy: a hand-pixeled sprite on the house's floor line, a cell at a time, his frames following his moves. */
@@ -20,7 +23,7 @@ public final class PixelguyTest {
     private static final FigureFit FIT = FigureFit.within(0, 0, 1280, 800, FigureFit.FULL_SCREEN_PADDING);
     private static final PropLight DAY = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
     private static final PropLight NIGHT = PropLight.of(STYLE, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
-    /** Where Pixelguy stands while he looks up and waves, in house widths from the house's middle. */
+    /** Where Pixelguy stands in his act while he looks up and waves, in house widths from the house's middle. */
     private static final float BESIDE = -0.46f;
     /** The usual screens, landscape and portrait. */
     private static final int[][] SCREENS = {{1280, 800}, {800, 480}, {1920, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280}, {1080, 1920}, {600, 1024}};
@@ -76,7 +79,8 @@ public final class PixelguyTest {
         itsFramesFollowItsMoves();
         itWavesWithTheHandUpAtTheEyeAndSkyBetween();
         besideTheHouseItCoversNeitherEyeNorMouth();
-        farOutItIsOffEveryScreen();
+        hisActStartsAndEndsOffEveryScreen();
+        hisActStopsHimBesideTheHouse();
         theNightDarkensIt();
         theSceneDrawsItInFrontOfTheHouse();
         System.out.println("PixelguyTest passed");
@@ -314,23 +318,34 @@ public final class PixelguyTest {
         }
     }
 
-    /** A house and a half from the middle, running, jogging, walking or strolling, he is wholly off every usual screen. */
-    static void farOutItIsOffEveryScreen() {
-        for (int[] screen : SCREENS) {
-            for (float sway : new float[] {-1, 0, 1}) {
-                FigureFit fit = ShowLayout.of(screen[0], screen[1]).houseAt(sway);
-                for (float x : new float[] {-1.5f, 1.5f}) {
-                    for (Move move : new Move[] {Move.RUN, Move.JOG, Move.WALK, Move.STROLL}) {
-                        for (float progress = 0; progress < 2; progress += 0.25f) {
-                            for (boolean facingLeft : new boolean[] {false, true}) {
-                                Cells cells = draw(Pixelguy.of(x, 0, facingLeft, move, progress), fit, DAY);
-                                assert cells.right() <= 0 || cells.left() >= screen[0] : "off " + screen[0] + "x" + screen[1] + " at " + x + ", swayed " + sway;
-                            }
-                        }
-                    }
+    /** His act's frames, played on their own. */
+    private static List<ShowFrame> actFrames() { return new ActStage(Act.PIXELGUY, new Random(5), 20).actFrames(); }
+
+    /** His act brings him from beyond the edge and takes him there again, on every usual screen, swayed either way. */
+    static void hisActStartsAndEndsOffEveryScreen() {
+        List<Pixelguy> showing = new ArrayList<>();
+        for (ShowFrame frame : actFrames()) if (frame.pixelguy().showing()) showing.add(frame.pixelguy());
+        assert showing.size() > 100 : "he shows: " + showing.size();
+        for (Pixelguy guy : new Pixelguy[] {showing.get(0), showing.get(showing.size() - 1)}) {
+            for (int[] screen : SCREENS) {
+                for (float sway : new float[] {-1, 0, 1}) {
+                    Cells cells = draw(guy, ShowLayout.of(screen[0], screen[1]).houseAt(sway), DAY);
+                    assert cells.right() <= 0 || cells.left() >= screen[0] : guy + " off " + screen[0] + "x" + screen[1] + ", swayed " + sway;
                 }
             }
         }
+    }
+
+    /** Where he looks up and waves in his act is where he stands clear of the house's eye and mouth. */
+    static void hisActStopsHimBesideTheHouse() {
+        int waving = 0;
+        for (ShowFrame frame : actFrames()) {
+            Pixelguy guy = frame.pixelguy();
+            if (guy.move() != Move.WAVE && guy.move() != Move.LOOK_UP || !guy.showing()) continue;
+            assert guy.x() == BESIDE && !guy.facingLeft() : "beside the house, facing it: " + guy;
+            waving++;
+        }
+        assert waving > 50 : "he waves: " + waving;
     }
 
     /** By moonlight he is darker than by day. */
