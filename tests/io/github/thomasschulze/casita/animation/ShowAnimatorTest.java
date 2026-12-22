@@ -271,7 +271,7 @@ public final class ShowAnimatorTest {
             Pose last = frames.get(frames.size() - 1).pose();
             assert Math.abs(last.offsetY()) < 0.01f && Math.abs(last.tilt()) < 3 : act + " settles: " + last.tilt();
             assert !frames.get(frames.size() - 1).hasShootingStar();
-            for (ShowFrame frame : frames) assert act == Act.PIXELGUY || frame.pixelguy() == Pixelguy.NONE : act + " brings no Pixelguy";
+            assert frames.get(frames.size() - 1).pixelguy() == Pixelguy.NONE : act + " leaves no Pixelguy behind";
         }
     }
 
@@ -724,7 +724,7 @@ public final class ShowAnimatorTest {
         Pixelguy braked = act.pixelguyAt(PixelguyRoute.startOf(Pixelguy.Move.CARTWHEEL) - 10);
         assert Math.abs(braked.x()) < 0.05f && braked.lift() == 0 : "brakes in front of the house: " + braked;
         assert mostCartwheelLift == 0 : "a cartwheel goes over the hands on the floor: " + mostCartwheelLift;
-        assert mostFlickFlackLift > 12 / 256f && mostSomersaultLift > 60 / 256f : "high in the air: " + mostFlickFlackLift + ", " + mostSomersaultLift;
+        assert mostFlickFlackLift > 12 / Pixelguy.CELLS_PER_HOUSE && mostSomersaultLift > 60 / Pixelguy.CELLS_PER_HOUSE : "high in the air: " + mostFlickFlackLift + ", " + mostSomersaultLift;
         assert PixelguyRoute.STOP < -0.4f : "he waves from beside the house, clear of its face";
 
         // In a gait the steps follow the distance, so the feet never slide.

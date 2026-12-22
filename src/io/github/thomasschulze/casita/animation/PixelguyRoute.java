@@ -14,37 +14,37 @@ final class PixelguyRoute {
     static final float OFF = -1.6f;
     /** Where he stands beside the house to look up and wave, clear of its eye and mouth. */
     static final float STOP = -0.46f;
-    /** How much of a house width a cell of his sprite is: 256 cells to the house. */
-    private static final float CELL = 1 / 256f;
+    /** How much of a house width a cell of his sprite is. */
+    private static final float CELL = 1 / Pixelguy.CELLS_PER_HOUSE;
 
     private static final Segment[] SEGMENTS = {
         gait(Move.RUN, 1300, OFF, -0.40f, false, 240),
         new Segment(Move.SKID, 520, -0.40f, -0.02f, false, 0, 1 / 520f, 0, true),
-        still(Move.CROUCH, 200, -0.02f, false),
-        still(Move.STAND, 240, -0.02f, false),
+        still(Move.CROUCH, 200, -0.02f),
+        still(Move.STAND, 240, -0.02f),
         // the cartwheel: a lunge, then over the hands with the legs straddled
         stunt(Move.CARTWHEEL, 180, -0.02f, 0, 0, 1 / 12f, 0),
         stunt(Move.CARTWHEEL, 660, 0, 0.30f, 1 / 12f, 1, 0),
-        still(Move.CROUCH, 140, 0.30f, false),
+        still(Move.CROUCH, 140, 0.30f),
         // the flick-flack: sit back, fly back onto the hands, push off them onto the feet
         stunt(Move.FLICK_FLACK, 180, 0.30f, 0.30f, 0, 1 / 12f, 0),
         stunt(Move.FLICK_FLACK, 360, 0.30f, 0.17f, 1 / 12f, 7 / 12f, 16 * CELL),
         stunt(Move.FLICK_FLACK, 300, 0.17f, 0.06f, 7 / 12f, 1, 9 * CELL),
-        still(Move.LAND, 140, 0.06f, false),
-        still(Move.CROUCH, 120, 0.06f, false),
+        still(Move.LAND, 140, 0.06f),
+        still(Move.CROUCH, 120, 0.06f),
         // the forward somersault: wind up deep, stretch off the floor, fly high and tucked, land deep
         stunt(Move.SOMERSAULT, 240, 0.06f, 0.075f, 0, 0.1f, 0),
         stunt(Move.SOMERSAULT, 80, 0.075f, 0.08f, 0.1f, 0.2f, 0),
         stunt(Move.SOMERSAULT, 720, 0.08f, 0.34f, 0.2f, 1, 62 * CELL),
-        still(Move.LAND, 220, 0.34f, false),
-        still(Move.CROUCH, 160, 0.34f, false),
-        still(Move.STAND, 440, 0.34f, false),
+        still(Move.LAND, 220, 0.34f),
+        still(Move.CROUCH, 160, 0.34f),
+        still(Move.STAND, 440, 0.34f),
         gait(Move.STROLL, 2500, 0.34f, STOP, true, 600),
-        still(Move.STAND, 400, STOP, false),
-        still(Move.LOOK_UP, 600, STOP, false),
-        new Segment(Move.WAVE, 1200, STOP, STOP, false, 0, 1 / 200f, 0, false),
-        still(Move.LOOK_UP, 400, STOP, false),
-        still(Move.STAND, 300, STOP, false),
+        still(Move.STAND, 400, STOP),
+        still(Move.LOOK_UP, 600, STOP),
+        gait(Move.WAVE, 1200, STOP, STOP, false, 200),
+        still(Move.LOOK_UP, 400, STOP),
+        still(Move.STAND, 300, STOP),
         gait(Move.JOG, 1700, STOP, OFF, true, 315),
     };
     private static final long[] STARTS = starts();
@@ -57,13 +57,14 @@ final class PixelguyRoute {
         return starts;
     }
 
-    /** A gait from {@code fromX} to {@code toX} that takes a step each {@code stepMs}. */
+    /** A gait from {@code fromX} to {@code toX} that takes a step each {@code stepMs}, or the wave, a swing each. */
     private static Segment gait(Move move, long ms, float fromX, float toX, boolean facingLeft, long stepMs) {
         return new Segment(move, ms, fromX, toX, facingLeft, 0, 1f / stepMs, 0, false);
     }
 
-    private static Segment still(Move move, long ms, float x, boolean facingLeft) {
-        return new Segment(move, ms, x, x, facingLeft, 0, 1f / ms, 0, false);
+    /** A move at one place, facing the house. */
+    private static Segment still(Move move, long ms, float x) {
+        return new Segment(move, ms, x, x, false, 0, 1f / ms, 0, false);
     }
 
     /** Part of a move that runs once, from {@code fromProgress} to {@code toProgress}, flying {@code peak} high. */
@@ -80,7 +81,7 @@ final class PixelguyRoute {
         long into = ms - STARTS[i];
         float u = into / (float) segment.ms, along = segment.easeOut ? 1 - (1 - u) * (1 - u) : u;
         float progress = segment.fromProgress + segment.progressPerMs * into;
-        return Pixelguy.of(Easing.mix(segment.fromX, segment.toX, along), segment.peak * 4 * u * (1 - u), segment.facingLeft,
+        return Pixelguy.of(Easing.mix(segment.fromX, segment.toX, along), segment.peak * Easing.arc(u), segment.facingLeft,
                 segment.move, segment.move.loops() ? progress : Math.min(1, progress));
     }
 

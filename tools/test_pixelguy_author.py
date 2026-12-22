@@ -8,10 +8,14 @@ import author  # noqa: E402
 
 
 class AuthorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.frames = author.render_all()
+
     def test_the_java_source_holds_the_frames_the_tool_draws(self):
         self.assertTrue(author.JAVA.exists(), 'run python3 tools/pixelguy/author.py')
         written = author.JAVA.read_text(encoding='utf-8')
-        self.assertEqual(written, author.java_source(author.render_all()),
+        self.assertEqual(written, author.java_source(self.frames),
                          'PixelguyFrames.java is out of date: run python3 tools/pixelguy/author.py')
 
     def test_runs_read_back_as_the_cells(self):
@@ -32,7 +36,7 @@ class AuthorTests(unittest.TestCase):
 
     def test_standing_and_tumbling_he_rests_on_the_floor_row(self):
         for name in ('stand', 'look_up', 'wave_out', 'cartwheel3', 'flick_flack9', 'somersault5'):
-            rows = author.render(author.NAMES.index(name))
+            rows = self.frames[author.NAMES.index(name)]
             left, top, width, height = author.box(rows)
             self.assertEqual(top + height - 1, author.FLOOR_ROW, name)
 

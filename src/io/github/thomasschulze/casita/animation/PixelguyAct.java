@@ -11,10 +11,10 @@ import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 final class PixelguyAct implements Choreography {
     static final long GONE_AT_MS = PixelguyRoute.endOf(Move.JOG);
     static final long DURATION_MS = GONE_AT_MS + 700;
-    static final long SOMERSAULT_AT_MS = PixelguyRoute.takeOffOf(Move.SOMERSAULT);
-    static final long LANDED_AT_MS = PixelguyRoute.endOf(Move.SOMERSAULT);
-    static final long WAVE_AT_MS = PixelguyRoute.startOf(Move.WAVE);
-    static final long WAVED_AT_MS = PixelguyRoute.endOf(Move.WAVE);
+    private static final long SOMERSAULT_AT_MS = PixelguyRoute.takeOffOf(Move.SOMERSAULT);
+    private static final long LANDED_AT_MS = PixelguyRoute.endOf(Move.SOMERSAULT);
+    private static final long WAVE_AT_MS = PixelguyRoute.startOf(Move.WAVE);
+    private static final long WAVED_AT_MS = PixelguyRoute.endOf(Move.WAVE);
     /** How long the body lags behind the eyes as they follow him. */
     private static final long BODY_BEHIND_MS = 150;
     /** How far aside or below the eyes, in house widths, he must be for them to look fully that way. */

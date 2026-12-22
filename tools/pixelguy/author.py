@@ -98,14 +98,14 @@ def union(*fs):
     return lambda x, y: any(f(x, y) for f in fs)
 
 
-def ik(hx, hy, ax, ay, l1, l2, bend=1):
-    """Knee of a two-bone leg from hip to ankle, the knee forward (bend=1) or back (-1)."""
+def ik(hx, hy, ax, ay, l1, l2):
+    """Knee of a two-bone leg from hip to ankle, the knee forward."""
     dx, dy = ax - hx, ay - hy
     d = min(math.hypot(dx, dy), l1 + l2 - 1e-3)
     a = math.atan2(dy, dx)
     cos_k = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)
     k = math.acos(max(-1, min(1, cos_k)))
-    ang = a - bend * k
+    ang = a - k
     return hx + l1 * math.cos(ang), hy + l1 * math.sin(ang)
 
 
@@ -228,7 +228,7 @@ def pivot(p):
 
 
 def build(p):
-    """The figure's shapes, as (z, material, Shape, name), and the waving wrist in units, or None."""
+    """The figure's shapes, as (z, material, Shape), and the waving wrist in units, or None."""
     dy = p.get('dy', 0)
     lean = p.get('lean', 0)
     hx, hy = HIP_X, HIP_Y + dy
@@ -236,26 +236,24 @@ def build(p):
     wrist = []
     spin = [(*pivot(p), p['spin'])] if p.get('spin') else []
 
-    def add(z, mat, test, turns=(), name=''):
-        parts.append((z, mat, Shape(test, list(turns) + spin), name))   # the spin turns last, outermost
+    def add(z, mat, test, turns=()):
+        parts.append((z, mat, Shape(test, list(turns) + spin)))   # the spin turns last, outermost
 
     def leg(z, ankle, near):
         adx, ady, pitch = ankle
         sx = hx + (0.6 if near else -0.6)
-        if p.get('legs') == 'rel':
-            ax, ay = hx + adx, hy + ady
-        else:
-            ax, ay = hx + adx, ANKLE_Y + ady
-        kx, ky = ik(sx, hy, ax, ay, THIGH, SHIN, bend=1)
-        add(z, 'jeans', union(capsule(sx, hy, kx, ky, 3.6, 3.4), capsule(kx, ky, ax, ay - 3.4, 3.4, 3.8)), name='leg')
+        rel = p.get('legs') == 'rel'      # the ankle placed from the hip, not from the floor
+        ax, ay = hx + adx, (hy if rel else ANKLE_Y) + ady
+        kx, ky = ik(sx, hy, ax, ay, THIGH, SHIN)
+        add(z, 'jeans', union(capsule(sx, hy, kx, ky, 3.6, 3.4), capsule(kx, ky, ax, ay - 3.4, 3.4, 3.8)))
         # the hem stacks over the top of the shoe; the shoe follows the shin's direction in relative poses
-        if p.get('legs') == 'rel':
+        if rel:
             pitch += math.degrees(math.atan2(-(ax - kx), ay - ky))
         turns = [(ax, ay, pitch)]
         add(z + 0.2, 'shoe', union(rrect(ax - 3.2, ay - 1.0, ax + 4.2, ay + 3.0, 1.6),
-                                   ellipse(ax + 3.4, ay + 1.7, 2.6, 1.5)), turns, name='shoe')
-        add(z + 0.3, 'sole', rrect(ax - 3.4, ay + 2.6, ax + 6.0, ay + 3.8, 0.5), turns, name='sole')
-        add(z + 0.4, 'jeans', capsule(ax - 1.0, ay - 3.2, ax + 0.6, ay - 3.0, 3.6), name='hem')
+                                   ellipse(ax + 3.4, ay + 1.7, 2.6, 1.5)), turns)
+        add(z + 0.3, 'sole', rrect(ax - 3.4, ay + 2.6, ax + 6.0, ay + 3.8, 0.5), turns)
+        add(z + 0.4, 'jeans', capsule(ax - 1.0, ay - 3.2, ax + 0.6, ay - 3.0, 3.6))
 
     leg(2, p['far'], False)
     leg(6, p['near'], True)
@@ -268,36 +266,36 @@ def build(p):
         ox = sx + (0.4 if near else -1.0)
         ex, ey = ox + UPPER * math.sin(math.radians(up)), sy + UPPER * math.cos(math.radians(up))
         wx, wy = ex + FORE * math.sin(math.radians(fore)), ey + FORE * math.cos(math.radians(fore))
-        add(z, 'hoodie', union(capsule(ox, sy, ex, ey, 2.9, 2.8), capsule(ex, ey, wx, wy, 2.8, 2.6)), body, 'arm')
+        add(z, 'hoodie', union(capsule(ox, sy, ex, ey, 2.9, 2.8), capsule(ex, ey, wx, wy, 2.8, 2.6)), body)
         cx, cy = ex + (FORE - 1.0) * math.sin(math.radians(fore)), ey + (FORE - 1.0) * math.cos(math.radians(fore))
-        add(z + 0.1, 'hoodie', capsule(cx, cy, wx, wy, 2.1), body, 'cuff')
+        add(z + 0.1, 'hoodie', capsule(cx, cy, wx, wy, 2.1), body)
         if near and p.get('wave'):
             wrist.append(rot(wx, wy, hx, hy, lean))
             return
         if p.get('pockets'):
             return
         hand = ellipse(wx + 1.3 * math.sin(math.radians(fore)), wy + 1.3 * math.cos(math.radians(fore)), 1.7, 1.7)
-        add(z + 0.2, 'skin', hand, body, 'hand')
+        add(z + 0.2, 'skin', hand, body)
 
     arm(1, p['far_arm'], False)
 
     # hoodie body: roomy, round over the shoulders, ribbed band at the hips, kangaroo pocket in front
-    add(8, 'hoodie', union(ellipse(hx + 0.4, sy + 3.4, 6.4, 5.6), rrect(hx - 6.0, sy + 1.4, hx + 6.6, hy + 0.8, 3.0)), body, 'torso')
-    add(8.1, 'hoodie', rrect(hx + 1.0, hy - 6.6, hx + 6.6, hy - 1.2, 1.4), body, 'pocket')
-    add(8.2, 'hoodie', rrect(hx - 5.2, hy + 0.2, hx + 5.8, hy + 2.4, 0.8), body, 'band')
+    add(8, 'hoodie', union(ellipse(hx + 0.4, sy + 3.4, 6.4, 5.6), rrect(hx - 6.0, sy + 1.4, hx + 6.6, hy + 0.8, 3.0)), body)
+    add(8.1, 'hoodie', rrect(hx + 1.0, hy - 6.6, hx + 6.6, hy - 1.2, 1.4), body)
+    add(8.2, 'hoodie', rrect(hx - 5.2, hy + 0.2, hx + 5.8, hy + 2.4, 0.8), body)
     nx, ny = hx + 1.8, sy - 1.6
-    add(7.9, 'skin', rrect(nx - 1.2, ny - 3.2, nx + 1.8, ny + 0.6, 0.8), body, 'neck')
+    add(7.9, 'skin', rrect(nx - 1.2, ny - 3.2, nx + 1.8, ny + 0.6, 0.8), body)
     arm(12, p['near_arm'], True)
     return parts, wrist[0] if wrist else None
 
 
 def rasterize(parts):
-    grid = [[None] * W for _ in range(H)]   # (z, mat, part index, name)
-    for i, (z, mat, shape, name) in enumerate(sorted(parts, key=lambda q: q[0])):
+    grid = [[None] * W for _ in range(H)]   # (z, mat, part index)
+    for i, (z, mat, shape) in enumerate(sorted(parts, key=lambda q: q[0])):
         for y in range(H):
             for x in range(W):
                 if shape.contains((x + 0.5) / SCALE - OFFX, (y + 0.5) / SCALE - OFFY):
-                    grid[y][x] = (z, mat, i, name)
+                    grid[y][x] = (z, mat, i)
     return grid
 
 
@@ -386,7 +384,6 @@ def stamp(out, picture, row, column, keep=()):
         for x, c in enumerate(line):
             if c != '.' and (column + x, row + y) not in keep and 0 <= row + y < H and 0 <= column + x < W:
                 out[row + y][column + x] = c
-    return out
 
 
 def rot_grid(lines, deg, pc, pr):

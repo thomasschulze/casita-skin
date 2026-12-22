@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.IntPredicate;
 
 /** Pixelguy: a hand-pixeled sprite on the house's floor line, a cell at a time, his frames following his moves. */
 public final class PixelguyTest {
@@ -24,7 +25,7 @@ public final class PixelguyTest {
     private static final PropLight DAY = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
     private static final PropLight NIGHT = PropLight.of(STYLE, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
     /** Where Pixelguy stands in his act while he looks up and waves, in house widths from the house's middle. */
-    private static final float BESIDE = -0.46f;
+    private static final float BESIDE = waveSpot();
     /** The usual screens, landscape and portrait. */
     private static final int[][] SCREENS = {{1280, 800}, {800, 480}, {1920, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280}, {1080, 1920}, {600, 1024}};
     /** The four tones of his skin and the white of his eyes, as the author tool's palette has them. */
@@ -96,18 +97,21 @@ public final class PixelguyTest {
 
     private static Pixelguy standing(float x) { return Pixelguy.of(x, 0, false, Move.STAND, 0); }
 
-    private static float cell(FigureFit fit) { return fit.houseWidth() / PixelguyRenderer.CELLS_PER_HOUSE; }
+    private static float cell(FigureFit fit) { return fit.houseWidth() / Pixelguy.CELLS_PER_HOUSE; }
 
     private static float floor(FigureFit fit) { return fit.centerY() + CasitaGeometry.FLOOR_Y * fit.houseWidth(); }
 
     private static int frames() { return PixelguyFrames.NAMES.length; }
 
     /** The first and last column and row of a frame's cells in the canvas. */
-    private static int[] extent(int frame) {
+    private static int[] extent(int frame) { return extent(frame, color -> color != 0); }
+
+    /** The first and last column and row of a frame's cells of the colors {@code of} picks, in the canvas. */
+    private static int[] extent(int frame, IntPredicate of) {
         int[] extent = {Integer.MAX_VALUE, -1, Integer.MAX_VALUE, -1};
         for (int row = 0; row < PixelguyFrames.CANVAS_HEIGHT; row++) {
             for (int column = 0; column < PixelguyFrames.CANVAS_WIDTH; column++) {
-                if (PixelguySprite.colorAt(frame, column, row) == 0) continue;
+                if (!of.test(PixelguySprite.colorAt(frame, column, row))) continue;
                 extent[0] = Math.min(extent[0], column);
                 extent[1] = Math.max(extent[1], column);
                 extent[2] = Math.min(extent[2], row);
@@ -239,7 +243,7 @@ public final class PixelguyTest {
         for (float lift : new float[] {1 / 256f, 0.1f, 0.25f}) {
             Cells up = draw(Pixelguy.of(0, lift, false, Move.SOMERSAULT, 0.5f));
             float rows = (ground.bottom() - up.bottom()) / cell;
-            assert Math.abs(rows - Math.round(lift * PixelguyRenderer.CELLS_PER_HOUSE)) < 1e-3f : "raised " + rows + " rows by " + lift;
+            assert Math.abs(rows - Math.round(lift * Pixelguy.CELLS_PER_HOUSE)) < 1e-3f : "raised " + rows + " rows by " + lift;
             assert Math.abs(up.left() - ground.left()) < 1e-3f : "straight up";
         }
     }
@@ -274,16 +278,7 @@ public final class PixelguyTest {
     /** Waving, his hand is up at his eye and away from his face, with sky between them. */
     static void itWavesWithTheHandUpAtTheEyeAndSkyBetween() {
         for (int frame : PixelguyFrames.of(Move.WAVE)) {
-            int[] eye = {Integer.MAX_VALUE, -1, Integer.MAX_VALUE, -1};
-            for (int row = 0; row < PixelguyFrames.CANVAS_HEIGHT; row++) {
-                for (int column = 0; column < PixelguyFrames.CANVAS_WIDTH; column++) {
-                    if (PixelguySprite.colorAt(frame, column, row) != EYE_WHITE) continue;
-                    eye[0] = Math.min(eye[0], column);
-                    eye[1] = Math.max(eye[1], column);
-                    eye[2] = Math.min(eye[2], row);
-                    eye[3] = Math.max(eye[3], row);
-                }
-            }
+            int[] eye = extent(frame, color -> color == EYE_WHITE);
             assert eye[1] >= 0 : "an eye in " + PixelguyFrames.NAMES[frame];
             boolean apart = false;
             for (int row = eye[2]; row <= eye[3] && !apart; row++) {
@@ -321,6 +316,12 @@ public final class PixelguyTest {
     /** His act's frames, played on their own. */
     private static List<ShowFrame> actFrames() { return new ActStage(Act.PIXELGUY, new Random(5), 20).actFrames(); }
 
+    /** Where he waves in his act. */
+    private static float waveSpot() {
+        for (ShowFrame frame : actFrames()) if (frame.pixelguy().move() == Move.WAVE && frame.pixelguy().showing()) return frame.pixelguy().x();
+        throw new AssertionError("he waves in his act");
+    }
+
     /** His act brings him from beyond the edge and takes him there again, on every usual screen, swayed either way. */
     static void hisActStartsAndEndsOffEveryScreen() {
         List<Pixelguy> showing = new ArrayList<>();
@@ -336,7 +337,7 @@ public final class PixelguyTest {
         }
     }
 
-    /** Where he looks up and waves in his act is where he stands clear of the house's eye and mouth. */
+    /** He looks up and waves from one place, facing the house, the place {@link #besideTheHouseItCoversNeitherEyeNorMouth} checks. */
     static void hisActStopsHimBesideTheHouse() {
         int waving = 0;
         for (ShowFrame frame : actFrames()) {

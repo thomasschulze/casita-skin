@@ -23,6 +23,9 @@ public final class Pixelguy {
         public boolean loops() { return loops; }
     }
 
+    /** How many cells of his sprite fit across the house, which sets his size and how high a cell lifts him. */
+    public static final float CELLS_PER_HOUSE = 256;
+
     /** No Pixelguy at all. */
     public static final Pixelguy NONE = new Pixelguy(false, 0, 0, false, Move.STAND, 0);
 
@@ -48,16 +51,14 @@ public final class Pixelguy {
      * else 0 to 1.
      */
     public static Pixelguy of(float x, float lift, boolean facingLeft, Move move, float progress) {
-        if (!finite(x) || !finite(lift)) throw new IllegalArgumentException("Pixelguy stands somewhere: " + x + ", " + lift);
+        if (!Float.isFinite(x) || !Float.isFinite(lift)) throw new IllegalArgumentException("Pixelguy stands somewhere: " + x + ", " + lift);
         if (!(lift >= 0)) throw new IllegalArgumentException("Pixelguy never sinks below the floor: " + lift);
         if (move == null) throw new IllegalArgumentException("Pixelguy always makes a move");
-        if (!(progress >= 0) || !finite(progress) || !move.loops() && progress > 1) {
+        if (!(progress >= 0) || !Float.isFinite(progress) || !move.loops() && progress > 1) {
             throw new IllegalArgumentException(move + " runs from 0" + (move.loops() ? "" : " to 1") + ": " + progress);
         }
         return new Pixelguy(true, x, lift, facingLeft, move, progress);
     }
-
-    private static boolean finite(float value) { return !Float.isNaN(value) && !Float.isInfinite(value); }
 
     /** Whether there is a Pixelguy to draw. */
     public boolean showing() { return showing; }

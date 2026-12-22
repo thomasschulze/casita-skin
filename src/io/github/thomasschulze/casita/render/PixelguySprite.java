@@ -9,11 +9,13 @@ import io.github.thomasschulze.casita.animation.Pixelguy;
  * frame to frame on the main thread.
  */
 final class PixelguySprite {
-    /** Each frame's cells, row by row through its box, as indices into the palette. */
-    private static final byte[][] CELLS = read();
-
     private final int[] lit = new int[PixelguyFrames.PALETTE.length];
     private final int[] colors = new int[largestBox()];
+
+    /** Each frame's cells, row by row through its box, as indices into the palette, read on first use. */
+    private static final class Cells {
+        static final byte[][] ALL = read();
+    }
 
     private static byte[][] read() {
         byte[][] cells = new byte[PixelguyFrames.RUNS.length][];
@@ -53,7 +55,7 @@ final class PixelguySprite {
         int[] box = PixelguyFrames.BOXES[frame];
         int x = column - box[0], y = row - box[1];
         if (x < 0 || y < 0 || x >= box[2] || y >= box[3]) return 0;
-        return PixelguyFrames.PALETTE[CELLS[frame][y * box[2] + x]];
+        return PixelguyFrames.PALETTE[Cells.ALL[frame][y * box[2] + x]];
     }
 
     /**
@@ -64,7 +66,7 @@ final class PixelguySprite {
         for (int i = 1; i < lit.length; i++) lit[i] = light.lit(PixelguyFrames.PALETTE[i]);
         int[] box = PixelguyFrames.BOXES[frame];
         int columns = box[2], rows = box[3];
-        byte[] cells = CELLS[frame];
+        byte[] cells = Cells.ALL[frame];
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 colors[row * columns + column] = lit[cells[row * columns + (facingLeft ? columns - 1 - column : column)]];
