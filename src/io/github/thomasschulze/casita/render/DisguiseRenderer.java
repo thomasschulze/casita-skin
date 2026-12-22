@@ -63,9 +63,7 @@ final class DisguiseRenderer {
     void draw(Painter painter, Pose pose, BodyFrame frame, PropLight light) {
         Disguise disguise = pose.disguise();
         if (!disguise.showing()) return;
-        // The lean turns the light in steps, so the tones hold still while the house sways or wobbles, as on the pixel sprite.
-        PropLight on = light.onTurned(PixelSprite.LIGHT_STEP * Math.round(pose.tilt() / PixelSprite.LIGHT_STEP));
-        if (pose.drawnScaleX() < 0) on = on.onMirrored();
+        PropLight on = light.inBody(pose);
         float size = disguise.size();
         PixelGrid grid = sprite.start();
 

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Pose;
+
 /** The props stand in the scene's light, as the house does. */
 public final class PropLightTest {
     static final CasitaStyle FLAT = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), SOFT = FLAT.withSoftLight(true);
@@ -11,6 +13,7 @@ public final class PropLightTest {
         theShadeIsDarkerThanTheLitSide();
         withoutASoftLightAPropKeepsItsColorAndItsForm();
         aTurnedCanvasSeesTheLightFromWhereItStands();
+        inTheBodyTheLeanTurnsTheLightInSteps();
         System.out.println("PropLightTest passed");
     }
 
@@ -50,5 +53,20 @@ public final class PropLightTest {
         canvas.toScreen().deltaTransform(new java.awt.geom.Point2D.Float(tipped.towardX(), tipped.towardY()), onScreen);
         assert Math.abs(onScreen.x - 1) < 1e-5f && Math.abs(onScreen.y) < 1e-5f : "from the right on the screen: " + onScreen;
         assert light.onTurned(0) == light && light.onMirrored().towardX() == -1;
+    }
+
+    /**
+     * In the body of a pose the light is turned back by the lean in steps of 15°, so a pixel sprite's tones hold still
+     * while the house sways, and mirrored with the house.
+     */
+    static void inTheBodyTheLeanTurnsTheLightInSteps() {
+        PropLight light = PropLight.of(FLAT, HouseLight.TOP_RIGHT);
+        Pose upright = Pose.NEUTRAL;
+        assert light.inBody(upright) == light : "upright, the light is the scene's";
+        assert light.inBody(upright.toBuilder().tilt(7).build()) == light : "a lean of less than half a step leaves it alone";
+        PropLight leaning = light.inBody(upright.toBuilder().tilt(8).build()), turned = light.onTurned(15);
+        assert leaning.towardX() == turned.towardX() && leaning.towardY() == turned.towardY() : "past half a step, it turns back a whole step";
+        PropLight mirrored = light.inBody(upright.toBuilder().turnWidth(-1).build());
+        assert mirrored.towardX() == -light.towardX() && mirrored.towardY() == light.towardY() : "mirrored with the house";
     }
 }

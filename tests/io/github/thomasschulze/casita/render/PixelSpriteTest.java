@@ -24,6 +24,7 @@ public final class PixelSpriteTest {
         stepsGetCoarserAndHold();
         cellsLieOnTheGridAndCoverTheHouse();
         aBreathLeavesThePixelsAlone();
+        itsTonesHoldStillAsTheHouseSwaysALittle();
         shadedInARampOfTonesWithADitherAndADarkerEdge();
         theRoundMouthIsARingAtEveryStep();
         theEyesShutSquintAndLookAroundInPixels();
@@ -150,6 +151,18 @@ public final class PixelSpriteTest {
     static void aBreathLeavesThePixelsAlone() {
         Fills still = draw(pixel(1)), breathing = draw(pixel(1).toBuilder().scale(0.99f, 1.01f).build());
         assert still.picture(COARSEST).equals(breathing.picture(COARSEST)) : "the same cells in the same colors";
+    }
+
+    /**
+     * The house's lean turns the light in steps of 15°, as on the disguise, so while it sways or leans a little no cell
+     * changes its tone; the top-right light lies just 1.2° from the edge of a step of its own direction.
+     */
+    static void itsTonesHoldStillAsTheHouseSwaysALittle() {
+        String still = draw(pixel(1)).picture(COARSEST);
+        for (float tilt : new float[] {-7, -1.5f, 1.5f, 7}) {
+            assert draw(pixel(1).toBuilder().tilt(tilt).build()).picture(COARSEST).equals(still) : "leaning " + tilt + "°, every cell holds its tone";
+        }
+        assert !draw(pixel(1).toBuilder().tilt(15).build()).picture(COARSEST).equals(still) : "leaning far, the light falls elsewhere";
     }
 
     /**

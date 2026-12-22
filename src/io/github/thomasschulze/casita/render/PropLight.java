@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Pose;
+
 /**
  * The scene's light on what the house rides, wears and thinks of: its skateboard, its legs, socks and shoes, and the
  * bulb. Each material shows a lit color toward the light and a shade away from it, tinted as the house
@@ -12,6 +14,8 @@ package io.github.thomasschulze.casita.render;
 final class PropLight {
     /** How far a prop's shade is mixed toward the deep shadow the legs are shaded with. */
     private static final float SHADE_DEPTH = 0.3f;
+    /** The steps the house's lean turns the light in on a pixel sprite, in degrees. */
+    private static final float LEAN_STEP = 15;
 
     private final HouseLight light;
     /** Whether the light colors what it falls on, or only gives it form. */
@@ -41,6 +45,15 @@ final class PropLight {
 
     /** The same light as seen on a canvas mirrored left to right. */
     PropLight onMirrored() { return new PropLight(light, tints, -towardX, towardY); }
+
+    /**
+     * The same light as a pixel sprite sees it in the body of {@code pose}: turned back by the lean in steps of
+     * {@link #LEAN_STEP}, so its tones hold still while the house sways or wobbles, and mirrored with the house.
+     */
+    PropLight inBody(Pose pose) {
+        PropLight turned = onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP));
+        return pose.drawnScaleX() < 0 ? turned.onMirrored() : turned;
+    }
 
     /** The direction toward the light, a unit vector, y down. */
     float towardX() { return towardX; }

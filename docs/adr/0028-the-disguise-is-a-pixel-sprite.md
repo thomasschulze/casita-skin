@@ -22,8 +22,8 @@ disguise is pixel art on the smooth house, shaded as the house's pixel sprite is
   brown ground and deep ground, dithered where one band gives way to the next, and a glint up in its sky in the bulb's
   white. The nose has a glint on its tip in its top tone. The lenses hide the eyes: the eyes are not drawn while the
   disguise shows, so none peeks round a lens as it grows, nor when a flinch at lightning opens them wide.
-- **Steady tones.** The light keeps its own direction, but the house's lean turns it only in steps of 15°, so while
-  the house sways or wobbles after the pop no cell changes its tone.
+- **Steady tones.** The light keeps its own direction, but the house's lean turns it only in steps of 15°, as on the
+  pixel sprite (`PropLight.inBody`), so while the house sways or wobbles after the pop no cell changes its tone.
 - **No mouth.** The moustache sits under the nose's tip, and the mouth is not drawn once the disguise has grown to 0.6
   of its size.
 
@@ -50,7 +50,7 @@ it covers about a quarter as many cells.
 - **Only the glasses and the nose in pixels.** The owner's first words; then "glasses, nose, brows, everything".
 - **The whole house in pixels while it wears the disguise.** Not taken: that is the Pixel act's story, and the owner
   asked for the disguise's style, not Casita's.
-- **The light's direction itself in steps of 15°, as the pixel sprite takes it.** Not taken: the top-right light points
+- **The light's direction itself in steps of 15°, as the pixel sprite first took it.** Not taken: the top-right light points
   51° up, 1.2° from the edge of its step, so the wobble after the pop would flip every tone back and forth.
 - **Lenses that let the eyes show through.** Not taken: in the model the lenses hide the eyes, and see-through lenses
   would muddy the house's color with the glass's.

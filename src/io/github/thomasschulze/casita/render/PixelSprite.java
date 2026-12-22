@@ -16,8 +16,6 @@ import io.github.thomasschulze.casita.animation.Pose;
 final class PixelSprite {
     /** How many cells across the house each step of pixelation has, from the first step to the coarsest. */
     private static final int[] CELLS_ACROSS = {64, 48, 32};
-    /** The steps the light's direction is taken in, in degrees, so the tones hold still while the house breathes and sways. */
-    static final float LIGHT_STEP = 15;
     /** How squarely the edge must face the light for the cells inside it to take the next tone up. */
     private static final float FACING = 0.35f;
     /** The neighbours a sweep down the rows has passed already, and those a sweep back up has, as row and column steps. */
@@ -56,22 +54,13 @@ final class PixelSprite {
         if (frame.shape() != measuredShape || across != measuredAcross) measure(frame.shape(), across, cell);
         face.reset(columns, rows, firstColumn * cell, CasitaGeometry.FLOOR_Y - rows * cell, cell);
         faces.draw(face, pose, featureColor, frame);
-        color(body, lightDegrees(light, pose), frame.shape().points(), cell);
+        color(body, light.inBody(pose), frame.shape().points(), cell);
         if (opacity >= 1) {
             painter.fillOutline(underlay, ramp.tone(PixelRamp.OWN_TONE));
             paintSolid(painter, cell);
         } else {
             paintFading(painter, cell, opacity);
         }
-    }
-
-    /**
-     * Where {@code light} comes from in the body of {@code pose}, in degrees (0 is right, 90 down): turned back by the
-     * lean, in steps of {@link #LIGHT_STEP}. The squash is left out, so a breath never moves a tone.
-     */
-    static int lightDegrees(PropLight light, Pose pose) {
-        double degrees = Math.toDegrees(Math.atan2(light.towardY(), light.towardX())) - pose.tilt();
-        return (int) Math.floorMod(Math.round(degrees / LIGHT_STEP) * (long) LIGHT_STEP, 360L);
     }
 
     /** Sizes the grid around {@code shape}, finds each cell's depth and traces the underlay. */
@@ -149,14 +138,13 @@ final class PixelSprite {
     }
 
     /**
-     * Colors each cell: its tone on the ramp by how far it lies toward the light at {@code lightDegrees} across the
+     * Colors each cell: its tone on the ramp by how far it lies toward {@code light}, as the body sees it, across the
      * house's {@code points}, dithered between tones, a tone up inside an edge facing the light, the edge
-     * itself dark, then the face over it.
+     * itself dark, then the face over it. The squash is left out, so a breath never moves a tone.
      */
-    private void color(int body, int lightDegrees, float[] points, float cell) {
+    private void color(int body, PropLight light, float[] points, float cell) {
         int edge = ramp.of(body).edge();
-        double radians = Math.toRadians(lightDegrees);
-        float lightX = (float) Math.cos(radians), lightY = (float) Math.sin(radians);
+        float lightX = light.towardX(), lightY = light.towardY();
         // How far toward the light the house reaches either way from its middle.
         float reach = 0;
         for (int i = 0; i < points.length; i += 2) reach = Math.max(reach, Math.abs(points[i] * lightX + points[i + 1] * lightY));

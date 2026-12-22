@@ -18,9 +18,9 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   ramp climbing 4.6 tones from the far side to the near one, so the house's own color holds the middle; where one tone
   gives way to the next, a checkerboard two cells wide dithers between them. The cells just inside an edge that faces
   the light take a tone more, a highlight along that edge, and the edge itself, the first cell all round, is the
-  house's color mixed 78 % toward a darker indigo. The light's direction is the house light's, turned back by the lean
-  and taken in steps of 15°, so the tones hold still as the house breathes and sways; the squash is left out for the
-  same reason. Fixed mixes, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
+  house's color mixed 78 % toward a darker indigo. The light keeps its own direction, but the house's lean turns it
+  only in steps of 15°, and it is mirrored with the house, as on the disguise (`PropLight.inBody`, ADR 0028), so the
+  tones hold still as the house breathes and sways; the squash is left out for the same reason. Fixed mixes, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
   keeps its shading, lit from the top right as the props are.
 - **The face is sampled into a `PixelGrid`**, a `Painter` that keeps its own moves of the canvas and colors each cell
   whose middle a shape covers. `FaceRenderer` draws into it as it draws on the screen, so the eyes look, blink and squint
@@ -50,6 +50,9 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
 - **A grid upright on the screen.** Rejected: the cells under the breathing, swaying house would change every frame.
 - **Cells that shrink and grow smoothly.** Rejected for the same shimmer.
 - **A mosaic of the smooth drawing**, each cell the shaded color under its middle. The owner chose the flat sprite.
+- **The light's direction itself in steps of 15°.** The first version. Not kept: the top-right light points 51° up,
+  1.2° from the edge of its step, so the act's 1.5° lean to the right flipped every tone and its lean back flipped
+  them again.
 - **The soft shading in steps.** Rejected: its blend is 8 % deep by day and fades by night, so its steps would vanish.
 - **Two or three flat tones in a band along the edge.** The first version; the owner asked for the shading of pixel
   art instead.
