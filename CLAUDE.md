@@ -74,6 +74,10 @@ join the classpath with `;` in quotes, using `C:/...` paths.
 - **Decisions and research.** A design decision gets an ADR, `docs/adr/NNNN-<decision>.md`: the context, then
   `## Consequences` and `## Considered options`. Research notes go in `docs/research/`, with every claim citing its
   source.
+- **An ADR states its decision as the code holds it now**, and is the one place that says so. When a change revises a
+  decision, edit that ADR in place and move the replaced choice into its Considered options; never note the change in
+  another ADR. The body and Consequences give today's numbers only, with no "instead of", "before" or "since ADR
+  NNNN". An ADR whose decision is wholly gone is deleted, and the later ones are renumbered with every reference.
 - **Community Plugins listing.** Before changing the plugin's ID, name or `minAppVersion`, or the README's Installation
   section, read `docs/listing-rules.md`.
 

@@ -5,16 +5,16 @@ acts table of `docs/screensaver.md`, in a list in `docs/settings.md` and in the 
 keys were checked against the code. A new act had to reach every list, and one that was missed, or stood in another
 order, went unnoticed.
 
-The `Act` enum is now the one list. Two copies have to exist beside it, and `tools/test_casita_manifest.py` compares both
+The `Act` enum is the one list. Two copies have to exist beside it, and `tools/test_casita_manifest.py` compares both
 with it, act by act and in order: the manifest's switches, which Kiosk Satellite reads from the file, and the acts table, which says
-what each act does. The other lists are gone: `docs/settings.md` points to the table, and the description names only the
+what each act does. There are no other lists: `docs/settings.md` points to the table, and the description names only the
 acts that matter to someone choosing the plugin.
 
 ## Consequences
 
 - An act's title and short description live in the manifest, its full description in the acts table, whose titles are the
   manifest's.
-- `SilhouetteTest.KEY_MOMENTS` still names every act, as it holds a moment for each. It fails for one that is missing.
+- `SilhouetteTest.KEY_MOMENTS` names every act, as it holds a moment for each. It fails for one that is missing.
 - Texts that name some acts for a reason, such as the dances that play to music or the quiet acts of the night rest, are
   not checked. The `docs-sync-reviewer` agent reads them.
 

@@ -9,9 +9,11 @@ animation style such things: props that clearly belong to the character, not to 
 Casita itself, its body, face, shading and colors, does not change (the planned cinematic redraw changes only the scene,
 and so does this note). The last sections, [Style rules for Casita's props](#style-rules-for-casitas-props) and
 [Open questions](#open-questions), turn the findings into rules that can be coded and checked against ADR 0024 and
-ADR 0025.
+the inked-accents ADR.
 
-**Status.** Nothing in this note is built. No file but this note was changed.
+**Status.** Nothing in this note is built. No file but this note was changed. The inked-accents ADR it cites, which drew
+the "z", the thought bubbles and the steam white and inked in black, has since been withdrawn and its file removed: the
+accents are now drawn as on the ESP32-S3-Box (ADR 0026).
 
 ## How this was researched, and how far to trust it
 
@@ -64,7 +66,7 @@ ADR 0025.
    sweat drops (plewds), heat lines, the "z" of snoring, the cloud-shaped thought balloon, and "a lightbulb overhead"
    for an idea [3, pp. 28–29, 39, 47]. The *Spider-Verse* films hand-drew their effects because "comics are drawn by
    hand", and "every effect needed to feel coherent with the stylistic rules of its universe" [14]. Disney's effects
-   animators searched for "a way of drawing that was compatible with the style" [1, p. 257]. ADR 0025 already drew the
+   animators searched for "a way of drawing that was compatible with the style" [1, p. 257]. The inked-accents ADR already drew the
    "z", the thought bubbles and the steam this way.
 5. **Today the bulb is drawn with the sun's vocabulary** (*computed here*): a disc in a tight halo and a wide bloom with
    soft rays out to 2.25 radii, each 0.13 of its length wide to either side (`IdeaBulb.java:27-30`), against the sun's
@@ -78,7 +80,7 @@ ADR 0025.
 7. **Recommendation** (*proposed*): two families. **Solid props** (the skateboard, the legs and shoes) keep the scene's
    light (ADR 0024) but are drawn as Casita is: a few large rounded shapes, exaggerated proportions, flat color blocks
    shaded no deeper than the house, no outline, and a little squash. **Signs** (the "z", the thought bubbles, the steam,
-   and now the bulb) are white, inked in black, in any light (ADR 0025), and the bulb leaves the sun's glow for inked
+   and now the bulb) are white, inked in black, in any light (the inked-accents ADR), and the bulb leaves the sun's glow for inked
    comic rays. Nothing of the scene's painterly treatment, grain, brush, haze or soft glow, is ever drawn over either
    family.
 
@@ -105,8 +107,8 @@ with a gentle turn toward the light, and a face of off-white shapes. That is the
 | Skateboard | `SkateboardRenderer.java`, `BoardView.java:22`, colors `CasitaStyle.java:32-44` | A real board seen 18° from above: deck 1.16 long and 0.033 thick, maple edge with a dyed ply, dark grip tape with a sheen gradient of 11 stops (`SkateboardRenderer.java:43`), a striped graphic of 10 stops below (`:47`), trucks of plate, hanger and axle (0.011 to 0.015 thick), wheels of radius 0.036 with a shaded rim, a ball, a core, three marks and a bearing (`:181`). About 39 fills a frame. | An object. In the previews it is a thin dark sliver under the house with tiny wheels. |
 | Legs | `LegsRenderer.java:20-34` | Tapered limbs, 0.052 at the hip to 0.038 at the ankle, in black trousers shaded across in 8 steps on a grey rim, white socks with two folds. | Fairly close to the character: simple, but thin and tapering the wrong way for a cartoon (see Moore [1, appendix]). |
 | Shoes | `Shoe.java:18-46` | Black loafers 0.2 long with toe box, instep, opening, heel block, leather lit toward the light, a shine crescent on the toe and a grey sole and rim. | Realistic footwear, small beside the house. |
-| Thought bubbles | `ThoughtBubbles.java:26-28`, ADR 0025 | White, inked in black 0.012 thick: two discs and a cloud of seven bumps. | Comic signs. |
-| Steam | `SteamPlume.java:17-27`, ADR 0025 | White puffs of six bumps, inked a seventh of their reach. | Comic signs. |
+| Thought bubbles | `ThoughtBubbles.java:26-28`, inked-accents ADR | White, inked in black 0.012 thick: two discs and a cloud of seven bumps. | Comic signs. |
+| Steam | `SteamPlume.java:17-27`, inked-accents ADR | White puffs of six bumps, inked a seventh of their reach. | Comic signs. |
 | "z" | `AccentRenderer.java:27-40` | Bold white letters, inked 0.34 of their half height. | Comic signs. |
 | Bulb | `IdeaBulb.java` | An Edison bulb: glass shaded toward the light, a threaded metal cap in five gradients, two wires and four filament coils (`:154`), a window reflection (`:40`), and when lit a bloom, a halo and seven soft rays (`:27-30`, `:98-113`), "as the sun does" (`:13`). | The sky: the same glow, bloom and soft rays as the sun (`Sun.java:10-33`). In the previews it reads as a second, small sun beside the moon. |
 | Music notes | `AccentRenderer.java:42`, `CasitaStyle.java:63` | Black notes on a thin grey rim. | Signs, flat. |
@@ -235,7 +237,7 @@ The owner's two examples fail on the drawing, not on the light:
 
 - **The bulb** borrows the sky's drawing. Its glow, bloom and soft rays are the sun's in all but size (summary, item 5).
   Once the redraw makes the sun a soft disc in a wide glow, a soft bulb will match it even more. Its glass, cap and
-  filament are a material study, the opposite of a sign. And it sits next to the thought bubbles, which ADR 0025 already
+  filament are a material study, the opposite of a sign. And it sits next to the thought bubbles, which the inked-accents ADR already
   made comic signs: an idea that starts inked and ends as a shaded glass object changes style in mid-thought.
 - **The skateboard** borrows the world's drawing: real proportions, thin parts, 13 material colors and many small
   pieces. McCloud's realistic sword [2, p. 44].
@@ -244,7 +246,7 @@ The owner's two examples fail on the drawing, not on the light:
 - **The "z", bubbles and steam** already work as signs [3]. They are the model for the bulb.
 
 One difference from the comics matters: Casita has no outline (ADR 0009). So the solid props should not get one either,
-or they would be drawn more "comic-strip" than their owner; ink belongs to the signs, as in ADR 0025 (*inferred*).
+or they would be drawn more "comic-strip" than their owner; ink belongs to the signs, as in the inked-accents ADR (*inferred*).
 
 ## Style rules for Casita's props
 
@@ -275,13 +277,13 @@ tried on preview sheets before they are fixed.
   ("black and whites fairly well distributed"), [9]. ADR 0024: agrees that some colors stay fixed (the grey rims on the
   night sky); conflicts with the board's 13 material colors.
 - **G6. Solids have no outline; signs are inked.** Casita has no outline (ADR 0009), so its solid props have none
-  either; the comic accents keep ADR 0025's ink. Sources: [13] (lines belong to the character layer; Casita's layer has
-  none, so *inferred*), [3]. ADR 0025: agrees. ADR 0024: agrees (it gives the solids no outline).
+  either; the comic accents keep the inked-accents ADR's ink. Sources: [13] (lines belong to the character layer; Casita's layer has
+  none, so *inferred*), [3]. Inked-accents ADR: agrees. ADR 0024: agrees (it gives the solids no outline).
 - **G7. Props flex.** A solid prop squashes and stretches a little with the action, keeping its area. Sources: [1, p. 47],
   [1, p. 74], [1, appendix]. ADR 0003: agrees, if the prop keeps its area as the house does. ADR 0004: overshoot stays
   in acts.
 - **G8. Signs are flat and keep their colors.** A sign (emanata) has no shading, no soft glow and no material; it is
-  white inked in black, as ADR 0025 decided, or one flat color. Sources: [3], [12], [14], [1, p. 257]. ADR 0025: agrees
+  white inked in black, as the inked-accents ADR decided, or one flat color. Sources: [3], [12], [14], [1, p. 257]. Inked-accents ADR: agrees
   and extends to the bulb. ADR 0024: conflicts for the bulb (see below).
 - **G9. The soft glow belongs to the sky.** `fillGlow` halos, blooms and soft rays are the sun's and the moon's
   language; a prop may throw light (the bulb's light on the roof) but is not itself drawn as a glow. Sources: the
@@ -322,7 +324,7 @@ at the ball and its blend through the toe-on view (ADR 0024).
 
 - Shape: a chunky, round bulb, its glass about two thirds of its height, a short cap of two or three rounded bands, all
   one silhouette, inked in black as the thought bubbles are (ink 0.012 house widths, `ThoughtBubbles.java:26`) so the
-  large bubble can turn into the bulb with its ink kept instead of fading it out first. Sources: [3, p. 47], ADR 0025.
+  large bubble can turn into the bulb with its ink kept instead of fading it out first. Sources: [3, p. 47], the inked-accents ADR.
 - Fill: cold, the comic white; lit, a flat warm yellow (`BULB_COLOR`), with one flat off-white highlight shape toward the
   light and at most one simple inked loop for a filament. No glass gradient, window reflection, metal stops, wires or
   coils.
@@ -335,14 +337,14 @@ at the ball and its blend through the toe-on view (ADR 0024).
   5 cap fills, 3 glass fills and 6 filament strokes; proposed 2 glass, 2 cap, 1 highlight, 1 or 2 filament and 7 rays
   of 1 or 2 strokes).
 - ADR 0024: **conflicts**. ADR 0024 put the bulb's glass and cap in the scene's light and rejected flat props as clip art.
-  ADR 0025 later found that the comic white inked in black does not look like clip art beside the sky and took the
+  The inked-accents ADR later found that the comic white inked in black does not look like clip art beside the sky and took the
   bubbles out of the light for the same reason this note gives: one comic style with the "z". The bulb is the bubble
-  the idea turns into, so the same reasoning applies. ADR 0025: agrees. ADR 0014: the inked rays are lines between two
+  the idea turns into, so the same reasoning applies. Inked-accents ADR: agrees. ADR 0014: the inked rays are lines between two
   edges, like the rim that flickered; at 0.012 house widths they are about 7 px wide on a 1280×800 screen (*computed
   here*), far wider than the 1 to 2.4 px strip that flickered; the bulb shows only in the Ponder act, in the screensaver, but it
   should still be watched on the device.
 
-**Thought bubbles, steam and "z".** Keep them as ADR 0025 made them. They are the model for the bulb. No change.
+**Thought bubbles, steam and "z".** Keep them as the inked-accents ADR made them. They are the model for the bulb. No change.
 
 **Tear and sweat.** They are plewds [3, pp. 28–29], signs. Today they are flat pale blue without ink, and the drop runs
 down a blue house. Inking them as the bubbles are, the pale blue kept as their fill, would put them in the same family

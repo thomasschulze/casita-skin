@@ -15,17 +15,17 @@ swells by a few pixels a second. Measured on the Android 17 emulator (API 37) at
 Each edge steps at a moment of its own, so the strip changed between one and two pixels wide, as the brightest thing
 next to a dark sky. By night 141 pixels a frame jumped by 40 levels or more, and the worst by 166 of 255 there and back.
 
-Now `CloudLobe` draws no rim. The shading and the gleam, a soft glow inside the crown, show where the light comes from.
+So `CloudLobe` draws no rim. The shading and the gleam, a soft glow inside the crown, show where the light comes from.
 Both are blends, which move on smoothly.
 
 ## Consequences
 
-- By night 96 pixels a frame jump instead of 141, and the worst by half as much. By day the change is small (86 to 74),
-  as the rim hardly stood out there. In software none jump that far by night, where 17 did.
+- By night 96 pixels a frame jump by 40 levels or more, 74 by day, and the worst by about 83 of 255. In software none
+  jump that far by night.
 - What is left is the clouds' own edge against the sky, which still moves in whole pixels on such a renderer. It is one
   edge with less contrast, not a strip.
 - By moonlight the crowns stand out less sharply. They stay well lighter than the night sky.
-- One fill and two moves of the canvas less for each near cloud under an open sky.
+- A near cloud under an open sky makes no fill or move of the canvas for an edge of light.
 - `CloudsTest.lightGathersInTheNearCrownsNotOnTheirEdge` holds that no billow peeks out behind its like. It checks what
   is drawn, not how a device rasterizes it.
 - The user has tested it on a device.

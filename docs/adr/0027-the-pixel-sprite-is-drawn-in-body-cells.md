@@ -1,8 +1,8 @@
 # The pixel sprite is drawn in cells of the body
 
 The Pixel act turns Casita into a pixelated version of itself, gaping and looking around confused, and back. The owner
-chose a sprite as in an old video game over a mosaic of the smooth drawing, first in two or three flat tones of its
-color with a darker edge, then shaded as in a study of pixel-art shading they showed: a ramp of tones from a pale
+chose a sprite as in an old video game over a mosaic of the smooth drawing, shaded as in a study of pixel-art shading
+they showed: a ramp of tones from a pale
 highlight to a deep, purple shade, dithered between, with a dark outline; and pixels no coarser than 32 across the
 house. `Painter` has no offscreen canvas to draw small and scale up, so the sprite is drawn as cells.
 
@@ -12,7 +12,7 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   the house's bent outline (`HouseShape.points`), so the sprite never reaches more than half a cell past it.
 - **Three steps**: 64, 48 and 32 cells across the house, each held while the act's `Pose.pixelation` passes a third
   of its way. The sprite fades in over the smooth house during the first step, then is drawn alone.
-- **Tones**: five, from the house's color, as the light tints it, mixed 66 % and 36 % toward a deep indigo, through
+- **Tones**: five (`PixelRamp`, which the disguise shares, ADR 0028), from the house's color, as the light tints it, mixed 66 % and 36 % toward a deep indigo, through
   its own color, to 30 % toward white and 66 % toward a warm cream: the shades shift cool and the highlights warm, as
   pixel artists shift hue along a ramp. A cell's tone follows how far it lies toward the light across the house, the
   ramp climbing 4.6 tones from the far side to the near one, so the house's own color holds the middle; where one tone
@@ -31,7 +31,7 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
 - **No seams**: the house's cells are filled first as one stepped outline in its own color, and each run of another
   color over it reaches a quarter cell into the row below where that row goes on in its color, so where cells meet
   the seam shows one of their colors, never the sky.
-- **The round "O"** is a new mouth, `MouthShape.ROUND`: a ring, which in cells still reads as an "O", where the open
+- **The round "O"** is a mouth of its own, `MouthShape.ROUND`: a ring, which in cells still reads as an "O", where the open
   mouth's half disc reads as a "U".
 
 ## Consequences

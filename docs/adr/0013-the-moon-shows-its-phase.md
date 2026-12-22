@@ -5,7 +5,7 @@ waning moon on every night of the year. The user asked whether the real phase co
 `docs/research/moon-phase.md` found that it can, but coarsely and only with an integration the user has to add, while the
 device's clock alone gives it better.
 
-The moon now shows its real phase:
+The moon shows its real phase:
 
 - **From the device's clock.** `LunarCurve` works out the elongation, how far the moon has gone round from the sun: 0° at
   new moon, 180° at full moon. It adds six sines to a mean motion, after Meeus. `Surroundings.moon()` gives the phase,
@@ -21,13 +21,12 @@ The moon now shows its real phase:
 - **Five maria, fixed on the disc.** One shows only once the light has passed all of it, so the shadow never cuts it.
 - **Honey only beside a shadow.** The shade toward the dark, `#D8BE8C`, blends into the limb's cream, `#F6EBC6`, from half
   to full moon. A full moon is cream all over.
-- **A faint full moon fades less.** ADR 0012 let the lit side fade by the root of the starlight, so that a faint moon stays
-  a cream crescent and never a beige disc. A full moon is a disc, and that way it did turn grey-beige. The rule is now
-  that a faint moon stays cream in every phase: up to a half moon the root is kept, and toward full moon the lit side
-  shows as 1 − (1 − √starlight)². In fog that is 83 % instead of 59 %, with the sun 4° below the horizon 63 % instead of
-  40 %. The user chose this from two pictures side by side.
+- **A faint moon stays cream in every phase.** As weather and twilight dim the moon, its lit side fades by the root of
+  the starlight up to a half moon, so a faint crescent stays cream, and toward full moon it shows as
+  1 − (1 − √starlight)²: a full moon shows 83 % in fog and 63 % with the sun 4° below the horizon. The user chose this
+  from two pictures side by side.
 
-The light stays as ADR 0010 and 0012 have it: the same color, strength and direction under every phase.
+The light is as ADR 0010 and 0012 have it: the same color, strength and direction under every phase.
 
 ## Consequences
 
@@ -41,8 +40,8 @@ The light stays as ADR 0010 and 0012 have it: the same color, strength and direc
   frame makes no new outline. If the clock is corrected or the switch flipped, the next frame shows it, without a glide.
 - `MoonTest` holds the lit share, the side and the maria over all 1440 steps of a month, and that nothing jumps from one
   step to the next, at every step around new and full moon and at each 16th in between. `MoonFrameTest` holds the drawn
-  pixels around new and full moon. A full moon with its five maria brings the worst frame of
-  `SkyBudgetTest` from 408 to 410 painter calls of 420.
+  pixels around new and full moon. A full moon with its five maria makes the worst frame of
+  `SkyBudgetTest`, 410 painter calls of 420.
 - A nearly full moon in fog or at dusk looks a little like an egg, as its dark part has sunk into the sky.
 - The user has tested it on a device.
 
@@ -56,6 +55,7 @@ The light stays as ADR 0010 and 0012 have it: the same color, strength and direc
   empty sky may look like a fault.
 - **Light by the phase.** Rejected: a half moon gives about 9 % of a full moon's light, so most nights would be nearly
   black, and the voice skin shares the light by the hour (ADR 0010).
-- **A full moon that fades like every other phase.** Drawn and rejected: grey-beige in fog and at dusk, its maria nearly gone.
+- **A full moon that fades by the root, like a crescent.** Drawn and rejected: 59 % in fog and 40 % at dusk,
+  grey-beige, its maria nearly gone.
 - **Less fading by a smaller power, starlight^0.2 at full moon.** This drew the picture the user chose. Rejected for its
   start: the moon would jump to 16 % within the first twentieth of a degree of twilight.
