@@ -44,7 +44,10 @@ final class SkateboardRenderer {
         PropLight light = sceneLight.onTurned(board.tilt());
         float seen = Easing.clamp01(board.visibility());
         painter.save();
-        painter.translate(centerX + board.offsetX() * houseWidth, centerY + (CasitaGeometry.FLOOR_Y + board.offsetY() - DECK_MIDDLE) * houseWidth);
+        // It gives about where it stands, flatter and wider by as much, so its kept outlines serve squashed too.
+        painter.translate(centerX + board.offsetX() * houseWidth, centerY + (CasitaGeometry.FLOOR_Y + board.offsetY()) * houseWidth);
+        painter.scale(1 / (1 + board.squash()), 1 + board.squash());
+        painter.translate(0, -DECK_MIDDLE * houseWidth);
         painter.rotate(board.tilt());
         // It pops into being from a little smaller as it appears.
         float size = houseWidth * (0.7f + 0.3f * seen) / BoardView.DRAWN;
@@ -86,7 +89,7 @@ final class SkateboardRenderer {
     /** The house's shadow on the deck, where the house stands on it or hovers over it. */
     private static void drawShadow(Painter painter, Pose pose, BoardView view, float seen) {
         Skateboard board = pose.skateboard();
-        float lift = Skateboard.STANDING_HEIGHT - board.offsetY(), above = Math.max(0, -pose.offsetY() - lift);
+        float above = Math.max(0, -pose.offsetY() - board.deckHeight());
         float strength = SHADOW_OPACITY * seen * (1 - Easing.smooth(above / SHADOW_GONE_AT)) * Easing.clamp01(-view.sin / CAMERA_SIN);
         if (strength < 0.01f) return;
         painter.save();

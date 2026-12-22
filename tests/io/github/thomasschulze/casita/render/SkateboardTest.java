@@ -19,6 +19,7 @@ public final class SkateboardTest {
         itsWheelsTurnAsFarAsItRolls();
         itTurnsThroughAKickflipWithoutAJump();
         itStandsOnTheFloorAndFitsTheFigure();
+        itGivesWhereItLands();
         theNightDarkensIt();
         aBoardThatIsGoneDrawsNothing();
         System.out.println("SkateboardTest passed");
@@ -187,6 +188,20 @@ public final class SkateboardTest {
                 extent.assertInsideTheFigure("rolled aside " + x + " and turned " + step + " %", 0);
             }
         }
+    }
+
+    /** Squashed, it is flatter and wider by as much, so it keeps its area, and still stands on its wheels on the floor. */
+    static void itGivesWhereItLands() {
+        PropLight light = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
+        PlacedFills firm = new PlacedFills(), given = new PlacedFills();
+        new SkateboardRenderer().draw(firm, on(Skateboard.of(1, 0, 0, 0, 0)), light, 0, 0, 1);
+        new SkateboardRenderer().draw(given, on(Skateboard.of(1, 0, 0, 0, 0, -0.1f)), light, 0, 0, 1);
+        PlacedFills.Fill deck = in(firm, CasitaStyle.BOARD_EDGE).get(0), flat = in(given, CasitaStyle.BOARD_EDGE).get(0);
+        assert Math.abs(flat.area() / deck.area() - 1) < 0.01 : "it keeps its area: " + flat.area() / deck.area();
+        assert flat.width() > 1.05f * deck.width() && flat.top > deck.top + 0.005f : "flatter and wider: " + flat + " from " + deck;
+        CasitaRendererTest.Extent resting = new CasitaRendererTest.Extent();
+        new SkateboardRenderer().draw(resting, on(Skateboard.of(1, 0, 0, 0, 0, -0.1f)), light, 0, 0, 1);
+        assert Math.abs(resting.bottom - CasitaGeometry.FLOOR_Y) < 1e-3f : "still on its wheels on the floor: " + resting.bottom;
     }
 
     static void theNightDarkensIt() {

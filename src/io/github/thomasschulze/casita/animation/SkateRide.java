@@ -3,7 +3,8 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * The ride the skateboard tricks share: a board pops up under the house as it hops on, it rolls out to one side, across
- * to the other and back to the middle, crouches for its trick, lands squashed on the board and wobbles, then hops off
+ * to the other and back to the middle, crouches for its trick, lands squashed on the board, which gives a little under
+ * it, and wobbles, then hops off
  * while the board rolls away. Each trick adds its own jump, board and face. Offsets are in house widths; negative y is
  * up.
  */
@@ -23,6 +24,8 @@ final class SkateRide {
      * nearly upright again.
      */
     static final float ROLL_BEND = 2, ROLL_COUNTER_BEND = 16;
+    /** How far the board gives where the house lands on it, as a share of the house's own squash there. */
+    static final float BOARD_GIVE = 0.4f;
 
     private final float direction;
     private final long rideMs;
@@ -81,13 +84,13 @@ final class SkateRide {
         float hopOff = (ms - hopOffAtMs) / (float) HOP_OFF_MS;
         float air = air(ms);
         // Up to the deck and down again at an even pace, which with the hop's own arc is still the arc of a jump.
-        float deck = Skateboard.STANDING_HEIGHT * (Easing.clamp01(hopOn) - Easing.clamp01(hopOff));
+        // It stands on the deck as low as the board gives under it.
+        float deck = Skateboard.STANDING_HEIGHT * (1 + boardSquash(ms)) * (Easing.clamp01(hopOn) - Easing.clamp01(hopOff));
         float lift = deck + 0.085f * Easing.arc(hopOn) + jump + 0.06f * Easing.arc(hopOff);
 
         float crouch = Easing.bump(ms / 400f)
                 + Easing.smooth((ms - crouchAtMs) / (float) (popAtMs - crouchAtMs)) * (1 - Easing.smooth((ms - popAtMs) / 100f));
-        float squash = 0.12f * crouch + 0.1f * landing(ms - HOP_ON_AT_MS - HOP_ON_MS) + landingSquash * landing(ms - landedAtMs())
-                + 0.1f * landing(ms - hopOffAtMs - HOP_OFF_MS);
+        float squash = 0.12f * crouch + onTheBoard(ms) + 0.1f * landing(ms - hopOffAtMs - HOP_OFF_MS);
         float shrink = flying(air) ? AIR_SHRINK * Easing.bump(air) : 0;
         float wobble = Easing.settle(ms - landedAtMs(), 3, 0.25f, 600);
 
@@ -118,8 +121,16 @@ final class SkateRide {
         float boardIn = Easing.smooth((ms - BOARD_IN_AT_MS) / (float) BOARD_IN_MS);
         float boardOut = Easing.smooth((ms - hopOffAtMs - BOARD_OUT_AFTER_MS) / (float) BOARD_OUT_MS);
         float rollAway = direction * ROLL_AWAY_X * Easing.smooth((ms - hopOffAtMs) / 300f);
-        return Skateboard.of(boardIn * (1 - boardOut), x(ms) + rollAway, y, tilt, flip);
+        return Skateboard.of(boardIn * (1 - boardOut), x(ms) + rollAway, y, tilt, flip, boardSquash(ms));
     }
+
+    /** How hard the house lands on the board at {@code ms}: as it hops on and as it lands its trick. */
+    private float onTheBoard(long ms) {
+        return 0.1f * landing(ms - HOP_ON_AT_MS - HOP_ON_MS) + landingSquash * landing(ms - landedAtMs());
+    }
+
+    /** How far the board gives at {@code ms}, as {@link Skateboard#squash()}: where the house lands on it. */
+    private float boardSquash(long ms) { return -BOARD_GIVE * onTheBoard(ms); }
 
     /** The squash of a landing {@code sinceMs} after touching down. */
     private static float landing(long sinceMs) {
