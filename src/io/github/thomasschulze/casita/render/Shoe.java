@@ -27,7 +27,9 @@ final class Shoe {
     private static final int LIFT_STEPS = 32, TURN_STEPS = 40;
     /** Where the shoe bends, and the tip it turns about on its toes: on the sole, in shoe lengths from its middle toward the toe. */
     private static final float BALL_X = 0.18f, TIP_X = 0.44f;
-    /** How far the sole's grey goes to black at the floor: the sole and heel are black, the rim above them grey. */
+    /** How far ahead of the ball the shoe bends from turning with the heel to lying on the floor, in shoe lengths. */
+    private static final float BEND_ZONE = 0.15f;
+    /** How far the sole is from the rim's grey to black; the rim goes as far at the floor, and is grey above. */
     private static final float SOLE_BLACK = 0.85f;
     /** How wide the grey rim is around the leather, in shoe lengths. */
     private static final float RIM = 0.035f;
@@ -56,7 +58,7 @@ final class Shoe {
      * a little inside the leather, so the shoe covers the sock's end. From the side the back lies at the heel counter
      * and the front at the tongue, so the sock fills the opening; toe on they lie at either side of the opening.
      */
-    private static final float[] SOCK_SIDE = {-0.38f, -0.27f, -0.09f, -0.15f}, SOCK_FRONT = {-0.13f, -0.16f, 0.13f, -0.16f};
+    private static final float[] SOCK_SIDE = {-0.37f, -0.26f, -0.09f, -0.15f}, SOCK_FRONT = {-0.13f, -0.16f, 0.13f, -0.16f};
     private final float[] point = new float[2];
 
     private final Map<Integer, Form> forms = new KeptMap<>(96);
@@ -111,10 +113,12 @@ final class Shoe {
         // It gives about where it stands, so its kept outlines serve squashed too.
         float give = 1 + foot.squash();
         painter.scale(ahead * scale / give, scale * give);
-        // The rim keeps its grey up the shoe, so the shoe stands out on the night sky; the sole and heel below are black.
-        painter.fillOutlineGradient(form.outer, 0, -0.4f * DRAWN, Colors.fade(CasitaStyle.SHOE_RIM, seen),
-                0, 0, Colors.fade(Colors.mix(CasitaStyle.SHOE_RIM, CasitaStyle.SHOE_COLOR, SOLE_BLACK), seen));
-        int leather = lit.lit(CasitaStyle.SHOE_LEATHER);
+        // The sole and heel are black however far the shoe bends; the rim around the leather keeps its grey up the shoe,
+        // so the shoe stands out on the night sky.
+        int sole = Colors.mix(CasitaStyle.SHOE_RIM, CasitaStyle.SHOE_COLOR, SOLE_BLACK);
+        painter.fillOutline(form.outer, Colors.fade(sole, seen));
+        painter.fillOutlineGradient(form.rim, 0, -0.4f * DRAWN, Colors.fade(CasitaStyle.SHOE_RIM, seen), 0, 0, Colors.fade(sole, seen));
+        int leather = lit.neutralLit(CasitaStyle.SHOE_LEATHER);
         CloudLobe.fillPart(painter, form.upper, form.middleX, form.middleY, LIGHT_ALONG * DRAWN, LIGHT_UP * DRAWN, lit.towardX(), lit.towardY(),
                 Colors.fade(leather, seen), Colors.fade(lit.neutralShade(CasitaStyle.SHOE_COLOR), seen));
         CloudLobe.gleamPart(painter, form.gleamX, form.gleamY, GLEAM * DRAWN, lit.towardX(), lit.towardY(),
@@ -123,6 +127,14 @@ final class Shoe {
     }
 
     private static float ahead(float facing) { return facing < 0 ? -1 : 1; }
+
+    /**
+     * The corners of the shoe's outline seen from the side, pointing right, with the heel {@code heel} up and
+     * {@code tip} on its toes, in shoe lengths around the middle of its sole, y down, in the order of {@link #SIDE}.
+     */
+    static float[] sideCorners(float heel, float tip) {
+        return Form.placed(SIDE, FRONT, null, heel, tip, 1, rise(heel, tip, new float[2]));
+    }
 
     /**
      * How far the ankle rises with the heel {@code heel} up and the shoe {@code tip} on its toes, in shoe lengths: seen toe
@@ -148,8 +160,9 @@ final class Shoe {
 
     /** The side's point {@code x}, {@code y} with the heel {@code heel} up, bending at the ball, and {@code tip} on its toes, turned about its tip. */
     private static void bend(float x, float y, float heel, float tip, float[] into) {
-        // Behind the ball the shoe turns with the heel, ahead of it it stays on the floor, and between it bends smoothly.
-        float share = Easing.smooth((BALL_X + 0.05f - x) / 0.2f);
+        // Up to the ball the shoe turns with the heel, the vamp above it included, so its front keeps climbing back as it
+        // rises; ahead of the ball it bends smoothly over BEND_ZONE, and the toe box stays on the floor.
+        float share = Easing.smooth((BALL_X + BEND_ZONE - x) / BEND_ZONE);
         turn(x, y, BALL_X, 0, share * heel * BALL_ANGLE, into);
         turn(into[0], into[1], TIP_X, 0, tip * TIP_ANGLE, into);
     }
@@ -164,7 +177,7 @@ final class Shoe {
 
     /** The outlines of a shoe with its heel up, on its toes and turned as far as one step of each says, in {@link #DRAWN} units. */
     private static final class Form {
-        final Outline outer, upper;
+        final Outline outer, rim, upper;
         final float middleX, middleY, gleamX, gleamY;
 
         Form(float heel, float tip, float turned) {
@@ -173,6 +186,7 @@ final class Shoe {
             outer = Outline.scaled(placed(SIDE, FRONT, null, heel, tip, turned, rise), CUTS, DRAWN);
             // The leather sits on the sole, which bends with it.
             float[] leather = placed(SIDE, FRONT, SOLE, heel, tip, turned, rise);
+            rim = Outline.scaled(leather, CUTS, DRAWN);
             upper = Outline.scaled(Outline.inset(leather, RIM), CUTS, DRAWN);
             place(GLEAM_SIDE_X, GLEAM_SIDE_Y, GLEAM_FRONT_X, GLEAM_FRONT_Y, heel, tip, turned, rise, point);
             gleamX = point[0] * DRAWN;

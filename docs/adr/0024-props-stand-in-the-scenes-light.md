@@ -43,6 +43,8 @@ took the light (ADR 0008); every prop kept its own flat colors by day and by nig
 - ADR 0026 later painted the props as the sky's clouds are: they keep this light but lose the detail listed under
   "drawn as solids" for one soft blend and a gleam each; the bulb lost its bloom, rays and window, and the steam came
   back into the light.
+- ADR 0029 later made the shoes' sole and heel black and gave the trousers, socks and shoes only the light's
+  brightness, not its hue, so they stay black, grey and white; only their grey rims keep their color as listed here.
 
 ## Considered options
 

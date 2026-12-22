@@ -99,7 +99,8 @@ public final class CasitaRendererTest {
     }
 
     /**
-     * By moonlight the legs take their tinted shade, as the body does; the face stays its own white. Without a soft light
+     * By moonlight the legs darken as the body does, without its blue (LegsTest.theClothesStayBlackAndWhiteInAnyLight);
+     * the face stays its own white. Without a soft light
      * every color is the style's own. The thought bubbles take the body's tinted color (IdeaTest.theBubblesAreFlatDiscsInTheHousesColor).
      */
     static void theLightTintsTheLegsButNotTheFace() {
@@ -110,7 +111,7 @@ public final class CasitaRendererTest {
         Recorder lit = new Recorder(), flat = new Recorder();
         new CasitaRenderer().draw(lit, pose, style.withSoftLight(true), fit, moon);
         new CasitaRenderer().draw(flat, pose, style, fit, moon);
-        assert shadedLegs(lit, PropLight.of(style.withSoftLight(true), moon)) == 2 : "tinted legs: " + lit.calls;
+        assert shadedLegs(lit, PropLight.of(style.withSoftLight(true), moon)) == 2 : "legs darkened by the moon: " + lit.calls;
         assert lit.count("oval " + Recorder.hex(CasitaStyle.FEATURE_COLOR)) == 2 : "the eyes keep their white: " + lit.calls;
         assert shadedLegs(flat, PropLight.of(style, moon)) == 2 : "flat: " + flat.calls;
     }
@@ -124,7 +125,7 @@ public final class CasitaRendererTest {
     /** The colors the trousers take across in {@code light}, from their shade to their sheen. */
     static Set<String> trouserShades(PropLight light) {
         Set<String> shades = new HashSet<>();
-        int lit = light.lit(CasitaStyle.TROUSERS_SHEEN), shade = light.neutralShade(CasitaStyle.TROUSERS), steps = 2 * LegsRenderer.LIGHT_STEPS;
+        int lit = light.neutralLit(CasitaStyle.TROUSERS_SHEEN), shade = light.neutralShade(CasitaStyle.TROUSERS), steps = 2 * LegsRenderer.LIGHT_STEPS;
         for (int step = 0; step <= steps; step++) {
             shades.add(Recorder.hex(Colors.mix(shade, lit, step / (float) steps)));
         }
@@ -444,7 +445,7 @@ public final class CasitaRendererTest {
     }
 
     /**
-     * The legs: two shaded legs with white socks behind the house, two black shoes with a grey sole on the resting floor
+     * The legs: two shaded legs with white socks behind the house, two black shoes with a grey rim on the resting floor
      * while the house stands on them; nothing without legs.
      */
     static void drawsTheLegs() {
@@ -460,7 +461,7 @@ public final class CasitaRendererTest {
         long socks = recorder.calls.stream().filter(c -> c.startsWith("shaded ")
                 && Colors.luminance((int) Long.parseLong(c.split(" ")[1], 16)) > 0.8f && Colors.luminance((int) Long.parseLong(c.split(" ")[2], 16)) > 0.8f).count();
         String leather = Recorder.hex(light.neutralShade(CasitaStyle.SHOE_COLOR));
-        assert socks == 2 && recorder.count(rim) == 2 : "white socks, a grey sole and rim: " + recorder.calls;
+        assert socks == 2 && recorder.count(rim) == 2 : "white socks, a grey rim round each shoe's leather: " + recorder.calls;
         assert recorder.count("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) == 4 : "the socks and trousers on a grey rim, to show on the night sky: " + recorder.calls;
         assert recorder.calls.indexOf("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) < recorder.calls.indexOf("outline FF112233") : "behind the house";
         // Growing in, the black covers its rim, which comes in after it, so the leg fades in black, not grey.
@@ -491,10 +492,9 @@ public final class CasitaRendererTest {
         renderer.draw(red, standing, CasitaStyle.of(0xFFE94F37), 0, 0, 10);
         assert shadedLegs(red, light) == 2 : "black trousers on a house of any color: " + red.calls;
         assert Colors.luminance(CasitaStyle.TROUSERS) < 0.1f && Colors.luminance(CasitaStyle.TROUSERS_SHEEN) < 0.22f : "black, with a dark sheen";
-        // The toe stand lifts the house a little less than the drawn ankles rise, so the legs reach with soft knees.
-        float rise = LegsRenderer.ankleRiseOnToes();
-        assert rise >= Legs.TOE_STAND_RISE && rise < Legs.TOE_STAND_RISE + 0.01f
-                : "the drawn ankle rises a little more than the house on its toes, so the knees stay soft: " + rise + " against " + Legs.TOE_STAND_RISE;
+        // The toe stand lifts the house a little less than the drawn ankles carry the legs, so they reach with soft knees.
+        float reach = LegsRenderer.toeStandReach();
+        assert reach > 0.95f && reach < 0.99f : "on its toes the legs reach nearly their length, the knees soft: " + reach;
     }
 
     /**

@@ -22,11 +22,11 @@ public final class Legs {
     /** How far up under the house's floor the hips sit, in house widths at the resting height. */
     public static final float HIP_UP = 0.03f;
     /**
-     * How far the house rises as it stands on the tips of both shoes, in house widths: a little less than the drawn
-     * shoe lifts its ankle, about 0.063, so its knees stay soft. The drawing's shoe is made to match, and
-     * CasitaRendererTest ties the two.
+     * How far the house rises as it stands on the tips of both shoes, in house widths: less than the drawn shoe lifts
+     * its ankle, about 0.063, as the ankle also moves forward about 0.11 from the side, so the legs reach a little less
+     * than their length and the knees stay soft. The drawing's shoe is made to match, and CasitaRendererTest ties the two.
      */
-    public static final float TOE_STAND_RISE = 0.06f;
+    public static final float TOE_STAND_RISE = 0.045f;
 
     private final float visibility;
     private final float facing;

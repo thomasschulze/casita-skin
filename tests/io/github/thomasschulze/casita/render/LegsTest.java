@@ -24,11 +24,14 @@ public final class LegsTest {
         theAnkleStaysInsideTheShoe();
         theShoeDarkensByNight();
         theShoeIsASlimGlossyLoafer();
+        theSoleStaysBlackAsTheHeelComesUp();
+        theVampFallsFromTheTongueToTheToe();
         theGleamStaysOnTheShoe();
         theShoeGivesWhereItSteps();
         theSockIsWhite();
         theTrousersEndAtAHem();
         aStripeRunsDownTheOuterSeam();
+        theClothesStayBlackAndWhiteInAnyLight();
         nothingJumpsWhileItMoonwalks();
         System.out.println("LegsTest passed");
     }
@@ -85,8 +88,10 @@ public final class LegsTest {
         }
     }
 
-    /** However the shoe bends, stands or turns, the leg's end at its ankle is well inside it, so the shoe hides it. */
-    /** The leg's end stays hidden in the shoe: its ankle, and the sock's two ends a little inside the shoe's edge. */
+    /**
+     * The leg's end stays hidden in the shoe however it bends, stands or turns: its ankle, and the sock's two ends
+     * farther inside the shoe's edge than the sock's grey rim reaches past them.
+     */
     static void theAnkleStaysInsideTheShoe() {
         float[] ankle = new float[2], ends = new float[4];
         for (float lift = 0; lift <= 1; lift += 0.25f) {
@@ -102,7 +107,8 @@ public final class LegsTest {
                         assert drawn.covers(ankle[0] * SCALE, ankle[1] * SCALE) : "the ankle inside the shoe" + at;
                         for (int i = 0; i < 4; i += 2) {
                             float x = ends[i] * SCALE, y = ends[i + 1] * SCALE;
-                            assert drawn.covers(x, y) && drawn.distanceTo(x, y) > 0.003f * SCALE : "the sock's end inside the shoe: " + x + ", " + y + at;
+                            assert drawn.covers(x, y) && drawn.distanceTo(x, y) > 1.5f * LegsRenderer.RIM * SCALE
+                                    : "the sock's end deeper in the shoe than its rim reaches: " + drawn.distanceTo(x, y) / SCALE + " at " + x + ", " + y + at;
                         }
                     }
                 }
@@ -112,16 +118,16 @@ public final class LegsTest {
 
     static void theShoeDarkensByNight() {
         PropLight moon = PropLight.of(STYLE.withSoftLight(true), LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
-        PlacedFills.Fill day = shoe(Foot.AT_REST, 1, LIGHT).fills.get(1), night = shoe(Foot.AT_REST, 1, moon).fills.get(1);
+        PlacedFills.Fill day = shoe(Foot.AT_REST, 1, LIGHT).fills.get(2), night = shoe(Foot.AT_REST, 1, moon).fills.get(2);
         assert Colors.luminance(night.from) < Colors.luminance(day.from) : "the leather's lit side by moonlight: " + night + " against " + day;
-        assert shoe(Foot.AT_REST, 1, moon).fills.get(0).isIn(CasitaStyle.SHOE_RIM) : "the rim keeps its grey to show on the night sky";
+        assert shoe(Foot.AT_REST, 1, moon).fills.get(1).isIn(CasitaStyle.SHOE_RIM) : "the rim keeps its grey to show on the night sky";
     }
 
     /** A low loafer, its leather painted as a cloud's lobe is, lit toward the light, with one soft gleam on its toe and no shine. */
     static void theShoeIsASlimGlossyLoafer() {
         PlacedFills drawn = shoe(Foot.AT_REST, 1, LIGHT);
-        assert drawn.fills.size() == 3 : "its sole and rim, its leather and a gleam: " + drawn.fills;
-        PlacedFills.Fill outer = drawn.fills.get(0), upper = drawn.fills.get(1), gleam = drawn.only(PlacedFills.Kind.GLOW);
+        assert drawn.fills.size() == 4 : "its sole, its rim, its leather and a gleam: " + drawn.fills;
+        PlacedFills.Fill outer = drawn.fills.get(0), upper = drawn.fills.get(2), gleam = drawn.only(PlacedFills.Kind.GLOW);
         assert outer.height() < 0.36f * Shoe.LENGTH * SCALE : "a loafer, about a third as tall as long: " + outer.height() / (Shoe.LENGTH * SCALE) + " of its length";
         assert upper.kind == PlacedFills.Kind.SHADED && upper.from != upper.to && (upper.startX - upper.endX) * LIGHT.towardX() > 0 && upper.startY < upper.endY
                 : "the leather lit toward the light: " + upper;
@@ -129,7 +135,35 @@ public final class LegsTest {
         assert Colors.luminance(gleam.from) > Colors.luminance(upper.from) : "brighter than the lit leather";
     }
 
-    /** However the shoe bends, stands or turns, its gleam lies on it: as a glow has no edge, it would light the sky beside the toe. */
+    /** However far the heel comes up, the sole and heel under the grey rim stay black, as they are standing flat. */
+    static void theSoleStaysBlackAsTheHeelComesUp() {
+        for (float lift = 0; lift <= 1; lift += 0.25f) {
+            for (float tip : new float[] {0, 1}) {
+                PlacedFills drawn = shoe(Foot.of(0, lift, tip), 1, LIGHT);
+                PlacedFills.Fill outer = drawn.fills.get(0), rim = drawn.fills.get(1);
+                String at = " at " + lift + ", " + tip + ": ";
+                assert outer.kind == PlacedFills.Kind.OUTLINE && Colors.luminance(outer.from) < 0.15f : "the whole shoe black under its rim" + at + outer;
+                assert rim.area() < 0.92f * outer.area() : "the rim leaves the sole and heel showing" + at + rim.area() / outer.area();
+            }
+        }
+    }
+
+    /**
+     * However far the heel comes up and the shoe stands on its toes, the instep shows no notch: the vamp lies hardly
+     * inside the line from the toe box to the tongue, as it does standing flat, rather than the tongue tipping over it.
+     */
+    static void theVampFallsFromTheTongueToTheToe() {
+        for (float heel = 0; heel <= 1; heel += 0.125f) {
+            for (float tip = 0; tip <= 1; tip += 0.25f) {
+                float[] side = Shoe.sideCorners(heel, tip);
+                float chordX = side[6] - side[2], chordY = side[7] - side[3], vampX = side[4] - side[2], vampY = side[5] - side[3];
+                float inside = (vampX * chordY - vampY * chordX) / (float) Math.hypot(chordX, chordY);
+                assert inside < 0.05f : "the vamp " + inside + " shoe lengths inside the instep at " + heel + ", " + tip;
+            }
+        }
+    }
+
+    /** However far the heel comes up and the shoe stands on its toes, its gleam lies on it: as a glow has no edge, it would light the sky beside the toe. */
     static void theGleamStaysOnTheShoe() {
         for (float lift = 0; lift <= 1; lift += 0.25f) {
             for (float tip : new float[] {0, 0.5f, 1}) {
@@ -156,19 +190,22 @@ public final class LegsTest {
     }
 
     /** The legs standing on flat feet, pointing {@code facing}, as their fills land on a screen {@link #SCALE} pixels to a house width. */
-    private static PlacedFills standing(float facing) {
+    private static PlacedFills standing(float facing) { return standing(facing, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0), LIGHT); }
+
+    /** The legs on {@code left} and {@code right}, pointing {@code facing} in {@code light}, as their fills land on a screen {@link #SCALE} pixels to a house width. */
+    private static PlacedFills standing(float facing, Foot left, Foot right, PropLight light) {
         Pose pose = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1))
-                .legs(Legs.of(1, facing, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build();
+                .legs(Legs.of(1, facing, left, right)).build();
         PlacedFills fills = new PlacedFills();
         fills.scale(SCALE, SCALE);
-        new LegsRenderer().draw(fills, pose.legs(), new BodyFrame(pose, 0, 0, 1), LIGHT);
+        new LegsRenderer().draw(fills, pose.legs(), new BodyFrame(pose, 0, 0, 1), light);
         assert fills.depth == 0 : "every save is restored";
         return fills;
     }
 
     /** The fills of {@code kind} in {@code legs} whose colors lie between {@code material}'s shade {@code depth} deep and its lit color, left leg first. */
     private static List<PlacedFills.Fill> in(PlacedFills legs, PlacedFills.Kind kind, int material, float depth) {
-        return in(legs, kind, LIGHT.lit(material), LIGHT.neutralShade(material, depth));
+        return in(legs, kind, LIGHT.neutralLit(material), LIGHT.neutralShade(material, depth));
     }
 
     /** The fills of {@code kind} in {@code legs} whose colors lie between {@code lit} and {@code shade}, left leg first. */
@@ -189,7 +226,7 @@ public final class LegsTest {
 
     /** The trousers of {@code legs}: shaded across from their sheen to their shade, left leg first. */
     private static List<PlacedFills.Fill> trousers(PlacedFills legs) {
-        return in(legs, PlacedFills.Kind.SHADED, LIGHT.lit(CasitaStyle.TROUSERS_SHEEN), LIGHT.neutralShade(CasitaStyle.TROUSERS));
+        return in(legs, PlacedFills.Kind.SHADED, LIGHT.neutralLit(CasitaStyle.TROUSERS_SHEEN), LIGHT.neutralShade(CasitaStyle.TROUSERS));
     }
 
     /**
@@ -200,7 +237,7 @@ public final class LegsTest {
     static void theSockIsWhite() {
         for (float facing : new float[] {1, -1, 0}) {
             PlacedFills legs = standing(facing);
-            int white = LIGHT.lit(CasitaStyle.SOCK_COLOR);
+            int white = LIGHT.neutralLit(CasitaStyle.SOCK_COLOR);
             List<PlacedFills.Fill> socks = in(legs, PlacedFills.Kind.SHADED, white, LIGHT.neutralShade(CasitaStyle.SOCK_COLOR, LegsRenderer.SOCK_SHADE)), trousers = trousers(legs);
             assert socks.size() == 2 && trousers.size() == 2 : "a white sock in each black trouser leg, facing " + facing + ": " + legs.calls;
             assert LegsRenderer.SOCK_SHADE < 0.25f : "white, its shade soft";
@@ -226,6 +263,32 @@ public final class LegsTest {
                 }
             }
         }
+    }
+
+    /**
+     * Black trousers, white socks, a pale grey stripe and black shoes stay black, white and grey under the blue moon and
+     * the warm sunset, with soft light on: the light makes them brighter or darker, never colored.
+     */
+    static void theClothesStayBlackAndWhiteInAnyLight() {
+        CasitaStyle soft = STYLE.withSoftLight(true);
+        HouseLight sunset = HouseLight.toward(1, -1, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, Sheen.of(0xFFFDC070, 1));
+        for (HouseLight light : new HouseLight[] {LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE), sunset}) {
+            PropLight lit = PropLight.of(soft, light);
+            for (float facing : new float[] {1, 0.4f}) {
+                PlacedFills legs = standing(facing, Foot.of(Legs.hipX(-1, 1), 1, 1), Foot.of(Legs.hipX(1, 1), 0), lit);
+                for (PlacedFills.Fill fill : legs.fills) {
+                    for (int argb : new int[] {fill.from, fill.to}) {
+                        assert colorfulness(argb) <= 3 : "black, white and grey in any light, facing " + facing + ": " + fill;
+                    }
+                }
+            }
+        }
+    }
+
+    /** How far apart {@code argb}'s brightest and darkest channels are: 0 for grey. */
+    private static int colorfulness(int argb) {
+        int red = argb >> 16 & 0xFF, green = argb >> 8 & 0xFF, blue = argb & 0xFF;
+        return Math.max(red, Math.max(green, blue)) - Math.min(red, Math.min(green, blue));
     }
 
     /** How much more blue than red {@code argb} has. */

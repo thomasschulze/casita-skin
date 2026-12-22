@@ -26,7 +26,7 @@ final class LegsRenderer {
      */
     static final float THIGH = 0.068f, HEM = 0.076f, ANKLE = 0.064f, SOCK_LENGTH = 0.08f;
     /** How far the grey rim shows round a leg on either side, in house widths. */
-    private static final float RIM = 0.006f;
+    static final float RIM = 0.006f;
     /** How wide the stripe is, and how far out from the leg's middle it runs seen toe on, in house widths. */
     private static final float STRIPE = 0.009f, SEAM_OUT = 0.024f;
     /** How far up into the trousers the sock reaches above the hem, in house widths. */
@@ -57,7 +57,7 @@ final class LegsRenderer {
 
     private final Shoe shoe = new Shoe();
     private final Map<Integer, Leg> legs = new KeptMap<>(256);
-    private final float[] ankle = new float[2], sockEnds = new float[4], sock = new float[8];
+    private final float[] ankle = new float[2], sockEnds = new float[4], sock = new float[8], sockRim = new float[8];
     /** How far the sock's corners are rounded, in house widths: little, so its sides run straight into the shoe. */
     private static final float[] SOCK_CUTS = {0.002f, 0.002f, 0.002f, 0.002f};
 
@@ -73,13 +73,15 @@ final class LegsRenderer {
         painter.restore();
     }
 
-    /** How far the ankle of a full-length shoe rises as it comes all the way up onto the tips of its toes. */
-    static float ankleRiseOnToes() {
-        Shoe shoe = new Shoe();
-        float[] flat = new float[2], up = new float[2];
-        shoe.ankle(Foot.of(0, 0), 1, 1, flat);
-        shoe.ankle(Foot.of(0, 1, 1), 1, 1, up);
-        return flat[1] - up[1];
+    /**
+     * How far a full-grown leg reaches, of its length, as the house stands on the tips of both full-length shoes seen
+     * from the side, lifted {@link Legs#TOE_STAND_RISE}, each shoe under its hip: below 1, the knee bends.
+     */
+    static float toeStandReach() {
+        float[] ankle = new float[2];
+        new Shoe().ankle(Foot.of(0, 1, 1), 1, 1, ankle);
+        float hipY = CasitaGeometry.FLOOR_Y - (Legs.liftAt(1) + Legs.HIP_UP + Legs.TOE_STAND_RISE);
+        return (float) Math.hypot(ankle[0], ankle[1] - hipY) / LEG_LENGTH;
     }
 
     /** The leg on {@code side} (-1 left, 1 right) from its hip, carried with the body, to the ankle of its shoe on {@code foot}. */
@@ -113,7 +115,7 @@ final class LegsRenderer {
         int rim = Colors.fade(CasitaStyle.SHOE_RIM, seen * seen);
         painter.save();
         painter.scale(1 / DRAWN, 1 / DRAWN);
-        painter.fillOutline(Outline.scaled(Outline.inset(sock, -RIM), SOCK_CUTS, DRAWN), rim);
+        painter.fillOutline(Outline.scaled(sockRim, SOCK_CUTS, DRAWN), rim);
         painter.restore();
         enterLeg(painter, hipX, hipY, turn, reach);
         painter.fillOutline(leg.trousersRim, rim);
@@ -121,7 +123,7 @@ final class LegsRenderer {
         // The sock shaded across the leg, as the trousers are.
         // Built in large units and drawn scaled down, as Android 7 smears a path it enlarges.
         float sockX = (sock[0] + sock[2]) / 2 * DRAWN, sockY = (sock[1] + sock[3]) / 2 * DRAWN, half = ANKLE / 2 * DRAWN;
-        int sockLit = light.lit(CasitaStyle.SOCK_COLOR), sockShade = light.neutralShade(CasitaStyle.SOCK_COLOR, SOCK_SHADE);
+        int sockLit = light.neutralLit(CasitaStyle.SOCK_COLOR), sockShade = light.neutralShade(CasitaStyle.SOCK_COLOR, SOCK_SHADE);
         painter.save();
         painter.scale(1 / DRAWN, 1 / DRAWN);
         painter.fillOutlineGradient(Outline.scaled(sock, SOCK_CUTS, DRAWN),
@@ -129,11 +131,11 @@ final class LegsRenderer {
                 sockX - half * cos, sockY - half * sin, Colors.fade(Colors.mix(sockShade, sockLit, 0.5f - 0.5f * across), seen));
         painter.restore();
         enterLeg(painter, hipX, hipY, turn, reach);
-        shadeAcross(painter, leg.trousers, HEM, light.lit(CasitaStyle.TROUSERS_SHEEN), light.neutralShade(CasitaStyle.TROUSERS), across, seen);
+        shadeAcross(painter, leg.trousers, HEM, light.neutralLit(CasitaStyle.TROUSERS_SHEEN), light.neutralShade(CasitaStyle.TROUSERS), across, seen);
         // The stripe takes the light where it lies across the leg.
         float stripeLit = 0.5f + 0.5f * across * aside / (HEM / 2);
         painter.fillOutline(leg.stripe(seam, aside),
-                Colors.fade(Colors.mix(light.neutralShade(CasitaStyle.TROUSER_STRIPE), light.lit(CasitaStyle.TROUSER_STRIPE), stripeLit), seen));
+                Colors.fade(Colors.mix(light.neutralShade(CasitaStyle.TROUSER_STRIPE), light.neutralLit(CasitaStyle.TROUSER_STRIPE), stripeLit), seen));
         painter.restore();
     }
 
@@ -170,6 +172,15 @@ final class LegsRenderer {
         sock[5] = sockEnds[underSecond + 1];
         sock[6] = sockEnds[underFirst];
         sock[7] = sockEnds[underFirst + 1];
+        // The rim widens the sock's sides but reaches no deeper into the shoe than its ends: at the bottom it only
+        // lengthens the sock's end along itself, so it stays as hidden as the ends are, however sharp their corners.
+        float[] widened = Outline.inset(sock, -RIM);
+        System.arraycopy(widened, 0, sockRim, 0, 4);
+        float endX = sock[6] - sock[4], endY = sock[7] - sock[5], end = Math.max(1e-6f, (float) Math.hypot(endX, endY));
+        sockRim[4] = sock[4] - endX / end * RIM;
+        sockRim[5] = sock[5] - endY / end * RIM;
+        sockRim[6] = sock[6] + endX / end * RIM;
+        sockRim[7] = sock[7] + endY / end * RIM;
     }
 
     /**

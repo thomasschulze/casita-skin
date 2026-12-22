@@ -19,7 +19,8 @@ down the side, and asked for the legs to follow that look, then for the socks an
   back runs straight down into the heel and its front sweeps forward to the tongue, filling the opening as a foot does;
   toe on they lie at either side of the opening, 0.13 shoe lengths from its middle, so the sock hangs as a tube. The
   shoe gives these corners as it gives the ankle, so they bend, rise and turn with it, and keeps them deep enough in
-  the leather, 0.15 to 0.27 shoe lengths up, that they stay hidden however far it bends and turns. The sock's outline
+  the leather, 0.15 to 0.26 shoe lengths up, that they stay hidden however far it bends and turns: at least 0.009
+  house widths inside its edge, half again as far as the sock's rim reaches past them. The sock's outline
   is built in large units and drawn scaled down, as the trousers' and the shoes' are, since Android 7 smears a path it
   enlarges. It is shaded across as the
   trousers are, but only 0.07 of the way into the shade, so it stays white and still looks round.
@@ -27,27 +28,34 @@ down the side, and asked for the legs to follow that look, then for the socks an
   across the leg as the trousers do. It runs down the outer seam: down the leg's middle when the shoes point to the
   side, moving out to 0.024 from the middle, toward the leg's outer edge, as they turn toe on.
 - **The rim.** Sock and trousers each stand on the 0.006 grey rim, drawn behind both, so no grey line falls across
-  the sock at the hem. The rims still fade in after the black. The sock's rim is its outline widened by as much.
+  the sock at the hem. The rims still fade in after the black. The sock's rim is its outline widened by as much at its
+  sides; at its bottom it only lengthens the sock's end along itself, so it reaches no deeper into the shoe than the
+  sock does and no grey nub shows where the shoe tilts.
 - **The shoes** are glossy black loafers painted as ADR 0026 has them, shaped as in a close-up the owner sent: 0.2 house
   widths long instead of 0.22, tall at the heel counter and low at the toe. From the side, in shoe lengths: the heel
   counter stands 0.3 high at the back; the opening is cut in a straight line sloping down from 0.32 at its back to a
   small tongue 0.255 high at its front, so the white sock shows in a wedge; from the tongue the vamp bulges a little,
   0.2 high, and falls through the toe box, 0.155, to a blunt, round toe whose nose is 0.085 up and rounded by 0.1.
   Below, a block heel 0.27 long stands apart from the ball by an arch 0.035 high. Before, the shoe was a slim low
-  loafer, its opening level at 0.3 and its toe 0.06 up. The sole and heel are black: the outline's grey runs 0.85 of
-  the way to the shoe's black at the floor, so the grey shows as a rim up the shoe, where it keeps the shoe apart from
-  the night sky, and no longer as a grey sole. The gleam on the toe is brighter, 0.75 strong instead of 0.5, as patent
+  loafer, its opening level at 0.3 and its toe 0.06 up. The sole and heel are black, however far the shoe bends: the
+  whole outline is filled 0.85 of the way from the grey to the shoe's black, and the grey rim is drawn over it only
+  around the leather, running to the same black at the floor, so the grey shows as a rim up the shoe, where it keeps
+  the shoe apart from the night sky, and no longer as a grey sole. The gleam on the toe is brighter, 0.75 strong instead of 0.5, as patent
   leather shines. The ankle sits 0.215 shoe lengths up and 0.19 behind the middle, instead of 0.24 and 0.18.
 - **The step**, as in the owner's animation: a planted shoe stands steeply on its toes, its heel coming up 50° about
-  the ball instead of 30°, so the ankle rises higher and the knee bends forward over the toes. On the tips of its toes
-  it turns 30° further about its tip, instead of 34°. Standing so on both shoes, the ankle rises about 0.063 house
-  widths, so the toe stand at the end of the act lifts the house 0.06 instead of 0.07, keeping the knees soft.
+  the ball instead of 30°, so the ankle rises higher and the knee bends forward over the toes. Everything up to the
+  ball turns with the heel, the vamp above it included, and the shoe bends from there to the floor over the next 0.15
+  shoe lengths, so the tongue never tips over the vamp into a notch in the instep. On the tips of its toes it turns 30°
+  further about its tip, instead of 34°. Standing so on both shoes, the ankle rises about 0.063 house widths and moves
+  about 0.11 forward, as seen from the side, so the toe stand at the end of the act lifts the house 0.045 instead of
+  0.07, and the legs reach 0.98 of their length, the knees soft.
 
 - **Neutral colors.** The trousers, socks, shoes, their rim and the stripe are neutral black, grey and white with no
   blue in them: trousers `#181818` with a sheen of `#363636`, shoes `#161616` with leather `#424242`, the rim `#808080`,
   the stripe `#C9C9C9` and the socks `#F7F7F7`. Their shaded sides go toward plain black (`PropLight.neutralShade`),
-  not into the sky-tinted shadow the other props take (ADR 0024), which on black and white clothes read as blue. The
-  scene's light still colors their lit sides. The music notes keep their bluish black and grey.
+  not into the sky-tinted shadow the other props take (ADR 0024), which on black and white clothes read as blue. Their
+  lit sides take only the brightness of the scene's light, not its hue (`PropLight.neutralLit`), so they stay black,
+  grey and white under the blue moon and the warm sunset too. The music notes keep their bluish black and grey.
 
 ## Consequences
 
@@ -57,8 +65,11 @@ down the side, and asked for the legs to follow that look, then for the socks an
   either side. The sock joins the leg to the shoe, both moving, so its outline and its rim's are made anew each frame:
   four corners each, two shapes a leg.
 - `LegsTest` holds the hem's height, its width against the hip's, the sock narrower than the hem, under it and shaded
-  across, and the stripe's place seen from the side and toe on. Its existing tests hold the new shoe as they held the
-  old one: the toes on the floor as the heel comes up, the ankle inside the shoe, the gleam on it.
+  across, the stripe's place seen from the side and toe on, the sole black and the instep without a notch however far
+  the heel comes up, and the clothes without color in any light. Its existing tests hold the new shoe as they held the
+  old one: the toes on the floor as the heel comes up, the ankle and the sock's ends inside the shoe, the gleam on it.
+  `CasitaRendererTest` ties the toe stand's rise to the drawn shoe: on its toes, the legs reach 0.95 to 0.99 of their
+  length.
 
 ## Considered options
 
