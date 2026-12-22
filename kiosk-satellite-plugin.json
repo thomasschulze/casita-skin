@@ -228,6 +228,14 @@
       "description": "Grows long eyelashes, turns aside shyly, bats them slowly, flutters them and glances back at you."
     },
     {
+      "key": "actPixel",
+      "type": "boolean",
+      "title": "Pixel",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Turns into a pixelated, retro version of itself, gapes with a big round mouth, looks around in confusion and turns smooth again."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather entity",

@@ -13,6 +13,7 @@ public final class CasitaRenderer {
     private final ThoughtBubbles thoughts = new ThoughtBubbles();
     private final IdeaBulb bulb = new IdeaBulb();
     private final Shading shading = new Shading();
+    private final PixelSprite sprite = new PixelSprite();
 
     /** Draws the house where {@code fit} places it. If the style has a soft light, it is {@code light}. */
     void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, HouseLight light) {
@@ -42,10 +43,15 @@ public final class CasitaRenderer {
         if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, props);
         painter.save();
         frame.enter(painter);
-        if (style.hasSoftLight()) shading.fill(painter, frame, body, light);
-        else painter.fillOutline(frame.shape().outline(), body);
-        bulb.lightRoof(painter, pose.bulb(), frame);
-        face.draw(painter, pose, style.featureColor(), frame);
+        // A pixel sprite fades in over the smooth house, then is drawn alone, its face in its cells; the accents stay smooth.
+        float pixels = PixelSprite.opacity(pose.pixelation());
+        if (pixels < 1) {
+            if (style.hasSoftLight()) shading.fill(painter, frame, body, light);
+            else painter.fillOutline(frame.shape().outline(), body);
+            bulb.lightRoof(painter, pose.bulb(), frame);
+            face.draw(painter, pose, style.featureColor(), frame);
+        }
+        if (pixels > 0) sprite.draw(painter, frame, pose, body, light, pixels, face, style.featureColor());
         accents.draw(painter, pose, body, frame);
         painter.restore();
         // The bulb and the thoughts hang in the scene before the house.

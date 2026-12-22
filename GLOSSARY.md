@@ -70,3 +70,8 @@ the code calls accents. The skateboard, the legs and the bulb stand in the house
 and hearts keep their colors, and the "z" and the thought bubbles are drawn flat in Casita's color, as on the
 ESP32-S3-Box (ADR 0027).
 _Avoid_: Accessory
+
+**Pixel sprite**:
+Casita drawn as in an old video game, in square cells shaded as pixel art is, in a dithered ramp of tones of its color
+with a dark edge, its face in cells too, as the Pixel act shows it (ADR 0028).
+_Avoid_: Pixel art, 8-bit, mosaic

@@ -33,6 +33,8 @@ final class FaceRenderer {
     private static final float OPEN_HALF_WIDTH = 0.175f;
     private static final float OPEN_MIN_DEPTH = 0.035f;
     private static final float OPEN_MAX_DEPTH = 0.17f;
+    /** The round "O": how far its ring's middle sits below the smile's, and its radius closed and wide open. */
+    private static final float ROUND_DROP = 0.075f, ROUND_MIN_RADIUS = 0.04f, ROUND_MAX_RADIUS = 0.085f;
 
     /** Draws the face of {@code pose} in {@code color} on the body {@code frame}, already entered. */
     void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
@@ -112,6 +114,11 @@ final class FaceRenderer {
                 // The top of a circle sitting low, so its ends turn down.
                 float top = MOUTH_Y + 0.035f;
                 painter.strokeArc(-FROWN_RADIUS, top, FROWN_RADIUS, top + 2 * FROWN_RADIUS, 180, 180, STROKE, color);
+                break;
+            }
+            case ROUND: {
+                float radius = Easing.mix(ROUND_MIN_RADIUS, ROUND_MAX_RADIUS, pose.mouthOpenness()), y = MOUTH_Y + ROUND_DROP;
+                painter.strokeArc(-radius, y - radius, radius, y + radius, 0, 360, STROKE, color);
                 break;
             }
             default:

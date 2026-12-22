@@ -1,0 +1,346 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.MouthShape;
+import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.ShowFrame;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+
+/** The house drawn as a pixel sprite: whole cells on a grid in the body, a dithered ramp of tones, a darker edge and its face in pixels. */
+public final class PixelSpriteTest {
+    private static final int BODY = 0xFF2A7FD4;
+    private static final int WHITE = CasitaStyle.FEATURE_COLOR;
+    /** How many cells across the house the coarsest step has, and how wide they are. */
+    private static final int ACROSS = 32;
+    private static final float COARSEST = 1f / ACROSS;
+
+    public static void main(String[] args) {
+        stepsGetCoarserAndHold();
+        cellsLieOnTheGridAndCoverTheHouse();
+        aBreathLeavesThePixelsAlone();
+        shadedInARampOfTonesWithADitherAndADarkerEdge();
+        theRoundMouthIsARingAtEveryStep();
+        theEyesShutSquintAndLookAroundInPixels();
+        theFaceHasNoNubs();
+        bothEyesComeOutAlikeWhereverTheyLook();
+        fadesInOverTheSmoothHouseThenAlone();
+        everyFrameOfPixelStaysOnItsSmoothHouse();
+        System.out.println("PixelSpriteTest passed");
+    }
+
+    /** A rectangle the sprite filled, in body lengths. */
+    static final class Fill {
+        final float left, top, right, bottom;
+        final int argb;
+        Fill(float left, float top, float right, float bottom, int argb) {
+            this.left = left;
+            this.top = top;
+            this.right = right;
+            this.bottom = bottom;
+            this.argb = argb;
+        }
+    }
+
+    /** Records what the renderer draws, in the body's own lengths for a house one wide around 0, 0 that does not lean. */
+    static final class Fills extends CasitaRendererTest.Recorder {
+        final List<Fill> rects = new ArrayList<>();
+        /** The stepped outline the sprite fills in the house's own color under its cells, and that color. */
+        float[] underlay;
+        int underlayColor;
+        @Override public void fillOutline(Outline outline, int argb) {
+            super.fillOutline(outline, argb);
+            underlay = outline.points(1, Float.MAX_VALUE);
+            underlayColor = argb;
+        }
+        @Override public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) {
+            super.fillRoundRect(left, top, right, bottom, radius, argb);
+            assert radius == 0 : "square cells";
+            rects.add(new Fill(left, top, right, bottom, argb));
+        }
+
+        /** The color the cell {@code column}, {@code row} of a grid {@code cell} wide ends up with: the last fill over its middle, or 0. */
+        int at(int column, int row, float cell) {
+            float x = (column + 0.5f) * cell, y = CasitaGeometry.FLOOR_Y - (row + 0.5f) * cell;
+            int color = underlay != null && PixelGrid.inside(underlay, x, y) ? underlayColor : 0;
+            for (Fill fill : rects) if (x > fill.left && x < fill.right && y > fill.top && y < fill.bottom) color = fill.argb;
+            return color;
+        }
+
+        /** Every cell's color, row by row, on a grid {@code cell} wide. */
+        String picture(float cell) {
+            StringBuilder picture = new StringBuilder();
+            int half = Math.round(0.6f / cell);
+            for (int row = 0; row < 2 * half; row++) {
+                for (int column = -half; column < half; column++) picture.append(Integer.toHexString(at(column, row, cell))).append(' ');
+                picture.append('\n');
+            }
+            return picture.toString();
+        }
+
+        /** The color at the body's point {@code x}, {@code y}. */
+        int at(float x, float y, float cell) {
+            return at((int) Math.floor(x / cell), (int) Math.floor((CasitaGeometry.FLOOR_Y - y) / cell), cell);
+        }
+    }
+
+    private static Fills draw(Pose pose) {
+        Fills fills = new Fills();
+        new CasitaRenderer().draw(fills, pose, CasitaStyle.of(BODY), 0, 0, 1);
+        assert fills.depth == 0;
+        return fills;
+    }
+
+    private static Pose pixel(float pixelation) { return Pose.NEUTRAL.toBuilder().pixelation(pixelation).build(); }
+
+    /** The cells grow in three steps, each held, from 64 across the house to 32. */
+    static void stepsGetCoarserAndHold() {
+        assert PixelSprite.cellsAcross(0) == 0 : "a smooth house has no cells";
+        List<Integer> steps = new ArrayList<>();
+        for (int i = 1; i <= 100; i++) {
+            int across = PixelSprite.cellsAcross(i / 100f);
+            if (steps.isEmpty() || steps.get(steps.size() - 1) != across) steps.add(across);
+        }
+        assert steps.toString().equals("[64, 48, 32]") : steps;
+        for (int across : steps) assert across % 2 == 0 : "an even number, so the walls and the middle lie on the cells' edges: " + across;
+    }
+
+    static void cellsLieOnTheGridAndCoverTheHouse() {
+        Fills fills = draw(pixel(1));
+        assert fills.count("outline") == 1 && fills.count("shaded") == 0 && fills.count("oval") == 0 && fills.count("strokeArc") == 0
+                : "nothing but cells over one stepped outline: " + fills.calls;
+        assert fills.rects.size() < 400 : "rows of runs, not a fill per cell: " + fills.rects.size();
+        for (int i = 0; i < fills.underlay.length; i += 2) {
+            assert onGrid(fills.underlay[i] / COARSEST) && onGrid((CasitaGeometry.FLOOR_Y - fills.underlay[i + 1]) / COARSEST) : "the outline runs along the cells";
+        }
+        for (Fill fill : fills.rects) {
+            assert onGrid(fill.left / COARSEST) && onGrid(fill.right / COARSEST) : "on the columns: " + fill.left + " to " + fill.right;
+            assert onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST) || onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST + PixelSprite.ROW_OVERLAP)
+                    : "rows from the floor: " + fill.bottom;
+            assert onGrid((CasitaGeometry.FLOOR_Y - fill.top) / COARSEST) : "rows from the floor: " + fill.top;
+            assert fill.bottom <= CasitaGeometry.FLOOR_Y + 1e-4f : "never below the floor: " + fill.bottom;
+        }
+        float[] house = CasitaGeometry.HOUSE_POINTS;
+        int cells = 0;
+        for (int row = 0; row < ACROSS + 2; row++) {
+            for (int column = -ACROSS / 2 - 1; column < ACROSS / 2 + 1; column++) {
+                float x = (column + 0.5f) * COARSEST, y = CasitaGeometry.FLOOR_Y - (row + 0.5f) * COARSEST;
+                boolean in = CasitaRendererTest.inside(house, x, y), drawn = fills.at(column, row, COARSEST) != 0;
+                assert in == drawn : "a cell is drawn just where its middle lies in the house: " + column + ", " + row;
+                if (in) cells++;
+            }
+        }
+        assert cells > 200 : "the house is " + cells + " cells";
+        for (int row = 0; row < ACROSS + 2; row++) {
+            for (int column = 0; column < ACROSS / 2 + 1; column++) {
+                assert (fills.at(column, row, COARSEST) != 0) == (fills.at(-1 - column, row, COARSEST) != 0) : "mirrored about the middle: " + column + ", " + row;
+            }
+        }
+    }
+
+    private static boolean onGrid(float lines) { return Math.abs(lines - Math.round(lines)) < 1e-3f; }
+
+    /** The grid lies in the body, so the breathing squash only stretches the cells and never moves the pixels. */
+    static void aBreathLeavesThePixelsAlone() {
+        Fills still = draw(pixel(1)), breathing = draw(pixel(1).toBuilder().scale(0.99f, 1.01f).build());
+        assert still.picture(COARSEST).equals(breathing.picture(COARSEST)) : "the same cells in the same colors";
+    }
+
+    /**
+     * Shaded as pixel art: five tones of the house's color, lighter toward the light at the top right and darker away
+     * from it, its own color in the middle, a checkerboard where one tone gives way to the next, and a darker edge all
+     * round.
+     */
+    static void shadedInARampOfTonesWithADitherAndADarkerEdge() {
+        Fills fills = draw(pixel(1));
+        Set<Integer> colors = new HashSet<>();
+        for (int row = 0; row < ACROSS; row++) {
+            for (int column = -ACROSS / 2; column < ACROSS / 2; column++) {
+                int color = fills.at(column, row, COARSEST);
+                if (color != 0 && color != WHITE) colors.add(color);
+            }
+        }
+        assert colors.size() == PixelSprite.TONES + 1 : "five tones and the edge: " + colors.size();
+        int edge = fills.at(0, 0, COARSEST), middle = fills.at(0.03f, -0.05f, COARSEST);
+        assert middle == BODY : "the house's own color in the middle: " + hex(middle);
+        assert fills.at(0.5f - COARSEST / 2, 0.1f, COARSEST) == edge && fills.at(-0.5f + COARSEST / 2, 0.1f, COARSEST) == edge
+                && fills.at(0, -0.48f + COARSEST, COARSEST) == edge : "the edge runs all round";
+        for (int color : colors) assert color == edge || Colors.luminance(color) > Colors.luminance(edge) : "the edge is darkest";
+        float nearLight = meanLuminance(fills, edge, 1), farFromIt = meanLuminance(fills, edge, -1);
+        assert nearLight > Colors.luminance(BODY) + 0.05f && farFromIt < Colors.luminance(BODY) - 0.05f
+                : "lighter toward the light at the top right, darker away: " + nearLight + ", " + farFromIt;
+        int checkers = 0;
+        for (int row = 1; row < ACROSS - 1; row++) {
+            for (int column = -ACROSS / 2 + 1; column < ACROSS / 2 - 3; column++) {
+                int a = fills.at(column, row, COARSEST), b = fills.at(column + 1, row, COARSEST);
+                if (a != b && a == fills.at(column + 2, row, COARSEST) && b == fills.at(column + 3, row, COARSEST) && a != WHITE && b != WHITE && a != edge && b != edge) checkers++;
+            }
+        }
+        assert checkers > 5 : "a checkerboard between tones: " + checkers;
+    }
+
+    /** How bright the body's cells are on average, leaving out the face and the edge: on the top right ({@code side} 1) or the bottom left (-1). */
+    private static float meanLuminance(Fills fills, int edge, int side) {
+        float sum = 0;
+        int count = 0;
+        for (int row = 0; row < ACROSS; row++) {
+            for (int column = -ACROSS / 2; column < ACROSS / 2; column++) {
+                int color = fills.at(column, row, COARSEST);
+                float x = (column + 0.5f) * COARSEST, y = CasitaGeometry.FLOOR_Y - (row + 0.5f) * COARSEST;
+                if (color == 0 || color == WHITE || color == edge || (x - y) * side < 0.2f) continue;
+                sum += Colors.luminance(color);
+                count++;
+            }
+        }
+        return sum / count;
+    }
+
+    /** At every step the "O" is a ring of white cells around cells of the body. */
+    static void theRoundMouthIsARingAtEveryStep() {
+        for (float pixelation : new float[] {0.4f, 0.7f, 1}) {
+            float cell = 1f / PixelSprite.cellsAcross(pixelation);
+            Fills fills = draw(pixel(pixelation).toBuilder().mouth(MouthShape.ROUND).mouthOpenness(1).build());
+            float y = CasitaGeometry.MOUTH_Y + 0.075f, r = 0.085f;
+            assert fills.at(cell / 2, y, cell) != WHITE && fills.at(-cell / 2, y, cell) != WHITE : "open in the middle at " + pixelation;
+            for (float[] side : new float[][] {{r, 0}, {-r, 0}, {0, r}, {0, -r}}) {
+                assert fills.at(side[0] + (side[0] == 0 ? cell / 2 : 0), y + side[1], cell) == WHITE : "white round about at " + pixelation + ": " + side[0] + ", " + side[1];
+            }
+        }
+    }
+
+    static void theEyesShutSquintAndLookAroundInPixels() {
+        float eye = CasitaGeometry.EYE_X;
+        Pose shut = pixel(1).toBuilder().eyeOpenness(0).build(), squint = pixel(1).toBuilder().eyeSmile(1).build();
+        for (Pose pose : new Pose[] {shut, squint, pixel(1)}) {
+            Fills fills = draw(pose);
+            assert whiteNear(fills, -eye, CasitaGeometry.EYE_Y) && whiteNear(fills, eye, CasitaGeometry.EYE_Y) : "both eyes show";
+            assert whiteNear(fills, 0.1f, CasitaGeometry.MOUTH_Y + 0.12f) : "and the smile";
+        }
+        Fills left = draw(pixel(1).toBuilder().look(-1, 0).build()), right = draw(pixel(1).toBuilder().look(1, 0).build());
+        assert !left.picture(COARSEST).equals(right.picture(COARSEST)) : "the eyes move by a pixel as they look around";
+    }
+
+    /**
+     * No white cell sticks out of the face on its own, as a round shape leaves one where its rim just passes a cell's
+     * middle: none hangs by one side from a cell that is white all round, at any step, wherever the eyes look.
+     */
+    static void theFaceHasNoNubs() {
+        for (float pixelation : new float[] {0.4f, 0.7f, 1}) {
+            float cell = 1f / PixelSprite.cellsAcross(pixelation);
+            for (float look = -1; look <= 1; look += 0.25f) {
+                for (float eyes = 1; eyes <= 1.3f; eyes += 0.1f) {
+                    Pose pose = pixel(pixelation).toBuilder().look(look, 0.5f * look).eyeSize(eyes).mouth(MouthShape.ROUND).mouthOpenness(1).build();
+                    Fills fills = draw(pose);
+                    int half = Math.round(0.6f / cell);
+                    for (int row = 0; row < 2 * half; row++) {
+                        for (int column = -half; column < half; column++) {
+                            if (fills.at(column, row, cell) != WHITE || whiteSides(fills, column, row, cell) != 1) continue;
+                            for (int[] side : PixelSprite.SIDES) {
+                                int c = column + side[0], r = row + side[1];
+                                assert fills.at(c, r, cell) != WHITE || whiteSides(fills, c, r, cell) < 4
+                                        : "a nub at " + column + ", " + row + " at " + pixelation + " looking " + look + " with eyes " + eyes;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static int whiteSides(Fills fills, int column, int row, float cell) {
+        int white = 0;
+        for (int[] side : PixelSprite.SIDES) if (fills.at(column + side[0], row + side[1], cell) == WHITE) white++;
+        return white;
+    }
+
+    /** Wherever the eyes look and however wide they are, the two come out in the same cells, one beside the other. */
+    static void bothEyesComeOutAlikeWhereverTheyLook() {
+        for (float look = -1; look <= 1; look += 0.1f) {
+            for (float eyes = 1; eyes <= 1.25f; eyes += 0.05f) {
+                Fills fills = draw(pixel(1).toBuilder().look(look, 0.4f * look).eyeSize(eyes).build());
+                String left = eyeCells(fills, -1), right = eyeCells(fills, 1);
+                assert left.equals(right) : "alike looking " + look + " with eyes " + eyes + ":\n" + left + "\n" + right;
+            }
+        }
+    }
+
+    /** The white cells of the eye on the left ({@code side} -1) or the right, as rows of marks from its own top left. */
+    private static String eyeCells(Fills fills, int side) {
+        int rowTop = Integer.MAX_VALUE, rowBottom = -1, first = Integer.MAX_VALUE, last = Integer.MIN_VALUE;
+        int fromRow = Math.round((CasitaGeometry.FLOOR_Y - CasitaGeometry.MOUTH_Y + 0.04f) * ACROSS);
+        for (int row = fromRow; row < ACROSS; row++) {
+            for (int column = side < 0 ? -ACROSS / 2 : 0; column < (side < 0 ? 0 : ACROSS / 2); column++) {
+                if (fills.at(column, row, COARSEST) != WHITE) continue;
+                rowTop = Math.min(rowTop, row);
+                rowBottom = Math.max(rowBottom, row);
+                first = Math.min(first, column);
+                last = Math.max(last, column);
+            }
+        }
+        StringBuilder cells = new StringBuilder();
+        for (int row = rowTop; row <= rowBottom; row++) {
+            for (int column = first; column <= last; column++) cells.append(fills.at(column, row, COARSEST) == WHITE ? '#' : '.');
+            cells.append('\n');
+        }
+        return cells.toString();
+    }
+
+    /** Whether a white cell lies within two cells of the body's point {@code x}, {@code y}. */
+    private static boolean whiteNear(Fills fills, float x, float y) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -2; dy <= 2; dy++) if (fills.at(x + dx * COARSEST, y + dy * COARSEST, COARSEST) == WHITE) return true;
+        }
+        return false;
+    }
+
+    /** Over the first step the sprite fades in over the smooth house; after it the sprite is drawn alone. */
+    static void fadesInOverTheSmoothHouseThenAlone() {
+        Fills fading = draw(pixel(0.1f));
+        assert fading.count("outline") == 1 && fading.count("oval") == 2 : "the smooth house under it: " + fading.calls;
+        boolean translucent = false;
+        for (Fill fill : fading.rects) translucent |= fill.argb >>> 24 < 0xFF;
+        assert translucent : "the cells still faint";
+        Fills whole = draw(pixel(0.4f));
+        assert whole.count("shaded") == 0 && whole.count("oval") == 0 && whole.count("outline") == 1 : "the sprite alone: " + whole.calls;
+        for (Fill fill : whole.rects) assert fill.argb >>> 24 == 0xFF : "and solid";
+        assert draw(pixel(0)).calls.equals(draw(Pose.NEUTRAL).calls) : "no pixels at all when smooth";
+    }
+
+    /** Through the act the sprite keeps to its smooth house, half a cell out at most and never below its floor. */
+    static void everyFrameOfPixelStaysOnItsSmoothHouse() {
+        int sprites = 0;
+        for (ShowFrame frame : new ActStage(Act.PIXEL, new Random(4), 16).actFrames()) {
+            Pose pose = frame.pose();
+            int across = PixelSprite.cellsAcross(pose.pixelation());
+            if (across == 0) continue;
+            sprites++;
+            float half = 0.5f / across;
+            float[] points = HouseShape.of(pose).outline().points(8, Float.MAX_VALUE);
+            float left = Float.MAX_VALUE, right = -Float.MAX_VALUE, top = Float.MAX_VALUE;
+            for (int i = 0; i < points.length; i += 2) {
+                left = Math.min(left, points[i]);
+                right = Math.max(right, points[i]);
+                top = Math.min(top, points[i + 1]);
+            }
+            Fills fills = draw(pose);
+            for (int i = 0; i < fills.underlay.length && opaque(pose); i += 2) {
+                assert fills.underlay[i] >= left - half - 1e-4f && fills.underlay[i] <= right + half + 1e-4f && fills.underlay[i + 1] >= top - half - 1e-4f
+                        && fills.underlay[i + 1] <= CasitaGeometry.FLOOR_Y + 1e-4f : "its outline on its house";
+            }
+            for (Fill fill : fills.rects) {
+                assert fill.left >= left - half - 1e-4f && fill.right <= right + half + 1e-4f && fill.top >= top - half - 1e-4f
+                        && fill.bottom <= CasitaGeometry.FLOOR_Y + 1e-4f : "on its house: " + fill.left + ", " + fill.top + " to " + fill.right + ", " + fill.bottom;
+            }
+        }
+        assert sprites > 200 : "a sprite for most of the act: " + sprites;
+    }
+
+    private static boolean opaque(Pose pose) { return PixelSprite.opacity(pose.pixelation()) >= 1; }
+
+    private static String hex(int argb) { return CasitaRendererTest.Recorder.hex(argb); }
+}

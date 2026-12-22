@@ -12,5 +12,7 @@ public enum MouthShape {
     /** A flat line with a bump: "hmm". */
     HMM,
     /** A sad, downturned arc. Only the screensaver's {@link SadAct} makes it. */
-    FROWN
+    FROWN,
+    /** A round "O" of surprise, a ring that grows as it opens. Only the screensaver's {@link PixelAct} makes it. */
+    ROUND
 }
