@@ -7,8 +7,11 @@ import io.github.thomasschulze.casita.animation.Foot;
 import io.github.thomasschulze.casita.animation.Legs;
 import io.github.thomasschulze.casita.animation.Pose;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /** The legs the house dances on and their shoes: how a shoe bends, stands on its toes and turns, and that nothing jumps. */
 public final class LegsTest {
@@ -33,6 +36,7 @@ public final class LegsTest {
         aStripeRunsDownTheOuterSeam();
         theClothesStayBlackAndWhiteInAnyLight();
         nothingJumpsWhileItMoonwalks();
+        eachFrameHandsThePainterTheSameOutlines();
         System.out.println("LegsTest passed");
     }
 
@@ -191,6 +195,35 @@ public final class LegsTest {
 
     /** The legs standing on flat feet, pointing {@code facing}, as their fills land on a screen {@link #SCALE} pixels to a house width. */
     private static PlacedFills standing(float facing) { return standing(facing, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0), LIGHT); }
+
+    /**
+     * The legs hand the painter the same kept outlines on every frame, so a canvas makes each one's path once; only
+     * the sock, which follows the shoe, comes as corners, filled as they lie.
+     */
+    static void eachFrameHandsThePainterTheSameOutlines() {
+        final Set<Outline> first = Collections.newSetFromMap(new IdentityHashMap<Outline, Boolean>());
+        final int[] polygons = new int[1];
+        final boolean[] again = new boolean[1];
+        CasitaRendererTest.Recorder painter = new CasitaRendererTest.Recorder() {
+            @Override public void fillOutline(Outline outline, int argb) { check(outline); }
+            @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { check(outline); }
+            @Override public void fillRoundedPolygon(float[] points, float[] cornerCuts, int argb) { polygons[0]++; }
+            @Override public void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+                polygons[0]++;
+            }
+            private void check(Outline outline) {
+                if (again[0]) assert first.contains(outline) : "a new outline on the second frame";
+                else first.add(outline);
+            }
+        };
+        Pose pose = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1)).legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1), 0.3f), Foot.of(Legs.hipX(1, 1), 0))).build();
+        LegsRenderer renderer = new LegsRenderer();
+        renderer.draw(painter, pose.legs(), new BodyFrame(pose, 0, 0, 1), LIGHT);
+        assert polygons[0] == 4 : "each sock and its rim as corners: " + polygons[0];
+        again[0] = true;
+        renderer.draw(painter, pose.legs(), new BodyFrame(pose, 0, 0, 1), LIGHT);
+        assert polygons[0] == 8;
+    }
 
     /** The legs on {@code left} and {@code right}, pointing {@code facing} in {@code light}, as their fills land on a screen {@link #SCALE} pixels to a house width. */
     private static PlacedFills standing(float facing, Foot left, Foot right, PropLight light) {

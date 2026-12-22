@@ -32,7 +32,7 @@ final class LegsRenderer {
     /** How far up into the trousers the sock reaches above the hem, in house widths. */
     private static final float SOCK_UNDER = 0.02f;
     /** How far the sock's corners are rounded, in house widths: little, so its sides run straight into the shoe. */
-    private static final float[] SOCK_CUTS = {0.002f, 0.002f, 0.002f, 0.002f};
+    private static final float SOCK_CUT = 0.002f;
     /**
      * How deep the sock's white goes toward black on its side away from the light: less than the trousers', as white
      * cotton scatters it, and without the sky's blue the other props' shade takes, which on white reads as a blue sock.
@@ -46,6 +46,8 @@ final class LegsRenderer {
      * fiftieth of the sock's length.
      */
     private static final float DRAWN = 1000, KNEE_STEP = 0.002f, REACH_STEP = 0.008f;
+    /** The sock's corner cuts in {@link #DRAWN} units. */
+    private static final float[] SOCK_CUTS_DRAWN = {SOCK_CUT * DRAWN, SOCK_CUT * DRAWN, SOCK_CUT * DRAWN, SOCK_CUT * DRAWN};
     /** More steps of the reach than a leg can take, so a step of the knee and one of the reach make one key. */
     private static final int REACH_KEYS = 1000;
     /** How finely the stripe follows the shoes' turn. */
@@ -60,6 +62,8 @@ final class LegsRenderer {
     private final Shoe shoe = new Shoe();
     private final Map<Integer, Leg> legs = new KeptMap<>(256);
     private final float[] ankle = new float[2], sockEnds = new float[4], sock = new float[8], sockRim = new float[8], middle = new float[4];
+    /** The sock and its rim in {@link #DRAWN} units, made anew for each leg. */
+    private final float[] sockDrawn = new float[8], sockRimDrawn = new float[8];
 
     /** Draws {@code legs} under the house's {@code body}, reaching up to their hips in it, in {@code light}. */
     void draw(Painter painter, Legs legs, BodyFrame body, PropLight light) {
@@ -112,20 +116,17 @@ final class LegsRenderer {
         sock(leg, reach, hipX, hipY, cos, sin, foot, facing, size);
         // The rims come in after the black and leave before it, so a leg fades in and out black rather than grey.
         int rim = Colors.fade(CasitaStyle.SHOE_RIM, seen * seen);
-        painter.save();
-        painter.scale(1 / DRAWN, 1 / DRAWN);
-        painter.fillOutline(Outline.scaled(sockRim, SOCK_CUTS, DRAWN), rim);
+        enterDrawn(painter);
+        painter.fillRoundedPolygon(drawn(sockRim, sockRimDrawn), SOCK_CUTS_DRAWN, rim);
         painter.restore();
         enterLeg(painter, hipX, hipY, turn, reach);
         painter.fillOutline(leg.trousersRim, rim);
         painter.restore();
         // The sock shaded across the leg, as the trousers are.
-        // Built in large units and drawn scaled down, as Android 7 smears a path it enlarges.
         float sockX = (sock[0] + sock[2]) / 2 * DRAWN, sockY = (sock[1] + sock[3]) / 2 * DRAWN, half = ANKLE / 2 * DRAWN;
         int sockLit = light.neutralLit(CasitaStyle.SOCK_COLOR), sockShade = light.neutralShade(CasitaStyle.SOCK_COLOR, SOCK_SHADE);
-        painter.save();
-        painter.scale(1 / DRAWN, 1 / DRAWN);
-        painter.fillOutlineGradient(Outline.scaled(sock, SOCK_CUTS, DRAWN),
+        enterDrawn(painter);
+        painter.fillRoundedPolygonGradient(drawn(sock, sockDrawn), SOCK_CUTS_DRAWN,
                 sockX + half * cos, sockY + half * sin, litAcross(sockShade, sockLit, across, seen),
                 sockX - half * cos, sockY - half * sin, litAcross(sockShade, sockLit, -across, seen));
         painter.restore();
@@ -145,6 +146,18 @@ final class LegsRenderer {
         painter.rotate((float) Math.toDegrees(turn));
         // Across the leg it keeps its thickness; along it, it reaches from the hip to the ankle.
         painter.scale(1 / DRAWN, reach / DRAWN);
+    }
+
+    /** Moves {@code painter} into the {@link #DRAWN} units the sock is built in, as Android 7 smears a path it enlarges. */
+    private static void enterDrawn(Painter painter) {
+        painter.save();
+        painter.scale(1 / DRAWN, 1 / DRAWN);
+    }
+
+    /** {@code corners} in the scene made {@link #DRAWN} times as large, into {@code into}. */
+    private static float[] drawn(float[] corners, float[] into) {
+        for (int i = 0; i < corners.length; i++) into[i] = corners[i] * DRAWN;
+        return into;
     }
 
     /**
@@ -172,8 +185,7 @@ final class LegsRenderer {
         sock[7] = sockEnds[underFirst + 1];
         // The rim widens the sock's sides but reaches no deeper into the shoe than its ends: at the bottom it only
         // lengthens the sock's end along itself, so it stays as hidden as the ends are, however sharp their corners.
-        float[] widened = Outline.inset(sock, -RIM);
-        System.arraycopy(widened, 0, sockRim, 0, 4);
+        Outline.insetInto(sock, -RIM, sockRim);
         float endX = sock[6] - sock[4], endY = sock[7] - sock[5], end = Math.max(1e-6f, (float) Math.hypot(endX, endY));
         sockRim[4] = sock[4] - endX / end * RIM;
         sockRim[5] = sock[5] - endY / end * RIM;
