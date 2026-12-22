@@ -7,6 +7,7 @@ import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
 
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.SunPosition;
 
 public final class ShadingTest {
     public static void main(String[] args) {
@@ -97,7 +98,8 @@ public final class ShadingTest {
 
     /** The default blue, a navy, a green and a violet: cool colors a low sun's red light would only grey. */
     private static final int[] COOL = {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A, 0xFF2E9E5B, 0xFF7A4FD0};
-    private static final int SUNSET_GOLD = 0xFFFDC070;
+    /** The sheen's color at sunset, as the voice skin's light gives it, so the tests see the gold Casita is shown in. */
+    private static final int SUNSET_GOLD = VoiceLight.at(SunPosition.setting(0)).sheen().color();
 
     /** Still one fill: at the top right a warm gold over the blue, which becomes the plain shading further on. */
     static void aLowSunLaysAGoldenSheenOnTheLitSide() {
@@ -114,7 +116,7 @@ public final class ShadingTest {
         assert none.argbs.length == 2 : "no sheen, the plain blend";
     }
 
-    /** Falling all the way, without a step, to the plain shading before the middle of the blend, which it keeps from there. */
+    /** Falling all the way, without a step, to the plain shading by the middle of the blend, which it keeps from there. */
     static void theSheenFadesSmoothlyToNothingHalfWayAcross() {
         HouseLight light = sunset(1);
         int body = CasitaStyle.DEFAULT_BODY_COLOR, near = Shading.nearColor(body, light), far = Shading.farColor(body, light);
@@ -125,7 +127,7 @@ public final class ShadingTest {
             int plain = Colors.mix(near, far, share);
             float lift = red(blend.argbs[i]) - red(plain);
             assert lift <= lastLift + 1 : "always falling, at " + share;
-            if (share >= 0.65f) assert apart(blend.argbs[i], plain) <= 3 : "the plain shading from two thirds of the blend on, at " + share;
+            if (share >= 0.5f) assert apart(blend.argbs[i], plain) <= 3 : "the plain shading from the middle of the blend on, at " + share;
             if (i > 0) {
                 float step = (lastLift - lift) / (share - blend.shares[i - 1]);
                 assert i < 3 || step >= 0 : "no edge";
@@ -150,20 +152,19 @@ public final class ShadingTest {
 
     /**
      * Where the sheen shows strongly, more than 90 steps from the house's own shaded color, its channels' differences
-     * added up, it covers about a third of the house at the most (before it was softened, 35 % to 39 %), and at least
-     * 45 % of the house stays within 30 steps of that color.
+     * added up, it covers at most 26 % of the house, and at least 60 % of the house stays within 30 steps of that color.
      */
     static void aCoolColorStaysRecognizableUnderTheSheen() {
         for (int body : COOL) {
             float changed = share(body, 90), kept = 1 - share(body, 30);
-            assert changed <= 0.33f && kept >= 0.45f : hex(body) + ": " + changed + " changed, " + kept + " kept";
+            assert changed <= 0.26f && kept >= 0.6f : hex(body) + ": " + changed + " changed, " + kept + " kept";
         }
     }
 
     /**
      * Where the gold rises out of the blue, in the outer half of the sheen (less than half as far from the plain shading
-     * as at the far point), no neighbouring samples 4 % of the way apart differ by more than 8.4 steps for each 1 % (8.5
-     * before it was softened).
+     * as at the far point), no neighbouring samples 4 % of the way apart differ by more than 9.5 steps for each 1 %: a
+     * reach of half the blend keeps the gold small, at an edge still too soft to see as a line.
      */
     static void theGoldRisesOutOfTheBlueSoftly() {
         for (int body : COOL) {
@@ -177,20 +178,20 @@ public final class ShadingTest {
                 if (apart(blend.at(from), Colors.mix(near, far, from)) * 2 > strongest) continue;
                 steepest = Math.max(steepest, apart(blend.at(k / 100f), blend.at(from)) / 4f);
             }
-            assert steepest <= 8.4f : hex(body) + ": " + steepest + " steps for each 1 % where it rises out of the blue";
+            assert steepest <= 9.5f : hex(body) + ": " + steepest + " steps for each 1 % where it rises out of the blue";
         }
     }
 
     /**
      * Turned down a little, the gold still shows at a glance on the default blue: strongly on at least a fifth of the
-     * house, at the far point between 220 and 300 steps from the plain shading (309 before it was softened).
+     * house, at the far point between 250 and 285 steps from the plain shading.
      */
     static void theGoldStillShowsAtAGlance() {
         int body = CasitaStyle.DEFAULT_BODY_COLOR;
         HouseLight light = sunset(1);
         float strong = share(body, 90);
         int peak = apart(blend(body, light).argbs[0], Shading.nearColor(body, light));
-        assert strong >= 0.2f && peak >= 220 && peak <= 300 : strong + " strong, " + peak + " steps at the far point";
+        assert strong >= 0.2f && peak >= 250 && peak <= 285 : strong + " strong, " + peak + " steps at the far point";
     }
 
     /** The share of the resting house where the sheen at sunset lies more than {@code steps} from the plain shading on {@code body}. */

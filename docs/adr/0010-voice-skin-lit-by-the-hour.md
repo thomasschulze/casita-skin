@@ -28,7 +28,7 @@ The voice skin's light, full screen and docked, follows the same sun as the scre
 ## Consequences
 
 - With the sheen of ADR 0011 the default blue shows as `#19BBDF` by day, `#15A3D2` at sunset
-  (under a sheen from `#DEC595` at the top right), `#1288B0` at −6° and `#1185BA` by night; a red `#F14F33`,
+  (under a sheen from `#D3C8A3` at the top right), `#1288B0` at −6° and `#1185BA` by night; a red `#F14F33`,
   `#F84023`, `#CC3526`, `#A5392C` and a yellow `#FDC32C`, `#FF9F1E`, `#D68321`, `#AB8F26`. `VoiceLightTest` holds that day, sunset, dusk and night each differ on a blue, a red and a
   yellow house, that each stays the color it is, and that no tenth of a degree shows as a step.
 - The caps of ADR 0008 hold. The 72 % floor on the brightness takes over between about −6° (the default

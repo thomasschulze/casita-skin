@@ -19,6 +19,8 @@ public final class VoiceLightTest {
         theSettingSunIsOrangeNotYellow();
         itDimsAndCoolsByNight();
         theLowSunLaysAGoldenSheen();
+        theSheenStaysGoldOverACoolColor();
+        theAfterglowLaysAWarmerGold();
         theSheenComesAndGoesWithoutAJump();
         everyHourShowsOnTheHouseAtAGlance();
         theHouseKeepsAColorOneRecognizes();
@@ -72,7 +74,44 @@ public final class VoiceLightTest {
         assert evening > 30 && evening < 50 && Colors.luminance(sunset.sheen().color()) > 0.75f : "a light honey gold: " + Integer.toHexString(sunset.sheen().color());
         assert morning < evening : "rosier in the morning: " + Integer.toHexString(sunrise.sheen().color());
         float saturation = SkyGradientTest.saturation(sunset.sheen().color());
-        assert saturation <= 0.47f : "a pale gold, not a saturated honey: " + saturation;
+        assert saturation <= 0.42f : "a pale gold, not a saturated honey: " + saturation;
+    }
+
+    /**
+     * The default blue, a navy and a green: cool colors the low sun's sheen turns gold at the top right. A violet is left
+     * out, as under the sheen it turns lilac, as it should.
+     */
+    private static final int[] GOLDEN_UNDER_THE_SHEEN = {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A, 0xFF2E9E5B};
+
+    /**
+     * At sunset, the sheen at its full, the top right of the default blue, a navy and a green is a warm gold, not a
+     * khaki or a grey: red its strongest channel and blue its weakest, a hue of at most 55 degrees, and its weakest
+     * channel at most 85 % of its strongest. A fainter sheen over a blue mixes toward the grey between the two.
+     */
+    static void theSheenStaysGoldOverACoolColor() {
+        for (int body : GOLDEN_UNDER_THE_SHEEN) {
+            int top = top(body, SunPosition.setting(0));
+            assert red(top) >= green(top) && green(top) >= blue(top) : "warm: " + Integer.toHexString(top);
+            float hue = hue(top), saturation = SkyGradientTest.saturation(top);
+            assert hue <= 55 && saturation >= 0.15f : Integer.toHexString(top) + ": " + hue + " degrees, " + saturation;
+        }
+    }
+
+    /**
+     * Once the sun has set, the sheen's color is lifted ever less toward the warm white, so the afterglow keeps a warm
+     * gold over a blue: at -4 degrees the top right of the default blue, a navy and a green has its weakest channel at
+     * most 75 % of its strongest, and at -6 degrees, the sheen fading, the default blue's at most 88 %. At sunset, with
+     * the sun on the horizon, the sheen is still the pale gold.
+     */
+    static void theAfterglowLaysAWarmerGold() {
+        for (int body : GOLDEN_UNDER_THE_SHEEN) {
+            int top = top(body, SunPosition.setting(-4));
+            assert red(top) >= blue(top) && SkyGradientTest.saturation(top) >= 0.25f : "warm at -4 degrees: " + Integer.toHexString(top);
+        }
+        int dusk = top(CasitaStyle.DEFAULT_BODY_COLOR, SunPosition.setting(-6));
+        assert red(dusk) >= blue(dusk) && SkyGradientTest.saturation(dusk) >= 0.12f : "still warm at -6 degrees: " + Integer.toHexString(dusk);
+        SkyGradient sunset = SkyGradient.at(SunPosition.setting(0), 1);
+        assert HourLight.sheenColor(SunPosition.setting(0), sunset) == HourLight.sheenColor(SunPosition.setting(1), sunset) : "pale while the sun is up";
     }
 
     /** A tenth of a degree changes the sheen by at most 3 % of its full strength, and its color by at most 3 steps. */

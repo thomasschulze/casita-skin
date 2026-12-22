@@ -84,7 +84,7 @@ public final class SkyLightTest {
             ShowLayout layout = ShowLayout.of(screen[0], screen[1]);
             for (SunPosition sun : new SunPosition[] {SunPosition.setting(3), SunPosition.setting(0), SunPosition.rising(1)}) {
                 HouseLight light = SkyLight.at(sun, layout, layout.houseAt(0), SkyGradient.at(sun, 1), 1, 0);
-                assert light.sheen().strength() == HourLight.sheen(sun) && light.sheen().color() == HourLight.sheenColor(SkyGradient.at(sun, 1)) : "the hour's sheen at " + sun;
+                assert light.sheen().strength() == HourLight.sheen(sun) && light.sheen().color() == HourLight.sheenColor(sun, SkyGradient.at(sun, 1)) : "the hour's sheen at " + sun;
                 float[] toSun = SkyLight.toward(layout.sunAt(sun), layout.houseAt(0));
                 assert light.towardX() * toSun[0] + light.towardY() * toSun[1] > 0.99f : "facing the sun at " + sun + " on " + screen[0] + "x" + screen[1];
             }
