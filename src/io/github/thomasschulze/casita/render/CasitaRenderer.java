@@ -14,7 +14,7 @@ public final class CasitaRenderer {
     private final IdeaBulb bulb = new IdeaBulb();
     private final DisguiseRenderer disguise = new DisguiseRenderer();
     private final Shading shading = new Shading();
-    private final PixelSprite sprite = new PixelSprite();
+    private final PixelCasita pixelCasita = new PixelCasita();
 
     /** Draws the house where {@code fit} places it. If the style has a soft light, it is {@code light}. */
     void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, HouseLight light) {
@@ -44,9 +44,9 @@ public final class CasitaRenderer {
         if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, props);
         painter.save();
         frame.enter(painter);
-        // A pixel sprite fades in over the smooth house, then is drawn alone, its face in its cells; the accents stay smooth.
+        // Pixel Casita fades in over the smooth house, then is drawn alone, its face in its cells; the accents stay smooth.
         // Its shading is part of its look, so without a soft light it keeps it, lit from the top right as the props are.
-        float pixels = PixelSprite.opacity(pose.pixelation());
+        float pixels = PixelCasita.opacity(pose.pixelation());
         if (pixels < 1) {
             if (style.hasSoftLight()) shading.fill(painter, frame, body, light);
             else painter.fillOutline(frame.shape().outline(), body);
@@ -54,7 +54,7 @@ public final class CasitaRenderer {
             face.draw(painter, pose, style.featureColor(), frame);
         }
         if (pixels > 0) {
-            sprite.draw(painter, frame, pose, body, props, pixels, face, style.featureColor());
+            pixelCasita.draw(painter, frame, pose, body, props, pixels, face, style.featureColor());
         }
         disguise.draw(painter, pose, frame, props);
         accents.draw(painter, pose, body, frame);

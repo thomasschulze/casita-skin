@@ -72,9 +72,16 @@ bubbles and the music notes are drawn in Casita's color, as the ESP32-S3-Box dra
 _Avoid_: Accessory
 
 **Pixel sprite**:
-Casita drawn as in an old video game, in square cells shaded as pixel art is, in a dithered ramp of tones of its color
-with a dark edge, its face in cells too, as the Pixel act shows it (ADR 0027).
+Anything drawn as in an old video game, in square cells shaded as pixel art is, its cells filled in runs along each row
+(`PixelRuns`): **pixel Casita**, the disguise (ADR 0028) and **Pixelguy**. Pixel Casita's and the disguise's cells are
+sampled from their shapes each frame, in the body, so they bend with the house; Pixelguy's frames are authored ahead
+(ADR 0030).
 _Avoid_: Pixel art, 8-bit, mosaic
+
+**Pixel Casita**:
+Casita as a **pixel sprite** of itself, as the Pixel act shows it: square cells in the body, in a dithered ramp of tones
+of its color with a dark edge, its face in cells too (ADR 0027).
+_Avoid_: Pixelated Casita, the pixel sprite
 
 **Pixelguy**:
 The boy in a white hoodie who runs, tumbles and waves in front of Casita in the Pixelguy act, drawn as pixel art on the

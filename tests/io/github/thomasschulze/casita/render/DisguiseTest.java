@@ -126,14 +126,14 @@ public final class DisguiseTest {
      * grid, to hide the seams, and only into cells of the disguise: no speck of it lies on the bare face.
      */
     static void itIsDrawnInCellsOfTheBody() {
-        PixelSpriteTest.Fills drawn = new PixelSpriteTest.Fills();
+        PixelCasitaTest.Fills drawn = new PixelCasitaTest.Fills();
         for (Disguise disguise : new Disguise[] {WORN, Disguise.of(1, 1), Disguise.of(0.5f, 0)}) {
             drawn.calls.clear();
             drawn.rects.clear();
             int[] cells = colors(draw(drawn, wearing(disguise), FLAT));
             assert drawn.count("roundRect") > 30 && drawn.count("roundRect") == drawn.calls.size() : "runs of cells and nothing else: " + drawn.calls.size();
             float inset = 0.01f * CELL;
-            for (PixelSpriteTest.Fill run : drawn.rects) {
+            for (PixelCasitaTest.Fill run : drawn.rects) {
                 String at = run.left + ", " + run.top + " to " + run.right + ", " + run.bottom;
                 assert onTheGrid(run.left, DisguiseSprite.LEFT) && onTheGrid(run.top, DisguiseSprite.TOP) : "a run starts on the grid: " + at;
                 assert onTheGrid(run.right, DisguiseSprite.LEFT) && onTheGrid(run.bottom, DisguiseSprite.TOP) : "and ends on it or a quarter cell past: " + at;

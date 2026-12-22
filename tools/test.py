@@ -55,7 +55,7 @@ tests = [
     'io.github.thomasschulze.casita.render.CasitaRendererTest',
     'io.github.thomasschulze.casita.render.PixelGridTest',
     'io.github.thomasschulze.casita.render.OutlineTest',
-    'io.github.thomasschulze.casita.render.PixelSpriteTest',
+    'io.github.thomasschulze.casita.render.PixelCasitaTest',
     'io.github.thomasschulze.casita.render.PixelguyTest',
     'io.github.thomasschulze.casita.render.ShadingTest',
     'io.github.thomasschulze.casita.render.LightTintTest',
