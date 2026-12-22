@@ -40,6 +40,7 @@ public final class IdeaTest {
         theColdGlassIsTheBubblesWhite();
         noSkyShowsBetweenTheBubbleAndTheGlass();
         theGlassSwellsUnderTheBubble();
+        theCapWaitsForTheBubbleToGiveWay();
         theBubblesAreInkedInAnyLight();
         theSteamIsPaintedAsTheClouds();
         theInkFadesBeforeTheWhite();
@@ -247,7 +248,10 @@ public final class IdeaTest {
         }
     }
 
-    /** While the thoughts gather, the glass coming in under the large bubble swells with it, so no white ring shows round its ink. */
+    /**
+     * While the thoughts gather, the glass coming in under the large bubble swells with it, so no white shows past its ink
+     * above or to either side as it bobs; the glass's neck runs on below it.
+     */
     static void theGlassSwellsUnderTheBubble() {
         boolean under = false;
         for (int ms = LETS_GO; ms < AHA; ms += STEP) {
@@ -257,10 +261,38 @@ public final class IdeaTest {
             PlacedFills.Fill ink = bubbles.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_INK)).reduce((a, b) -> b).orElse(null);
             PlacedFills.Fill glass = glass(bulb(ms)).orElse(null);
             if (ink == null || glass == null || ink.alpha() < 0.1f) continue;
-            assert glass.width() <= ink.width() + 2 : "the glass inside the bubble's ink at " + ms + ": " + glass + " in " + ink;
+            assert glass.left >= ink.left - 1 && glass.right <= ink.right + 1 && glass.top >= ink.top - 1
+                    : "the glass inside the bubble's ink at " + ms + ": " + glass + " in " + ink;
             under = true;
         }
         assert under : "the glass comes in under the bubble";
+    }
+
+    /**
+     * No cap hangs under a whole bubble: the bulb's cap comes in only as the large bubble starts to give way to the glass,
+     * its ink clearing, so a bubble turns into a bulb rather than growing a socket.
+     */
+    static void theCapWaitsForTheBubbleToGiveWay() {
+        boolean whole = false;
+        for (int ms = LETS_GO; ms <= AHA; ms += STEP) {
+            Pose pose = poseAt(ms);
+            PlacedFills bubbles = new PlacedFills();
+            new ThoughtBubbles().draw(bubbles, pose, frame(pose));
+            float ink = bubbles.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_INK)).reduce((a, b) -> b).map(PlacedFills.Fill::alpha).orElse(0f);
+            PlacedFills drawn = bulb(ms);
+            float cap = cap(drawn);
+            if (ink < 0.99f || !glass(drawn).isPresent()) continue;
+            assert cap < 0.02f : "no cap under the whole bubble at " + ms + ": " + cap;
+            whole = true;
+        }
+        assert whole : "the glass comes in under the whole bubble";
+        assert cap(bulb(AHA)) > 0.95f : "the cap is there once the bulb lights up";
+    }
+
+    /** How strongly the bulb's cap shows among what was drawn. */
+    private static float cap(PlacedFills drawn) {
+        return drawn.of(PlacedFills.Kind.SHADED).stream().filter(f -> !f.isIn(CasitaStyle.COMIC_FILL) && !f.isIn(CasitaStyle.BULB_COLOR))
+                .map(PlacedFills.Fill::alpha).reduce(0f, Math::max);
     }
 
     static void theBulbClearsTheRoofThroughTheHop() {

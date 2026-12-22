@@ -26,6 +26,8 @@ final class IdeaBulb {
      * there: before the bubble starts to clear ({@link ThoughtBubbles}), so the sky never shows between them.
      */
     static final float GLASS_FROM = 0.2f, GLASS_BY = 0.6f;
+    /** From when on in the gathering the cap comes in: as the bubble's ink starts to clear, so no cap hangs under a whole bubble. */
+    static final float CAP_FROM = GLASS_BY - 0.15f;
     private static final float OVERSHOOT = 0.1f, BREATH = 0.012f, BOB = 0.012f;
     /** How far the halo reaches, in the glass's radii, how strong it is, and how far it swells and shrinks as it breathes. */
     private static final float HALO = 1.8f, HALO_OPACITY = 0.65f, HALO_BREATH = 0.06f;
@@ -50,7 +52,7 @@ final class IdeaBulb {
     void draw(Painter painter, Accent bulb, BodyFrame body, PropLight light) {
         if (!bulb.showing()) return;
         float into = bulb.cycle(), glow = glowOf(bulb);
-        float seen = bulb.visibility() * Easing.smooth((into / Idea.GATHERED - GLASS_FROM) / (GLASS_BY - GLASS_FROM));
+        float gathered = into / Idea.GATHERED, seen = bulb.visibility() * Easing.smooth((gathered - GLASS_FROM) / (GLASS_BY - GLASS_FROM));
         if (seen <= 0) return;
         float lit = Math.max(0, into - Idea.GATHERED), seconds = lit * SECONDS, settled = Easing.smooth(lit / (SETTLED_BY - Idea.GATHERED));
         float wave = settled * Easing.wave(seconds, BREATH_SECONDS), pop = OVERSHOOT * Easing.bump(lit / (SETTLED_BY - Idea.GATHERED));
@@ -63,7 +65,7 @@ final class IdeaBulb {
         float grow = Easing.mix(ThoughtBubbles.LARGE_RADIUS / RADIUS, 1, free(bulb)), size = RADIUS / DRAWN * grow * (1 + pop + BREATH * wave);
         painter.scale(size, size);
         if (glow > 0) painter.fillGlow(0, 0, HALO * (1 + HALO_BREATH * wave) * DRAWN, Colors.fade(CasitaStyle.BULB_GLOW, HALO_OPACITY * glow));
-        drawCap(painter, light, seen);
+        drawCap(painter, light, bulb.visibility() * Easing.smooth((gathered - CAP_FROM) / (1 - CAP_FROM)));
         drawGlass(painter, light, seen, glow);
         painter.restore();
     }

@@ -22,8 +22,11 @@ final class ThoughtBubbles {
     private static final float[] JOINED = {0.72f, 0.56f};
     /** From when on in the gathering the large one clears to glass: once the glass is fully there under it, so no sky shows between. */
     private static final float CLEARS_FROM = IdeaBulb.GLASS_BY;
-    /** From when on in the gathering their ink clears, as fast but ahead of the white, so they go pale, not grey, over the glass. */
-    private static final float INK_CLEARS_FROM = CLEARS_FROM - 0.15f;
+    /**
+     * From when on in the gathering their ink clears, as fast but ahead of the white, so they go pale, not grey, over the
+     * glass; the bulb's cap comes in with it.
+     */
+    private static final float INK_CLEARS_FROM = IdeaBulb.CAP_FROM;
     /** How thick the ink runs round each bubble at its size, in house widths. */
     private static final float INK = 0.012f;
 
