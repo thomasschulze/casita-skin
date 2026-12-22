@@ -215,7 +215,7 @@ public final class ShowAnimatorTest {
                 float turn = shaped.tilt() % 360;
                 assert Math.abs(turn) < 0.5f && Math.abs(shaped.offsetX()) < 0.005f && Math.abs(shaped.offsetY()) < 0.005f : act + " " + turn;
                 assert Math.abs(shaped.drawnScaleX() - 1) < 0.005f && Math.abs(shaped.drawnScaleY() - 1) < 0.005f : act;
-                assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f && shaped.lashes() < 0.01f : act;
+                assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f && shaped.lashes() < 0.01f && shaped.brows() < 0.01f : act;
                 for (Accent accent : accents(shaped)) assert !accent.showing() : act + " " + accent;
                 assert !shaped.skateboard().showing() : act + " " + shaped.skateboard();
                 assert !shaped.legs().showing() : act + " " + shaped.legs();
