@@ -21,11 +21,11 @@ have to as well.
   no thin strip of light along an edge (ADR 0014); outlines of few curves, made at about their size on the screen and
   kept: the board's for each whole degree of its roll (`BoardView`), the shoe's for steps of its heel, its tip and its
   turn, the leg's for steps of its knee and its reach, stretched along the leg.
-- **What keeps its own color.** The face; the music notes, the hearts, glints, tear and drop of sweat, which float
+- **What keeps its own color.** The face; the hearts, glints, tear and drop of sweat, which float
   around the house as the props do; the grey rims of the shoes and trousers, so they show on the night sky, and the
   shoes' black soles; the bulb's glass, white while cold and warm as it lights, which takes only the light's
-  direction, and its filament and halo, a light of their own; and the house's shadow on the deck. The thought bubbles, the "z" and the sound waves are drawn
-  in the house's tinted color, as the body is (ADR 0026).
+  direction, and its filament and halo, a light of their own; and the house's shadow on the deck. The thought bubbles, the "z", the sound waves and the music notes
+  are drawn in the house's tinted color, as the body is (ADR 0026).
 
 ## Consequences
 

@@ -75,7 +75,8 @@ public final class CasitaRendererTest {
     public static void main(String[] args) {
         drawsEachPart();
         drawsTheScreensaversExtras();
-        theNotesAreBlackForAsLongAsTheyShow();
+        theNotesAreFlatInTheHousesColor();
+        theNotesKeepClearOfTheHouse();
         theHeartsAreSolidRedMostOfTheirWay();
         drawsTheWeathersMoods();
         theRoundMouthIsARingThatGrows();
@@ -200,8 +201,8 @@ public final class CasitaRendererTest {
 
         Recorder music = new Recorder();
         renderer.draw(music, Pose.NEUTRAL.toBuilder().notes(1, 0.3f).build(), style, 0, 0, 10);
-        assert music.count("oval") == 2 + 2 * 3 && music.count("line") == 2 * 3 * 2 : "three notes, each a head, a stem and a flag over their rim";
-        assert inColor(music, "oval", CasitaStyle.NOTE_RIM) + inColor(music, "oval", CasitaStyle.NOTE_COLOR) == 6 : "black in a grey rim, whatever the house's color: " + music.calls;
+        assert inColor(music, "outline", 0xFF112233) == 1 + 3 && music.count("outline") == 1 + 3 : "the body and three notes, each one shape in its color: " + music.calls;
+        assert music.count("oval") == 2 && music.count("line") == 0 : "no head, stem or flag drawn apart: " + music.calls;
 
         Recorder love = new Recorder();
         renderer.draw(love, Pose.NEUTRAL.toBuilder().hearts(1, 0.3f).build(), style, 0, 0, 10);
@@ -209,28 +210,92 @@ public final class CasitaRendererTest {
         assert love.depth == 0;
     }
 
-    /** Fading in and out with the note or with the whole dance, the grey rim never shines through the black. */
-    static void theNotesAreBlackForAsLongAsTheyShow() {
-        String rimColor = Recorder.hex(CasitaStyle.NOTE_RIM).substring(2), noteColor = Recorder.hex(CasitaStyle.NOTE_COLOR).substring(2);
+    /**
+     * Flat, in the house's color as its light tints it, like the z's and the thoughts, so they show on the day and the
+     * night sky alike: they come in and go fast, solid most of their way.
+     */
+    static void theNotesAreFlatInTheHousesColor() {
+        HouseLight moon = LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE);
+        CasitaStyle style = CasitaStyle.of(0xFFE94F37).withSoftLight(true);
+        String tinted = Recorder.hex(PropLight.of(style, moon).lit(0xFFE94F37)).substring(2);
+        assert !tinted.equals("E94F37") : "the moon tints the house's color";
+        FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
         int seen = 0, solid = 0;
-        for (float visibility : new float[] {0.3f, 0.7f, 1}) {
-            for (float cycle = 0; cycle < 1; cycle += 0.01f) {
-                Recorder music = new Recorder();
-                new CasitaRenderer().draw(music, Pose.NEUTRAL.toBuilder().notes(visibility, cycle).build(), CasitaStyle.of(0xFF112233), 0, 0, 10);
-                float rim = -1;
-                for (String call : music.calls) {
-                    if (!call.startsWith("oval ")) continue;
-                    float opacity = Integer.parseInt(call.substring(5, 7), 16) / 255f;
-                    if (call.endsWith(rimColor)) rim = opacity;
-                    if (!call.endsWith(noteColor)) continue;
-                    assert rim >= 0 && rim * (1 - opacity) < 0.15f : "the rim shines through: " + rim + " under " + opacity;
-                    if (visibility < 1) continue;
-                    seen++;
-                    if (opacity == 1) solid++;
+        for (float cycle = 0; cycle < 1; cycle += 0.01f) {
+            Recorder music = new Recorder();
+            new CasitaRenderer().draw(music, Pose.NEUTRAL.toBuilder().notes(1, cycle).build(), style, fit, moon);
+            int notes = 0;
+            for (String call : music.calls) {
+                if (!call.startsWith("outline ") || !call.endsWith(tinted)) continue;
+                notes++;
+                if (call.startsWith("outline FF")) solid++;
+            }
+            assert notes <= 3 : "three notes at the most: " + music.calls;
+            seen += notes;
+        }
+        assert seen > 100 && solid > seen / 2 : "solid through most of their way: " + solid + " of " + seen;
+    }
+
+    /** How far a music note seen at least half keeps from the house, in the body's house widths, through every dance. */
+    static final float NOTES_CLEAR_OF_THE_HOUSE = 0.04f;
+
+    /**
+     * In the house's color a note over the body would merge into it, so through every frame of the acts with music notes,
+     * bending, leaning and swaying, a note seen at least half keeps {@link #NOTES_CLEAR_OF_THE_HOUSE} from the house. The
+     * gap is measured in the body's own lengths: a spin narrows the notes with the house, which brings them nearer on the
+     * screen but never over it.
+     */
+    static void theNotesKeepClearOfTheHouse() {
+        int notes = 0;
+        for (Act act : new Act[] {Act.DANCE, Act.DANCE_PARTY, Act.MOONWALK}) {
+            for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
+                List<float[]> drawn = new ArrayList<>();
+                float[][] body = new float[1][];
+                java.awt.geom.AffineTransform[] intoBody = new java.awt.geom.AffineTransform[1];
+                Extent extent = new Extent() {
+                    @Override public void fillOutline(Outline outline, int argb) {
+                        float[] points = outline.points(6, Float.MAX_VALUE);
+                        if (outline == AccentRenderer.NOTE) {
+                            if (argb >>> 24 < 0x80) return;
+                            canvas.toScreen().transform(points, 0, points, 0, points.length / 2);
+                            intoBody[0].transform(points, 0, points, 0, points.length / 2);
+                            drawn.add(points);
+                        } else if (argb == BODY && body[0] == null) {
+                            body[0] = points;
+                            try {
+                                intoBody[0] = canvas.toScreen().createInverse();
+                            } catch (java.awt.geom.NoninvertibleTransformException e) {
+                                throw new AssertionError(e);
+                            }
+                        }
+                    }
+                };
+                new CasitaRenderer().draw(extent, frame.pose(), CasitaStyle.of(BODY), 0, 0, 1);
+                for (float[] note : drawn) {
+                    notes++;
+                    for (int i = 0; i < note.length; i += 2) {
+                        float gap = gap(body[0], note[i], note[i + 1]);
+                        assert gap >= NOTES_CLEAR_OF_THE_HOUSE : act + " at " + frame.seconds() + " s: a note " + gap + " from the house";
+                    }
                 }
             }
         }
-        assert solid > seen / 2 : "black through most of its way: " + solid + " of " + seen;
+        assert notes > 1000 : "the dances show notes: " + notes;
+    }
+
+    /** How far the point {@code x}, {@code y} lies outside the closed polygon {@code points}, negative inside it. */
+    static float gap(float[] points, float x, float y) {
+        float nearest = Float.MAX_VALUE;
+        boolean inside = false;
+        int count = points.length / 2;
+        for (int i = 0, j = count - 1; i < count; j = i++) {
+            float ax = points[2 * j], ay = points[2 * j + 1], bx = points[2 * i], by = points[2 * i + 1];
+            if ((by > y) != (ay > y) && x < (ax - bx) * (y - by) / (ay - by) + bx) inside = !inside;
+            float dx = bx - ax, dy = by - ay, length = dx * dx + dy * dy;
+            float along = length == 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length));
+            nearest = Math.min(nearest, (float) Math.hypot(ax + along * dx - x, ay + along * dy - y));
+        }
+        return inside ? -nearest : nearest;
     }
 
     /** Plain red hearts, without ink: they come in and go fast, solid red most of their way. */
@@ -413,10 +478,10 @@ public final class CasitaRendererTest {
 
     /**
      * How far the music notes may rise above the figure's room, in house widths: they play only in the screensaver's
-     * dances, where the scene has room around the figure, and reach about 0.0092 higher just before each third of
+     * dances, where the scene has room around the figure, and reach about 0.0017 higher just before each third of
      * their cycle, as a note starts over.
      */
-    static final float NOTES_ABOVE_THE_FIGURE = 0.0095f;
+    static final float NOTES_ABOVE_THE_FIGURE = 0.002f;
 
     /**
      * Every accent draws something and stays in the figure's room at every moment of its cycle, so nothing is cut off at
