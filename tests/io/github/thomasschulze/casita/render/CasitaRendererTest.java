@@ -261,12 +261,12 @@ public final class CasitaRendererTest {
 
         Recorder idea = new Recorder();
         renderer.draw(idea, Pose.NEUTRAL.toBuilder().bulb(1, 0.5f).build(), style, 0, 0, 10);
-        assert inColor(idea, "glow", CasitaStyle.BULB_GLOW) == 2 : "a halo in a wider one: " + idea.calls;
-        assert inColor(idea, "strokeArc", CasitaStyle.BULB_HOT) == 4 : "a glowing coil: " + idea.calls;
-        assert inColor(idea, "glow", CasitaStyle.BULB_COLOR) == 7 : "soft rays: " + idea.calls;
+        assert inColor(idea, "glow", CasitaStyle.BULB_GLOW) == 1 : "one soft halo: " + idea.calls;
+        assert inColor(idea, "strokeArc", CasitaStyle.BULB_HOT) == 1 : "a glowing filament: " + idea.calls;
+        assert inColor(idea, "glow", CasitaStyle.BULB_COLOR) == 0 : "no rays: " + idea.calls;
         Recorder cold = new Recorder();
         renderer.draw(cold, Pose.NEUTRAL.toBuilder().bulb(1, 0.15f).build(), style, 0, 0, 10);
-        assert cold.count("glow") == 0 && inColor(cold, "strokeArc", CasitaStyle.BULB_WIRE) == 4 : "clear glass before it lights: " + cold.calls;
+        assert inColor(cold, "glow", CasitaStyle.BULB_GLOW) == 0 && inColor(cold, "strokeArc", CasitaStyle.BULB_WIRE) == 1 : "white glass before it lights: " + cold.calls;
         Recorder none = new Recorder();
         renderer.draw(none, Pose.NEUTRAL.toBuilder().bulb(0, 0.5f).steam(0.005f, 0.3f).build(), style, 0, 0, 10);
         assert none.calls.size() == 4 : "nothing for accents that are not showing: " + none.calls;

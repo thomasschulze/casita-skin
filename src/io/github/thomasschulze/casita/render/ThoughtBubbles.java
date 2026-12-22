@@ -14,14 +14,17 @@ import io.github.thomasschulze.casita.animation.Pose;
  * in the scene where the bulb hangs. Stateless.
  */
 final class ThoughtBubbles {
+    /** The large one's radius before it swells into the bulb's glass, in house widths. */
+    static final float LARGE_RADIUS = 0.069f;
     /** The bubbles: x, y and radius, as on the ESP32-S3-Box casita. The large one hangs where the bulb lights up. */
-    private static final float[][] BUBBLES = {{0.2375f, -0.2625f, 0.028f}, {0.325f, -0.3375f, 0.05f}, {IdeaBulb.X, IdeaBulb.Y, 0.069f}};
+    private static final float[][] BUBBLES = {{0.2375f, -0.2625f, 0.028f}, {0.325f, -0.3375f, 0.05f}, {IdeaBulb.X, IdeaBulb.Y, LARGE_RADIUS}};
     private static final int LARGE = BUBBLES.length - 1;
-    /** By how much of the gathering each small bubble has reached the large one, and from when on that one clears to glass. */
+    /** By how much of the gathering each small bubble has reached the large one. */
     private static final float[] JOINED = {0.72f, 0.56f};
-    private static final float CLEARS_FROM = 0.5f;
+    /** From when on in the gathering the large one clears to glass: once the glass is fully there under it, so no sky shows between. */
+    private static final float CLEARS_FROM = IdeaBulb.GLASS_BY;
     /** From when on in the gathering their ink clears, as fast but ahead of the white, so they go pale, not grey, over the glass. */
-    private static final float INK_CLEARS_FROM = 0.35f;
+    private static final float INK_CLEARS_FROM = CLEARS_FROM - 0.15f;
     /** How thick the ink runs round each bubble at its size, in house widths, and how far the large one rocks either way as it bobs, in degrees. */
     private static final float INK = 0.012f, ROCK = 4;
     /** The large one's edge: seven bumps, its ink as thick as the small ones'. */

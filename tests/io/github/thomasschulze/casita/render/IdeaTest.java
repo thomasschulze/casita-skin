@@ -35,6 +35,10 @@ public final class IdeaTest {
         theBulbWarmsUpAndDimsBeforeItFades();
         theBulbClearsTheRoofThroughTheHop();
         theBulbLightsTheRoofBesideIt();
+        theBulbShinesGentlyWithOneHalo();
+        theColdGlassIsTheBubblesWhite();
+        noSkyShowsBetweenTheBubbleAndTheGlass();
+        theGlassSwellsUnderTheBubble();
         theBubblesAreInkedInAnyLight();
         theSteamIsInkedInAnyLight();
         theInkFadesBeforeTheWhite();
@@ -177,7 +181,85 @@ public final class IdeaTest {
         Pose pose = poseAt(ms);
         PlacedFills fills = new PlacedFills();
         new IdeaBulb().draw(fills, pose.bulb(), frame(pose), LIGHT);
-        return fills.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.BULB_GLASS)).findFirst().get().width();
+        return fills.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst().get().width();
+    }
+
+    /** The bulb drawn {@code ms} into the act. */
+    private static PlacedFills bulb(int ms) {
+        Pose pose = poseAt(ms);
+        PlacedFills fills = new PlacedFills();
+        new IdeaBulb().draw(fills, pose.bulb(), frame(pose), LIGHT);
+        return fills;
+    }
+
+    /**
+     * Lit, the bulb shines gently: one soft halo a little beyond its glass, no rays and no bloom, breathing slowly with
+     * the bulb, so it reads as a lit bulb and not as a second sun.
+     */
+    static void theBulbShinesGentlyWithOneHalo() {
+        float least = Float.MAX_VALUE, most = 0, before = Float.NaN;
+        for (int ms = AHA + 400; ms < AHA + 1450; ms += STEP) {
+            PlacedFills drawn = bulb(ms);
+            List<PlacedFills.Fill> halos = new ArrayList<>();
+            for (PlacedFills.Fill glow : drawn.of(PlacedFills.Kind.GLOW)) {
+                assert !glow.isIn(CasitaStyle.BULB_COLOR) : "no rays, at " + ms;
+                if (glow.isIn(CasitaStyle.BULB_GLOW)) halos.add(glow);
+            }
+            assert halos.size() == 1 : "one halo, at " + ms + ": " + halos;
+            float glass = drawn.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst().get().width();
+            float reach = halos.get(0).width() / glass;
+            assert reach > 1.6f && reach < 2 : "a little beyond the glass, at " + ms + ": " + reach;
+            assert Float.isNaN(before) || Math.abs(reach - before) < 0.01f * reach : "it breathes slowly, at " + ms + ": " + before + " to " + reach;
+            least = Math.min(least, reach);
+            most = Math.max(most, reach);
+            before = reach;
+        }
+        assert most > 1.03f * least : "and it does breathe: " + least + " to " + most;
+    }
+
+    /** Cold, the glass is the white of the bubble it grew from; lit, warm glass is laid over it. */
+    static void theColdGlassIsTheBubblesWhite() {
+        PlacedFills cold = bulb(AHA - 2 * STEP), warm = bulb(AHA + 500);
+        assert cold.of(PlacedFills.Kind.SHADED).stream().anyMatch(f -> f.isIn(CasitaStyle.COMIC_FILL)) : "the bubble's white: " + cold.fills;
+        assert cold.fills.stream().noneMatch(f -> f.isIn(CasitaStyle.BULB_COLOR)) : "no warmth yet: " + cold.fills;
+        int white = -1, lit = -1;
+        for (int i = 0; i < warm.fills.size(); i++) {
+            PlacedFills.Fill fill = warm.fills.get(i);
+            if (fill.kind == PlacedFills.Kind.SHADED && fill.isIn(CasitaStyle.COMIC_FILL)) white = i;
+            if (fill.kind == PlacedFills.Kind.SHADED && fill.isIn(CasitaStyle.BULB_COLOR) && (fill.to & 0xFFFFFF) == (CasitaStyle.BULB_AMBER & 0xFFFFFF)) lit = i;
+        }
+        assert white >= 0 && lit > white : "yellow to amber laid over the white glass: " + warm.fills;
+    }
+
+    /**
+     * As the large bubble clears, the glass has already come in under it: between the two, the sky never shows through,
+     * which would flash grey for a few frames.
+     */
+    static void noSkyShowsBetweenTheBubbleAndTheGlass() {
+        for (int ms = LETS_GO; ms <= AHA + 50; ms += STEP) {
+            Pose pose = poseAt(ms);
+            PlacedFills bubbles = new PlacedFills();
+            new ThoughtBubbles().draw(bubbles, pose, frame(pose));
+            float bubble = bubbles.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).reduce((a, b) -> b).map(PlacedFills.Fill::alpha).orElse(0f);
+            float glass = bulb(ms).of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst().map(PlacedFills.Fill::alpha).orElse(0f);
+            assert 1 - (1 - bubble) * (1 - glass) >= 0.97f : "the sky shows through at " + ms + ": the bubble " + bubble + ", the glass " + glass;
+        }
+    }
+
+    /** While the thoughts gather, the glass coming in under the large bubble swells with it, so no white ring shows round its ink. */
+    static void theGlassSwellsUnderTheBubble() {
+        boolean under = false;
+        for (int ms = LETS_GO; ms < AHA; ms += STEP) {
+            Pose pose = poseAt(ms);
+            PlacedFills bubbles = new PlacedFills();
+            new ThoughtBubbles().draw(bubbles, pose, frame(pose));
+            PlacedFills.Fill ink = bubbles.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_INK)).reduce((a, b) -> b).orElse(null);
+            PlacedFills.Fill glass = bulb(ms).of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst().orElse(null);
+            if (ink == null || glass == null || ink.alpha() < 0.1f) continue;
+            assert glass.width() <= ink.width() + 2 : "the glass inside the bubble's ink at " + ms + ": " + glass + " in " + ink;
+            under = true;
+        }
+        assert under : "the glass comes in under the bubble";
     }
 
     static void theBulbClearsTheRoofThroughTheHop() {

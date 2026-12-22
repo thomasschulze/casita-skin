@@ -16,10 +16,10 @@ public final class CasitaStyle {
     /** The glints that burst out when the house is amazed: a warm gold that shows on the night and the day sky. */
     public static final int SPARKLE_COLOR = 0xFFFFD23F;
     /**
-     * The light bulb of an idea: its clear glass, the white of its middle, the warm yellow and amber it fills with as it
-     * glows, its halo, the filament's wire cold and hot, and the metal of its cap and the shine on it.
+     * The light bulb of an idea: the shade of its cold glass, white as the bubble's on its lit side, the gleam on it, the
+     * warm yellow and amber it fills with as it glows, its halo, the filament cold and hot, and the metal of its cap.
      */
-    public static final int BULB_GLASS = 0xFFE6F0FA;
+    public static final int BULB_GLASS = 0xFFE0E3E9;
     public static final int BULB_CORE = 0xFFFFFDF2;
     public static final int BULB_COLOR = 0xFFFFE27A;
     public static final int BULB_AMBER = 0xFFFFB640;
@@ -27,7 +27,6 @@ public final class CasitaStyle {
     public static final int BULB_WIRE = 0xFF6B5A4C;
     public static final int BULB_HOT = 0xFFFFF7D6;
     public static final int BULB_CAP = 0xFFA9B2C0;
-    public static final int BULB_CAP_SHINE = 0xFFF1F5FA;
     /** The skateboard's deck: the maple of its edge, the grip tape on top and the orange bottom. */
     public static final int BOARD_EDGE = 0xFFEBBF82;
     public static final int BOARD_GRIP = 0xFF2B303C;
