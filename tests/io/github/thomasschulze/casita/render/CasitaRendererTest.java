@@ -76,6 +76,7 @@ public final class CasitaRendererTest {
         drawsEachPart();
         drawsTheScreensaversExtras();
         theNotesAreFlatInTheHousesColor();
+        theNotesKeepClearOfTheHouse();
         theHeartsAreSolidRedMostOfTheirWay();
         drawsTheWeathersMoods();
         theRoundMouthIsARingThatGrows();
@@ -233,6 +234,68 @@ public final class CasitaRendererTest {
             seen += notes;
         }
         assert seen > 100 && solid > seen / 2 : "solid through most of their way: " + solid + " of " + seen;
+    }
+
+    /** How far a music note seen at least half keeps from the house, in the body's house widths, through every dance. */
+    static final float NOTES_CLEAR_OF_THE_HOUSE = 0.04f;
+
+    /**
+     * In the house's color a note over the body would merge into it, so through every frame of the acts with music notes,
+     * bending, leaning and swaying, a note seen at least half keeps {@link #NOTES_CLEAR_OF_THE_HOUSE} from the house. The
+     * gap is measured in the body's own lengths: a spin narrows the notes with the house, which brings them nearer on the
+     * screen but never over it.
+     */
+    static void theNotesKeepClearOfTheHouse() {
+        int notes = 0;
+        for (Act act : new Act[] {Act.DANCE, Act.DANCE_PARTY, Act.MOONWALK}) {
+            for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
+                List<float[]> drawn = new ArrayList<>();
+                float[][] body = new float[1][];
+                java.awt.geom.AffineTransform[] intoBody = new java.awt.geom.AffineTransform[1];
+                Extent extent = new Extent() {
+                    @Override public void fillOutline(Outline outline, int argb) {
+                        float[] points = outline.points(6, Float.MAX_VALUE);
+                        if (outline == AccentRenderer.NOTE) {
+                            if (argb >>> 24 < 0x80) return;
+                            canvas.toScreen().transform(points, 0, points, 0, points.length / 2);
+                            intoBody[0].transform(points, 0, points, 0, points.length / 2);
+                            drawn.add(points);
+                        } else if (argb == BODY && body[0] == null) {
+                            body[0] = points;
+                            try {
+                                intoBody[0] = canvas.toScreen().createInverse();
+                            } catch (java.awt.geom.NoninvertibleTransformException e) {
+                                throw new AssertionError(e);
+                            }
+                        }
+                    }
+                };
+                new CasitaRenderer().draw(extent, frame.pose(), CasitaStyle.of(BODY), 0, 0, 1);
+                for (float[] note : drawn) {
+                    notes++;
+                    for (int i = 0; i < note.length; i += 2) {
+                        float gap = gap(body[0], note[i], note[i + 1]);
+                        assert gap >= NOTES_CLEAR_OF_THE_HOUSE : act + " at " + frame.seconds() + " s: a note " + gap + " from the house";
+                    }
+                }
+            }
+        }
+        assert notes > 1000 : "the dances show notes: " + notes;
+    }
+
+    /** How far the point {@code x}, {@code y} lies outside the closed polygon {@code points}, negative inside it. */
+    static float gap(float[] points, float x, float y) {
+        float nearest = Float.MAX_VALUE;
+        boolean inside = false;
+        int count = points.length / 2;
+        for (int i = 0, j = count - 1; i < count; j = i++) {
+            float ax = points[2 * j], ay = points[2 * j + 1], bx = points[2 * i], by = points[2 * i + 1];
+            if ((by > y) != (ay > y) && x < (ax - bx) * (y - by) / (ay - by) + bx) inside = !inside;
+            float dx = bx - ax, dy = by - ay, length = dx * dx + dy * dy;
+            float along = length == 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length));
+            nearest = Math.min(nearest, (float) Math.hypot(ax + along * dx - x, ay + along * dy - y));
+        }
+        return inside ? -nearest : nearest;
     }
 
     /** Plain red hearts, without ink: they come in and go fast, solid red most of their way. */

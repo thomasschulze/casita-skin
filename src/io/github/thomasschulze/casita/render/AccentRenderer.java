@@ -40,7 +40,7 @@ final class AccentRenderer {
     /** The note is made this many times larger than its head's half width, as the canvas keeps a path at its size. */
     private static final float NOTE_DRAWN = 100;
     /** An eighth note, its head's middle at the origin, drawn as one shape so a fading note shows no darker joins. */
-    private static final Outline NOTE = note();
+    static final Outline NOTE = note();
     private static final int HEARTS = 3;
     /** The glints of amazement: the direction each flies off in, in degrees from straight up, in the order they pop. */
     private static final float[] SPARKLE_ANGLES = {-15, 45, -75, 15, -45, 75};

@@ -38,7 +38,8 @@ the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
   either side of its middle and 0.75 as high, a stem 0.016 wide rising from the head's right end, its right edge running
   straight on from the head's, its round top centred 0.12 above the head's middle, and a flag as wide running from the
   stem's top 0.045 to the right and as far down, with a round end. They grow to 1.4 times that size as they rise, and come in and go fast, solid
-  most of their way, as the hearts do.
+  most of their way, as the hearts do. A note seen at least half keeps 0.04 house widths clear of the house through
+  every dance, so in its color it never merges into the body.
 - **The deck** is 0.03 house widths thick, its kick 0.08, pressed from seven plies that show on its edge in strips, the
   maple `#EBBF82` and a darker maple `#C78C50` by turns, the outer ones light: the deck is painted in the maple, and the
   second, fourth and sixth ply as three darker bands over it along the edge that shows. The board stands 0.175 house widths high, so
@@ -68,8 +69,8 @@ the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
   truck parts' and the wheel faces' outlines for each degree of roll, with each truck part where it lies, so its blend is laid over it.
 - `IdeaTest.theBubblesAreFlatDiscsInTheHousesColor`, `theGlassSwellsUnderTheBubble` and `theCapWaitsForTheBubbleToGiveWay`
   hold the bubbles; `SnoreTest` the "z", each one shape, in the house's tinted gray; `CasitaRendererTest` the plain hearts
-  (`theHeartsAreSolidRedMostOfTheirWay`) and the notes, each one shape in the house's tinted color
-  (`theNotesAreFlatInTheHousesColor`);
+  (`theHeartsAreSolidRedMostOfTheirWay`) and the notes, each one shape in the house's tinted color and clear of the house
+  (`theNotesAreFlatInTheHousesColor`, `theNotesKeepClearOfTheHouse`);
   `SkateboardTest` the thin deck, its seven plies, the trucks' parts, the bolts, the wheels' faces, nuts and bearings,
   and the change from near to far without a jump.
 
