@@ -155,7 +155,7 @@ public final class CasitaRendererTest {
 
         Recorder thinking = new Recorder();
         renderer.draw(thinking, Pose.NEUTRAL.toBuilder().mouth(MouthShape.HMM).thoughts(1, 0).build(), style, 0, 0, 10);
-        assert thinking.count("circle") == 4 && inColor(thinking, "outline", CasitaStyle.COMIC_INK) == 1 && thinking.count("roundRect") == 2 && thinking.count("arc") == 1 : "line, bump and its foot: " + thinking.calls;
+        assert thinking.count("circle") == 6 && inColor(thinking, "outline", CasitaStyle.COMIC_INK) == 0 && thinking.count("roundRect") == 2 && thinking.count("arc") == 1 : "line, bump and its foot: " + thinking.calls;
 
         Recorder asleep = new Recorder();
         renderer.draw(asleep, Pose.NEUTRAL.toBuilder().sleepiness(1).eyeOpenness(0).snore(1, 0.4f).build(), style, 0, 0, 10);

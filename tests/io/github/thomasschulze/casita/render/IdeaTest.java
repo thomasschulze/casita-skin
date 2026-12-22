@@ -297,14 +297,14 @@ public final class IdeaTest {
 
     /**
      * The thought bubbles are white comic bubbles inked in black, the same by day, by moonlight and without a soft light:
-     * two round ones, each on its ink, and a large one with a cloud's scalloped edge, each fill drawn after its ink.
+     * three round ones, each on its ink, the large one round as the bulb's glass it swells into, each fill drawn after its ink.
      */
     static void theBubblesAreInkedInAnyLight() {
         Pose thinking = Pose.NEUTRAL.toBuilder().thoughts(1, 0.25f).build();
         CasitaStyle style = CasitaStyle.of(0xFFE94F37);
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
         String ink = CasitaRendererTest.Recorder.hex(CasitaStyle.COMIC_INK), white = CasitaRendererTest.Recorder.hex(CasitaStyle.COMIC_FILL);
-        List<String> inked = Arrays.asList("circle " + ink, "circle " + white, "circle " + ink, "circle " + white, "outline " + ink, "outline " + white);
+        List<String> inked = Arrays.asList("circle " + ink, "circle " + white, "circle " + ink, "circle " + white, "circle " + ink, "circle " + white);
         for (HouseLight light : new HouseLight[] {HouseLight.TOP_RIGHT, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE)}) {
             for (CasitaStyle each : new CasitaStyle[] {style, style.withSoftLight(true)}) {
                 PlacedFills drawn = new PlacedFills();
@@ -312,8 +312,8 @@ public final class IdeaTest {
                 List<String> comic = new ArrayList<>();
                 for (String call : drawn.calls) if (call.endsWith(" " + ink) || call.endsWith(" " + white)) comic.add(call);
                 assert comic.equals(inked) : "white on black ink, in any light: " + comic;
-                PlacedFills.Fill cloud = drawn.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).reduce((a, b) -> b).get();
-                assert !cloud.isRound() : "the large one has a cloud's edge: " + cloud;
+                PlacedFills.Fill large = drawn.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).reduce((a, b) -> b).get();
+                assert large.isRound() : "the large one is round: " + large;
             }
         }
     }
@@ -339,16 +339,16 @@ public final class IdeaTest {
             new ThoughtBubbles().draw(fills, pose, frame(pose));
             if (fills.fills.isEmpty()) continue;
             float ink = 0, white = 0;
-            for (PlacedFills.Fill fill : fills.of(PlacedFills.Kind.OUTLINE)) {
+            for (PlacedFills.Fill fill : fills.of(PlacedFills.Kind.CIRCLE)) {
                 if (fill.isIn(CasitaStyle.COMIC_INK)) ink = fill.alpha();
                 if (fill.isIn(CasitaStyle.COMIC_FILL)) white = fill.alpha();
             }
             if (white > 0.2f && white < 0.8f) {
-                assert ink < 0.6f * white : "the cloud's ink goes first, at " + ms + ": " + ink + " under " + white;
+                assert ink < 0.6f * white : "the large bubble's ink goes first, at " + ms + ": " + ink + " under " + white;
                 cleared = true;
             }
         }
-        assert cleared : "the cloud clears before the idea";
+        assert cleared : "the large bubble clears before the idea";
         PlacedFills dissolving = steam(1.5f / Idea.STEAM_PRESSES);
         PlacedFills.Fill ink = dissolving.fills.get(0), puff = dissolving.fills.get(1);
         assert puff.alpha() > 0.2f && puff.alpha() < 0.8f && ink.alpha() < 0.6f * puff.alpha() : "the puff's ink goes first: " + dissolving.fills;
