@@ -25,6 +25,7 @@ public final class PixelSpriteTest {
         cellsLieOnTheGridAndCoverTheHouse();
         aBreathLeavesThePixelsAlone();
         itsTonesHoldStillAsTheHouseSwaysALittle();
+        aShapeMetAgainIsNotMeasuredAgain();
         shadedInARampOfTonesWithADitherAndADarkerEdge();
         theRoundMouthIsARingAtEveryStep();
         theEyesShutSquintAndLookAroundInPixels();
@@ -163,6 +164,21 @@ public final class PixelSpriteTest {
             assert draw(pixel(1).toBuilder().tilt(tilt).build()).picture(COARSEST).equals(still) : "leaning " + tilt + "°, every cell holds its tone";
         }
         assert !draw(pixel(1).toBuilder().tilt(15).build()).picture(COARSEST).equals(still) : "leaning far, the light falls elsewhere";
+    }
+
+    /**
+     * The cells inside a shape and its stepped outline are kept for each shape and step, so as the house leans back and
+     * forth the same outline comes again, and a canvas keeps its path.
+     */
+    static void aShapeMetAgainIsNotMeasuredAgain() {
+        final List<Outline> underlays = new ArrayList<>();
+        CasitaRendererTest.Recorder painter = new CasitaRendererTest.Recorder() {
+            @Override public void fillOutline(Outline outline, int argb) { underlays.add(outline); }
+        };
+        CasitaRenderer renderer = new CasitaRenderer();
+        for (float bend : new float[] {0, 6, 0, 6}) renderer.draw(painter, pixel(1).toBuilder().bend(bend).build(), CasitaStyle.of(BODY), 0, 0, 1);
+        assert underlays.size() == 4 && underlays.get(0) != underlays.get(1) : "an outline for each shape: " + underlays.size();
+        assert underlays.get(2) == underlays.get(0) && underlays.get(3) == underlays.get(1) : "the same outline when a shape comes again";
     }
 
     /**

@@ -38,8 +38,8 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
 
 - The sprite has an outline, which the smooth house has not (ADR 0009): it is part of the sprite's look and shows only
   in this act.
-- The cells inside the house and the stepped outline are found again only when the house's shape or the step changes;
-  the tones and the face each frame. The act draws the sprite for about 5 of its 6.2 seconds.
+- The cells inside the house and the stepped outline are found once for each shape and step and kept for the last 64
+  shapes, as the house meets the same ones again while it leans back and forth; the tones and the face each frame. The act draws the sprite for about 5 of its 6.2 seconds.
 - Each step is a visible jump, on purpose; the cells never shimmer as the house breathes or sways, because they move
   with it.
 - The tests that measure the house by its outline (`CasitaRendererTest.TurnedExtent`) measure the pose drawn smooth;

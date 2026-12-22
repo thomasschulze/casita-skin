@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Pose;
+import java.util.Map;
 
 /**
  * The house as a pixel sprite, as in an old video game: square cells on a grid that lies in the body, so it leans,
@@ -24,21 +25,39 @@ final class PixelSprite {
     private final PixelGrid face = new PixelGrid();
     /** The tones of the house's color and its edge. */
     private final PixelRamp ramp = new PixelRamp();
+    /**
+     * Each shape's {@link Measured} at each step, found once and kept, as the house meets the same shapes again while it
+     * leans back and forth: about fifty in the Pixel act.
+     */
+    private final Map<HouseShape, Measured[]> measured = new KeptMap<>(64);
+    /** The grid of the shape being drawn, from its {@link Measured}. */
     private int columns, rows, firstColumn;
     /** For each cell, how many cells in it lies from the outside: 0 outside, 1 the edge. */
-    private int[] depth = new int[0];
+    private int[] depth;
     private int[] colors = new int[0];
-    /** The shape and the step the depths and the underlay were found for, kept as they change only now and then. */
-    private HouseShape measuredShape;
-    private int measuredAcross;
     /** The cells of the house as one stepped outline, filled in its own color under the cells of a solid sprite. */
     private Outline underlay;
 
-    /** How many cells across the house the sprite has at {@code pixelation}, or 0 while the house is smooth. */
-    static int cellsAcross(float pixelation) {
-        if (!(pixelation > 0)) return 0;
-        return CELLS_ACROSS[Math.min(CELLS_ACROSS.length - 1, (int) (pixelation * CELLS_ACROSS.length))];
+    /** What a shape's cells are at one step: the grid's size and its first column, each cell's depth and the underlay. */
+    private static final class Measured {
+        final int columns, rows, firstColumn;
+        final int[] depth;
+        final Outline underlay;
+
+        Measured(int columns, int rows, int firstColumn, int[] depth, Outline underlay) {
+            this.columns = columns;
+            this.rows = rows;
+            this.firstColumn = firstColumn;
+            this.depth = depth;
+            this.underlay = underlay;
+        }
     }
+
+    /** How many cells across the house the sprite has at {@code pixelation}, or 0 while the house is smooth. */
+    static int cellsAcross(float pixelation) { return pixelation > 0 ? CELLS_ACROSS[step(pixelation)] : 0; }
+
+    /** Which step of {@link #CELLS_ACROSS} a sprite takes at {@code pixelation}, above 0. */
+    private static int step(float pixelation) { return Math.min(CELLS_ACROSS.length - 1, (int) (pixelation * CELLS_ACROSS.length)); }
 
     /** How strongly the sprite covers the smooth house at {@code pixelation}: it fades in over the first step, 0 to 1. */
     static float opacity(float pixelation) { return Easing.smooth(pixelation * CELLS_ACROSS.length); }
@@ -48,10 +67,10 @@ final class PixelSprite {
      * BodyFrame#enter}), in tones of {@code body} lit by {@code light}, its face drawn by {@code faces} in {@code featureColor}.
      */
     void draw(Painter painter, BodyFrame frame, Pose pose, int body, PropLight light, float opacity, FaceRenderer faces, int featureColor) {
-        int across = cellsAcross(pose.pixelation());
-        if (across == 0) return;
-        float cell = 1f / across;
-        if (frame.shape() != measuredShape || across != measuredAcross) measure(frame.shape(), across, cell);
+        if (!(pose.pixelation() > 0)) return;
+        int step = step(pose.pixelation());
+        float cell = 1f / CELLS_ACROSS[step];
+        use(measured(frame.shape(), step, cell));
         face.reset(columns, rows, firstColumn * cell, CasitaGeometry.FLOOR_Y - rows * cell, cell);
         faces.draw(face, pose, featureColor, frame);
         color(body, light.inBody(pose), frame.shape().points(), cell);
@@ -63,8 +82,28 @@ final class PixelSprite {
         }
     }
 
+    /** The cells of {@code shape} at {@code step}, {@code cell} wide: as kept, or found now. */
+    private Measured measured(HouseShape shape, int step, float cell) {
+        Measured[] steps = measured.get(shape);
+        if (steps == null) {
+            steps = new Measured[CELLS_ACROSS.length];
+            measured.put(shape, steps);
+        }
+        if (steps[step] == null) steps[step] = measure(shape, cell);
+        return steps[step];
+    }
+
+    private void use(Measured cells) {
+        columns = cells.columns;
+        rows = cells.rows;
+        firstColumn = cells.firstColumn;
+        depth = cells.depth;
+        underlay = cells.underlay;
+        if (colors.length < columns * rows) colors = new int[columns * rows];
+    }
+
     /** Sizes the grid around {@code shape}, finds each cell's depth and traces the underlay. */
-    private void measure(HouseShape shape, int across, float cell) {
+    private Measured measure(HouseShape shape, float cell) {
         float[] points = shape.points();
         float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minY = Float.MAX_VALUE;
         for (int i = 0; i < points.length; i += 2) {
@@ -75,10 +114,7 @@ final class PixelSprite {
         firstColumn = (int) Math.floor(minX / cell);
         columns = (int) Math.ceil(maxX / cell) - firstColumn;
         rows = (int) Math.ceil((CasitaGeometry.FLOOR_Y - minY) / cell - 1e-3f);
-        if (depth.length < columns * rows) {
-            depth = new int[columns * rows];
-            colors = new int[columns * rows];
-        }
+        depth = new int[columns * rows];
         float left = firstColumn * cell, top = CasitaGeometry.FLOOR_Y - rows * cell;
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
@@ -93,9 +129,7 @@ final class PixelSprite {
         for (int row = rows - 1; row >= 0; row--) {
             for (int column = columns - 1; column >= 0; column--) relax(row, column, SWEPT_AFTER);
         }
-        underlay = trace(left, top, cell);
-        measuredShape = shape;
-        measuredAcross = across;
+        return new Measured(columns, rows, firstColumn, depth, trace(left, top, cell));
     }
 
     /** Lowers the cell's depth to one more than that of its neighbours already swept, the {@code swept} ones. */
