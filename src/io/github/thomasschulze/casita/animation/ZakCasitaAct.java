@@ -16,8 +16,6 @@ final class ZakCasitaAct implements Choreography {
     static final long WAGGLE_MS = 300;
     /** When the disguise pops off, and how long it takes to swell a little and shrink to nothing. */
     static final long OFF_AT_MS = 4700, OFF_MS = 250;
-    /** How long after the pop the eyes open again, behind lenses grown over them. */
-    private static final long EYES_OPEN_AFTER_MS = 120;
     /** When it smiles, once the disguise is gone. */
     static final long SMILE_AT_MS = 4950;
 
@@ -34,8 +32,8 @@ final class ZakCasitaAct implements Choreography {
         long sincePop = ms - POP_AT_MS, sinceOff = ms - OFF_AT_MS;
         float glance = Easing.keyed(GLANCE_AT, GLANCE, ms);
         float crouch = Easing.smooth((ms - CROUCH_AT_MS) / 250f) * (1 - Easing.smooth(sincePop / 60f));
-        // The eyes stay shut until the lenses have grown over them, and shut again while the lenses shrink away.
-        float shut = Math.max(Easing.smooth((ms - CROUCH_AT_MS - 50) / 120f) * (1 - Easing.smooth((sincePop - EYES_OPEN_AFTER_MS) / 80f)),
+        // Squeezed shut for the pop, then hidden behind the lenses; shut as the disguise goes, so the eyes come back in a blink.
+        float shut = Math.max(Easing.smooth((ms - CROUCH_AT_MS - 50) / 120f) * (1 - Easing.smooth(sincePop / 80f)),
                 Easing.bump((sinceOff + 60) / (float) (OFF_MS + 180)));
         float stretch = Easing.bump(sincePop / 350f);
         // On with an overshoot past its size, off with a little swell before it shrinks away: the same curve run backward.

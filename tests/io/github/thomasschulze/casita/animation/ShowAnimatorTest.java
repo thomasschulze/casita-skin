@@ -588,7 +588,6 @@ public final class ShowAnimatorTest {
         }
     }
 
-    /** {@code act} alone, {@code ms} into it, on a house at rest. */
     static void zakCasitaPopsOnADisguiseWagglesItsBrowsAndPopsItOff() {
         long length = Act.ZAK_CASITA.durationMillis();
         float leftmost = 0, rightmost = 0, mostShut = 1, mostCrouch = 0, mostSize = 0, mostStretch = 0, mostLeft = 0, mostRight = 0;
@@ -638,6 +637,7 @@ public final class ShowAnimatorTest {
                 && Act.ZAK_CASITA.choreography().mood() == Mood.NEUTRAL && !Act.ZAK_CASITA.playsDuringNightRest() && !Act.ZAK_CASITA.needsNightSky();
     }
 
+    /** {@code act} alone, {@code ms} into it, on a house at rest. */
     static Pose shaped(Act act, long ms) {
         Pose.Builder pose = new Pose.Builder();
         act.choreography().shape(ms, pose);
