@@ -4,7 +4,7 @@ A plugin for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) that
 animated house called Casita, after the house on the ESP32-S3-Box. It also brings a screensaver in which Casita floats
 under a sky that follows the sun.
 
-![Casita listening, thinking, answering and falling asleep](docs/casita.gif)
+![Casita listening, thinking, answering and falling asleep](docs/casita.webp)
 
 ## What Casita does
 
@@ -23,7 +23,9 @@ More in [The screensaver](docs/screensaver.md).
   ([weather](docs/sky.md#weather)).
 - **Music:** pick a media player, and Casita dances while it plays ([music](docs/screensaver.md#music)).
 
-![Casita moonwalking in the screensaver](docs/screensaver.gif)
+![Casita kickflipping in the snow](docs/kickflip-in-snow.webp) ![Pixelguy visiting Casita at sunset](docs/pixelguy-at-sunset.webp)
+
+![Casita's dance party in a thunderstorm](docs/dance-party-in-storm.webp) ![Casita wishing on a shooting star](docs/shooting-star.webp)
 
 ## Installation
 

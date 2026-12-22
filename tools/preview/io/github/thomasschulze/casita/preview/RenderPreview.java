@@ -43,7 +43,8 @@ import javax.imageio.ImageIO;
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of every
  * weather at sunset, at dusk and on a portrait screen, a sheet of the sun and the moon moving, a sheet of the moon's phases, a sheet of the sky through the sun's states from night to noon and back, the frames of a
  * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Act},
- * alone, and the frames of the moonwalk by day for the README. Not part of the plugin package.
+ * alone, and for the README four acts, each in its own weather and light, in a folder each. Not part of the plugin
+ * package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
  */
@@ -57,13 +58,13 @@ public final class RenderPreview {
     private static final CasitaStyle FLAT_STYLE = STYLE.withSoftLight(false);
     private static final VoiceHouse VOICE = new VoiceHouse();
     private static final ShowScene SHOW = new ShowScene();
-    /** The screensaver's seed for the GIF, its rests and the acts it plays, and how many acts the GIF shows. */
+    /** The screensaver's seed for the animation, its rests and the acts it plays, and how many acts the animation shows. */
     private static final long SHOW_SEED = 7;
     private static final long SHOW_STEP_MS = 20;
     private static final long SHOW_REST_MS = 5000;
-    private static final int GIF_ACTS = 6;
-    /** How much of each rest the GIF keeps. */
-    private static final long GIF_REST_MS = 600;
+    private static final int ANIMATION_ACTS = 6;
+    /** How much of each rest the animation keeps. */
+    private static final long ANIMATION_REST_MS = 600;
 
     public static void main(String[] args) throws IOException {
         File previews = new File(args[0]);
@@ -88,8 +89,7 @@ public final class RenderPreview {
         new File(previews, "sun-day-frames").mkdirs();
         writeSunDayFrames(new File(previews, "sun-day-frames"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
-        new File(previews, "readme-show-frames").mkdirs();
-        writeReadmeShowFrames(new File(previews, "readme-show-frames"));
+        writeReadmeActFrames(new File(previews, "readme-acts"));
     }
 
     /** {@code act} alone on a stage, stepped as the preview steps. */
@@ -100,13 +100,18 @@ public final class RenderPreview {
     /** Every 40 ms of the act on {@code stage} and the short rest after it, at {@code width} by {@code height}; returns the next index. */
     private static int writeActFrames(File dir, ActStage stage, int width, int height, int index) throws IOException {
         List<ShowFrame> frames = new ArrayList<>(stage.actFrames());
-        frames.addAll(stage.restAfter(GIF_REST_MS));
+        frames.addAll(stage.restAfter(ANIMATION_REST_MS));
         long ms = stage.actStartMillis();
         for (ShowFrame frame : frames) {
-            if (ms % 40 == 0) ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+            if (onAnimationBeat(ms)) ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
             ms += SHOW_STEP_MS;
         }
         return index;
+    }
+
+    /** Whether the frame at {@code ms} on the show's clock goes into an animation, which keeps every 40 ms. */
+    private static boolean onAnimationBeat(long ms) {
+        return ms % 40 == 0;
     }
 
     /** 640 by 400: the house winking with hearts rising, under the stars. */
@@ -173,13 +178,35 @@ public final class RenderPreview {
     }
 
     /**
-     * Every 40 ms of the moonwalk under the day's sky at 400 by 250, for the README's GIF of the screensaver. It names
-     * its act rather than taking the newest, so the README keeps its picture when an act is added.
+     * The seed of the README's dance party in the storm: lightning comes at random, and this seed lets it flash during
+     * the dance.
      */
-    private static void writeReadmeShowFrames(File dir) throws IOException {
-        ActStage stage = stage(Act.MOONWALK, 3);
-        stage.animator().setSun(SunPosition.TYPICAL_DAY);
-        writeActFrames(dir, stage, 400, 250, 0);
+    private static final long STORM_SEED = 3;
+
+    /**
+     * Every 40 ms of four acts at 320 by 200 for the README's animations, each in a folder named for its animation: the kickflip in
+     * snow by day, Pixelguy at sunset, the dance party in a thunderstorm at night with a flash of lightning, and the
+     * shooting star on a clear night. It names its acts rather than taking the newest, so the README keeps its pictures
+     * when an act is added.
+     */
+    private static void writeReadmeActFrames(File dir) throws IOException {
+        writeReadmeAct(new File(dir, "kickflip-in-snow"), stage(Act.KICKFLIP, Weather.SNOW, SunPosition.TYPICAL_DAY, 3));
+        writeReadmeAct(new File(dir, "pixelguy-at-sunset"), stage(Act.PIXELGUY, Weather.UNKNOWN, SunPosition.setting(1), 3));
+        ActStage party = stage(Act.DANCE_PARTY, Weather.STORM, SunPosition.TYPICAL_NIGHT, STORM_SEED);
+        long ms = party.actStartMillis();
+        boolean flashes = false;
+        for (ShowFrame frame : party.actFrames()) {
+            flashes |= onAnimationBeat(ms) && frame.lightningFlash() > 0.9f;
+            ms += SHOW_STEP_MS;
+        }
+        if (!flashes) throw new IllegalStateException("No lightning flashes during the dance party; choose another STORM_SEED");
+        writeReadmeAct(new File(dir, "dance-party-in-storm"), party);
+        writeReadmeAct(new File(dir, "shooting-star"), stage(Act.SHOOTING_STAR, Weather.CLEAR_NIGHT, SunPosition.TYPICAL_NIGHT, 3));
+    }
+
+    private static void writeReadmeAct(File dir, ActStage stage) throws IOException {
+        dir.mkdirs();
+        writeActFrames(dir, stage, 320, 200, 0);
     }
 
     /** Every 40 ms of {@code acts}, one after another with a short rest between them, at 480 by 300. */
@@ -317,7 +344,7 @@ public final class RenderPreview {
         ImageIO.write(sheet, "png", file);
     }
 
-    /** How long the GIF of a whole day lasts, and the sun's highest and lowest elevation in it, in degrees. */
+    /** How long the animation of a whole day lasts, and the sun's highest and lowest elevation in it, in degrees. */
     private static final long SUN_DAY_MS = 10_000;
     private static final double SUN_DAY_NOON = 55, SUN_DAY_MIDNIGHT = -25;
 
@@ -352,7 +379,12 @@ public final class RenderPreview {
 
     /** {@code act} alone on a stage in {@code weather} under {@code sun}. */
     private static ActStage stage(Act act, Weather weather, SunPosition sun) {
-        ActStage stage = stage(act, 3);
+        return stage(act, weather, sun, 3);
+    }
+
+    /** {@code act} alone on a stage in {@code weather} under {@code sun}, its show fixed by {@code seed}. */
+    private static ActStage stage(Act act, Weather weather, SunPosition sun, long seed) {
+        ActStage stage = stage(act, seed);
         stage.animator().setWeather(weather);
         stage.animator().setSun(sun);
         return stage;
@@ -387,14 +419,14 @@ public final class RenderPreview {
         int index = 0, acts = 0;
         long restingSince = 0;
         boolean playing = false;
-        for (long ms = 0; acts < GIF_ACTS || playing; ms += SHOW_STEP_MS) {
+        for (long ms = 0; acts < ANIMATION_ACTS || playing; ms += SHOW_STEP_MS) {
             ShowFrame frame = animator.frameAt(ms);
             boolean now = frame.act().isPresent();
             if (now && !playing) acts++;
             if (!now && playing) restingSince = ms;
             playing = now;
-            boolean shortRest = !now && ms - restingSince < GIF_REST_MS && acts > 0;
-            if ((now || shortRest) && ms % 40 == 0) {
+            boolean shortRest = !now && ms - restingSince < ANIMATION_REST_MS && acts > 0;
+            if ((now || shortRest) && onAnimationBeat(ms)) {
                 ImageIO.write(show(320, 200, frame), "png", new File(dir, String.format("f%04d.png", index++)));
             }
         }
@@ -408,14 +440,17 @@ public final class RenderPreview {
         return image;
     }
 
-    /** Every 40 ms of the scripted turn, full screen on the light backdrop. */
+    /**
+     * Every 40 ms of the scripted turn, full screen on the light backdrop, for the README's animation: the house in the middle
+     * of the frame rather than as low as the kiosk puts it to leave room for the thought bubbles.
+     */
     private static void writeFrames(File dir) throws IOException {
         CasitaAnimator animator = new CasitaAnimator(new Random(7));
         int index = 0;
         for (long ms = 0; ms < VoiceTurnScript.END_MS; ms += 20) {
             Pose pose = animator.poseAt(ms, VoiceTurnScript.phaseAt(ms), VoiceTurnScript.levelAt(ms), MouthDrive.VOICE_LEVEL);
             if (ms % 40 != 0) continue;
-            BufferedImage frame = screen(360, 240, pose, false);
+            BufferedImage frame = screen(360, 240, pose, STYLE, false, SunPosition.TYPICAL_DAY, true);
             ImageIO.write(frame, "png", new File(dir, String.format("f%04d.png", index++)));
         }
     }
@@ -498,6 +533,14 @@ public final class RenderPreview {
 
     /** The full screen look: the backdrop and the figure with Voice Only's padding, as the kiosk draws it. */
     private static BufferedImage screen(int width, int height, Pose pose, CasitaStyle style, boolean dark, SunPosition sun) {
+        return screen(width, height, pose, style, dark, sun, false);
+    }
+
+    /**
+     * The full screen look, the figure as the kiosk places it or, if {@code centered}, raised by the drop the kiosk
+     * gives it, the same size with its middle on the screen's.
+     */
+    private static BufferedImage screen(int width, int height, Pose pose, CasitaStyle style, boolean dark, SunPosition sun, boolean centered) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
         if (dark) {
@@ -506,7 +549,12 @@ public final class RenderPreview {
             g.setPaint(new GradientPaint(0, 0, new Color(SkinPalette.LIGHT_BACKDROP_TOP, true), 0, height, new Color(SkinPalette.LIGHT_BACKDROP_BOTTOM, true)));
         }
         g.fillRect(0, 0, width, height);
-        VOICE.draw(new Java2DPainter(g), pose, style, FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING), sun);
+        FigureFit fit = FigureFit.within(0, 0, width, height, FigureFit.FULL_SCREEN_PADDING);
+        if (centered) {
+            float drop = fit.centerY() - height / 2f;
+            fit = FigureFit.within(0, -drop, width, height - drop, FigureFit.FULL_SCREEN_PADDING);
+        }
+        VOICE.draw(new Java2DPainter(g), pose, style, fit, sun);
         g.dispose();
         return image;
     }

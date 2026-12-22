@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
-/** The voice of a pretend answer, for the chat act and the README's GIF: whole syllables in phrases with short pauses. */
+/** The voice of a pretend answer, for the chat act and the README's animation: whole syllables in phrases with short pauses. */
 public final class PretendVoice {
     private static final long SYLLABLE_MS = 290;
     /**
