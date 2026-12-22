@@ -4,7 +4,8 @@ package io.github.thomasschulze.casita.render;
 /**
  * The scene's light on what the house rides, wears and thinks of: its skateboard, its legs, socks and shoes, and the
  * bulb. Each material shows a lit color toward the light and a shade away from it, tinted as the house
- * itself is ({@link LightTint}), so a prop stands in the same sunset or moonlight. A small thing turns away from the
+ * itself is ({@link LightTint}), so a prop stands in the same sunset or moonlight; black, grey and white clothes take
+ * only its brightness ({@link #neutralLit}). A small thing turns away from the
  * light faster than a wall does, so its shade is deeper than the house's. Without a soft light a prop keeps its form,
  * lit from the top right, and its own colors. Immutable.
  */
@@ -50,6 +51,26 @@ final class PropLight {
 
     /** The color {@code material} shows on its side away from the light. */
     int shade(int material) { return shade(material, SHADE_DEPTH); }
+
+    /**
+     * The color black, grey or white {@code material} shows where the light falls on it: as bright as {@link #lit} makes
+     * it, but without the light's hue, so black and white clothes stay black and white under a blue moon or a warm sun.
+     */
+    int neutralLit(int material) {
+        int lit = lit(material);
+        float before = Colors.luminance(material);
+        return before > 0 ? Colors.scaled(material, Colors.luminance(lit) / before) : lit;
+    }
+
+    /**
+     * The color black, grey or white {@code material} shows on its side away from the light: its {@link #neutralLit}
+     * color taken toward plain black as far as {@link #shade(int)} takes a color into shadow, without the sky's blue the
+     * shadow gives other things, which turns black and white clothes blue.
+     */
+    int neutralShade(int material) { return neutralShade(material, SHADE_DEPTH); }
+
+    /** The same, {@code depth} of the way to black, 0 to 1. */
+    int neutralShade(int material, float depth) { return Colors.mix(neutralLit(material), 0xFF000000, depth); }
 
     /** The same shade, {@code depth} of the way to the deep shadow, 0 to 1: less for a thing the light shines into. */
     int shade(int material, float depth) {

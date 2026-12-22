@@ -49,10 +49,11 @@ waves, the "z" and the thought bubbles drawn in Casita's color, which are flat a
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
 the shade gives it, the blue `#9DB4E0` in the voice skin by day, then about 7 % toward a deep shadow, `#14161B`, so it works for
 any color, the sleeping grey and a blue in a blue sky too. The off-white face keeps
-its color, as do the music notes, black with a thin grey rim. The screensaver's props, the skateboard, the socks and
-shoes, the light bulb's cap and the disguise, take the light's tint too and are shaded from its side; the bulb's glass keeps its
-white and is only shaded from the light's side; the shoes'
-grey soles and rims keep their color so they show on the night sky, the steam is painted nearly white in any light, and the bulb's glow is a light of its own. Off,
+its color, as do the music notes, black with a thin grey rim. The screensaver's props, the skateboard, the light
+bulb's cap and the disguise, take the light's tint too and are shaded from its side; the legs' trousers, socks and shoes take only its
+brightness, not its hue, so they stay black, grey and white by moonlight and at sunset; the bulb's glass keeps its
+white and is only shaded from the light's side; the shoes' black soles and the grey rims keep their color so they show
+on the night sky, the steam is painted nearly white in any light, and the bulb's glow is a light of its own. Off,
 Casita is flat and untinted, and its props keep their form, lit from the top right.
 
 In the voice skin, full screen and docked, this light follows the time of day, by the same sun as the screensaver's
