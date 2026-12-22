@@ -52,7 +52,7 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   upstream. Another hook compiles `animation/` and `render/` for Java 8 after each edit and reports errors at once.
 - **Tests are plain `main` methods with `assert`**, no JUnit. Add each new test, a Java class or a `tools/test_*.py`
   script, to its list in `tools/test.py`, or it silently never runs.
-- **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.gif`) come from `render_preview.py`; regenerate them
+- **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.webp`) come from `render_preview.py`; regenerate them
   there. `assets/` ships in the package, `docs/` stays out.
 - **Pixelguy's frames** (`render/PixelguyFrames.java`) come from `tools/pixelguy/author.py`; change the poses or stamps
   there and run it again, never the Java source.

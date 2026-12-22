@@ -83,7 +83,7 @@ open but is done or was decided against.
 
 ### 6. Run the Pillow tests in CI
 
-- `tools/test_preview_gif.py:10` and `tools/test_preview_compare.py:18` skip their tests without Pillow, and the `Check`
+- `tools/test_preview_webp.py:10` and `tools/test_preview_compare.py:18` skip their tests without Pillow, and the `Check`
   action installs only Ruff (`.github/workflows/check.yml:25`, `requirements-lint.txt`). Pull requests #58 and #61 mention
   the skip [8]. Nobody has asked for a change.
 

@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.preview;
 import io.github.thomasschulze.casita.animation.Phase;
 import io.github.thomasschulze.casita.animation.PretendVoice;
 
-/** One scripted voice turn for the README's GIF: wake, listen, think, speak, linger, then Voice Satellite off. */
+/** One scripted voice turn for the README's animation: wake, listen, think, speak, linger, then Voice Satellite off. */
 final class VoiceTurnScript {
     static final long END_MS = 12000;
     private static final long THINK_UNTIL_MS = 4500;

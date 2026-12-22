@@ -37,10 +37,11 @@ Then read every picture the change touches, and only those. All under `dist/prev
 | `screensaver-sky.png` (1920×780) | Sun and moon through one of their random moments, 8 frames 0.5 s apart. Rows: day and night at 240×150, then day and night at 150×240 (portrait, left part of each 240 px column). |
 | `screensaver-moon.png` (1920×960) | The moon through a month, 240 px around it at the size a 1280×800 screen shows it. Columns: 0° (new, a thin crescent), 45°, 90° (first quarter), 135°, 180° (full), 225°, 270° (last quarter), 315°. Rows, 240 px each: from the north, from the south, then from the north in fog and at dusk (−4°), when it is faint. Every other sheet has a waning crescent, a third lit. |
 | `screensaver-sun.png` (2400×540) | The sky through the sun's states, the house resting. Columns: −20° rising (night), −9° (nautical dawn), −4° (civil dawn), 0° (sunrise), 6°, 20°, 55° (noon), 1° setting (sunset), −4° (dusk), −14° (night). Rows: clear at 240×150, clear at 150×240 (portrait, left part of each 240 px column), partly cloudy at 240×150. |
-| `sun-day-frames/` → `sun-day.gif` | A whole day in 10 s, 250 frames at 320×200: midnight, sunrise, noon at 55°, sunset, midnight at −25°. |
+| `sun-day-frames/` → `sun-day.webp` | A whole day in 10 s, 250 frames at 320×200: midnight, sunrise, noon at 55°, sunset, midnight at −25°. |
 | `screensaver.png`, `skin.png` | 640×400 stills: the wink under the stars; the full-screen look while it answers. |
 | `new-acts-frames/` | Every 40 ms of the newest act, the last in the `Act` enum. |
-| `screensaver-frames/`, `frames/`, `readme-show-frames/` | Several acts with short rests; a whole voice turn; the moonwalk by day for the README. |
+| `screensaver-frames/`, `frames/` | Several acts with short rests; a whole voice turn, the house centred, for the README. |
+| `readme-acts/<animation name>/` | For the README, at 320×200: the kickflip in snow by day, Pixelguy at sunset, the dance party in a night storm with lightning, the shooting star. |
 
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 
@@ -81,13 +82,13 @@ Done when every difference is explained by the change, or fixed.
 
 ## Afterwards
 
-Rendering rewrites four checked-in files: `assets/skin.webp`, `assets/icon.png`, `docs/casita.gif`, `docs/screensaver.gif`.
+Rendering rewrites checked-in files: `assets/skin.webp`, `assets/icon.png` and the README's animations, `docs/*.webp`.
 Check `git status`:
 
 - They stay unchanged when the pictures they show did not change. Nothing to do.
-- If one changed and the change was meant to alter that picture (a new look for the voice turn, the moonwalk, the thumbnail
-  or the icon), commit it with the change.
-- Otherwise restore it: `git checkout -- assets/skin.webp assets/icon.png docs/casita.gif docs/screensaver.gif`.
+- If one changed and the change was meant to alter that picture (a new look for the voice turn, one of the README's acts, the
+  thumbnail or the icon), commit it with the change.
+- Otherwise restore it: `git checkout -- assets/skin.webp assets/icon.png 'docs/*.webp'`.
 
 ## Report
 

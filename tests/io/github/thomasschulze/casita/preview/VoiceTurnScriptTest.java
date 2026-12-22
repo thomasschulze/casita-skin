@@ -14,7 +14,7 @@ public final class VoiceTurnScriptTest {
         System.out.println("VoiceTurnScriptTest passed");
     }
 
-    /** The README's GIF shows this turn; a mouth that only twitches does not look like talking. */
+    /** The README's animation shows this turn; a mouth that only twitches does not look like talking. */
     static void answersInWholeSyllablesUntilTheLast() {
         CasitaAnimator animator = new CasitaAnimator(new Random(7));
         int syllables = 0;
