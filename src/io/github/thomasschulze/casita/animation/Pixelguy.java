@@ -46,7 +46,8 @@ public final class Pixelguy {
     }
 
     /**
-     * Pixelguy {@code x} house widths from the house's resting middle, positive right, {@code lift} house widths above
+     * Pixelguy {@code x} house widths from the house's resting middle, positive right, which drifts slowly with the
+     * house's sway, so he keeps his place beside it, {@code lift} house widths above
      * the floor, facing left or right, {@code progress} into his {@code move}: cycles if it {@link Move#loops loops},
      * else 0 to 1.
      */

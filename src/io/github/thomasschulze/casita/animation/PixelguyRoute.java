@@ -7,11 +7,12 @@ import io.github.thomasschulze.casita.animation.Pixelguy.Move;
  * Where Pixelguy goes in his act, segment by segment: he runs in from beyond the left edge, brakes in front of the
  * house, turns a cartwheel, a flick-flack and a forward somersault, strolls back, turns to the house, looks up, waves
  * and jogs off to the left. A gait keeps its pace, so its steps follow the distance; a flight rises and falls on a
- * parabola at a steady speed, its frames turning steadily. Lengths are in house widths from the house's resting middle.
+ * parabola at a steady speed, its frames turning steadily. Lengths are in house widths from the house's middle where it
+ * stands in the scene, which drifts slowly with its sway.
  */
 final class PixelguyRoute {
-    /** Where he comes from and goes to: beyond the edge of every usual screen. */
-    static final float OFF = -1.6f;
+    /** Where he comes from and goes to: beyond the edge of every usual screen, a 21:9 one swayed toward him too. */
+    static final float OFF = -2.0f;
     /** Where he stands beside the house to look up and wave, clear of its eye and mouth. */
     static final float STOP = -0.46f;
     /** How much of a house width a cell of his sprite is. */
@@ -45,7 +46,7 @@ final class PixelguyRoute {
         gait(Move.WAVE, 1200, STOP, STOP, false, 200),
         still(Move.LOOK_UP, 400, STOP),
         still(Move.STAND, 300, STOP),
-        gait(Move.JOG, 1700, STOP, OFF, true, 315),
+        gait(Move.JOG, 2300, STOP, OFF, true, 315),
     };
     private static final long[] STARTS = starts();
 

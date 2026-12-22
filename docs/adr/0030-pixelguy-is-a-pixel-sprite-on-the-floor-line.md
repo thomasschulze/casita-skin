@@ -24,7 +24,8 @@ VGA adventure games, so he is pixel art, drawn with the scene:
   so his light then falls from the top left.
 - **On the floor line, upright, a cell at a time.** The canvas has 256 cells to a house width. Standing, Pixelguy is 85
   rows tall, 0.33 house widths, a third of the house's height. His soles fill the canvas's row 148, whose bottom lies on
-  the house's resting floor line; a toe tipped down reaches the row below. Column 55 is his hip, which his x places.
+  the house's resting floor line; a toe tipped down reaches the row below. Column 55 is his hip, which his x places
+  from the house's middle where it stands in the scene, so he drifts with its slow sway and keeps his place beside it.
   The canvas stays upright on the screen and moves a whole cell at a time, as pixel art moves; his lift raises it by
   whole rows.
 - **Frames by move.** A gait, walking, running, jogging or strolling, plays its frames over and over, a cycle each two
@@ -50,6 +51,9 @@ VGA adventure games, so he is pixel art, drawn with the scene:
   cells with a `PixelRamp` per material and a dark edge all round. Replaced: a cartwheel, a flick-flack and a
   somersault need dozens of frames, more than can be drawn by hand at that size, and the owner asked for a boy in
   realistic proportions.
+- **His x from the screen's resting middle, apart from the house's sway.** Not taken: the house sways up to 0.06 house
+  widths either way, so standing beside it he would cover its eye; with the house, he drifts at most 3 cells while
+  he stands and waves.
 - **The figure built from shapes at run time.** Not taken: sampling a dozen shapes into some 3,400 cells each frame
   costs far more than reading them, and the hand-pixeled head and hand could not be laid over it.
 - **Painted as the props are, one soft outline and one blend per part (ADR 0025).** Not taken: the owner asked for the
