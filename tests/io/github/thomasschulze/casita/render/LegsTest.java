@@ -186,18 +186,34 @@ public final class LegsTest {
         return in(legs, PlacedFills.Kind.SHADED, LIGHT.lit(CasitaStyle.TROUSERS_SHEEN), LIGHT.shade(CasitaStyle.TROUSERS));
     }
 
-    /** A white sock under each trouser leg, softly shaded across, narrower than its hem, from the ankle up into the trousers. */
+    /**
+     * A white sock under each trouser leg, softly shaded across, reaching up under the hem and down into the shoe: toe on
+     * a little narrower than the hem, from the side widening down to fill the shoe's opening, its back down into the heel
+     * counter and its front forward to the tongue.
+     */
     static void theSockIsWhite() {
-        PlacedFills legs = standing(1);
-        List<PlacedFills.Fill> socks = in(legs, PlacedFills.Kind.SHADED, CasitaStyle.SOCK_COLOR, LegsRenderer.SOCK_SHADE), trousers = trousers(legs);
-        assert socks.size() == 2 && trousers.size() == 2 : "a white sock in each black trouser leg: " + legs.calls;
-        assert LegsRenderer.SOCK_SHADE < 0.25f : "white, its shade soft";
-        for (int i = 0; i < 2; i++) {
-            PlacedFills.Fill sock = socks.get(i), leg = trousers.get(i);
-            assert sock.from != sock.to : "shaded across: " + sock;
-            assert sock.width() < leg.width() - 0.006f * SCALE : "the trousers hang wider than the sock: " + sock + " in " + leg;
-            assert sock.top < leg.bottom - 0.01f * SCALE : "the sock reaches up into the trousers: " + sock + " in " + leg;
-            assert legs.fills.indexOf(sock) < legs.fills.indexOf(leg) : "the trousers over the sock";
+        for (float facing : new float[] {1, -1, 0}) {
+            PlacedFills legs = standing(facing);
+            List<PlacedFills.Fill> socks = in(legs, PlacedFills.Kind.SHADED, CasitaStyle.SOCK_COLOR, LegsRenderer.SOCK_SHADE), trousers = trousers(legs);
+            assert socks.size() == 2 && trousers.size() == 2 : "a white sock in each black trouser leg, facing " + facing + ": " + legs.calls;
+            assert LegsRenderer.SOCK_SHADE < 0.25f : "white, its shade soft";
+            for (int i = 0; i < 2; i++) {
+                PlacedFills.Fill sock = socks.get(i), leg = trousers.get(i);
+                String at = " facing " + facing + ": ";
+                assert sock.from != sock.to : "shaded across" + at + sock;
+                float hem = widthAt(leg, leg.bottom - 0.006f * SCALE);
+                if (facing == 0) {
+                    float under = widthAt(sock, leg.bottom + 0.006f * SCALE);
+                    assert under < hem - 0.002f * SCALE && under > 0.75f * hem : "toe on, under the hem a little narrower than it" + at + under + " and " + hem;
+                }
+                assert sock.top < leg.bottom - 0.01f * SCALE : "the sock reaches up into the trousers" + at + sock + " in " + leg;
+                assert legs.fills.indexOf(sock) < legs.fills.indexOf(leg) : "the trousers over the sock";
+                assert sock.bottom > FLOOR - 0.06f * SCALE : "down into the shoe" + at + sock;
+                if (facing != 0) {
+                    float low = widthAt(sock, sock.bottom - 0.012f * SCALE);
+                    assert low > 1.5f * hem : "from the side, widening down to fill the shoe's opening" + at + low + " against the hem's " + hem;
+                }
+            }
         }
     }
 

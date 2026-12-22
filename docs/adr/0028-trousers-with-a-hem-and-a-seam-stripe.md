@@ -12,14 +12,18 @@ down the side, and asked for the legs to follow that look, then for the socks an
 - **The hem** lies square across the shin however the knee bends: every outline of the leg is built across its middle
   line's own direction, not across the line from hip to ankle, and the hem's place along the leg is found from the
   middle line's length near the ankle. Its corners are rounded by 0.003 house widths, enough to soften them.
-- **The sock** is white, its own shape, 0.042 wide: narrower than the hem, so the trousers hang over it. It reaches
-  from the ankle, inside the shoe, 0.02 up under the trousers, so no sky shows at the hem. It is shaded across as the
+- **The sock** is white, a shape of its own, shaped as in a sketch the owner sent: it starts 0.02 up under the
+  trousers, 0.046 wide, a little narrower than the hem, and runs down to the shoe's opening, where its two bottom
+  corners lie a little inside the leather. From the side they lie at the heel counter and at the tongue, so the sock's
+  back runs straight down into the heel and its front sweeps forward to the tongue, filling the opening as a foot does;
+  toe on they lie at either side of the opening, 0.115 shoe lengths from its middle, so the sock hangs as a tube. The
+  shoe gives these corners as it gives the ankle, so they bend, rise and turn with it. It is shaded across as the
   trousers are, but only 0.07 of the way into the shade, so it stays white and still looks round.
 - **The stripe** is silver-grey (`#C4C9D2`), 0.0075 house widths wide, from the hip to the hem, and takes the light
   across the leg as the trousers do. It runs down the outer seam: down the leg's middle when the shoes point to the
   side, moving out to 0.016 from the middle, toward the leg's outer edge, as they turn toe on.
 - **The rim.** Sock and trousers each stand on the 0.006 grey rim, drawn behind both, so no grey line falls across
-  the sock at the hem. The rims still fade in after the black.
+  the sock at the hem. The rims still fade in after the black. The sock's rim is its outline widened by as much.
 - **The shoes** are glossy black loafers painted as ADR 0026 has them, shaped as in a close-up the owner sent: 0.2 house
   widths long instead of 0.22, tall at the heel counter and low at the toe. From the side, in shoe lengths: the heel
   counter stands 0.3 high at the back; the opening is cut in a straight line sloping down from 0.32 at its back to a
@@ -37,7 +41,8 @@ down the side, and asked for the legs to follow that look, then for the socks an
 - The leg's outlines depend on its reach as well as on the knee's bend, since the hem lies a fixed length up the shin.
   They are kept, 256 at most, for steps of 0.002 house widths of the bend and 0.008 of the reach, each drawn to the
   leg's exact reach, so the hem lies at most 0.0016 house widths from its place; a leg keeps its stripe for four steps of its place to
-  either side.
+  either side. The sock joins the leg to the shoe, both moving, so its outline and its rim's are made anew each frame:
+  four corners each, two shapes a leg.
 - `LegsTest` holds the hem's height, its width against the hip's, the sock narrower than the hem, under it and shaded
   across, and the stripe's place seen from the side and toe on. Its existing tests hold the new shoe as they held the
   old one: the toes on the floor as the heel comes up, the ankle inside the shoe, the gleam on it.
@@ -54,6 +59,8 @@ down the side, and asked for the legs to follow that look, then for the socks an
   show it on the night sky.
 - **A beige stripe, as in the picture.** Not taken: a silver-grey sits with the grey rims of the shoes and trousers and
   with the cool sky behind them.
+- **The sock as a tube down to the ankle, inside the shoe.** Tried first and rejected: the owner's sketch shows the sock
+  filling the opening down to the heel counter and the tongue.
 - **The sock as a gradient on the leg, as before, with a hard top.** Rejected: one shape cannot be wider above the hem
   than below it, so the trousers would not hang over the sock.
 - **A stripe on the near leg only.** Not taken: at the moonwalk's size which leg is nearer does not read, and two

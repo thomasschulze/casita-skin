@@ -51,9 +51,15 @@ final class Shoe {
     private static final float LIGHT_ALONG = 0.4f, LIGHT_UP = 0.14f;
     /** Where the leg meets the shoe, seen from the side and toe on: in its opening, so the sock comes out of it. */
     private static final float ANKLE_SIDE_X = -0.19f, ANKLE_Y = -0.215f;
+    /**
+     * Where the sock meets the shoe's opening, at its back and its front, seen from the side and toe on, x and y of each:
+     * a little inside the leather, so the shoe covers the sock's end. From the side the back lies at the heel counter
+     * and the front at the tongue, so the sock fills the opening; toe on they lie at either side of the opening.
+     */
+    private static final float[] SOCK_SIDE = {-0.4f, -0.29f, -0.03f, -0.225f}, SOCK_FRONT = {-0.115f, -0.265f, 0.115f, -0.265f};
+    private final float[] point = new float[2];
 
     private final Map<Integer, Form> forms = new KeptMap<>(96);
-    private final float[] ankle = new float[2];
 
     /** How high the ankle of a flat shoe is above the floor, in house widths. */
     static float ankleHeight() { return -ANKLE_Y * LENGTH; }
@@ -63,11 +69,29 @@ final class Shoe {
      * {@code facing}, -1 to 1, and is {@code size} of its length.
      */
     void ankle(Foot foot, float facing, float size, float[] into) {
+        inScene(ANKLE_SIDE_X, ANKLE_Y, 0, ANKLE_Y, foot, facing, size, into, 0);
+    }
+
+    /**
+     * Where the sock meets the opening of the shoe for {@code foot}, pointing {@code facing} and {@code size} of its
+     * length, in house widths in the scene: x and y of its back, then of its front, into {@code into}.
+     */
+    void sockEnds(Foot foot, float facing, float size, float[] into) {
+        inScene(SOCK_SIDE[0], SOCK_SIDE[1], SOCK_FRONT[0], SOCK_FRONT[1], foot, facing, size, into, 0);
+        inScene(SOCK_SIDE[2], SOCK_SIDE[3], SOCK_FRONT[2], SOCK_FRONT[3], foot, facing, size, into, 2);
+    }
+
+    /**
+     * Where the shoe's point {@code sideX}, {@code sideY} from the side and {@code frontX}, {@code frontY} toe on lies in
+     * the scene, in house widths, for {@code foot} pointing {@code facing} and {@code size} of its length: x and y into
+     * {@code into} from {@code at}.
+     */
+    private void inScene(float sideX, float sideY, float frontX, float frontY, Foot foot, float facing, float size, float[] into, int at) {
         float heel = Easing.clamp01(foot.heelLift()), tip = Easing.clamp01(foot.onTip()), turned = Math.abs(facing);
-        place(ANKLE_SIDE_X, ANKLE_Y, 0, ANKLE_Y, heel, tip, turned, rise(heel, tip, ankle), ankle);
+        place(sideX, sideY, frontX, frontY, heel, tip, turned, rise(heel, tip, point), point);
         float scale = LENGTH * size, give = 1 + foot.squash();
-        into[0] = foot.x() + ahead(facing) * ankle[0] * scale / give;
-        into[1] = CasitaGeometry.FLOOR_Y + ankle[1] * scale * give;
+        into[at] = foot.x() + ahead(facing) * point[0] * scale / give;
+        into[at + 1] = CasitaGeometry.FLOOR_Y + point[1] * scale * give;
     }
 
     /** Draws the shoe for {@code foot}, pointing {@code facing}, {@code size} of its length and {@code seen} visible, 0 to 1. */

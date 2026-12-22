@@ -11,7 +11,8 @@ import java.util.Map;
  * squashes and stretches with the house, down to a {@link Shoe} on the resting floor. Black trousers, shaded across,
  * reach from the hip to a hem the sock's length above the ankle, a little wider there than at the hip, with a pale
  * stripe down the outer seam: down the leg's middle seen from the side, toward its outer edge seen toe on. Below the
- * hem a white sock, a little narrower than the hem and shaded softly across, runs into the shoe. Trousers and sock stand on a thin grey rim, which
+ * hem a white sock, a little narrower than the hem and shaded softly across, widens down into the shoe's opening: its
+ * back runs down into the heel counter and its front forward to the tongue, so it fills the opening as a foot does. Trousers and sock stand on a thin grey rim, which
  * shows on the night sky as the shoes' does. Where the leg is longer than the way down, the knee bends out the way the
  * shoes point, curving the limb, and as far as they are turned to the side: seen toe on, the knee bends toward you and
  * the leg looks straight. The hem and the sock's ends lie square across the shin however the knee bends. As the legs
@@ -23,7 +24,7 @@ final class LegsRenderer {
      * How thick the trousers are at the hip and at the hem, how thick the sock is, and how far up the shin the hem lies
      * from the ankle, in house widths.
      */
-    static final float THIGH = 0.046f, HEM = 0.054f, ANKLE = 0.042f, SOCK_LENGTH = 0.08f;
+    static final float THIGH = 0.046f, HEM = 0.054f, ANKLE = 0.046f, SOCK_LENGTH = 0.08f;
     /** How far the grey rim shows round a leg on either side, in house widths. */
     private static final float RIM = 0.006f;
     /** How wide the stripe is, and how far out from the leg's middle it runs seen toe on, in house widths. */
@@ -53,7 +54,9 @@ final class LegsRenderer {
 
     private final Shoe shoe = new Shoe();
     private final Map<Integer, Leg> legs = new KeptMap<>(256);
-    private final float[] ankle = new float[2];
+    private final float[] ankle = new float[2], sockEnds = new float[4], sock = new float[8];
+    /** How far the sock's corners are rounded, in house widths: little, so its sides run straight into the shoe. */
+    private static final float[] SOCK_CUTS = {0.002f, 0.002f, 0.002f, 0.002f};
 
     /** Draws {@code legs} under the house's {@code body}, reaching up to their hips in it, in {@code light}. */
     void draw(Painter painter, Legs legs, BodyFrame body, PropLight light) {
@@ -98,24 +101,65 @@ final class LegsRenderer {
         float aside = seam * SEAM_OUT / SEAM_STEPS;
         double turn = Math.atan2(-dx, dy);
         float cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
-        painter.save();
-        painter.translate(hipX, hipY);
-        painter.rotate((float) Math.toDegrees(turn));
-        // Across the leg it keeps its thickness; along it, it reaches from the hip to the ankle.
-        painter.scale(1 / DRAWN, reach / DRAWN);
         // Lit on the side toward the light, as far as the light falls across the leg.
         float across = Math.round((light.towardX() * cos + light.towardY() * sin) * LIGHT_STEPS) / (float) LIGHT_STEPS;
+        // The sock reaches from under the hem down to the shoe's opening, which moves with the shoe; so it is drawn in the
+        // scene, its top on the leg and its bottom where the shoe says.
+        sock(leg, knee * KNEE_STEP, reach, hipX, hipY, cos, sin, foot, facing, size);
         // The rims come in after the black and leave before it, so a leg fades in and out black rather than grey.
         int rim = Colors.fade(CasitaStyle.SHOE_RIM, seen * seen);
-        painter.fillOutline(leg.sockRim, rim);
+        painter.fillOutline(Outline.roundedPolygon(Outline.inset(sock, -RIM), SOCK_CUTS), rim);
+        enterLeg(painter, hipX, hipY, turn, reach);
         painter.fillOutline(leg.trousersRim, rim);
-        shadeAcross(painter, leg.sock, ANKLE, light.lit(CasitaStyle.SOCK_COLOR), light.shade(CasitaStyle.SOCK_COLOR, SOCK_SHADE), across, seen);
+        painter.restore();
+        // The sock shaded across the leg, as the trousers are.
+        float sockX = (sock[0] + sock[2]) / 2, sockY = (sock[1] + sock[3]) / 2, half = ANKLE / 2;
+        int sockLit = light.lit(CasitaStyle.SOCK_COLOR), sockShade = light.shade(CasitaStyle.SOCK_COLOR, SOCK_SHADE);
+        painter.fillOutlineGradient(Outline.roundedPolygon(sock, SOCK_CUTS),
+                sockX + half * cos, sockY + half * sin, Colors.fade(Colors.mix(sockShade, sockLit, 0.5f + 0.5f * across), seen),
+                sockX - half * cos, sockY - half * sin, Colors.fade(Colors.mix(sockShade, sockLit, 0.5f - 0.5f * across), seen));
+        enterLeg(painter, hipX, hipY, turn, reach);
         shadeAcross(painter, leg.trousers, HEM, light.lit(CasitaStyle.TROUSERS_SHEEN), light.shade(CasitaStyle.TROUSERS), across, seen);
         // The stripe takes the light where it lies across the leg.
         float stripeLit = 0.5f + 0.5f * across * aside / (HEM / 2);
         painter.fillOutline(leg.stripe(seam, aside),
                 Colors.fade(Colors.mix(light.shade(CasitaStyle.TROUSER_STRIPE), light.lit(CasitaStyle.TROUSER_STRIPE), stripeLit), seen));
         painter.restore();
+    }
+
+    /** Moves {@code painter} into the leg's own frame, from its hip at {@code hipX}, {@code hipY}, turned {@code turn}, {@code reach} long. */
+    private static void enterLeg(Painter painter, float hipX, float hipY, double turn, float reach) {
+        painter.save();
+        painter.translate(hipX, hipY);
+        painter.rotate((float) Math.toDegrees(turn));
+        // Across the leg it keeps its thickness; along it, it reaches from the hip to the ankle.
+        painter.scale(1 / DRAWN, reach / DRAWN);
+    }
+
+    /**
+     * The sock's corners in the scene into {@link #sock}, clockwise or not: its two top corners on {@code leg}, under the
+     * hem, its knee {@code knee} out and {@code reach} long from its hip at {@code hipX}, {@code hipY}, turned by
+     * {@code cos}, {@code sin}; then the ends the shoe on {@code foot} gives it, each below the top corner on its side.
+     */
+    private void sock(Leg leg, float knee, float reach, float hipX, float hipY, float cos, float sin, Foot foot, float facing, float size) {
+        float t = leg.sockTop, middleX = 4 * knee * t * (1 - t), middleY = t * reach;
+        float alongX = 4 * knee * (1 - 2 * t), length = (float) Math.hypot(alongX, reach);
+        float acrossX = reach / length, acrossY = -alongX / length, half = ANKLE / 2;
+        for (int corner = 0; corner < 2; corner++) {
+            float x = middleX + (corner == 0 ? half : -half) * acrossX, y = middleY + (corner == 0 ? half : -half) * acrossY;
+            sock[2 * corner] = hipX + x * cos - y * sin;
+            sock[2 * corner + 1] = hipY + x * sin + y * cos;
+        }
+        shoe.sockEnds(foot, facing, size, sockEnds);
+        // The outline runs from the first top corner to the second, then to the end under the second and back up from the
+        // end under the first: each end goes under the top corner nearer to it, so the sides do not cross.
+        boolean backUnderSecond = Math.hypot(sock[2] - sockEnds[0], sock[3] - sockEnds[1]) + Math.hypot(sock[0] - sockEnds[2], sock[1] - sockEnds[3])
+                <= Math.hypot(sock[0] - sockEnds[0], sock[1] - sockEnds[1]) + Math.hypot(sock[2] - sockEnds[2], sock[3] - sockEnds[3]);
+        int underSecond = backUnderSecond ? 0 : 2, underFirst = 2 - underSecond;
+        sock[4] = sockEnds[underSecond];
+        sock[5] = sockEnds[underSecond + 1];
+        sock[6] = sockEnds[underFirst];
+        sock[7] = sockEnds[underFirst + 1];
     }
 
     /**
@@ -131,7 +175,9 @@ final class LegsRenderer {
     /** The outlines of one leg, its knee {@code knee} house widths out and {@code reach} house widths from hip to ankle. */
     private static final class Leg {
         private final float knee, reach, hem;
-        final Outline trousers, trousersRim, sock, sockRim;
+        /** Where the sock's top lies, under the trousers, of the way from the hip to the ankle. */
+        final float sockTop;
+        final Outline trousers, trousersRim;
         /** The stripe for each step of its place, from the far left to the far right, made as the leg first needs it. */
         private final Outline[] stripes = new Outline[2 * SEAM_STEPS + 1];
 
@@ -139,12 +185,10 @@ final class LegsRenderer {
             this.knee = knee;
             this.reach = reach;
             hem = alongFromAnkle(knee, reach, SOCK_LENGTH);
-            float sockTop = alongFromAnkle(knee, reach, SOCK_LENGTH + SOCK_UNDER);
+            sockTop = alongFromAnkle(knee, reach, SOCK_LENGTH + SOCK_UNDER);
             float rimBelow = alongFromAnkle(knee, reach, SOCK_LENGTH - RIM);
             trousers = band(knee, reach, 0, hem, THIGH / 2, HEM / 2, 0);
             trousersRim = band(knee, reach, 0, rimBelow, THIGH / 2 + RIM, HEM / 2 + RIM, 0);
-            sock = band(knee, reach, sockTop, 1, ANKLE / 2, ANKLE / 2, 0);
-            sockRim = band(knee, reach, sockTop, 1, ANKLE / 2 + RIM, ANKLE / 2 + RIM, 0);
         }
 
         /** The stripe from the hip to the hem, {@code seam} steps out, {@code aside} house widths from the leg's middle. */

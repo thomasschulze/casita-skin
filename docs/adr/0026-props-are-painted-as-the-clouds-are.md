@@ -68,8 +68,8 @@ rims. It takes the steam out of ADR 0025's inked accents and adds the hearts to 
   also took the ink off the hearts, the "z" and the thought bubbles.
 - `SkateboardTest` holds the board's squash and that its wheels still show turning, `LegsTest` the shoes' squash,
   `IdeaTest` the bulb's halo, the round bubble and the uninked steam, and `CasitaRendererTest` the inked hearts.
-- ADR 0028 later gave the trousers a hem 0.08 up the shin, widening to 0.054, over a sock of its own 0.042 wide and
-  softly shaded, with a silver stripe down the outer seam, and reshaped the loafers: 0.2 long, tall at the heel and
+- ADR 0028 later gave the trousers a hem 0.08 up the shin, widening to 0.054, over a sock of its own, softly shaded, that
+  widens down to fill the shoe's opening, with a silver stripe down the outer seam, and reshaped the loafers: 0.2 long, tall at the heel and
   low at a blunt toe, the opening sloping down to a small tongue, with a black sole and heel and a brighter gleam.
 
 ## Considered options
