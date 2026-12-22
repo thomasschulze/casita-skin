@@ -72,7 +72,7 @@ public final class VoiceLightTest {
         assert evening > 30 && evening < 50 && Colors.luminance(sunset.sheen().color()) > 0.75f : "a light honey gold: " + Integer.toHexString(sunset.sheen().color());
         assert morning < evening : "rosier in the morning: " + Integer.toHexString(sunrise.sheen().color());
         float saturation = SkyGradientTest.saturation(sunset.sheen().color());
-        assert saturation <= 0.47f : "a pale gold, not a saturated honey: " + saturation;
+        assert saturation <= 0.42f : "a pale gold, not a saturated honey: " + saturation;
     }
 
     /** A tenth of a degree changes the sheen by at most 3 % of its full strength, and its color by at most 3 steps. */

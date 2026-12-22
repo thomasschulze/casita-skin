@@ -30,7 +30,7 @@ final class Shading {
      */
     private static final float SHEEN_REACH = 0.6f;
     /** How much of a full sheen lies over a cool color at the far point toward the light. */
-    private static final float SHEEN_OPACITY = 0.85f;
+    private static final float SHEEN_OPACITY = 0.8f;
     /** The pale rose the sheen's color turns to where it is faint, at its reach and while it comes and goes. */
     private static final int SHEEN_EDGE = 0xFFFFB4BA;
     /** How much of the sheen a color without any blue or green takes: a red, an orange, a yellow, a grey. */
