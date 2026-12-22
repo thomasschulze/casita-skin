@@ -6,7 +6,7 @@ backgrounds, weather animations, sun, moon or redraw them completely" by the pub
 motion that the big animation studios teach (`docs/research/shading-and-lighting.md`, `docs/animation.md`). The house
 itself was to stay as it is.
 
-The sky is now painted by the house's own rules, in `render/`, through the `Painter` alone:
+The sky is painted by the house's own rules, in `render/`, through the `Painter` alone:
 
 - **Color script.** `SkyGradient` blends five stops (at 0, 34, 62, 84 and 100 % of the height) whose hue turns with the
   sun's elevation, from `SkyPalette`'s colors at −18, −12, −6, 0, 6, 9, 12, 30 and 50 degrees. The overcast and storm
@@ -21,11 +21,11 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
   1500, 1000 and 700 s.
 - **Glow, not outline.** The sun and the moon bloom from a small core into a wide halo with no rim. Behind dense clouds
   the sun is only a soft warm glow, never a disc or crescent.
-- **The moon is cream** (`#F6EBC6` at its limb, shading to `#D8BE8C`), as the user asked. Its moonlight on the house and
-  clouds stays cool. As weather dims it, its dark part sinks first: earthshine fades by the square of the starlight, the
-  crescent by its square root. So a faint moon stays a cream crescent and never turns into a beige disc.
-  Since ADR 0013 the moon shows its real phase, and a full moon fades less, so it stays cream too.
-- **No ground.** The house floats, as before. A far bank of clouds 10 % of the height, about 13 % in a storm, lies along
+- **The moon is cream**, `#F6EBC6` at its limb, as the user asked; its phase, its shading and how its lit side fades
+  are ADR 0013's. Its moonlight on the house and clouds stays cool. As weather dims it, its dark part sinks first:
+  earthshine fades by the square of the starlight, faster than the lit side, so a faint moon stays cream and never
+  turns into a beige disc.
+- **No ground.** The house floats. A far bank of clouds 10 % of the height, about 13 % in a storm, lies along
   the horizon behind it. It is sky, not a hill.
 - **Overcast is a ceiling.** It is a deck 17 to 20 % of the screen's shorter side deep, with three rows of billows, plus
   fewer, larger, lower clouds before it. On a portrait screen the deck's depth is measured on the shorter side plus 80 %
@@ -39,22 +39,22 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
 
 - Each rule has a test (`docs/animation.md`, *The sky behind it*). `SkyBudgetTest` holds the 420 calls
   over many moments on twelve screens, as the worst frame, a stormy night's with lightning and a shooting star, depends
-  on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. It makes 408 calls (410 since ADR 0013), and no frame covers more than 4 screens. Two things
+  on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. The worst frame, with a full moon and its maria, makes 410 calls and covers 3.4 screens; the test allows 5. Two things
   keep it there: patches of fine rain, snow and hail that lie wholly off the screen are not drawn, and a cloud saves the
   canvas once for all its billows.
 - `OvercastTest.noEmptyBandAboveTheRoof` measures cloud cover in the band between the ceiling and the roof on 800x1280,
   1080x1920 and 600x1024 over 20 minutes. It must average at least 30 %, which is what a landscape cloudy sky has there,
-  and reach at least 20 % in every row. The result is 35 to 56 %, where bare rows stood before. A landscape frame is
-  unchanged.
+  and reach at least 20 % in every row. The result is 35 to 56 %. A landscape screen draws no extra
+  clouds there.
 - `CloudBankTest.neverOlive` holds every weather's low sky and far clouds at sunset and dusk away from olive hues
   (between 45° and 170°) unless they are near grey or pale.
 - The sky's colors follow the sun in steps of a twentieth of a degree, as the voice skin's light does (ADR 0010).
   `SteppedSky` keeps the `WeatherLook`, the `SkyGradient` and the `CloudLight` while the step, the sun's course and
   noon, the weather, the layout and the flash's step stay, so they are made about every 12 seconds rather than every
-  frame. The sun's disc and its glow on the horizon still follow the exact sun, since a disc moving in steps would jump
+  frame. The sun's disc and its glow on the horizon follow the exact sun, since a disc moving in steps would jump
   about 2 px near the horizon.
 - On a portrait screen the deck's path is stretched up to about twice as tall. The hardware renderer of Android 7
-  rasterizes paths into textures, so its edge may soften there. It has since been tested on a device.
+  rasterizes paths into textures, so its edge may soften there. It has been tested on a device.
 - The preview draws a sheet of every weather in landscape at sunset and dusk, and in portrait by day, at sunset and at
   night (`screensaver-weather-hours.png`).
 
@@ -66,7 +66,7 @@ The sky is now painted by the house's own rules, in `render/`, through the `Pain
   radial blends that fall off smoothly instead.
 - **A hill or ground under the house.** Drawn once and removed on purpose: the house floats. The far cloud bank gives
   the horizon its weight.
-- **A silver moon with a cool halo.** Drawn in the first pass. The user preferred the cream moon of before.
+- **A silver moon with a cool halo.** Drawn in the first pass. The user preferred a cream moon.
 - **A veil of fog before the house's feet.** It left a pale strip with a hard edge across the body, so it was taken out.
   The banks behind the house carry the fog.
 - **For the portrait band: hanging the clouds from the deeper deck.** That reopened the gap below it. Lowering only the

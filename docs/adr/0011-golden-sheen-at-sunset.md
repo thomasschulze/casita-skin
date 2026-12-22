@@ -38,21 +38,20 @@ such a control: laid over the color on the lit side, while the rest of the house
 
 ## Consequences
 
-- From 15° up and by night the voice skin and the screensaver are pixel-identical to before; below 15° the house
-  shows its own color under a gold top right in both. `VoiceLightTest`, `SkyLightTest`, `ShadingTest` and
+- From 15° up and by night there is no sheen, and the house is lit as ADR 0008 and 0010 have it; below 15° it shows
+  its own color under a gold top right in the voice skin and the screensaver alike. `VoiceLightTest`, `SkyLightTest`, `ShadingTest` and
   `LightTintTest` hold the hours, the direction, the weather, the fade without a step, the share each color takes and
   that a cool color keeps its own: the sheen shows strongly (more than 90 steps from the plain shading, its channels'
-  differences added up) on at most 33 % of the house (on the default blue 28 %, a navy 32 %; 35 % to 39 % before it
-  was softened), and at least 45 % of it stays within 30 steps of its own color. Where the gold rises out of the blue,
-  the outer half of the sheen, its color changes by at most 8.4 steps for each 1 % of the way (8.5 before), and the
-  sunset sheen's color is paler: its strongest channel stands at most 47 % above its weakest (56 % before).
-- No fill more: the body's blend runs through 14 colors instead of 2 while the sheen shows. The stops keep their
+  differences added up) on at most 33 % of the house (on the default blue 28 %, a navy 32 %), and at least 45 % of it stays within 30 steps of its own color. Where the gold rises out of the blue,
+  the outer half of the sheen, its color changes by at most 8.4 steps for each 1 % of the way, and the sunset sheen's
+  color is pale: its weakest channel is at least 53 % of its strongest.
+- No fill of its own: while the sheen shows, the body's one blend runs through 14 colors, not 2. The stops keep their
   places, so a sheen that comes and goes, or a sun that moves every frame, changes only colors, and the painter's kept
-  blend is found again as long as they round alike. `Painter` gains a blend of several colors on an outline, which
+  blend is found again as long as they round alike. `Painter` has a blend of several colors on an outline, which
   every painter implements.
 - A red, orange or yellow house is at most a touch brighter at its top right; the sleeping grey takes a faint warmth.
-- Without the sheen, under dense clouds, the tint is as before, so a blue house under an overcast sunset leans teal as
-  it did; the light there is grey enough that it hardly shows.
+- Without the sheen, under dense clouds, the tint is ADR 0008's in full, so a blue house under an overcast sunset
+  leans teal; the light there is grey enough that it hardly shows.
 - On a portrait screen the light turns from a sun far below to the moon top right through about 150°, up to 6° in a
   tenth of a degree of the sun, about half a minute.
 
@@ -72,7 +71,7 @@ Each was drawn on the default blue, then a navy, a green, a violet, a red, a yel
   and goes.
 - **Without holding the tint back.** Rejected: the gold lies over the teal and stays greenish.
 - **Strengths and reaches 75 % over 50 %, 90 % over 55 %, 90 % over 62 %, 100 % over 62 %.** The first is muddy
-  khaki at 6°, the last turns the roof orange; 90 % over 55 % chosen first, along a smoothstep. The user then found its
+  khaki at 6°, the last turns the roof orange; 90 % over 55 % along a smoothstep was built first. The user found its
   edge too hard and the gold too much ("soften the sheen's edge and turn it down a little"): it covered nearly half the
   house and, in the screensaver, turned from blue to gold over a narrow band.
 - **Softening it: less of it over a longer fall-off.** Tried over the default blue, a navy, a green and a violet, at

@@ -1,7 +1,7 @@
 # The loops of a house at rest never repeat exactly
 
 A house at rest breathes and sways on sines, which come back the same every few seconds. Nothing alive does that, and a
-kiosk shows them for hours. A breath or a sway is a `Loop` now: smooth noise shifts each round in time by up to 14 % of
+kiosk shows them for hours. A breath or a sway is a `Loop`: smooth noise shifts each round in time by up to 14 % of
 it, and makes it up to 20 % shallower. The noise is read off the clock like the wave itself, one number for each round
 with a smooth way between them, so a loop keeps no state (ADR 0001) and the same moment gives the same pose.
 
@@ -14,7 +14,7 @@ The breaths and sways of the idle, listening, thinking, speaking, sleeping and d
   within the 12 to 20 a minute of people at rest.
 - Noise only ever takes from the depth, so the reach each gesture states and the checks of the figure's room still hold.
 - A gesture reads its loop once a frame, so the lean, the bend and the slide that share one stay in step.
-- The loops jump once when the clock comes round after 18.6 hours, as before.
+- The loops jump once when the clock comes round after 18.6 hours.
 
 ## Considered options
 

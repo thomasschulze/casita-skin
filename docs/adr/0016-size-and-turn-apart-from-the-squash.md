@@ -5,22 +5,24 @@ house smaller, or turned it about its upright axis, multiplied that into the sam
 purpose, and `ActAreaTest` had to list five acts as exceptions, among them the board tricks, whose landings squash
 hardest and were hardly checked.
 
-`Pose` now has three separate things: the squash (`scaleX`, `scaleY`), the `size`, wide and high alike, and the
+`Pose` has three separate things: the squash (`scaleX`, `scaleY`), the `size`, wide and high alike, and the
 `turnWidth`, 1 facing you, near 0 edge-on and −1 showing the mirror side. `drawnScaleX` and `drawnScaleY` multiply them
-together for whoever draws or measures the house: `BodyFrame`, `HouseShape`, the roof's dip and the feet under its hips.
+together for whoever draws or measures the whole house: `BodyFrame`, the body trail, the legs and feet under its hips,
+the thought bubbles, the board's shadow and the disguise. `HouseShape` takes only the squash, the bend, the dip and
+which side faces you, as the outline's shape does not depend on its size.
 
 ## Consequences
 
 - `ActAreaTest` runs every act and has no exceptions. A second check there keeps every act's size at or below 1.
 - `Pose.squash()`, and with it the walls' bow (ADR 0007), sees only a real squash, not a spin's narrow width.
-- The somersault, the board tricks and the moonwalk set `size`; both spins set `turnWidth`. The house still swells with a
-  loud voice while listening, now as `size`.
-- The dance party's spin stretched 4 % taller at its height without getting slimmer. It keeps its area now.
-- The somersault's shrink now follows its turn rather than the clock: upright the house is its own size, and from 45° on
+- The somersault, the board tricks and the moonwalk set `size`; both spins, the dance party's and the moonwalk's, set
+  `turnWidth`. The house swells with a loud voice while listening, as `size`.
+- The dance party's spin stretches 4 % taller at its height through `squashOrStretch`, so it grows slimmer as well.
+- The somersault's shrink follows its turn, not the clock: upright the house is its own size, and from 45° on
   it is 16 % smaller. On the diagonal its corners reach farthest.
 - An act multiplies onto the size and turn it finds, as it adds to the lean it finds.
-- The breath and the speaking bounce, in the gestures, and the nod still scale width and height by themselves, by up to
-  5 %. They are not acts, so `ActAreaTest` does not see them.
+- The breath and the speaking bounce, in the gestures, and the nod scale width and height by themselves, by up to
+  4 %. They are not acts, so `ActAreaTest` does not see them.
 
 ## Considered options
 

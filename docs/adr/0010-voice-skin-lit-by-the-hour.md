@@ -4,13 +4,14 @@ The soft light has followed the sun in the screensaver from the start, while the
 top right at any hour. So Casita came up as bright for a question at midnight as at noon, in a room that had long gone
 dark, and a sunset outside the window left no trace on it.
 
-Now the voice skin's light, full screen and docked, follows the same sun as the screensaver's sky
+The voice skin's light, full screen and docked, follows the same sun as the screensaver's sky
 (`Surroundings.sun()`: the sun entity, else the weather, else the clock):
 
 - **One rule for the voice skin and the screensaver.** `HourLight` gives the light's color, its strength and the
   scene's brightness by the sun's elevation. `SkyLight` lays the screensaver's weather, lightning and direction over
   it, `VoiceLight` what the voice skin has of its own.
-- **The day is unchanged.** From 15° up the light is `HouseLight.TOP_RIGHT`, the light of 3.7.0, to the pixel. Below,
+- **The clear day.** From 15° up the light is `HouseLight.TOP_RIGHT`, a warm white from the top right with the cool
+  fill of ADR 0008. Below,
   the strength keeps to that light's share of the screensaver's, 0.5 to 0.55, and the fill blends from its cool blue to
   the clear sky's top by the sun's dayness, from 6° down to −12°.
 - **The twilight glows more than in the screensaver.** The voice skin shows no sky, so the house alone has to tell the
@@ -26,27 +27,26 @@ Now the voice skin's light, full screen and docked, follows the same sun as the 
 
 ## Consequences
 
-- With the repainted sky and the sheen of ADR 0011 the default blue shows as `#19BBDF` by day, `#15A3D2` at sunset
+- With the sheen of ADR 0011 the default blue shows as `#19BBDF` by day, `#15A3D2` at sunset
   (under a sheen from `#DEC595` at the top right), `#1288B0` at −6° and `#1185BA` by night; a red `#F14F33`,
-  `#F84023`, `#CC3526`, `#A5392C` and a yellow `#FDC32C`, `#FF9F1E`, `#D68321`, `#AB8F26`. With the sky of 3.7.0
-  the blue showed `#19999D` at sunset and `#1687A5` at −6°. `VoiceLightTest` holds that day, sunset, dusk and night each differ on a blue, a red and a
+  `#F84023`, `#CC3526`, `#A5392C` and a yellow `#FDC32C`, `#FF9F1E`, `#D68321`, `#AB8F26`. `VoiceLightTest` holds that day, sunset, dusk and night each differ on a blue, a red and a
   yellow house, that each stays the color it is, and that no tenth of a degree shows as a step.
-- The caps of ADR 0008 hold as before. The 72 % floor on the brightness takes over between about −6° (the default
+- The caps of ADR 0008 hold. The 72 % floor on the brightness takes over between about −6° (the default
   blue) and −8° (a red), so from there to the night only the hue and the shading still change. A tint cannot make a
-  blue house orange: it went teal at sunset, until ADR 0011 gave it a golden sheen and held the tint back under it.
+  blue house orange; the golden sheen of ADR 0011 gives it the sunset's warmth instead.
 - The colors come from `SkyGradient`, so a repainted sky changes the voice skin's light below 15° with it. The
-  painted sky of ADR 0012 is pale yellow at its very bottom, which turned the default blue sea green at sunset; since
-  then the low sky's color is taken 92 % of the way down, between that gold and the band over it (`HourLight.lowSky`), which
-  gives the orange, ember and rose lights of before.
-- The plugin's sun entity now matters to users who never start the screensaver; README and manifest say so. It was
-  read before too, so nothing new is asked of Home Assistant.
+  painted sky of ADR 0012 is pale yellow at its very bottom, which would turn the default blue sea green at sunset, so
+  the low sky's color is taken 92 % of the way down, between that gold and the band over it (`HourLight.lowSky`): an
+  orange, ember or rose light.
+- The plugin's sun entity matters to users who never start the screensaver; the manifest and `docs/settings.md` say
+  so. The screensaver reads it too, so nothing more is asked of Home Assistant.
 - `VoiceHouse` keeps the last light and makes a new one only when the sun has moved a twentieth of a degree, about every
   12 seconds, so drawing a frame makes no new light. The frame budget asks for that, and the sky it reads may grow.
 - The picker's thumbnail and the README's voice turn show a clear day.
 
 ## Considered options
 
-- **The screensaver's light as it is, without the extra glow.** Rejected: night and sunset showed, but at −6° the light
+- **The screensaver's light, without the extra glow.** Rejected: night and sunset showed, but at −6° the light
   was nearly neutral, so dusk was only a darker day.
 - **A stronger glow, 70 % of the rest of the way.** Rejected: red and yellow looked richer still, but the default blue
   turned a dull sea green.

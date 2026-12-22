@@ -5,20 +5,19 @@ was sunny or snowed. `MoodOverlay` laid the mood over every frame: the face over
 tears over the pauses, a frown even over its sleep. Such weather lasts for hours, so the same face did too, and a mood
 that is always there says nothing. The user asked for Casita to be happy or sad only sometimes, shown like the other acts.
 
-Two acts now show the moods: `HappyAct` (6.5 s) and `SadAct` (7 s), with the look the moods had. Each has its own switch,
+Two acts show the moods: `HappyAct` (6.5 s) and `SadAct` (7 s), with the look the moods had. Each has its own switch,
 on by default. An act names its `Mood`, and `ShowSchedule` picks it only while the weather brings that mood
 (`Act.suits`), next to the conditions for the night sky and for music.
 
-What stays laid over everything is what answers a moment in the sky: `WeatherOverlay` makes the house flinch at each flash
+What is laid over everything is what answers a moment in the sky: `WeatherOverlay` makes the house flinch at each flash
 of lightning, in pauses and acts alike, and asleep only stir.
 
 ## Consequences
 
 - In every weather but a storm, a pausing or sleeping Casita has exactly the pose it has without weather;
   `WeatherOverlayTest.onlyAStormTouchesAPause` holds that. The soft light on it still follows the sky.
-- In a storm Casita flinches out of its normal smile, so its eyes look wider at the flash than when they started from the
-  sad ones.
-- With every act on, 14 can come up by day, so with the default pause a mood comes roughly every 5 minutes. A user who
+- In a storm Casita flinches out of its normal smile, not out of a sad face.
+- With every act on, 17 can come up by day, so with the default pause a mood comes roughly every 6 minutes. A user who
   wants it more often switches other acts off.
 - Without a weather entity neither act ever plays, though both switches are on. Their descriptions say so. If they are the
   only acts on, Casita only pauses until the weather fits.
@@ -29,7 +28,7 @@ of lightning, in pauses and acts alike, and asleep only stir.
   stops in the middle of the act therefore never makes the eyes jump.
 - Both acts fade over their last 1.2 s, the time the house takes to doze off, so a night rest that begins during one looks
   right.
-- Tears no longer come at irregular moments, so the salt for them is gone.
+- Tears come only with the sad act, so `Salt` holds none for them.
 - `ActStage` plays an act in the first weather it suits, so the tests and the preview show both.
 - The user has tested it on a device.
 

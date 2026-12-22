@@ -1,17 +1,17 @@
 # The body trails its motion on two springs
 
-Until now only the tip of the roof lagged behind a fast lean, bend or slide, sideways, by up to 0.03 house widths, while
-the body moved as one stiff piece. In a drawn character the whole body trails, and on the way back its halves are out of
-step, so it passes through an S ([research/bending-body.md](../research/bending-body.md), item 2). `BodyTrail` now reads
+A body that moves as one stiff piece, with at most the tip of its roof lagging behind a fast lean, bend or slide, reads
+as wood. In a drawn character the whole body trails, and on the way back its halves are out of step, so it passes
+through an S ([research/bending-body.md](../research/bending-body.md), item 2). `BodyTrail` reads
 the finished pose, measures how fast the roof's tip moves across the body, and pulls two springs back against that: one of
 40 rad/s for the upper half and one of 20 rad/s for the lower half, both damped 0.6. Their sum adds to `Pose.bend`, their
-difference to `Pose.counterBend`. It goes on last, in the voice skin and in the screensaver. The tip's
-own sideways lag is gone; its dip on a hard stop stays, and `RoofDrag`, which did both, is `RoofDip` now.
+difference to `Pose.counterBend`. It goes on last, in the voice skin and in the screensaver. The roof's
+tip has no sideways lag of its own; only its dip on a hard stop, `RoofDip`, goes on with the trail.
 
 ## Consequences
 
 - `BodyTrail.LOOSENESS` is the one number that says how loose Casita is. At 0.5 each fast motion bends the body by up to about 4°
-  back against it, and the tip travels about as far as it did when only the tip lagged.
+  back against it, and the tip travels up to about 0.03 house widths.
 - Only what moves the tip faster than 0.5 house widths a second is felt. The breath, the sways, the lean after a far look,
   the nod and the bop to music are slower, so they leave the body exactly as they set it.
 - After the motion ends the body swings past its pose once, a little, and is exactly in it within 0.4 s.
@@ -20,9 +20,8 @@ own sideways lag is gone; its dip on a hard stop stays, and `RoofDrag`, which di
 - A body turning faster than 200° a second tumbles rather than leans: the trail fades and is gone at 300°, so the
   somersault does not curl up.
 - The springs are solved exactly (`Spring`), so the trail does not depend on the frame rate.
-- The outline changes no more often in any act than before, but in the dance: 45 times a second instead of 44. ADR 0021
-  has since raised that.
-- With Gestures off nothing trails, and when they come back it starts at rest.
+- In the voice skin, with Gestures off nothing trails, and when they come back it starts at rest. The screensaver has
+  no such switch and always trails.
 
 ## Considered options
 

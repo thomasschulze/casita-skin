@@ -9,7 +9,7 @@ that eye's openness alone: up on an open eye, about level half way, fanned out b
 
 ## Consequences
 
-- With no lashes grown not one painter call changes, so the voice skin and every other act look as before.
+- With no lashes grown they make no painter call, so the voice skin and every other act draw no trace of them.
 - The lashes glide through the change from oval to line, and a wink takes only its own eye's lashes down. They sit where
   the eye sits, so they ride the bend with it.
 - They are 12 % of the eye's height thick, three times as thick as those in the films that inspired them
