@@ -22,8 +22,10 @@ final class CloudLobe {
     private final Outline outline;
     /** Where its middle lies in the cloud and half its width, in units. */
     final float middle, half;
-    /** Its height, and the crown's middle, seen from the lobe's, and its radius, in units. */
-    private final float height, crownX, crownY, crown;
+    /** Its height, in units. */
+    final float height;
+    /** The crown's middle, seen from the lobe's, and its radius, in units. */
+    private final float crownX, crownY, crown;
 
     /** @param puffs x, y (up is negative, the base at 0) and radius of every puff, in units; the crown first; they overlap in one piece */
     CloudLobe(float... puffs) {

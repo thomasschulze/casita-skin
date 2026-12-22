@@ -47,10 +47,12 @@ public final class CasitaStyle {
     /** The shoe's leather where the light falls on it. */
     static final int SHOE_LEATHER = 0xFF3B414D;
     /**
-     * The comic accents, the z's of a sleeping house, the thought bubbles and the steam: white inked in black, which show
-     * on any sky and backdrop.
+     * The comic accents, the z's of a sleeping house and the thought bubbles: white inked in black, which show on any sky
+     * and backdrop.
      */
     static final int COMIC_FILL = 0xFFF7F8FB, COMIC_INK = 0xFF14161B;
+    /** The steam: white, painted nearly white in any light. */
+    static final int STEAM_COLOR = 0xFFF7F8FB;
     /** The music notes: black, with a thin grey rim as the shoes have, so they show on the night sky too. */
     public static final int NOTE_COLOR = SHOE_COLOR, NOTE_RIM = SHOE_RIM;
     /** The trousers: black cloth, and its dull sheen where the light falls on it. */

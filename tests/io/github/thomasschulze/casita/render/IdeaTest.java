@@ -40,7 +40,7 @@ public final class IdeaTest {
         noSkyShowsBetweenTheBubbleAndTheGlass();
         theGlassSwellsUnderTheBubble();
         theBubblesAreInkedInAnyLight();
-        theSteamIsInkedInAnyLight();
+        theSteamIsPaintedAsTheClouds();
         theInkFadesBeforeTheWhite();
         System.out.println("IdeaTest passed");
     }
@@ -72,14 +72,16 @@ public final class IdeaTest {
     private static void drawIdea(Painter painter, float seconds) {
         Pose pose = poseAt(Math.round(1000 * seconds));
         BodyFrame frame = frame(pose);
-        new SteamPlume().draw(painter, pose.steam(), frame);
+        new SteamPlume().draw(painter, pose.steam(), frame, LIGHT);
         new IdeaBulb().draw(painter, pose.bulb(), frame, LIGHT);
         new ThoughtBubbles().draw(painter, pose, frame);
     }
 
-    private static PlacedFills steam(float cycle) {
+    private static PlacedFills steam(float cycle) { return steam(cycle, LIGHT); }
+
+    private static PlacedFills steam(float cycle, PropLight light) {
         PlacedFills fills = new PlacedFills();
-        new SteamPlume().draw(fills, Accent.of(1, cycle), frame(Pose.NEUTRAL));
+        new SteamPlume().draw(fills, Accent.of(1, cycle), frame(Pose.NEUTRAL), light);
         assert fills.depth == 0 : "every save is restored";
         return fills;
     }
@@ -93,7 +95,7 @@ public final class IdeaTest {
             PlacedFills now = steam(step / 420f);
             double strength = strength(now);
             assert Math.abs(strength - before) < 0.7 : "no puff pops in or out, at " + step + ": " + before + " to " + strength;
-            assert now.fills.size() <= 4 : "two bursts at once at most, each a white puff in its ink: " + now.fills.size();
+            assert now.fills.size() <= 4 : "two bursts at once at most, each a billow and its gleam: " + now.fills.size();
             before = strength;
             most = Math.max(most, strength);
         }
@@ -110,8 +112,8 @@ public final class IdeaTest {
         assert widest(old) > 1.2f * widest(young) : "and swells: " + widest(young) + " to " + widest(old);
         PlacedFills whole = new PlacedFills();
         new CasitaRenderer().draw(whole, Pose.NEUTRAL.toBuilder().steam(1, 0.4f).build(), STYLE, 0, 0, 1);
-        PlacedFills.Fill first = whole.fills.get(0);
-        assert first.kind == PlacedFills.Kind.OUTLINE && first.isIn(CasitaStyle.COMIC_INK) : "the house stands before it: " + first;
+        int house = whole.fills.indexOf(whole.fills.stream().filter(f -> f.isIn(CasitaRendererTest.BODY)).findFirst().get());
+        assert whole.fills.get(0).kind == PlacedFills.Kind.SHADED && house > 0 : "the house stands before it: " + whole.fills;
     }
 
     private static float widest(PlacedFills fills) { return (float) fills.fills.stream().mapToDouble(PlacedFills.Fill::width).max().getAsDouble(); }
@@ -318,18 +320,30 @@ public final class IdeaTest {
         }
     }
 
-    /** A burst of steam is a white puff with a scalloped edge on its black ink, whatever the light. */
-    static void theSteamIsInkedInAnyLight() {
-        PlacedFills burst = steam(1.2f / Idea.STEAM_PRESSES);
-        assert burst.fills.size() == 2 : "one puff: " + burst.fills;
-        PlacedFills.Fill ink = burst.fills.get(0), puff = burst.fills.get(1);
-        assert ink.isIn(CasitaStyle.COMIC_INK) && puff.isIn(CasitaStyle.COMIC_FILL) : "white on black ink: " + burst.fills;
-        assert ink.width() > puff.width() && !puff.isRound() : "inked all round, with a scalloped edge: " + burst.fills;
+    /**
+     * A burst of steam is a small cloud billow, painted as the sky's clouds are: one blend lit toward the light, a gleam
+     * inside it and no ink. It is nearly white in any light, but takes the light's tint.
+     */
+    static void theSteamIsPaintedAsTheClouds() {
+        float cycle = 1.2f / Idea.STEAM_PRESSES;
+        int byDay = 0;
+        for (int side = -1; side <= 1; side += 2) {
+            PlacedFills burst = steam(cycle, PropLight.of(STYLE.withSoftLight(true), HouseLight.toward(side, -1, 0xFFFFFFFF, 1, 1, 0xFF9DB4E0)));
+            assert burst.fills.size() == 2 : "a billow and its gleam: " + burst.fills;
+            PlacedFills.Fill billow = burst.only(PlacedFills.Kind.SHADED), gleam = burst.only(PlacedFills.Kind.GLOW);
+            assert !billow.isRound() && billow.covers(gleam.x(), gleam.y()) : "a billow, its gleam on it: " + burst.fills;
+            assert (billow.startX - billow.endX) * side > 0 && billow.startY < billow.endY : "lit toward the light from " + side + ": " + billow;
+            assert burst.fills.stream().noneMatch(f -> f.isIn(CasitaStyle.COMIC_INK)) : "no ink: " + burst.fills;
+            assert Colors.luminance(billow.from) > 0.9f && Colors.luminance(billow.to) < Colors.luminance(billow.from) : "nearly white, a little shaded: " + billow;
+            byDay = billow.from;
+        }
+        PlacedFills.Fill moonlit = steam(cycle, PropLight.of(STYLE.withSoftLight(true), LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE))).only(PlacedFills.Kind.SHADED);
+        assert Colors.luminance(moonlit.from) > 0.8f && moonlit.from != byDay : "nearly white by moonlight too, in its tint: " + moonlit;
     }
 
     /**
-     * As the large bubble clears into the bulb's glass, and as a burst of steam dissolves, the ink fades faster than the
-     * white, so they go pale rather than grey over the glass and the sky.
+     * As the large bubble clears into the bulb's glass, the ink fades faster than the white, so it goes pale rather than
+     * grey over the glass.
      */
     static void theInkFadesBeforeTheWhite() {
         boolean cleared = false;
@@ -349,8 +363,5 @@ public final class IdeaTest {
             }
         }
         assert cleared : "the large bubble clears before the idea";
-        PlacedFills dissolving = steam(1.5f / Idea.STEAM_PRESSES);
-        PlacedFills.Fill ink = dissolving.fills.get(0), puff = dissolving.fills.get(1);
-        assert puff.alpha() > 0.2f && puff.alpha() < 0.8f && ink.alpha() < 0.6f * puff.alpha() : "the puff's ink goes first: " + dissolving.fills;
     }
 }

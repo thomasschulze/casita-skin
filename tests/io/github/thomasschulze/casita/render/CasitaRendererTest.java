@@ -254,8 +254,8 @@ public final class CasitaRendererTest {
 
         Recorder strain = new Recorder();
         renderer.draw(strain, Pose.NEUTRAL.toBuilder().steam(1, 0.2f).sweat(1, 0.5f).build(), style, 0, 0, 10);
-        assert inColor(strain, "outline", CasitaStyle.COMIC_INK) == 1 && inColor(strain, "outline", CasitaStyle.COMIC_FILL) == 1
-                : "a burst of steam, a white puff inked in black: " + strain.calls;
+        assert strain.count("shaded") == 1 && strain.count("glow") == 1 && inColor(strain, "outline", CasitaStyle.COMIC_INK) == 0
+                : "a burst of steam, a billow and its gleam, without ink: " + strain.calls;
         assert inColor(strain, "outline", CasitaStyle.TEAR_COLOR) == 1 : "a drop of sweat";
         assert strain.depth == 0;
 
