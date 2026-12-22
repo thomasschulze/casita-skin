@@ -44,6 +44,7 @@ public final class CasitaRenderer {
         painter.save();
         frame.enter(painter);
         // A pixel sprite fades in over the smooth house, then is drawn alone, its face in its cells; the accents stay smooth.
+        // Its shading is part of its look, so without a soft light it keeps it, lit from the top right as the props are.
         float pixels = PixelSprite.opacity(pose.pixelation());
         if (pixels < 1) {
             if (style.hasSoftLight()) shading.fill(painter, frame, body, light);
@@ -51,7 +52,10 @@ public final class CasitaRenderer {
             bulb.lightRoof(painter, pose.bulb(), frame);
             face.draw(painter, pose, style.featureColor(), frame);
         }
-        if (pixels > 0) sprite.draw(painter, frame, pose, body, light, pixels, face, style.featureColor());
+        if (pixels > 0) {
+            HouseLight spriteLight = style.hasSoftLight() ? light : HouseLight.TOP_RIGHT;
+            sprite.draw(painter, frame, pose, body, spriteLight, pixels, face, style.featureColor());
+        }
         accents.draw(painter, pose, body, frame);
         painter.restore();
         // The bulb and the thoughts hang in the scene before the house.

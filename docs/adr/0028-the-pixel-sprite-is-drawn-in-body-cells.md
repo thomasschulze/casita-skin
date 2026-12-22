@@ -20,7 +20,8 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   the light take a tone more, a highlight along that edge, and the edge itself, the first cell all round, is the
   house's color mixed 78 % toward a darker indigo. The light's direction is the house light's, turned back by the lean
   and taken in steps of 15°, so the tones hold still as the house breathes and sways; the squash is left out for the
-  same reason. Fixed mixes, as the soft shading's own fades toward nothing at night.
+  same reason. Fixed mixes, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
+  keeps its shading, lit from the top right as the props are.
 - **The face is sampled into a `PixelGrid`**, a `Painter` that keeps its own moves of the canvas and colors each cell
   whose middle a shape covers. `FaceRenderer` draws into it as it draws on the screen, so the eyes look, blink and squint
   in cells. A disc, an oval or a ring lands with its middle on the nearest corner of a cell, so the eyes and the "O"

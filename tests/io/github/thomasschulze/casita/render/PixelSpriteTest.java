@@ -31,6 +31,7 @@ public final class PixelSpriteTest {
         bothEyesComeOutAlikeWhereverTheyLook();
         fadesInOverTheSmoothHouseThenAlone();
         everyFrameOfPixelStaysOnItsSmoothHouse();
+        withoutSoftLightTheSpriteIsLitFromTheTopRight();
         System.out.println("PixelSpriteTest passed");
     }
 
@@ -343,4 +344,24 @@ public final class PixelSpriteTest {
     private static boolean opaque(Pose pose) { return PixelSprite.opacity(pose.pixelation()) >= 1; }
 
     private static String hex(int argb) { return CasitaRendererTest.Recorder.hex(argb); }
+
+    /** Without a soft light the scene's light leaves the sprite's shading alone: it stays lit from the top right, as the props are. */
+    static void withoutSoftLightTheSpriteIsLitFromTheTopRight() {
+        HouseLight fromTheLeft = HouseLight.toward(-1, -1.25f, HouseLight.WARM_WHITE, 0.5f, 1, HouseLight.VOICE_FILL);
+        CasitaStyle flat = CasitaStyle.of(BODY), soft = flat.withSoftLight(true);
+        assert cells(flat, fromTheLeft).equals(cells(flat, HouseLight.TOP_RIGHT)) : "a flat house's sprite keeps its light";
+        assert !cells(soft, fromTheLeft).equals(cells(soft, HouseLight.TOP_RIGHT)) : "a soft light turns the sprite's shading with it";
+    }
+
+    /** Every cell the sprite fills, where and in which color, for a house in {@code style} under {@code light}. */
+    private static String cells(CasitaStyle style, HouseLight light) {
+        Fills fills = new Fills();
+        new CasitaRenderer().draw(fills, pixel(1), style, FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING), light);
+        StringBuilder cells = new StringBuilder();
+        for (Fill fill : fills.rects) {
+            cells.append(fill.left).append(',').append(fill.top).append(',').append(fill.right).append(',').append(fill.bottom)
+                    .append(' ').append(Integer.toHexString(fill.argb)).append('\n');
+        }
+        return cells.toString();
+    }
 }
