@@ -4,9 +4,8 @@ package io.github.thomasschulze.casita.animation;
 /**
  * The ride the skateboard tricks share: a board pops up under the house as it hops on, it rolls out to one side, across
  * to the other and back to the middle, crouches for its trick, lands squashed on the board, which gives a little under
- * it, and wobbles, then hops off
- * while the board rolls away. Each trick adds its own jump, board and face. Offsets are in house widths; negative y is
- * up.
+ * it, and wobbles, then hops off while the board rolls away. Each trick adds its own jump, board and face. Offsets are
+ * in house widths; negative y is up.
  */
 final class SkateRide {
     /** Hopping on: crouches and jumps, the board pops up under it once it is high enough, and it lands on the board. */

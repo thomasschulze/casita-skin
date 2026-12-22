@@ -59,9 +59,7 @@ final class SteamPlume {
         float y = Easing.mix(body.hungY(0, CasitaGeometry.ROOF_TIP_Y), CasitaGeometry.ROOF_TIP_Y, free) + BEHIND - (RISE + BEHIND) * strength * up;
         float tip = side * TIP + TIP_BACK * age, units = reach / BILLOW.half;
         // The light comes from where it does in the scene, however the billow tips.
-        double back = Math.toRadians(-tip);
-        float cos = (float) Math.cos(back), sin = (float) Math.sin(back);
-        float dx = light.towardX() * cos - light.towardY() * sin, dy = light.towardX() * sin + light.towardY() * cos;
+        PropLight turned = light.onTurned(tip);
         int lit = Colors.mix(light.lit(CasitaStyle.STEAM_COLOR), 0xFFFFFFFF, LIT_WHITE);
         int shade = Colors.mix(light.shade(CasitaStyle.STEAM_COLOR, SHADE_DEPTH), 0xFFFFFFFF, SHADE_WHITE);
         painter.save();
@@ -70,8 +68,8 @@ final class SteamPlume {
         painter.scale(units / CloudLobe.DRAWN, units / CloudLobe.DRAWN);
         // The billow's base is at its 0, so its middle comes to the burst's.
         painter.translate(0, BILLOW.height / 2 * CloudLobe.DRAWN);
-        BILLOW.fill(painter, dx, dy, Colors.fade(lit, seen), Colors.fade(shade, seen));
-        BILLOW.gleam(painter, dx, dy, Colors.fade(0xFFFFFFFF, GLEAM * seen));
+        BILLOW.fill(painter, turned.towardX(), turned.towardY(), Colors.fade(lit, seen), Colors.fade(shade, seen));
+        BILLOW.gleam(painter, turned.towardX(), turned.towardY(), Colors.fade(0xFFFFFFFF, GLEAM * seen));
         painter.restore();
     }
 }

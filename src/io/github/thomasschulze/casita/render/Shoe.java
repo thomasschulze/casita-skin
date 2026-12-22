@@ -12,7 +12,8 @@ import java.util.Map;
  * the night sky. Seen from the side it points the way the house faces; as the house spins, its
  * outline blends into the shoe seen toe on, the same from either side, and out into the other side, so nothing flips. As
  * its heel comes up the shoe bends at the ball, its toes staying on the floor; on the tips of its toes it turns about its
- * tip as well. As it steps it gives about where it stands, flatter and wider by as much. Its outlines are kept for steps of each, so a dance meets the same few again.
+ * tip as well. As it steps it gives about where it stands, flatter and wider by as much. Its outlines are kept for
+ * steps of each, so a dance meets the same few again.
  */
 final class Shoe {
     /** How long a shoe is, in house widths. */
@@ -60,9 +61,9 @@ final class Shoe {
     void ankle(Foot foot, float facing, float size, float[] into) {
         float heel = Easing.clamp01(foot.heelLift()), tip = Easing.clamp01(foot.onTip()), turned = Math.abs(facing);
         place(ANKLE_SIDE_X, ANKLE_Y, 0, ANKLE_Y, heel, tip, turned, rise(heel, tip, ankle), ankle);
-        float scale = LENGTH * size, squash = foot.squash();
-        into[0] = foot.x() + ahead(facing) * ankle[0] * scale / (1 + squash);
-        into[1] = CasitaGeometry.FLOOR_Y + ankle[1] * scale * (1 + squash);
+        float scale = LENGTH * size, give = 1 + foot.squash();
+        into[0] = foot.x() + ahead(facing) * ankle[0] * scale / give;
+        into[1] = CasitaGeometry.FLOOR_Y + ankle[1] * scale * give;
     }
 
     /** Draws the shoe for {@code foot}, pointing {@code facing}, {@code size} of its length and {@code seen} visible, 0 to 1. */
@@ -80,7 +81,8 @@ final class Shoe {
         painter.save();
         painter.translate(foot.x(), CasitaGeometry.FLOOR_Y);
         // It gives about where it stands, so its kept outlines serve squashed too.
-        painter.scale(ahead * scale / (1 + foot.squash()), scale * (1 + foot.squash()));
+        float give = 1 + foot.squash();
+        painter.scale(ahead * scale / give, scale * give);
         // The sole and rim keep their grey, so the shoe stands out on the night sky.
         painter.fillOutlineGradient(form.outer, 0, -0.4f * DRAWN, Colors.fade(CasitaStyle.SHOE_RIM, seen),
                 0, 0, Colors.fade(Colors.mix(CasitaStyle.SHOE_RIM, CasitaStyle.SHOE_COLOR, 0.35f), seen));

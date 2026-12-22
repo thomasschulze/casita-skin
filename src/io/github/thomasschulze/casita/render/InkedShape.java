@@ -3,11 +3,10 @@ package io.github.thomasschulze.casita.render;
 
 /**
  * A comic shape: white or a color of its own, inked in black all round, as the sleeping house's z's, the thought bubbles
- * and the hearts are. It
- * keeps its colors in any light, so it reads on the light and dark backdrops, a white card and the night sky. Its white
- * and its ink are one outline each, made once at about their size on the screen, so a fading shape shows no seams. The
- * ink lies under the white, so where both fade together the black shows through and the shape greys as it goes; what
- * should go pale instead starts fading its ink ahead of its white. Immutable.
+ * and the hearts are. It keeps its colors in any light, so it reads on the light and dark backdrops, a white card and
+ * the night sky. Its fill and its ink are one outline each, made once at about their size on the screen, so a fading
+ * shape shows no seams. The ink lies under the fill, so where both fade together the black shows through and the shape
+ * darkens as it goes; what should go pale instead starts fading its ink ahead of its fill. Immutable.
  */
 final class InkedShape {
     /** How many times larger than its units the outlines are made, as the canvas keeps a path at its size. */

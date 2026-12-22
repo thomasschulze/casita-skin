@@ -28,8 +28,8 @@ final class AccentRenderer {
     /** How far each z leans, in degrees clockwise, and how far it rocks either way as it drifts. */
     private static final float[] LETTER_TILTS = {-14, 9, -4};
     private static final float LETTER_ROCK = 5;
-    /** The z's are made this many times larger than their half height, as the canvas keeps a path at its size. */
-    private static final float LETTER_DRAWN = 100;
+    /** The z's and hearts are made this many times larger than their units, as the canvas keeps a path at its size. */
+    private static final float DRAWN = 100;
     /**
      * A bold comic z one half height above and below its middle: a top bar rising a little to the right, a thick
      * diagonal and a wider bottom bar. Its ink is the same letter grown by {@link #INK} all round.
@@ -37,7 +37,7 @@ final class AccentRenderer {
     private static final float[] Z = {-0.8f, -1, 0.85f, -1.08f, 0.85f, -0.62f, -0.18f, 0.52f, 0.88f, 0.5f, 0.9f, 1, -0.85f, 1.06f,
         -0.85f, 0.62f, 0.15f, -0.55f, -0.8f, -0.55f};
     private static final float[] Z_CUTS = {0.12f, 0.12f, 0.06f, 0.06f, 0.06f, 0.12f, 0.12f, 0.06f, 0.06f, 0.06f};
-    private static final InkedShape LETTER_Z = InkedShape.polygon(Z, Z_CUTS, INK, LETTER_DRAWN, CasitaStyle.COMIC_FILL);
+    private static final InkedShape LETTER_Z = InkedShape.polygon(Z, Z_CUTS, INK, DRAWN, CasitaStyle.COMIC_FILL);
     private static final int NOTES = 3;
     private static final float NOTE_RIM = 0.006f;
     private static final int HEARTS = 3;
@@ -45,15 +45,16 @@ final class AccentRenderer {
     private static final float[] SPARKLE_ANGLES = {-15, 45, -75, 15, -45, 75};
     /** Where the glints burst from, above the middle of the roof. */
     private static final float SPARKLE_FROM_Y = -0.22f;
+    /** How thick a heart's ink runs round it, in its units. */
+    private static final float HEART_INK = 0.2f;
     /**
      * A red heart one unit wide either side of its middle, inked in black as the thought bubbles are, its red and its ink
      * one shape each so a fading heart shows no seams: two rounded lobes meeting in a notch at the top and a rounded point
-     * at the bottom. Its ink is {@link #HEART_INK} of a unit thick, made {@link #HEART_DRAWN} times as large.
+     * at the bottom.
      */
-    private static final float HEART_INK = 0.2f, HEART_DRAWN = 100;
     private static final InkedShape HEART = InkedShape.polygon(
             new float[] {0, -0.42f, 0.5f, -0.98f, 1.08f, -0.5f, 0.78f, 0.22f, 0, 1, -0.78f, 0.22f, -1.08f, -0.5f, -0.5f, -0.98f},
-            new float[] {0.1f, 0.4f, 0.42f, 0.3f, 0.14f, 0.3f, 0.42f, 0.4f}, HEART_INK, HEART_DRAWN, CasitaStyle.HEART_COLOR);
+            new float[] {0.1f, 0.4f, 0.42f, 0.3f, 0.14f, 0.3f, 0.42f, 0.4f}, HEART_INK, DRAWN, CasitaStyle.HEART_COLOR);
 
     /** A four-pointed glint one unit either side of its middle. */
     static final Outline GLINT = Outline.roundedPolygon(

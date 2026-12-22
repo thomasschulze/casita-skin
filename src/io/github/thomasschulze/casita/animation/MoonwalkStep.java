@@ -4,8 +4,8 @@ package io.github.thomasschulze.casita.animation;
 /**
  * The moonwalk's step through one glide back: one foot stands planted, its heel up and its toes on the floor, while the
  * other slides flat backwards past it, and on every beat the two swap, the slid foot's heel coming up as the other's
- * goes down, its shoe giving a little as it lands. The house eases into the glide and out of it over {@link #EASE_BEATS}, and between glides back by
- * {@link #LENGTH} a beat, a little faster to make up for the easing. A planted foot stands under its hip in the middle of
+ * goes down, its shoe giving a little as it lands. The house eases into the glide and out of it over
+ * {@link #EASE_BEATS}, and between glides back by {@link #LENGTH} a beat, a little faster to make up for the easing. A planted foot stands under its hip in the middle of
  * its beat and does not move on the floor at all; the sliding foot glides from one such footprint to its next, starting
  * and ending softly. Each foot steps about its own hip, so the feet never cross, and at either end of the glide they stand
  * flat under their hips. Lengths are in house widths, time in beats from the glide's start, the feet's ways in steps
@@ -72,9 +72,8 @@ final class MoonwalkStep {
      */
     private float giveAt(int side, float intoBeats) {
         float give = 0;
-        for (int beat = 1; beat <= last; beat++) {
-            float swap = (intoBeats - beat) / SWAP_BEATS;
-            if (swap > 0 && swap < 1 && planted(side, beat - 1) && beat + SWAP_BEATS <= beats) give += Easing.bump(swap);
+        for (int beat = 0; beat < last; beat++) {
+            if (planted(side, beat) && beat + 1 + SWAP_BEATS <= beats) give += Easing.bump(heelDown(beat, intoBeats) - 0.5f);
         }
         return -GIVE * give;
     }
@@ -115,11 +114,17 @@ final class MoonwalkStep {
         for (int beat = 0; beat <= last; beat++) {
             if (!planted(side, beat)) continue;
             float up = beat == 0 ? intoBeats / SWAP_BEATS : (intoBeats - beat) / SWAP_BEATS + 0.5f;
-            float down = beat == last ? (intoBeats - beats) / SWAP_BEATS + 1 : (intoBeats - beat - 1) / SWAP_BEATS + 0.5f;
+            float down = beat == last ? (intoBeats - beats) / SWAP_BEATS + 1 : heelDown(beat, intoBeats);
             lift += Easing.smooth(up) - Easing.smooth(down);
         }
         return Easing.clamp01(lift);
     }
+
+    /**
+     * How far the heel of the foot planted on {@code beat} has come down at the swap that ends it, 0 to 1 over the swap's
+     * second half and past either end: it lands half way through the swap.
+     */
+    private static float heelDown(int beat, float intoBeats) { return (intoBeats - beat - 1) / SWAP_BEATS + 0.5f; }
 
     /** Whether the foot on {@code side} is the planted one on {@code beat}: the foot behind on the first beat, then every other beat. */
     private boolean planted(int side, int beat) {

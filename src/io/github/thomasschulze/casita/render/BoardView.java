@@ -31,6 +31,8 @@ final class BoardView {
     final float cos, sin;
     /** The whole deck, then the side that shows, drawn over it. */
     final Outline deck, face;
+    /** How far a truck reaches to either side of its middle along the board, and how far its corners are rounded, in house widths. */
+    static final float TRUCK_HALF = 0.06f, TRUCK_ROUND = 0.02f;
     /** A truck, from the deck down to its axle in one rounded block, and a wheel around its own middle, its rim as wide as it shows. */
     final Outline truck, wheel;
 
@@ -43,7 +45,7 @@ final class BoardView {
         deck = slab(BOTTOM, TOP);
         face = top ? slab(TOP, TOP) : slab(BOTTOM, BOTTOM);
         float drop = SkateboardRenderer.AXLE;
-        truck = around(0.02f, box(0.06f, 0.036f, BOTTOM, BOTTOM), box(0.022f, SkateboardRenderer.WHEEL_SPREAD - 0.004f, drop - 0.016f, drop + 0.012f));
+        truck = around(TRUCK_ROUND, box(TRUCK_HALF, 0.036f, BOTTOM, BOTTOM), box(0.022f, SkateboardRenderer.WHEEL_SPREAD - 0.004f, drop - 0.016f, drop + 0.012f));
         wheel = wheel();
     }
 

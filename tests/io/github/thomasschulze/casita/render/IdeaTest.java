@@ -9,6 +9,7 @@ import io.github.thomasschulze.casita.animation.Act;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 /** What rises from the roof as the house thinks hard: the steam, the thought bubbles and the bulb they become. */
@@ -156,10 +157,7 @@ public final class IdeaTest {
 
     /** How strong the bulb's halo and its glass are {@code ms} into the act. */
     private static float[] halo(int ms) {
-        PlacedFills fills = new PlacedFills();
-        Pose pose = poseAt(ms);
-        new IdeaBulb().draw(fills, pose.bulb(), frame(pose), LIGHT);
-        assert fills.depth == 0 : "every save is restored";
+        PlacedFills fills = bulb(ms);
         float halo = 0, cap = 0;
         for (PlacedFills.Fill fill : fills.fills) {
             if (fill.kind == PlacedFills.Kind.GLOW && fill.isIn(CasitaStyle.BULB_GLOW) && fill.isRound() && fill.width() > 3 * IdeaBulb.RADIUS * HOUSE) halo = Math.max(halo, fill.alpha());
@@ -179,19 +177,20 @@ public final class IdeaTest {
     }
 
     /** How wide the bulb's glass is {@code ms} into the act, in pixels. */
-    private static float glassWidth(int ms) {
-        Pose pose = poseAt(ms);
-        PlacedFills fills = new PlacedFills();
-        new IdeaBulb().draw(fills, pose.bulb(), frame(pose), LIGHT);
-        return fills.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst().get().width();
-    }
+    private static float glassWidth(int ms) { return glass(bulb(ms)).get().width(); }
 
     /** The bulb drawn {@code ms} into the act. */
     private static PlacedFills bulb(int ms) {
         Pose pose = poseAt(ms);
         PlacedFills fills = new PlacedFills();
         new IdeaBulb().draw(fills, pose.bulb(), frame(pose), LIGHT);
+        assert fills.depth == 0 : "every save is restored";
         return fills;
+    }
+
+    /** The bulb's glass among what was drawn: its white, cold glass. */
+    private static Optional<PlacedFills.Fill> glass(PlacedFills drawn) {
+        return drawn.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst();
     }
 
     /**
@@ -208,7 +207,7 @@ public final class IdeaTest {
                 if (glow.isIn(CasitaStyle.BULB_GLOW)) halos.add(glow);
             }
             assert halos.size() == 1 : "one halo, at " + ms + ": " + halos;
-            float glass = drawn.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst().get().width();
+            float glass = glass(drawn).get().width();
             float reach = halos.get(0).width() / glass;
             assert reach > 1.6f && reach < 2 : "a little beyond the glass, at " + ms + ": " + reach;
             assert Float.isNaN(before) || Math.abs(reach - before) < 0.01f * reach : "it breathes slowly, at " + ms + ": " + before + " to " + reach;
@@ -243,7 +242,7 @@ public final class IdeaTest {
             PlacedFills bubbles = new PlacedFills();
             new ThoughtBubbles().draw(bubbles, pose, frame(pose));
             float bubble = bubbles.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).reduce((a, b) -> b).map(PlacedFills.Fill::alpha).orElse(0f);
-            float glass = bulb(ms).of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst().map(PlacedFills.Fill::alpha).orElse(0f);
+            float glass = glass(bulb(ms)).map(PlacedFills.Fill::alpha).orElse(0f);
             assert 1 - (1 - bubble) * (1 - glass) >= 0.97f : "the sky shows through at " + ms + ": the bubble " + bubble + ", the glass " + glass;
         }
     }
@@ -256,7 +255,7 @@ public final class IdeaTest {
             PlacedFills bubbles = new PlacedFills();
             new ThoughtBubbles().draw(bubbles, pose, frame(pose));
             PlacedFills.Fill ink = bubbles.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_INK)).reduce((a, b) -> b).orElse(null);
-            PlacedFills.Fill glass = bulb(ms).of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst().orElse(null);
+            PlacedFills.Fill glass = glass(bulb(ms)).orElse(null);
             if (ink == null || glass == null || ink.alpha() < 0.1f) continue;
             assert glass.width() <= ink.width() + 2 : "the glass inside the bubble's ink at " + ms + ": " + glass + " in " + ink;
             under = true;

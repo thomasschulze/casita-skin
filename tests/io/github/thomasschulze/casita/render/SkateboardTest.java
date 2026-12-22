@@ -34,6 +34,14 @@ public final class SkateboardTest {
         return fills;
     }
 
+    /** The board alone, under a house standing on it, in {@code light}. */
+    private static PlacedFills board(Skateboard board, PropLight light) {
+        PlacedFills fills = new PlacedFills();
+        new SkateboardRenderer().draw(fills, on(board), light, 0, 0, 1);
+        assert fills.depth == 0 : "every save is restored";
+        return fills;
+    }
+
     private static List<PlacedFills.Fill> in(PlacedFills drawn, int color) {
         List<PlacedFills.Fill> fills = new ArrayList<>();
         for (PlacedFills.Fill fill : drawn.fills) if (fill.isIn(color)) fills.add(fill);
@@ -56,8 +64,7 @@ public final class SkateboardTest {
     /** Every part is painted as a cloud's lobe is: one blend from its lit color to its shade, and the wheels a gleam each. */
     static void itsPartsArePaintedAsTheClouds() {
         PropLight light = PropLight.of(STYLE.withSoftLight(true), HouseLight.TOP_RIGHT);
-        PlacedFills drawn = new PlacedFills();
-        new SkateboardRenderer().draw(drawn, on(Skateboard.of(1, 0, 0, 0, 0)), light, 0, 0, 1);
+        PlacedFills drawn = board(Skateboard.of(1, 0, 0, 0, 0), light);
         List<PlacedFills.Fill> parts = drawn.of(PlacedFills.Kind.SHADED);
         assert parts.size() == 8 : "the deck, its face, two trucks and four wheels: " + parts;
         for (PlacedFills.Fill part : parts) assert part.from != part.to : "each blends from its lit color to its shade: " + part;
@@ -79,8 +86,7 @@ public final class SkateboardTest {
         for (int side = -1; side <= 1; side += 2) {
             PropLight light = PropLight.of(STYLE.withSoftLight(true), HouseLight.toward(side, -1, 0xFFFFFFFF, 1, 1, 0xFF9DB4E0));
             for (float roll : new float[] {0, 0.5f}) {
-                PlacedFills drawn = new PlacedFills();
-                new SkateboardRenderer().draw(drawn, on(Skateboard.of(1, 0, 0, 0, roll)), light, 0, 0, 1);
+                PlacedFills drawn = board(Skateboard.of(1, 0, 0, 0, roll), light);
                 for (PlacedFills.Fill part : drawn.of(PlacedFills.Kind.SHADED)) {
                     assert (part.startX - part.endX) * side > 0 && part.startY < part.endY : "lit toward the light from " + side + ": " + part;
                 }
@@ -93,8 +99,7 @@ public final class SkateboardTest {
         List<PlacedFills.Fill> before = null;
         for (int step = -40; step <= 40; step++) {
             PropLight light = PropLight.of(STYLE.withSoftLight(true), HouseLight.toward(step / 100f, -1, 0xFFFFFFFF, 1, 1, 0xFF9DB4E0));
-            PlacedFills drawn = new PlacedFills();
-            new SkateboardRenderer().draw(drawn, on(Skateboard.of(1, 0, 0, 0, 0)), light, 0, 0, 1);
+            PlacedFills drawn = board(Skateboard.of(1, 0, 0, 0, 0), light);
             List<PlacedFills.Fill> now = drawn.of(PlacedFills.Kind.SHADED);
             for (int i = 0; before != null && i < now.size(); i++) {
                 PlacedFills.Fill was = before.get(i), is = now.get(i);
@@ -193,9 +198,7 @@ public final class SkateboardTest {
     /** Squashed, it is flatter and wider by as much, so it keeps its area, and still stands on its wheels on the floor. */
     static void itGivesWhereItLands() {
         PropLight light = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
-        PlacedFills firm = new PlacedFills(), given = new PlacedFills();
-        new SkateboardRenderer().draw(firm, on(Skateboard.of(1, 0, 0, 0, 0)), light, 0, 0, 1);
-        new SkateboardRenderer().draw(given, on(Skateboard.of(1, 0, 0, 0, 0, -0.1f)), light, 0, 0, 1);
+        PlacedFills firm = board(Skateboard.of(1, 0, 0, 0, 0), light), given = board(Skateboard.of(1, 0, 0, 0, 0, -0.1f), light);
         PlacedFills.Fill deck = in(firm, CasitaStyle.BOARD_EDGE).get(0), flat = in(given, CasitaStyle.BOARD_EDGE).get(0);
         assert Math.abs(flat.area() / deck.area() - 1) < 0.01 : "it keeps its area: " + flat.area() / deck.area();
         assert flat.width() > 1.05f * deck.width() && flat.top > deck.top + 0.005f : "flatter and wider: " + flat + " from " + deck;
@@ -207,9 +210,7 @@ public final class SkateboardTest {
     static void theNightDarkensIt() {
         CasitaStyle soft = STYLE.withSoftLight(true);
         PropLight day = PropLight.of(soft, HouseLight.TOP_RIGHT), night = PropLight.of(soft, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
-        PlacedFills byDay = new PlacedFills(), byNight = new PlacedFills();
-        new SkateboardRenderer().draw(byDay, on(Skateboard.of(1, 0, 0, 0, 0)), day, 0, 0, 1);
-        new SkateboardRenderer().draw(byNight, on(Skateboard.of(1, 0, 0, 0, 0)), night, 0, 0, 1);
+        PlacedFills byDay = board(Skateboard.of(1, 0, 0, 0, 0), day), byNight = board(Skateboard.of(1, 0, 0, 0, 0), night);
         assert byDay.fills.size() == byNight.fills.size();
         for (int i = 0; i < byDay.fills.size(); i++) {
             float sunlit = Colors.luminance(byDay.fills.get(i).from), moonlit = Colors.luminance(byNight.fills.get(i).from);

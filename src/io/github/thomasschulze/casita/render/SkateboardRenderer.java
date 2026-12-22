@@ -107,7 +107,8 @@ final class SkateboardRenderer {
             painter.save();
             painter.translate(end * WHEEL_X * BoardView.DRAWN, 0);
             drawWheel(painter, view, light, -nearer, rolled, seen);
-            fill(painter, view.truck, (deck + axle) / 2, 0.06f * BoardView.DRAWN, Math.abs(axle - deck) / 2 + 0.02f * BoardView.DRAWN, light, CasitaStyle.BOARD_TRUCK, seen);
+            float truckHalf = BoardView.TRUCK_HALF * BoardView.DRAWN, truckTall = Math.abs(axle - deck) / 2 + BoardView.TRUCK_ROUND * BoardView.DRAWN;
+            fill(painter, view.truck, (deck + axle) / 2, truckHalf, truckTall, light, CasitaStyle.BOARD_TRUCK, seen);
             drawWheel(painter, view, light, nearer, rolled, seen);
             painter.restore();
         }
@@ -119,7 +120,7 @@ final class SkateboardRenderer {
         int lit = light.lit(CasitaStyle.BOARD_WHEEL);
         painter.save();
         painter.translate(0, view.down(AXLE, across));
-        CloudLobe.fillPart(painter, view.wheel, 0, 0, radius, radius, light.towardX(), light.towardY(), Colors.fade(lit, seen), Colors.fade(light.shade(CasitaStyle.BOARD_WHEEL), seen));
+        fill(painter, view.wheel, 0, radius, radius, light, CasitaStyle.BOARD_WHEEL, seen);
         if (Math.abs(view.cos) > THINNEST) {
             painter.save();
             painter.translate(0, facing * WHEEL_WIDTH / 2 * view.sin * BoardView.DRAWN);

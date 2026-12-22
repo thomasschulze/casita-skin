@@ -131,8 +131,7 @@ final class CloudLobe {
 
     /** Light gathered on the crown toward {@code dx}, {@code dy}, a unit vector, fading out before its edge. */
     void gleam(Painter painter, float dx, float dy, int argb) {
-        float aside = GLEAM_ASIDE * crown;
-        painter.fillGlow((crownX + dx * aside) * DRAWN, (crownY + dy * aside) * DRAWN, (0.97f - GLEAM_ASIDE) * crown * DRAWN, argb);
+        gleamPart(painter, crownX * DRAWN, crownY * DRAWN, crown * DRAWN, dx, dy, argb);
     }
 
     /**
