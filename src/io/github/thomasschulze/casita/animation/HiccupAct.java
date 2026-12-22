@@ -11,8 +11,7 @@ final class HiccupAct implements Choreography {
 
     @Override public void shape(long ms, Pose.Builder pose) {
         float on = Easing.window(ms, DURATION_MS, 400, 600);
-        float hic = 0;
-        for (long at : HICCUPS_AT_MS) hic = Math.max(hic, Easing.bump((ms - at) / (float) HICCUP_MS));
+        float hic = Easing.bumps(ms, HICCUPS_AT_MS, HICCUP_MS);
         pose.offset(pose.offsetX(), pose.offsetY() - 0.08f * hic);
         pose.squashOrStretch(0.07f * hic);
         pose.tilt(pose.tilt() + 3 * hic);

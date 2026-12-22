@@ -121,7 +121,7 @@ public final class PixelSpriteTest {
         }
         for (Fill fill : fills.rects) {
             assert onGrid(fill.left / COARSEST) && onGrid(fill.right / COARSEST) : "on the columns: " + fill.left + " to " + fill.right;
-            assert onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST) || onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST + PixelSprite.ROW_OVERLAP)
+            assert onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST) || onGrid((CasitaGeometry.FLOOR_Y - fill.bottom) / COARSEST + PixelGrid.RUN_OVERLAP)
                     : "rows from the floor: " + fill.bottom;
             assert onGrid((CasitaGeometry.FLOOR_Y - fill.top) / COARSEST) : "rows from the floor: " + fill.top;
             assert fill.bottom <= CasitaGeometry.FLOOR_Y + 1e-4f : "never below the floor: " + fill.bottom;
@@ -131,7 +131,7 @@ public final class PixelSpriteTest {
         for (int row = 0; row < ACROSS + 2; row++) {
             for (int column = -ACROSS / 2 - 1; column < ACROSS / 2 + 1; column++) {
                 float x = (column + 0.5f) * COARSEST, y = CasitaGeometry.FLOOR_Y - (row + 0.5f) * COARSEST;
-                boolean in = CasitaRendererTest.inside(house, x, y), drawn = fills.at(column, row, COARSEST) != 0;
+                boolean in = PixelGrid.inside(house, x, y), drawn = fills.at(column, row, COARSEST) != 0;
                 assert in == drawn : "a cell is drawn just where its middle lies in the house: " + column + ", " + row;
                 if (in) cells++;
             }
@@ -241,7 +241,7 @@ public final class PixelSpriteTest {
                     for (int row = 0; row < 2 * half; row++) {
                         for (int column = -half; column < half; column++) {
                             if (fills.at(column, row, cell) != WHITE || whiteSides(fills, column, row, cell) != 1) continue;
-                            for (int[] side : PixelSprite.SIDES) {
+                            for (int[] side : PixelGrid.SIDES) {
                                 int c = column + side[0], r = row + side[1];
                                 assert fills.at(c, r, cell) != WHITE || whiteSides(fills, c, r, cell) < 4
                                         : "a nub at " + column + ", " + row + " at " + pixelation + " looking " + look + " with eyes " + eyes;
@@ -255,7 +255,7 @@ public final class PixelSpriteTest {
 
     private static int whiteSides(Fills fills, int column, int row, float cell) {
         int white = 0;
-        for (int[] side : PixelSprite.SIDES) if (fills.at(column + side[0], row + side[1], cell) == WHITE) white++;
+        for (int[] side : PixelGrid.SIDES) if (fills.at(column + side[0], row + side[1], cell) == WHITE) white++;
         return white;
     }
 

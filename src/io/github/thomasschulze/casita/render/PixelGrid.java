@@ -2,6 +2,8 @@
 package io.github.thomasschulze.casita.render;
 
 import java.util.Arrays;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * A grid of square cells that drawing is sampled into, for the pixel sprite: whatever covers a cell's middle colors
@@ -13,6 +15,11 @@ import java.util.Arrays;
  * on the main thread, as the drawing's other buffers are.
  */
 final class PixelGrid implements Painter {
+    /** The four sides of a cell, as row and column steps. */
+    static final int[][] SIDES = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
+    /** How far a run of a sprite's cells reaches under the cells next to it, as a share of a cell, so no seam shows between them. */
+    static final float RUN_OVERLAP = 0.25f;
+
     /** A shape in the canvas's own lengths: whether it covers a point. */
     private interface Cover { boolean covers(float x, float y); }
 
@@ -23,6 +30,8 @@ final class PixelGrid implements Painter {
     private float a, b, c, d, e, f;
     private float[] saved = new float[6 * 4];
     private int depth;
+    /** The points along each outline, kept as a sprite samples the same outlines on every frame. */
+    private final Map<Outline, float[]> flattened = new WeakHashMap<>();
     /** How far the round shape being drawn moves to land on the nearest corner of a cell, in the canvas's lengths. */
     private float snapX, snapY;
 
@@ -40,9 +49,6 @@ final class PixelGrid implements Painter {
         depth = 0;
     }
 
-    int columns() { return columns; }
-    int rows() { return rows; }
-    float cell() { return cell; }
     float middleX(int column) { return left + (column + 0.5f) * cell; }
     float middleY(int row) { return top + (row + 0.5f) * cell; }
     /** The color drawn into a cell, 0 if nothing covers it. */
@@ -92,7 +98,11 @@ final class PixelGrid implements Painter {
     }
 
     @Override public void fillOutline(Outline outline, int argb) {
-        float[] points = outline.points(8, Float.MAX_VALUE);
+        float[] points = flattened.get(outline);
+        if (points == null) {
+            points = outline.points(8, Float.MAX_VALUE);
+            flattened.put(outline, points);
+        }
         float l = Float.MAX_VALUE, t = Float.MAX_VALUE, r = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
         for (int i = 0; i < points.length; i += 2) {
             l = Math.min(l, points[i]);
@@ -100,7 +110,8 @@ final class PixelGrid implements Painter {
             t = Math.min(t, points[i + 1]);
             bottom = Math.max(bottom, points[i + 1]);
         }
-        paint(l, t, r, bottom, argb, (x, y) -> inside(points, x, y));
+        float[] corners = points;
+        paint(l, t, r, bottom, argb, (x, y) -> inside(corners, x, y));
     }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
@@ -115,12 +126,7 @@ final class PixelGrid implements Painter {
         fillOval(cx - radius, cy - radius, cx + radius, cy + radius, argb);
     }
 
-    @Override public void fillOval(float left, float top, float right, float bottom, int argb) {
-        snap((left + right) / 2, (top + bottom) / 2);
-        float cx = (left + right) / 2 + snapX, cy = (top + bottom) / 2 + snapY;
-        float rx = Math.max((right - left) / 2, leastHalf()), ry = Math.max((bottom - top) / 2, leastHalf());
-        paint(cx - rx, cy - ry, cx + rx, cy + ry, argb, (x, y) -> square((x - cx) / rx) + square((y - cy) / ry) <= 1);
-    }
+    @Override public void fillOval(float left, float top, float right, float bottom, int argb) { fillArc(left, top, right, bottom, 0, 360, argb); }
 
     @Override public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) {
         float cx = (left + right) / 2, cy = (top + bottom) / 2;

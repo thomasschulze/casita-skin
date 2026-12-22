@@ -204,7 +204,7 @@ public final class ShadingTest {
         int inside = 0, over = 0;
         for (float x = -0.5f; x <= 0.5f; x += 0.01f) {
             for (float y = -0.5f; y <= 0.5f; y += 0.01f) {
-                if (!CasitaRendererTest.inside(outline, x, y)) continue;
+                if (!PixelGrid.inside(outline, x, y)) continue;
                 float along = Easing.clamp01(((x - ends[0]) * dx + (y - ends[1]) * dy) / length2);
                 inside++;
                 if (apart(blend.at(along), Colors.mix(near, far, along)) > steps) over++;

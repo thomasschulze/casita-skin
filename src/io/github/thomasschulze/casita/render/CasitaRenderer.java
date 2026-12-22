@@ -54,8 +54,7 @@ public final class CasitaRenderer {
             face.draw(painter, pose, style.featureColor(), frame);
         }
         if (pixels > 0) {
-            HouseLight spriteLight = style.hasSoftLight() ? light : HouseLight.TOP_RIGHT;
-            sprite.draw(painter, frame, pose, body, spriteLight, pixels, face, style.featureColor());
+            sprite.draw(painter, frame, pose, body, props, pixels, face, style.featureColor());
         }
         disguise.draw(painter, pose, frame, props);
         accents.draw(painter, pose, body, frame);

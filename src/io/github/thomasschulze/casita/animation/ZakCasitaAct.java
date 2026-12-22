@@ -39,8 +39,7 @@ final class ZakCasitaAct implements Choreography {
         // On with an overshoot past its size, off with a little swell before it shrinks away: the same curve run backward.
         float size = sinceOff < 0 ? Easing.backOut(sincePop / (float) POP_MS) : Easing.backOut(1 - sinceOff / (float) OFF_MS);
         float masked = Easing.smooth(sincePop / 80f) * (1 - Easing.smooth(sinceOff / (float) OFF_MS));
-        float brows = 0;
-        for (long at : WAGGLES_AT_MS) brows = Math.max(brows, Easing.bump((ms - at) / (float) WAGGLE_MS));
+        float brows = Easing.bumps(ms, WAGGLES_AT_MS, WAGGLE_MS);
         float bend = Easing.keyed(BEND_AT, BEND, ms);
         float off = Easing.bump(sinceOff / 300f);
         float happy = Easing.window(ms - SMILE_AT_MS, DURATION_MS - SMILE_AT_MS, 250, 400);

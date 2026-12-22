@@ -41,6 +41,13 @@ public final class Easing {
         return progress <= 0 || progress >= 1 ? 0 : (float) Math.sin(Math.PI * progress);
     }
 
+    /** The highest of the {@link #bump}s, each {@code lengthMs} long, that start at {@code atMs}, at {@code ms}. */
+    static float bumps(long ms, long[] atMs, long lengthMs) {
+        float highest = 0;
+        for (long at : atMs) highest = Math.max(highest, bump((ms - at) / (float) lengthMs));
+        return highest;
+    }
+
     /**
      * The height of a jump over {@code progress} 0 to 1: 0 at both ends, 1 at the top, on the parabola gravity gives. It
      * leaves and lands at full speed and hangs longer at the top than {@link #bump}, which is for what eases, not flies.

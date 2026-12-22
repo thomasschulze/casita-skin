@@ -33,7 +33,6 @@ final class PixelAct implements Choreography {
     private static final float[] LOOK_Y = {0, 0.8f, 0.8f, 0};
     /** The lean follows the eyes a little later, as the body follows the gaze (ADR 0019). */
     private static final float[] LEAN_AT = {1250, 1650, 2250, 2700, 3250, 3600};
-    private static final float[] LEANS = LOOK_X;
 
     @Override public long durationMillis() { return DURATION_MS; }
 
@@ -46,7 +45,7 @@ final class PixelAct implements Choreography {
         float squash = -0.09f * Easing.bump(ms / 300f) + 0.11f * Easing.bump((ms - PIXELATE_AT_MS) / 500f)
                 - 0.06f * Easing.bump((ms - SMOOTH_AT_MS + 150) / 300f) + 0.06f * Easing.bump((ms - SMOOTH_AT_MS) / 500f);
         pose.squashOrStretch(squash);
-        float lean = Easing.keyed(LEAN_AT, LEANS, ms);
+        float lean = Easing.keyed(LEAN_AT, LOOK_X, ms);
         pose.tilt(pose.tilt() + TILT * lean);
         pose.bend(pose.bend() + BEND * lean);
 
@@ -55,8 +54,7 @@ final class PixelAct implements Choreography {
         // The eyes widen as the house turns into pixels, to a size that makes round pixel eyes.
         pose.eyeSize(pose.eyeSize() * (1 + EYES_GROW * pixelation));
         float gape = Easing.smooth((ms - GAPE_AT_MS) / 200f);
-        float blink = 0;
-        for (long at : BLINKS_AT_MS) blink = Math.max(blink, Easing.bump((ms - at) / (float) BLINK_MS));
+        float blink = Easing.bumps(ms, BLINKS_AT_MS, BLINK_MS);
         pose.eyeOpenness(pose.eyeOpenness() * (1 - blink));
 
         float open = gape * (1 - 0.8f * Easing.smooth((ms - SMILE_AT_MS + 400) / 400f));

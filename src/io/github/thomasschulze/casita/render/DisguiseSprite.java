@@ -37,14 +37,8 @@ final class DisguiseSprite {
     /** Where down a lens each band of {@link #LANDSCAPE} lies. */
     private static final float[] BANDS = {0.12f, 0.36f, 0.5f, 0.6f, 0.9f};
 
-    /** How many tones the ramp climbs from the far side of a part to the near one, and how many cells wide the dither is. */
-    private static final float RAMP = 4.6f, DITHER_CELLS = 2;
     /** How far the light must lean along a row or a column for the cells inside the edge on that side to take a tone more. */
     private static final float LEANS = 0.38f;
-    /** How far a run of cells reaches under the next one, as a share of a cell, so no seam shows between them. */
-    private static final float OVERLAP = 0.25f;
-    /** The four sides of a cell, as row and column steps. */
-    private static final int[][] SIDES = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 
     private final PixelGrid grid = new PixelGrid();
     private final PixelRamp[] ramps = {new PixelRamp(), new PixelRamp(), new PixelRamp(), new PixelRamp()};
@@ -116,8 +110,7 @@ final class DisguiseSprite {
         float reach = halfX * Math.abs(lightX) + halfY * Math.abs(lightY);
         float x = column + 0.5f - (fromColumn[owner] + halfX), y = row + 0.5f - (fromRow[owner] + halfY);
         float toward = Math.max(-1, Math.min(1, (x * lightX + y * lightY) / reach));
-        float dither = Math.min(0.5f, DITHER_CELLS * RAMP / reach / 4);
-        int step = PixelRamp.step(PixelRamp.OWN_TONE + RAMP / 2 * toward, dither, row, column);
+        int step = PixelRamp.shaded(toward, PixelRamp.dither(reach), row, column);
         // A tone up just inside the edge on the side the light falls on.
         if (stepX != 0 && edgeOf(owner, row, column + stepX) || stepY != 0 && edgeOf(owner, row + stepY, column)) step++;
         return ramp.tone(step);
@@ -136,7 +129,7 @@ final class DisguiseSprite {
     /** Whether the cell lies on its part's edge: next to the face or to a part in a layer behind it. */
     private boolean isEdge(int row, int column) {
         int layer = LAYER[part[row * COLUMNS + column]];
-        for (int[] side : SIDES) if (layerAt(row + side[0], column + side[1]) < layer) return true;
+        for (int[] side : PixelGrid.SIDES) if (layerAt(row + side[0], column + side[1]) < layer) return true;
         return false;
     }
 
@@ -162,7 +155,7 @@ final class DisguiseSprite {
                 end = column + 1;
                 while (end < COLUMNS && colors[row * COLUMNS + end] == color && goesOnBelow(row, end) == goesOn) end++;
                 if (color == 0) continue;
-                float right = end < COLUMNS && colors[row * COLUMNS + end] != 0 ? OVERLAP : 0, down = goesOn ? OVERLAP : 0;
+                float right = end < COLUMNS && colors[row * COLUMNS + end] != 0 ? PixelGrid.RUN_OVERLAP : 0, down = goesOn ? PixelGrid.RUN_OVERLAP : 0;
                 float y = TOP + row * CELL, x = LEFT + end * CELL;
                 if (right > 0 && down > 0 && !goesOnBelow(row, end)) {
                     painter.fillRoundRect(LEFT + column * CELL, y, x, y + (1 + down) * CELL, 0, color);

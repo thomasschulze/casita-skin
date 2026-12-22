@@ -7,10 +7,8 @@ import static io.github.thomasschulze.casita.render.DisguiseSprite.ROWS;
 
 import io.github.thomasschulze.casita.animation.Disguise;
 import io.github.thomasschulze.casita.animation.Pose;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.function.IntPredicate;
 
@@ -128,27 +126,21 @@ public final class DisguiseTest {
      * grid, to hide the seams, and only into cells of the disguise: no speck of it lies on the bare face.
      */
     static void itIsDrawnInCellsOfTheBody() {
-        final List<float[]> runs = new ArrayList<>();
-        CasitaRendererTest.Recorder drawn = new CasitaRendererTest.Recorder() {
-            @Override public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) {
-                super.fillRoundRect(left, top, right, bottom, radius, argb);
-                assert radius == 0 : "square cells: " + radius;
-                assert onTheGrid(left, DisguiseSprite.LEFT) && onTheGrid(top, DisguiseSprite.TOP) : "a run starts on the grid: " + left + ", " + top;
-                assert onTheGrid(right, DisguiseSprite.LEFT) && onTheGrid(bottom, DisguiseSprite.TOP) : "and ends on it or a quarter cell past: " + right + ", " + bottom;
-                assert bottom - top < 1.3f * CELL : "one row high: " + (bottom - top) / CELL;
-                runs.add(new float[] {left, top, right, bottom});
-            }
-        };
+        PixelSpriteTest.Fills drawn = new PixelSpriteTest.Fills();
         for (Disguise disguise : new Disguise[] {WORN, Disguise.of(1, 1), Disguise.of(0.5f, 0)}) {
             drawn.calls.clear();
-            runs.clear();
+            drawn.rects.clear();
             int[] cells = colors(draw(drawn, wearing(disguise), FLAT));
             assert drawn.count("roundRect") > 30 && drawn.count("roundRect") == drawn.calls.size() : "runs of cells and nothing else: " + drawn.calls.size();
             float inset = 0.01f * CELL;
-            for (float[] run : runs) {
-                for (float x : new float[] {run[0] + inset, run[2] - inset}) {
-                    for (float y : new float[] {run[1] + inset, run[3] - inset}) {
-                        assert cells[rowOf(y) * COLUMNS + columnOf(x)] != 0 : disguise + ": the run " + Arrays.toString(run) + " reaches onto the bare face at " + x + ", " + y;
+            for (PixelSpriteTest.Fill run : drawn.rects) {
+                String at = run.left + ", " + run.top + " to " + run.right + ", " + run.bottom;
+                assert onTheGrid(run.left, DisguiseSprite.LEFT) && onTheGrid(run.top, DisguiseSprite.TOP) : "a run starts on the grid: " + at;
+                assert onTheGrid(run.right, DisguiseSprite.LEFT) && onTheGrid(run.bottom, DisguiseSprite.TOP) : "and ends on it or a quarter cell past: " + at;
+                assert run.bottom - run.top < 1.3f * CELL : "one row high: " + (run.bottom - run.top) / CELL;
+                for (float x : new float[] {run.left + inset, run.right - inset}) {
+                    for (float y : new float[] {run.top + inset, run.bottom - inset}) {
+                        assert cells[rowOf(y) * COLUMNS + columnOf(x)] != 0 : disguise + ": the run " + at + " reaches onto the bare face at " + x + ", " + y;
                     }
                 }
             }
@@ -256,7 +248,7 @@ public final class DisguiseTest {
             for (int at = 0; at < cells.length; at++) {
                 if (cells[at] == 0) continue;
                 float x = DisguiseSprite.LEFT + (at % COLUMNS + 0.5f) * CELL, y = DisguiseSprite.TOP + (at / COLUMNS + 0.5f) * CELL;
-                assert CasitaRendererTest.inside(house, x, y) : disguise + ": the cell " + at % COLUMNS + ", " + at / COLUMNS + " on the house";
+                assert PixelGrid.inside(house, x, y) : disguise + ": the cell " + at % COLUMNS + ", " + at / COLUMNS + " on the house";
             }
         }
     }
