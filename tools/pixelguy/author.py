@@ -1,0 +1,597 @@
+#!/usr/bin/env python3
+"""Author Pixelguy's frames: shapes on a skeleton, sampled at the cells' centres and shaded toward the light, with the
+hand-pixeled heads, hood and waving hand stamped over them.
+
+Writes src/.../render/PixelguyFrames.java, which the screensaver draws from. Run it again after changing a pose or a
+stamp; tools/test_pixelguy_author.py fails while the Java source is out of date.
+
+    python3 tools/pixelguy/author.py
+"""
+import concurrent.futures
+import math
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+JAVA = ROOT / 'src/io/github/thomasschulze/casita/render/PixelguyFrames.java'
+MOVE_ENUM = ROOT / 'src/io/github/thomasschulze/casita/animation/Pixelguy.java'
+
+SCALE = 1.5            # cells per unit of the measures below
+W, H = 120, 150        # canvas in cells; the floor is the last row
+FLOOR = 62             # sole bottom edge, in units
+OFFX, OFFY = (W / SCALE - 40) / 2, H / SCALE - 62   # where the 40x62 unit figure sits in the canvas
+
+# Palette: char -> RGB. Per material: tones from deepest to lightest, and the outline.
+PAL = {
+    # skin
+    'K': (0xBC, 0x74, 0x5A), 'k': (0xCF, 0x8B, 0x66), 's': (0xEC, 0xAF, 0x87), 'S': (0xF8, 0xCF, 0xAB),
+    # hair
+    'D': (0x14, 0x13, 0x1B), 'd': (0x20, 0x1F, 0x2B), 'h': (0x30, 0x30, 0x40), 'H': (0x4B, 0x4E, 0x66),
+    # hoodie, white
+    'O': (0x66, 0x6E, 0x86), 'G': (0x9C, 0xA6, 0xBC), 'g': (0xC6, 0xCD, 0xDB), 'w': (0xE8, 0xEC, 0xF2), 'W': (0xFF, 0xFF, 0xFF),
+    # jeans, black, baggy
+    'N': (0x11, 0x11, 0x18), 'n': (0x1C, 0x1F, 0x2E), 'j': (0x29, 0x2D, 0x41), 'J': (0x39, 0x3E, 0x55),
+    # sneakers, black on black soles
+    'Q': (0x0E, 0x0E, 0x14), 'q': (0x1C, 0x1D, 0x27), 'u': (0x2C, 0x2E, 0x3C),
+    # eyes
+    'E': (0xF4, 0xF1, 0xEA), 'P': (0x1B, 0x17, 0x26),
+}
+
+# material: (outline, fill tones deepest..lightest, own tone index)
+MAT = {
+    'skin': ('K', 'ksS', 1),
+    'hoodie': ('O', 'gwW', 1),
+    'jeans': ('N', 'njJ', 1),
+    'shoe': ('Q', 'qu', 1),
+    'sole': ('Q', 'Q', 0),
+}
+
+LIGHT = (0.6, -0.8)    # toward the light, y down: top right
+
+
+def rot(px, py, cx, cy, deg):
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    dx, dy = px - cx, py - cy
+    return cx + dx * c - dy * s, cy + dx * s + dy * c
+
+
+class Shape:
+    """A membership test in local coordinates, placed by a list of turns about pivots, the last in the list outermost."""
+    def __init__(self, test, turns=()):
+        self.test, self.turns = test, list(turns)
+
+    def contains(self, x, y):
+        for cx, cy, deg in reversed(self.turns):
+            x, y = rot(x, y, cx, cy, -deg)
+        return self.test(x, y)
+
+
+def ellipse(cx, cy, rx, ry):
+    return lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+
+
+def capsule(x0, y0, x1, y1, r0, r1=None):
+    r1 = r0 if r1 is None else r1
+
+    def t(x, y):
+        dx, dy = x1 - x0, y1 - y0
+        length2 = dx * dx + dy * dy or 1e-9
+        u = max(0, min(1, ((x - x0) * dx + (y - y0) * dy) / length2))
+        px, py = x0 + u * dx, y0 + u * dy
+        return math.hypot(x - px, y - py) <= r0 + (r1 - r0) * u
+    return t
+
+
+def rrect(left, top, right, bottom, rad):
+    def t(x, y):
+        if x < left or x > right or y < top or y > bottom:
+            return False
+        cx = min(max(x, left + rad), right - rad)
+        cy = min(max(y, top + rad), bottom - rad)
+        return math.hypot(x - cx, y - cy) <= rad
+    return t
+
+
+def union(*fs):
+    return lambda x, y: any(f(x, y) for f in fs)
+
+
+def ik(hx, hy, ax, ay, l1, l2, bend=1):
+    """Knee of a two-bone leg from hip to ankle, the knee forward (bend=1) or back (-1)."""
+    dx, dy = ax - hx, ay - hy
+    d = min(math.hypot(dx, dy), l1 + l2 - 1e-3)
+    a = math.atan2(dy, dx)
+    cos_k = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)
+    k = math.acos(max(-1, min(1, cos_k)))
+    ang = a - bend * k
+    return hx + l1 * math.cos(ang), hy + l1 * math.sin(ang)
+
+
+THIGH, SHIN = 11, 10.5
+UPPER, FORE = 7.5, 6.5
+HIP_X, HIP_Y = 16.5, 35.2
+ANKLE_Y = FLOOR - 4.2
+HIP_COLUMN = round((HIP_X + OFFX) * SCALE)   # the canvas column the screensaver's x pins down
+
+# Each walk frame: (body dy, near ankle (dx, dy, pitch), far ankle (dx, dy, pitch), near arm deg, far arm deg)
+# 0 passing, 1 up, 2 contact, 3 down; 4-7 the same with the legs swapped. Pitch: toe down positive.
+STEP = [
+    (0.0, (1.5, -4.5, 22), (0.5, 0, 0), 4, -4),         # passing: near leg swings under, far planted
+    (-1.0, (5.0, -1.6, -8), (-4.0, -0.8, 18), 18, -18),  # up: near reaching forward, far pushing off its toe
+    (0.0, (5.6, 0, -14), (-5.6, -1.0, 26), 22, -22),     # contact: near heel strikes, far on its toe
+    (1.0, (3.6, 0, 0), (-5.0, -4.2, 44), 26, -26),       # down: near takes the weight, far lifts behind
+]
+
+# Each run frame: (body dy, near ankle, far ankle, near arm (upper, fore), far arm). 0 contact, 1 push, 2 flight;
+# 3-5 the same with the legs swapped. Arms bent at the elbow, pumping against the legs.
+RUN = [
+    (0.6, (7.0, 0, -12), (-8.0, -6.0, 50), (-40, 45), (40, 125)),
+    (0.0, (1.0, 0, 0), (2.5, -9.5, 30), (-10, 75), (15, 105)),
+    (-2.6, (-8.0, -3.5, 45), (7.5, -7.0, -5), (35, 120), (-35, 50)),
+]
+
+
+def walk(i, **kw):
+    dy, near, far, na, fa = STEP[i % 4]
+    if i >= 4:
+        near, far, na, fa = far, near, fa, na
+    p = dict(dy=dy, near=near, far=far, near_arm=(-na, -na + 18), far_arm=(-fa, -fa + 18), lean=0)
+    p.update(kw)
+    return p
+
+
+def run(i):
+    dy, near, far, na, fa = RUN[i % 3]
+    if i >= 3:
+        near, far, na, fa = far, near, fa, na
+    return dict(dy=dy, near=near, far=far, near_arm=na, far_arm=fa, lean=12)
+
+
+STAND = dict(dy=0, near=(1.6, 0, 0), far=(-1.8, 0, 0), near_arm=(6, 16), far_arm=(-4, 8), lean=0)
+UP = (192, 188)                          # both arms straight over the head, just behind it so the face shows
+SPLIT = dict(legs='rel', near=(9.5, 19.0, 0), far=(-9.5, 19.0, 0))     # legs straddled, straight
+CLOSED = dict(legs='rel', near=(0.8, 21.2, 0), far=(-0.8, 21.2, 0))    # legs together, straight
+TUCK = dict(legs='rel', near=(-0.5, 7.5, 20), far=(-1.5, 7.0, 20))     # knees pulled to the chest
+
+POSES = []
+
+
+def pose(name, **p):
+    POSES.append((name, p))
+
+
+for i in range(8):
+    pose(f'walk{i}', **walk(i))
+pose('stand', **STAND)
+pose('look_up', **dict(STAND, lean=-8, head='up'))
+pose('wave_out', **dict(STAND, lean=-6, near_arm=(100, 105), wave=True, head='up'))
+pose('wave_in', **dict(STAND, lean=-6, near_arm=(100, 135), wave=True, head='up'))
+for i in range(6):
+    pose(f'run{i}', **run(i))
+# full stop: the front leg braced far forward, the body thrown back, arms flung out for balance
+pose('skid', dy=2.2, near=(9.5, 0, -28), far=(-3.0, -0.5, 12), near_arm=(70, 100), far_arm=(-60, -35), lean=-20)
+pose('crouch', dy=3.5, near=(3.0, 0, 0), far=(-2.5, 0, 0), near_arm=(40, 70), far_arm=(25, 60), lean=10)
+# cartwheel: a lunge with the arms up, then over the hands with the legs straddled, a pose every 30 degrees
+pose('cartwheel0', dy=1.5, near=(6.5, 0, -10), far=(-5.5, -1.0, 25), near_arm=(195, 190), far_arm=(190, 186), lean=14)
+for k, spin in enumerate(range(30, 360, 30)):
+    pose(f'cartwheel{k + 1}', **SPLIT, near_arm=UP, far_arm=UP, spin=spin, grounded=True)
+# flick-flack: sit back, then backwards over the hands with the legs together; the act lifts it through two flights
+pose('flick_flack0', dy=4.5, near=(3.5, 0, 0), far=(1.0, 0, 0), near_arm=(195, 190), far_arm=(190, 186), lean=-10)
+for k, spin in enumerate(range(-30, -360, -30)):
+    pose(f'flick_flack{k + 1}', **CLOSED, near_arm=UP, far_arm=UP, lean=-14 if k < 3 else 0, spin=spin, grounded=True)
+# forward somersault: a deep crouch, a stretched take-off, tucked turning over every 45 degrees, open, a deep landing
+pose('somersault0', dy=5.5, near=(2.5, 0, 0), far=(-1.5, 0, 0), near_arm=(-50, -30), far_arm=(-55, -35), lean=20)
+pose('somersault1', **CLOSED, near_arm=(195, 190), far_arm=(190, 186), spin=10, grounded=True)
+for k, spin in enumerate(range(55, 330, 45)):
+    pose(f'somersault{k + 2}', **TUCK, near_arm=(75, 150), far_arm=(70, 145), spin=spin, grounded=True)
+pose('somersault9', **CLOSED, near_arm=(95, 105), far_arm=(90, 100), spin=345, grounded=True)
+pose('land', dy=6.0, near=(3.5, 0, 0), far=(-3.0, 0, 0), near_arm=(70, 95), far_arm=(60, 85), lean=22)
+# the jog off: the run, upright and lighter
+for i in range(6):
+    p = run(i)
+    pose(f'jog{i}', **dict(p, lean=6, dy=p['dy'] * 0.5))
+# the cool stroll back: hands in the hoodie pocket, leaning back a little
+for i in range(8):
+    pose(f'stroll{i}', **walk(i, near_arm=(-5, 70), far_arm=(-8, 62), lean=-4, pockets=True))
+
+NAMES = [n for n, _ in POSES]
+
+
+def frames_named(prefix):
+    return [n for n in NAMES if re.fullmatch(prefix + r'\d+', n)]
+
+
+# The frames of each move, named as in Pixelguy.Move and in its order. A move that loops plays them over and over.
+MOVES = {
+    'WALK': frames_named('walk'),
+    'RUN': frames_named('run'),
+    'JOG': frames_named('jog'),
+    'STROLL': frames_named('stroll'),
+    'STAND': ['stand'],
+    'LOOK_UP': ['look_up'],
+    'WAVE': ['wave_out', 'wave_in'],
+    'SKID': ['skid'],
+    'CROUCH': ['crouch'],
+    'LAND': ['land'],
+    'CARTWHEEL': frames_named('cartwheel'),
+    'FLICK_FLACK': frames_named('flick_flack'),
+    'SOMERSAULT': frames_named('somersault'),
+}
+
+
+def pivot(p):
+    """The point the whole figure spins about: the middle of the body."""
+    return HIP_X, HIP_Y + p.get('dy', 0) - 6.0
+
+
+def build(p):
+    """The figure's shapes, as (z, material, Shape, name), and the waving wrist in units, or None."""
+    dy = p.get('dy', 0)
+    lean = p.get('lean', 0)
+    hx, hy = HIP_X, HIP_Y + dy
+    parts = []
+    wrist = []
+    spin = [(*pivot(p), p['spin'])] if p.get('spin') else []
+
+    def add(z, mat, test, turns=(), name=''):
+        parts.append((z, mat, Shape(test, list(turns) + spin), name))   # the spin turns last, outermost
+
+    def leg(z, ankle, near):
+        adx, ady, pitch = ankle
+        sx = hx + (0.6 if near else -0.6)
+        if p.get('legs') == 'rel':
+            ax, ay = hx + adx, hy + ady
+        else:
+            ax, ay = hx + adx, ANKLE_Y + ady
+        kx, ky = ik(sx, hy, ax, ay, THIGH, SHIN, bend=1)
+        add(z, 'jeans', union(capsule(sx, hy, kx, ky, 3.6, 3.4), capsule(kx, ky, ax, ay - 3.4, 3.4, 3.8)), name='leg')
+        # the hem stacks over the top of the shoe; the shoe follows the shin's direction in relative poses
+        if p.get('legs') == 'rel':
+            pitch += math.degrees(math.atan2(-(ax - kx), ay - ky))
+        turns = [(ax, ay, pitch)]
+        add(z + 0.2, 'shoe', union(rrect(ax - 3.2, ay - 1.0, ax + 4.2, ay + 3.0, 1.6),
+                                   ellipse(ax + 3.4, ay + 1.7, 2.6, 1.5)), turns, name='shoe')
+        add(z + 0.3, 'sole', rrect(ax - 3.4, ay + 2.6, ax + 6.0, ay + 3.8, 0.5), turns, name='sole')
+        add(z + 0.4, 'jeans', capsule(ax - 1.0, ay - 3.2, ax + 0.6, ay - 3.0, 3.6), name='hem')
+
+    leg(2, p['far'], False)
+    leg(6, p['near'], True)
+
+    body = [(hx, hy, lean)]
+    sx, sy = hx + 0.6, hy - 14.0     # shoulder
+
+    def arm(z, angles, near):
+        up, fore = angles
+        ox = sx + (0.4 if near else -1.0)
+        ex, ey = ox + UPPER * math.sin(math.radians(up)), sy + UPPER * math.cos(math.radians(up))
+        wx, wy = ex + FORE * math.sin(math.radians(fore)), ey + FORE * math.cos(math.radians(fore))
+        add(z, 'hoodie', union(capsule(ox, sy, ex, ey, 2.9, 2.8), capsule(ex, ey, wx, wy, 2.8, 2.6)), body, 'arm')
+        cx, cy = ex + (FORE - 1.0) * math.sin(math.radians(fore)), ey + (FORE - 1.0) * math.cos(math.radians(fore))
+        add(z + 0.1, 'hoodie', capsule(cx, cy, wx, wy, 2.1), body, 'cuff')
+        if near and p.get('wave'):
+            wrist.append(rot(wx, wy, hx, hy, lean))
+            return
+        if p.get('pockets'):
+            return
+        hand = ellipse(wx + 1.3 * math.sin(math.radians(fore)), wy + 1.3 * math.cos(math.radians(fore)), 1.7, 1.7)
+        add(z + 0.2, 'skin', hand, body, 'hand')
+
+    arm(1, p['far_arm'], False)
+
+    # hoodie body: roomy, round over the shoulders, ribbed band at the hips, kangaroo pocket in front
+    add(8, 'hoodie', union(ellipse(hx + 0.4, sy + 3.4, 6.4, 5.6), rrect(hx - 6.0, sy + 1.4, hx + 6.6, hy + 0.8, 3.0)), body, 'torso')
+    add(8.1, 'hoodie', rrect(hx + 1.0, hy - 6.6, hx + 6.6, hy - 1.2, 1.4), body, 'pocket')
+    add(8.2, 'hoodie', rrect(hx - 5.2, hy + 0.2, hx + 5.8, hy + 2.4, 0.8), body, 'band')
+    nx, ny = hx + 1.8, sy - 1.6
+    add(7.9, 'skin', rrect(nx - 1.2, ny - 3.2, nx + 1.8, ny + 0.6, 0.8), body, 'neck')
+    arm(12, p['near_arm'], True)
+    return parts, wrist[0] if wrist else None
+
+
+def rasterize(parts):
+    grid = [[None] * W for _ in range(H)]   # (z, mat, part index, name)
+    for i, (z, mat, shape, name) in enumerate(sorted(parts, key=lambda q: q[0])):
+        for y in range(H):
+            for x in range(W):
+                if shape.contains((x + 0.5) / SCALE - OFFX, (y + 0.5) / SCALE - OFFY):
+                    grid[y][x] = (z, mat, i, name)
+    return grid
+
+
+def shade(grid):
+    out = [['.'] * W for _ in range(H)]
+    cells = {}
+    for y in range(H):
+        for x in range(W):
+            c = grid[y][x]
+            if c:
+                cells.setdefault(c[2], []).append((x, y))
+    lx, ly = LIGHT
+    for idx, pts in cells.items():
+        z, mat = grid[pts[0][1]][pts[0][0]][:2]
+        outline, tones, own = MAT[mat]
+        xs = [q[0] for q in pts]
+        ys = [q[1] for q in pts]
+        mx, my = (min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2
+        reach = (max(xs) - min(xs) + 1) / 2 * abs(lx) + (max(ys) - min(ys) + 1) / 2 * abs(ly)
+        own_set = set(pts)
+        for x, y in pts:
+            edge = None
+            for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + ddx, y + ddy
+                if not (0 <= nx < W and 0 <= ny < H) or grid[ny][nx] is None:
+                    edge = 'out'
+                    break
+                if grid[ny][nx][0] < z and (grid[ny][nx][1] != mat or grid[ny][nx][2] != idx):
+                    edge = edge or 'line'
+            if edge == 'out':
+                out[y][x] = outline
+                continue
+            if edge == 'line':
+                out[y][x] = tones[0]
+                continue
+            t = ((x + 0.5 - mx) * lx + (y + 0.5 - my) * ly) / max(reach, 1)
+            t = max(-1, min(1, t))
+            # rounding: cells next to the own outline facing the light get lighter, never darker
+            near_light = 0 if (x + round(lx * 1.6), y + round(ly * 1.6)) in own_set else 1
+            # cast shadow: a part in front within 2 cells toward the light
+            shadow = False
+            for k in (1, 2):
+                sx_, sy_ = x + round(lx * k), y + round(ly * k)
+                if mat != 'skin' and 0 <= sx_ < W and 0 <= sy_ < H and grid[sy_][sx_] and grid[sy_][sx_][0] > z + 0.5:
+                    shadow = True
+            level = own + 1.1 * t + 0.6 * near_light - (1.0 if shadow else 0)
+            if mat == 'skin':
+                level = max(level, own)
+            level = int(round(max(0, min(len(tones) - 1, level))))
+            out[y][x] = tones[level]
+    return out
+
+
+def tidy(out):
+    """Lone cells: a cell none of whose four neighbours shares its char takes the most common neighbouring char, the
+    first of a tie in the order right, left, below, above."""
+    keep = {'P', 'E', 'D', '.'}
+    for _ in range(2):
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                c = out[y][x]
+                if c in keep:
+                    continue
+                ns = [out[y][x + 1], out[y][x - 1], out[y + 1][x], out[y - 1][x]]
+                if c not in ns and '.' not in ns:
+                    best = max(ns, key=ns.count)
+                    if best not in keep:
+                        out[y][x] = best
+    return out
+
+
+def load(name):
+    return [r for r in (HERE / name).read_text().split('\n') if r]
+
+
+# each hand-pixeled head, with the cell of it that sits on the neck
+HEADS = {'side': (load('head_side.txt'), 16, 20), 'up': (load('head_up.txt'), 17, 19)}
+HOOD = load('hood.txt')   # lies on the back; its top right cell sits HOOD_AT from the neck
+HOOD_AT = (3, -2)
+HAND_WAVE = load('hand_wave.txt')
+HAND_WRIST = (5, 11)      # the waving hand's wrist cell, column and row
+
+
+def stamp(out, picture, row, column, keep=()):
+    for y, line in enumerate(picture):
+        for x, c in enumerate(line):
+            if c != '.' and (column + x, row + y) not in keep and 0 <= row + y < H and 0 <= column + x < W:
+                out[row + y][column + x] = c
+    return out
+
+
+def rot_grid(lines, deg, pc, pr):
+    """Turns a pixel grid clockwise by deg about cell (pc, pr): exact quarter turns, then three shears for the rest,
+    so every pixel survives. Returns the grid and where the pivot cell went."""
+    g = [list(r) for r in lines]
+    q = round(deg / 90) % 4
+    for _ in range(q):
+        h = len(g)
+        g = [[g[h - 1 - y][x] for y in range(h)] for x in range(len(g[0]))]
+        pc, pr = h - 1 - pr, pc
+    a = math.radians(deg - round(deg / 90) * 90)
+    if abs(a) < 1e-6:
+        return [''.join(r) for r in g], pc, pr
+    pad = 12
+    h, w = len(g) + 2 * pad, len(g[0]) + 2 * pad
+    big = [['.'] * w for _ in range(h)]
+    for y, r in enumerate(g):
+        for x, c in enumerate(r):
+            big[y + pad][x + pad] = c
+    px, py = pc + pad, pr + pad
+
+    def shear_x(g, k):
+        out = [['.'] * w for _ in range(h)]
+        for y in range(h):
+            s = round((y - py) * k)
+            for x in range(w):
+                if 0 <= x - s < w:
+                    out[y][x] = g[y][x - s]
+        return out
+
+    def shear_y(g, k):
+        out = [['.'] * w for _ in range(h)]
+        for x in range(w):
+            s = round((x - px) * k)
+            for y in range(h):
+                if 0 <= y - s < h:
+                    out[y][x] = g[y - s][x]
+        return out
+
+    t = -math.tan(a / 2)
+    big = shear_x(shear_y(shear_x(big, t), math.sin(a)), t)
+    return [''.join(r) for r in big], px, py
+
+
+def place(p, wx, wy):
+    """A body point, turned with the lean about the hip and with the spin about the pivot, in canvas units."""
+    hx, hy = HIP_X, HIP_Y + p.get('dy', 0)
+    wx, wy = rot(wx, wy, hx, hy, p.get('lean', 0))
+    if p.get('spin'):
+        wx, wy = rot(wx, wy, *pivot(p), p['spin'])
+    return wx + OFFX, wy + OFFY
+
+
+def neck(p):
+    """The neck cell the head sits on."""
+    hx, hy = HIP_X, HIP_Y + p.get('dy', 0)
+    wx, wy = place(p, hx + 1.8, hy - 16.6)
+    return round(wx * SCALE) + 1, round(wy * SCALE) - 1
+
+
+def settle(out, p):
+    """A pose turned about its middle rests its lowest cell on the floor."""
+    if not p.get('grounded'):
+        return out
+    rows = [y for y in range(H) if any(c != '.' for c in out[y])]
+    shift = H - 1 - max(rows)
+    blank = ['.'] * W
+    return [list(out[y - shift]) if 0 <= y - shift < H else list(blank) for y in range(H)]
+
+
+def render(f):
+    """Frame f as H rows of W chars, '.' for no cell."""
+    p = POSES[f][1]
+    parts, wrist = build(p)
+    grid = rasterize(parts)
+    out = tidy(shade(grid))
+    spin = p.get('spin', 0)
+    head, pc, pr = HEADS[p.get('head', 'side')]
+    nc, nr = neck(p)
+    arm = {(x, y) for y in range(H) for x in range(W) if grid[y][x] and grid[y][x][0] >= 12}
+    head, pc, pr = rot_grid(head, spin, pc, pr)
+    stamp(out, head, nr - pr, nc - pc, arm)
+    # the cuffed hood lies over the top of the shoulder, behind the arm only below it
+    hood, hc, hr = rot_grid(HOOD, spin, len(HOOD[0]) - 1 - HOOD_AT[0], -HOOD_AT[1])
+    stamp(out, hood, nr - hr, nc - hc, {c for c in arm if c[1] > nr + 3} if not spin else arm)
+    if wrist:
+        wx, wy = wrist
+        stamp(out, HAND_WAVE, round((wy + OFFY) * SCALE) - HAND_WRIST[1], round((wx + OFFX) * SCALE) - HAND_WRIST[0])
+    return [''.join(r) for r in settle(out, p)]
+
+
+def render_all():
+    """Every frame, in the order of NAMES, drawn in parallel."""
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        return list(pool.map(render, range(len(POSES))))
+
+
+# A frame's cells, row by row through its box, go into the Java source as runs of one color: a char for the color's
+# index in the palette, 0 for no cell, then a char for the run's length, 1 to RUN_MAX. Both chars count from RUN_BASE.
+RUN_BASE = '#'
+RUN_MAX = ord('~') - ord(RUN_BASE) + 1
+
+
+def box(rows):
+    """The smallest box around a frame's cells: left, top, width, height."""
+    ys = [y for y, r in enumerate(rows) if r.strip('.')]
+    xs = [x for r in rows for x, c in enumerate(r) if c != '.']
+    return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+
+
+def encode(cells, palette):
+    """The runs of a string of palette chars, '.' for no cell."""
+    out = []
+    i = 0
+    while i < len(cells):
+        n = 1
+        while i + n < len(cells) and cells[i + n] == cells[i] and n < RUN_MAX:
+            n += 1
+        out.append(chr(ord(RUN_BASE) + (0 if cells[i] == '.' else palette.index(cells[i]) + 1)))
+        out.append(chr(ord(RUN_BASE) + n - 1))
+        i += n
+    return ''.join(out)
+
+
+def decode(runs, palette):
+    """The palette chars encode() made the runs from."""
+    out = []
+    for c, n in zip(runs[::2], runs[1::2], strict=True):
+        index = ord(c) - ord(RUN_BASE)
+        out.append(('.' if index == 0 else palette[index - 1]) * (ord(n) - ord(RUN_BASE) + 1))
+    return ''.join(out)
+
+
+def move_names():
+    """The constants of Pixelguy.Move, in their order."""
+    body = re.search(r'enum Move \{(.*?);', MOVE_ENUM.read_text(), re.S).group(1)
+    return re.findall(r'([A-Z_]+)\(', body)
+
+
+def java_string(s):
+    return '"' + s.replace('\\', '\\\\') + '"'
+
+
+def java_source(frames):
+    """The source of PixelguyFrames for the frames render_all() drew."""
+    if list(MOVES) != move_names():
+        raise ValueError(f'MOVES must name the constants of Pixelguy.Move in order: {move_names()}')
+    used = {c for rows in frames for r in rows for c in r}
+    palette = [c for c in PAL if c in used]
+    if used - set(palette) - {'.'}:
+        raise ValueError(f'chars missing from PAL: {sorted(used - set(palette) - {"."})}')
+    boxes = [box(rows) for rows in frames]
+    runs = [encode(''.join(rows[y][left:left + w] for y in range(top, top + h)), palette)
+            for rows, (left, top, w, h) in zip(frames, boxes, strict=True)]
+    colors = ', '.join('0xFF%02X%02X%02X' % PAL[c] for c in palette)
+    lines = [
+        '// SPDX-License-Identifier: Apache-2.0',
+        '// Generated by tools/pixelguy/author.py; do not edit. Change the poses or stamps there and run it again.',
+        'package io.github.thomasschulze.casita.render;',
+        '',
+        'import io.github.thomasschulze.casita.animation.Pixelguy;',
+        '',
+        '/**',
+        f" * Pixelguy's frames, facing right, each cut from a canvas {W} by {H} cells whose column {HIP_COLUMN} is his hip and",
+        f' * whose row {H - 1} the floor. A frame keeps the smallest box around its cells, and those cells row by row as runs',
+        ' * of one color: a char for the index in {@link #PALETTE}, 0 for no cell, then a char for the length, both counted',
+        f" * from '{RUN_BASE}'.",
+        ' */',
+        'final class PixelguyFrames {',
+        '    /** The canvas the frames are cut from, in cells. */',
+        f'    static final int CANVAS_WIDTH = {W};',
+        f'    static final int CANVAS_HEIGHT = {H};',
+        "    /** The canvas column of Pixelguy's hip, which his x places. */",
+        f'    static final int HIP_COLUMN = {HIP_COLUMN};',
+        '    /** The first char of a run. */',
+        f"    static final char RUN_BASE = '{RUN_BASE}';",
+        '    /** The colors, opaque ARGB, from index 1; index 0 is no cell. */',
+        f'    static final int[] PALETTE = {{0, {colors}}};',
+        '    /** Each frame\'s name, for messages. */',
+        '    static final String[] NAMES = {' + ', '.join(java_string(n) for n in NAMES) + '};',
+        "    /** Each frame's box in the canvas: left, top, width, height. */",
+        '    static final int[][] BOXES = {' + ', '.join('{%d, %d, %d, %d}' % b for b in boxes) + '};',
+        "    /** Each frame's cells, as runs. */",
+        '    static final String[] RUNS = {',
+        *[f'        {java_string(r)},' for r in runs],
+        '    };',
+        '    /** The frames of each move, in the order of {@link Pixelguy.Move}. */',
+        '    private static final int[][] MOVES = {',
+        *[f'        {{{", ".join(str(NAMES.index(n)) for n in names)}}}, // {move}' for move, names in MOVES.items()],
+        '    };',
+        '',
+        '    private PixelguyFrames() { }',
+        '',
+        '    /** The frames of a move, as indices into the arrays above; shared, so only to read. */',
+        '    static int[] of(Pixelguy.Move move) { return MOVES[move.ordinal()]; }',
+        '}',
+        '',
+    ]
+    return '\n'.join(lines)
+
+
+def main():
+    JAVA.write_text(java_source(render_all()), encoding='utf-8', newline='\n')
+    print(f'{len(POSES)} frames written to {JAVA.relative_to(ROOT)}')
+
+
+if __name__ == '__main__':
+    main()
