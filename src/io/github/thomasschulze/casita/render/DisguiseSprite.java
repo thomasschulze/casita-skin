@@ -7,7 +7,8 @@ package io.github.thomasschulze.casita.render;
  * {@link PixelRamp}, by how far the cell lies toward the light across its part, dithered between tones, a tone up
  * inside the edge that faces the light, and a dark edge one cell wide where a part meets the face or a part behind it.
  * The lenses instead mirror a landscape in bands down them, the sky, the horizon and the ground, and the glints are
- * the brightest tone. Reused from frame to frame on the main thread.
+ * the brightest tone of the part they lie on, or the bulb's white on a lens. Reused from frame to frame on the main
+ * thread.
  */
 final class DisguiseSprite {
     /** A cell's width in house widths: 48 across the house. */

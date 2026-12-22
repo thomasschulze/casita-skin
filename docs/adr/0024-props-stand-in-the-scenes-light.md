@@ -48,4 +48,6 @@ have to as well.
 - **Each prop's outline made anew every frame.** Rejected: the Android painter turns each outline into a path once, as
   outlines are few; a new one every frame would make a path every frame. The legs, whose shape changes all the time,
   are one kept outline for each step of the knee's bend and the leg's reach, stretched from the hip to the ankle. Only
-  the sock, which joins the moving leg to the moving shoe, is made anew each frame, four corners at a time (ADR 0029).
+  the sock, which joins the moving leg to the moving shoe, changes its four corners each frame; it is not made an
+  outline but filled from its corners (`Painter.fillRoundedPolygon`), which the Android painter traces into the one
+  path it keeps for shapes that change (ADR 0029).
