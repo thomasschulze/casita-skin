@@ -27,6 +27,7 @@ public final class CloudsTest {
         cloudsComeRoundOffTheScreen();
         cloudsLeaveTheHorizonToTheBank();
         puffsApartMakeNoBillow();
+        aPartIsPaintedAsALobeIs();
         System.out.println("CloudsTest passed");
     }
 
@@ -280,4 +281,24 @@ public final class CloudsTest {
             assert expected.getMessage().contains("piece") : expected.getMessage();
         }
     }
+
+    /**
+     * Any part, such as a prop's, painted as a lobe is: fully lit up to 0.65 of the way from its middle to its edge toward
+     * the light, blending to its shade at the far edge, and a gleam gathered a little toward the light, inside its edge.
+     */
+    static void aPartIsPaintedAsALobeIs() {
+        Outline part = Outline.smoothPolygon(new float[] {-40, -10, 40, -10, 40, 10, -40, 10});
+        float dx = 0.6f, dy = -0.8f, reach = 40 * dx + 10 * -dy;
+        PlacedFills drawn = new PlacedFills();
+        CloudLobe.fillPart(drawn, part, 5, 7, 40, 10, dx, dy, 0xFFFFFFFF, 0xFF808080);
+        CloudLobe.gleamPart(drawn, 5, 7, 10, dx, dy, 0x80FFFFFF);
+        PlacedFills.Fill fill = drawn.only(PlacedFills.Kind.SHADED), gleam = drawn.only(PlacedFills.Kind.GLOW);
+        assert near(fill.startX, 5 + 0.65f * reach * dx) && near(fill.startY, 7 + 0.65f * reach * dy) : "fully lit up to 0.65 toward the light: " + fill.startX + ", " + fill.startY;
+        assert near(fill.endX, 5 - reach * dx) && near(fill.endY, 7 - reach * dy) : "its shade at the far edge: " + fill.endX + ", " + fill.endY;
+        assert fill.from == 0xFFFFFFFF && fill.to == 0xFF808080;
+        assert (gleam.x() - 5) * dx + (gleam.y() - 7) * dy > 1 : "the gleam lies toward the light";
+        assert Math.hypot(gleam.x() - 5, gleam.y() - 7) + gleam.width() / 2 < 10 : "and inside the part's edge";
+    }
+
+    private static boolean near(float a, float b) { return Math.abs(a - b) < 1e-3f; }
 }

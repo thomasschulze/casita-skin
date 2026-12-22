@@ -120,8 +120,8 @@ final class CloudLobe {
 
     /** Fills the lobe, lit from the direction {@code dx}, {@code dy}, a unit vector, blending to its shade on the far side. */
     void fill(Painter painter, float dx, float dy, int lit, int shade) {
-        float tall = height / 2, reach = (half * Math.abs(dx) * 0.6f + tall * Math.abs(dy)) * DRAWN, midY = -tall * DRAWN;
-        painter.fillOutlineGradient(outline, dx * LIT_FROM * reach, midY + dy * LIT_FROM * reach, lit, -dx * reach, midY - dy * reach, shade);
+        float tall = height / 2, reach = (half * Math.abs(dx) * 0.6f + tall * Math.abs(dy)) * DRAWN;
+        fillLit(painter, outline, 0, -tall * DRAWN, reach, dx, dy, lit, shade);
     }
 
     /** Fills the lobe from its top, in {@code crown}, down to its base, in {@code foot}. */
@@ -131,5 +131,24 @@ final class CloudLobe {
     void gleam(Painter painter, float dx, float dy, int argb) {
         float aside = GLEAM_ASIDE * crown;
         painter.fillGlow((crownX + dx * aside) * DRAWN, (crownY + dy * aside) * DRAWN, (0.97f - GLEAM_ASIDE) * crown * DRAWN, argb);
+    }
+
+    /**
+     * Fills any {@code part}, such as a prop's, as a lobe is lit: round {@code x}, {@code y}, reaching {@code halfX} to
+     * either side and {@code halfY} above and below, lit from {@code dx}, {@code dy}, a unit vector.
+     */
+    static void fillPart(Painter painter, Outline part, float x, float y, float halfX, float halfY, float dx, float dy, int lit, int shade) {
+        fillLit(painter, part, x, y, halfX * Math.abs(dx) + halfY * Math.abs(dy), dx, dy, lit, shade);
+    }
+
+    /** Light gathered toward {@code dx}, {@code dy}, a unit vector, on a rounded part {@code radius} round {@code x}, {@code y}, fading out before its edge. */
+    static void gleamPart(Painter painter, float x, float y, float radius, float dx, float dy, int argb) {
+        float aside = GLEAM_ASIDE * radius;
+        painter.fillGlow(x + dx * aside, y + dy * aside, (0.97f - GLEAM_ASIDE) * radius, argb);
+    }
+
+    /** Fully lit up to {@link #LIT_FROM} of the way from {@code x}, {@code y} to the edge {@code reach} away toward the light, then to the shade at the far edge. */
+    private static void fillLit(Painter painter, Outline part, float x, float y, float reach, float dx, float dy, int lit, int shade) {
+        painter.fillOutlineGradient(part, x + dx * LIT_FROM * reach, y + dy * LIT_FROM * reach, lit, x - dx * reach, y - dy * reach, shade);
     }
 }
