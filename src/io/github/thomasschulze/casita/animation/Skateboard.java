@@ -11,7 +11,7 @@ public final class Skateboard {
     /** No board at all. */
     public static final Skateboard NONE = new Skateboard(0, 0, 0, 0, 0, 0);
     /** How far the top of the deck stands above the floor: how far the house rises to stand on the board. */
-    public static final float STANDING_HEIGHT = 0.135f;
+    public static final float STANDING_HEIGHT = 0.175f;
 
     private final float visibility;
     private final float offsetX;

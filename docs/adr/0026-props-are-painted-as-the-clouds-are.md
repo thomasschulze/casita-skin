@@ -25,7 +25,9 @@ What it means for each prop:
   wheels 0.048 in radius and 0.04 wide. Four parts: the maple deck; its face, the dark grip on top and a plain orange
   underside; one rounded block per truck; the wheels, with a gleam and one faint soft mark that shows them turn. The
   plies, the grip's sheen, the graphic, the axle and the wheels' cores, marks and bearings are gone. The house's
-  shadow on the deck stays.
+  shadow on the deck stays. The board stands 0.175 house widths high, up from 0.135, so the larger wheels show whole
+  below the deck with the trucks between them; the hops on and off rise as much higher (0.11 and 0.08), and the
+  Ollie pops 0.145, down from 0.15, to keep its roof in the figure's room.
 - **The legs and shoes.** The legs taper less, 0.046 at the hip and 0.044 at the ankle, the trousers shaded as before.
   The sock is plain white, 0.08 up the shin, with no folds. The shoes are slim, low, glossy black loafers, 0.22 long,
   that show the white sock, with a gleam on the toe and no shine crescent. The grey of the soles and the rims stays.

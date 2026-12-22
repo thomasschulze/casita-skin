@@ -15,7 +15,7 @@ final class OllieAct implements Choreography {
     /** Crouching for the trick, then the pop and the leap. */
     static final long CROUCH_AT_MS = 2300, POP_AT_MS = 2650, AIR_MS = 750;
     /** How high board and house leap together: higher than the kickflip, as the ollie is all about height. */
-    static final float POP = 0.15f;
+    static final float POP = 0.145f;
     /** The pop tips the board nose up by up to this many degrees early in the leap; the front foot then levels it, dipping the nose a little. */
     static final float NOSE_UP = 18, NOSE_DIP = 5;
     /** How much of the board's tipping the house's top takes back, as it bends to stay more upright than its floor. */

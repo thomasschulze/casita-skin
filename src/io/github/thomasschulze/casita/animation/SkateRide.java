@@ -10,11 +10,15 @@ package io.github.thomasschulze.casita.animation;
 final class SkateRide {
     /** Hopping on: crouches and jumps, the board pops up under it once it is high enough, and it lands on the board. */
     static final long HOP_ON_AT_MS = 300, HOP_ON_MS = 400;
+    /** How high the hop on rises above the even way up to the deck, in house widths: clear of the deck as the board pops in. */
+    static final float HOP_ON_HEIGHT = 0.11f;
     static final long BOARD_IN_AT_MS = 450, BOARD_IN_MS = 120;
     /** Rolling out to one side, across to the other and back to the middle. */
     static final long RIDE_AT_MS = 900;
     /** Hopping off: the board shoots off the way it rode and fades while the house is still above it. */
     static final long HOP_OFF_MS = 400, BOARD_OUT_AFTER_MS = 20, BOARD_OUT_MS = 160;
+    /** How high the hop off rises above the even way down from the deck, in house widths: clear of the deck as it leaves. */
+    static final float HOP_OFF_HEIGHT = 0.08f;
     static final float ROLL_AWAY_X = 0.2f;
     /** The house draws itself a little smaller in the air, so its roof stays inside the figure's room. */
     static final float AIR_SHRINK = 0.12f;
@@ -85,7 +89,7 @@ final class SkateRide {
         // Up to the deck and down again at an even pace, which with the hop's own arc is still the arc of a jump.
         // It stands on the deck as low as the board gives under it.
         float deck = Skateboard.STANDING_HEIGHT * (1 + boardSquash(ms)) * (Easing.clamp01(hopOn) - Easing.clamp01(hopOff));
-        float lift = deck + 0.085f * Easing.arc(hopOn) + jump + 0.06f * Easing.arc(hopOff);
+        float lift = deck + HOP_ON_HEIGHT * Easing.arc(hopOn) + jump + HOP_OFF_HEIGHT * Easing.arc(hopOff);
 
         float crouch = Easing.bump(ms / 400f)
                 + Easing.smooth((ms - crouchAtMs) / (float) (popAtMs - crouchAtMs)) * (1 - Easing.smooth((ms - popAtMs) / 100f));

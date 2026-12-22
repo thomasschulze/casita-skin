@@ -20,6 +20,7 @@ public final class SkateboardTest {
         itTurnsThroughAKickflipWithoutAJump();
         itStandsOnTheFloorAndFitsTheFigure();
         itGivesWhereItLands();
+        theWheelsShowBelowTheDeck();
         theNightDarkensIt();
         aBoardThatIsGoneDrawsNothing();
         System.out.println("SkateboardTest passed");
@@ -205,6 +206,12 @@ public final class SkateboardTest {
         CasitaRendererTest.Extent resting = new CasitaRendererTest.Extent();
         new SkateboardRenderer().draw(resting, on(Skateboard.of(1, 0, 0, 0, 0, -0.1f)), light, 0, 0, 1);
         assert Math.abs(resting.bottom - CasitaGeometry.FLOOR_Y) < 1e-3f : "still on its wheels on the floor: " + resting.bottom;
+    }
+
+    /** The board stands high enough on its wheels that they show whole below the deck, the trucks between them. */
+    static void theWheelsShowBelowTheDeck() {
+        float clear = -BoardView.THICKNESS / 2 - (SkateboardRenderer.AXLE + SkateboardRenderer.WHEEL_RADIUS);
+        assert clear > 0.012f && clear < 0.02f : "the wheels clear the deck's bottom, not far: " + clear;
     }
 
     static void theNightDarkensIt() {
