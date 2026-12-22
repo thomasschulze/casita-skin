@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * One frame of the screensaver: the act playing, the house's pose, its sway, the sky by the sun's position with the
- * moon's phase, the motion of its sun or moon, its shooting star and the sailor walking by, and the weather with its lightning. Immutable; {@link ShowAnimator}
+ * moon's phase, the motion of its sun or moon, its shooting star and Pixelguy in front of the house, and the weather with its lightning. Immutable; {@link ShowAnimator}
  * makes them, and {@link Builder} makes one for a chosen moment.
  */
 public final class ShowFrame {
@@ -16,7 +16,7 @@ public final class ShowFrame {
     private final Pose pose;
     private final float sway;
     private final float shootingStar;
-    private final Sailor sailor;
+    private final Pixelguy pixelguy;
     private final SkyBodyMotion skyBodyMotion;
     private final float seconds;
     private final Weather weather;
@@ -30,7 +30,7 @@ public final class ShowFrame {
         pose = b.pose;
         sway = b.sway;
         shootingStar = b.shootingStar;
-        sailor = b.sailor;
+        pixelguy = b.pixelguy;
         skyBodyMotion = b.skyBodyMotion;
         seconds = b.seconds;
         weather = b.weather;
@@ -49,8 +49,8 @@ public final class ShowFrame {
     public boolean hasShootingStar() { return shootingStar >= 0; }
     /** How far the shooting star has crossed the sky, 0 to 1; {@link #NO_SHOOTING_STAR} without one. */
     public float shootingStarProgress() { return shootingStar; }
-    /** The sailor walking across the scene, or {@link Sailor#NONE}. */
-    public Sailor sailor() { return sailor; }
+    /** Pixelguy in front of the house, or {@link Pixelguy#NONE}. */
+    public Pixelguy pixelguy() { return pixelguy; }
     /** How the sun by day, or the moon at night, moves in this frame. */
     public SkyBodyMotion skyBodyMotion() { return skyBodyMotion; }
     /** Seconds since the screensaver's animation started, for the sky's slow motion and the stars' twinkle. */
@@ -69,7 +69,7 @@ public final class ShowFrame {
     public int lightningStrike() { return lightningStrike; }
 
     /**
-     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, no sailor, the sun or moon at rest, at 0 seconds
+     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, no Pixelguy, the sun or moon at rest, at 0 seconds
      * and with no weather at night ({@link SunPosition#TYPICAL_NIGHT}) under a {@link MoonPhase#WANING_CRESCENT waning crescent};
      * the pose is required. {@link #build()} refuses values out of range.
      */
@@ -78,7 +78,7 @@ public final class ShowFrame {
         private Pose pose;
         private float sway;
         private float shootingStar = NO_SHOOTING_STAR;
-        private Sailor sailor = Sailor.NONE;
+        private Pixelguy pixelguy = Pixelguy.NONE;
         private SkyBodyMotion skyBodyMotion = SkyBodyMotion.REST;
         private float seconds;
         private Weather weather = Weather.UNKNOWN;
@@ -94,8 +94,8 @@ public final class ShowFrame {
         public Builder sway(float sway) { this.sway = sway; return this; }
         /** How far a shooting star has crossed the sky, 0 to 1, or {@link #NO_SHOOTING_STAR}. */
         public Builder shootingStar(float progress) { this.shootingStar = progress; return this; }
-        /** The sailor walking across the scene, or {@link Sailor#NONE}. */
-        public Builder sailor(Sailor sailor) { this.sailor = sailor; return this; }
+        /** Pixelguy in front of the house, or {@link Pixelguy#NONE}. */
+        public Builder pixelguy(Pixelguy pixelguy) { this.pixelguy = pixelguy; return this; }
         /** How the sun or the moon moves. */
         public Builder skyBodyMotion(SkyBodyMotion motion) { this.skyBodyMotion = motion; return this; }
         /** Seconds since the animation started, 0 or more. */
@@ -115,7 +115,7 @@ public final class ShowFrame {
             if (weather == null) throw new IllegalArgumentException("weather is required");
             if (sun == null) throw new IllegalArgumentException("sun is required");
             if (moon == null) throw new IllegalArgumentException("moon is required");
-            if (sailor == null) throw new IllegalArgumentException("sailor is required; use Sailor.NONE for none");
+            if (pixelguy == null) throw new IllegalArgumentException("pixelguy is required; use Pixelguy.NONE for none");
             if (skyBodyMotion == null) throw new IllegalArgumentException("skyBodyMotion is required");
             if (!(sway >= -1 && sway <= 1)) throw new IllegalArgumentException("sway must be -1 to 1, was " + sway);
             if (shootingStar != NO_SHOOTING_STAR && !(shootingStar >= 0 && shootingStar <= 1)) {

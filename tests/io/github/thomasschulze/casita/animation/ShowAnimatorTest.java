@@ -15,7 +15,7 @@ public final class ShowAnimatorTest {
         theFrameCarriesTheCuesActSunAndClock();
         theFrameCarriesTheMoonInPausesAndActs();
         settersRefuseNull();
-        theFrameCarriesTheSailor();
+        theFrameCarriesPixelguy();
         byDayTheFrameShowsTheDaysSky();
         thePhasesShowJustThePhaseAccents();
         everyActStartsAndEndsAtRest();
@@ -113,18 +113,35 @@ public final class ShowAnimatorTest {
         }
     }
 
-    /** A frame has no sailor unless one is given; a sailor is where it stands, how far it has walked, its gaze and its wave. */
-    static void theFrameCarriesTheSailor() {
-        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().sailor() == Sailor.NONE : "none by default";
-        assert !Sailor.NONE.showing() && Sailor.of(0, 0, false, 0).showing();
-        Sailor sailor = Sailor.of(-0.3f, 8, true, 2.5f);
-        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).sailor(sailor).build().sailor().equals(sailor) : "carried as given";
-        assert sailor.x() == -0.3f && sailor.stride() == 8 && sailor.lookingUp() && sailor.wave() == 2.5f && sailor.waving() : sailor.toString();
-        assert !Sailor.of(0, 0, true, 0).waving() : "the arm hangs down at no swing";
-        assert sailor.equals(Sailor.of(-0.3f, 8, true, 2.5f)) && sailor.hashCode() == Sailor.of(-0.3f, 8, true, 2.5f).hashCode();
-        assert !sailor.equals(Sailor.of(-0.3f, 8, false, 2.5f)) && !sailor.equals(Sailor.NONE);
-        for (Runnable bad : Arrays.<Runnable>asList(() -> Sailor.of(Float.NaN, 0, false, 0), () -> Sailor.of(0, Float.POSITIVE_INFINITY, false, 0),
-                () -> Sailor.of(0, 0, false, -1), () -> Sailor.of(0, 0, false, Float.NaN))) {
+    /**
+     * A frame has no Pixelguy unless one is given; Pixelguy is where he stands and how high he flies, which way he faces,
+     * the move he makes and how far into it he is.
+     */
+    static void theFrameCarriesPixelguy() {
+        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().pixelguy() == Pixelguy.NONE : "none by default";
+        assert !Pixelguy.NONE.showing() && Pixelguy.of(0, 0, false, Pixelguy.Move.STAND, 0).showing();
+        Pixelguy guy = Pixelguy.of(-0.3f, 0.2f, true, Pixelguy.Move.WAVE, 2.5f);
+        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).pixelguy(guy).build().pixelguy().equals(guy) : "carried as given";
+        assert guy.x() == -0.3f && guy.lift() == 0.2f && guy.facingLeft() && guy.move() == Pixelguy.Move.WAVE && guy.progress() == 2.5f
+                : guy.toString();
+        assert guy.equals(Pixelguy.of(-0.3f, 0.2f, true, Pixelguy.Move.WAVE, 2.5f))
+                && guy.hashCode() == Pixelguy.of(-0.3f, 0.2f, true, Pixelguy.Move.WAVE, 2.5f).hashCode();
+        assert !guy.equals(Pixelguy.of(-0.3f, 0.2f, false, Pixelguy.Move.WAVE, 2.5f)) && !guy.equals(Pixelguy.NONE);
+        assert !guy.equals(Pixelguy.of(-0.3f, 0.2f, true, Pixelguy.Move.RUN, 2.5f));
+        for (Pixelguy.Move move : Pixelguy.Move.values()) {
+            boolean loops = EnumSet.of(Pixelguy.Move.WALK, Pixelguy.Move.RUN, Pixelguy.Move.JOG, Pixelguy.Move.STROLL,
+                    Pixelguy.Move.WAVE).contains(move);
+            assert move.loops() == loops : move + ": the gaits and the wave count cycles, every other move runs once";
+            if (loops) assert Pixelguy.of(0, 0, false, move, 7.5f).progress() == 7.5f : move + " counts past 1";
+        }
+        for (Runnable bad : Arrays.<Runnable>asList(
+                () -> Pixelguy.of(Float.NaN, 0, false, Pixelguy.Move.STAND, 0),
+                () -> Pixelguy.of(0, Float.POSITIVE_INFINITY, false, Pixelguy.Move.STAND, 0),
+                () -> Pixelguy.of(0, -0.01f, false, Pixelguy.Move.STAND, 0),
+                () -> Pixelguy.of(0, 0, false, null, 0),
+                () -> Pixelguy.of(0, 0, false, Pixelguy.Move.RUN, -1),
+                () -> Pixelguy.of(0, 0, false, Pixelguy.Move.RUN, Float.NaN),
+                () -> Pixelguy.of(0, 0, false, Pixelguy.Move.SOMERSAULT, 1.01f))) {
             try {
                 bad.run();
                 assert false : "refused";
@@ -253,7 +270,7 @@ public final class ShowAnimatorTest {
             Pose last = frames.get(frames.size() - 1).pose();
             assert Math.abs(last.offsetY()) < 0.01f && Math.abs(last.tilt()) < 3 : act + " settles: " + last.tilt();
             assert !frames.get(frames.size() - 1).hasShootingStar();
-            for (ShowFrame frame : frames) assert frame.sailor() == Sailor.NONE : act + " brings no sailor";
+            for (ShowFrame frame : frames) assert frame.pixelguy() == Pixelguy.NONE : act + " brings no Pixelguy";
         }
     }
 
@@ -1214,7 +1231,7 @@ public final class ShowAnimatorTest {
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(-0.5f).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(-1).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).moon(null).build(),
-                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).sailor(null).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).pixelguy(null).build(),
                 () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Act.class), 0))) {
             try {

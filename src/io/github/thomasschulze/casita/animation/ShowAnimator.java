@@ -125,7 +125,7 @@ public final class ShowAnimator {
         weatherOverlay.shape(pose, seconds, choreography.flakeGazeAt(into), asleep);
         bop.shape(pose, seconds, calm, asleep);
         followThrough.apply(uptimeMillis, pose);
-        return frame.act(cue.act()).pose(pose.build()).shootingStar(choreography.shootingStarAt(into)).sailor(choreography.sailorAt(into)).build();
+        return frame.act(cue.act()).pose(pose.build()).shootingStar(choreography.shootingStarAt(into)).pixelguy(choreography.pixelguyAt(into)).build();
     }
 
     /** Whether the house sleeps or dozes in {@code phase}, when it only stirs at lightning and does not bop. */
