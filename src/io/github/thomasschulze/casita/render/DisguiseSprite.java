@@ -150,7 +150,9 @@ final class DisguiseSprite {
 
     /**
      * Fills the cells in runs of one color along each row. A run reaches a quarter cell under the next run in its row
-     * and under the row below where the disguise goes on there, both drawn after it, so no seam shows the face between cells.
+     * and under the row below where the disguise goes on there, both drawn after it, so no seam shows the face between
+     * cells. Where the cell below the next run is bare, the reach under the next run is a strip of its own, one row high,
+     * so no corner of the run lies on the face.
      */
     private void fillRuns(Painter painter) {
         for (int row = 0; row < ROWS; row++) {
@@ -161,8 +163,13 @@ final class DisguiseSprite {
                 while (end < COLUMNS && colors[row * COLUMNS + end] == color && goesOnBelow(row, end) == goesOn) end++;
                 if (color == 0) continue;
                 float right = end < COLUMNS && colors[row * COLUMNS + end] != 0 ? OVERLAP : 0, down = goesOn ? OVERLAP : 0;
-                float y = TOP + row * CELL;
-                painter.fillRoundRect(LEFT + column * CELL, y, LEFT + (end + right) * CELL, y + (1 + down) * CELL, 0, color);
+                float y = TOP + row * CELL, x = LEFT + end * CELL;
+                if (right > 0 && down > 0 && !goesOnBelow(row, end)) {
+                    painter.fillRoundRect(LEFT + column * CELL, y, x, y + (1 + down) * CELL, 0, color);
+                    painter.fillRoundRect(x - right * CELL, y, x + right * CELL, y + CELL, 0, color);
+                } else {
+                    painter.fillRoundRect(LEFT + column * CELL, y, x + right * CELL, y + (1 + down) * CELL, 0, color);
+                }
             }
         }
     }
