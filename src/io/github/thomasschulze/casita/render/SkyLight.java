@@ -59,7 +59,7 @@ final class SkyLight {
         strength = Math.max(strength, FLASH_STRENGTH * flash);
         exposure = Easing.mix(exposure, 1, flash);
         sheen *= Easing.clamp01((skyLight - SHEEN_GONE_AT_SKY_LIGHT) / (1 - SHEEN_GONE_AT_SKY_LIGHT)) * (1 - Easing.clamp01(flash));
-        return HouseLight.toward(dx, dy, color, strength, exposure, Colors.mix(sky.top(), FLASH_WHITE, flash), Sheen.of(HourLight.sheenColor(sky), sheen));
+        return HouseLight.toward(dx, dy, color, strength, exposure, Colors.mix(sky.top(), FLASH_WHITE, flash), Sheen.of(HourLight.sheenColor(sun, sky), sheen));
     }
 
     /** The direction from the house's middle to the middle of {@code place}, a unit vector, or 0, 0 on top of it. */

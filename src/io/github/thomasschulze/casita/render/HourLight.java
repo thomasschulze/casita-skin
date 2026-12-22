@@ -34,8 +34,13 @@ final class HourLight {
     private static final float HONEY_SHARE = 0.5f;
     /** The warm white the sheen's color is lifted a little toward, so a pale gold that leaves Casita's own color the lead. */
     private static final int PALE = 0xFFFFF8F0;
-    /** How far the sheen's color is lifted toward {@link #PALE}. */
+    /** How far the sheen's color is lifted toward {@link #PALE} while the sun is up. */
     private static final float PALE_SHARE = 0.3f;
+    /**
+     * By this sun elevation, in degrees, the sheen's color is no longer lifted toward {@link #PALE}: the afterglow is a
+     * warmer gold than the sun's own light, so a blue under it stays warm and not grey.
+     */
+    private static final float UNLIFTED_BY_DEGREES = -6f;
     /** Below this sun elevation, in degrees, the sheen fades out, gone at {@link SunPosition#DARK_DEGREES}. */
     private static final float SHEEN_FULL_DOWN_TO_DEGREES = -2f;
     /** How strong the sheen of a rising sun is at the most: the morning's light is softer. */
@@ -72,10 +77,14 @@ final class HourLight {
     }
 
     /**
-     * The sheen's color in {@code sky}: its low color lifted toward {@link #HONEY}, then a little toward {@link #PALE}, so a
-     * pale peach by morning and a pale honey by evening.
+     * The sheen's color with the sun at {@code sun} in {@code sky}: its low color lifted toward {@link #HONEY}, then, while
+     * the sun is up, a little toward {@link #PALE}, so a pale peach by morning and a pale honey by evening. Below the
+     * horizon it is lifted ever less, along a smooth curve, and not at all by {@link #UNLIFTED_BY_DEGREES}.
      */
-    static int sheenColor(SkyGradient sky) { return Colors.mix(Colors.mix(lowSky(sky), HONEY, HONEY_SHARE), PALE, PALE_SHARE); }
+    static int sheenColor(SunPosition sun, SkyGradient sky) {
+        float set = Easing.smooth(Easing.clamp01(sun.elevation() / UNLIFTED_BY_DEGREES));
+        return Colors.mix(Colors.mix(lowSky(sky), HONEY, HONEY_SHARE), PALE, PALE_SHARE * (1 - set));
+    }
 
     /** How low the sun is: 0 from {@link #WARM_FROM_DEGREES} up, growing ever faster to 1 at the horizon and below. */
     static float lowSun(SunPosition sun) {

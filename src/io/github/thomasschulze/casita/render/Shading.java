@@ -13,7 +13,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  *
  * <p>A low sun lays a golden sheen over the lit side in the same fill ({@link HouseLight#sheen()}): from the far point
  * toward the light it fades along a wide curve that starts flat (see {@link #sheenFade}), from the light's color through a
- * pale rose, so a blue under it passes through lilac and never through grey or green. A red, orange or
+ * pale rose, so a blue under it passes through lilac rather than green. A red, orange or
  * yellow house glows in the low sun already and takes little of it ({@link #sheenShare}). Main thread only.
  */
 final class Shading {

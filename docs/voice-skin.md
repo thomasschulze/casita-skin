@@ -75,7 +75,9 @@ golden sheen on the side facing the light instead: strongest at the top right of
 curve, flat at the top and flatter still where it starts, so it shows strongly on about a fifth of the house and
 rises out of the blue with no line, gone by the middle. Its color is the low sky's lifted halfway to a light
 honey, `#FFE08A`, then three tenths of the way to a warm white, `#FFF8F0`, a pale gold, through a pale rose, so the blue
-under it turns lilac on the way and never grey or green. A fainter sheen,
+under it turns lilac on the way rather than green. Once the sun has set the gold is lifted ever less toward the white, not
+at all by −6°, so the afterglow lays a warmer gold and the blue under it stays warm. While the sheen is still faint,
+above about 5° and below −6°, the top right shows only a pale, greyish light. A fainter sheen,
 as it comes and goes, keeps closer to the top right. It grows from 15° down, is nearly full by 3°, full down to −2°
 and gone by −12°; a rising sun's is at most 85 % as strong and its color peach rather than honey. It lies at most 80 %
 over the color, in the same fill as the shading, under the face, and it leans, bends and squashes with the house.

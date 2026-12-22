@@ -28,6 +28,6 @@ final class VoiceLight {
         int color = Colors.mix(HourLight.color(sun, sky), HourLight.lowSky(sky), glow);
         float strength = day.strength() * HourLight.strength(sun) / HourLight.DAY_STRENGTH;
         int fill = Colors.mix(sky.top(), day.fill(), sun.dayness());
-        return HouseLight.toward(day.towardX(), day.towardY(), color, strength, HourLight.exposure(sun), fill, Sheen.of(HourLight.sheenColor(sky), HourLight.sheen(sun)));
+        return HouseLight.toward(day.towardX(), day.towardY(), color, strength, HourLight.exposure(sun), fill, Sheen.of(HourLight.sheenColor(sun, sky), HourLight.sheen(sun)));
     }
 }

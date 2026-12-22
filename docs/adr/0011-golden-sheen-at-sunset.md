@@ -18,9 +18,12 @@ such a control: laid over the color on the lit side, while the rest of the house
   fainter sheen keeps closer to the light, down to 45 % of that reach, so a faint one is a small one and never a veil.
   It leans, bends and squashes with the house and stays under the face.
 - **Its color.** The low sky's color lifted halfway to a light honey, `#FFE08A`, then three tenths of the way to a warm
-  white, `#FFF8F0` (`HourLight.sheenColor`): a pale honey gold by evening, a pale peach by morning, so Casita's own blue stays
-  the lead. Where the sheen is faint it turns to a pale rose, `#FFB4BA`, by the square of its
-  strength, so over a blue it passes through lilac on its way to gold.
+  white, `#FFF8F0`, while the sun is up (`HourLight.sheenColor`): a pale honey gold by evening, a pale peach by morning,
+  so Casita's own blue stays the lead. Below the horizon it is lifted ever less toward the white, along a smooth curve,
+  and not at all by −6°: so pale a gold over a blue turned a grey beige at dusk, and the afterglow keeps it warm. Where
+  the sheen is faint it turns to a pale rose, `#FFB4BA`, by the square of its strength, so over a blue it passes through
+  lilac rather than green on its way to gold. While the whole sheen is faint, above about 5° and below −6°, the top
+  right of a blue is only a pale, greyish light.
 - **When.** By the sun's elevation (`HourLight.sheen`): none from 15° up, growing along a smooth curve to nearly full
   by 3°, full down to −2° and fading out by −12°; a rising sun's at most 85 %. One rule for the voice skin's light
   and the screensaver's.
@@ -45,8 +48,9 @@ such a control: laid over the color on the lit side, while the rest of the house
   differences added up) on at most 26 % of the house (on the default blue 21 %, a navy 25 %), and at least 60 % of it stays within 30 steps of its own color. Where the gold rises out of the blue,
   the outer half of the sheen, its color changes by at most 9.5 steps for each 1 % of the way, and the sunset sheen's
   color is pale: its weakest channel is at least 58 % of its strongest. At sunset the top right of the default blue, a
-  navy and a green stays a warm gold, never a khaki or a grey: a hue of at most 55° with its weakest channel at most
-  85 % of its strongest.
+  navy and a green stays a warm gold, not a khaki or a grey: a hue of at most 55° with its weakest channel at most
+  85 % of its strongest; at −4° its weakest channel is at most 75 % of its strongest, and the default blue's at −6° at
+  most 88 %.
 - No fill of its own: while the sheen shows, the body's one blend runs through 14 colors, not 2. The stops keep their
   places, so a sheen that comes and goes, or a sun that moves every frame, changes only colors, and the painter's kept
   blend is found again as long as they round alike. `Painter` has a blend of several colors on an outline, which
