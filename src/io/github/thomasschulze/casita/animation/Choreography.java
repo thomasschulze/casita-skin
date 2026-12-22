@@ -21,6 +21,9 @@ interface Choreography {
     /** How far a shooting star has crossed the sky {@code ms} into the act, 0 to 1, or {@link ShowFrame#NO_SHOOTING_STAR}. */
     default float shootingStarAt(long ms) { return ShowFrame.NO_SHOOTING_STAR; }
 
+    /** The sailor walking across the scene {@code ms} into the act, or {@link Sailor#NONE}. */
+    default Sailor sailorAt(long ms) { return Sailor.NONE; }
+
     /**
      * How far the house's eyes follow the flakes {@code ms} into the act while it snows, 0 to 1 (see {@link
      * WeatherOverlay}); 0 leaves them to the act.

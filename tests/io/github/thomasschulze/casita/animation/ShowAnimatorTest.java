@@ -15,6 +15,7 @@ public final class ShowAnimatorTest {
         theFrameCarriesTheCuesActSunAndClock();
         theFrameCarriesTheMoonInPausesAndActs();
         settersRefuseNull();
+        theFrameCarriesTheSailor();
         byDayTheFrameShowsTheDaysSky();
         thePhasesShowJustThePhaseAccents();
         everyActStartsAndEndsAtRest();
@@ -103,6 +104,27 @@ public final class ShowAnimatorTest {
         ShowAnimator animator = new ShowAnimator(new Random(1));
         for (Runnable bad : Arrays.<Runnable>asList(() -> animator.setProgram(null), () -> animator.setWeather(null),
                 () -> animator.setSun(null), () -> animator.setMoon(null), () -> animator.setDaylight(null))) {
+            try {
+                bad.run();
+                assert false : "refused";
+            } catch (IllegalArgumentException expected) {
+                // as it should
+            }
+        }
+    }
+
+    /** A frame has no sailor unless one is given; a sailor is where it stands, how far it has walked, its gaze and its wave. */
+    static void theFrameCarriesTheSailor() {
+        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().sailor() == Sailor.NONE : "none by default";
+        assert !Sailor.NONE.showing() && Sailor.of(0, 0, false, 0).showing();
+        Sailor sailor = Sailor.of(-0.3f, 8, true, 2.5f);
+        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).sailor(sailor).build().sailor().equals(sailor) : "carried as given";
+        assert sailor.x() == -0.3f && sailor.stride() == 8 && sailor.lookingUp() && sailor.wave() == 2.5f && sailor.waving() : sailor.toString();
+        assert !Sailor.of(0, 0, true, 0).waving() : "the arm hangs down at no swing";
+        assert sailor.equals(Sailor.of(-0.3f, 8, true, 2.5f)) && sailor.hashCode() == Sailor.of(-0.3f, 8, true, 2.5f).hashCode();
+        assert !sailor.equals(Sailor.of(-0.3f, 8, false, 2.5f)) && !sailor.equals(Sailor.NONE);
+        for (Runnable bad : Arrays.<Runnable>asList(() -> Sailor.of(Float.NaN, 0, false, 0), () -> Sailor.of(0, Float.POSITIVE_INFINITY, false, 0),
+                () -> Sailor.of(0, 0, false, -1), () -> Sailor.of(0, 0, false, Float.NaN))) {
             try {
                 bad.run();
                 assert false : "refused";
@@ -231,6 +253,7 @@ public final class ShowAnimatorTest {
             Pose last = frames.get(frames.size() - 1).pose();
             assert Math.abs(last.offsetY()) < 0.01f && Math.abs(last.tilt()) < 3 : act + " settles: " + last.tilt();
             assert !frames.get(frames.size() - 1).hasShootingStar();
+            for (ShowFrame frame : frames) assert frame.sailor() == Sailor.NONE : act + " brings no sailor";
         }
     }
 
@@ -1191,6 +1214,7 @@ public final class ShowAnimatorTest {
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(-0.5f).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(-1).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).moon(null).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).sailor(null).build(),
                 () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Act.class), 0))) {
             try {
