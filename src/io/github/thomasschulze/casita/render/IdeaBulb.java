@@ -8,9 +8,8 @@ import java.util.Arrays;
 
 /**
  * The light bulb of an idea, upper right where the thoughts were: soft glass round one filament, in a metal cap, each
- * painted as a cloud's lobe is ({@link CloudLobe#fillPart}), with a soft gleam toward the light. Cold, its glass is the
- * white of the thought bubble it grows from, and it comes in under the clearing bubble so the sky never shows between
- * them. Then the filament warms up, the glass fills with yellow, and the bulb swells a tenth past its size and settles,
+ * painted as a cloud's lobe is ({@link CloudLobe#fillPart}), with a soft gleam toward the light. Cold, its glass is
+ * white, and it comes in under the thought bubble it grows from, so the sky never shows between them as the bubble clears. Then the filament warms up, the glass fills with yellow, and the bulb swells a tenth past its size and settles,
  * breathes and bobs, shining gently in one soft halo that breathes with it, and lights the roof beside it; at the end it
  * dims before it fades. It hangs in the scene, not on the house, so a hop leaves it where it is. Stateless.
  */
@@ -26,8 +25,11 @@ final class IdeaBulb {
      * there: before the bubble starts to clear ({@link ThoughtBubbles}), so the sky never shows between them.
      */
     static final float GLASS_FROM = 0.2f, GLASS_BY = 0.6f;
-    /** From when on in the gathering the cap comes in: as the bubble's ink starts to clear, so no cap hangs under a whole bubble. */
-    static final float CAP_FROM = GLASS_BY - 0.15f;
+    /**
+     * How large the glass is under the large bubble at first, against the bubble: small enough that neither its edge nor
+     * its neck shows past the bubble as it bobs. It catches up as the two swell.
+     */
+    private static final float UNDER = 0.5f;
     private static final float OVERSHOOT = 0.1f, BREATH = 0.012f, BOB = 0.012f;
     /** How far the halo reaches, in the glass's radii, how strong it is, and how far it swells and shrinks as it breathes. */
     private static final float HALO = 1.8f, HALO_OPACITY = 0.65f, HALO_BREATH = 0.06f;
@@ -61,11 +63,11 @@ final class IdeaBulb {
         painter.save();
         body.enterScene(painter);
         painter.translate(x(bulb, body), y(bulb, body) - up);
-        // While the thoughts gather, the glass swells with the large bubble over it, so it never shows round the bubble's ink.
-        float grow = Easing.mix(ThoughtBubbles.LARGE_RADIUS / RADIUS, 1, free(bulb)), size = RADIUS / DRAWN * grow * (1 + pop + BREATH * wave);
+        // While the thoughts gather, the glass swells behind the large bubble, so it never shows round the bubble's edge.
+        float grow = Easing.mix(UNDER * ThoughtBubbles.LARGE_RADIUS / RADIUS, 1, free(bulb)), size = RADIUS / DRAWN * grow * (1 + pop + BREATH * wave);
         painter.scale(size, size);
         if (glow > 0) painter.fillGlow(0, 0, HALO * (1 + HALO_BREATH * wave) * DRAWN, Colors.fade(CasitaStyle.BULB_GLOW, HALO_OPACITY * glow));
-        drawCap(painter, light, bulb.visibility() * Easing.smooth((gathered - CAP_FROM) / (1 - CAP_FROM)));
+        drawCap(painter, light, bulb.visibility() * Easing.smooth((gathered - ThoughtBubbles.CLEARS_FROM) / (1 - ThoughtBubbles.CLEARS_FROM)));
         drawGlass(painter, light, seen, glow);
         painter.restore();
     }
@@ -107,7 +109,7 @@ final class IdeaBulb {
     /** The glass, white while cold with warm glass laid over it as it lights, one filament arc in it and a gleam on it. */
     private static void drawGlass(Painter painter, PropLight light, float seen, float glow) {
         float r = DRAWN, x = light.towardX(), y = light.towardY();
-        CloudLobe.fillPart(painter, GLASS, 0, 0, r, r, x, y, Colors.fade(CasitaStyle.COMIC_FILL, seen), Colors.fade(CasitaStyle.BULB_GLASS, seen));
+        CloudLobe.fillPart(painter, GLASS, 0, 0, r, r, x, y, Colors.fade(CasitaStyle.BULB_WHITE, seen), Colors.fade(CasitaStyle.BULB_GLASS, seen));
         // Laid over the white rather than mixed into it, so a warming bulb meets the same two blends each frame.
         if (glow > 0) CloudLobe.fillPart(painter, GLASS, 0, 0, r, r, x, y, Colors.fade(CasitaStyle.BULB_COLOR, 0.92f * glow), Colors.fade(CasitaStyle.BULB_AMBER, 0.92f * glow));
         painter.strokeArc(-0.3f * r, -0.2f * r, 0.3f * r, 0.5f * r, 200, 140, 0.06f * r, Colors.fade(Colors.mix(CasitaStyle.BULB_WIRE, CasitaStyle.BULB_HOT, glow), seen));

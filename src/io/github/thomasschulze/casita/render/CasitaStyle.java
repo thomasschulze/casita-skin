@@ -9,16 +9,17 @@ public final class CasitaStyle {
     public static final int SLEEPING_BODY_COLOR = 0xFF595959;
     /** Casita's off-white eyes and mouth. */
     public static final int FEATURE_COLOR = 0xFFF2F4F9;
-    /** The hearts the house sends when it winks. */
-    public static final int HEART_COLOR = 0xFFFF6F91;
+    /** The hearts the house sends when it winks: a warm red, a little darker than a pink. */
+    public static final int HEART_COLOR = 0xFFF0476C;
     /** The tear the house cries in the rain: a pale, watery blue. */
     public static final int TEAR_COLOR = 0xFFCFEFFF;
     /** The glints that burst out when the house is amazed: a warm gold that shows on the night and the day sky. */
     public static final int SPARKLE_COLOR = 0xFFFFD23F;
     /**
-     * The light bulb of an idea: the shade of its cold glass, white as the bubble's on its lit side, the gleam on it, the
-     * warm yellow and amber it fills with as it glows, its halo, the filament cold and hot, and the metal of its cap.
+     * The light bulb of an idea: its cold glass, white on its lit side and grey in its shade, the gleam on it, the warm
+     * yellow and amber it fills with as it glows, its halo, the filament cold and hot, and the metal of its cap.
      */
+    public static final int BULB_WHITE = 0xFFF7F8FB;
     public static final int BULB_GLASS = 0xFFE0E3E9;
     public static final int BULB_CORE = 0xFFFFFDF2;
     public static final int BULB_COLOR = 0xFFFFE27A;
@@ -27,12 +28,16 @@ public final class CasitaStyle {
     public static final int BULB_WIRE = 0xFF6B5A4C;
     public static final int BULB_HOT = 0xFFFFF7D6;
     public static final int BULB_CAP = 0xFFA9B2C0;
-    /** The skateboard's deck: the maple of its edge, the grip tape on top and the orange bottom. */
+    /** The skateboard's deck: the maple of its edge and its darker plies, the grip tape on top and the orange bottom. */
     public static final int BOARD_EDGE = 0xFFEBBF82;
+    public static final int BOARD_PLY = 0xFFC78C50;
     public static final int BOARD_GRIP = 0xFF2B303C;
     public static final int BOARD_BOTTOM = 0xFFFF7A3D;
-    /** Its trucks. */
+    /** Its trucks: the hangers, the darker metal of the plates and axles, the urethane bushings and the bolts on top. */
     public static final int BOARD_TRUCK = 0xFFA3ADBD;
+    public static final int BOARD_PLATE = 0xFF7C8594;
+    public static final int BOARD_BUSHING = 0xFFFFC23D;
+    public static final int BOARD_BOLT = 0xFFC9CFD9;
     /** Its wheels. */
     public static final int BOARD_WHEEL = 0xFFF9EBCD;
     /** The shadow the house throws on what it stands on. */
@@ -46,11 +51,6 @@ public final class CasitaStyle {
     public static final int SHOE_RIM = 0xFF7A8396;
     /** The shoe's leather where the light falls on it. */
     static final int SHOE_LEATHER = 0xFF3B414D;
-    /**
-     * The comic accents, the z's of a sleeping house and the thought bubbles: white inked in black, which show on any sky
-     * and backdrop. The hearts take the same ink round their red.
-     */
-    static final int COMIC_FILL = 0xFFF7F8FB, COMIC_INK = 0xFF14161B;
     /** The steam: white, painted nearly white in any light. */
     static final int STEAM_COLOR = 0xFFF7F8FB;
     /** The music notes: black, with a thin grey rim as the shoes have, so they show on the night sky too. */

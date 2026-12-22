@@ -62,6 +62,10 @@ rims. It takes the steam out of ADR 0025's inked accents and adds the hearts to 
   The glass is fully seen before the bubble's white starts to clear, so no sky shows through between them.
 - `Skateboard` and `Foot` carry a squash, set by the acts at a landing or a step and read off the clock as all motion
   is (ADR 0001). It is drawn as a scale of the canvas about the point of contact, so the kept outlines stay.
+- ADR 0027 later made the deck thinner, 0.03, and gave the board back its detail, painted part by part as this rule
+  paints them: seven plies on the deck's edge, trucks of a plate, a bushing, a hanger and an axle, four bolts on the
+  grip per truck, and wheels whose treads lie in the shade, the near ones with a lit face, a bearing and a hex nut. It
+  also took the ink off the hearts, the "z" and the thought bubbles.
 - `SkateboardTest` holds the board's squash and that its wheels still show turning, `LegsTest` the shoes' squash,
   `IdeaTest` the bulb's halo, the round bubble and the uninked steam, and `CasitaRendererTest` the inked hearts.
 

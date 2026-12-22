@@ -30,7 +30,7 @@ public final class CasitaRenderer {
     }
 
     private void paint(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth, HouseLight light) {
-        // The soft light tints the house's color, and what is drawn in it, its legs and accents, with it; the face keeps its white.
+        // The soft light tints the house's color, and what is drawn in it, its accents and thought bubbles, with it; the face keeps its white.
         PropLight props = PropLight.of(style, light);
         int body = props.lit(style.bodyColorAt(pose.sleepiness()));
         // The board goes under the house and keeps level while the house leans, squashes and stretches on it.
@@ -50,6 +50,6 @@ public final class CasitaRenderer {
         painter.restore();
         // The bulb and the thoughts hang in the scene before the house.
         bulb.draw(painter, pose.bulb(), frame, props);
-        thoughts.draw(painter, pose, frame);
+        thoughts.draw(painter, pose, frame, body);
     }
 }

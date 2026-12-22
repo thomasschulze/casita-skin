@@ -21,6 +21,12 @@ public final class SkateboardTest {
         itStandsOnTheFloorAndFitsTheFigure();
         itGivesWhereItLands();
         theWheelsShowBelowTheDeck();
+        theDeckIsThinBesideItsWheels();
+        theNearWheelsShowAFaceANutAndItsBearing();
+        theDeckShowsItsSevenPlies();
+        theTrucksShowAPlateABushingAndAHanger();
+        theTrucksAreBoltedThroughTheGrip();
+        theNearWheelsStandApartWithoutAJumpInAKickflip();
         theNightDarkensIt();
         aBoardThatIsGoneDrawsNothing();
         System.out.println("SkateboardTest passed");
@@ -57,25 +63,29 @@ public final class SkateboardTest {
         assert in(over, CasitaStyle.BOARD_BOTTOM).size() == 1 && in(over, CasitaStyle.BOARD_GRIP).isEmpty() : "upside down, its bottom: " + over.calls;
         PlacedFills.Fill grip = in(upright, CasitaStyle.BOARD_GRIP).get(0);
         assert grip.width() > 2 * CasitaGeometry.HALF_WIDTH + 0.1f : "its nose and its tail reach out beside the house: " + grip.width();
-        assert in(upright, CasitaStyle.BOARD_WHEEL).size() == 4 && in(upright, CasitaStyle.BOARD_EDGE).size() == 1 : "four wheels, and the maple deck";
+        PropLight flat = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
+        assert in(upright, CasitaStyle.BOARD_WHEEL).size() == 2 && in(upright, flat.shade(CasitaStyle.BOARD_WHEEL)).size() == 2
+                && in(upright, CasitaStyle.BOARD_EDGE).size() == 1 && in(upright, CasitaStyle.BOARD_PLY).size() == 3
+                : "four wheels, the near two showing their faces, and the maple deck with its plies";
         // The trucks and wheels hang under the deck: hidden behind it from above, in front of it from below.
         assert lastOf(upright, CasitaStyle.BOARD_WHEEL) < firstOf(upright, CasitaStyle.BOARD_GRIP) && firstOf(over, CasitaStyle.BOARD_WHEEL) > firstOf(over, CasitaStyle.BOARD_BOTTOM);
     }
 
-    /** Every part is painted as a cloud's lobe is: one blend from its lit color to its shade, and the wheels a gleam each. */
+    /** Every part is painted as a cloud's lobe is: one blend from its lit color to its shade, and the near wheels' faces a gleam each. */
     static void itsPartsArePaintedAsTheClouds() {
         PropLight light = PropLight.of(STYLE.withSoftLight(true), HouseLight.TOP_RIGHT);
         PlacedFills drawn = board(Skateboard.of(1, 0, 0, 0, 0), light);
         List<PlacedFills.Fill> parts = drawn.of(PlacedFills.Kind.SHADED);
-        assert parts.size() == 8 : "the deck, its face, two trucks and four wheels: " + parts;
+        assert parts.size() == 5 + 2 * 10 : "the deck, its darker plies and its face; at each end two treads, the axle, plate, bushing and hanger, "
+                + "and a wheel's face, its bearing, its nut and the nut's top: " + parts;
         for (PlacedFills.Fill part : parts) assert part.from != part.to : "each blends from its lit color to its shade: " + part;
         assert drawn.of(PlacedFills.Kind.OUTLINE).isEmpty() && drawn.of(PlacedFills.Kind.CIRCLE).isEmpty() && drawn.of(PlacedFills.Kind.BALL).isEmpty()
-                : "no flat parts, cores or bearings: " + drawn.fills;
+                : "no flat parts or bearings: " + drawn.fills;
         float wheel = Colors.luminance(light.lit(CasitaStyle.BOARD_WHEEL));
         List<PlacedFills.Fill> wheels = in(drawn, light.lit(CasitaStyle.BOARD_WHEEL)), gleams = new ArrayList<>();
         for (PlacedFills.Fill glow : drawn.of(PlacedFills.Kind.GLOW)) if (Colors.luminance(glow.from) > wheel) gleams.add(glow);
-        assert wheels.size() == 4 && gleams.size() == 4 : "a gleam on each wheel: " + gleams;
-        for (int i = 0; i < 4; i++) {
+        assert wheels.size() == 2 && gleams.size() == 2 : "a gleam on each near wheel's face: " + gleams;
+        for (int i = 0; i < 2; i++) {
             PlacedFills.Fill on = wheels.get(i), gleam = gleams.get(i);
             assert on.covers(gleam.x(), gleam.y()) && (gleam.x() - on.x()) * light.towardX() + (gleam.y() - on.y()) * light.towardY() > 0
                     : "inside its wheel, toward the light: " + gleam + " on " + on;
@@ -156,7 +166,7 @@ public final class SkateboardTest {
     private static float[] markAt(float offsetX) {
         PlacedFills drawn = drawn(on(Skateboard.of(1, offsetX, 0, 0, 0)));
         List<PlacedFills.Fill> marks = in(drawn, PropLight.of(STYLE, HouseLight.TOP_RIGHT).shade(CasitaStyle.BOARD_WHEEL, SkateboardRenderer.MARK_DEPTH));
-        assert marks.size() == 4 : "one mark on each wheel: " + marks.size();
+        assert marks.size() == 2 : "one mark on each near wheel's face: " + marks.size();
         assert marks.get(0).kind == PlacedFills.Kind.GLOW && marks.get(0).alpha() <= 0.5f : "soft and faint: " + marks.get(0);
         return new float[] {marks.get(0).x() - offsetX, marks.get(0).y()};
     }
@@ -211,7 +221,124 @@ public final class SkateboardTest {
     /** The board stands high enough on its wheels that they show whole below the deck, the trucks between them. */
     static void theWheelsShowBelowTheDeck() {
         float clear = -BoardView.THICKNESS / 2 - (SkateboardRenderer.AXLE + SkateboardRenderer.WHEEL_RADIUS);
-        assert clear > 0.012f && clear < 0.02f : "the wheels clear the deck's bottom, not far: " + clear;
+        assert clear > 0.025f && clear < 0.045f : "the wheels clear the deck's bottom far enough for the trucks to show, not far: " + clear;
+    }
+
+    /** The deck is thin beside its wheels: its edge shows less than a third of a wheel's height. */
+    static void theDeckIsThinBesideItsWheels() {
+        float edge = BoardView.THICKNESS * (float) Math.cos(Math.toRadians(BoardView.CAMERA_DEGREES));
+        assert edge < 2 * SkateboardRenderer.WHEEL_RADIUS / 3 : "a thin deck: " + edge;
+    }
+
+    /** The wheels' treads among {@code drawn}: each blends into the deep shade of the treads. */
+    private static List<PlacedFills.Fill> treads(PlacedFills drawn, PropLight light) {
+        List<PlacedFills.Fill> treads = new ArrayList<>();
+        int deep = light.shade(CasitaStyle.BOARD_WHEEL, SkateboardRenderer.TREAD_SHADE);
+        for (PlacedFills.Fill part : drawn.of(PlacedFills.Kind.SHADED)) if (part.to == deep) treads.add(part);
+        return treads;
+    }
+
+    /**
+     * Each near wheel shows its round face, lit, over its tread in the shade, and in the middle of the face a dark bearing,
+     * the hex nut on the axle and the nut's lit top, so it reads as a wheel on an axle and not as a blob; the far wheels
+     * show only their tread, deeper in the shade.
+     */
+    static void theNearWheelsShowAFaceANutAndItsBearing() {
+        PropLight light = PropLight.of(STYLE.withSoftLight(true), HouseLight.TOP_RIGHT);
+        PlacedFills drawn = board(Skateboard.of(1, 0, 0, 0, 0), light);
+        List<PlacedFills.Fill> faces = in(drawn, light.lit(CasitaStyle.BOARD_WHEEL)), bearings = in(drawn, light.shade(CasitaStyle.BOARD_PLATE)),
+                tops = in(drawn, light.lit(CasitaStyle.BOARD_BOLT)), treads = treads(drawn, light);
+        assert faces.size() == 2 && bearings.size() == 2 && tops.size() == 2 && treads.size() == 4 : "four treads, two faces, each with its bearing and nut: " + drawn.fills;
+        for (int end = 0; end < 2; end++) {
+            PlacedFills.Fill far = treads.get(2 * end), near = treads.get(2 * end + 1), face = faces.get(end), bearing = bearings.get(end), top = tops.get(end);
+            PlacedFills.Fill nut = drawn.fills.get(drawn.fills.indexOf(top) - 1);
+            assert drawn.fills.indexOf(near) < drawn.fills.indexOf(face) && drawn.fills.indexOf(face) < drawn.fills.indexOf(bearing)
+                    && drawn.fills.indexOf(bearing) < drawn.fills.indexOf(nut) : "tread, face, bearing, nut: " + drawn.fills;
+            assert nut.isIn(light.lit(CasitaStyle.BOARD_TRUCK)) && !nut.isRound() : "a hex nut: " + nut;
+            assert face.covers(bearing.x(), bearing.y()) && bearing.width() < 0.5f * face.width() && Math.abs(bearing.x() - face.x()) < 0.01f * face.width()
+                    : "the bearing in the middle of the face: " + bearing + " on " + face;
+            assert nut.width() < bearing.width() && top.width() < nut.width() && bearing.covers(top.x(), top.y()) : "the nut on the bearing, its top on it: " + nut + ", " + top;
+            assert (top.x() - nut.x()) * light.towardX() + (top.y() - nut.y()) * light.towardY() > 0 : "the nut's top toward the light: " + top + " on " + nut;
+            assert Colors.luminance(face.from) > Colors.luminance(near.from) && Colors.luminance(near.from) > Colors.luminance(far.from)
+                    : "the face lit, the near tread in the shade, the far one deeper: " + face + ", " + near + ", " + far;
+        }
+    }
+
+    /**
+     * The deck is pressed from seven maple plies, which show on its edge light and darker by turns: the outer ones and
+     * those between are the deck's own maple, and the three darker ones bands over it along the edge that shows, one
+     * ply apart, up from the bottom while its top shows and down from it while its bottom does.
+     */
+    static void theDeckShowsItsSevenPlies() {
+        PropLight light = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
+        float ply = BoardView.THICKNESS / BoardView.PLIES * (float) Math.cos(Math.toRadians(BoardView.CAMERA_DEGREES));
+        for (float roll : new float[] {0, 0.5f}) {
+            PlacedFills drawn = board(Skateboard.of(1, 0, 0, 0, roll), light);
+            PlacedFills.Fill deck = in(drawn, CasitaStyle.BOARD_EDGE).get(0);
+            List<PlacedFills.Fill> bands = in(drawn, CasitaStyle.BOARD_PLY);
+            assert bands.size() == BoardView.PLIES / 2 : "three darker plies: " + bands;
+            for (int i = 0; i < bands.size(); i++) {
+                PlacedFills.Fill band = bands.get(i);
+                assert band.top >= deck.top - 1e-4f && band.bottom <= deck.bottom + 1e-4f : "on the deck's edge, rolled " + roll + ": " + band + " on " + deck;
+                // The second, fourth and sixth ply from the bottom; upside down the bottom lies higher on the screen.
+                float plies = (deck.bottom - band.bottom) / ply, expected = roll == 0 ? 2 * i + 1 : BoardView.PLIES - 2 - 2 * i;
+                assert Math.abs(plies - expected) < 0.1f : "ply " + (2 * i + 2) + " from the bottom, rolled " + roll + ": " + plies + " plies up";
+            }
+        }
+    }
+
+    /**
+     * Each truck shows its parts as a real one does from the side: the plate under the deck, the yellow bushing on its
+     * kingpin, set in toward the middle of the board, and the metal hanger that runs from the bushing down and out to the
+     * axle, the axle in its darker metal.
+     */
+    static void theTrucksShowAPlateABushingAndAHanger() {
+        PropLight light = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
+        PlacedFills drawn = board(Skateboard.of(1, 0, 0, 0, 0), light);
+        List<PlacedFills.Fill> bushings = in(drawn, CasitaStyle.BOARD_BUSHING), hangers = in(drawn, CasitaStyle.BOARD_TRUCK), faces = in(drawn, CasitaStyle.BOARD_WHEEL);
+        assert bushings.size() == 2 && faces.size() == 2 : "two trucks: " + drawn.fills;
+        for (int end = 0; end < 2; end++) {
+            PlacedFills.Fill bushing = bushings.get(end), face = faces.get(end), hanger = hangers.get(2 * end), plate = drawn.fills.get(drawn.fills.indexOf(bushing) - 1);
+            PlacedFills.Fill axle = drawn.fills.get(drawn.fills.indexOf(plate) - 1);
+            assert plate.isIn(CasitaStyle.BOARD_PLATE) && axle.isIn(CasitaStyle.BOARD_PLATE) && drawn.fills.indexOf(hanger) == drawn.fills.indexOf(bushing) + 1
+                    : "axle, plate, bushing, hanger: " + drawn.fills;
+            assert Math.abs(bushing.x()) < Math.abs(face.x()) - 0.03f : "the kingpin set in toward the middle: " + bushing + " beside " + face;
+            assert plate.bottom < bushing.y() && plate.width() > 2 * bushing.width() : "the plate above the bushing, longer: " + plate + ", " + bushing;
+            assert hanger.top < bushing.bottom && hanger.bottom > face.y() && Math.min(Math.abs(hanger.left), Math.abs(hanger.right)) < Math.abs(face.x())
+                    : "the hanger from the bushing down to the axle: " + hanger;
+        }
+    }
+
+    /** Four bolts hold each truck through the deck, their domed heads on the grip; upside down, the board shows none. */
+    static void theTrucksAreBoltedThroughTheGrip() {
+        PropLight light = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
+        for (float roll : new float[] {0, 0.5f}) {
+            CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
+            new SkateboardRenderer().draw(recorder, on(Skateboard.of(1, 0, 0, 0, roll)), light, 0, 0, 1);
+            long heads = CasitaRendererTest.inColor(recorder, "oval", light.shade(CasitaStyle.BOARD_BOLT)), domes = CasitaRendererTest.inColor(recorder, "oval", CasitaStyle.BOARD_BOLT);
+            assert roll == 0 ? heads == 8 && domes == 8 : heads == 0 && domes == 0 : "eight bolt heads, each with its lit dome, rolled " + roll + ": " + recorder.calls;
+        }
+    }
+
+    /**
+     * Through a kickflip the near and far wheels change over where the board stands on its edge; there the near treads
+     * have darkened to the far ones' shade and their gleams have faded, so no wheel's color jumps from one degree to the next.
+     */
+    static void theNearWheelsStandApartWithoutAJumpInAKickflip() {
+        PropLight light = PropLight.of(STYLE.withSoftLight(true), HouseLight.TOP_RIGHT);
+        float lightest = Float.NaN, gleams = Float.NaN;
+        for (int degree = 0; degree <= 360; degree++) {
+            PlacedFills drawn = board(Skateboard.of(1, 0, 0, 0, degree / 360f), light);
+            List<PlacedFills.Fill> treads = treads(drawn, light);
+            assert treads.size() == 4 : "four treads at " + degree + ": " + drawn.fills;
+            float tread = 0, gleam = 0;
+            for (PlacedFills.Fill part : treads) tread = Math.max(tread, Colors.luminance(part.from));
+            for (PlacedFills.Fill glow : drawn.of(PlacedFills.Kind.GLOW)) if (Colors.luminance(glow.from) > Colors.luminance(light.lit(CasitaStyle.BOARD_WHEEL))) gleam += glow.alpha();
+            assert Float.isNaN(lightest) || Math.abs(tread - lightest) < 0.03f : "the near treads' shade jumps at " + degree + ": " + lightest + " to " + tread;
+            assert Float.isNaN(gleams) || Math.abs(gleam - gleams) < 0.1f : "the gleams jump at " + degree + ": " + gleams + " to " + gleam;
+            lightest = tread;
+            gleams = gleam;
+        }
     }
 
     static void theNightDarkensIt() {

@@ -11,7 +11,7 @@ import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.Pose;
 
 /**
- * Draws what floats around the house: listening sound waves and bold comic z's as it sleeps, and for the screensaver music notes,
+ * Draws what floats around the house: listening sound waves and z's as it sleeps, both in its color, and for the screensaver music notes,
  * hearts, a tear, glints of amazement and a drop of sweat. The thoughts, steam and bulb have classes of their own
  * ({@link ThoughtBubbles}, {@link SteamPlume}, {@link IdeaBulb}). Everything stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
  * music notes, which rise about 0.009 house widths above it just before each third of their cycle: they play only in
@@ -23,21 +23,11 @@ import io.github.thomasschulze.casita.animation.Pose;
 final class AccentRenderer {
     private static final int WAVE_RINGS = 3;
     private static final int SNORE_LETTERS = 3;
-    /** A z's half height at its settled size, in house widths, and how thick its ink runs round it, in its own half heights. */
-    private static final float LETTER = 0.029f, INK = 0.34f;
+    /** A z's half height at its settled size, and how thick its strokes are once it has popped up, in house widths. */
+    private static final float LETTER = 0.029f, LETTER_STROKE = 0.022f;
     /** How far each z leans, in degrees clockwise, and how far it rocks either way as it drifts. */
     private static final float[] LETTER_TILTS = {-14, 9, -4};
     private static final float LETTER_ROCK = 5;
-    /** The z's and hearts are made this many times larger than their units, as the canvas keeps a path at its size. */
-    private static final float DRAWN = 100;
-    /**
-     * A bold comic z one half height above and below its middle: a top bar rising a little to the right, a thick
-     * diagonal and a wider bottom bar. Its ink is the same letter grown by {@link #INK} all round.
-     */
-    private static final float[] Z = {-0.8f, -1, 0.85f, -1.08f, 0.85f, -0.62f, -0.18f, 0.52f, 0.88f, 0.5f, 0.9f, 1, -0.85f, 1.06f,
-        -0.85f, 0.62f, 0.15f, -0.55f, -0.8f, -0.55f};
-    private static final float[] Z_CUTS = {0.12f, 0.12f, 0.06f, 0.06f, 0.06f, 0.12f, 0.12f, 0.06f, 0.06f, 0.06f};
-    private static final InkedShape LETTER_Z = InkedShape.polygon(Z, Z_CUTS, INK, DRAWN, CasitaStyle.COMIC_FILL);
     private static final int NOTES = 3;
     private static final float NOTE_RIM = 0.006f;
     private static final int HEARTS = 3;
@@ -45,16 +35,36 @@ final class AccentRenderer {
     private static final float[] SPARKLE_ANGLES = {-15, 45, -75, 15, -45, 75};
     /** Where the glints burst from, above the middle of the roof. */
     private static final float SPARKLE_FROM_Y = -0.22f;
-    /** How thick a heart's ink runs round it, in its units. */
-    private static final float HEART_INK = 0.2f;
+    /** The heart is made this many times larger than its units, as the canvas keeps a path at its size. */
+    private static final float HEART_DRAWN = 100;
+    /** How far the heart's lower sides swell out from the classic curve's toward a sine's, 0 to 1. */
+    private static final float HEART_PLUMP = 0.6f;
+    /** How far the heart is raised, in its units, so it reaches about as far above its middle as below: its point reaches lower than its lobes. */
+    private static final float HEART_RAISE = 0.14f;
     /**
-     * A red heart one unit wide either side of its middle, inked in black as the thought bubbles are, its red and its ink
-     * one shape each so a fading heart shows no seams: two rounded lobes meeting in a notch at the top and a rounded point
-     * at the bottom.
+     * A heart one unit wide either side of its middle, drawn as one shape so a fading heart shows no seams: two round
+     * lobes meeting in a soft notch at the top and a rounded point at the bottom, on one smooth curve all round.
      */
-    private static final InkedShape HEART = InkedShape.polygon(
-            new float[] {0, -0.42f, 0.5f, -0.98f, 1.08f, -0.5f, 0.78f, 0.22f, 0, 1, -0.78f, 0.22f, -1.08f, -0.5f, -0.5f, -0.98f},
-            new float[] {0.1f, 0.4f, 0.42f, 0.3f, 0.14f, 0.3f, 0.42f, 0.4f}, HEART_INK, DRAWN, CasitaStyle.HEART_COLOR);
+    private static final Outline HEART = heart(32);
+
+    /**
+     * A heart through {@code count} points: the classic heart curve, x = sin³ t and y from four cosines, for its lobes and
+     * notch; below its widest, x is taken {@link #HEART_PLUMP} of the way to sin t, so its lower sides swell out and its
+     * point is round rather than pinched. Both halves meet at the widest, where x is 1 either way and runs straight down,
+     * so no kink shows. One unit wide either side of its middle and about as tall, made {@link #HEART_DRAWN} times as
+     * large. The outline runs through the middles of its edges.
+     */
+    private static Outline heart(int count) {
+        float[] points = new float[2 * count];
+        for (int i = 0; i < count; i++) {
+            double t = 2 * Math.PI * i / count, sin = Math.sin(t);
+            double y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            double plump = Math.cos(t) < 0 ? HEART_PLUMP : 0;
+            points[2 * i] = (float) (sin * (plump + (1 - plump) * sin * sin)) * HEART_DRAWN;
+            points[2 * i + 1] = (float) (-y / 16 - HEART_RAISE) * HEART_DRAWN;
+        }
+        return Outline.smoothPolygon(points);
+    }
 
     /** A four-pointed glint one unit either side of its middle. */
     static final Outline GLINT = Outline.roundedPolygon(
@@ -69,7 +79,7 @@ final class AccentRenderer {
     /** Draws the accents of {@code pose} in the body {@code frame}, already entered, around the house. */
     void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
         if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color, frame);
-        if (pose.snore().showing()) drawSnore(painter, pose.snore());
+        if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
         if (pose.notes().showing()) drawNotes(painter, pose.notes());
         if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
         if (pose.tear().showing()) drawTear(painter, pose, frame);
@@ -94,17 +104,24 @@ final class AccentRenderer {
     }
 
     /**
-     * Bold comic z's pop up one after another above the roof's right side, a little past their size, each leaning its own
-     * way, then sway up and to the right, rocking and growing, and fade.
+     * z's of three strokes in the house's color pop up one after another above the roof's right side, a little past their
+     * size, each leaning its own way, then sway up and to the right, rocking and growing, and fade.
      */
-    private void drawSnore(Painter painter, Accent snore) {
+    private void drawSnore(Painter painter, Accent snore, int color) {
         for (int i = 0; i < SNORE_LETTERS; i++) {
             float progress = fraction(snore.cycle() + i / (float) SNORE_LETTERS);
             float seen = snore.visibility() * smooth(progress / 0.08f) * (1 - smooth((progress - 0.7f) / 0.3f));
             if (seen <= 0) continue;
             float x = 0.27f + 0.3f * progress + 0.02f * wave(progress, 0.5f), y = -0.27f - 0.29f * progress;
-            // Ink and white fade together, so a fading z still reads on a white card as on the night sky.
-            LETTER_Z.draw(painter, x, y, LETTER * letterSize(progress), LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f), seen, seen);
+            float size = letterSize(progress), half = LETTER * size, width = LETTER_STROKE * Math.min(1, size);
+            int letter = Colors.fade(color, seen);
+            painter.save();
+            painter.translate(x, y);
+            painter.rotate(LETTER_TILTS[i] + LETTER_ROCK * wave(progress, 0.6f));
+            painter.strokeLine(-half, -half, half, -half, width, letter);
+            painter.strokeLine(half, -half, -half, half, width, letter);
+            painter.strokeLine(-half, half, half, half, width, letter);
+            painter.restore();
         }
     }
 
@@ -161,10 +178,7 @@ final class AccentRenderer {
         painter.restore();
     }
 
-    /**
-     * Little hearts float up on the right of the roof, growing and fading. They come in and go fast, solid red most of
-     * their way, and their ink fades ahead of the red, so a fading heart goes pale, not brown.
-     */
+    /** Little red hearts float up on the right of the roof, growing and fading. They come in and go fast, solid red most of their way. */
     private void drawHearts(Painter painter, Accent hearts) {
         for (int i = 0; i < HEARTS; i++) {
             float progress = fraction(hearts.cycle() + i / (float) HEARTS);
@@ -172,7 +186,7 @@ final class AccentRenderer {
             float y = -0.3f - 0.26f * progress;
             float half = 0.04f + 0.03f * progress;
             float seen = clamp01(2 * hearts.visibility() * bump(progress));
-            HEART.draw(painter, x, y, half, 0, seen, seen * seen);
+            stamp(painter, HEART, x, y, half / HEART_DRAWN, Colors.fade(CasitaStyle.HEART_COLOR, seen));
         }
     }
 
