@@ -19,20 +19,20 @@ final class BoardView {
     static final float DRAWN = 400;
 
     /** The deck: half its length, where its nose and tail start to curve up and how far they do, its thickness and its width. */
-    static final float HALF_LENGTH = 0.58f, KICK_FROM = 0.4f, KICK = 0.06f, THICKNESS = 0.033f, WIDTH = 0.18f;
+    static final float HALF_LENGTH = 0.58f, KICK_FROM = 0.4f, KICK = 0.08f, THICKNESS = 0.049f, WIDTH = 0.18f;
     /** The deck's edges: half way down the kick its sides start to round off into the nose. */
     private static final float ROUND_FROM = HALF_LENGTH - WIDTH / 2;
     /** Where along one half of the deck the points of its outline lie, from the middle out: along the flat, the kick, round the nose. */
     private static final float[] ALONG = {0.3f, 0.4f, 0.46f, ROUND_FROM + 0.02f, ROUND_FROM + 0.05f, ROUND_FROM + 0.075f, HALF_LENGTH - 0.003f, HALF_LENGTH};
-    /** The plies' edges, from the bottom of the deck up. */
-    private static final float BOTTOM = -THICKNESS / 2, LOW = -THICKNESS / 6, HIGH = THICKNESS / 6, TOP = THICKNESS / 2;
+    /** The deck's bottom and top. */
+    private static final float BOTTOM = -THICKNESS / 2, TOP = THICKNESS / 2;
 
     /** The cosine and sine of the turn as the viewer sees it: at a cosine of 0 the deck stands on its edge, below a sine of 0 its top shows. */
     final float cos, sin;
-    /** The whole deck, then without its farthest ply, then its nearest ply alone, then the side that shows: each drawn over the one before. */
-    final Outline deck, plies, ply, face;
-    /** A truck's plate, its hanger and its axle, and a wheel around its own middle, its rim as wide as it shows. */
-    final Outline plate, hanger, axle, wheel;
+    /** The whole deck, then the side that shows, drawn over it. */
+    final Outline deck, face;
+    /** A truck, from the deck down to its axle in one rounded block, and a wheel around its own middle, its rim as wide as it shows. */
+    final Outline truck, wheel;
 
     /** The board turned {@code degrees} about its long axis, 0 on its wheels. */
     BoardView(int degrees) {
@@ -41,13 +41,9 @@ final class BoardView {
         sin = (float) Math.sin(turn);
         boolean top = showsTop();
         deck = slab(BOTTOM, TOP);
-        plies = top ? slab(LOW, TOP) : slab(BOTTOM, HIGH);
-        ply = top ? slab(HIGH, TOP) : slab(BOTTOM, LOW);
         face = top ? slab(TOP, TOP) : slab(BOTTOM, BOTTOM);
-        float under = BOTTOM - SkateboardRenderer.PLATE, drop = SkateboardRenderer.AXLE;
-        plate = around(0.012f, box(0.062f, 0.034f, under, BOTTOM));
-        hanger = around(0.014f, box(0.036f, 0.026f, under, under), box(0.014f, SkateboardRenderer.WHEEL_SPREAD - 0.004f, drop - 0.013f, drop + 0.009f));
-        axle = around(0.006f, box(0.0075f, SkateboardRenderer.WHEEL_SPREAD + SkateboardRenderer.WHEEL_WIDTH / 2 + 0.006f, drop - 0.0075f, drop + 0.0075f));
+        float drop = SkateboardRenderer.AXLE;
+        truck = around(0.02f, box(0.06f, 0.036f, BOTTOM, BOTTOM), box(0.022f, SkateboardRenderer.WHEEL_SPREAD - 0.004f, drop - 0.016f, drop + 0.012f));
         wheel = wheel();
     }
 
