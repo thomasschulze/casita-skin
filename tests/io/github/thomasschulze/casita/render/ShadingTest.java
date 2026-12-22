@@ -116,7 +116,7 @@ public final class ShadingTest {
         assert none.argbs.length == 2 : "no sheen, the plain blend";
     }
 
-    /** Falling all the way, without a step, to the plain shading before the middle of the blend, which it keeps from there. */
+    /** Falling all the way, without a step, to the plain shading by the middle of the blend, which it keeps from there. */
     static void theSheenFadesSmoothlyToNothingHalfWayAcross() {
         HouseLight light = sunset(1);
         int body = CasitaStyle.DEFAULT_BODY_COLOR, near = Shading.nearColor(body, light), far = Shading.farColor(body, light);
@@ -127,7 +127,7 @@ public final class ShadingTest {
             int plain = Colors.mix(near, far, share);
             float lift = red(blend.argbs[i]) - red(plain);
             assert lift <= lastLift + 1 : "always falling, at " + share;
-            if (share >= 0.65f) assert apart(blend.argbs[i], plain) <= 3 : "the plain shading from two thirds of the blend on, at " + share;
+            if (share >= 0.5f) assert apart(blend.argbs[i], plain) <= 3 : "the plain shading from the middle of the blend on, at " + share;
             if (i > 0) {
                 float step = (lastLift - lift) / (share - blend.shares[i - 1]);
                 assert i < 3 || step >= 0 : "no edge";
@@ -152,19 +152,19 @@ public final class ShadingTest {
 
     /**
      * Where the sheen shows strongly, more than 90 steps from the house's own shaded color, its channels' differences
-     * added up, it covers at most 32 % of the house, and at least half of the house stays within 30 steps of that color.
+     * added up, it covers at most 26 % of the house, and at least 60 % of the house stays within 30 steps of that color.
      */
     static void aCoolColorStaysRecognizableUnderTheSheen() {
         for (int body : COOL) {
             float changed = share(body, 90), kept = 1 - share(body, 30);
-            assert changed <= 0.32f && kept >= 0.5f : hex(body) + ": " + changed + " changed, " + kept + " kept";
+            assert changed <= 0.26f && kept >= 0.6f : hex(body) + ": " + changed + " changed, " + kept + " kept";
         }
     }
 
     /**
      * Where the gold rises out of the blue, in the outer half of the sheen (less than half as far from the plain shading
-     * as at the far point), no neighbouring samples 4 % of the way apart differ by more than 8.4 steps for each 1 % (8.5
-     * before it was softened).
+     * as at the far point), no neighbouring samples 4 % of the way apart differ by more than 9.5 steps for each 1 %: a
+     * reach of half the blend keeps the gold small, at an edge still too soft to see as a line.
      */
     static void theGoldRisesOutOfTheBlueSoftly() {
         for (int body : COOL) {
@@ -178,7 +178,7 @@ public final class ShadingTest {
                 if (apart(blend.at(from), Colors.mix(near, far, from)) * 2 > strongest) continue;
                 steepest = Math.max(steepest, apart(blend.at(k / 100f), blend.at(from)) / 4f);
             }
-            assert steepest <= 8.4f : hex(body) + ": " + steepest + " steps for each 1 % where it rises out of the blue";
+            assert steepest <= 9.5f : hex(body) + ": " + steepest + " steps for each 1 % where it rises out of the blue";
         }
     }
 

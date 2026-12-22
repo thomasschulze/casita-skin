@@ -11,10 +11,10 @@ shaping by color rather than by value, and smooth shading blends from warm on th
 such a control: laid over the color on the lit side, while the rest of the house keeps its own:
 
 - **Where.** In the same fill as the shading (`Shading`), along the light's direction in the body: at the body's
-  farthest point toward the light up to 80 % of the sheen's color over the shaded color, fading to nothing at 60 % of
+  farthest point toward the light up to 80 % of the sheen's color over the shaded color, fading to nothing at 50 % of
   the way across the blend along the curve (1 − x)³ (1 + 3x) of the way x through that reach (`Shading.sheenFade`):
   flat at the far point and flatter still at its end, with no bend there, so the gold rises out of the house's own
-  color without a line and its last stretch is so faint that it shows strongly on about a quarter of the house. A
+  color without a line and its last stretch is so faint that it shows strongly on about a fifth of the house. A
   fainter sheen keeps closer to the light, down to 45 % of that reach, so a faint one is a small one and never a veil.
   It leans, bends and squashes with the house and stays under the face.
 - **Its color.** The low sky's color lifted halfway to a light honey, `#FFE08A`, then three tenths of the way to a warm
@@ -42,9 +42,11 @@ such a control: laid over the color on the lit side, while the rest of the house
   its own color under a gold top right in the voice skin and the screensaver alike. `VoiceLightTest`, `SkyLightTest`, `ShadingTest` and
   `LightTintTest` hold the hours, the direction, the weather, the fade without a step, the share each color takes and
   that a cool color keeps its own: the sheen shows strongly (more than 90 steps from the plain shading, its channels'
-  differences added up) on at most 32 % of the house (on the default blue 27 %, a navy 32 %), and at least half of it stays within 30 steps of its own color. Where the gold rises out of the blue,
-  the outer half of the sheen, its color changes by at most 8.4 steps for each 1 % of the way, and the sunset sheen's
-  color is pale: its weakest channel is at least 58 % of its strongest.
+  differences added up) on at most 26 % of the house (on the default blue 21 %, a navy 25 %), and at least 60 % of it stays within 30 steps of its own color. Where the gold rises out of the blue,
+  the outer half of the sheen, its color changes by at most 9.5 steps for each 1 % of the way, and the sunset sheen's
+  color is pale: its weakest channel is at least 58 % of its strongest. At sunset the top right of the default blue, a
+  navy and a green stays a warm gold, never a khaki or a grey: a hue of at most 55° with its weakest channel at most
+  85 % of its strongest.
 - No fill of its own: while the sheen shows, the body's one blend runs through 14 colors, not 2. The stops keep their
   places, so a sheen that comes and goes, or a sun that moves every frame, changes only colors, and the painter's kept
   blend is found again as long as they round alike. `Painter` has a blend of several colors on an outline, which
@@ -81,13 +83,17 @@ Each was drawn on the default blue, then a navy, a green, a violet, a red, a yel
   gold larger. With the same gold, a reach of a third makes the edge harder, not softer: a softer edge takes a paler
   gold. Taken first: 85 % of a gold lifted a fifth of the way to a warm white, faded over 60 % of the way along
   (1 − x)³ (1 + 3x), whose faint end kept the strong gold to 28 % of the default blue.
-- **A paler gold over less of the house.** The user asked to make
-  the sun's light on Casita "a little lighter and less" and chose a paler gold over less of the house. Tried on the
-  default blue, a navy, a green and a violet: a reach of 50 % or 55 % keeps a soft edge only at 72 % to 75 % of the
-  sheen's color, and there the top right turns a sage cream (its hue near 60° rather than 40°), however pale the gold;
-  at 80 % or more, any reach under 60 % rises out of the blue more steeply than 8.4 steps for each 1 %, and a fade
-  steeper at the far point and flatter at its end does the same. Chosen: the reach kept, 80 % of a gold lifted three
-  tenths of the way to the warm white, paler and a touch fainter over the same quarter of the house.
+- **A paler gold over less of the house.** The user asked to make the sun's light on Casita "a little lighter and
+  less". Tried on the default blue, a navy, a green and a violet, with the edge held to 8.4 steps for each 1 %: a reach
+  of 50 % or 55 % stays that soft only at 72 % to 75 % of the sheen's color, where the top right turns a sage cream
+  (its hue near 60° rather than 40°), however pale the gold; at 80 % or more, any reach under 60 % rises more steeply,
+  and a fade steeper at the far point and flatter at its end does the same. Taken next: 80 % of a gold lifted three
+  tenths of the way to the warm white over the 60 % reach, which kept the strong gold to 27 % of the default blue and
+  turned its top right toward khaki (46°, a green house 53°). The user then asked for less of it, a softer fade and a
+  weaker start. A weaker sheen over a blue mixes toward the grey between them: at 75 % the top right turns olive
+  (56°), at 70 % leaning rose a grey beige, and a sheen weaker as a whole turns grey beige to grey green at 85 % to
+  90 % of its strength. Chosen by the user: the 80 % start over half the blend, with the edge allowed 9.5 steps for
+  each 1 % on a navy, where no line shows at 1280 by 800 or three times that size.
 - **The sheen's own direction in the screensaver, apart from the light's.** Rejected: one blend has one direction, and
   a sheen from the sun under a light from the moon would contradict the house's own shading.
 - **Compositing in linear light.** Not taken: the colors were chosen by eye on encoded values, as in ADR 0008.

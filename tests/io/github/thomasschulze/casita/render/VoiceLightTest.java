@@ -19,6 +19,7 @@ public final class VoiceLightTest {
         theSettingSunIsOrangeNotYellow();
         itDimsAndCoolsByNight();
         theLowSunLaysAGoldenSheen();
+        theSheenStaysGoldOverACoolColor();
         theSheenComesAndGoesWithoutAJump();
         everyHourShowsOnTheHouseAtAGlance();
         theHouseKeepsAColorOneRecognizes();
@@ -73,6 +74,21 @@ public final class VoiceLightTest {
         assert morning < evening : "rosier in the morning: " + Integer.toHexString(sunrise.sheen().color());
         float saturation = SkyGradientTest.saturation(sunset.sheen().color());
         assert saturation <= 0.42f : "a pale gold, not a saturated honey: " + saturation;
+    }
+
+    /**
+     * At sunset the top right of the default blue, a navy and a green is a warm gold, never a khaki or a grey: red its
+     * strongest channel and blue its weakest, a hue of at most 55 degrees, and its weakest channel at most 85 % of its
+     * strongest. A fainter sheen over a blue mixes toward the grey between the two. A violet is left out: under the
+     * sheen it turns lilac, as it should.
+     */
+    static void theSheenStaysGoldOverACoolColor() {
+        for (int body : new int[] {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A, 0xFF2E9E5B}) {
+            int top = top(body, SunPosition.setting(0));
+            assert red(top) >= green(top) && green(top) >= blue(top) : "warm: " + Integer.toHexString(top);
+            float hue = hue(top), saturation = SkyGradientTest.saturation(top);
+            assert hue <= 55 && saturation >= 0.15f : Integer.toHexString(top) + ": " + hue + " degrees, " + saturation;
+        }
     }
 
     /** A tenth of a degree changes the sheen by at most 3 % of its full strength, and its color by at most 3 steps. */

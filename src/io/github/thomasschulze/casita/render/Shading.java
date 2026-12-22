@@ -26,9 +26,9 @@ final class Shading {
     private static final int LIGHT = 0xFFFFFFFF;
     /**
      * How far the sheen reaches across the blend at its full, as a share of the way; a fainter one keeps nearer the light.
-     * Its last stretch is so faint that it shows strongly on about a quarter of the house only (see {@link #sheenFade}).
+     * Its last stretch is so faint that it shows strongly on about a fifth of the house only (see {@link #sheenFade}).
      */
-    private static final float SHEEN_REACH = 0.6f;
+    private static final float SHEEN_REACH = 0.5f;
     /** How much of a full sheen lies over a cool color at the far point toward the light. */
     private static final float SHEEN_OPACITY = 0.8f;
     /** The pale rose the sheen's color turns to where it is faint, at its reach and while it comes and goes. */
