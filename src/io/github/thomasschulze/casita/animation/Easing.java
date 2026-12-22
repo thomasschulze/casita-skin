@@ -36,9 +36,9 @@ public final class Easing {
         return value < 0 ? 0 : value > 1 ? 1 : value;
     }
 
-    /** 0 to 1 and back to 0 over {@code progress} 0 to 1, smooth at both ends. */
+    /** 0 to 1 and back to 0 over {@code progress} 0 to 1, smooth at both ends, and exactly 0 outside them. */
     public static float bump(float progress) {
-        return (float) Math.sin(Math.PI * clamp01(progress));
+        return progress <= 0 || progress >= 1 ? 0 : (float) Math.sin(Math.PI * progress);
     }
 
     /**

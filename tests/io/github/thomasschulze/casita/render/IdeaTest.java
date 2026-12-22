@@ -9,6 +9,7 @@ import io.github.thomasschulze.casita.animation.Act;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 /** What rises from the roof as the house thinks hard: the steam, the thought bubbles and the bulb they become. */
@@ -35,8 +36,13 @@ public final class IdeaTest {
         theBulbWarmsUpAndDimsBeforeItFades();
         theBulbClearsTheRoofThroughTheHop();
         theBulbLightsTheRoofBesideIt();
+        theBulbShinesGentlyWithOneHalo();
+        theColdGlassIsTheBubblesWhite();
+        noSkyShowsBetweenTheBubbleAndTheGlass();
+        theGlassSwellsUnderTheBubble();
+        theCapWaitsForTheBubbleToGiveWay();
         theBubblesAreInkedInAnyLight();
-        theSteamIsInkedInAnyLight();
+        theSteamIsPaintedAsTheClouds();
         theInkFadesBeforeTheWhite();
         System.out.println("IdeaTest passed");
     }
@@ -68,14 +74,16 @@ public final class IdeaTest {
     private static void drawIdea(Painter painter, float seconds) {
         Pose pose = poseAt(Math.round(1000 * seconds));
         BodyFrame frame = frame(pose);
-        new SteamPlume().draw(painter, pose.steam(), frame);
+        new SteamPlume().draw(painter, pose.steam(), frame, LIGHT);
         new IdeaBulb().draw(painter, pose.bulb(), frame, LIGHT);
         new ThoughtBubbles().draw(painter, pose, frame);
     }
 
-    private static PlacedFills steam(float cycle) {
+    private static PlacedFills steam(float cycle) { return steam(cycle, LIGHT); }
+
+    private static PlacedFills steam(float cycle, PropLight light) {
         PlacedFills fills = new PlacedFills();
-        new SteamPlume().draw(fills, Accent.of(1, cycle), frame(Pose.NEUTRAL));
+        new SteamPlume().draw(fills, Accent.of(1, cycle), frame(Pose.NEUTRAL), light);
         assert fills.depth == 0 : "every save is restored";
         return fills;
     }
@@ -89,7 +97,7 @@ public final class IdeaTest {
             PlacedFills now = steam(step / 420f);
             double strength = strength(now);
             assert Math.abs(strength - before) < 0.7 : "no puff pops in or out, at " + step + ": " + before + " to " + strength;
-            assert now.fills.size() <= 4 : "two bursts at once at most, each a white puff in its ink: " + now.fills.size();
+            assert now.fills.size() <= 4 : "two bursts at once at most, each a billow and its gleam: " + now.fills.size();
             before = strength;
             most = Math.max(most, strength);
         }
@@ -106,8 +114,8 @@ public final class IdeaTest {
         assert widest(old) > 1.2f * widest(young) : "and swells: " + widest(young) + " to " + widest(old);
         PlacedFills whole = new PlacedFills();
         new CasitaRenderer().draw(whole, Pose.NEUTRAL.toBuilder().steam(1, 0.4f).build(), STYLE, 0, 0, 1);
-        PlacedFills.Fill first = whole.fills.get(0);
-        assert first.kind == PlacedFills.Kind.OUTLINE && first.isIn(CasitaStyle.COMIC_INK) : "the house stands before it: " + first;
+        int house = whole.fills.indexOf(whole.fills.stream().filter(f -> f.isIn(CasitaRendererTest.BODY)).findFirst().get());
+        assert whole.fills.get(0).kind == PlacedFills.Kind.SHADED && house > 0 : "the house stands before it: " + whole.fills;
     }
 
     private static float widest(PlacedFills fills) { return (float) fills.fills.stream().mapToDouble(PlacedFills.Fill::width).max().getAsDouble(); }
@@ -150,10 +158,7 @@ public final class IdeaTest {
 
     /** How strong the bulb's halo and its glass are {@code ms} into the act. */
     private static float[] halo(int ms) {
-        PlacedFills fills = new PlacedFills();
-        Pose pose = poseAt(ms);
-        new IdeaBulb().draw(fills, pose.bulb(), frame(pose), LIGHT);
-        assert fills.depth == 0 : "every save is restored";
+        PlacedFills fills = bulb(ms);
         float halo = 0, cap = 0;
         for (PlacedFills.Fill fill : fills.fills) {
             if (fill.kind == PlacedFills.Kind.GLOW && fill.isIn(CasitaStyle.BULB_GLOW) && fill.isRound() && fill.width() > 3 * IdeaBulb.RADIUS * HOUSE) halo = Math.max(halo, fill.alpha());
@@ -173,11 +178,121 @@ public final class IdeaTest {
     }
 
     /** How wide the bulb's glass is {@code ms} into the act, in pixels. */
-    private static float glassWidth(int ms) {
+    private static float glassWidth(int ms) { return glass(bulb(ms)).get().width(); }
+
+    /** The bulb drawn {@code ms} into the act. */
+    private static PlacedFills bulb(int ms) {
         Pose pose = poseAt(ms);
         PlacedFills fills = new PlacedFills();
         new IdeaBulb().draw(fills, pose.bulb(), frame(pose), LIGHT);
-        return fills.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.BULB_GLASS)).findFirst().get().width();
+        assert fills.depth == 0 : "every save is restored";
+        return fills;
+    }
+
+    /** The bulb's glass among what was drawn: its white, cold glass. */
+    private static Optional<PlacedFills.Fill> glass(PlacedFills drawn) {
+        return drawn.of(PlacedFills.Kind.SHADED).stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).findFirst();
+    }
+
+    /**
+     * Lit, the bulb shines gently: one soft halo a little beyond its glass, no rays and no bloom, breathing slowly with
+     * the bulb, so it reads as a lit bulb and not as a second sun.
+     */
+    static void theBulbShinesGentlyWithOneHalo() {
+        float least = Float.MAX_VALUE, most = 0, before = Float.NaN;
+        for (int ms = AHA + 400; ms < AHA + 1450; ms += STEP) {
+            PlacedFills drawn = bulb(ms);
+            List<PlacedFills.Fill> halos = new ArrayList<>();
+            for (PlacedFills.Fill glow : drawn.of(PlacedFills.Kind.GLOW)) {
+                assert !glow.isIn(CasitaStyle.BULB_COLOR) : "no rays, at " + ms;
+                if (glow.isIn(CasitaStyle.BULB_GLOW)) halos.add(glow);
+            }
+            assert halos.size() == 1 : "one halo, at " + ms + ": " + halos;
+            float glass = glass(drawn).get().width();
+            float reach = halos.get(0).width() / glass;
+            assert reach > 1.6f && reach < 2 : "a little beyond the glass, at " + ms + ": " + reach;
+            assert Float.isNaN(before) || Math.abs(reach - before) < 0.01f * reach : "it breathes slowly, at " + ms + ": " + before + " to " + reach;
+            least = Math.min(least, reach);
+            most = Math.max(most, reach);
+            before = reach;
+        }
+        assert most > 1.03f * least : "and it does breathe: " + least + " to " + most;
+    }
+
+    /** Cold, the glass is the white of the bubble it grew from; lit, warm glass is laid over it. */
+    static void theColdGlassIsTheBubblesWhite() {
+        PlacedFills cold = bulb(AHA - 2 * STEP), warm = bulb(AHA + 500);
+        assert cold.of(PlacedFills.Kind.SHADED).stream().anyMatch(f -> f.isIn(CasitaStyle.COMIC_FILL)) : "the bubble's white: " + cold.fills;
+        assert cold.fills.stream().noneMatch(f -> f.isIn(CasitaStyle.BULB_COLOR)) : "no warmth yet: " + cold.fills;
+        int white = -1, lit = -1;
+        for (int i = 0; i < warm.fills.size(); i++) {
+            PlacedFills.Fill fill = warm.fills.get(i);
+            if (fill.kind == PlacedFills.Kind.SHADED && fill.isIn(CasitaStyle.COMIC_FILL)) white = i;
+            if (fill.kind == PlacedFills.Kind.SHADED && fill.isIn(CasitaStyle.BULB_COLOR) && (fill.to & 0xFFFFFF) == (CasitaStyle.BULB_AMBER & 0xFFFFFF)) lit = i;
+        }
+        assert white >= 0 && lit > white : "yellow to amber laid over the white glass: " + warm.fills;
+    }
+
+    /**
+     * As the large bubble clears, the glass has already come in under it: between the two, the sky never shows through,
+     * which would flash grey for a few frames.
+     */
+    static void noSkyShowsBetweenTheBubbleAndTheGlass() {
+        for (int ms = LETS_GO; ms <= AHA + 50; ms += STEP) {
+            Pose pose = poseAt(ms);
+            PlacedFills bubbles = new PlacedFills();
+            new ThoughtBubbles().draw(bubbles, pose, frame(pose));
+            float bubble = bubbles.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).reduce((a, b) -> b).map(PlacedFills.Fill::alpha).orElse(0f);
+            float glass = glass(bulb(ms)).map(PlacedFills.Fill::alpha).orElse(0f);
+            assert 1 - (1 - bubble) * (1 - glass) >= 0.97f : "the sky shows through at " + ms + ": the bubble " + bubble + ", the glass " + glass;
+        }
+    }
+
+    /**
+     * While the thoughts gather, the glass coming in under the large bubble swells with it, so no white shows past its ink
+     * above or to either side as it bobs; the glass's neck runs on below it.
+     */
+    static void theGlassSwellsUnderTheBubble() {
+        boolean under = false;
+        for (int ms = LETS_GO; ms < AHA; ms += STEP) {
+            Pose pose = poseAt(ms);
+            PlacedFills bubbles = new PlacedFills();
+            new ThoughtBubbles().draw(bubbles, pose, frame(pose));
+            PlacedFills.Fill ink = bubbles.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_INK)).reduce((a, b) -> b).orElse(null);
+            PlacedFills.Fill glass = glass(bulb(ms)).orElse(null);
+            if (ink == null || glass == null || ink.alpha() < 0.1f) continue;
+            assert glass.left >= ink.left - 1 && glass.right <= ink.right + 1 && glass.top >= ink.top - 1
+                    : "the glass inside the bubble's ink at " + ms + ": " + glass + " in " + ink;
+            under = true;
+        }
+        assert under : "the glass comes in under the bubble";
+    }
+
+    /**
+     * No cap hangs under a whole bubble: the bulb's cap comes in only as the large bubble starts to give way to the glass,
+     * its ink clearing, so a bubble turns into a bulb rather than growing a socket.
+     */
+    static void theCapWaitsForTheBubbleToGiveWay() {
+        boolean whole = false;
+        for (int ms = LETS_GO; ms <= AHA; ms += STEP) {
+            Pose pose = poseAt(ms);
+            PlacedFills bubbles = new PlacedFills();
+            new ThoughtBubbles().draw(bubbles, pose, frame(pose));
+            float ink = bubbles.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_INK)).reduce((a, b) -> b).map(PlacedFills.Fill::alpha).orElse(0f);
+            PlacedFills drawn = bulb(ms);
+            float cap = cap(drawn);
+            if (ink < 0.99f || !glass(drawn).isPresent()) continue;
+            assert cap < 0.02f : "no cap under the whole bubble at " + ms + ": " + cap;
+            whole = true;
+        }
+        assert whole : "the glass comes in under the whole bubble";
+        assert cap(bulb(AHA)) > 0.95f : "the cap is there once the bulb lights up";
+    }
+
+    /** How strongly the bulb's cap shows among what was drawn. */
+    private static float cap(PlacedFills drawn) {
+        return drawn.of(PlacedFills.Kind.SHADED).stream().filter(f -> !f.isIn(CasitaStyle.COMIC_FILL) && !f.isIn(CasitaStyle.BULB_COLOR))
+                .map(PlacedFills.Fill::alpha).reduce(0f, Math::max);
     }
 
     static void theBulbClearsTheRoofThroughTheHop() {
@@ -215,14 +330,14 @@ public final class IdeaTest {
 
     /**
      * The thought bubbles are white comic bubbles inked in black, the same by day, by moonlight and without a soft light:
-     * two round ones, each on its ink, and a large one with a cloud's scalloped edge, each fill drawn after its ink.
+     * three round ones, each on its ink, the large one round as the bulb's glass it swells into, each fill drawn after its ink.
      */
     static void theBubblesAreInkedInAnyLight() {
         Pose thinking = Pose.NEUTRAL.toBuilder().thoughts(1, 0.25f).build();
         CasitaStyle style = CasitaStyle.of(0xFFE94F37);
         FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
         String ink = CasitaRendererTest.Recorder.hex(CasitaStyle.COMIC_INK), white = CasitaRendererTest.Recorder.hex(CasitaStyle.COMIC_FILL);
-        List<String> inked = Arrays.asList("circle " + ink, "circle " + white, "circle " + ink, "circle " + white, "outline " + ink, "outline " + white);
+        List<String> inked = Arrays.asList("circle " + ink, "circle " + white, "circle " + ink, "circle " + white, "circle " + ink, "circle " + white);
         for (HouseLight light : new HouseLight[] {HouseLight.TOP_RIGHT, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE)}) {
             for (CasitaStyle each : new CasitaStyle[] {style, style.withSoftLight(true)}) {
                 PlacedFills drawn = new PlacedFills();
@@ -230,24 +345,36 @@ public final class IdeaTest {
                 List<String> comic = new ArrayList<>();
                 for (String call : drawn.calls) if (call.endsWith(" " + ink) || call.endsWith(" " + white)) comic.add(call);
                 assert comic.equals(inked) : "white on black ink, in any light: " + comic;
-                PlacedFills.Fill cloud = drawn.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).reduce((a, b) -> b).get();
-                assert !cloud.isRound() : "the large one has a cloud's edge: " + cloud;
+                PlacedFills.Fill large = drawn.fills.stream().filter(f -> f.isIn(CasitaStyle.COMIC_FILL)).reduce((a, b) -> b).get();
+                assert large.isRound() : "the large one is round: " + large;
             }
         }
     }
 
-    /** A burst of steam is a white puff with a scalloped edge on its black ink, whatever the light. */
-    static void theSteamIsInkedInAnyLight() {
-        PlacedFills burst = steam(1.2f / Idea.STEAM_PRESSES);
-        assert burst.fills.size() == 2 : "one puff: " + burst.fills;
-        PlacedFills.Fill ink = burst.fills.get(0), puff = burst.fills.get(1);
-        assert ink.isIn(CasitaStyle.COMIC_INK) && puff.isIn(CasitaStyle.COMIC_FILL) : "white on black ink: " + burst.fills;
-        assert ink.width() > puff.width() && !puff.isRound() : "inked all round, with a scalloped edge: " + burst.fills;
+    /**
+     * A burst of steam is a small cloud billow, painted as the sky's clouds are: one blend lit toward the light, a gleam
+     * inside it and no ink. It is nearly white in any light, but takes the light's tint.
+     */
+    static void theSteamIsPaintedAsTheClouds() {
+        float cycle = 1.2f / Idea.STEAM_PRESSES;
+        int byDay = 0;
+        for (int side = -1; side <= 1; side += 2) {
+            PlacedFills burst = steam(cycle, PropLight.of(STYLE.withSoftLight(true), HouseLight.toward(side, -1, 0xFFFFFFFF, 1, 1, 0xFF9DB4E0)));
+            assert burst.fills.size() == 2 : "a billow and its gleam: " + burst.fills;
+            PlacedFills.Fill billow = burst.only(PlacedFills.Kind.SHADED), gleam = burst.only(PlacedFills.Kind.GLOW);
+            assert !billow.isRound() && billow.covers(gleam.x(), gleam.y()) : "a billow, its gleam on it: " + burst.fills;
+            assert (billow.startX - billow.endX) * side > 0 && billow.startY < billow.endY : "lit toward the light from " + side + ": " + billow;
+            assert burst.fills.stream().noneMatch(f -> f.isIn(CasitaStyle.COMIC_INK)) : "no ink: " + burst.fills;
+            assert Colors.luminance(billow.from) > 0.9f && Colors.luminance(billow.to) < Colors.luminance(billow.from) : "nearly white, a little shaded: " + billow;
+            byDay = billow.from;
+        }
+        PlacedFills.Fill moonlit = steam(cycle, PropLight.of(STYLE.withSoftLight(true), LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE))).only(PlacedFills.Kind.SHADED);
+        assert Colors.luminance(moonlit.from) > 0.8f && moonlit.from != byDay : "nearly white by moonlight too, in its tint: " + moonlit;
     }
 
     /**
-     * As the large bubble clears into the bulb's glass, and as a burst of steam dissolves, the ink fades faster than the
-     * white, so they go pale rather than grey over the glass and the sky.
+     * As the large bubble clears into the bulb's glass, the ink fades faster than the white, so it goes pale rather than
+     * grey over the glass.
      */
     static void theInkFadesBeforeTheWhite() {
         boolean cleared = false;
@@ -257,18 +384,15 @@ public final class IdeaTest {
             new ThoughtBubbles().draw(fills, pose, frame(pose));
             if (fills.fills.isEmpty()) continue;
             float ink = 0, white = 0;
-            for (PlacedFills.Fill fill : fills.of(PlacedFills.Kind.OUTLINE)) {
+            for (PlacedFills.Fill fill : fills.of(PlacedFills.Kind.CIRCLE)) {
                 if (fill.isIn(CasitaStyle.COMIC_INK)) ink = fill.alpha();
                 if (fill.isIn(CasitaStyle.COMIC_FILL)) white = fill.alpha();
             }
             if (white > 0.2f && white < 0.8f) {
-                assert ink < 0.6f * white : "the cloud's ink goes first, at " + ms + ": " + ink + " under " + white;
+                assert ink < 0.6f * white : "the large bubble's ink goes first, at " + ms + ": " + ink + " under " + white;
                 cleared = true;
             }
         }
-        assert cleared : "the cloud clears before the idea";
-        PlacedFills dissolving = steam(1.5f / Idea.STEAM_PRESSES);
-        PlacedFills.Fill ink = dissolving.fills.get(0), puff = dissolving.fills.get(1);
-        assert puff.alpha() > 0.2f && puff.alpha() < 0.8f && ink.alpha() < 0.6f * puff.alpha() : "the puff's ink goes first: " + dissolving.fills;
+        assert cleared : "the large bubble clears before the idea";
     }
 }

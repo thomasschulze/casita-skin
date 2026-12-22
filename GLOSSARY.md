@@ -66,6 +66,7 @@ _Avoid_: Night, rest
 Anything drawn with Casita besides its body and face: what it stands on, the skateboard and the legs in socks and
 shoes, and what floats around it, such as the thought bubbles, the steam, the light bulb and the music notes, which
 the code calls accents. The skateboard, the legs and the bulb stand in the house's light
-(ADR 0024); the music notes, hearts, glints, tear and sweat keep their colors, and the "z", the thought bubbles and the
-steam are white, inked in black (ADR 0025).
+(ADR 0024), and the skateboard, the shoes, the bulb and the steam are painted as the clouds are (ADR 0026); the music notes, glints, tear and sweat
+keep their colors, the "z" and the thought bubbles are white, inked in black (ADR 0025), and the hearts red, inked in
+black.
 _Avoid_: Accessory

@@ -40,6 +40,9 @@ took the light (ADR 0008); every prop kept its own flat colors by day and by nig
 - ADR 0008's list of what takes the light now includes the props.
 - ADR 0025 later took the thought bubbles and the steam out of the light again: drawn as shaded balls and soft glows,
   they did not match the comic "z", so they are now white and inked in black, as the "z" are.
+- ADR 0026 later painted the props as the sky's clouds are: they keep this light but lose the detail listed under
+  "drawn as solids" for one soft blend and a gleam each; the bulb lost its bloom, rays and window, and the steam came
+  back into the light.
 
 ## Considered options
 

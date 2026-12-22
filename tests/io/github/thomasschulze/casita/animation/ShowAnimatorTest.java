@@ -383,7 +383,7 @@ public final class ShowAnimatorTest {
             mostAcross = Math.max(mostAcross, -pose.offsetX());
             mostSparkles = Math.max(mostSparkles, pose.sparkles().visibility());
             if (!board.showing()) continue;
-            float floor = -pose.offsetY(), deckTop = Skateboard.STANDING_HEIGHT - board.offsetY();
+            float floor = -pose.offsetY(), deckTop = board.deckHeight();
             assert floor > deckTop - 0.005f : "the house never sinks into the board at " + ms + ": " + floor + " < " + deckTop;
             boolean flipping = board.roll() > 0 && board.roll() < 1;
             if (flipping) {
@@ -420,7 +420,7 @@ public final class ShowAnimatorTest {
             mostAcross = Math.max(mostAcross, pose.offsetX());
             mostWink = Math.max(mostWink, pose.wink());
             if (!board.showing()) continue;
-            float floor = -pose.offsetY(), deckTop = Skateboard.STANDING_HEIGHT - board.offsetY();
+            float floor = -pose.offsetY(), deckTop = board.deckHeight();
             assert floor > deckTop - 0.005f : "the house never sinks into the board at " + ms + ": " + floor + " < " + deckTop;
             boolean flying = ms > OllieAct.POP_AT_MS && ms < OllieAct.LANDED_AT_MS;
             if (flying) {

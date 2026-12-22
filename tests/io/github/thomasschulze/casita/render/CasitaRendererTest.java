@@ -74,6 +74,7 @@ public final class CasitaRendererTest {
         drawsEachPart();
         drawsTheScreensaversExtras();
         theNotesAreBlackForAsLongAsTheyShow();
+        theHeartsAreRedOnBlackInk();
         drawsTheWeathersMoods();
         drawsAmazementStrainAndIdeas();
         everyAccentStaysInsideTheFigure();
@@ -155,7 +156,7 @@ public final class CasitaRendererTest {
 
         Recorder thinking = new Recorder();
         renderer.draw(thinking, Pose.NEUTRAL.toBuilder().mouth(MouthShape.HMM).thoughts(1, 0).build(), style, 0, 0, 10);
-        assert thinking.count("circle") == 4 && inColor(thinking, "outline", CasitaStyle.COMIC_INK) == 1 && thinking.count("roundRect") == 2 && thinking.count("arc") == 1 : "line, bump and its foot: " + thinking.calls;
+        assert thinking.count("circle") == 6 && inColor(thinking, "outline", CasitaStyle.COMIC_INK) == 0 && thinking.count("roundRect") == 2 && thinking.count("arc") == 1 : "line, bump and its foot: " + thinking.calls;
 
         Recorder asleep = new Recorder();
         renderer.draw(asleep, Pose.NEUTRAL.toBuilder().sleepiness(1).eyeOpenness(0).snore(1, 0.4f).build(), style, 0, 0, 10);
@@ -183,8 +184,13 @@ public final class CasitaRendererTest {
 
         Recorder love = new Recorder();
         renderer.draw(love, Pose.NEUTRAL.toBuilder().hearts(1, 0.3f).build(), style, 0, 0, 10);
-        String heart = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2);
+        String heart = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2), ink = Recorder.hex(CasitaStyle.COMIC_INK).substring(2);
         assert love.calls.stream().filter(c -> c.startsWith("outline") && c.endsWith(heart)).count() == 3 : "three hearts, each one shape";
+        for (int i = 0; i < love.calls.size(); i++) {
+            if (love.calls.get(i).startsWith("outline") && love.calls.get(i).endsWith(heart)) {
+                assert love.calls.get(i - 1).startsWith("outline") && love.calls.get(i - 1).endsWith(ink) : "each on its black ink: " + love.calls;
+            }
+        }
         assert love.depth == 0;
     }
 
@@ -210,6 +216,30 @@ public final class CasitaRendererTest {
             }
         }
         assert solid > seen / 2 : "black through most of its way: " + solid + " of " + seen;
+    }
+
+    /** Red hearts inked in black, as the bubbles are: fading in and out, the black never shows through the red, which goes pale, not brown. */
+    static void theHeartsAreRedOnBlackInk() {
+        String inkColor = Recorder.hex(CasitaStyle.COMIC_INK).substring(2), heartColor = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2);
+        int seen = 0, solid = 0;
+        for (float visibility : new float[] {0.3f, 0.7f, 1}) {
+            for (float cycle = 0; cycle < 1; cycle += 0.01f) {
+                Recorder love = new Recorder();
+                new CasitaRenderer().draw(love, Pose.NEUTRAL.toBuilder().hearts(visibility, cycle).build(), CasitaStyle.of(0xFF112233), 0, 0, 10);
+                float ink = -1;
+                for (String call : love.calls) {
+                    if (!call.startsWith("outline ")) continue;
+                    float opacity = Integer.parseInt(call.substring(8, 10), 16) / 255f;
+                    if (call.endsWith(inkColor)) ink = opacity;
+                    if (!call.endsWith(heartColor)) continue;
+                    assert ink >= 0 && ink * (1 - opacity) < 0.15f : "the ink shows through the red: " + ink + " under " + opacity;
+                    if (visibility < 1) continue;
+                    seen++;
+                    if (opacity == 1) solid++;
+                }
+            }
+        }
+        assert solid > seen / 2 : "solid red through most of its way: " + solid + " of " + seen;
     }
 
     static void drawsTheWeathersMoods() {
@@ -254,19 +284,19 @@ public final class CasitaRendererTest {
 
         Recorder strain = new Recorder();
         renderer.draw(strain, Pose.NEUTRAL.toBuilder().steam(1, 0.2f).sweat(1, 0.5f).build(), style, 0, 0, 10);
-        assert inColor(strain, "outline", CasitaStyle.COMIC_INK) == 1 && inColor(strain, "outline", CasitaStyle.COMIC_FILL) == 1
-                : "a burst of steam, a white puff inked in black: " + strain.calls;
+        assert strain.count("shaded") == 1 && strain.count("glow") == 1 && inColor(strain, "outline", CasitaStyle.COMIC_INK) == 0
+                : "a burst of steam, a billow and its gleam, without ink: " + strain.calls;
         assert inColor(strain, "outline", CasitaStyle.TEAR_COLOR) == 1 : "a drop of sweat";
         assert strain.depth == 0;
 
         Recorder idea = new Recorder();
         renderer.draw(idea, Pose.NEUTRAL.toBuilder().bulb(1, 0.5f).build(), style, 0, 0, 10);
-        assert inColor(idea, "glow", CasitaStyle.BULB_GLOW) == 2 : "a halo in a wider one: " + idea.calls;
-        assert inColor(idea, "strokeArc", CasitaStyle.BULB_HOT) == 4 : "a glowing coil: " + idea.calls;
-        assert inColor(idea, "glow", CasitaStyle.BULB_COLOR) == 7 : "soft rays: " + idea.calls;
+        assert inColor(idea, "glow", CasitaStyle.BULB_GLOW) == 1 : "one soft halo: " + idea.calls;
+        assert inColor(idea, "strokeArc", CasitaStyle.BULB_HOT) == 1 : "a glowing filament: " + idea.calls;
+        assert inColor(idea, "glow", CasitaStyle.BULB_COLOR) == 0 : "no rays: " + idea.calls;
         Recorder cold = new Recorder();
         renderer.draw(cold, Pose.NEUTRAL.toBuilder().bulb(1, 0.15f).build(), style, 0, 0, 10);
-        assert cold.count("glow") == 0 && inColor(cold, "strokeArc", CasitaStyle.BULB_WIRE) == 4 : "clear glass before it lights: " + cold.calls;
+        assert inColor(cold, "glow", CasitaStyle.BULB_GLOW) == 0 && inColor(cold, "strokeArc", CasitaStyle.BULB_WIRE) == 1 : "white glass before it lights: " + cold.calls;
         Recorder none = new Recorder();
         renderer.draw(none, Pose.NEUTRAL.toBuilder().bulb(0, 0.5f).steam(0.005f, 0.3f).build(), style, 0, 0, 10);
         assert none.calls.size() == 4 : "nothing for accents that are not showing: " + none.calls;
