@@ -249,32 +249,12 @@ public final class CasitaRendererTest {
         int notes = 0;
         for (Act act : new Act[] {Act.DANCE, Act.DANCE_PARTY, Act.MOONWALK}) {
             for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
-                List<float[]> drawn = new ArrayList<>();
-                float[][] body = new float[1][];
-                java.awt.geom.AffineTransform[] intoBody = new java.awt.geom.AffineTransform[1];
-                Extent extent = new Extent() {
-                    @Override public void fillOutline(Outline outline, int argb) {
-                        float[] points = outline.points(6, Float.MAX_VALUE);
-                        if (outline == AccentRenderer.NOTE) {
-                            if (argb >>> 24 < 0x80) return;
-                            canvas.toScreen().transform(points, 0, points, 0, points.length / 2);
-                            intoBody[0].transform(points, 0, points, 0, points.length / 2);
-                            drawn.add(points);
-                        } else if (argb == BODY && body[0] == null) {
-                            body[0] = points;
-                            try {
-                                intoBody[0] = canvas.toScreen().createInverse();
-                            } catch (java.awt.geom.NoninvertibleTransformException e) {
-                                throw new AssertionError(e);
-                            }
-                        }
-                    }
-                };
+                NotesAndBody extent = new NotesAndBody();
                 new CasitaRenderer().draw(extent, frame.pose(), CasitaStyle.of(BODY), 0, 0, 1);
-                for (float[] note : drawn) {
+                for (float[] note : extent.notes) {
                     notes++;
                     for (int i = 0; i < note.length; i += 2) {
-                        float gap = gap(body[0], note[i], note[i + 1]);
+                        float gap = gap(extent.body, note[i], note[i + 1]);
                         assert gap >= NOTES_CLEAR_OF_THE_HOUSE : act + " at " + frame.seconds() + " s: a note " + gap + " from the house";
                     }
                 }
@@ -283,19 +263,40 @@ public final class CasitaRendererTest {
         assert notes > 1000 : "the dances show notes: " + notes;
     }
 
+    /** The body's outline and the music notes seen at least half, each in the body's own lengths. */
+    private static final class NotesAndBody extends Extent {
+        final List<float[]> notes = new ArrayList<>();
+        float[] body;
+        private java.awt.geom.AffineTransform screenToBody;
+
+        @Override public void fillOutline(Outline outline, int argb) {
+            if (outline == AccentRenderer.NOTE && argb >>> 24 >= 0x80) {
+                float[] points = outline.points(6, Float.MAX_VALUE);
+                java.awt.geom.AffineTransform noteToBody = new java.awt.geom.AffineTransform(screenToBody);
+                noteToBody.concatenate(canvas.toScreen());
+                noteToBody.transform(points, 0, points, 0, points.length / 2);
+                notes.add(points);
+            } else if (argb == BODY && body == null) {
+                body = outline.points(6, Float.MAX_VALUE);
+                try {
+                    screenToBody = canvas.toScreen().createInverse();
+                } catch (java.awt.geom.NoninvertibleTransformException e) {
+                    throw new AssertionError(e);
+                }
+            }
+        }
+    }
+
     /** How far the point {@code x}, {@code y} lies outside the closed polygon {@code points}, negative inside it. */
     static float gap(float[] points, float x, float y) {
         float nearest = Float.MAX_VALUE;
-        boolean inside = false;
-        int count = points.length / 2;
-        for (int i = 0, j = count - 1; i < count; j = i++) {
-            float ax = points[2 * j], ay = points[2 * j + 1], bx = points[2 * i], by = points[2 * i + 1];
-            if ((by > y) != (ay > y) && x < (ax - bx) * (y - by) / (ay - by) + bx) inside = !inside;
-            float dx = bx - ax, dy = by - ay, length = dx * dx + dy * dy;
+        for (int i = 0, count = points.length / 2, j = count - 1; i < count; j = i++) {
+            float ax = points[2 * j], ay = points[2 * j + 1], dx = points[2 * i] - ax, dy = points[2 * i + 1] - ay;
+            float length = dx * dx + dy * dy;
             float along = length == 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length));
             nearest = Math.min(nearest, (float) Math.hypot(ax + along * dx - x, ay + along * dy - y));
         }
-        return inside ? -nearest : nearest;
+        return PixelGrid.inside(points, x, y) ? -nearest : nearest;
     }
 
     /** Plain red hearts, without ink: they come in and go fast, solid red most of their way. */
