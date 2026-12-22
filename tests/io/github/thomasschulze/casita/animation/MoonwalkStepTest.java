@@ -16,9 +16,30 @@ public final class MoonwalkStepTest {
                 aPlantedFootStaysExactlyPut(step, beats, glide);
                 theFeetSlideSoftly(step, beats, glide);
                 theHeelsSwapAroundTheBeat(step, beats, glide);
+                theShoeWhoseHeelComesDownGives(step, beats, glide);
             }
         }
         System.out.println("MoonwalkStepTest passed");
+    }
+
+    /**
+     * As a heel comes down at a swap, its shoe gives a little and springs back before the next swap: only while its heel
+     * is low and not rising, and never at either end of the glide.
+     */
+    static void theShoeWhoseHeelComesDownGives(MoonwalkStep step, float beats, String glide) {
+        float deepest = 0;
+        for (int side = -1; side <= 1; side += 2) {
+            for (float at = 0; at <= beats; at += STEP) {
+                Stride now = step.strideAt(side, at), before = step.strideAt(side, Math.max(0, at - STEP));
+                assert now.squash <= 0 && now.squash > -0.08f : "it only gives, and a little, at " + at + ": " + glide;
+                if (now.squash < -1e-3f) {
+                    assert now.heelLift <= 0.5f && now.heelLift <= before.heelLift + 1e-5f : "as its heel comes down, at " + at + ": " + glide;
+                }
+                deepest = Math.min(deepest, now.squash);
+            }
+            assert step.strideAt(side, 0).squash == 0 && step.strideAt(side, beats).squash == 0 : "not at either end: " + glide;
+        }
+        assert deepest < -0.03f : "it gives enough to see: " + deepest + ", " + glide;
     }
 
     /** Where the foot on {@code side} is in the scene, sideways from where its hip was as the glide began. */

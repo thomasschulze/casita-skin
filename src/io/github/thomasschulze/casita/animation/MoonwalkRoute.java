@@ -79,7 +79,7 @@ final class MoonwalkRoute {
      */
     private static Foot onFloor(Stride stride, int side, float strength, Pose.Builder pose) {
         return Foot.of(pose.offsetX() + Legs.hipX(side, pose.drawnScaleX()) + strength * stride.fromHip, strength * stride.heelLift,
-                strength * stride.onTip);
+                strength * stride.onTip, strength * stride.squash);
     }
 
     /**

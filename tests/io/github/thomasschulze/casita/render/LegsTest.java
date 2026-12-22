@@ -25,6 +25,7 @@ public final class LegsTest {
         theShoeDarkensByNight();
         theShoeIsASlimGlossyLoafer();
         theGleamStaysOnTheShoe();
+        theShoeGivesWhereItSteps();
         theSockIsPlainWhite();
         nothingJumpsWhileItMoonwalks();
         System.out.println("LegsTest passed");
@@ -88,12 +89,14 @@ public final class LegsTest {
         for (float lift = 0; lift <= 1; lift += 0.25f) {
             for (float tip : new float[] {0, 0.5f, 1}) {
                 for (float facing : new float[] {-1, -0.5f, -0.1f, 0, 0.3f, 0.7f, 1}) {
-                    Foot foot = Foot.of(0, lift, tip);
-                    new Shoe().ankle(foot, facing, 1, ankle);
-                    float x = ankle[0] * SCALE, y = ankle[1] * SCALE;
-                    PlacedFills.Fill shoe = outside(foot, facing);
-                    assert shoe.covers(x, y) && shoe.distanceTo(x, y) > 0.4f * LegsRenderer.ANKLE / 2 * SCALE
-                            : "the ankle inside the shoe at " + lift + ", " + tip + ", " + facing + ": " + x + ", " + y + " in " + shoe;
+                    for (float squash : new float[] {0, -0.1f}) {
+                        Foot foot = Foot.of(0, lift, tip, squash);
+                        new Shoe().ankle(foot, facing, 1, ankle);
+                        float x = ankle[0] * SCALE, y = ankle[1] * SCALE;
+                        PlacedFills.Fill shoe = outside(foot, facing);
+                        assert shoe.covers(x, y) && shoe.distanceTo(x, y) > 0.4f * LegsRenderer.ANKLE / 2 * SCALE
+                                : "the ankle inside the shoe at " + lift + ", " + tip + ", " + facing + ", " + squash + ": " + x + ", " + y + " in " + shoe;
+                    }
                 }
             }
         }
@@ -134,6 +137,14 @@ public final class LegsTest {
                 }
             }
         }
+    }
+
+    /** Squashed, a shoe is flatter and wider by as much, so it keeps its area, and still stands on the floor. */
+    static void theShoeGivesWhereItSteps() {
+        PlacedFills.Fill firm = outside(Foot.of(0, 0, 0, 0), 1), given = outside(Foot.of(0, 0, 0, -0.1f), 1);
+        assert Math.abs(given.area() / firm.area() - 1) < 0.01 : "it keeps its area: " + given.area() / firm.area();
+        assert given.width() > 1.05f * firm.width() && given.top > firm.top + 3 : "flatter and wider: " + given + " from " + firm;
+        assert Math.abs(given.bottom - FLOOR) < 0.5f : "still on the floor: " + given;
     }
 
     /** The sock is plain white up the shin, without folds, fading out only at its top. */
