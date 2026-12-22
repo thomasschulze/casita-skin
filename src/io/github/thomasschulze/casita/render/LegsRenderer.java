@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * Draws the little legs the house dances on: each one smooth limb, thicker at the hip than at the ankle and shaded across
  * in black trousers on a thin grey rim, which shows on the night sky as the shoes' does, from its hip under the house's floor, which leans, squashes and stretches with the house, down
- * to a {@link Shoe} on the resting floor, a white sock with soft folds coming out of it. Where the leg is longer than
+ * to a {@link Shoe} on the resting floor, a plain white sock coming out of it. Where the leg is longer than
  * the way down, the knee bends out the way the shoes point, curving the limb, and as far as they are turned to the side:
  * seen toe on, the knee bends toward you and the leg looks straight. As the legs appear they grow out from under the
  * floor, as far as the house rises on them ({@link Legs#liftAt}). The limbs' outlines are kept for steps of the knee's
@@ -17,7 +17,7 @@ import java.util.Map;
  */
 final class LegsRenderer {
     /** How thick a leg is at the hip and at the ankle, and how far up it the sock reaches from the ankle, in house widths. */
-    static final float THIGH = 0.052f, ANKLE = 0.038f, SOCK_LENGTH = 0.065f;
+    static final float THIGH = 0.046f, ANKLE = 0.044f, SOCK_LENGTH = 0.08f;
     /** How far the grey rim shows round a leg on either side, in house widths. */
     private static final float RIM = 0.006f;
     /** Hip to ankle with the house standing on flat feet: a shorter reach bends the knee. */
@@ -26,10 +26,8 @@ final class LegsRenderer {
     private static final float DRAWN = 1000, KNEE_STEP = 0.002f;
     /** How far along a leg each of its outline's points lies on either side, hip to ankle. */
     private static final float[] ALONG = {0, 0.25f, 0.5f, 0.75f, 1};
-    /** The sock from the ankle up: white, two soft folds, and a soft edge at its top. */
-    private static final float[] SOCK_SHARES = {0, 0.2f, 0.4f, 0.56f, 0.73f, 0.88f, 1};
-    /** How far the folds go toward the sock's shade. */
-    private static final float FOLD = 0.35f;
+    /** The sock from the ankle up: plain white, and a soft edge at its top. */
+    private static final float[] SOCK_SHARES = {0, 0.85f, 1};
     /** How finely the shading follows where the light falls across the leg. */
     static final int LIGHT_STEPS = 8;
 
@@ -98,8 +96,8 @@ final class LegsRenderer {
     }
 
     /**
-     * The sock over the bottom of the leg, already entered: a gradient up the shin from the ankle, so its folds and its top
-     * lie square across the shin however the knee bends. The leg is drawn {@code reach} long, its knee {@code knee} out.
+     * The sock over the bottom of the leg, already entered: a gradient up the shin from the ankle, so its top
+     * lies square across the shin however the knee bends. The leg is drawn {@code reach} long, its knee {@code knee} out.
      */
     private void drawSock(Painter painter, Outline limb, float knee, float reach, float seen, PropLight light) {
         // Up the shin at the ankle, on the screen, and the way that is in the leg's own frame, squeezed along it.
@@ -109,15 +107,10 @@ final class LegsRenderer {
         float gx = upX, gy = upY * reach;
         // How far the gradient reaches in the leg's frame for it to end SOCK_LENGTH up the shin on the screen.
         float onScreen = (gx * upX + gy * reach * upY) / DRAWN, stretch = SOCK_LENGTH / onScreen;
-        int lit = light.lit(CasitaStyle.SOCK_COLOR), white = Colors.fade(lit, seen);
-        int fold = Colors.fade(Colors.mix(lit, light.shade(CasitaStyle.SOCK_COLOR, 0), FOLD), seen);
+        int white = Colors.fade(light.lit(CasitaStyle.SOCK_COLOR), seen);
         sock[0] = white;
         sock[1] = white;
-        sock[2] = fold;
-        sock[3] = white;
-        sock[4] = fold;
-        sock[5] = white;
-        sock[6] = Colors.fade(white, 0);
+        sock[2] = Colors.fade(white, 0);
         painter.fillOutlineGradient(limb, 0, DRAWN, stretch * gx, DRAWN + stretch * gy, sock, SOCK_SHARES);
     }
 

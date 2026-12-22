@@ -40,12 +40,11 @@ public final class CasitaStyle {
     static final int CONTACT_SHADOW = 0xFF0A0D16;
     /**
      * The legs the house dances on: black trousers, white socks and black shoes with a grey rim, which shows on the night
-     * sky and the day sky alike, and a soft shine along the top.
+     * sky and the day sky alike.
      */
     public static final int SOCK_COLOR = 0xFFF7F8FB;
     public static final int SHOE_COLOR = 0xFF14161B;
     public static final int SHOE_RIM = 0xFF7A8396;
-    public static final int SHOE_SHINE = 0xFF8C95A8;
     /** The shoe's leather where the light falls on it. */
     static final int SHOE_LEATHER = 0xFF3B414D;
     /**
