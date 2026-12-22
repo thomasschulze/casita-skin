@@ -12,6 +12,7 @@ public final class CasitaRenderer {
     private final SteamPlume steam = new SteamPlume();
     private final ThoughtBubbles thoughts = new ThoughtBubbles();
     private final IdeaBulb bulb = new IdeaBulb();
+    private final DisguiseRenderer disguise = new DisguiseRenderer();
     private final Shading shading = new Shading();
     private final PixelSprite sprite = new PixelSprite();
 
@@ -56,6 +57,7 @@ public final class CasitaRenderer {
             HouseLight spriteLight = style.hasSoftLight() ? light : HouseLight.TOP_RIGHT;
             sprite.draw(painter, frame, pose, body, spriteLight, pixels, face, style.featureColor());
         }
+        disguise.draw(painter, pose, frame, props);
         accents.draw(painter, pose, body, frame);
         painter.restore();
         // The bulb and the thoughts hang in the scene before the house.

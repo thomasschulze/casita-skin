@@ -43,7 +43,9 @@ public enum Act {
     /** Turns aside shyly, bats its long lashes and glances back at you. */
     MINI_CASITA("actMiniCasita", new MiniCasitaAct()),
     /** Turns into a pixel sprite, gapes with a round "O", looks itself over in confusion and turns smooth again. */
-    PIXEL("actPixel", new PixelAct());
+    PIXEL("actPixel", new PixelAct()),
+    /** Grows big glasses, a nose, bushy eyebrows and a moustache, waggles its eyebrows and looks about in disguise. */
+    ZAK_CASITA("actZakCasita", new ZakCasitaAct());
 
     private final String settingsKey;
     private final Choreography choreography;

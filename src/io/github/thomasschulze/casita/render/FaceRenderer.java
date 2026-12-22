@@ -38,7 +38,8 @@ final class FaceRenderer {
 
     /** Draws the face of {@code pose} in {@code color} on the body {@code frame}, already entered. */
     void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
-        drawEyes(painter, pose, color, frame);
+        if (!DisguiseRenderer.hidesTheEyes(pose.disguise())) drawEyes(painter, pose, color, frame);
+        if (DisguiseRenderer.hidesTheMouth(pose.disguise())) return;
         frame.enterAt(painter, 0, MOUTH_Y);
         drawMouth(painter, pose, color);
         frame.leaveAt(painter);

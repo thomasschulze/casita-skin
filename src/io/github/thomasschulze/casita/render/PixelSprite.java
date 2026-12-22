@@ -18,15 +18,6 @@ final class PixelSprite {
     private static final int[] CELLS_ACROSS = {64, 48, 32};
     /** How far a run of a solid sprite reaches into the row below where that row goes on in its color, as a share of a cell. */
     static final float ROW_OVERLAP = 0.25f;
-    /** The ramp's tones, from the deepest shade to the highlight, as mixes of the house's color toward {@link #TOWARD}. */
-    static final int TONES = 5;
-    /** The house's own color is the tone in the middle of the ramp. */
-    static final int OWN_TONE = 2;
-    private static final int[] TOWARD = {0xFF2A1450, 0xFF2A1450, 0, 0xFFFFFFFF, 0xFFFFEFC8};
-    private static final float[] MIXES = {0.66f, 0.36f, 0, 0.3f, 0.66f};
-    /** The edge's color, a deep indigo, and how far the house's color mixes toward it. */
-    private static final int EDGE_TOWARD = 0xFF180A2C;
-    private static final float EDGE_MIX = 0.78f;
     /** How many tones the ramp climbs from the far side of the house to the near one. */
     private static final float RAMP = 4.6f;
     /** How many cells wide the dither is where one tone gives way to the next. */
@@ -41,7 +32,8 @@ final class PixelSprite {
     private static final int[][] SWEPT_BEFORE = {{0, -1}, {-1, -1}, {-1, 0}, {-1, 1}}, SWEPT_AFTER = {{0, 1}, {1, -1}, {1, 0}, {1, 1}};
 
     private final PixelGrid face = new PixelGrid();
-    private final int[] tones = new int[TONES];
+    /** The tones of the house's color and its edge. */
+    private final PixelRamp ramp = new PixelRamp();
     private int columns, rows, firstColumn;
     /** For each cell, how many cells in it lies from the outside: 0 outside, 1 the edge. */
     private int[] depth = new int[0];
@@ -74,7 +66,7 @@ final class PixelSprite {
         faces.draw(face, pose, featureColor, frame);
         color(body, lightDegrees(light, pose), frame.shape().points(), cell);
         if (opacity >= 1) {
-            painter.fillOutline(underlay, tones[OWN_TONE]);
+            painter.fillOutline(underlay, ramp.tone(PixelRamp.OWN_TONE));
             paintSolid(painter, cell);
         } else {
             paintFading(painter, cell, opacity);
@@ -170,8 +162,7 @@ final class PixelSprite {
      * itself dark, then the face over it.
      */
     private void color(int body, int lightDegrees, float[] points, float cell) {
-        for (int i = 0; i < TONES; i++) tones[i] = Colors.mix(body, TOWARD[i], MIXES[i]);
-        int edge = Colors.mix(body, EDGE_TOWARD, EDGE_MIX);
+        int edge = ramp.of(body).edge();
         double radians = Math.toRadians(lightDegrees);
         float lightX = (float) Math.cos(radians), lightY = (float) Math.sin(radians);
         // How far toward the light the house reaches either way from its middle.
@@ -186,13 +177,10 @@ final class PixelSprite {
                     tone = edge;
                 } else if (deep > 1) {
                     float toward = reach > 0 ? ((left + (column + 0.5f) * cell) * lightX + (top + (row + 0.5f) * cell) * lightY) / reach : 0;
-                    float level = OWN_TONE + RAMP / 2 * toward;
-                    int step = (int) Math.floor(level);
-                    float within = level - step;
-                    // A checkerboard where one tone gives way to the next, the same cells on every frame.
-                    if (within > 0.5f + dither || within > 0.5f - dither && (row + firstColumn + column) % 2 == 0) step++;
+                    // Dithered on a checkerboard of the house's columns, the same cells on every frame.
+                    int step = PixelRamp.step(PixelRamp.OWN_TONE + RAMP / 2 * toward, dither, row, firstColumn + column);
                     if (deep == 2 && facesTheLight(row, column, lightX, lightY)) step++;
-                    tone = tones[Math.max(0, Math.min(TONES - 1, step))];
+                    tone = ramp.tone(step);
                 }
                 colors[at] = nub(row, column) ? tone : Colors.over(tone, face.color(column, row));
             }
@@ -237,7 +225,7 @@ final class PixelSprite {
      * color of one of them or the house's own, never the sky.
      */
     private void paintSolid(Painter painter, float cell) {
-        int own = tones[OWN_TONE];
+        int own = ramp.tone(PixelRamp.OWN_TONE);
         for (int row = 0; row < rows; row++) {
             for (int column = 0, end; column < columns; column = end) {
                 int color = colors[row * columns + column];

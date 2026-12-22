@@ -1,0 +1,56 @@
+# The disguise is a pixel sprite
+
+The Zak Casita act gives the house a novelty disguise: big black glasses, a nose hanging from their bridge, bushy
+eyebrows and a moustache. It is worn on the face, so it is drawn inside the body, over the eyes and the mouth, and
+rides the bend as they do. The owner first asked for it "not pixelated and in the common style we use", and it was
+painted as the props are (ADR 0026). Having seen that, the owner asked to "adopt pixelated style" from the Pixel act
+for "glasses, nose, brows, everything". So the disguise is pixel art on the smooth house, shaded as the house's pixel
+sprite is (ADR 0028, the pixel sprite is drawn in body cells):
+
+- **Cells of the body.** The parts keep their smooth outlines, which are sampled into a `PixelGrid` of 48 cells across
+  the house, its columns on the house's middle and walls and its rows up from the floor. A cell takes the part whose
+  outline covers its middle; a later part covers an earlier one. The grid lies in the body, so the cells lean, bend
+  and stretch with it and never crawl across the face.
+- **The pixel sprite's ramp.** Each material, the frame, the nose, its wings and the hair, gets a `PixelRamp` of five
+  tones: two shades toward indigo, its own color and two highlights toward white and cream. A cell's tone is set by
+  how far it lies toward the light across its part, climbing 4.6 tones from the far side to the near one, with a
+  checkerboard dither 2 cells wide where one tone gives way to the next. The cells just inside the edge that faces
+  the light take one tone more.
+- **A dark edge.** A part has an edge one cell wide, its color mixed 65 % toward a deep indigo, where it meets the face
+  or a part behind it: the hair at the back, then the wings, the nose, the frame and the lenses in front.
+- **Lenses that mirror a landscape.** Each lens shows five bands down it, a blue sky, a pale sky, a bright horizon,
+  brown ground and deep ground, dithered where one band gives way to the next, and a glint up in its sky in the bulb's
+  white. The nose has a glint on its tip in its top tone. The lenses hide the eyes: the eyes are not drawn while the
+  disguise shows, so none peeks round a lens as it grows, nor when a flinch at lightning opens them wide.
+- **Steady tones.** The light keeps its own direction, but the house's lean turns it only in steps of 15°, so while
+  the house sways or wobbles after the pop no cell changes its tone.
+- **No mouth.** The moustache sits under the nose's tip, and the mouth is not drawn once the disguise has grown to 0.6
+  of its size.
+
+The whole disguise grows from the nose's upper middle, so it springs out of the face as one thing; at half its size
+it covers about a quarter as many cells.
+
+## Consequences
+
+- `Disguise` holds how far it has grown and how far the eyebrows are raised. `DisguiseRenderer` holds the outlines and
+  samples them into `DisguiseSprite`, which colors the cells and fills them in runs along each row. A run reaches a
+  quarter cell under the next one, so no seam shows the face between them. `CasitaRenderer` draws the disguise after
+  the face; `FaceRenderer` leaves out the eyes while it shows and the mouth while it hides it.
+- `PixelRamp` and `PixelGrid` are the pixel sprite's; `Colors.over` blends the grid's translucent paint.
+- `CasitaStyle` gains the disguise's colors: the frame, the lens's sky, pale sky, horizon, ground and deep ground, the
+  nose and its wings, and the hair.
+- `DisguiseTest` holds the cells on the grid, the dark edges, the nose shaded toward the light, the lenses'
+  landscape, the hidden eyes and mouth, the nose, its wings and the moustache in their places, every cell on the
+  house, the bend, the raised eyebrows, the growth, the steady tones and the night's light.
+
+## Considered options
+
+- **Painted as the props are, one soft outline and one blend per part (ADR 0026).** Built first, at the owner's
+  request. The owner then asked for the Pixel act's style for everything.
+- **Only the glasses and the nose in pixels.** The owner's first words; then "glasses, nose, brows, everything".
+- **The whole house in pixels while it wears the disguise.** Not taken: that is the Pixel act's story, and the owner
+  asked for the disguise's style, not Casita's.
+- **The light's direction itself in steps of 15°, as the pixel sprite takes it.** Not taken: the top-right light points
+  51° up, 1.2° from the edge of its step, so the wobble after the pop would flip every tone back and forth.
+- **Lenses that let the eyes show through.** Not taken: in the model the lenses hide the eyes, and see-through lenses
+  would muddy the house's color with the glass's.

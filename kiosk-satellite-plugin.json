@@ -236,6 +236,14 @@
       "description": "Turns into a pixelated, retro version of itself, gapes with a big round mouth, looks around in confusion and turns smooth again."
     },
     {
+      "key": "actZakCasita",
+      "type": "boolean",
+      "title": "Zak Casita",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Checks that nobody is watching, then pops on big glasses, a nose, bushy eyebrows and a moustache, waggles its eyebrows and looks about in disguise."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather entity",

@@ -166,7 +166,7 @@ public final class PixelSpriteTest {
                 if (color != 0 && color != WHITE) colors.add(color);
             }
         }
-        assert colors.size() == PixelSprite.TONES + 1 : "five tones and the edge: " + colors.size();
+        assert colors.size() == PixelRamp.TONES + 1 : "five tones and the edge: " + colors.size();
         int edge = fills.at(0, 0, COARSEST), middle = fills.at(0.03f, -0.05f, COARSEST);
         assert middle == BODY : "the house's own color in the middle: " + hex(middle);
         assert fills.at(0.5f - COARSEST / 2, 0.1f, COARSEST) == edge && fills.at(-0.5f + COARSEST / 2, 0.1f, COARSEST) == edge
