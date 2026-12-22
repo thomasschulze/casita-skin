@@ -114,6 +114,7 @@ UPPER, FORE = 7.5, 6.5
 HIP_X, HIP_Y = 16.5, 35.2
 ANKLE_Y = FLOOR - 4.2
 HIP_COLUMN = round((HIP_X + OFFX) * SCALE)   # the canvas column the screensaver's x pins down
+FLOOR_ROW = H - 2      # the row the soles of a standing pose fill; a toe tipped down may reach the row below
 
 # Each walk frame: (body dy, near ankle (dx, dy, pitch), far ankle (dx, dy, pitch), near arm deg, far arm deg)
 # 0 passing, 1 up, 2 contact, 3 down; 4-7 the same with the legs swapped. Pitch: toe down positive.
@@ -448,11 +449,11 @@ def neck(p):
 
 
 def settle(out, p):
-    """A pose turned about its middle rests its lowest cell on the floor."""
+    """A pose turned about its middle rests its lowest cell on the floor row."""
     if not p.get('grounded'):
         return out
     rows = [y for y in range(H) if any(c != '.' for c in out[y])]
-    shift = H - 1 - max(rows)
+    shift = FLOOR_ROW - max(rows)
     blank = ['.'] * W
     return [list(out[y - shift]) if 0 <= y - shift < H else list(blank) for y in range(H)]
 
@@ -551,9 +552,9 @@ def java_source(frames):
         '',
         '/**',
         f" * Pixelguy's frames, facing right, each cut from a canvas {W} by {H} cells whose column {HIP_COLUMN} is his hip and",
-        f' * whose row {H - 1} the floor. A frame keeps the smallest box around its cells, and those cells row by row as runs',
-        ' * of one color: a char for the index in {@link #PALETTE}, 0 for no cell, then a char for the length, both counted',
-        f" * from '{RUN_BASE}'.",
+        f' * whose row {FLOOR_ROW} his soles fill when he stands. A frame keeps the smallest box around its cells, and those cells',
+        ' * row by row as runs of one color: a char for the index in {@link #PALETTE}, 0 for no cell, then a char for the',
+        f" * length, both counted from '{RUN_BASE}'.",
         ' */',
         'final class PixelguyFrames {',
         '    /** The canvas the frames are cut from, in cells. */',
@@ -561,6 +562,8 @@ def java_source(frames):
         f'    static final int CANVAS_HEIGHT = {H};',
         "    /** The canvas column of Pixelguy's hip, which his x places. */",
         f'    static final int HIP_COLUMN = {HIP_COLUMN};',
+        "    /** The canvas row his soles fill when he stands, its bottom on the floor; a toe tipped down reaches below it. */",
+        f'    static final int FLOOR_ROW = {FLOOR_ROW};',
         '    /** The first char of a run. */',
         f"    static final char RUN_BASE = '{RUN_BASE}';",
         '    /** The colors, opaque ARGB, from index 1; index 0 is no cell. */',

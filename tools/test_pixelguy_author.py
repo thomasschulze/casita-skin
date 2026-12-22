@@ -30,6 +30,12 @@ class AuthorTests(unittest.TestCase):
     def test_the_hip_column_is_where_the_skeleton_puts_the_hip(self):
         self.assertEqual(author.HIP_COLUMN, 55)
 
+    def test_standing_and_tumbling_he_rests_on_the_floor_row(self):
+        for name in ('stand', 'look_up', 'wave_out', 'cartwheel3', 'flick_flack9', 'somersault5'):
+            rows = author.render(author.NAMES.index(name))
+            left, top, width, height = author.box(rows)
+            self.assertEqual(top + height - 1, author.FLOOR_ROW, name)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -75,3 +75,9 @@ _Avoid_: Accessory
 Casita drawn as in an old video game, in square cells shaded as pixel art is, in a dithered ramp of tones of its color
 with a dark edge, its face in cells too, as the Pixel act shows it (ADR 0027).
 _Avoid_: Pixel art, 8-bit, mosaic
+
+**Pixelguy**:
+The boy in a white hoodie who runs, tumbles and waves in front of Casita in the Pixelguy act, drawn as pixel art on the
+house's floor line, his frames authored by `tools/pixelguy/author.py`. He is drawn with the scene, not with Casita, so
+he is not a **prop** (ADR 0030).
+_Avoid_: Sailor, walker, character, guest

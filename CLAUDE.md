@@ -54,6 +54,8 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   script, to its list in `tools/test.py`, or it silently never runs.
 - **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.gif`) come from `render_preview.py`; regenerate them
   there. `assets/` ships in the package, `docs/` stays out.
+- **Pixelguy's frames** (`render/PixelguyFrames.java`) come from `tools/pixelguy/author.py`; change the poses or stamps
+  there and run it again, never the Java source.
 - Classes are small, single-purpose and named for what they are (`StepAside`, `SunReading`, `WeatherTint`).
 
 ## Texts
