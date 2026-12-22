@@ -51,6 +51,16 @@ final class PropLight {
     /** The color {@code material} shows on its side away from the light. */
     int shade(int material) { return shade(material, SHADE_DEPTH); }
 
+    /**
+     * The color black or white {@code material} shows on its side away from the light: its lit color taken toward plain
+     * black as far as {@link #shade(int)} takes a color into shadow, without the sky's blue the shadow gives other things,
+     * which turns black and white clothes blue.
+     */
+    int neutralShade(int material) { return neutralShade(material, SHADE_DEPTH); }
+
+    /** The same, {@code depth} of the way to black, 0 to 1. */
+    int neutralShade(int material, float depth) { return Colors.mix(lit(material), 0xFF000000, depth); }
+
     /** The same shade, {@code depth} of the way to the deep shadow, 0 to 1: less for a thing the light shines into. */
     int shade(int material, float depth) {
         int lit = lit(material);

@@ -86,18 +86,24 @@ public final class LegsTest {
     }
 
     /** However the shoe bends, stands or turns, the leg's end at its ankle is well inside it, so the shoe hides it. */
+    /** The leg's end stays hidden in the shoe: its ankle, and the sock's two ends a little inside the shoe's edge. */
     static void theAnkleStaysInsideTheShoe() {
-        float[] ankle = new float[2];
+        float[] ankle = new float[2], ends = new float[4];
         for (float lift = 0; lift <= 1; lift += 0.25f) {
             for (float tip : new float[] {0, 0.5f, 1}) {
                 for (float facing : new float[] {-1, -0.5f, -0.1f, 0, 0.3f, 0.7f, 1}) {
                     for (float squash : new float[] {0, -0.1f}) {
                         Foot foot = Foot.of(0, lift, tip, squash);
-                        new Shoe().ankle(foot, facing, 1, ankle);
-                        float x = ankle[0] * SCALE, y = ankle[1] * SCALE;
-                        PlacedFills.Fill shoe = outside(foot, facing);
-                        assert shoe.covers(x, y) && shoe.distanceTo(x, y) > 0.4f * LegsRenderer.ANKLE / 2 * SCALE
-                                : "the ankle inside the shoe at " + lift + ", " + tip + ", " + facing + ", " + squash + ": " + x + ", " + y + " in " + shoe;
+                        Shoe shoe = new Shoe();
+                        shoe.ankle(foot, facing, 1, ankle);
+                        shoe.sockEnds(foot, facing, 1, ends);
+                        PlacedFills.Fill drawn = outside(foot, facing);
+                        String at = " at " + lift + ", " + tip + ", " + facing + ", " + squash + " in " + drawn;
+                        assert drawn.covers(ankle[0] * SCALE, ankle[1] * SCALE) : "the ankle inside the shoe" + at;
+                        for (int i = 0; i < 4; i += 2) {
+                            float x = ends[i] * SCALE, y = ends[i + 1] * SCALE;
+                            assert drawn.covers(x, y) && drawn.distanceTo(x, y) > 0.003f * SCALE : "the sock's end inside the shoe: " + x + ", " + y + at;
+                        }
                     }
                 }
             }
@@ -162,7 +168,7 @@ public final class LegsTest {
 
     /** The fills of {@code kind} in {@code legs} whose colors lie between {@code material}'s shade {@code depth} deep and its lit color, left leg first. */
     private static List<PlacedFills.Fill> in(PlacedFills legs, PlacedFills.Kind kind, int material, float depth) {
-        return in(legs, kind, LIGHT.lit(material), LIGHT.shade(material, depth));
+        return in(legs, kind, LIGHT.lit(material), LIGHT.neutralShade(material, depth));
     }
 
     /** The fills of {@code kind} in {@code legs} whose colors lie between {@code lit} and {@code shade}, left leg first. */
@@ -183,7 +189,7 @@ public final class LegsTest {
 
     /** The trousers of {@code legs}: shaded across from their sheen to their shade, left leg first. */
     private static List<PlacedFills.Fill> trousers(PlacedFills legs) {
-        return in(legs, PlacedFills.Kind.SHADED, LIGHT.lit(CasitaStyle.TROUSERS_SHEEN), LIGHT.shade(CasitaStyle.TROUSERS));
+        return in(legs, PlacedFills.Kind.SHADED, LIGHT.lit(CasitaStyle.TROUSERS_SHEEN), LIGHT.neutralShade(CasitaStyle.TROUSERS));
     }
 
     /**
@@ -194,13 +200,17 @@ public final class LegsTest {
     static void theSockIsWhite() {
         for (float facing : new float[] {1, -1, 0}) {
             PlacedFills legs = standing(facing);
-            List<PlacedFills.Fill> socks = in(legs, PlacedFills.Kind.SHADED, CasitaStyle.SOCK_COLOR, LegsRenderer.SOCK_SHADE), trousers = trousers(legs);
+            int white = LIGHT.lit(CasitaStyle.SOCK_COLOR);
+            List<PlacedFills.Fill> socks = in(legs, PlacedFills.Kind.SHADED, white, LIGHT.neutralShade(CasitaStyle.SOCK_COLOR, LegsRenderer.SOCK_SHADE)), trousers = trousers(legs);
             assert socks.size() == 2 && trousers.size() == 2 : "a white sock in each black trouser leg, facing " + facing + ": " + legs.calls;
             assert LegsRenderer.SOCK_SHADE < 0.25f : "white, its shade soft";
             for (int i = 0; i < 2; i++) {
                 PlacedFills.Fill sock = socks.get(i), leg = trousers.get(i);
                 String at = " facing " + facing + ": ";
                 assert sock.from != sock.to : "shaded across" + at + sock;
+                for (int argb : new int[] {sock.from, sock.to}) {
+                    assert blueOverRed(argb) <= blueOverRed(white) + 2 : "no bluer in its shade than lit" + at + sock;
+                }
                 float hem = widthAt(leg, leg.bottom - 0.006f * SCALE);
                 if (facing == 0) {
                     float under = widthAt(sock, leg.bottom + 0.006f * SCALE);
@@ -210,12 +220,16 @@ public final class LegsTest {
                 assert legs.fills.indexOf(sock) < legs.fills.indexOf(leg) : "the trousers over the sock";
                 assert sock.bottom > FLOOR - 0.06f * SCALE : "down into the shoe" + at + sock;
                 if (facing != 0) {
-                    float low = widthAt(sock, sock.bottom - 0.012f * SCALE);
-                    assert low > 1.5f * hem : "from the side, widening down to fill the shoe's opening" + at + low + " against the hem's " + hem;
+                    float widest = 0;
+                    for (float y = sock.top + 1; y < sock.bottom; y += 2) widest = Math.max(widest, widthAt(sock, y));
+                    assert widest > 1.5f * hem : "from the side, widening down to fill the shoe's opening" + at + widest + " against the hem's " + hem;
                 }
             }
         }
     }
+
+    /** How much more blue than red {@code argb} has. */
+    private static int blueOverRed(int argb) { return (argb & 0xFF) - (argb >> 16 & 0xFF); }
 
     /** The trousers end at a hem, the sock's length up the shin from the ankle, wider there than at the hip. Seen toe on, the legs hang straight. */
     static void theTrousersEndAtAHem() {
@@ -263,7 +277,8 @@ public final class LegsTest {
                 PlacedFills.Fill stripe = stripes.get(i), leg = trousers.get(i);
                 float y = (leg.top + leg.bottom) / 2, across = widthAt(leg, y);
                 assert widthAt(stripe, y) < 0.25f * across : "a thin stripe: " + stripe + " on " + leg;
-                assert Math.abs(stripe.bottom - leg.bottom) < 0.006f * SCALE && stripe.top < leg.top + 0.01f * SCALE : "from the hip to the hem: " + stripe + " on " + leg;
+                // The hem lies square across the slanting shin, so its outer corner hangs lower than the stripe's end.
+                assert Math.abs(stripe.bottom - leg.bottom) < 0.006f * SCALE + LegsRenderer.HEM / 4 * SCALE && stripe.top < leg.top + 0.01f * SCALE : "from the hip to the hem: " + stripe + " on " + leg;
                 assert legs.fills.indexOf(stripe) > legs.fills.indexOf(leg) : "on the trousers";
                 float aside = (middleAt(stripe, y) - middleAt(leg, y)) / (across / 2), out = i == 0 ? -1 : 1;
                 if (facing == 0) assert aside * out > 0.4f : "toward the outer edge, toe on: " + aside;

@@ -24,14 +24,17 @@ final class LegsRenderer {
      * How thick the trousers are at the hip and at the hem, how thick the sock is, and how far up the shin the hem lies
      * from the ankle, in house widths.
      */
-    static final float THIGH = 0.046f, HEM = 0.054f, ANKLE = 0.046f, SOCK_LENGTH = 0.08f;
+    static final float THIGH = 0.068f, HEM = 0.076f, ANKLE = 0.064f, SOCK_LENGTH = 0.08f;
     /** How far the grey rim shows round a leg on either side, in house widths. */
     private static final float RIM = 0.006f;
     /** How wide the stripe is, and how far out from the leg's middle it runs seen toe on, in house widths. */
-    private static final float STRIPE = 0.0075f, SEAM_OUT = 0.016f;
+    private static final float STRIPE = 0.009f, SEAM_OUT = 0.024f;
     /** How far up into the trousers the sock reaches above the hem, in house widths. */
     private static final float SOCK_UNDER = 0.02f;
-    /** How deep the sock's white goes into shade on its side away from the light: less than the trousers', as white cotton scatters it. */
+    /**
+     * How deep the sock's white goes toward black on its side away from the light: less than the trousers', as white
+     * cotton scatters it, and without the sky's blue the other props' shade takes, which on white reads as a blue sock.
+     */
     static final float SOCK_SHADE = 0.07f;
     /** Hip to ankle with the house standing on flat feet: a shorter reach bends the knee. */
     static final float LEG_LENGTH = Legs.liftAt(1) + Legs.HIP_UP - Shoe.ankleHeight();
@@ -108,22 +111,29 @@ final class LegsRenderer {
         sock(leg, knee * KNEE_STEP, reach, hipX, hipY, cos, sin, foot, facing, size);
         // The rims come in after the black and leave before it, so a leg fades in and out black rather than grey.
         int rim = Colors.fade(CasitaStyle.SHOE_RIM, seen * seen);
-        painter.fillOutline(Outline.roundedPolygon(Outline.inset(sock, -RIM), SOCK_CUTS), rim);
+        painter.save();
+        painter.scale(1 / DRAWN, 1 / DRAWN);
+        painter.fillOutline(Outline.scaled(Outline.inset(sock, -RIM), SOCK_CUTS, DRAWN), rim);
+        painter.restore();
         enterLeg(painter, hipX, hipY, turn, reach);
         painter.fillOutline(leg.trousersRim, rim);
         painter.restore();
         // The sock shaded across the leg, as the trousers are.
-        float sockX = (sock[0] + sock[2]) / 2, sockY = (sock[1] + sock[3]) / 2, half = ANKLE / 2;
-        int sockLit = light.lit(CasitaStyle.SOCK_COLOR), sockShade = light.shade(CasitaStyle.SOCK_COLOR, SOCK_SHADE);
-        painter.fillOutlineGradient(Outline.roundedPolygon(sock, SOCK_CUTS),
+        // Built in large units and drawn scaled down, as Android 7 smears a path it enlarges.
+        float sockX = (sock[0] + sock[2]) / 2 * DRAWN, sockY = (sock[1] + sock[3]) / 2 * DRAWN, half = ANKLE / 2 * DRAWN;
+        int sockLit = light.lit(CasitaStyle.SOCK_COLOR), sockShade = light.neutralShade(CasitaStyle.SOCK_COLOR, SOCK_SHADE);
+        painter.save();
+        painter.scale(1 / DRAWN, 1 / DRAWN);
+        painter.fillOutlineGradient(Outline.scaled(sock, SOCK_CUTS, DRAWN),
                 sockX + half * cos, sockY + half * sin, Colors.fade(Colors.mix(sockShade, sockLit, 0.5f + 0.5f * across), seen),
                 sockX - half * cos, sockY - half * sin, Colors.fade(Colors.mix(sockShade, sockLit, 0.5f - 0.5f * across), seen));
+        painter.restore();
         enterLeg(painter, hipX, hipY, turn, reach);
-        shadeAcross(painter, leg.trousers, HEM, light.lit(CasitaStyle.TROUSERS_SHEEN), light.shade(CasitaStyle.TROUSERS), across, seen);
+        shadeAcross(painter, leg.trousers, HEM, light.lit(CasitaStyle.TROUSERS_SHEEN), light.neutralShade(CasitaStyle.TROUSERS), across, seen);
         // The stripe takes the light where it lies across the leg.
         float stripeLit = 0.5f + 0.5f * across * aside / (HEM / 2);
         painter.fillOutline(leg.stripe(seam, aside),
-                Colors.fade(Colors.mix(light.shade(CasitaStyle.TROUSER_STRIPE), light.lit(CasitaStyle.TROUSER_STRIPE), stripeLit), seen));
+                Colors.fade(Colors.mix(light.neutralShade(CasitaStyle.TROUSER_STRIPE), light.lit(CasitaStyle.TROUSER_STRIPE), stripeLit), seen));
         painter.restore();
     }
 

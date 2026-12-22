@@ -7,21 +7,25 @@ owner showed a picture of a moonwalk in black trousers that stop at a clean hem 
 down the side, and asked for the legs to follow that look, then for the socks and the shoes' shape to follow it too.
 
 - **The trousers** are a shape of their own, shaded across as before, from the hip down to a hem 0.08 house widths up
-  the shin from the ankle. They widen a little toward the hem, 0.046 at the hip to 0.054 at the hem, so they hang
-  straight rather than taper.
+  the shin from the ankle. They are loose, as in an animation of the moonwalk the owner sent: 0.068 at the hip,
+  widening a little to 0.076 at the hem, so they hang straight rather than taper, more than a third of the shoe's
+  length across.
 - **The hem** lies square across the shin however the knee bends: every outline of the leg is built across its middle
   line's own direction, not across the line from hip to ankle, and the hem's place along the leg is found from the
   middle line's length near the ankle. Its corners are rounded by 0.003 house widths, enough to soften them.
 - **The sock** is white, a shape of its own, shaped as in a sketch the owner sent: it starts 0.02 up under the
-  trousers, 0.046 wide, a little narrower than the hem, and runs down to the shoe's opening, where its two bottom
+  trousers, 0.064 wide, a little narrower than the hem, and runs down to the shoe's opening, where its two bottom
   corners lie a little inside the leather. From the side they lie at the heel counter and at the tongue, so the sock's
   back runs straight down into the heel and its front sweeps forward to the tongue, filling the opening as a foot does;
-  toe on they lie at either side of the opening, 0.115 shoe lengths from its middle, so the sock hangs as a tube. The
-  shoe gives these corners as it gives the ankle, so they bend, rise and turn with it. It is shaded across as the
+  toe on they lie at either side of the opening, 0.13 shoe lengths from its middle, so the sock hangs as a tube. The
+  shoe gives these corners as it gives the ankle, so they bend, rise and turn with it, and keeps them deep enough in
+  the leather, 0.15 to 0.27 shoe lengths up, that they stay hidden however far it bends and turns. The sock's outline
+  is built in large units and drawn scaled down, as the trousers' and the shoes' are, since Android 7 smears a path it
+  enlarges. It is shaded across as the
   trousers are, but only 0.07 of the way into the shade, so it stays white and still looks round.
-- **The stripe** is silver-grey (`#C4C9D2`), 0.0075 house widths wide, from the hip to the hem, and takes the light
+- **The stripe** is pale grey, 0.009 house widths wide, from the hip to the hem, and takes the light
   across the leg as the trousers do. It runs down the outer seam: down the leg's middle when the shoes point to the
-  side, moving out to 0.016 from the middle, toward the leg's outer edge, as they turn toe on.
+  side, moving out to 0.024 from the middle, toward the leg's outer edge, as they turn toe on.
 - **The rim.** Sock and trousers each stand on the 0.006 grey rim, drawn behind both, so no grey line falls across
   the sock at the hem. The rims still fade in after the black. The sock's rim is its outline widened by as much.
 - **The shoes** are glossy black loafers painted as ADR 0026 has them, shaped as in a close-up the owner sent: 0.2 house
@@ -33,8 +37,17 @@ down the side, and asked for the legs to follow that look, then for the socks an
   loafer, its opening level at 0.3 and its toe 0.06 up. The sole and heel are black: the outline's grey runs 0.85 of
   the way to the shoe's black at the floor, so the grey shows as a rim up the shoe, where it keeps the shoe apart from
   the night sky, and no longer as a grey sole. The gleam on the toe is brighter, 0.75 strong instead of 0.5, as patent
-  leather shines. The ankle sits 0.215 shoe lengths up and 0.19 behind the middle, instead of 0.24 and 0.18; on the
-  tips of its toes it rises about 0.071 house widths, just over the toe stand's 0.07, so the knees stay soft.
+  leather shines. The ankle sits 0.215 shoe lengths up and 0.19 behind the middle, instead of 0.24 and 0.18.
+- **The step**, as in the owner's animation: a planted shoe stands steeply on its toes, its heel coming up 50° about
+  the ball instead of 30°, so the ankle rises higher and the knee bends forward over the toes. On the tips of its toes
+  it turns 30° further about its tip, instead of 34°. Standing so on both shoes, the ankle rises about 0.063 house
+  widths, so the toe stand at the end of the act lifts the house 0.06 instead of 0.07, keeping the knees soft.
+
+- **Neutral colors.** The trousers, socks, shoes, their rim and the stripe are neutral black, grey and white with no
+  blue in them: trousers `#181818` with a sheen of `#363636`, shoes `#161616` with leather `#424242`, the rim `#808080`,
+  the stripe `#C9C9C9` and the socks `#F7F7F7`. Their shaded sides go toward plain black (`PropLight.neutralShade`),
+  not into the sky-tinted shadow the other props take (ADR 0024), which on black and white clothes read as blue. The
+  scene's light still colors their lit sides. The music notes keep their bluish black and grey.
 
 ## Consequences
 
@@ -57,8 +70,7 @@ down the side, and asked for the legs to follow that look, then for the socks an
   loafer, and its tongue and sloping opening are what was meant.
 - **A grey sole, as before.** Rejected: the picture's sole and heel are black; the grey rim up the shoe is enough to
   show it on the night sky.
-- **A beige stripe, as in the picture.** Not taken: a silver-grey sits with the grey rims of the shoes and trousers and
-  with the cool sky behind them.
+- **A beige stripe, as in the picture.** Not taken: a pale grey sits with the grey rims of the shoes and trousers.
 - **The sock as a tube down to the ankle, inside the shoe.** Tried first and rejected: the owner's sketch shows the sock
   filling the opening down to the heel counter and the tongue.
 - **The sock as a gradient on the leg, as before, with a hard top.** Rejected: one shape cannot be wider above the hem

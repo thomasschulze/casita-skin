@@ -58,21 +58,22 @@ public final class CasitaStyle {
     static final int CONTACT_SHADOW = 0xFF0A0D16;
     /**
      * The legs the house dances on: black trousers, white socks and black shoes with a grey rim, which shows on the night
-     * sky and the day sky alike.
+     * sky and the day sky alike. All neutral, black, grey and white with no blue in them, so they read as black and white
+     * clothes against the blue sky.
      */
-    public static final int SOCK_COLOR = 0xFFF7F8FB;
-    public static final int SHOE_COLOR = 0xFF14161B;
-    public static final int SHOE_RIM = 0xFF7A8396;
+    public static final int SOCK_COLOR = 0xFFF7F7F7;
+    public static final int SHOE_COLOR = 0xFF161616;
+    public static final int SHOE_RIM = 0xFF808080;
     /** The shoe's leather where the light falls on it. */
-    static final int SHOE_LEATHER = 0xFF3B414D;
+    static final int SHOE_LEATHER = 0xFF424242;
     /** The steam: white, painted nearly white in any light. */
     static final int STEAM_COLOR = 0xFFF7F8FB;
-    /** The music notes: black, with a thin grey rim as the shoes have, so they show on the night sky too. */
-    public static final int NOTE_COLOR = SHOE_COLOR, NOTE_RIM = SHOE_RIM;
+    /** The music notes: black, with a thin grey rim, so they show on the night sky too. */
+    public static final int NOTE_COLOR = 0xFF14161B, NOTE_RIM = 0xFF7A8396;
     /** The trousers: black cloth, and its dull sheen where the light falls on it. */
-    static final int TROUSERS = 0xFF16181D, TROUSERS_SHEEN = 0xFF30343E;
-    /** The pale silver-grey stripe down the trousers' outer seam. */
-    static final int TROUSER_STRIPE = 0xFFC4C9D2;
+    static final int TROUSERS = 0xFF181818, TROUSERS_SHEEN = 0xFF363636;
+    /** The pale grey stripe down the trousers' outer seam. */
+    static final int TROUSER_STRIPE = 0xFFC9C9C9;
 
     private final int bodyColor;
     private final boolean softLight;

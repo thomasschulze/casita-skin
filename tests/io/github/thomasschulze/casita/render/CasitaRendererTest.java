@@ -124,7 +124,7 @@ public final class CasitaRendererTest {
     /** The colors the trousers take across in {@code light}, from their shade to their sheen. */
     static Set<String> trouserShades(PropLight light) {
         Set<String> shades = new HashSet<>();
-        int lit = light.lit(CasitaStyle.TROUSERS_SHEEN), shade = light.shade(CasitaStyle.TROUSERS), steps = 2 * LegsRenderer.LIGHT_STEPS;
+        int lit = light.lit(CasitaStyle.TROUSERS_SHEEN), shade = light.neutralShade(CasitaStyle.TROUSERS), steps = 2 * LegsRenderer.LIGHT_STEPS;
         for (int step = 0; step <= steps; step++) {
             shades.add(Recorder.hex(Colors.mix(shade, lit, step / (float) steps)));
         }
@@ -459,7 +459,7 @@ public final class CasitaRendererTest {
         String rim = "shaded " + Recorder.hex(CasitaStyle.SHOE_RIM);
         long socks = recorder.calls.stream().filter(c -> c.startsWith("shaded ")
                 && Colors.luminance((int) Long.parseLong(c.split(" ")[1], 16)) > 0.8f && Colors.luminance((int) Long.parseLong(c.split(" ")[2], 16)) > 0.8f).count();
-        String leather = Recorder.hex(light.shade(CasitaStyle.SHOE_COLOR));
+        String leather = Recorder.hex(light.neutralShade(CasitaStyle.SHOE_COLOR));
         assert socks == 2 && recorder.count(rim) == 2 : "white socks, a grey sole and rim: " + recorder.calls;
         assert recorder.count("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) == 4 : "the socks and trousers on a grey rim, to show on the night sky: " + recorder.calls;
         assert recorder.calls.indexOf("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) < recorder.calls.indexOf("outline FF112233") : "behind the house";

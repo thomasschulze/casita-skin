@@ -20,7 +20,7 @@ final class Shoe {
     /** How long a shoe is, in house widths. */
     static final float LENGTH = 0.2f;
     /** How far it bends at the ball with its heel all the way up, and how far it turns up about its tip on the tips of its toes, in degrees. */
-    static final float BALL_ANGLE = 30, TIP_ANGLE = 34;
+    static final float BALL_ANGLE = 50, TIP_ANGLE = 30;
     /** The outlines are made this many times larger than a shoe's length: about their size on the screen, as Android 7 smears a path it enlarges. */
     private static final float DRAWN = 100;
     /** How finely the outlines follow the heel, the tip and the turn; the ankle follows them exactly. */
@@ -56,7 +56,7 @@ final class Shoe {
      * a little inside the leather, so the shoe covers the sock's end. From the side the back lies at the heel counter
      * and the front at the tongue, so the sock fills the opening; toe on they lie at either side of the opening.
      */
-    private static final float[] SOCK_SIDE = {-0.4f, -0.29f, -0.03f, -0.225f}, SOCK_FRONT = {-0.115f, -0.265f, 0.115f, -0.265f};
+    private static final float[] SOCK_SIDE = {-0.38f, -0.27f, -0.09f, -0.15f}, SOCK_FRONT = {-0.13f, -0.16f, 0.13f, -0.16f};
     private final float[] point = new float[2];
 
     private final Map<Integer, Form> forms = new KeptMap<>(96);
@@ -116,7 +116,7 @@ final class Shoe {
                 0, 0, Colors.fade(Colors.mix(CasitaStyle.SHOE_RIM, CasitaStyle.SHOE_COLOR, SOLE_BLACK), seen));
         int leather = lit.lit(CasitaStyle.SHOE_LEATHER);
         CloudLobe.fillPart(painter, form.upper, form.middleX, form.middleY, LIGHT_ALONG * DRAWN, LIGHT_UP * DRAWN, lit.towardX(), lit.towardY(),
-                Colors.fade(leather, seen), Colors.fade(lit.shade(CasitaStyle.SHOE_COLOR), seen));
+                Colors.fade(leather, seen), Colors.fade(lit.neutralShade(CasitaStyle.SHOE_COLOR), seen));
         CloudLobe.gleamPart(painter, form.gleamX, form.gleamY, GLEAM * DRAWN, lit.towardX(), lit.towardY(),
                 Colors.fade(Colors.mix(leather, 0xFFFFFFFF, 0.5f), GLEAM_STRENGTH * seen));
         painter.restore();
