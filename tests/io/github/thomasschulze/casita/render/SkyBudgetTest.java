@@ -187,7 +187,7 @@ public final class SkyBudgetTest {
     }
 
     /** The usual screens, portrait ones included, whose tall skies hold the most rain. */
-    private static final float[][] USUAL_SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 800}, {480, 480}, {1024, 600}, {600, 1024}, {1920, 1080}, {1080, 1920}, {1920, 1200}, {1200, 1920}, {2560, 1080}};
+    static final float[][] USUAL_SCREENS = {{1280, 800}, {800, 1280}, {800, 480}, {480, 800}, {480, 480}, {1024, 600}, {600, 1024}, {1920, 1080}, {1080, 1920}, {1920, 1200}, {1200, 1920}, {2560, 1080}};
 
     /**
      * How many clouds, drops and stars show changes from moment to moment, so the calls are counted over many of them, and

@@ -83,6 +83,7 @@ public final class CasitaRendererTest {
         drawsAmazementStrainAndIdeas();
         everyAccentStaysInsideTheFigure();
         actsThatLeaveTheFloorStayInsideTheFigure();
+        theTakeOffIsNotCutOffOnAnyScreen();
         bendingActsStayWhereTheyFit();
         gesturesBendOnlyWhereTheyFit();
         drawsTheLegs();
@@ -939,12 +940,39 @@ public final class CasitaRendererTest {
         }
     }
 
-    /** Somersaulting, riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props stay in the figure's room in every frame. */
+    /**
+     * How far the roof may rise above the figure's room as the house stretches off the board, in house widths: about a
+     * quarter of the padding around it, {@link #GLOW_ROOM}. It rises up to 0.020 in the Kickflip and 0.025 in the Ollie.
+     */
+    static final float TAKE_OFF_ABOVE_THE_FIGURE = 0.03f;
+
+    /** How far {@code act} may rise above the figure's room in {@code pose}: only a board trick may, while the house stretches. */
+    private static float roomAbove(Act act, Pose pose) {
+        return (act == Act.KICKFLIP || act == Act.OLLIE) && pose.squash() > 0.02f ? TAKE_OFF_ABOVE_THE_FIGURE : 0;
+    }
+
+    /**
+     * Somersaulting, riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props
+     * stay in the figure's room in every frame, but for the roof as the house takes off from the board, in every show, as
+     * the breath the act plays over differs from one to the next.
+     */
     static void actsThatLeaveTheFloorStayInsideTheFigure() {
         for (Act act : new Act[] {Act.FLIP, Act.KICKFLIP, Act.OLLIE, Act.MOONWALK, Act.ZAK_CASITA}) {
-            for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
-                TurnedExtent.of(frame.pose()).assertInsideTheFigure(act.toString(), 0);
+            for (int seed = 0; seed < 8; seed++) {
+                for (ShowFrame frame : new ActStage(act, new Random(seed), 16).actFrames()) {
+                    TurnedExtent.of(frame.pose()).assertInsideTheFigure(act + ", show " + seed, roomAbove(act, frame.pose()));
+                }
             }
+        }
+    }
+
+    /** As high as the roof may rise off the board, it lies on the screensaver's screen, lying or upright. */
+    static void theTakeOffIsNotCutOffOnAnyScreen() {
+        float top = -CasitaGeometry.FIGURE_DROP - CasitaGeometry.FIGURE_HEIGHT / 2 - TAKE_OFF_ABOVE_THE_FIGURE;
+        for (float[] screen : SkyBudgetTest.USUAL_SCREENS) {
+            FigureFit fit = ShowLayout.of(screen[0], screen[1]).houseAt(0);
+            float roof = fit.centerY() + top * fit.houseWidth();
+            assert roof > 0 : "the roof is cut off on " + screen[0] + " by " + screen[1] + ": " + roof;
         }
     }
 
@@ -955,7 +983,7 @@ public final class CasitaRendererTest {
             for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
                 if (frame.pose().bend() == 0 && frame.pose().counterBend() == 0) continue;
                 bent++;
-                fitsBentWhereItFitsStraight(act.toString(), frame.pose());
+                fitsBentWhereItFitsStraight(act.toString(), frame.pose(), roomAbove(act, frame.pose()));
             }
         }
         assert bent > 100 : "the acts bend: " + bent;
@@ -966,22 +994,22 @@ public final class CasitaRendererTest {
         for (Phase phase : Phase.values()) {
             for (float level : new float[] {0, 1}) {
                 CasitaAnimator animator = new CasitaAnimator(new Random(7));
-                for (long ms = 0; ms < 20_000; ms += 16) fitsBentWhereItFitsStraight(phase + " at " + ms, animator.poseAt(ms, phase, level, MouthDrive.VOICE_LEVEL));
+                for (long ms = 0; ms < 20_000; ms += 16) fitsBentWhereItFitsStraight(phase + " at " + ms, animator.poseAt(ms, phase, level, MouthDrive.VOICE_LEVEL), 0);
             }
         }
     }
 
     /**
-     * On each side, the house in {@code pose} stays in the figure's room, within a rounding too small to see, unless it
-     * already leaves it standing straight.
+     * On each side, the house in {@code pose} stays in the figure's room, up to {@code above} higher and within a rounding
+     * too small to see, unless it already leaves it standing straight.
      */
-    private static void fitsBentWhereItFitsStraight(String what, Pose pose) {
+    private static void fitsBentWhereItFitsStraight(String what, Pose pose, float above) {
         float halfWidth = CasitaGeometry.FIGURE_WIDTH / 2, top = -CasitaGeometry.FIGURE_DROP - CasitaGeometry.FIGURE_HEIGHT / 2;
         float bottom = top + CasitaGeometry.FIGURE_HEIGHT, unseen = 1e-4f;
         TurnedExtent curved = TurnedExtent.of(pose), straight = TurnedExtent.of(pose.toBuilder().bend(0).counterBend(0).build());
         assert curved.left >= -halfWidth - unseen || straight.left < -halfWidth : what + " left: " + curved.left;
         assert curved.right <= halfWidth + unseen || straight.right > halfWidth : what + " right: " + curved.right;
-        assert curved.top >= top - unseen || straight.top < top : what + " top: " + curved.top;
+        assert curved.top >= top - above - unseen || straight.top < top : what + " top: " + curved.top;
         assert curved.bottom <= bottom + unseen || straight.bottom > bottom : what + " bottom: " + curved.bottom;
     }
 

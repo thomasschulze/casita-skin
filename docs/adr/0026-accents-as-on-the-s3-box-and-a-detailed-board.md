@@ -44,7 +44,10 @@ the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
   maple `#EBBF82` and a darker maple `#C78C50` by turns, the outer ones light: the deck is painted in the maple, and the
   second, fourth and sixth ply as three darker bands over it along the edge that shows. The board stands 0.175 house widths high, so
   its wheels, 0.048 in radius and 0.04 wide, show whole below the deck, clearing it by 0.034, with the trucks between.
-  The hops on and off rise 0.11 and 0.08, and the Ollie pops 0.145, which keeps its roof in the figure's room.
+  The hops on and off rise 0.11 and 0.08, and the Ollie pops 0.145, which keeps its roof in the figure's room but for
+  the take-off. There the house springs from its crouch into a 5 % stretch, over the first 240 ms of the leap in both board
+  tricks, and its roof rises past the room by up to 0.020 house widths in the Kickflip and 0.025 in the Ollie. The padding
+  around the room is 0.116 full screen, so nothing is cut off.
 - **The trucks**, built from the deck down, as a truck is seen from the side: a plate 0.008 thick and 0.112 long under the
   deck, a yellow urethane bushing (`#FFC23D`) 0.022 tall on the kingpin, set 0.052 in toward the middle of the board,
   the hanger from its pivot round the bushing down and out to the axle, and the axle through both wheels in the plate's
@@ -73,7 +76,10 @@ the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
   (`theNotesAreFlatInTheHousesColor`, `theNotesKeepClearOfTheHouse`);
   `SkateboardTest` the thin deck, its seven plies, the trucks' parts, the bolts, the wheels' faces, nuts and bearings,
   and the change from near to far without a jump.
-- The user has tested it on a device.
+- `BoardTakeOffTest` holds the stretch, `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` that the roof rises
+  at most 0.03 house widths past the room, in the board tricks alone and only while the house stretches, and
+  `theTakeOffIsNotCutOffOnAnyScreen` that so high a roof still lies on every usual screen.
+- The user has tested it on a device, but for the stretch at the take-off.
 
 ## Considered options
 
@@ -95,3 +101,5 @@ the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
   a real kingpin is, the hanger shows beside the wheel.
 - **Lower the board with the thinner deck, to 0.158, so the trucks keep their length.** Tried; the wheels then filled the
   gap under the deck and no truck showed.
+- **A take-off stretch that stays in the figure's room.** Tried: even 3 % reached out of it in the Kickflip, and so did a
+  stretch over 160 ms and a leap 10 to 20 % lower.
