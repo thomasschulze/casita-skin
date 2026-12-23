@@ -20,8 +20,11 @@ final class SkateRide {
     /** How high the hop off rises above the even way down from the deck, in house widths: clear of the deck as it leaves. */
     static final float HOP_OFF_HEIGHT = 0.08f;
     static final float ROLL_AWAY_X = 0.2f;
-    /** The house draws itself a little smaller in the air, so its roof stays inside the figure's room. */
+    /** The house draws itself a little smaller in the air, so its roof stays inside the figure's room but for the stretch at the take-off. */
     static final float AIR_SHRINK = 0.12f;
+    /** Popping off for the trick it springs from its crouch into a stretch, tallest half way through this time. */
+    static final float TAKE_OFF_STRETCH = 0.05f;
+    static final long TAKE_OFF_STRETCH_MS = 240;
     /**
      * Leaning into the roll, in degrees: an S, its floor flat on the deck, its middle over the way it rolls and its top
      * nearly upright again.
@@ -79,8 +82,8 @@ final class SkateRide {
 
     /**
      * Carries the house through the ride on top of the pose: up on the board, the hops on and off with their crouches
-     * and landings, the roll with an S into it, the wobble from the trick's touchdown on, plus the trick's own {@code jump}
-     * height and {@code tilt} in degrees, by which its floor tips.
+     * and landings, the roll with an S into it, the stretch as it pops off for the trick, the wobble from the trick's
+     * touchdown on, plus the trick's own {@code jump} height and {@code tilt} in degrees, by which its floor tips.
      */
     void carry(long ms, Pose.Builder pose, float jump, float tilt) {
         float hopOn = (ms - HOP_ON_AT_MS) / (float) HOP_ON_MS;
@@ -94,13 +97,14 @@ final class SkateRide {
         float crouch = Easing.bump(ms / 400f)
                 + Easing.smooth((ms - crouchAtMs) / (float) (popAtMs - crouchAtMs)) * (1 - Easing.smooth((ms - popAtMs) / 100f));
         float squash = 0.12f * crouch + onTheBoard(ms) + 0.1f * landing(ms - hopOffAtMs - HOP_OFF_MS);
+        float stretch = TAKE_OFF_STRETCH * Easing.bump((ms - popAtMs) / (float) TAKE_OFF_STRETCH_MS);
         float shrink = flying(air) ? AIR_SHRINK * Easing.bump(air) : 0;
         float wobble = Easing.settle(ms - landedAtMs(), 3, 0.25f, 600);
 
         float heading = heading(ms);
         pose.tilt(pose.tilt() + tilt + wobble);
         pose.bend(pose.bend() + ROLL_BEND * heading).counterBend(pose.counterBend() + ROLL_COUNTER_BEND * heading);
-        pose.squashOrStretch(-squash);
+        pose.squashOrStretch(stretch - squash);
         pose.size(pose.size() * (1 - shrink));
         pose.offset(pose.offsetX() + x(ms), pose.offsetY() - lift);
     }
