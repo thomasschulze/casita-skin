@@ -49,7 +49,7 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   `animation/` imports none of the others; `render/`, `skin/` and `screensaver/` import only `animation/`. From the JDK,
   `src/` uses `java.util` alone. The lint enforces all this, for imports only.
 - **`sdk/` is vendored**, byte for byte from KS (`tools/check-sdk.py`); a hook blocks edits to it. SDK changes go
-  upstream. Another hook compiles `animation/` and `render/` for Java 8 after each edit and reports errors at once.
+  upstream, and a newer SDK is taken over only once Casita needs something from it. Another hook compiles `animation/` and `render/` for Java 8 after each edit and reports errors at once.
 - **Tests are plain `main` methods with `assert`**, no JUnit. Add each new test, a Java class or a `tools/test_*.py`
   script, to its list in `tools/test.py`, or it silently never runs.
 - **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.webp`) come from `render_preview.py`; regenerate them
