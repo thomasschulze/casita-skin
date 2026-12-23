@@ -12,7 +12,7 @@ read `docs/animation.md`, which maps each animation principle to its code and th
 ## Build and test
 
 - `python3 tools/test.py` – the full suite: every Java test, then the Python tests of the tools. Needs a JDK and an
-  Android platform.
+  Android platform. Without Pillow (`pip install -r requirements-test.txt`) it skips the tests of the preview tools.
 - `python3 tools/lint.py` – Checkstyle over our Java, Ruff over our Python. Needs Java 21 and
   `pip install -r requirements-lint.txt`; the first run downloads Checkstyle.
 - `python3 tools/build.py` – packages `dist/casita-skin-<version>.zip` for a local check. Also needs build-tools.
