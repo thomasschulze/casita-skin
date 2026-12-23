@@ -21,8 +21,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Install Ruff
-        run: python3 -m pip install -r requirements-lint.txt
+      - name: Install Ruff and Pillow
+        run: python3 -m pip install -r requirements-lint.txt -r requirements-test.txt
       - name: Lint
         run: python3 tools/lint.py
       - name: Set up Android SDK

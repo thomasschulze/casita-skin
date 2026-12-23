@@ -9,6 +9,13 @@ python3 tools/test.py
 python3 tools/build.py --android-platform 35
 ```
 
+The tests of the preview tools need Pillow and are skipped without it. To run every test, install the version that the
+`Check` action uses, which needs Python 3.11 or newer:
+
+```sh
+python3 -m pip install -r requirements-test.txt
+```
+
 The linters, Checkstyle for Java and Ruff for Python, need JDK 21 or newer; the first run downloads Checkstyle:
 
 ```sh
