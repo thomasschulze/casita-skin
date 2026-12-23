@@ -96,6 +96,21 @@ join the classpath with `;` in quotes, using `C:/...` paths.
 - **Commit title**: short summary, e.g. `Screensaver: Ollie on a skateboard`, with the new version in parentheses only
   on the commit that raises it. The body explains the behaviour in prose.
 
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `thomasschulze/casita-skin`, driven through `gh api` (REST) only. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See
+`docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
 ## Versions and releases
 
 - The version lives only in `kiosk-satellite-plugin.json`. **Never raise it on your own**, not per feature, act or
