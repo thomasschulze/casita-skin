@@ -20,6 +20,9 @@ acts that matter to someone choosing the plugin.
 
 ## Considered options
 
+- **One object for the rules that say when an act may play**, in place of `Act`'s `needsNightSky`, `playsDuringNightRest`,
+  `musicRole` and `suits`. Not taken: they only pass on what the act's `Choreography` says, and the show's schedule
+  alone picks by them, so it would gain nothing.
 - **The manifest as the list.** Rejected: an act needs its class, and the plugin would have to read its own manifest to
   find the acts.
 - **Titles and descriptions in `Act`.** Rejected: user-facing texts live in the manifest, and the plugin itself never

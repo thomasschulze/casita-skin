@@ -42,6 +42,7 @@ it covers about a quarter as many cells.
 - `DisguiseTest` holds the cells on the grid, the dark edges, the nose shaded toward the light, the lenses'
   landscape, the hidden eyes and mouth, the nose, its wings and the moustache in their places, every cell on the
   house, the bend, the raised eyebrows, the growth, the steady tones and the night's light.
+- The user has tested it on a device.
 
 ## Considered options
 

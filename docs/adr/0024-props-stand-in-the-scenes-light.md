@@ -32,12 +32,13 @@ have to as well.
 - By night every prop darkens with the house; the board, the bulb's cap and the steam take the moon's tint, and a
   sunset warms them, while the clothes only darken. `SkateboardTest` and `LegsTest` hold that the board and the shoes
   darken by night.
-- A frame with a prop draws several fills for it. How smooth that runs on the kiosk can only be judged on the device.
+- A frame with a prop draws several fills for it. On the user's kiosk that runs smoothly.
 - The props have classes of their own: `ThoughtBubbles`, and Ponder's `SteamPlume` and `IdeaBulb`, beside
   `AccentRenderer`; `Shoe` draws the shoes for `LegsRenderer`, and `BoardView` holds the board's outlines for a roll.
 - The tests' painters (`CasitaRendererTest.Extent` and `TurnedExtent`) know the house by its color, not as the first
   outline drawn, since a prop made of outlines is drawn before it; a glow may reach past the figure's room by the voice
   skin's full-screen padding, as it has no edge to be cut, a solid part may not.
+- The user has tested it on a device.
 
 ## Considered options
 

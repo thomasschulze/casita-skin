@@ -6,8 +6,9 @@ things, so six options are answered one by one. The last section, [Implications 
 ranks what is worth taking.
 
 **Status.** The code builds item 1 of the implications: the full look is marked opaque if its backdrop is when it
-comes up, and shown again only when the backdrop turns see-through, not when it turns opaque again. The other
-items are not built. The rest of the note stays as written, a record of the research.
+comes up, and shown again only when the backdrop turns see-through, not when it turns opaque again. Item 3 is written
+down in ADR 0032. Item 2, drawing at the frame's time, was dropped by the owner: Casita runs smoothly on their kiosk, so
+nobody would see the gain. It is the first thing to try if Casita ever judders on another device. The rest of the note stays as written, a record of the research.
 
 Springs and flings, and AndroidX `dynamicanimation` as a source of them, are in
 [physics-based-animation.md](physics-based-animation.md) [P]. This note adds only how that library would load inside KS.

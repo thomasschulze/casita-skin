@@ -66,6 +66,7 @@ down the side, and asked for the legs to follow that look, then for the socks an
   the heel comes up, and the clothes without color in any light. Its other tests hold the shoe: the toes on the floor as the heel comes up, the ankle and the sock's ends inside the shoe, the gleam on it.
   `CasitaRendererTest` ties the toe stand's rise to the drawn shoe: on its toes, the legs reach 0.95 to 0.99 of their
   length.
+- The user has tested it on a device.
 
 ## Considered options
 

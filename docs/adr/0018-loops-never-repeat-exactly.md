@@ -15,6 +15,7 @@ The breaths and sways of the idle, listening, thinking, speaking, sleeping and d
 - Noise only ever takes from the depth, so the reach each gesture states and the checks of the figure's room still hold.
 - A gesture reads its loop once a frame, so the lean, the bend and the slide that share one stay in step.
 - The loops jump once when the clock comes round after 18.6 hours.
+- The user has tested it on a device.
 
 ## Considered options
 

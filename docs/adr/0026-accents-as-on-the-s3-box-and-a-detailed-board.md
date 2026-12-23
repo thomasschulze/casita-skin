@@ -73,6 +73,7 @@ the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
   (`theNotesAreFlatInTheHousesColor`, `theNotesKeepClearOfTheHouse`);
   `SkateboardTest` the thin deck, its seven plies, the trucks' parts, the bolts, the wheels' faces, nuts and bearings,
   and the change from near to far without a jump.
+- The user has tested it on a device.
 
 ## Considered options
 

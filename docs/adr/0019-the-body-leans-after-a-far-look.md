@@ -12,6 +12,7 @@ lean's spring (ADR 0002), so it trails the eyes by about 150 ms.
 - The lean is too slow for the body to trail it (ADR 0020).
 - An act has the eyes look where it wants, or shuts them, so while one plays the body does not lean after the idle gaze
   underneath (`Moment.acting`): it stands up within half a second as the act begins and leans again in the pause.
+- The user has tested it on a device.
 
 ## Considered options
 

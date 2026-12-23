@@ -10,8 +10,9 @@ tests.
 This note builds on [animation-principles.md](animation-principles.md) [E] and [bending-body.md](bending-body.md)
 [B]. Neither covers color or light.
 
-**Status.** Nothing in this note is built in a commit yet. While this note was written, the working tree held an
-uncommitted draft of a tint (`LightTint`, `HouseLight.exposure()` and `fill()`, new `Colors` helpers). [The draft in
+**Status.** The tint is built: ADR 0008 holds the decision, and [As built](#the-draft-in-the-working-tree) says what was
+taken of this note. The rest of the note stays as written, a record of the research. While it was written, the
+working tree held an uncommitted draft of the tint (`LightTint`, `HouseLight.exposure()` and `fill()`, new `Colors` helpers). [The draft in
 the working tree](#the-draft-in-the-working-tree) compares it with what the sources say. No file but this note was
 changed.
 

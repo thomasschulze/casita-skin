@@ -23,6 +23,7 @@ which side faces you, as the outline's shape does not depend on its size.
 - An act multiplies onto the size and turn it finds, as it adds to the lean it finds.
 - The breath and the speaking bounce, in the gestures, and the nod scale width and height by themselves, by up to
   4 %. They are not acts, so `ActAreaTest` does not see them.
+- The user has tested it on a device.
 
 ## Considered options
 

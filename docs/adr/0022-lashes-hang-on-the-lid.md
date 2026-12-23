@@ -14,6 +14,7 @@ that eye's openness alone: up on an open eye, about level half way, fanned out b
   the eye sits, so they ride the bend with it.
 - They are 12 % of the eye's height thick, three times as thick as those in the films that inspired them
   ([research note](../research/minnie-mouse-gestures.md)). Thinner ones would be under a pixel on a small card.
+- The user has tested it on a device.
 
 ## Considered options
 

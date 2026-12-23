@@ -22,6 +22,7 @@ tip has no sideways lag of its own; only its dip on a hard stop, `RoofDip`, goes
 - The springs are solved exactly (`Spring`), so the trail does not depend on the frame rate.
 - In the voice skin, with Gestures off nothing trails, and when they come back it starts at rest. The screensaver has
   no such switch and always trails.
+- The user has tested it on a device.
 
 ## Considered options
 
