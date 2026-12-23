@@ -49,6 +49,7 @@ VGA adventure games, so he is pixel art, drawn with the scene:
   whole cells, the mirror image, the lift, the frames by move, the wave's hand at the eye with sky between, the face
   kept clear while he stands beside the house, the ends of his way off every usual screen, the night and the scene's
   order.
+- The user has tested it on a device.
 
 ## Considered options
 

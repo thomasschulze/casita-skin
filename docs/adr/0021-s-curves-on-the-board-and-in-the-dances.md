@@ -20,11 +20,12 @@ follow ([research/bending-body.md](../research/bending-body.md), item 7). These 
   side, as a curve is shorter across than a straight lean.
 - The outline changes on nearly every frame of the plain dance, 62 times a second, and 28 to 35 times a second on the
   board and in the dance party. Only about a third of those come back from the cache (`HouseShape.KEPT`):
-  the dances repeat, but the calm sway of 2.5° goes on under them and shifts their shapes. How a kiosk copes has not been
-  measured. If it stutters, fading that sway out while an act plays, as the lean after a far look is, would bring nearly all
-  of them back.
+  the dances repeat, but the calm sway of 2.5° goes on under them and shifts their shapes. On the user's kiosk they run
+  smoothly. If they stutter on a slower one, fading that sway out while an act plays, as the lean after a far look is,
+  would bring nearly all of them back.
 - `SCurveTest` holds the flat floor on the deck, the ollie's more upright top, the hips' lead and that the twist turns the
   middle further than the top.
+- The user has tested it on a device.
 
 ## Considered options
 

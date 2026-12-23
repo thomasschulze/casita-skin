@@ -11,7 +11,9 @@ and so does this note). The last sections, [Style rules for Casita's props](#sty
 [Open questions](#open-questions), turn the findings into rules that can be coded and checked against ADR 0024 and
 the inked-accents ADR.
 
-**Status.** Nothing in this note is built. No file but this note was changed. The inked-accents ADR it cites, which drew
+**Status.** The owner tried this note's comic look at three strengths and turned it down; only the proportions of the mild
+one were kept. ADRs 0024 to 0026 hold what was decided instead, so the open questions below are settled. The rest of the note
+stays as written, a record of the research. The inked-accents ADR it cites, which drew
 the "z", the thought bubbles and the steam white and inked in black, has since been withdrawn and its file removed: the
 accents are now drawn as on the ESP32-S3-Box (ADR 0026).
 

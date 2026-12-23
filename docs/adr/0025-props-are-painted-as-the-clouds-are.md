@@ -45,6 +45,7 @@ to 6 % as its heel comes down.
   is (ADR 0001). It is drawn as a scale of the canvas about the point of contact, so the kept outlines stay.
 - `SkateboardTest` holds the board's squash and that its wheels show turning, `LegsTest` and `PropSquashTest` the
   shoes' squash, and `IdeaTest` the white cold glass, the bulb's one halo and the steam painted as the clouds are.
+- The user has tested it on a device.
 
 ## Considered options
 

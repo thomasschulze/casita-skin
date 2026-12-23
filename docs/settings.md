@@ -31,5 +31,8 @@ loaded and is back as Casita fades out. With a lower *Background*, in the docked
 all along. Lowering *Background* while Casita is on screen brings the dashboard back at once; raising it to 100 % again
 takes the dashboard away only the next time Casita comes up or switches to full screen.
 
+Casita does not follow Android's *Remove animations* or its animation scale: it moves even where they are off
+([ADR 0032](adr/0032-casita-ignores-androids-animation-scale.md)).
+
 Select the skin under **Voice Satellite > Appearance > Skin for assistant 1** (or 2): Casita is listed there after the
 built-in skins. **Preview** shows it for five seconds.

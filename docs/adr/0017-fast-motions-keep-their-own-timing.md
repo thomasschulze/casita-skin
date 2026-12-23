@@ -23,6 +23,7 @@ The nod is laid over the eased pose, as the hop and the perk-up are: `Nod.applyT
 - A nod runs to its end when the house stops speaking in the middle of it, as a dart's blink does.
 - A gesture must move its own gaze smoothly, as nothing smooths it afterwards.
 - A large dart ends about when the lid of its blink (ADR 0005) shuts, so the lid hides much of it, as in people.
+- The user has tested it on a device.
 
 ## Considered options
 

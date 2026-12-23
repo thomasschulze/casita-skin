@@ -44,6 +44,7 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   with it.
 - The tests that measure the house by its outline (`CasitaRendererTest.TurnedExtent`) measure the pose drawn smooth;
   `PixelCasitaTest` keeps the sprite on its smooth house.
+- The user has tested it on a device.
 
 ## Considered options
 

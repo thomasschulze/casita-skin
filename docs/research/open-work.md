@@ -3,6 +3,10 @@
 Research notes, 23 December 2026. The question: what is still open in this repository? The last sections list what was
 closed since the first version of this note, of 21 December 2026 at release 3.10.0, and what looks open but is not.
 
+**Decided on 23 December 2026.** Items 4 and 6 and the stretch on the skateboard of item 10 will be done. Items 1, 3, 5 and 8
+are done: the owner tested 3.17.0 on the kiosk, and all of it ran well. Item 7 waits until Casita needs something new
+from the SDK. Items 2 and 9 and the rest of item 10 are dropped. This note goes once the work left has its GitHub issues.
+
 ## How this was researched, and how far to trust it
 
 - **The repository was read at `6f07210`**, the tip of `main` and the commit of release 3.17.0. Every `path:line` below
