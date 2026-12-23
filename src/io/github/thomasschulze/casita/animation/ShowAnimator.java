@@ -4,13 +4,13 @@ package io.github.thomasschulze.casita.animation;
 import java.util.Random;
 
 /**
- * Animates the screensaver: the house rests as it does in the voice skin, breathing, blinking and looking about, and
- * now and then plays one of the program's acts. The whole house sways slowly from side to side, the sun or the moon
+ * Animates the screensaver: in its pauses the house breathes, blinks and looks about as it does in the voice skin,
+ * and now and then it plays one of the program's acts. The whole house sways slowly from side to side, the sun or the moon
  * moves now and then (see {@link SkyBodyMotion}), and the house feels the weather: in the rain it now and then plays a sad
- * act, in sunshine and snow a happy one, and it flinches at lightning (see {@link WeatherOverlay}). During the night rest it mostly sleeps (see {@link #setNightRest}): it rests
- * asleep, peeks around now and then, and wakes gently only for the quiet acts (see {@link
+ * act, in sunshine and snow a happy one, and it flinches at lightning (see {@link WeatherOverlay}). During the night rest it mostly sleeps (see {@link #setNightRest}): it sleeps
+ * through its pauses, peeks around now and then, and wakes gently only for the quiet acts (see {@link
  * Act#playsDuringNightRest()}). While music plays and a dance is on it dances (see {@link #setMusicPlaying}): it
- * plays only the dances, with short rests, and bops along between them (see {@link MusicBop}); the acts that {@link
+ * plays only the dances, with short pauses, and bops along between them (see {@link MusicBop}); the acts that {@link
  * MusicRole#needsMusic() need music} play only then. Pure Java and deterministic for a given {@link Random}. It keeps
  * state between frames, so ask it for frames in time order. Not thread safe: call it from the drawing thread only.
  */
@@ -32,7 +32,7 @@ public final class ShowAnimator {
         schedule = new ShowSchedule(random);
     }
 
-    /** The acts to pick from and the rest between them, from the next frame on. {@link ShowProgram#DEFAULT} at first. */
+    /** The acts to pick from and the pause between them, from the next frame on. {@link ShowProgram#DEFAULT} at first. */
     public void setProgram(ShowProgram program) {
         if (program == null) throw new IllegalArgumentException("program is required");
         schedule.setProgram(program);
@@ -75,7 +75,7 @@ public final class ShowAnimator {
     }
 
     /**
-     * Whether the night rest is on, from the next frame on: the house mostly sleeps, with rests four times as long, but
+     * Whether the night rest is on, from the next frame on: the house mostly sleeps, with pauses four times as long, but
      * at least a minute, and only the acts that {@link Act#playsDuringNightRest() play during it}. It falls asleep,
      * and when the night rest ends wakes with a hop. An act that is playing ends first: the dozing off begins
      * over its last {@link NightRest#DOZE_MS}, and the waking and the hop follow it. Off at first.
@@ -84,9 +84,9 @@ public final class ShowAnimator {
 
     /**
      * Whether music plays, from the next frame on. While it does, the house plays only the acts that are {@link
-     * MusicRole#dances() dances}, with rests a quarter as long, but at least two seconds, and bops along in between;
+     * MusicRole#dances() dances}, with pauses a quarter as long, but at least two seconds, and bops along in between;
      * the acts that {@link MusicRole#needsMusic() need music} play only then. If no dance is on, music changes nothing.
-     * When the music starts or stops during a rest, the rest starts over as the new kind; an act that is playing ends
+     * When the music starts or stops during a pause, the pause starts over as the new kind; an act that is playing ends
      * first. The night rest goes before music: the house sleeps through it. Off at first.
      */
     public void setMusicPlaying(boolean musicPlaying) { schedule.setMusicPlaying(musicPlaying); }
@@ -108,8 +108,8 @@ public final class ShowAnimator {
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
         Phase phase = cue.phase();
         boolean asleep = asleep(phase);
-        casita.setActing(!cue.isRest());
-        if (cue.isRest()) {
+        casita.setActing(!cue.isPause());
+        if (cue.isPause()) {
             casita.poseInto(uptimeMillis, phase, 0, MouthDrive.VOICE_LEVEL, pose);
             weatherOverlay.shape(pose, seconds, 0, asleep);
             bop.shape(pose, seconds, 1, asleep);

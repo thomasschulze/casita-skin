@@ -57,9 +57,9 @@ public final class ShowFrameSourceTest {
             assert !frame.act().isPresent() || frame.act().get() == Act.FLIP : frame.act();
             if (frame.act().isPresent()) flips++;
         }
-        assert flips > 0 : "flips with a short rest";
+        assert flips > 0 : "flips with a short pause";
         settings[0] = ShowSettings.from(none);
-        // A flip under way ends; after it the house only rests.
+        // A flip under way ends; after it the house only pauses.
         for (long end = ms + Act.FLIP.durationMillis(); ms < end; ms += 16) frames.frameAt(ms);
         for (long end = ms + 60_000; ms < end; ms += 16) assert !frames.frameAt(ms).act().isPresent();
     }

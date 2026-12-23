@@ -23,7 +23,7 @@ final class MusicBop {
     float groove() { return groove; }
 
     /**
-     * Lays the bop over the pose at {@code seconds} of the show. {@code calm} is 1 while the house rests and falls to 0
+     * Lays the bop over the pose at {@code seconds} of the show. {@code calm} is 1 in a pause and falls to 0
      * while an act is in full swing; {@code asleep} while it sleeps or dozes, when it does not bop.
      */
     void shape(Pose.Builder pose, float seconds, float calm, boolean asleep) {

@@ -12,7 +12,7 @@ import java.util.Set;
 /** The show's schedule, asked only as the animator asks it: its conditions set, then one cue per moment. */
 public final class ShowScheduleTest {
     public static void main(String[] args) {
-        restsFirstThenPlaysWithinTheRest();
+        pausesFirstThenPlaysWithinThePause();
         playsOnlyTheProgramsActsWithoutRepeats();
         restsAllAlongWithoutActs();
         followsAProgramChangeAfterTheCurrentAct();
@@ -28,11 +28,11 @@ public final class ShowScheduleTest {
         withoutDancesMusicChangesNothing();
         theNightRestPlaysOnlyTheQuietActsThroughMusic();
         restsLastAsLongAsTheKindOfShowSays();
-        aRestStartsOverWhenTheKindOfShowChanges();
+        aPauseStartsOverWhenTheKindOfShowChanges();
         anActPlaysToItsEndWhenTheKindOfShowChanges();
-        aShowModeChangeAsAnActEndsDrawsOneRest();
+        aShowModeChangeAsAnActEndsDrawsOnePause();
         startsAsleepAtNightAndAwakeByDay();
-        sleepsAndPeeksInLongRests();
+        sleepsAndPeeksInLongPauses();
         dozesAtTheEdgesOfAnActAtNight();
         dozesAfterAChangeAndHopsInTheMorning();
         countsAChangeFromTheEndOfAnAct();
@@ -47,8 +47,8 @@ public final class ShowScheduleTest {
         return schedule;
     }
 
-    static ShowProgram program(long restMillis, Act... acts) {
-        return new ShowProgram(acts.length == 0 ? EnumSet.noneOf(Act.class) : EnumSet.of(acts[0], acts), restMillis);
+    static ShowProgram program(long pauseMillis, Act... acts) {
+        return new ShowProgram(acts.length == 0 ? EnumSet.noneOf(Act.class) : EnumSet.of(acts[0], acts), pauseMillis);
     }
 
     /** The acts that start in {@code minutes} from {@code fromMs}, in order. */
@@ -70,32 +70,32 @@ public final class ShowScheduleTest {
         return played;
     }
 
-    /** The lengths of the rests that begin in {@code minutes} from {@code fromMs}. */
-    static List<Long> rests(ShowSchedule schedule, long fromMs, int minutes) {
-        List<Long> rests = new ArrayList<>();
-        boolean resting = false;
+    /** The lengths of the pauses that begin in {@code minutes} from {@code fromMs}. */
+    static List<Long> pauses(ShowSchedule schedule, long fromMs, int minutes) {
+        List<Long> pauses = new ArrayList<>();
+        boolean pausing = false;
         for (long ms = fromMs; ms < fromMs + minutes * 60_000L; ms += 100) {
             ShowSchedule.Cue cue = schedule.cueAt(ms);
-            if (cue.isRest() && (!resting || cue.intoMillis() < 100)) rests.add(cue.lengthMillis());
-            resting = cue.isRest();
+            if (cue.isPause() && (!pausing || cue.intoMillis() < 100)) pauses.add(cue.lengthMillis());
+            pausing = cue.isPause();
         }
-        return rests;
+        return pauses;
     }
 
     /** Asks every 10 ms from {@code fromMs} until an act plays and returns when that is. */
     static long nextActAt(ShowSchedule schedule, long fromMs) {
         long ms = fromMs;
-        while (schedule.cueAt(ms).isRest()) ms += 10;
+        while (schedule.cueAt(ms).isPause()) ms += 10;
         return ms;
     }
 
-    static void restsFirstThenPlaysWithinTheRest() {
+    static void pausesFirstThenPlaysWithinThePause() {
         for (int seed = 0; seed < 20; seed++) {
             ShowSchedule schedule = schedule(seed, program(10_000, Act.WINK));
             ShowSchedule.Cue start = schedule.cueAt(0);
-            assert start.isRest() && start.intoMillis() == 0 : "the show starts with a rest";
+            assert start.isPause() && start.intoMillis() == 0 : "the show starts with a pause";
             long first = nextActAt(schedule, 10);
-            assert first >= 7000 && first <= 13_010 : "the first act comes after one rest: " + first;
+            assert first >= 7000 && first <= 13_010 : "the first act comes after one pause: " + first;
         }
     }
 
@@ -112,7 +112,7 @@ public final class ShowScheduleTest {
 
     static void restsAllAlongWithoutActs() {
         ShowSchedule schedule = schedule(3, program(5000));
-        for (long ms = 0; ms < 120_000; ms += 50) assert schedule.cueAt(ms).isRest();
+        for (long ms = 0; ms < 120_000; ms += 50) assert schedule.cueAt(ms).isPause();
     }
 
     static void followsAProgramChangeAfterTheCurrentAct() {
@@ -130,10 +130,10 @@ public final class ShowScheduleTest {
         ShowSchedule schedule = schedule(5, program(5000, Act.WINK));
         long at = nextActAt(schedule, 0);
         ShowSchedule.Cue later = schedule.cueAt(at + ShowSchedule.RESTART_AFTER_MS + 1000);
-        assert later.isRest() && later.intoMillis() == 0 : "a restart begins with a rest";
+        assert later.isPause() && later.intoMillis() == 0 : "a restart begins with a pause";
         assert later.seconds() == 0 && later.stepSeconds() == 0 : "the show's clock starts over, without a step";
         ShowSchedule.Cue next = schedule.cueAt(at + ShowSchedule.RESTART_AFTER_MS + 1016);
-        assert next.isRest() && next.intoMillis() == 16 : "then on";
+        assert next.isPause() && next.intoMillis() == 16 : "then on";
         assert Math.abs(next.seconds() - 0.016f) < 1e-4f && Math.abs(next.stepSeconds() - 0.016f) < 1e-6f;
         ShowSchedule.Cue justInTime = schedule.cueAt(at + 2 * ShowSchedule.RESTART_AFTER_MS + 1016);
         assert justInTime.seconds() > 60 && justInTime.stepSeconds() == 60 : "a gap of just the limit catches up";
@@ -182,10 +182,10 @@ public final class ShowScheduleTest {
 
         ShowSchedule twilight = schedule(8, program(5000, Act.SHOOTING_STAR));
         twilight.setSun(SunPosition.setting(-1.5f));
-        for (ms = 0; ms < 60_000; ms += 50) assert twilight.cueAt(ms).isRest() : "after sunset, but no stars yet: only rests";
+        for (ms = 0; ms < 60_000; ms += 50) assert twilight.cueAt(ms).isPause() : "after sunset, but no stars yet: only pauses";
         twilight.setSun(SunPosition.setting(-8));
         boolean wished = false;
-        for (long end = ms + 30_000; ms < end; ms += 50) wished |= !twilight.cueAt(ms).isRest();
+        for (long end = ms + 30_000; ms < end; ms += 50) wished |= !twilight.cueAt(ms).isPause();
         assert wished : "once the stars are out the shooting star comes";
     }
 
@@ -217,7 +217,7 @@ public final class ShowScheduleTest {
         assert schedule.cueAt(found).act() == Act.SAD;
         schedule.setWeather(Weather.SUNNY);
         for (long ms = found; ms < end; ms += 10) assert schedule.cueAt(ms).act() == Act.SAD : "the act plays on in the sun, at " + ms;
-        assert schedule.cueAt(end).isRest() : "and ends on time";
+        assert schedule.cueAt(end).isPause() : "and ends on time";
         assert new HashSet<>(acts(schedule, end, 5)).equals(Collections.singleton(Act.HAPPY)) : "then the sun makes it happy";
     }
 
@@ -238,7 +238,7 @@ public final class ShowScheduleTest {
         ShowSchedule schedule = schedule(20, program(5000, Act.HAPPY));
         schedule.setWeather(Weather.RAIN);
         long ms = 0;
-        for (; ms < 2 * 60_000L; ms += 50) assert schedule.cueAt(ms).isRest() : "nothing to be happy about at " + ms;
+        for (; ms < 2 * 60_000L; ms += 50) assert schedule.cueAt(ms).isPause() : "nothing to be happy about at " + ms;
         schedule.setWeather(Weather.SNOW);
         assert new HashSet<>(acts(schedule, ms, 1)).equals(Collections.singleton(Act.HAPPY)) : "happy once it snows";
     }
@@ -246,7 +246,7 @@ public final class ShowScheduleTest {
     static void theUsualShowLeavesOutWhatNeedsMusic() {
         Set<Act> played = new HashSet<>(acts(schedule(10, program(5000, Act.DANCE_PARTY, Act.DANCE, Act.WINK)), 0, 30));
         assert played.equals(EnumSet.of(Act.DANCE, Act.WINK)) : "no dance party without music: " + played;
-        assert new HashSet<>(acts(schedule(10, program(5000, Act.DANCE_PARTY)), 0, 10)).isEmpty() : "rests all along instead";
+        assert new HashSet<>(acts(schedule(10, program(5000, Act.DANCE_PARTY)), 0, 10)).isEmpty() : "pauses all along instead";
     }
 
     static void withMusicOnlyTheDancesPlay() {
@@ -262,7 +262,7 @@ public final class ShowScheduleTest {
         ShowProgram program = program(5000, Act.WINK, Act.FLIP);
         ShowSchedule music = schedule(14, program), silence = schedule(14, program);
         for (long ms = 0; ms < 5 * 60_000L; ms += 16) {
-            // The music starts and stops now and then, which restarts no rest here.
+            // The music starts and stops now and then, which restarts no pause here.
             music.setMusicPlaying(ms / 20_000 % 2 == 0);
             ShowSchedule.Cue withMusic = music.cueAt(ms), without = silence.cueAt(ms);
             assert withMusic.act() == without.act() && withMusic.intoMillis() == without.intoMillis()
@@ -282,64 +282,64 @@ public final class ShowScheduleTest {
     }
 
     static void restsLastAsLongAsTheKindOfShowSays() {
-        assertRests(15_000, false, false, 15_000, "the program's rest");
-        assertRests(15_000, true, false, 3750, "a quarter with music");
-        assertRests(5000, true, false, 2000, "but at least two seconds");
-        assertRests(120_000, true, false, 30_000, "a quarter of two minutes");
-        assertRests(15_000, false, true, 60_000, "at least a minute at night");
-        assertRests(30_000, false, true, 120_000, "four times as long at night");
+        assertPauses(15_000, false, false, 15_000, "the program's pause");
+        assertPauses(15_000, true, false, 3750, "a quarter with music");
+        assertPauses(5000, true, false, 2000, "but at least two seconds");
+        assertPauses(120_000, true, false, 30_000, "a quarter of two minutes");
+        assertPauses(15_000, false, true, 60_000, "at least a minute at night");
+        assertPauses(30_000, false, true, 120_000, "four times as long at night");
     }
 
-    /** The rests of a show of every act are {@code expected} milliseconds, give or take 30%, and not all alike. */
-    static void assertRests(long restMillis, boolean music, boolean nightRest, long expected, String what) {
-        ShowSchedule schedule = schedule(16, program(restMillis, Act.values()));
+    /** The pauses of a show of every act are {@code expected} milliseconds, give or take 30%, and not all alike. */
+    static void assertPauses(long pauseMillis, boolean music, boolean nightRest, long expected, String what) {
+        ShowSchedule schedule = schedule(16, program(pauseMillis, Act.values()));
         schedule.setMusicPlaying(music);
         schedule.setNightRest(nightRest);
-        List<Long> rests = rests(schedule, 0, (int) Math.max(10, expected * 20 / 60_000));
-        assert rests.size() >= 5 : what + ": " + rests;
-        for (long rest : rests) assert rest >= expected * 7 / 10 - 1 && rest <= expected * 13 / 10 : what + ": " + rests;
-        assert new HashSet<>(rests).size() > 1 : what + ", at random: " + rests;
+        List<Long> pauses = pauses(schedule, 0, (int) Math.max(10, expected * 20 / 60_000));
+        assert pauses.size() >= 5 : what + ": " + pauses;
+        for (long pause : pauses) assert pause >= expected * 7 / 10 - 1 && pause <= expected * 13 / 10 : what + ": " + pauses;
+        assert new HashSet<>(pauses).size() > 1 : what + ", at random: " + pauses;
     }
 
-    static void aRestStartsOverWhenTheKindOfShowChanges() {
+    static void aPauseStartsOverWhenTheKindOfShowChanges() {
         ShowSchedule schedule = schedule(12, program(60_000, Act.values()));
-        for (long ms = 0; ms < 10_000; ms += 16) assert schedule.cueAt(ms).isRest() : "the first rest lasts 42 seconds or more";
+        for (long ms = 0; ms < 10_000; ms += 16) assert schedule.cueAt(ms).isPause() : "the first pause lasts 42 seconds or more";
         schedule.setMusicPlaying(true);
         ShowSchedule.Cue cue = schedule.cueAt(10_000);
-        assert cue.isRest() && cue.intoMillis() == 0 && cue.lengthMillis() <= 15_000 * 13 / 10 : "a new rest a quarter as long: " + cue.lengthMillis();
+        assert cue.isPause() && cue.intoMillis() == 0 && cue.lengthMillis() <= 15_000 * 13 / 10 : "a new pause a quarter as long: " + cue.lengthMillis();
         long first = nextActAt(schedule, 10_010);
         assert schedule.cueAt(first).act().musicRole().dances() : "a dance follows";
     }
 
     /**
-     * The show mode changes in the very cue an act or a rest ends: the rest that follows is drawn once, from that end.
+     * The show mode changes in the very cue an act or a pause ends: the pause that follows is drawn once, from that end.
      */
-    static void aShowModeChangeAsAnActEndsDrawsOneRest() {
+    static void aShowModeChangeAsAnActEndsDrawsOnePause() {
         ShowSchedule schedule = schedule(16, program(5000, Act.WINK));
         long found = nextActAt(schedule, 0);
         long end = found - schedule.cueAt(found).intoMillis() + Act.WINK.durationMillis();
         assert schedule.cueAt(end - 10).act() == Act.WINK;
         schedule.setNightRest(true);
         ShowSchedule.Cue cue = schedule.cueAt(end + 5);
-        assert cue.isRest() && cue.intoMillis() == 5 : "the rest starts as the act ends: " + cue.intoMillis() + " ms into it";
-        long nightRest = Math.max(ShowSchedule.MIN_NIGHT_REST_MS, 5000 * ShowSchedule.NIGHT_REST_FACTOR);
-        assert cue.lengthMillis() >= nightRest * (1 - ShowSchedule.REST_SPREAD) : "a rest of the night: " + cue.lengthMillis();
+        assert cue.isPause() && cue.intoMillis() == 5 : "the pause starts as the act ends: " + cue.intoMillis() + " ms into it";
+        long usual = Math.max(ShowSchedule.MIN_NIGHT_REST_PAUSE_MS, 5000 * ShowSchedule.NIGHT_REST_PAUSE_FACTOR);
+        assert cue.lengthMillis() >= usual * (1 - ShowSchedule.PAUSE_SPREAD) : "a pause of the night rest: " + cue.lengthMillis();
 
-        // The same show with the change made a cue later: the rest, drawn once in either, lasts just as long.
+        // The same show with the change made a cue later: the pause, drawn once in either, lasts just as long.
         ShowSchedule later = schedule(16, program(5000, Act.WINK));
         nextActAt(later, 0);
         later.cueAt(end - 10);
         later.setNightRest(true);
         later.cueAt(end - 5);
-        assert later.cueAt(end + 5).lengthMillis() == cue.lengthMillis() : "one draw, the same rest";
+        assert later.cueAt(end + 5).lengthMillis() == cue.lengthMillis() : "one draw, the same pause";
 
-        // A rest ends as the night rest begins, and the wink may not play at night: the next rest, drawn once, follows on.
-        ShowSchedule resting = schedule(16, program(5000, Act.WINK));
-        long restEnds = resting.cueAt(0).lengthMillis();
-        assert resting.cueAt(restEnds - 10).isRest();
-        resting.setNightRest(true);
-        ShowSchedule.Cue next = resting.cueAt(restEnds + 5);
-        assert next.isRest() && next.intoMillis() == 5 : "the next rest starts as the last ends: " + next.intoMillis() + " ms into it";
+        // A pause ends as the night rest begins, and the wink may not play at night: the next pause, drawn once, follows on.
+        ShowSchedule pausing = schedule(16, program(5000, Act.WINK));
+        long pauseEnds = pausing.cueAt(0).lengthMillis();
+        assert pausing.cueAt(pauseEnds - 10).isPause();
+        pausing.setNightRest(true);
+        ShowSchedule.Cue next = pausing.cueAt(pauseEnds + 5);
+        assert next.isPause() && next.intoMillis() == 5 : "the next pause starts as the last ends: " + next.intoMillis() + " ms into it";
     }
 
     static void anActPlaysToItsEndWhenTheKindOfShowChanges() {
@@ -353,7 +353,7 @@ public final class ShowScheduleTest {
             ShowSchedule.Cue cue = schedule.cueAt(ms);
             assert cue.act() == Act.DANCE_PARTY && cue.lengthMillis() == length : "the dance plays to its end: " + ms;
         }
-        assert schedule.cueAt(started + length).isRest() : "and ends on time";
+        assert schedule.cueAt(started + length).isPause() : "and ends on time";
         assert new HashSet<>(acts(schedule, started + length, 5)).equals(EnumSet.of(Act.WINK)) : "then no dance party without music";
     }
 
@@ -368,7 +368,7 @@ public final class ShowScheduleTest {
         }
     }
 
-    static void sleepsAndPeeksInLongRests() {
+    static void sleepsAndPeeksInLongPauses() {
         ShowSchedule schedule = schedule(21, program(15_000));
         schedule.setNightRest(true);
         int peeks = 0;
@@ -377,12 +377,12 @@ public final class ShowScheduleTest {
             ShowSchedule.Cue cue = schedule.cueAt(ms);
             long peekAt = cue.lengthMillis() / 2;
             boolean peeking = cue.intoMillis() >= peekAt && cue.intoMillis() < peekAt + NightRest.PEEK_MS;
-            assert cue.lengthMillis() >= NightRest.PEEK_IN_RESTS_FROM_MS : "night rests are long";
+            assert cue.lengthMillis() >= NightRest.PEEK_IN_PAUSES_FROM_MS : "the pauses of the night rest are long";
             assert cue.phase() == (peeking ? Phase.DOZING : Phase.SLEEPING) : "asleep, peeking halfway: " + cue.intoMillis() + " of " + cue.lengthMillis();
             if (peeking && !wasPeeking) peeks++;
             wasPeeking = peeking;
         }
-        assert peeks >= 10 : "a peek in every rest: " + peeks;
+        assert peeks >= 10 : "a peek in every pause: " + peeks;
     }
 
     static void dozesAtTheEdgesOfAnActAtNight() {
@@ -442,7 +442,7 @@ public final class ShowScheduleTest {
         assertMorningHop(schedule, end + NightRest.DOZE_MS, end + NightRest.DOZE_MS);
     }
 
-    /** A change undone while an act plays on drops its doze and hop: after the act the house simply rests on. */
+    /** A change undone while an act plays on drops its doze and hop: after the act the pause is like any other. */
     static void dropsAChangeUndoneDuringAnAct() {
         // NightRest drops an earlier change's doze with it, which only holds while every act outlasts a doze and a hop.
         for (Act act : Act.values()) {
@@ -456,12 +456,12 @@ public final class ShowScheduleTest {
         schedule.cueAt(start + 1000);
         for (long ms = end; ms < end + NightRest.DOZE_MS + Hop.DURATION_MS + 500; ms += 10) {
             ShowSchedule.Cue cue = schedule.cueAt(ms);
-            assert cue.isRest() && cue.phase() == Phase.IDLE && cue.intoMorningHopMillis() < 0 : "no doze and no hop after the act: " + ms;
+            assert cue.isPause() && cue.phase() == Phase.IDLE && cue.intoMorningHopMillis() < 0 : "no doze and no hop after the act: " + ms;
         }
     }
 
     /**
-     * The night began in a rest, long before the act; a morning undone during the act leaves the house asleep after it,
+     * The night began in a pause, long before the act; a morning undone during the act leaves the house asleep after it,
      * that earlier doze long over.
      */
     static void keepsTheNightWhenAMorningIsUndoneDuringAnAct() {

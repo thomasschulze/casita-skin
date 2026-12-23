@@ -22,8 +22,8 @@ public final class WeatherOverlayTest {
         System.out.println("WeatherOverlayTest passed");
     }
 
-    /** An animator that only rests, in {@code weather}. */
-    static ShowAnimator resting(Weather weather, long seed) {
+    /** An animator that only pauses, in {@code weather}. */
+    static ShowAnimator pausing(Weather weather, long seed) {
         ShowAnimator animator = new ShowAnimator(new Random(seed));
         animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
         animator.setWeather(weather);
@@ -35,7 +35,7 @@ public final class WeatherOverlayTest {
         for (boolean night : new boolean[] {false, true}) {
             for (Weather weather : Weather.values()) {
                 if (weather == Weather.STORM) continue;
-                ShowAnimator plain = resting(Weather.UNKNOWN, 4), animator = resting(weather, 4);
+                ShowAnimator plain = pausing(Weather.UNKNOWN, 4), animator = pausing(weather, 4);
                 plain.setNightRest(night);
                 animator.setNightRest(night);
                 for (long ms = 0; ms < 90_000; ms += STEP_MS) {
@@ -48,7 +48,7 @@ public final class WeatherOverlayTest {
     }
 
     static void stormFlinchesWithTheLightning() {
-        ShowAnimator storm = resting(Weather.STORM, 5), plain = resting(Weather.UNKNOWN, 5);
+        ShowAnimator storm = pausing(Weather.STORM, 5), plain = pausing(Weather.UNKNOWN, 5);
         int flinches = 0;
         for (long ms = 0; ms < 60_000; ms += STEP_MS) {
             ShowFrame frame = storm.frameAt(ms);
@@ -70,7 +70,7 @@ public final class WeatherOverlayTest {
     }
 
     static void asleepItOnlyStirsAtTheLightning() {
-        ShowAnimator storm = resting(Weather.STORM, 2), plain = resting(Weather.UNKNOWN, 2);
+        ShowAnimator storm = pausing(Weather.STORM, 2), plain = pausing(Weather.UNKNOWN, 2);
         storm.setNightRest(true);
         plain.setNightRest(true);
         float mostStir = 0;

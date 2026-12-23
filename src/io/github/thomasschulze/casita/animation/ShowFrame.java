@@ -40,7 +40,7 @@ public final class ShowFrame {
         lightningStrike = b.lightningStrike;
     }
 
-    /** The act playing, or empty while the house rests between acts. */
+    /** The act playing, or empty in a pause. */
     public Optional<Act> act() { return Optional.ofNullable(act); }
     public Pose pose() { return pose; }
     /** Where the whole house sways to, -1 (left) to 1 (right), so it does not burn into the screen. */
@@ -87,7 +87,7 @@ public final class ShowFrame {
         private float lightningFlash;
         private int lightningStrike;
 
-        /** The act playing; null while the house rests. */
+        /** The act playing; null in a pause. */
         public Builder act(Act act) { this.act = act; return this; }
         public Builder pose(Pose pose) { this.pose = pose; return this; }
         /** Where the whole house sways to, -1 (left) to 1 (right). */

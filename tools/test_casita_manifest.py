@@ -107,11 +107,11 @@ class ManifestTests(unittest.TestCase):
         setting = self.settings[java_constant(SURROUNDINGS, 'MUSIC_ENTITY_KEY')]
         self.assertEqual((setting['type'], setting['default'], setting['group']), ('entity', '', SCREENSAVER_GROUP))
         self.assertEqual(setting['domains'], ['media_player'])
-        rest = re.search(r'a quarter as long \(at least (\d+) seconds on average\)', setting['description'])
-        self.assertIsNotNone(rest, 'the description names the rest while music plays')
+        pause = re.search(r'a quarter as long \(at least (\d+) seconds on average\)', setting['description'])
+        self.assertIsNotNone(pause, 'the description names the pause while music plays')
         schedule = (CODE / 'animation/ShowSchedule.java').read_text(encoding='utf-8')
-        self.assertIn('MUSIC_REST_DIVISOR = 4;', schedule)
-        self.assertEqual(int(rest.group(1)) * 1000, int(re.search(r'MIN_MUSIC_REST_MS = ([\d_]+);', schedule).group(1).replace('_', '')))
+        self.assertIn('MUSIC_PAUSE_DIVISOR = 4;', schedule)
+        self.assertEqual(int(pause.group(1)) * 1000, int(re.search(r'MIN_MUSIC_PAUSE_MS = ([\d_]+);', schedule).group(1).replace('_', '')))
 
     def test_soft_light_is_a_switch_that_starts_on(self):
         setting = self.settings[java_constant('skin/SkinSettings.java', 'SOFT_LIGHT_KEY')]

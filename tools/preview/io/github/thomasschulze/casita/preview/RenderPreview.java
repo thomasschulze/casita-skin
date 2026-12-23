@@ -58,13 +58,13 @@ public final class RenderPreview {
     private static final CasitaStyle FLAT_STYLE = STYLE.withSoftLight(false);
     private static final VoiceHouse VOICE = new VoiceHouse();
     private static final ShowScene SHOW = new ShowScene();
-    /** The screensaver's seed for the animation, its rests and the acts it plays, and how many acts the animation shows. */
+    /** The screensaver's seed for the animation, its pauses and the acts it plays, and how many acts the animation shows. */
     private static final long SHOW_SEED = 7;
     private static final long SHOW_STEP_MS = 20;
-    private static final long SHOW_REST_MS = 5000;
+    private static final long SHOW_PAUSE_MS = 5000;
     private static final int ANIMATION_ACTS = 6;
-    /** How much of each rest the animation keeps. */
-    private static final long ANIMATION_REST_MS = 600;
+    /** How much of each pause the animation keeps. */
+    private static final long ANIMATION_PAUSE_MS = 600;
 
     public static void main(String[] args) throws IOException {
         File previews = new File(args[0]);
@@ -97,10 +97,10 @@ public final class RenderPreview {
         return new ActStage(act, new Random(seed), SHOW_STEP_MS);
     }
 
-    /** Every 40 ms of the act on {@code stage} and the short rest after it, at {@code width} by {@code height}; returns the next index. */
+    /** Every 40 ms of the act on {@code stage} and the short pause after it, at {@code width} by {@code height}; returns the next index. */
     private static int writeActFrames(File dir, ActStage stage, int width, int height, int index) throws IOException {
         List<ShowFrame> frames = new ArrayList<>(stage.actFrames());
-        frames.addAll(stage.restAfter(ANIMATION_REST_MS));
+        frames.addAll(stage.pauseAfter(ANIMATION_PAUSE_MS));
         for (ShowFrame frame : onAnimationBeat(frames, stage.actStartMillis())) {
             ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
         }
@@ -155,7 +155,7 @@ public final class RenderPreview {
      */
     private static ShowFrame[] nightMoments() {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.of(Act.YAWN, Act.SHOOTING_STAR), SHOW_REST_MS));
+        animator.setProgram(new ShowProgram(EnumSet.of(Act.YAWN, Act.SHOOTING_STAR), SHOW_PAUSE_MS));
         animator.setNightRest(true);
         ShowFrame[] moments = new ShowFrame[8];
         Map<Act, Long> started = new EnumMap<>(Act.class);
@@ -211,7 +211,7 @@ public final class RenderPreview {
         writeActFrames(dir, stage, 320, 200, 0);
     }
 
-    /** Every 40 ms of {@code acts}, one after another with a short rest between them, at 480 by 300. */
+    /** Every 40 ms of {@code acts}, one after another with a short pause between them, at 480 by 300. */
     private static void writeNewActsFrames(File dir, Act... acts) throws IOException {
         int index = 0;
         for (Act act : acts) index = writeActFrames(dir, stage(act, 3), 480, 300, index);
@@ -222,7 +222,7 @@ public final class RenderPreview {
             Weather.PARTLY_CLOUDY, Weather.POURING, Weather.HAIL, Weather.SLEET, Weather.WINDY, Weather.CLEAR_NIGHT};
 
     /**
-     * A row for every weather, by day and at night: the house resting and, where the weather has one, the moment that
+     * A row for every weather, by day and at night: the house in a pause and, where the weather has one, the moment that
      * shows it best (a hop of joy in the happy act, a tear in the sad one, a flinch at a flash of lightning) or else the
      * house in the middle of a dance, first under the day's sky and then under the night's.
      */
@@ -232,8 +232,8 @@ public final class RenderPreview {
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < WEATHER_ROWS.length; row++) {
             Weather weather = WEATHER_ROWS[row];
-            ShowFrame[] moments = {restingIn(weather, SunPosition.TYPICAL_DAY, 6000, null), bestMomentOf(weather, SunPosition.TYPICAL_DAY),
-                    restingIn(weather, SunPosition.TYPICAL_NIGHT, 6000, null), bestMomentOf(weather, SunPosition.TYPICAL_NIGHT)};
+            ShowFrame[] moments = {pausingIn(weather, SunPosition.TYPICAL_DAY, 6000, null), bestMomentOf(weather, SunPosition.TYPICAL_DAY),
+                    pausingIn(weather, SunPosition.TYPICAL_NIGHT, 6000, null), bestMomentOf(weather, SunPosition.TYPICAL_NIGHT)};
             for (int column = 0; column < columns; column++) {
                 g.drawImage(show(width, height, moments[column]), column * width, row * height, null);
             }
@@ -243,7 +243,7 @@ public final class RenderPreview {
     }
 
     /**
-     * A row for every weather, as on the weather sheet, the house resting, through the hours the day and night columns
+     * A row for every weather, as on the weather sheet, the house in a pause, through the hours the day and night columns
      * leave out and on a portrait screen: at sunset (1 degree, setting) and at dusk (-5 degrees) at 240 by 150, then by
      * day, at sunset and at night at 150 by 240, each in the left part of its 240 px column.
      */
@@ -254,7 +254,7 @@ public final class RenderPreview {
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < WEATHER_ROWS.length; row++) {
             for (int column = 0; column < screens.length; column++) {
-                ShowFrame frame = restingIn(WEATHER_ROWS[row], suns[column], 6000, null);
+                ShowFrame frame = pausingIn(WEATHER_ROWS[row], suns[column], 6000, null);
                 g.drawImage(show(screens[column][0], screens[column][1], frame), column * 240, row * 240, null);
             }
         }
@@ -321,7 +321,7 @@ public final class RenderPreview {
             SunPosition.setting(-4), SunPosition.setting(-14)};
 
     /**
-     * A column for each of {@link #SUN_STATES}, the house resting: rows a clear landscape screen at 240 by 150, a clear
+     * A column for each of {@link #SUN_STATES}, the house in a pause: rows a clear landscape screen at 240 by 150, a clear
      * portrait one at 150 by 240 (left part of each 240 px column), and a partly cloudy landscape one.
      */
     private static void writeSunSheet(File file) throws IOException {
@@ -352,7 +352,7 @@ public final class RenderPreview {
 
     /**
      * A whole day in {@link #SUN_DAY_MS}, every 40 ms, from midnight through sunrise, noon and sunset back to midnight:
-     * the house resting while the sun climbs and sinks as the sine of its elevation follows the time of day.
+     * the house in a pause while the sun climbs and sinks as the sine of its elevation follows the time of day.
      */
     private static void writeSunDayFrames(File dir) throws IOException {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
@@ -362,8 +362,8 @@ public final class RenderPreview {
         for (long ms = 0; ms < SUN_DAY_MS; ms += 40) {
             double hourAngle = 2 * Math.PI * ms / SUN_DAY_MS - Math.PI;
             float elevation = (float) Math.toDegrees(Math.asin((high + low) / 2 + (high - low) / 2 * Math.cos(hourAngle)));
-            ShowFrame rest = animator.frameAt(ms);
-            ShowFrame frame = new ShowFrame.Builder().pose(rest.pose()).sway(rest.sway()).seconds(rest.seconds()).skyBodyMotion(rest.skyBodyMotion())
+            ShowFrame pause = animator.frameAt(ms);
+            ShowFrame frame = new ShowFrame.Builder().pose(pause.pose()).sway(pause.sway()).seconds(pause.seconds()).skyBodyMotion(pause.skyBodyMotion())
                     .sun(SunPosition.of(elevation, hourAngle < 0)).build();
             ImageIO.write(show(320, 200, frame), "png", new File(dir, String.format("f%04d.png", index++)));
         }
@@ -374,7 +374,7 @@ public final class RenderPreview {
         switch (weather) {
             case SUNNY: case SNOW: return momentOf(Act.HAPPY, weather, sun, frame -> frame.pose().offsetY() < -0.1f);
             case RAIN: case POURING: case SLEET: case HAIL: return momentOf(Act.SAD, weather, sun, frame -> frame.pose().tear().cycle() > 0.45f);
-            case STORM: return restingIn(weather, sun, 6000, LIGHTNING);
+            case STORM: return pausingIn(weather, sun, 6000, LIGHTNING);
             default: return stage(Act.DANCE, weather, sun).frameInto(2600);
         }
     }
@@ -398,8 +398,8 @@ public final class RenderPreview {
                 .orElseThrow(() -> new IllegalStateException("No such moment of " + act + " in " + weather));
     }
 
-    /** The house resting in {@code weather} under {@code sun} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
-    private static ShowFrame restingIn(Weather weather, SunPosition sun, long fromMs, Predicate<ShowFrame> moment) {
+    /** The house in a pause in {@code weather} under {@code sun} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
+    private static ShowFrame pausingIn(Weather weather, SunPosition sun, long fromMs, Predicate<ShowFrame> moment) {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
         animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
         animator.setWeather(weather);
@@ -414,21 +414,21 @@ public final class RenderPreview {
         throw new IllegalStateException("No such moment in " + weather);
     }
 
-    /** Every 40 ms of several acts in a row, the rests between them cut to a moment, at the kiosk's own pace. */
+    /** Every 40 ms of several acts in a row, the pauses between them cut to a moment, at the kiosk's own pace. */
     private static void writeScreensaverFrames(File dir) throws IOException {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.allOf(Act.class), SHOW_REST_MS));
+        animator.setProgram(new ShowProgram(EnumSet.allOf(Act.class), SHOW_PAUSE_MS));
         int index = 0, acts = 0;
-        long restingSince = 0;
+        long pausingSince = 0;
         boolean playing = false;
         for (long ms = 0; acts < ANIMATION_ACTS || playing; ms += SHOW_STEP_MS) {
             ShowFrame frame = animator.frameAt(ms);
             boolean now = frame.act().isPresent();
             if (now && !playing) acts++;
-            if (!now && playing) restingSince = ms;
+            if (!now && playing) pausingSince = ms;
             playing = now;
-            boolean shortRest = !now && ms - restingSince < ANIMATION_REST_MS && acts > 0;
-            if ((now || shortRest) && onAnimationBeat(ms)) {
+            boolean shortPause = !now && ms - pausingSince < ANIMATION_PAUSE_MS && acts > 0;
+            if ((now || shortPause) && onAnimationBeat(ms)) {
                 ImageIO.write(show(320, 200, frame), "png", new File(dir, String.format("f%04d.png", index++)));
             }
         }

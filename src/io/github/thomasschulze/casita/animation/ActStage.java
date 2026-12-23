@@ -15,10 +15,10 @@ import java.util.Random;
  * the caller sets others through {@link #animator()} before asking for the act. Not thread safe.
  */
 public final class ActStage {
-    /** The program's rest: short, so the act comes soon. */
-    private static final long REST_MS = 5_000;
+    /** The program's pause: short, so the act comes soon. */
+    private static final long PAUSE_MS = 5_000;
     /**
-     * How long the stage waits for its act before it gives up: longer than two of the longest rests, those of the night
+     * How long the stage waits for its act before it gives up: longer than two of the longest pauses, those of the night
      * rest. An act that cannot play, such as one that needs the night sky under the day's, fails rather than hangs.
      */
     static final long GIVE_UP_AFTER_MS = 3 * 60_000;
@@ -29,9 +29,9 @@ public final class ActStage {
     private List<ShowFrame> actFrames;
     private long actStartMillis;
     /** The first frame after the act, which ending the act's frames took, and when it plays. */
-    private ShowFrame firstRestFrame;
-    private long firstRestMillis;
-    private boolean rested;
+    private ShowFrame firstPauseFrame;
+    private long firstPauseMillis;
+    private boolean pauseTaken;
 
     /**
      * @param act the act to play
@@ -44,7 +44,7 @@ public final class ActStage {
         this.act = act;
         this.stepMillis = stepMillis;
         animator = new ShowAnimator(random);
-        animator.setProgram(new ShowProgram(EnumSet.of(act), REST_MS));
+        animator.setProgram(new ShowProgram(EnumSet.of(act), PAUSE_MS));
         animator.setMusicPlaying(act.musicRole().needsMusic());
         animator.setWeather(firstSuiting(act));
     }
@@ -79,8 +79,8 @@ public final class ActStage {
             frames.add(frame);
             ms += stepMillis;
         }
-        firstRestFrame = frame;
-        firstRestMillis = ms;
+        firstPauseFrame = frame;
+        firstPauseMillis = ms;
         actFrames = Collections.unmodifiableList(frames);
         return actFrames;
     }
@@ -102,21 +102,21 @@ public final class ActStage {
     }
 
     /**
-     * The rest after the act, one step apart, until {@code millis} past the act's length from its first frame. The
-     * music stops as the act ends, so the house settles: for an act that needs music the rest's first frame, found
+     * The pause after the act, one step apart, until {@code millis} past the act's length from its first frame. The
+     * music stops as the act ends, so the house settles: for an act that needs music the pause's first frame, found
      * with the music still on, is drawn again without it. Ask once.
      */
-    public List<ShowFrame> restAfter(long millis) {
+    public List<ShowFrame> pauseAfter(long millis) {
         actFrames();
-        if (rested) throw new IllegalStateException("the rest after the act has been asked for already");
-        rested = true;
+        if (pauseTaken) throw new IllegalStateException("the pause after the act has been asked for already");
+        pauseTaken = true;
         animator.setMusicPlaying(false);
         long end = actStartMillis + act.durationMillis() + millis;
         List<ShowFrame> frames = new ArrayList<>();
-        if (firstRestMillis < end) {
-            frames.add(act.musicRole().needsMusic() ? animator.frameAt(firstRestMillis) : firstRestFrame);
+        if (firstPauseMillis < end) {
+            frames.add(act.musicRole().needsMusic() ? animator.frameAt(firstPauseMillis) : firstPauseFrame);
         }
-        for (long ms = firstRestMillis + stepMillis; ms < end; ms += stepMillis) frames.add(animator.frameAt(ms));
+        for (long ms = firstPauseMillis + stepMillis; ms < end; ms += stepMillis) frames.add(animator.frameAt(ms));
         return Collections.unmodifiableList(frames);
     }
 }
