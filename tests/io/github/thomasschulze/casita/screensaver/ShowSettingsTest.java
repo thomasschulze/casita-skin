@@ -27,10 +27,10 @@ public final class ShowSettingsTest {
 
     static void defaultsPlayEveryActEvery15Seconds() {
         assert ShowSettings.DEFAULT.program().acts().equals(EnumSet.allOf(Act.class));
-        assert ShowSettings.DEFAULT.program().restMillis() == 15_000;
+        assert ShowSettings.DEFAULT.program().pauseMillis() == 15_000;
         assert ShowSettings.DEFAULT.program().acts().equals(ShowProgram.DEFAULT.acts())
-                && ShowSettings.DEFAULT.program().restMillis() == ShowProgram.DEFAULT.restMillis() : "the settings' default is the animator's";
-        assert ShowSettings.DEFAULT_PAUSE_SECONDS * 1000L == ShowProgram.DEFAULT.restMillis();
+                && ShowSettings.DEFAULT.program().pauseMillis() == ShowProgram.DEFAULT.pauseMillis() : "the settings' default is the animator's";
+        assert ShowSettings.DEFAULT_PAUSE_SECONDS * 1000L == ShowProgram.DEFAULT.pauseMillis();
         java.util.Set<String> keys = new java.util.HashSet<>();
         for (Act act : Act.values()) assert act.settingsKey().matches("act[A-Z][A-Za-z]+") && keys.add(act.settingsKey()) : act;
     }
@@ -45,12 +45,12 @@ public final class ShowSettingsTest {
     }
 
     static void holdsThePauseToItsRange() {
-        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, 40.0)).program().restMillis() == 40_000;
-        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, 2)).program().restMillis() == ShowSettings.MIN_PAUSE_SECONDS * 1000L;
-        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, 999)).program().restMillis() == ShowSettings.MAX_PAUSE_SECONDS * 1000L;
-        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, Double.NaN)).program().restMillis() == 15_000;
-        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, "30")).program().restMillis() == 15_000;
-        assert ShowSettings.from(Collections.<String, Object>emptyMap()).program().restMillis() == 15_000;
+        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, 40.0)).program().pauseMillis() == 40_000;
+        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, 2)).program().pauseMillis() == ShowSettings.MIN_PAUSE_SECONDS * 1000L;
+        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, 999)).program().pauseMillis() == ShowSettings.MAX_PAUSE_SECONDS * 1000L;
+        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, Double.NaN)).program().pauseMillis() == 15_000;
+        assert ShowSettings.from(map(ShowSettings.PAUSE_KEY, "30")).program().pauseMillis() == 15_000;
+        assert ShowSettings.from(Collections.<String, Object>emptyMap()).program().pauseMillis() == 15_000;
         assert ShowSettings.from(null) == ShowSettings.DEFAULT : "no map, the defaults";
     }
 

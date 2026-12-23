@@ -67,7 +67,7 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   KS refuses to install a plugin whose texts are too long: the top-level `description` is at most 1000 characters,
   each setting's `description` at most 400. `tools/test_casita_manifest.py` checks them.
 - **Terms come from `GLOSSARY.md`.** Read it before naming a class, a setting or a behaviour, or writing a text, and
-  avoid the words it lists under _Avoid_. Older code still says "rest" for a pause.
+  avoid the words it lists under _Avoid_.
 - **Docs describe behaviour in numbers.** The spec pages and the manifest state durations, defaults and the list of
   weathers. Update them with every behaviour change, and with them its row in `docs/animation.md`, its entry in
   `GLOSSARY.md`, the class's row in the Structure table of `docs/development.md` and every ADR that states it. Then

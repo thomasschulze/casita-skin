@@ -26,7 +26,7 @@ python3 tools/lint.py
 `tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states, one of the voice
 skin's light through the day (`dist/preview/voice-light.png`) and an animation of a whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and the icon `assets/icon.png`. For
 the screensaver it adds a contact sheet of all acts with a last row for night rest (`dist/preview/screensaver-acts.png`),
-a still of the screensaver (`dist/preview/screensaver.png`), one of all weathers, the house resting and at the weather's best
+a still of the screensaver (`dist/preview/screensaver.png`), one of all weathers, the house in a pause and at the weather's best
 moment: a hop of the happy act, the tear of the sad one, a flinch at lightning or else a dance (`dist/preview/screensaver-weather.png`), one of all weathers at sunset, at dusk and on a portrait screen
 (`dist/preview/screensaver-weather-hours.png`), one of the sun and moon in motion in
 landscape and portrait (`dist/preview/screensaver-sky.png`), one of the moon's phases from the north, from the south, in

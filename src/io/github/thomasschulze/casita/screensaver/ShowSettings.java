@@ -10,7 +10,7 @@ import java.util.Set;
 
 /** The screensaver's settings, as the manifest declares them in the group Screensaver. Immutable. */
 public final class ShowSettings {
-    /** The manifest key of the rest between two acts, in seconds. */
+    /** The manifest key of the pause between two acts, in seconds. */
     public static final String PAUSE_KEY = "saverPause";
     public static final int DEFAULT_PAUSE_SECONDS = 15;
     public static final int MIN_PAUSE_SECONDS = 5;
@@ -59,7 +59,7 @@ public final class ShowSettings {
                 Boolean.TRUE.equals(settings.get(SOUTHERN_HEMISPHERE_KEY)));
     }
 
-    /** What the screensaver may play: the acts that are on and the rest between them. */
+    /** What the screensaver may play: the acts that are on and the pause between them. */
     public ShowProgram program() { return program; }
 
     /** The hours of the night rest, when the house mostly sleeps: {@link NightHours#NONE} with the night rest off. */

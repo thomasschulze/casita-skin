@@ -2,20 +2,20 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * The house's night rest between frames: whether it is on, since when, and what that makes the house do. Resting, it
- * sleeps and peeks around half way through a long rest; during the night rest an act starts with the house dozing
+ * The house's night rest between frames: whether it is on, since when, and what that makes the house do. In a
+ * pause it sleeps and peeks around half way through a long one; during the night rest an act starts with the house dozing
  * awake and ends with it dozing off over its last moments. After the night rest begins or ends the house dozes for a
  * moment, and in the morning it then wakes with a hop. That doze, and the hop after it, count from the change's doze
- * start: the change itself when the house rests, the end of the act when one plays on. A change undone while that act
- * plays brings neither doze nor hop. {@link #restPhase} and {@link #intoMorningHopMillis} are asked only from the doze
- * start on, as rests begin there; by then an earlier change's doze and hop are over, as even the shortest act outlasts
+ * start: the change itself in a pause, the end of the act when one plays on. A change undone while that act
+ * plays brings neither doze nor hop. {@link #pausePhase} and {@link #intoMorningHopMillis} are asked only from the doze
+ * start on, as pauses begin there; by then an earlier change's doze and hop are over, as even the shortest act outlasts
  * them. Only {@link ShowSchedule} keeps one. Ask it in time order. Not thread safe.
  */
 final class NightRest {
     /** How long the house dozes between sleeping and being awake: falling asleep, waking for an act or in the morning. */
     static final long DOZE_MS = 1200;
-    /** A rest at least this long has the house peek around half way through it, for {@link #PEEK_MS}. */
-    static final long PEEK_IN_RESTS_FROM_MS = 30_000;
+    /** A pause at least this long has the house peek around half way through it, for {@link #PEEK_MS}. */
+    static final long PEEK_IN_PAUSES_FROM_MS = 30_000;
     static final long PEEK_MS = 4000;
 
     private boolean on;
@@ -44,14 +44,14 @@ final class NightRest {
     }
 
     /**
-     * What the house does {@code intoRestMillis} into a rest of {@code restMillis}: awake without the night rest,
-     * asleep with it, peeking around half way through a long rest, and dozing right after a change.
+     * What the house does {@code intoPauseMillis} into a pause of {@code pauseMillis}: awake without the night rest,
+     * asleep with it, peeking around half way through a long pause, and dozing right after a change.
      */
-    Phase restPhase(long nowMillis, long intoRestMillis, long restMillis) {
+    Phase pausePhase(long nowMillis, long intoPauseMillis, long pauseMillis) {
         if (sinceDozeFrom(nowMillis) < DOZE_MS) return Phase.DOZING;
         if (!on) return Phase.IDLE;
-        long peekAt = restMillis / 2;
-        boolean peeking = restMillis >= PEEK_IN_RESTS_FROM_MS && intoRestMillis >= peekAt && intoRestMillis < peekAt + PEEK_MS;
+        long peekAt = pauseMillis / 2;
+        boolean peeking = pauseMillis >= PEEK_IN_PAUSES_FROM_MS && intoPauseMillis >= peekAt && intoPauseMillis < peekAt + PEEK_MS;
         return peeking ? Phase.DOZING : Phase.SLEEPING;
     }
 

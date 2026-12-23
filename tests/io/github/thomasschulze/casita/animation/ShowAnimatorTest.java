@@ -78,7 +78,7 @@ public final class ShowAnimatorTest {
         ShowFrame soon = animator.frameAt(at + 500);
         assert soon.sun().elevation() > dawn.elevation() && soon.sun().elevation() < noon.elevation() : "the sun on its way: " + soon.sun();
         ShowFrame later = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1000);
-        assert !later.act().isPresent() && later.seconds() == 0 : "after a long gap the show and its clock start over with a rest";
+        assert !later.act().isPresent() && later.seconds() == 0 : "after a long gap the show and its clock start over with a pause";
         assert later.sun().equals(noon) && later.daylight() == Daylight.DAY : "the sun stands where it should: " + later.sun();
         ShowFrame next = animator.frameAt(at + ShowSchedule.RESTART_AFTER_MS + 1016);
         assert Math.abs(next.seconds() - 0.016f) < 1e-4f : "then the clock runs on";
@@ -174,9 +174,9 @@ public final class ShowAnimatorTest {
             Weather weather = frames.get(0).weather();
             assert weather == (act == Act.HAPPY ? Weather.SUNNY : act == Act.SAD ? Weather.RAIN : Weather.UNKNOWN)
                     : act + " in the first weather it suits: " + weather;
-            List<ShowFrame> rest = stage.restAfter(1000);
-            assert !rest.isEmpty() : act + " then a rest";
-            for (ShowFrame frame : rest) assert !frame.act().isPresent() : act + " the rest is a rest: " + frame.act();
+            List<ShowFrame> pause = stage.pauseAfter(1000);
+            assert !pause.isEmpty() : act + " then a pause";
+            for (ShowFrame frame : pause) assert !frame.act().isPresent() : act + " no act in the pause: " + frame.act();
         }
         ActStage byDay = new ActStage(Act.SHOOTING_STAR, new Random(2), 16);
         byDay.animator().setSun(SunPosition.TYPICAL_DAY);
@@ -189,11 +189,11 @@ public final class ShowAnimatorTest {
         assert failed : "an act that cannot play fails rather than hangs";
     }
 
-    /** Plays one act on its own and returns its frames and one second of rest after it, the music stopped (see {@link ActStage}). */
+    /** Plays one act on its own and returns its frames and one second of the pause after it, the music stopped (see {@link ActStage}). */
     static List<ShowFrame> play(Act act) {
         ActStage stage = new ActStage(act, new Random(6), 16);
         List<ShowFrame> frames = new ArrayList<>(stage.actFrames());
-        frames.addAll(stage.restAfter(1000));
+        frames.addAll(stage.pauseAfter(1000));
         return frames;
     }
 
@@ -1073,7 +1073,7 @@ public final class ShowAnimatorTest {
         music.setProgram(program);
         silence.setProgram(program);
         for (long ms = 0; ms < 5 * 60_000L; ms += 16) {
-            // The music starts and stops now and then, which restarts no rest here.
+            // The music starts and stops now and then, which restarts no pause here.
             music.setMusicPlaying(ms / 7000 % 2 == 0);
             ShowFrame a = music.frameAt(ms), b = silence.frameAt(ms);
             assert a.pose().tilt() == b.pose().tilt() && a.pose().offsetY() == b.pose().offsetY() : "no bopping without a dance: " + ms;
@@ -1116,7 +1116,7 @@ public final class ShowAnimatorTest {
         animator.setProgram(new ShowProgram(EnumSet.of(Act.DANCE, Act.DANCE_PARTY), 5000));
         animator.setMusicPlaying(true);
         ShowFrame previous = animator.frameAt(0);
-        float steepest = 0, restTilt = 0;
+        float steepest = 0, pauseTilt = 0;
         int edges = 0;
         for (long ms = 16; ms < 3 * 60_000L; ms += 16) {
             ShowFrame frame = animator.frameAt(ms);
@@ -1125,12 +1125,12 @@ public final class ShowAnimatorTest {
             if (edge || !frame.act().isPresent() && !previous.act().isPresent()) {
                 steepest = Math.max(steepest, Math.abs(frame.pose().tilt() - previous.pose().tilt()));
             }
-            if (!frame.act().isPresent() && ms > 2000) restTilt = Math.max(restTilt, Math.abs(frame.pose().tilt()));
+            if (!frame.act().isPresent() && ms > 2000) pauseTilt = Math.max(pauseTilt, Math.abs(frame.pose().tilt()));
             previous = frame;
         }
         assert edges > 10 : "acts come and go: " + edges;
-        assert steepest < 2 : "no jump between rest and act: " + steepest;
-        assert restTilt > 2.5f : "bops while it rests: " + restTilt;
+        assert steepest < 2 : "no jump between pause and act: " + steepest;
+        assert pauseTilt > 2.5f : "bops in the pauses: " + pauseTilt;
     }
 
     static void ponderStrainsUntilTheBulbLights() {

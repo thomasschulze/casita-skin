@@ -8,7 +8,7 @@ argument-hint: "<Name> – <what the house does>"
 
 Request: $ARGUMENTS
 
-An act is a short performance the screensaver plays between rests. It is stateless: every frame follows from how many
+An act is a short performance the screensaver plays between pauses. It is stateless: every frame follows from how many
 milliseconds into the act it is. Work through the steps in order; each names the file and the existing example to copy.
 
 ## 1. Settle the design
