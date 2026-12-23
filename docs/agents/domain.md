@@ -9,7 +9,8 @@ This repo has a single context:
 - **`GLOSSARY.md`** at the repo root: the show (act, pause, night rest…) and what is drawn (prop, pixel sprite…).
 - **`docs/adr/`**: read every ADR whose title touches the area you're about to work in.
 
-`CLAUDE.md` says how both are written and kept up to date. `docs/research/open-work.md` lists what is still open.
+`CLAUDE.md` says how both are written and kept up to date. What is still open is in the GitHub issues
+alone (`docs/agents/issue-tracker.md`).
 
 ## Use the glossary's vocabulary
 
