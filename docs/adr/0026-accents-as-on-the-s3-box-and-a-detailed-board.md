@@ -79,7 +79,7 @@ the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
 - `BoardTakeOffTest` holds the stretch, `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` that the roof rises
   at most 0.03 house widths past the room, in the board tricks alone and only while the house stretches, and
   `theTakeOffIsNotCutOffOnAnyScreen` that so high a roof still lies on every usual screen.
-- The user has tested it on a device, but for the stretch at the take-off.
+- The user has tested it on a device.
 
 ## Considered options
 
