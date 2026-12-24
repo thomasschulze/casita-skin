@@ -6,7 +6,7 @@ import io.github.thomasschulze.casita.animation.TimeOfYear;
 
 /** The open sky's tone in each season: it can be told from the others', and is as rich, and at night as dim, as the sky without one. */
 public final class SeasonToneTest {
-    private static final TimeOfYear[] SEASONS = {WindTest.SPRING, WindTest.SUMMER, WindTest.AUTUMN, WindTest.WINTER};
+    private static final TimeOfYear[] SEASONS = WindTest.SEASONS;
 
     public static void main(String[] args) {
         eachSeasonHasATone();
@@ -56,11 +56,11 @@ public final class SeasonToneTest {
             for (boolean stormy : new boolean[] {false, true}) {
                 int last = 1000;
                 for (float skyLight : new float[] {1, 0.7f, 0.35f, 0.2f}) {
-                    int apart = apart(SkyGradient.at(SunPosition.TYPICAL_DAY, skyLight, stormy, year), SkyGradient.at(SunPosition.TYPICAL_DAY, skyLight, stormy));
+                    int apart = apart(SkyGradient.at(SunPosition.TYPICAL_DAY, skyLight, stormy, year), SkyGradient.at(SunPosition.TYPICAL_DAY, skyLight, stormy, TimeOfYear.NONE));
                     assert apart < last : "less of it the less sky shows: " + apart + " at " + skyLight;
                     last = apart;
                 }
-                assert step(SkyGradient.at(SunPosition.TYPICAL_DAY, 0, stormy, year), SkyGradient.at(SunPosition.TYPICAL_DAY, 0, stormy)) == 0 : "none under a closed sky";
+                assert step(SkyGradient.at(SunPosition.TYPICAL_DAY, 0, stormy, year), SkyGradient.at(SunPosition.TYPICAL_DAY, 0, stormy, TimeOfYear.NONE)) == 0 : "none under a closed sky";
             }
         }
     }
@@ -85,31 +85,11 @@ public final class SeasonToneTest {
     }
 
     static void theNightStaysDimAndBlue() {
-        for (TimeOfYear year : SEASONS) {
-            SkyGradient night = sky(SunPosition.TYPICAL_NIGHT, year);
-            float sum = 0;
-            for (int i = 0; i <= 100; i++) {
-                int argb = night.colorAt(i / 100f);
-                sum += Colors.luminance(argb);
-                assert SkyGradientTest.blue(argb) > SkyGradientTest.red(argb) + 8 && SkyGradientTest.blue(argb) > SkyGradientTest.green(argb) + 8 : "a blue night: " + Integer.toHexString(argb) + " " + i + " % down in " + year;
-            }
-            assert sum / 101 <= 0.12f : "dim enough to sleep by: " + sum / 101 + " in " + year;
-            assert Colors.luminance(night.bottom()) <= 0.22f : "its horizon too: " + Colors.luminance(night.bottom()) + " in " + year;
-        }
+        for (TimeOfYear year : SEASONS) SkyGradientTest.assertDimAndBlue(sky(SunPosition.TYPICAL_NIGHT, year), "in " + year);
     }
 
     static void theGlowStaysRichAndNeverMuddy() {
-        for (TimeOfYear year : SEASONS) {
-            for (float e = -30; e <= 60; e += 0.5f) {
-                for (SunPosition sun : new SunPosition[] {SunPosition.rising(e), SunPosition.setting(e)}) {
-                    SkyGradient sky = sky(sun, year);
-                    for (float share = 0; share <= 1; share += 0.02f) {
-                        int argb = sky.colorAt(share);
-                        assert SkyGradientTest.saturation(argb) >= 0.12f || Colors.luminance(argb) > 0.7f : "muddy at " + sun + ", " + share + " down: " + Integer.toHexString(argb) + " in " + year;
-                    }
-                }
-            }
-        }
+        for (TimeOfYear year : SEASONS) SkyGradientTest.assertNeverMuddy(year, 0.7f);
     }
 
     /** Half way through a passing the sky stands between its two seasons, not back at the sky without one. */

@@ -11,6 +11,8 @@ public final class WindTest {
     private static final int COLOR = 0xFFABCDEF;
     /** Days on which each season is there in full, one in the middle of a passing, and no date at all. */
     static final TimeOfYear SPRING = TimeOfYear.at(114), SUMMER = TimeOfYear.at(199), AUTUMN = TimeOfYear.at(299), WINTER = TimeOfYear.at(19), EARLY_AUTUMN = TimeOfYear.at(263);
+    /** By season. */
+    static final TimeOfYear[] SEASONS = {SPRING, SUMMER, AUTUMN, WINTER};
     static final TimeOfYear[] YEAR = {SPRING, SUMMER, AUTUMN, WINTER, EARLY_AUTUMN, TimeOfYear.NONE};
 
     public static void main(String[] args) {
@@ -100,10 +102,9 @@ public final class WindTest {
     /** Petals and young leaves in spring, green leaves and dandelion seeds in summer, colored leaves in autumn, dry ones in winter. */
     static void eachSeasonLetsItsOwnFly() {
         int[] petals = new int[4], seeds = new int[4], maples = new int[4], dry = new int[4];
-        TimeOfYear[] seasons = {SPRING, SUMMER, AUTUMN, WINTER};
         for (int s = 0; s < 4; s++) {
             for (int n = 0; n < 1000; n++) {
-                SeasonLeaf leaf = SeasonLeaf.of(seasons[s], n);
+                SeasonLeaf leaf = SeasonLeaf.of(SEASONS[s], n);
                 if (leaf.outline == SeasonLeaf.PETAL) petals[s]++;
                 if (leaf.outline == SeasonLeaf.SEED) seeds[s]++;
                 if (leaf.outline == SeasonLeaf.MAPLE) maples[s]++;
@@ -111,7 +112,7 @@ public final class WindTest {
                 if (leaf.outline == SeasonLeaf.LEAF) {
                     float hue = SkyGradientTest.hue(leaf.lit);
                     assert s != Season.WINTER.ordinal() : "no leaf of summer in winter";
-                    assert s == Season.AUTUMN.ordinal() ? hue < 45 : hue > 70 && hue < 140 : "green until autumn, then gold and rust: " + Integer.toHexString(leaf.lit) + " in " + seasons[s];
+                    assert s == Season.AUTUMN.ordinal() ? hue < 45 : hue > 70 && hue < 140 : "green until autumn, then gold and rust: " + Integer.toHexString(leaf.lit) + " in " + SEASONS[s];
                 }
             }
         }
@@ -123,10 +124,9 @@ public final class WindTest {
 
     static void moreFlyInAutumnAndFewInWinter() {
         int[] flying = new int[4];
-        TimeOfYear[] seasons = {SPRING, SUMMER, AUTUMN, WINTER};
         int moments = 200;
         for (int s = 0; s < 4; s++) {
-            for (int i = 0; i < moments; i++) for (Layer layer : Layer.values()) flying[s] += leaves(layer, 3.7f * i, 1280, 800, 0xFFFFFFFF, seasons[s]).of("shaded").size();
+            for (int i = 0; i < moments; i++) for (Layer layer : Layer.values()) flying[s] += leaves(layer, 3.7f * i, 1280, 800, 0xFFFFFFFF, SEASONS[s]).of("shaded").size();
         }
         assert flying[0] == 9 * moments && flying[1] == 9 * moments && flying[2] == 13 * moments : "nine, in autumn thirteen: " + Arrays.toString(flying);
         assert flying[3] > 2 * moments && flying[3] < 4 * moments : "about three in winter: " + flying[3];
@@ -148,7 +148,7 @@ public final class WindTest {
         for (TimeOfYear year : YEAR) {
             Leaves leaves = new Leaves();
             for (Layer layer : Layer.values()) {
-                Marks.assertNothingJumps("leaves " + layer + " in " + year, (painter, s) -> leaves.draw(painter, Screen.of(1280, 800), s, layer, 0xFFFFFFFF, year), 300, 20, 6, 1280, 800);
+                Marks.assertNothingJumps("leaves " + layer + " in " + year, (painter, s) -> leaves.draw(painter, Screen.of(1280, 800), s, layer, 0xFFFFFFFF, year), 100, 40, 6, 1280, 800);
             }
         }
     }
@@ -156,10 +156,6 @@ public final class WindTest {
     static void nothingJumps() {
         WindRibbons ribbons = new WindRibbons();
         Marks.assertNothingJumps("wind", (painter, s) -> ribbons.draw(painter, Screen.of(1280, 800), s, COLOR), 100, 30, 24, 1280, 800);
-        for (Layer layer : Layer.values()) {
-            Leaves leaves = new Leaves();
-            Marks.assertNothingJumps("leaves " + layer, (painter, s) -> leaves.draw(painter, Screen.of(1280, 800), s, layer, 0xFFFFFFFF, TimeOfYear.NONE), 100, 40, 6, 1280, 800);
-        }
     }
 
     static void itStaysCheap() {

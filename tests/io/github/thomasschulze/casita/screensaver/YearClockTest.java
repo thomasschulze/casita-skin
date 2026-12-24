@@ -38,7 +38,7 @@ public final class YearClockTest {
         Season[] south = {Season.AUTUMN, Season.WINTER, Season.SPRING, Season.SUMMER, Season.SUMMER, Season.SUMMER};
         for (int i = 0; i < dates.length; i++) {
             startAt(dates[i]);
-            assert clock.north().share(north[i]) > 0.999f && clock.south().share(south[i]) > 0.999f : dates[i] + ": " + clock.north() + ", in the south " + clock.south();
+            assert clock.timeOfYear(false).share(north[i]) > 0.999f && clock.timeOfYear(true).share(south[i]) > 0.999f : dates[i] + ": " + clock.timeOfYear(false) + ", in the south " + clock.timeOfYear(true);
         }
     }
 
@@ -46,32 +46,32 @@ public final class YearClockTest {
     static void countsTheLocalDay() {
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Berlin"));
         startAt("2026-03-14T23:00:00Z");
-        TimeOfYear midnight = clock.north();
+        TimeOfYear midnight = clock.timeOfYear(false);
         assert midnight.equals(TimeOfYear.at(73)) : "midnight on 15 March in Berlin: " + midnight;
         startAt("2026-03-15T11:00:00Z");
-        assert clock.north().equals(TimeOfYear.at(73.5)) && clock.south().equals(TimeOfYear.atInSouth(73.5)) : "and noon";
+        assert clock.timeOfYear(false).equals(TimeOfYear.at(73.5)) && clock.timeOfYear(true).equals(TimeOfYear.atInSouth(73.5)) : "and noon";
         startAt("2028-12-31T22:59:59Z");
-        assert clock.north().share(Season.WINTER) == 1 : "the 366th day of a leap year";
+        assert clock.timeOfYear(false).share(Season.WINTER) == 1 : "the 366th day of a leap year";
     }
 
     /** One object while the reading holds, so no frame makes any and the sky's colors are kept. */
     static void readsTheDateAtMostOnceAnHour() {
         startAt("2026-03-10T12:00:00Z");
-        TimeOfYear north = clock.north(), south = clock.south();
+        TimeOfYear north = clock.timeOfYear(false), south = clock.timeOfYear(true);
         now += HOUR - 1;
-        assert clock.north() == north && clock.south() == south : "kept for an hour";
+        assert clock.timeOfYear(false) == north && clock.timeOfYear(true) == south : "kept for an hour";
         now += 1;
-        TimeOfYear next = clock.north();
+        TimeOfYear next = clock.timeOfYear(false);
         assert next != north && next.share(Season.SPRING) > north.share(Season.SPRING) : "then a little more spring: " + next;
     }
 
     /** Five years hour by hour, 2028 with its leap day among them: no share moves by more than a quarter of a percentage point. */
     static void nothingJumpsOverYearsMidnightsAndLeapDays() {
         startAt("2025-12-30T00:00:00Z");
-        TimeOfYear north = clock.north(), south = clock.south();
+        TimeOfYear north = clock.timeOfYear(false), south = clock.timeOfYear(true);
         for (int hour = 0; hour < 5 * 366 * 24; hour++) {
             now += HOUR;
-            TimeOfYear nextNorth = clock.north(), nextSouth = clock.south();
+            TimeOfYear nextNorth = clock.timeOfYear(false), nextSouth = clock.timeOfYear(true);
             for (Season season : Season.values()) {
                 // Where summer time ends or starts, an hour counts twice or not at all.
                 assert Math.abs(nextNorth.share(season) - north.share(season)) <= 0.0045f && Math.abs(nextSouth.share(season) - south.share(season)) <= 0.0045f : season + " " + hour + " hours after 30 December 2025";
@@ -85,10 +85,10 @@ public final class YearClockTest {
     static void aWrongClockIsPutRightAtOnce() {
         now = 0;
         clock = new YearClock(() -> now);
-        assert clock.north().share(Season.WINTER) == 1 : "winter in 1970: " + clock.north();
+        assert clock.timeOfYear(false).share(Season.WINTER) == 1 : "winter in 1970: " + clock.timeOfYear(false);
         now = SunReadingTest.at("2026-07-19T12:00:00Z");
-        assert clock.north().share(Season.SUMMER) == 1 : "summer as soon as the clock is right";
+        assert clock.timeOfYear(false).share(Season.SUMMER) == 1 : "summer as soon as the clock is right";
         now = SunReadingTest.at("2025-10-27T12:00:00Z");
-        assert clock.north().share(Season.AUTUMN) == 1 : "and as soon as it is set back";
+        assert clock.timeOfYear(false).share(Season.AUTUMN) == 1 : "and as soon as it is set back";
     }
 }

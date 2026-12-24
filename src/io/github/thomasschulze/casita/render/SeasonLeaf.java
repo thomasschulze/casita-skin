@@ -26,7 +26,8 @@ final class SeasonLeaf {
     /** A dandelion's seed to the left, its hairs spread to the right. */
     static final Outline SEED = seed();
 
-    static final SeasonLeaf DANDELION = new SeasonLeaf(SEED, 0xFFFFFFFF, 0xFFF1F3FA, 1.25f);
+    /** Its hairs stand all round, so it shows nearly as broad from any side, and being white they need a shade on a light sky, as snow does. */
+    static final SeasonLeaf DANDELION = new SeasonLeaf(SEED, 0xFFFFFFFF, 0xFFF1F3FA, 1.25f, 0.8f, 0.45f);
     /** What each season lets fly, by {@link Season}, each kind as often as it is listed. Nobody writes to it. */
     private static final SeasonLeaf[][] KINDS = {
         {new SeasonLeaf(PETAL, 0xFFFFC4D6, 0xFFEB8FB2, 0.86f), new SeasonLeaf(PETAL, 0xFFFFE9EE, 0xFFF0B4C8, 0.8f), new SeasonLeaf(PETAL, 0xFFFFB2CB, 0xFFE07BA2, 0.9f),
@@ -40,12 +41,18 @@ final class SeasonLeaf {
     final Outline outline;
     final int lit, shade;
     private final float size;
+    /** How broad it still shows from its edge, as a share of its breadth, and how strong a shade lies around it. */
+    private final float edge, glow;
 
-    private SeasonLeaf(Outline outline, int lit, int shade, float size) {
+    private SeasonLeaf(Outline outline, int lit, int shade, float size) { this(outline, lit, shade, size, 0.22f, 0); }
+
+    private SeasonLeaf(Outline outline, int lit, int shade, float size, float edge, float glow) {
         this.outline = outline;
         this.lit = lit;
         this.shade = shade;
         this.size = size;
+        this.edge = edge;
+        this.glow = glow;
     }
 
     /**
@@ -69,17 +76,15 @@ final class SeasonLeaf {
      * and it shows by {@code opacity}, 0 to 1.
      */
     void draw(Painter painter, float x, float y, float length, float degrees, float tumble, int light, float opacity) {
-        boolean round = outline == SEED;
-        // A seed's hairs stand all round, so it shows nearly as broad from any side.
-        float scale = size * length / UNITS, broad = round ? 0.8f + 0.2f * Math.abs(tumble) : 0.22f + 0.78f * Math.abs(tumble);
-        int up = Colors.fade(Colors.multiply(tumble > 0 ? lit : shade, light), opacity), down = Colors.fade(Colors.multiply(tumble > 0 ? shade : lit, light), opacity);
+        float scale = size * length / UNITS, broad = edge + (1 - edge) * Math.abs(tumble);
+        int bright = Colors.fade(Colors.multiply(lit, light), opacity), dark = Colors.fade(Colors.multiply(shade, light), opacity);
+        boolean upright = tumble > 0;
         painter.save();
         painter.translate(x, y);
         painter.rotate(degrees);
         painter.scale(scale, broad * scale);
-        // White hairs need a shade around them on a light sky, as snow does.
-        if (round) painter.fillGlow(0.2f * UNITS, 0, 0.55f * UNITS, Colors.fade(Colors.multiply(WeatherPalette.SNOW_SHADE, light), 0.45f * opacity));
-        painter.fillOutlineGradient(outline, 0, -0.25f * UNITS, up, 0, 0.25f * UNITS, down);
+        if (glow > 0) painter.fillGlow(0.2f * UNITS, 0, 0.55f * UNITS, Colors.fade(Colors.multiply(WeatherPalette.SNOW_SHADE, light), glow * opacity));
+        painter.fillOutlineGradient(outline, 0, -0.25f * UNITS, upright ? bright : dark, 0, 0.25f * UNITS, upright ? dark : bright);
         painter.restore();
     }
 
@@ -100,8 +105,6 @@ final class SeasonLeaf {
 
     /** The polygon through {@code corners}, given in leaf's lengths, each corner rounded from {@code cut} away on. */
     private static Outline shape(float cut, float... corners) {
-        float[] cuts = new float[corners.length / 2];
-        Arrays.fill(cuts, cut);
-        return Outline.scaled(corners, cuts, UNITS);
+        return Outline.scaled(corners, cut, UNITS);
     }
 }

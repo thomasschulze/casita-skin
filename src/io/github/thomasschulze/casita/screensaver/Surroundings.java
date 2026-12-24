@@ -107,7 +107,7 @@ public final class Surroundings {
     public MoonPhase moon() { return LunarCurve.phaseAt(wallMillis.getAsLong()); }
 
     /** The time of year by the device's date, as the north has it or, {@code inSouth}, the south. */
-    public TimeOfYear timeOfYear(boolean inSouth) { return inSouth ? yearClock.south() : yearClock.north(); }
+    public TimeOfYear timeOfYear(boolean inSouth) { return yearClock.timeOfYear(inSouth); }
 
     /** Whether the media player plays now; false with no entity, before its first state or when it has none. */
     public boolean musicPlaying() { return music.current(); }

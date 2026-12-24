@@ -14,8 +14,8 @@ import io.github.thomasschulze.casita.animation.TimeOfYear;
 final class LoneLeaf {
     /** How long from one to the next, how long a leaf falls and how long a seed floats, in seconds. */
     private static final float EVERY = 40, FALLS = 13, FLOATS = 20;
-    /** How long a petal, a leaf and a seed are and how far a petal and a leaf rock to either side, in screens' shorter sides. */
-    private static final float PETAL = 0.042f, LEAF = 0.052f, SEED = 0.052f, PETAL_ROCKS = 0.05f, LEAF_ROCKS = 0.075f;
+    /** How long spring's things, autumn's and a seed are and how far spring's and autumn's rock to either side, in screens' shorter sides. */
+    private static final float SPRING_LEAF = 0.042f, AUTUMN_LEAF = 0.052f, SEED = 0.052f, SPRING_ROCKS = 0.05f, AUTUMN_ROCKS = 0.075f;
     /** How fast a falling one rocks and how fast a seed bobs, in radians a second. */
     private static final float ROCKING = 1.9f, BOBBING = 1.1f;
 
@@ -28,7 +28,10 @@ final class LoneLeaf {
         float into = seconds - n * EVERY, place = Easing.fraction(0.618f * n + 0.25f * Easing.noise(n, Salt.LONE_LEAF, 1));
         if (season == Season.SUMMER) {
             if (into < FLOATS) floating(painter, screen, into, place, dayness, light);
-        } else if (into < FALLS) falling(painter, screen, into, place, SeasonLeaf.of(season, n), season == Season.SPRING, dayness, light);
+        } else if (into < FALLS) {
+            boolean spring = season == Season.SPRING;
+            falling(painter, screen, into, place, SeasonLeaf.of(season, n), spring ? SPRING_LEAF : AUTUMN_LEAF, spring ? SPRING_ROCKS : AUTUMN_ROCKS, dayness, light);
+        }
     }
 
     /** A seed on its way to the right, hanging from its hairs, rising a little as it bobs. */
@@ -39,9 +42,9 @@ final class LoneLeaf {
         SeasonLeaf.DANDELION.draw(painter, x, y, length, -90 + 14 * (float) Math.sin(bob + 0.9f), 1, light, opacity);
     }
 
-    /** A petal or a leaf on its way down, a little to the right: quick through the middle of each swing and slow at its ends, where it lifts. */
-    private static void falling(Painter painter, Screen screen, float into, float place, SeasonLeaf leaf, boolean petal, float opacity, int light) {
-        float side = screen.side, length = (petal ? PETAL : LEAF) * side, rocks = (petal ? PETAL_ROCKS : LEAF_ROCKS) * side, through = into / FALLS, swing = ROCKING * into;
+    /** A petal or a leaf, {@code size} long and rocking by {@code reach}, on its way down, a little to the right: quick through the middle of each swing and slow at its ends, where it lifts. */
+    private static void falling(Painter painter, Screen screen, float into, float place, SeasonLeaf leaf, float size, float reach, float opacity, int light) {
+        float side = screen.side, length = size * side, rocks = reach * side, through = into / FALLS, swing = ROCKING * into;
         float x = screen.width * (0.02f + 0.72f * place + 0.2f * through) + rocks * (float) Math.sin(swing);
         float y = Easing.mix(-length, screen.height + length, through) - 0.35f * rocks * (float) Math.cos(2 * swing);
         leaf.draw(painter, x, y, length, 30 - 38 * (float) Math.cos(swing), (float) Math.cos(0.5f * swing + 0.4f), light, opacity);

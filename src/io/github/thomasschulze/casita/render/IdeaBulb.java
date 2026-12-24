@@ -4,7 +4,6 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Idea;
-import java.util.Arrays;
 
 /**
  * The light bulb of an idea, upper right where the thoughts were: soft glass round one filament, in a metal cap, each
@@ -143,8 +142,6 @@ final class IdeaBulb {
     }
 
     private static Outline drawn(float[] points, float cut) {
-        float[] cuts = new float[points.length / 2];
-        Arrays.fill(cuts, cut);
-        return Outline.scaled(points, cuts, DRAWN);
+        return Outline.scaled(points, cut, DRAWN);
     }
 }

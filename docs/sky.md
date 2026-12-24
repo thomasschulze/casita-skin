@@ -4,7 +4,8 @@ How the sun, the moon, the stars and the weather look in the [screensaver](scree
 
 ## Day and night
 
-The screensaver's sky follows the sun's **elevation**, its height above the horizon in degrees, in any weather:
+The screensaver's sky follows the sun's **elevation**, its height above the horizon in degrees, in any weather. These are its
+colors without a season; the open sky leans from them toward the tone of the time of year (see [Seasons](#seasons)):
 
 | Elevation | Sky | Sun, moon and stars |
 | --- | --- | --- |
@@ -14,11 +15,11 @@ The screensaver's sky follows the sun's **elevation**, its height above the hori
 | 0° | sunrise in coral and gold; sunset in violet, magenta, ember and gold | the orange sun half above the bottom edge |
 | 6° | golden hour: nearly the day's blue, a fresh peach low down by morning, honey by evening | the sun turning yellow, yellow from 10° |
 | 12° to 30° | day: a clean cerulean into a pale turquoise and cream | the sun climbing to its spot top right, which it reaches at 30°, or at noon on a day whose noon is lower |
-| 50° and above | high noon: a deeper, crisper blue | the sun at its spot |
+| 50° and above | high noon: a touch deeper and crisper | the sun at its spot |
 
 Each sky blends five colors from the top down to the horizon, set at 0, 34, 62, 84 and 100 % of the way, so the hue
 turns on the way down and the richest color lies in a band above the horizon; where blue meets the glow it passes
-through violet and rose, by day through turquoise and cream, never through grey. Mornings are cooler and pinker than
+through violet and rose, by day through pale blue or turquoise and cream, never through grey. Mornings are cooler and pinker than
 evenings. Between the steps the colors blend smoothly, so the sky lightens through the morning and darkens through the
 evening. A low sun spreads its light along the horizon from 14° down, strongest from 4° to −2°; once it has set, a
 belt of rose or ember light stays until −14°. A far bank of clouds always lies low on the horizon behind the house, in
@@ -103,13 +104,13 @@ In a leap year these dates come up to a day earlier. In the middle of a passing 
   join them behind it. By night they are dim.
 - **Lone leaf.** On a calm, dry day (`sunny`, `partlycloudy`, `cloudy`, or no weather) one of the season's things goes by
   behind the house every 40 seconds: a petal or a leaf takes 13 seconds to rock down, a dandelion seed 20 to float across.
-  It fades with the daylight, so none comes at night.
+  It fades with the daylight, from 6° above the horizon to 12° below it, so none comes at night, nor in `clear-night`.
 - **Tone.** The open sky leans toward the season's colors, by 85 % on a day with the sun above 12°, by 60 % with a sun
   between 4° and −6° and by 80 % on a night below −14°. The light on Casita, the clouds and the far cloud bank are worked out from that sky, so
-  they follow. Clouds close the sky and take the tone with it: with a dense overcast 35 % of it is left. A night stays as dim
-  as without a season.
-- **Haze.** In autumn a haze in the low sky's color lies over the lowest 30 % of the screen, 50 % dense at its bottom edge,
-  and melts the far cloud bank into the sky.
+  they follow. Clouds close the sky and take the tone with it: with a dense overcast 35 % of it is left. Every night stays
+  dim enough to sleep by, with a mean luminance of at most 0.12.
+- **Haze.** In autumn a haze in the low sky's color lies over the lowest 30 % of the screen, 50 % dense at its bottom edge
+  under a clear sky and thinner as clouds close it, and melts the far cloud bank into the sky.
 
 A device whose clock is wrong shows the season of its date, and the right one as soon as the clock is set. There are no
 holidays, and nothing changes with the distance from the equator. The voice skin has no season.

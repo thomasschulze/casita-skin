@@ -7,8 +7,8 @@ import io.github.thomasschulze.casita.animation.TimeOfYear;
 
 /**
  * The tone one season gives the open sky: the colors it leans toward by day, with a low sun and at night, each as five
- * colors from the top down, as in the {@link SkyPalette}. At night they are as dim as the sky without a season, by which one
- * sleeps. Immutable.
+ * colors from the top down, as in the {@link SkyPalette}. At night they keep the sky dim enough to sleep
+ * by. Immutable.
  */
 final class SeasonTone {
     /** How far the sky leans toward them. */
@@ -29,16 +29,16 @@ final class SeasonTone {
         new SeasonTone(new int[] {0xFF3A8ADA, 0xFF74B2EC, 0xFFB2D5F5, 0xFFDBE8FA, 0xFFF3F3FE}, new int[] {0xFF3A66B4, 0xFF6C78C4, 0xFFB08CCC, 0xFFF0A0B4, 0xFFFFD8A8},
                 new int[] {0xFF050A23, 0xFF071437, 0xFF0D214E, 0xFF163162, 0xFF1E3C6E})};
 
-    /** The colors at the sky's {@link SkyGradient#SHARES}. */
+    /** The colors as {@link SkyGradient#spread} has them, each eased straight into the next. */
     private final int[] day, low, night;
 
     private SeasonTone(int[] day, int[] low, int[] night) {
-        this.day = spread(day);
-        this.low = spread(low);
-        this.night = spread(night);
+        this.day = SkyGradient.spread(day, 0);
+        this.low = SkyGradient.spread(low, 0);
+        this.night = SkyGradient.spread(night, 0);
     }
 
-    /** Leans the open sky's {@code colors}, at its {@link SkyGradient#SHARES} with the sun at {@code elevation}, toward the tones of {@code year}'s seasons. */
+    /** Leans the open sky's {@code colors}, as {@link SkyGradient#spread} has them with the sun at {@code elevation}, toward the tones of {@code year}'s seasons. */
     static void lean(int[] colors, float elevation, TimeOfYear year) {
         if (year.equals(TimeOfYear.NONE)) return;
         float day = Easing.smooth((elevation - 4) / 8), night = 1 - Easing.smooth((elevation + 14) / 8), low = 1 - day - night;
@@ -57,17 +57,5 @@ final class SeasonTone {
             }
             colors[i] = Colors.mix(Colors.mix(Colors.mix(colors[i], byDay, DAY * day), withLowSun, LOW * low), atNight, NIGHT * night);
         }
-    }
-
-    /** The five colors of a tone at each of the sky's shares, each eased into the next. */
-    private static int[] spread(int[] tone) {
-        int[] colors = new int[SkyGradient.SHARES.length];
-        float[] at = SkyGradient.PALETTE_SHARES;
-        for (int i = 0, below = 1; i < colors.length; i++) {
-            float share = SkyGradient.SHARES[i];
-            while (below < at.length - 1 && at[below] < share) below++;
-            colors[i] = Colors.mix(tone[below - 1], tone[below], Easing.smooth((share - at[below - 1]) / (at[below] - at[below - 1])));
-        }
-        return colors;
     }
 }

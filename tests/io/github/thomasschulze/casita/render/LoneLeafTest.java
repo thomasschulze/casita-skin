@@ -12,7 +12,7 @@ import java.util.Set;
 /** The single petal, leaf or dandelion seed of a calm, dry day. */
 public final class LoneLeafTest {
     private static final TimeOfYear[] CARRYING = {WindTest.SPRING, WindTest.SUMMER, WindTest.AUTUMN};
-    private static final Set<Weather> CALM_AND_DRY = EnumSet.of(Weather.UNKNOWN, Weather.CLEAR_NIGHT, Weather.SUNNY, Weather.PARTLY_CLOUDY, Weather.CLOUDY);
+    private static final Set<Weather> CALM_AND_DRY_DAYS = EnumSet.of(Weather.UNKNOWN, Weather.SUNNY, Weather.PARTLY_CLOUDY, Weather.CLOUDY);
 
     public static void main(String[] args) {
         oneGoesByEveryFortySeconds();
@@ -85,7 +85,7 @@ public final class LoneLeafTest {
                 assert shaded(weather, s, Layer.IN_FRONT, WindTest.SPRING) == shaded(weather, s, Layer.IN_FRONT, TimeOfYear.NONE) : "none before the house in " + weather;
                 seen |= weather != Weather.WINDY && shaded(weather, s, Layer.BEHIND_HOUSE, WindTest.SPRING) > shaded(weather, s, Layer.BEHIND_HOUSE, TimeOfYear.NONE);
             }
-            assert seen == CALM_AND_DRY.contains(weather) : weather;
+            assert seen == CALM_AND_DRY_DAYS.contains(weather) : weather;
         }
     }
 

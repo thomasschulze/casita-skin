@@ -41,6 +41,13 @@ public final class Outline {
         return roundedPolygon(scaledPoints, scaledCuts);
     }
 
+    /** The same with every corner cut {@code cut} long. */
+    static Outline scaled(float[] points, float cut, float scale) {
+        float[] cuts = new float[points.length / 2];
+        Arrays.fill(cuts, cut);
+        return scaled(points, cuts, scale);
+    }
+
     /** A polygon whose every corner is cut as far as its edges allow, so its outline runs on one curve through their middles. */
     static Outline smoothPolygon(float[] points) {
         float[] cuts = new float[points.length / 2];

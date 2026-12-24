@@ -20,16 +20,10 @@ final class YearClock {
     /** @param wallMillis the time now, in milliseconds since 1970 UTC, as {@link System#currentTimeMillis()} gives it */
     YearClock(LongSupplier wallMillis) { this.wallMillis = wallMillis; }
 
-    /** The time of year now, as the north has it. */
-    TimeOfYear north() {
+    /** The time of year now, as the north has it or, {@code inSouth}, the south. */
+    TimeOfYear timeOfYear(boolean inSouth) {
         read();
-        return north;
-    }
-
-    /** The time of year now, as the south has it. */
-    TimeOfYear south() {
-        read();
-        return south;
+        return inSouth ? south : north;
     }
 
     private void read() {

@@ -21,12 +21,12 @@ public final class ShowSettings {
     public static final String NIGHT_UNTIL_KEY = "nightUntil";
     public static final int DEFAULT_NIGHT_FROM_HOUR = 22;
     public static final int DEFAULT_NIGHT_UNTIL_HOUR = 7;
-    /** The manifest key of the switch that shows the moon as it is seen south of the equator. */
+    /** The manifest key of the switch that shows the moon as it is seen south of the equator and has the seasons half a year on. */
     public static final String SOUTHERN_HEMISPHERE_KEY = "southernHemisphere";
 
     /**
      * Every act on and the default pause, the same program as {@link ShowProgram#DEFAULT}, the night rest from 22 until
-     * 7 o'clock and the moon as the north sees it: what an empty settings map gives.
+     * 7 o'clock and the moon and the seasons as the north has them: what an empty settings map gives.
      */
     public static final ShowSettings DEFAULT = from(Collections.<String, Object>emptyMap());
 
@@ -44,7 +44,7 @@ public final class ShowSettings {
      * From the settings map KS passes to {@code start} and {@code configure}. A missing or bad pause keeps the
      * default and one out of range is held to the range; an act is on unless its switch, under
      * {@link Act#settingsKey()}, is false. The night rest is on unless switched off; a missing or bad hour keeps
-     * its default, and a fraction is rounded. The moon is seen from the north unless the switch for the south is true. No
+     * its default, and a fraction is rounded. The moon and the seasons are the north's unless the switch for the south is true. No
      * map at all, {@code null}, gives {@link #DEFAULT}.
      */
     public static ShowSettings from(Map<String, Object> settings) {
@@ -65,7 +65,7 @@ public final class ShowSettings {
     /** The hours of the night rest, when the house mostly sleeps: {@link NightHours#NONE} with the night rest off. */
     public NightHours nightRest() { return nightRest; }
 
-    /** Whether the moon is shown as it is seen south of the equator. */
+    /** Whether the moon is shown as it is seen south of the equator, and the seasons are half a year on. */
     public boolean southernHemisphere() { return southernHemisphere; }
 
     private static int hour(Object value, int fallback) {

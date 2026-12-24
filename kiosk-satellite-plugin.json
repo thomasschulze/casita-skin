@@ -271,7 +271,7 @@
       "domains": [
         "sun"
       ],
-      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows its elevation: deep night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12, a deeper noon blue from 50. It also sets the soft light on Casita in the voice skin. Without it, both go by the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
+      "description": "The Home Assistant sun entity, sun.sun by default. The sky follows its elevation: deep night from -18 degrees down, dawn and dusk around -6, sunrise and sunset at 0, day from 12. It also sets the soft light on Casita in the voice skin. Without it, both go by the weather (sunny or clear-night), else the device's clock: day from 7:00 to 19:00."
     },
     {
       "key": "southernHemisphere",

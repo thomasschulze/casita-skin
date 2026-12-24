@@ -30,7 +30,8 @@ a still of the screensaver (`dist/preview/screensaver.png`), one of all weathers
 moment: a hop of the happy act, the tear of the sad one, a flinch at lightning or else a dance (`dist/preview/screensaver-weather.png`), one of all weathers at sunset, at dusk and on a portrait screen
 (`dist/preview/screensaver-weather-hours.png`), one of the sun and moon in motion in
 landscape and portrait (`dist/preview/screensaver-sky.png`), one of the moon's phases from the north, from the south, in
-fog and at dusk (`dist/preview/screensaver-moon.png`), one of the sky through the sun's states from night to noon
+fog and at dusk (`dist/preview/screensaver-moon.png`), one of the seasons, each in full and half way to the next, the only one with a
+date (`dist/preview/screensaver-seasons.png`), one of the sky through the sun's states from night to noon
 and back (`dist/preview/screensaver-sun.png`), an animation of a whole day in ten seconds (`dist/preview/sun-day.webp`), one of several acts with shortened pauses
 (`dist/preview/screensaver.webp`), one of the newest act alone, the last in the `Act` enum (`dist/preview/new-acts.webp`) and the animations in the [README](../README.md): the voice turn
 with the house in the middle of the frame (`docs/casita.webp`), and at 320×200 the kickflip in snow by day

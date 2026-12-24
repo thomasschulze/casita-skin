@@ -16,10 +16,10 @@ import io.github.thomasschulze.casita.animation.TimeOfYear;
  */
 final class SkyGradient {
     /** Where the colors of the {@link SkyPalette} sit, as shares of the way down the screen: closer together near the horizon, where it glows. */
-    static final float[] PALETTE_SHARES = {0, 0.34f, 0.62f, 0.84f, 1};
+    private static final float[] PALETTE_SHARES = {0, 0.34f, 0.62f, 0.84f, 1};
     /** Into how many pieces the curve through them is cut, so no crease shows where one color gives way to the next. */
     private static final int PIECES = 12;
-    static final float[] SHARES = new float[PIECES + 1];
+    private static final float[] SHARES = new float[PIECES + 1];
     static {
         for (int i = 0; i <= PIECES; i++) SHARES[i] = i / (float) PIECES;
     }
@@ -60,12 +60,12 @@ final class SkyGradient {
     private SkyGradient(int[] colors) { this.colors = colors; }
 
     /** The sky with the sun at {@code sun}; {@code skyLight}, 0 to 1, is how much of the sky's light the weather lets through. */
-    static SkyGradient at(SunPosition sun, float skyLight) { return at(sun, skyLight, false); }
+    static SkyGradient at(SunPosition sun, float skyLight) { return at(sun, skyLight, false, TimeOfYear.NONE); }
 
-    /** The same sky, where the weather hides it turned toward an overcast one or, {@code stormy}, a storm's. */
-    static SkyGradient at(SunPosition sun, float skyLight, boolean stormy) { return at(sun, skyLight, stormy, TimeOfYear.NONE); }
-
-    /** The same sky at a {@code year}'s time, in the tones of its seasons as far as it is open. */
+    /**
+     * The same sky, where the weather hides it turned toward an overcast one or, {@code stormy}, a storm's, and as far as it
+     * is open in the tones of {@code year}'s seasons.
+     */
     static SkyGradient at(SunPosition sun, float skyLight, boolean stormy, TimeOfYear year) {
         float elevation = sun.elevation(), dayness = sun.dayness();
         int above = 0;
@@ -82,24 +82,27 @@ final class SkyGradient {
     }
 
     /** The colors of one sky of the palette at each of the {@link #SHARES}. */
-    private static int[] spread(int[] palette) {
+    private static int[] spread(int[] palette) { return spread(palette, 1); }
+
+    /** The same, where the curve bends by {@code bend} of its full slopes: at 0 each color eases straight into the next. */
+    static int[] spread(int[] palette, float bend) {
         int[] colors = new int[SHARES.length];
-        for (int i = 0; i < colors.length; i++) colors[i] = onCurve(palette, SHARES[i]);
+        for (int i = 0; i < colors.length; i++) colors[i] = onCurve(palette, SHARES[i], bend);
         return colors;
     }
 
     /**
      * The color {@code share} of the way down one sky of the palette, on a curve that runs through its colors without a
-     * corner: a cubic whose slope at each color is that from the one before to the one after.
+     * corner: a cubic whose slope at each color is that from the one before to the one after, times {@code bend}.
      */
-    private static int onCurve(int[] palette, float share) {
+    private static int onCurve(int[] palette, float share, float bend) {
         int below = 1;
         while (below < PALETTE_SHARES.length - 1 && PALETTE_SHARES[below] < share) below++;
         float gap = PALETTE_SHARES[below] - PALETTE_SHARES[below - 1], t = (share - PALETTE_SHARES[below - 1]) / gap;
         int argb = 0xFF000000;
         for (int shift = 0; shift <= 16; shift += 8) {
             float from = channel(palette, below - 1, shift), to = channel(palette, below, shift);
-            float value = from + (to - from) * Easing.smooth(t) + gap * t * (1 - t) * ((1 - t) * slope(palette, below - 1, shift) - t * slope(palette, below, shift));
+            float value = from + (to - from) * Easing.smooth(t) + bend * gap * t * (1 - t) * ((1 - t) * slope(palette, below - 1, shift) - t * slope(palette, below, shift));
             argb |= Math.max(0, Math.min(255, Math.round(value))) << shift;
         }
         return argb;
