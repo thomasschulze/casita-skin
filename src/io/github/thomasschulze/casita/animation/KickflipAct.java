@@ -52,7 +52,7 @@ final class KickflipAct implements Choreography {
         } else if (beaming > 0.05f) {
             pose.mouth(MouthShape.SMILE);
         }
-        pose.sparkles(Easing.window(ms - LANDED_AT_MS, SPARKLES_MS, 80, 600), Easing.clamp01((ms - LANDED_AT_MS) / (float) SPARKLES_MS));
+        pose.sparkles(Accent.during(ms - LANDED_AT_MS, SPARKLES_MS, 80, 600));
 
         float flip = flying ? Easing.smooth((air - FLIP_FROM) / FLIP_SHARE) : 0;
         // The pop snaps the tail down, so the nose (on the right) comes up first.

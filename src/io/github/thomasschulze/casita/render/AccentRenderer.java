@@ -233,8 +233,8 @@ final class AccentRenderer {
         float well = clamp01(p / 0.25f), run = clamp01((p - 0.25f) / 0.65f), fade = 1 - clamp01((p - 0.85f) / 0.15f);
         if (pose.tear().visibility() * fade <= 0.01f) return;
         // Under the eye where it looks, as the face draws it.
-        float x = -CasitaGeometry.EYE_X + 0.035f * pose.lookX();
-        float from = CasitaGeometry.EYE_Y + 0.03f * pose.lookY() + CasitaGeometry.EYE_RADIUS * pose.eyeSize() * 0.7f + 0.03f;
+        float x = -CasitaGeometry.EYE_X + CasitaGeometry.LOOK_X * pose.lookX();
+        float from = CasitaGeometry.EYE_Y + CasitaGeometry.LOOK_Y * pose.lookY() + CasitaGeometry.EYE_RADIUS * pose.eyeSize() * 0.7f + 0.03f;
         float y = from + (0.4f - from) * run * run;
         float half = 0.05f * (0.4f + 0.6f * well);
         frame.enterAt(painter, x, y);

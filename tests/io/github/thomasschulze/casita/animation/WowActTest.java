@@ -2,8 +2,6 @@
 package io.github.thomasschulze.casita.animation;
 
 public final class WowActTest {
-    private static final WowAct WOW = new WowAct();
-
     public static void main(String[] args) {
         theEyesPopPastTheirSizeAndSettle();
         System.out.println("WowActTest passed");
@@ -24,8 +22,6 @@ public final class WowActTest {
     }
 
     private static float growthAt(long ms) {
-        Pose.Builder pose = new Pose.Builder();
-        WOW.shape(ms, pose);
-        return pose.eyeSize() - 1;
+        return ShowAnimatorTest.shaped(Act.WOW, ms).eyeSize() - 1;
     }
 }

@@ -20,7 +20,6 @@ import me.jxl.kiosk.plugins.KsTheme;
  * small card with the house inside, where KS shows no panel. No text.
  */
 final class CasitaSkinView extends View {
-    private static final float CARD_RADIUS_DP = 28;
 
     private final Look look;
     /** KS draws nothing under an opaque overlay, so its backdrop stays opaque until another view takes over. */
@@ -74,7 +73,7 @@ final class CasitaSkinView extends View {
     /** The docked card and where the house sits in it. KS shows no result panel docked. */
     private FigureFit drawCard(Canvas canvas) {
         int width = getWidth(), height = getHeight();
-        background.drawCard(canvas, width, height, theme.px(CARD_RADIUS_DP), Math.max(1, theme.px(1) / 2f), isDark());
+        background.drawCard(canvas, width, height, theme.px(FigureFit.DOCKED_CARD_RADIUS), Math.max(1, theme.px(1) / 2f), isDark());
         return FigureFit.within(0, 0, width, height, FigureFit.DOCKED_PADDING);
     }
 

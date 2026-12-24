@@ -92,8 +92,7 @@ public final class SunPosition {
 
     /** How brightly stars and moon may shine, 0 (not at all, from {@link #STARS_FROM_DEGREES} up) to 1 (fully, from {@link #STARS_FULL_DEGREES} down). */
     public float starlight() {
-        float share = Easing.clamp01((STARS_FROM_DEGREES - elevation) / (STARS_FROM_DEGREES - STARS_FULL_DEGREES));
-        return share * share * (3 - 2 * share);
+        return Easing.smooth((STARS_FROM_DEGREES - elevation) / (STARS_FROM_DEGREES - STARS_FULL_DEGREES));
     }
 
     /** Whether the night sky is out: the stars shine at least at {@link #NIGHT_SKY_STARLIGHT}, so acts that need it may play. */

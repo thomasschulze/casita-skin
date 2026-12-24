@@ -396,7 +396,7 @@ def shade(grid):
             if c:
                 cells.setdefault(c[2], []).append((x, y))
     lx, ly = LIGHT
-    for idx, pts in cells.items():
+    for pts in cells.values():
         z, mat = grid[pts[0][1]][pts[0][0]][:2]
         outline, tones, own = MAT[mat]
         xs = [q[0] for q in pts]
@@ -411,7 +411,7 @@ def shade(grid):
                 if not (0 <= nx < W and 0 <= ny < H) or grid[ny][nx] is None:
                     edge = 'out'
                     break
-                if grid[ny][nx][0] < z and (grid[ny][nx][1] != mat or grid[ny][nx][2] != idx):
+                if grid[ny][nx][0] < z:
                     edge = edge or 'line'
             if edge == 'out':
                 out[y][x] = outline

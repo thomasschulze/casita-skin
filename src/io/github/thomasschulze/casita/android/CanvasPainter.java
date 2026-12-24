@@ -40,12 +40,7 @@ final class CanvasPainter implements Painter {
     private final Map<Outline, Path> paths = new WeakHashMap<>();
     /** The path a shape that changes on every frame is traced into, made once and emptied for each. */
     private final Path changing = new Path();
-    private final PathSink intoChanging = new PathSink() {
-        @Override public void moveTo(float x, float y) { changing.moveTo(x, y); }
-        @Override public void lineTo(float x, float y) { changing.lineTo(x, y); }
-        @Override public void quadTo(float controlX, float controlY, float x, float y) { changing.quadTo(controlX, controlY, x, y); }
-        @Override public void close() { changing.close(); }
-    };
+    private final PathSink intoChanging = into(changing);
     private Canvas canvas;
 
     CanvasPainter() {
@@ -199,12 +194,17 @@ final class CanvasPainter implements Painter {
 
     private static Path toPath(Outline outline) {
         Path path = new Path();
-        outline.trace(new PathSink() {
+        outline.trace(into(path));
+        return path;
+    }
+
+    /** What adds each step of an outline to {@code path}. */
+    private static PathSink into(Path path) {
+        return new PathSink() {
             @Override public void moveTo(float x, float y) { path.moveTo(x, y); }
             @Override public void lineTo(float x, float y) { path.lineTo(x, y); }
             @Override public void quadTo(float controlX, float controlY, float x, float y) { path.quadTo(controlX, controlY, x, y); }
             @Override public void close() { path.close(); }
-        });
-        return path;
+        };
     }
 }

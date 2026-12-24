@@ -53,7 +53,7 @@ final class PonderAct implements Choreography {
         if (sinceAha >= 0) pose.thoughts(0, 0);
         else if (thoughts.showing()) pose.thoughts(thoughts.visibility(), Easing.fraction((seconds + strained) / THOUGHT_SECONDS));
         pose.sweat(strain, Easing.fraction(strained / SWEAT_SECONDS));
-        pose.steam(Easing.window(sinceStrain, STRAIN_MS, 200, 100), Easing.clamp01(sinceStrain / (float) STRAIN_MS));
+        pose.steam(Accent.during(sinceStrain, STRAIN_MS, 200, 100));
 
         Hop.shape(sinceAha - 100, pose);
         pose.eyeSize(pose.eyeSize() * (1 + 0.3f * aha));
@@ -62,6 +62,6 @@ final class PonderAct implements Choreography {
         pose.look(Easing.mix(pose.lookX(), 0.55f, aha), Easing.mix(pose.lookY(), -0.75f, aha));
         if (aha > 0.2f) pose.mouth(MouthShape.OPEN).mouthOpenness(0.45f).mouthWidth(1.08f);
         long sinceLetGo = ms - LETS_GO_AT_MS;
-        pose.bulb(Easing.window(sinceLetGo, Idea.BULB_MS, 100, 450), Easing.clamp01(sinceLetGo / (float) Idea.BULB_MS));
+        pose.bulb(Accent.during(sinceLetGo, Idea.BULB_MS, 100, 450));
     }
 }

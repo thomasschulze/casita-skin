@@ -21,11 +21,8 @@ sources = [*sorted((base / 'animation').rglob('*.java')), *sorted((base / 'rende
 with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
     compile_java(sources, classes)
     frames = out / 'frames'
-    shutil.rmtree(frames, ignore_errors=True)
-    shutil.rmtree(out / 'screensaver-frames', ignore_errors=True)
-    shutil.rmtree(out / 'new-acts-frames', ignore_errors=True)
-    shutil.rmtree(out / 'sun-day-frames', ignore_errors=True)
-    shutil.rmtree(out / 'readme-acts', ignore_errors=True)
+    for folder in ('frames', 'screensaver-frames', 'new-acts-frames', 'sun-day-frames', 'readme-acts'):
+        shutil.rmtree(out / folder, ignore_errors=True)
     subprocess.run([tool('java'), '-Djava.awt.headless=true', '-cp', classes, 'io.github.thomasschulze.casita.preview.RenderPreview', str(out), str(ROOT / 'assets')], check=True)
 
 from PIL import Image  # noqa: E402  Pillow is needed only for WebP.

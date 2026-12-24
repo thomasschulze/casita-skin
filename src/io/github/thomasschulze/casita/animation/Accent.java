@@ -24,6 +24,11 @@ public final class Accent {
         return visibility == 0 && cycle == 0 ? NONE : new Accent(visibility, cycle);
     }
 
+    /** An accent {@code sinceMs} into its one run of {@code lengthMs}, coming in over {@code inMs} and going over {@code outMs}. */
+    static Accent during(long sinceMs, long lengthMs, long inMs, long outMs) {
+        return of(Easing.window(sinceMs, lengthMs, inMs, outMs), Easing.clamp01(sinceMs / (float) lengthMs));
+    }
+
     /** How visible it is, 0 (gone) to 1. */
     public float visibility() { return visibility; }
     /** Where it is in its loop or run, 0 to 1. */

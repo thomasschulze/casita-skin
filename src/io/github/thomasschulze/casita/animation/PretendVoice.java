@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
-/** The voice of a pretend answer, for the chat act and the README's animation: whole syllables in phrases with short pauses. */
+/** The voices of a pretend conversation, for the chat act and the README's animation: what the house hears and what it answers. */
 public final class PretendVoice {
     private static final long SYLLABLE_MS = 290;
     /**
@@ -14,7 +14,10 @@ public final class PretendVoice {
 
     private PretendVoice() {}
 
-    /** The voice level {@code ms} after the answer began. */
+    /** The level of the voice it listens to {@code ms} into the turn: it comes and goes. */
+    public static float heardAt(long ms) { return (float) Math.abs(Math.sin(ms / 140.0) * Math.sin(ms / 900.0)); }
+
+    /** The level of its own voice {@code ms} after the answer began: whole syllables in phrases with short pauses. */
     public static float levelAt(long ms) {
         float spoken = ms / (float) SYLLABLE_MS;
         int syllable = (int) spoken;

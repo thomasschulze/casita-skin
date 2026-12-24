@@ -49,6 +49,6 @@ final class WowAct implements Choreography {
             pose.mouth(MouthShape.SMILE);
         }
         pose.eyeSmile(Math.max(pose.eyeSmile(), 0.75f * happy));
-        pose.sparkles(Easing.window(ms - SPARKLES_AT_MS, SPARKLES_MS, 80, 600), Easing.clamp01((ms - SPARKLES_AT_MS) / (float) SPARKLES_MS));
+        pose.sparkles(Accent.during(ms - SPARKLES_AT_MS, SPARKLES_MS, 80, 600));
     }
 }

@@ -231,86 +231,46 @@ public final class Pose {
         private float counterBend;
         private float offsetX;
         private float offsetY;
-        private float scaleX;
-        private float scaleY;
-        private float size;
-        private float turnWidth;
+        private float scaleX = 1;
+        private float scaleY = 1;
+        private float size = 1;
+        private float turnWidth = 1;
         private float sleepiness;
-        private float eyeOpenness;
-        private float eyeSize;
+        private float eyeOpenness = 1;
+        private float eyeSize = 1;
         private float lookX;
         private float lookY;
-        private MouthShape mouth;
+        private MouthShape mouth = MouthShape.SMILE;
         private float mouthOpenness;
-        private float mouthWidth;
-        private Accent thoughts;
-        private Accent soundWaves;
+        private float mouthWidth = 1;
+        private Accent thoughts = Accent.NONE;
+        private Accent soundWaves = Accent.NONE;
         private float soundLevel;
-        private Accent snore;
+        private Accent snore = Accent.NONE;
         private float wink;
         private float lashes;
         private float brows;
         private float browLift;
-        private Accent notes;
-        private Accent hearts;
+        private Accent notes = Accent.NONE;
+        private Accent hearts = Accent.NONE;
         private float eyeSmile;
-        private Accent tear;
-        private Accent sparkles;
-        private Accent steam;
-        private Accent sweat;
-        private Accent bulb;
-        private Skateboard skateboard;
-        private Legs legs;
-        private Disguise disguise;
+        private Accent tear = Accent.NONE;
+        private Accent sparkles = Accent.NONE;
+        private Accent steam = Accent.NONE;
+        private Accent sweat = Accent.NONE;
+        private Accent bulb = Accent.NONE;
+        private Skateboard skateboard = Skateboard.NONE;
+        private Legs legs = Legs.NONE;
+        private Disguise disguise = Disguise.NONE;
         private float roofDip;
         private float pixelation;
 
-        public Builder() { reset(); }
+        public Builder() {}
 
         private Builder(Pose p) { set(p); }
 
         /** Back to the neutral pose, as a new builder starts. */
-        Builder reset() {
-            tilt = 0;
-            bend = 0;
-            counterBend = 0;
-            offsetX = 0;
-            offsetY = 0;
-            scaleX = 1;
-            scaleY = 1;
-            size = 1;
-            turnWidth = 1;
-            sleepiness = 0;
-            eyeOpenness = 1;
-            eyeSize = 1;
-            lookX = 0;
-            lookY = 0;
-            mouth = MouthShape.SMILE;
-            mouthOpenness = 0;
-            mouthWidth = 1;
-            thoughts = Accent.NONE;
-            soundWaves = Accent.NONE;
-            soundLevel = 0;
-            snore = Accent.NONE;
-            wink = 0;
-            lashes = 0;
-            brows = 0;
-            browLift = 0;
-            notes = Accent.NONE;
-            hearts = Accent.NONE;
-            eyeSmile = 0;
-            tear = Accent.NONE;
-            sparkles = Accent.NONE;
-            steam = Accent.NONE;
-            sweat = Accent.NONE;
-            bulb = Accent.NONE;
-            skateboard = Skateboard.NONE;
-            legs = Legs.NONE;
-            disguise = Disguise.NONE;
-            roofDip = 0;
-            pixelation = 0;
-            return this;
-        }
+        Builder reset() { return set(NEUTRAL); }
 
         /** Takes every field of {@code p}. */
         Builder set(Pose p) {
