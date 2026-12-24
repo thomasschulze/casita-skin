@@ -160,6 +160,13 @@ final class PixelGrid implements Painter {
         fillOutline(outline, halfWay(argbs, shares));
     }
 
+    @Override public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) {
+        for (int shape = 0; shape < count; shape++) {
+            Polygon polygon = new Polygon(Arrays.copyOfRange(points, 2 * corners * shape, 2 * corners * (shape + 1)));
+            paint(polygon.left, polygon.top, polygon.right, polygon.bottom, argb, polygon);
+        }
+    }
+
     @Override public void fillCircle(float cx, float cy, float radius, int argb) {
         fillOval(cx - radius, cy - radius, cx + radius, cy + radius, argb);
     }

@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.ShowProgram;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.awt.geom.Rectangle2D;
 import java.lang.reflect.Proxy;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Random;
 
 /** The screensaver animates all day on slow wall tablets, so what a frame of its sky and weather may cost is capped here. */
 public final class SkyBudgetTest {
@@ -33,6 +39,7 @@ public final class SkyBudgetTest {
         theCloudsAndTheFogKeepToTheirShare();
         double mostCover = everySkyStaysWithinItsBudget();
         int mostCalls = noMomentOfAnySkyTakesMoreCalls();
+        mostCalls = Math.max(mostCalls, noChangeOfWeatherTakesMoreCalls());
         System.out.println("SkyBudgetTest passed: at most " + mostCalls + " calls and " + Math.round(100 * mostCover) / 100.0 + " screens of translucent fills");
     }
 
@@ -86,6 +93,14 @@ public final class SkyBudgetTest {
                 bottom = Math.max(bottom, points[i + 1]);
             }
             fill(left, top, right, bottom, CasitaRendererTest.area(points), argbs);
+        }
+        /** One call, which covers what its shapes do. */
+        public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) {
+            for (int shape = 0; shape < count; shape++) {
+                float[] one = Arrays.copyOfRange(points, 2 * corners * shape, 2 * corners * (shape + 1));
+                fillOutline(Outline.roundedPolygon(one, new float[corners]), argb);
+            }
+            calls -= count - 1;
         }
         public void fillCircle(float cx, float cy, float r, int argb) { fill(cx - r, cy - r, cx + r, cy + r, Math.PI * r * r, argb); }
         public void fillOval(float l, float t, float r, float bt, int argb) { fill(l, t, r, bt, Math.PI / 4 * (r - l) * (bt - t), argb); }
@@ -206,22 +221,70 @@ public final class SkyBudgetTest {
         return most;
     }
 
-    private static int mostCalls(Weather weather, SunPosition sun, int moments, float width, float height) {
-        int[] calls = new int[1];
-        Painter counter = (Painter) Proxy.newProxyInstance(Painter.class.getClassLoader(), new Class<?>[] {Painter.class}, (proxy, method, args) -> {
-            calls[0]++;
+    /**
+     * After a rain its water is still there while the next weather is drawn in full: each rain giving way to each weather,
+     * looked at again and again until all of it is gone, on nights when the stars are out too. Returns the most it found.
+     */
+    static int noChangeOfWeatherTakesMoreCalls() {
+        int most = 0;
+        for (float[] screen : new float[][] {{1280, 800}, {800, 1280}, {1920, 1080}, {1080, 1920}}) {
+            for (Weather from : new Weather[] {Weather.SLEET, Weather.RAIN, Weather.POURING, Weather.STORM}) {
+                for (Weather to : Weather.values()) {
+                    for (float elevation : new float[] {8, -7, -20}) most = Math.max(most, mostCallsAfter(from, to, SunPosition.setting(elevation), screen[0], screen[1]));
+                }
+            }
+        }
+        return most;
+    }
+
+    private static int mostCallsAfter(Weather from, Weather to, SunPosition sun, float width, float height) {
+        int most = 0;
+        for (int start = 0; start < 6; start++) {
+            ShowAnimator animator = new ShowAnimator(new Random(start));
+            animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 60_000));
+            animator.setSun(sun);
+            animator.setMoon(MOON);
+            animator.setWeather(from);
+            Counter counter = new Counter();
+            ShowScene scene = new ShowScene();
+            long changes = 8000 + 777 * start;
+            for (long ms = 0; ms < changes + 13_000; ms += 40) {
+                if (ms >= changes) animator.setWeather(to);
+                ShowFrame frame = animator.frameAt(ms);
+                if (ms < changes || ms % 480 != 0) continue;
+                counter.calls = 0;
+                new CasitaRenderer().draw(counter.painter, frame.pose(), ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(0), HouseLight.TOP_RIGHT);
+                int house = counter.calls;
+                scene.draw(counter.painter, frame, ShowSceneTest.STYLE, width, height);
+                int calls = counter.calls - 2 * house;
+                assert calls <= MOST_CALLS : (ms - changes) + " ms after " + from + " turned to " + to + " on " + width + "x" + height + ": " + calls + " calls";
+                most = Math.max(most, calls);
+            }
+        }
+        return most;
+    }
+
+    /** Counts every call of a painter, a default one as one. */
+    private static final class Counter {
+        int calls;
+        final Painter painter = (Painter) Proxy.newProxyInstance(Painter.class.getClassLoader(), new Class<?>[] {Painter.class}, (proxy, method, args) -> {
+            calls++;
             return null;
         });
-        new CasitaRenderer().draw(counter, Pose.NEUTRAL, ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(0), HouseLight.TOP_RIGHT);
-        int house = calls[0], most = 0;
+    }
+
+    private static int mostCalls(Weather weather, SunPosition sun, int moments, float width, float height) {
+        Counter counter = new Counter();
+        new CasitaRenderer().draw(counter.painter, Pose.NEUTRAL, ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(0), HouseLight.TOP_RIGHT);
+        int house = counter.calls, most = 0;
         ShowScene scene = new ShowScene();
         for (int i = 0; i < moments; i++) {
             float seconds = 5.31f * i;
-            calls[0] = -house;
-            scene.draw(counter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
+            counter.calls = -house;
+            scene.draw(counter.painter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
                     .shootingStar(0.55f).lightning(weather == Weather.STORM ? 1 : 0, i).build(), ShowSceneTest.STYLE, width, height);
-            assert calls[0] <= MOST_CALLS : weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height + ": " + calls[0] + " calls";
-            most = Math.max(most, calls[0]);
+            assert counter.calls <= MOST_CALLS : weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height + ": " + counter.calls + " calls";
+            most = Math.max(most, counter.calls);
         }
         return most;
     }

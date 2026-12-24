@@ -38,7 +38,11 @@ public enum Salt {
     IDLE_BREATH(101, 2), IDLE_SWAY(103, 2), LISTENING_SWAY(105, 2), THINKING_SWAY(107, 2), SPEAKING_SWAY(109, 2),
     SLEEPING_BREATH(111, 2), DOZING_BREATH(113, 2), DOZING_SWAY(115, 2),
     /** Where the sparks of Pixelguy's spell trail his hands, gather in a ball and burst on the house. */
-    SPELL_TRAIL(121), SPELL_BALL(123, 2), SPELL_BURST(125);
+    SPELL_TRAIL(121), SPELL_BALL(123, 2), SPELL_BURST(125),
+    /** The drops that cling to the glass, and those that run down it with their stops. */
+    GLASS_CLING(401, 5), GLASS_RUN(411, 6), GLASS_STOP(421, 4),
+    /** The rain on the scene: its splashes, the beads and the runs on the house, its drips and the water on pixel sprites. */
+    WET_SPLASH(431, 7), WET_BEAD(441, 2), WET_RUN(451, 6), WET_DRIP(461, 4), WET_SPRITE(471, 7);
 
     /** How far apart the rows of one constant are. */
     private static final int ROW = 100;

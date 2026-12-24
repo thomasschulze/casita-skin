@@ -7,7 +7,7 @@ package io.github.thomasschulze.casita.render;
  */
 final class FaceClearance {
     /** The face's middle below the house's, and the room kept free to either side and above and below it, in house widths. */
-    private static final float MIDDLE_Y = 0.12f, HALF_WIDTH = 0.42f, HALF_HEIGHT = 0.34f;
+    static final float MIDDLE_Y = 0.12f, HALF_WIDTH = 0.42f, HALF_HEIGHT = 0.34f;
 
     private final Screen screen;
     private final float centerX, centerY, aside, halfHeight;

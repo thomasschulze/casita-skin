@@ -65,11 +65,14 @@ public final class RainTest {
         assert least > 0 && most < 0.5 && most - least > 0.1 : "gusts lean it and let go: " + least + " to " + most;
     }
 
-    private static double leanAt(Layer layer, float seconds) {
-        List<Marks.Mark> now = drops(rain(Rainfall.LIGHT, layer, seconds, WIDTH, HEIGHT)), next = drops(rain(Rainfall.LIGHT, layer, seconds + 0.01f, WIDTH, HEIGHT));
-        for (int i = 0; i < now.size(); i++) {
-            Marks.Mark a = now.get(i), b = next.get(i);
-            if (a.y > 100 && b.y > a.y && a.x > 200 && a.x < 1000) return (a.x - b.x) / (b.y - a.y);
+    /** The lean of the first drop on its way down from {@code from} on: so few fall near that at some moments none is in the middle of the screen. */
+    private static double leanAt(Layer layer, float from) {
+        for (float seconds = from; seconds < from + 0.5f; seconds += 0.05f) {
+            List<Marks.Mark> now = drops(rain(Rainfall.LIGHT, layer, seconds, WIDTH, HEIGHT)), next = drops(rain(Rainfall.LIGHT, layer, seconds + 0.01f, WIDTH, HEIGHT));
+            for (int i = 0; i < now.size(); i++) {
+                Marks.Mark a = now.get(i), b = next.get(i);
+                if (a.y > 100 && b.y > a.y && a.x > 200 && a.x < 1000) return (a.x - b.x) / (b.y - a.y);
+            }
         }
         throw new AssertionError("no drop on its way down");
     }

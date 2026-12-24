@@ -31,15 +31,16 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
   fewer, larger, lower clouds before it. On a portrait screen the deck's depth is measured on the shorter side plus 80 %
   of the extra height, and the clouds hang lower. On a screen more than a quarter taller than wide, two more clouds fill
   the band between it and the roof, so no bare sky opens above the house.
-- **A frame budget for slow wall tablets.** A frame's sky and weather make at most 420 painter calls. The clouds, the
+- **A frame budget for slow wall tablets.** A frame's sky and weather, with what it leaves on the glass and
+  in the scene (ADR 0035), make at most 420 painter calls. The clouds, the
   bank and the fog take at most 150 of them and cover the screen at most twice. There is no blur, no offscreen layer and
   no blend mode beyond source-over, all of which are slow or missing on Android 7.
 
 ## Consequences
 
 - Each rule has a test (`docs/animation.md`, *The sky behind it*). `SkyBudgetTest` holds the 420 calls
-  over many moments on twelve screens, as the worst frame, a stormy night's with lightning and a shooting star, depends
-  on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. The worst frame, with a full moon and its maria, makes 410 calls and covers 3.4 screens; the test allows 5. Two things
+  over many moments on twelve screens, and just after each rain gave way to another weather, as the worst frame, one of pouring rain at dusk with a shooting star, depends
+  on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. The worst frame, with a full moon and its maria, makes 412 calls and covers 3.4 screens; the test allows 5. Two things
   keep it there: patches of fine rain, snow and hail that lie wholly off the screen are not drawn, and a cloud saves the
   canvas once for all its billows.
 - `OvercastTest.noEmptyBandAboveTheRoof` measures cloud cover in the band between the ceiling and the roof on 800x1280,
@@ -60,6 +61,8 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
 
 ## Considered options
 
+- **More drops in the air:** 54 and 14 near ones when pouring, 46 and 12 in a storm. They took the calls that the drops on the
+  glass and in the scene need; 36 and 6, and 32 and 4, look as wet with those.
 - **Bitmaps or painted textures.** Rejected: the plugin draws everything in code, and bitmaps would neither scale with
   the screen nor follow the light.
 - **Blur, offscreen layers or additive blending for glows and fog.** Rejected: slow or missing on API 24. Glows are

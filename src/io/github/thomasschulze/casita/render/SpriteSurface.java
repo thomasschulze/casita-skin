@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+import java.util.Arrays;
+
+/**
+ * Where weather meets a pixel sprite as it was just painted: in each column of its cells the topmost one, and where those
+ * under it end. Its renderer gives it the cells it painted, so it needs to know nothing of frames, hair or mirroring; it
+ * looks at them only when asked. Main thread only.
+ */
+final class SpriteSurface {
+    /** What the sprite is of. */
+    enum Kind { PIXELGUY, PARACHUTE, SPORTS_CAR }
+
+    private final Kind kind;
+    private int[] cells;
+    /** Where to read the cells once something asks for them, if they are not there yet. */
+    private PixelLayers layers;
+    private int frame;
+    /** The cells last read. */
+    private int[] lastRead;
+    private int columns, rows;
+    private float left, top, cell, floor;
+    private boolean placed, read;
+    private int[] topAt = new int[0], underAt = new int[0];
+    private int first, last, highest, lowest;
+    /** From which column on, to which side, the sprite's face looks out. */
+    private int faceColumn, faceSide;
+    private boolean held;
+
+    SpriteSurface(Kind kind) { this.kind = kind; }
+
+    /** Forgets the last frame's, as nothing of the sprite shows until it is {@link #place placed}. */
+    void clear() { placed = false; }
+
+    /**
+     * Takes the sprite's {@code cells} as painted, 0 where it has none, {@code columns} by {@code rows} of them row after row, the first
+     * one's corner at {@code left}, {@code top} on the screen, each {@code cell} wide. They are read before the next frame.
+     */
+    void place(int[] cells, int columns, int rows, float left, float top, float cell) {
+        this.cells = cells;
+        layers = null;
+        this.columns = columns;
+        this.rows = rows;
+        this.left = left;
+        this.top = top;
+        this.cell = cell;
+        placed = true;
+        read = false;
+        faceSide = 0;
+        held = false;
+        floor = top + rows * cell;
+    }
+
+    /** Takes {@code frame} of {@code layers}, painted there, as {@link #place(int[], int, int, float, float, float)} does its cells. */
+    void place(PixelLayers layers, int frame, int columns, int rows, float left, float top, float cell) {
+        place(null, columns, rows, left, top, cell);
+        this.layers = layers;
+        this.frame = frame;
+    }
+
+    /** Puts the floor under it there on the screen. */
+    void on(float floor) { this.floor = floor; }
+
+    /** Its face looks to the right of {@code x} on the screen, or to the left of it, and {@code held} as it holds on to the house. */
+    void faces(float x, boolean toTheLeft, boolean held) {
+        faceColumn = Math.round((x - left) / cell);
+        faceSide = toTheLeft ? -1 : 1;
+        this.held = held;
+    }
+
+    Kind kind() { return kind; }
+    /** Whether it holds on to the house, with the house's front beside and under it. */
+    boolean held() { return held; }
+
+    /** Whether any of it was painted in this frame. */
+    boolean showing() {
+        if (placed && !read) read();
+        return placed && last >= first;
+    }
+
+    private void read() {
+        read = true;
+        if (layers != null) {
+            cells = layers.cells(frame, columns, rows);
+            // The layers' cells never change, so what was found in them still holds.
+            if (cells == lastRead) return;
+        }
+        lastRead = cells;
+        if (topAt.length < columns) {
+            topAt = new int[columns];
+            underAt = new int[columns];
+        }
+        first = highest = Integer.MAX_VALUE;
+        last = lowest = -1;
+        Arrays.fill(topAt, -1);
+        for (int column = 0; column < columns; column++) {
+            int row = 0;
+            while (row < rows && !filled(column, row)) row++;
+            if (row == rows) continue;
+            topAt[column] = row;
+            first = Math.min(first, column);
+            last = column;
+            highest = Math.min(highest, row);
+            while (row < rows && filled(column, row)) row++;
+            underAt[column] = row;
+            int bottom = rows - 1;
+            while (!filled(column, bottom)) bottom--;
+            lowest = Math.max(lowest, bottom);
+        }
+    }
+
+    private boolean filled(int column, int row) { return cells[row * columns + column] != 0; }
+
+    /** The first and the last column with a cell. */
+    int first() { return first; }
+    int last() { return last; }
+    /** The rows of its highest and its lowest cell. */
+    int highest() { return highest; }
+    int lowest() { return lowest; }
+    /** The row of a column's topmost cell, or -1 if it has none. */
+    int topAt(int column) { return column < 0 || column >= columns ? -1 : topAt[column]; }
+    /** The first bare row under that cell, where a drop can hang. */
+    int underAt(int column) { return underAt[column]; }
+    /** Where a column's left edge and a row's top lie on the screen, and the column and the row nearest to a place there. */
+    float x(int column) { return left + column * cell; }
+    float y(int row) { return top + row * cell; }
+    int columnAt(float x) { return Math.round((x - left) / cell); }
+    int rowAt(float y) { return Math.round((y - top) / cell); }
+    /** How wide a cell is on the screen. */
+    float cell() { return cell; }
+    /** The row of the floor. */
+    int ground() { return Math.round((floor - top) / cell); }
+
+    /** Whether what leaves the column at {@code row} would run down before its face. */
+    boolean beforeFace(int column, int row) { return faceSide != 0 && (column - faceColumn) * faceSide >= 0 && row < highest + 0.4f * (lowest - highest); }
+
+    /** Adds {@code size} by {@code size} cells from {@code column} and {@code row} on to {@code batch}. */
+    void addCells(ShapeBatch batch, int column, int row, int size) {
+        batch.box(left + column * cell, top + row * cell, left + (column + size) * cell, top + (row + size) * cell);
+    }
+}

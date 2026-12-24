@@ -12,8 +12,13 @@ import io.github.thomasschulze.casita.animation.Pose;
 final class PixelguyRenderer {
     private final PixelguySprite sprite = new PixelguySprite();
 
+    /** Him as {@link #draw} last drew him, for the weather to land on. Good until the next frame. */
+    SpriteSurface surface() { return sprite.surface(); }
+
     /** Draws {@code guy} with the house in {@code pose} that {@code fit} places, in {@code light}. */
     void draw(Painter painter, Pixelguy guy, Pose pose, FigureFit fit, PropLight light) {
+        SpriteSurface surface = sprite.surface();
+        surface.clear();
         float cell = PixelguyGrid.cell(fit);
         if (!(cell > 0)) return;
         float x = guy.x(), lift = guy.lift();
@@ -28,5 +33,7 @@ final class PixelguyRenderer {
         // On his rope he waits and starts above the top edge, where nothing of him shows.
         if (top + PixelguyFigure.HEIGHT * cell <= 0) return;
         sprite.paint(painter, PixelguySprite.frameOf(guy), guy.face(), guy.hair(), guy.facingLeft(), left, top, cell, light);
+        surface.on(PixelguyGrid.floor(fit));
+        surface.faces(left + (hip + 0.5f) * cell, guy.facingLeft(), guy.grip() > 0);
     }
 }

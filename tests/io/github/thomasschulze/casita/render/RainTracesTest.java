@@ -1,0 +1,372 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.Disguise;
+import io.github.thomasschulze.casita.animation.Parachute;
+import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.Weather;
+import io.github.thomasschulze.casita.animation.Wetness;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+
+public final class RainTracesTest {
+    private static final Set<Weather> RAINS = EnumSet.of(Weather.SLEET, Weather.RAIN, Weather.POURING, Weather.STORM);
+    private static final float WIDTH = 1280, HEIGHT = 800;
+    private static final Screen SCREEN = Screen.of(WIDTH, HEIGHT);
+    private static final FigureFit FIT = DrawnHouse.FIT;
+    private static final float HOUSE = FIT.houseWidth();
+
+    public static void main(String[] args) {
+        aDrySceneIsLeftAlone();
+        theRunsStayOnTheFrontInEveryAct();
+        theRunsKeepOffTheFace();
+        theRunsFadeUpward();
+        nothingLandsOnceTheRainIsOver();
+        theGlassKeepsClearOfTheFace();
+        noDropVanishesFromTheGlass();
+        heStaysDryUnderHisParachute();
+        noDropRunsOverHisFace();
+        noTwoRunnersShareALane();
+        aLooseDropFallsStraightFromHim();
+        dropsFromTheParachuteReachTheFloor();
+        aLooseDropLeavesTheHouse();
+        theDeckCatchesWhatFallsOnIt();
+        theRunsFadeWhereTheDisguiseGrows();
+        System.out.println("RainTracesTest passed");
+    }
+
+    private static ShowFrame.Builder frame(Weather weather, float seconds) { return new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(SunPosition.TYPICAL_DAY).seconds(seconds); }
+
+    /** The traces of the rain in {@code frame}, or null if it leaves none. */
+    private static RainTraces traces(ShowFrame frame) {
+        SteppedSky sky = new SteppedSky();
+        sky.update(frame.sun(), frame.weather(), ShowLayout.of(WIDTH, HEIGHT), 0);
+        RainTraces traces = new RainTraces();
+        return traces.prepare(frame, sky) ? traces : null;
+    }
+
+    private static List<Marks.Mark> glass(ShowFrame frame) {
+        Marks marks = new Marks(WIDTH, HEIGHT);
+        RainTraces traces = traces(frame);
+        if (traces != null) traces.onGlass(marks, frame, SCREEN, FIT);
+        return marks.all;
+    }
+
+    private static HouseSurface surface(Pose pose) {
+        HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
+        DrawnHouse.place(surface, pose);
+        return surface;
+    }
+
+    static void aDrySceneIsLeftAlone() {
+        for (Weather weather : Weather.values()) assert (traces(frame(weather, 5).build()) != null) == RAINS.contains(weather) : weather;
+        assert traces(frame(Weather.SUNNY, 5).wetness(Wetness.settled(Weather.RAIN, 5)).build()) != null : "after the rain it still is wet";
+    }
+
+    /** Bent, bowed, leaning, turned or upside down: whatever runs down the front lies on the house, in any light it is drawn in. */
+    static void theRunsStayOnTheFrontInEveryAct() {
+        int[] seen = {0};
+        double[] clock = {0};
+        DrawnHouse.inEveryAct((pose, surface, house, at) -> {
+            for (int k = 0; k < 4; k++) {
+                WaterShapes water = new WaterShapes();
+                WallRuns runs = new WallRuns(water);
+                clock[0] += 2.17;
+                for (int i = 0; i < 4; i++) runs.add(surface, clock[0], i, 1);
+                for (ShapeBatch film : water.films) film.paint(new CasitaRendererTest.Recorder() {
+                    @Override public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) {
+                        seen[0] += count;
+                        for (int p = 0; p < 2 * corners * count; p += 2) assert house.filled.contains(points[p], points[p + 1]) : at + ", clock " + clock[0] + ": water beside the house at " + points[p] + ", " + points[p + 1];
+                    }
+                }, true, -1);
+            }
+        });
+        assert seen[0] > 5000 : "looked at " + seen[0];
+    }
+
+    static void theRunsKeepOffTheFace() {
+        HouseSurface surface = surface(Pose.NEUTRAL);
+        Marks drawn = new Marks(WIDTH, HEIGHT);
+        new CasitaRenderer().draw(drawn, Pose.NEUTRAL, ShowSceneTest.STYLE, FIT, HouseLight.TOP_RIGHT);
+        List<Marks.Mark> face = new ArrayList<>();
+        for (Marks.Mark mark : drawn.all) if ((mark.argb & 0xFFFFFF) == (ShowSceneTest.STYLE.featureColor() & 0xFFFFFF)) face.add(mark);
+        assert face.size() >= 3 : "two eyes and a mouth: " + face;
+        for (double clock = 0; clock < 400; clock += 0.31) {
+            WaterShapes water = new WaterShapes();
+            WallRuns runs = new WallRuns(water);
+            for (int i = 0; i < 4; i++) runs.add(surface, clock, i, 1);
+            double at = clock;
+            water.films[0].paint(new CasitaRendererTest.Recorder() {
+                @Override public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) {
+                    for (int p = 0; p < 2 * corners * count; p += 2) {
+                        for (Marks.Mark part : face) {
+                            double across = (points[p] - part.x) / (part.wide() / 2), down = (points[p + 1] - part.y) / (part.tall() / 2);
+                            assert Math.hypot(across, down) > 1 : "over the face after " + at + " s, at " + points[p] + ", " + points[p + 1];
+                        }
+                    }
+                }
+            }, true, -1);
+        }
+    }
+
+    /** The films lie over each other at the bead and leave off one by one above it. */
+    static void theRunsFadeUpward() {
+        WaterShapes water = new WaterShapes();
+        new WallRuns(water).add(surface(Pose.NEUTRAL), 5, 0, 1);
+        float above = -Float.MAX_VALUE;
+        for (ShapeBatch film : water.films) {
+            Marks marks = new Marks(WIDTH, HEIGHT);
+            film.paint(marks, true, -1);
+            assert marks.all.size() == 2 : "a track and a bead: " + marks.all;
+            assert marks.all.get(0).top > above + 5 : "each reaches less far up";
+            above = marks.all.get(0).top;
+        }
+    }
+
+    static void nothingLandsOnceTheRainIsOver() {
+        Wetness wet = Wetness.settled(Weather.RAIN, 30);
+        int landing = 0, after = 0;
+        for (float seconds = 30; seconds < 40; seconds += 0.1f) {
+            landing += onRoof(frame(Weather.RAIN, seconds).wetness(wet).build());
+            after += onRoof(frame(Weather.SUNNY, seconds).wetness(wet).build());
+        }
+        assert landing > 100 && after == 0 : landing + " drops land in the rain, and after it " + after;
+    }
+
+    /** How many drops are over the house's roof. */
+    private static int onRoof(ShowFrame frame) {
+        Marks marks = new Marks(WIDTH, HEIGHT);
+        traces(frame).onHouse(marks, frame, surface(Pose.NEUTRAL));
+        int over = 0;
+        for (Marks.Mark mark : marks.all) if (mark.bottom < roofOver(mark.x) - 0.012f * HOUSE) over++;
+        return over;
+    }
+
+    private static float roofOver(float x) {
+        HouseSurface surface = surface(Pose.NEUTRAL);
+        return surface.roofAt((x - FIT.centerX()) / HOUSE) ? surface.py(surface.edgeY()) : -1;
+    }
+
+    static void theGlassKeepsClearOfTheFace() {
+        int seen = 0;
+        for (Weather weather : RAINS) {
+            for (float seconds = 0; seconds < 300; seconds += 1.7f) {
+                for (Marks.Mark mark : glass(frame(weather, seconds).build())) {
+                    seen++;
+                    assert Math.abs(mark.x - FIT.centerX()) > 0.33f * HOUSE || Math.abs(mark.y - FIT.centerY() - 0.12f * HOUSE) > 0.25f * HOUSE : weather + " puts a drop on the face: " + mark;
+                }
+            }
+        }
+        assert seen > 5000 : "looked at " + seen;
+    }
+
+    /** Drops land at once, but none is ever gone from one frame to the next: it slips on, joins another, dries or runs off the glass. */
+    static void noDropVanishesFromTheGlass() {
+        for (Weather weather : RAINS) {
+            List<Marks.Mark> before = glass(frame(weather, 20).build());
+            for (int step = 1; step <= 6000; step++) {
+                float seconds = 20 + step / 50f;
+                List<Marks.Mark> after = glass(frame(weather, seconds).build());
+                for (Marks.Mark mark : before) {
+                    if (mark.alpha() < 0.25f || mark.wide() < 2 || mark.y > HEIGHT - 10) continue;
+                    boolean there = false;
+                    for (Marks.Mark other : after) there |= Math.hypot(other.x - mark.x, other.y - mark.y) < 0.04f * HEIGHT && other.alpha() > 0.15f;
+                    assert there : weather + "'s glass loses, by " + seconds + " s, " + mark;
+                }
+                before = after;
+            }
+        }
+    }
+
+    static void heStaysDryUnderHisParachute() {
+        int dry = 0, wet = 0;
+        for (ShowFrame shown : new ActStage(Act.PIXELGUY_PARACHUTE, new Random(3), 100).actFrames()) {
+            if (!shown.pixelguy().showing()) continue;
+            boolean open = shown.parachute().showing() && shown.parachute().state() == Parachute.State.OPEN;
+            int drops = onHim(shown);
+            if (open) assert drops == 0 : "wet under it at " + shown.seconds();
+            if (open) dry++;
+            else if (drops > 0) wet++;
+        }
+        assert dry > 10 && wet > 10 : dry + " dry frames, " + wet + " wet ones";
+    }
+
+    private static int onHim(ShowFrame shown) { return drops(shown).size(); }
+
+    private static List<Marks.Mark> drops(ShowFrame shown) {
+        ShowFrame frame = new ShowFrame.Builder().pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute()).weather(Weather.POURING).seconds(shown.seconds()).build();
+        PixelguyRenderer guy = new PixelguyRenderer();
+        guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
+        Marks marks = new Marks(WIDTH, HEIGHT);
+        if (guy.surface().showing()) traces(frame).onSprite(marks, frame, guy.surface());
+        return marks.all;
+    }
+
+    /** Whatever he does, no drop hangs or falls before the upper half of him on the side he looks to, but for what bursts on his head. */
+    static void noDropRunsOverHisFace() {
+        int seen = 0;
+        for (Act act : Act.values()) {
+            for (ShowFrame frame : new ActStage(act, new Random(3), 90).actFrames()) {
+                if (!frame.pixelguy().showing()) continue;
+                PixelguyRenderer guy = new PixelguyRenderer();
+                guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
+                SpriteSurface him = guy.surface();
+                if (!him.showing()) continue;
+                ShapeBatch corner = new ShapeBatch();
+                him.addCells(corner, 0, 0, 1);
+                Marks first = new Marks(WIDTH, HEIGHT);
+                corner.paint(first, false, -1);
+                float left = first.all.get(0).left, top = first.all.get(0).top, cell = PixelguyGrid.cell(FIT);
+                for (Marks.Mark drop : drops(frame)) {
+                    seen++;
+                    int column = (int) Math.floor((drop.x - left) / cell), row = (int) Math.floor((drop.y - top) / cell);
+                    if (him.topAt(column) < 0 || row <= him.topAt(column) + 1) continue;
+                    assert !him.beforeFace(column, row) : act + " at " + frame.seconds() + ": a drop on his face at " + column + ", " + row;
+                }
+            }
+        }
+        assert seen > 500 : "looked at " + seen;
+    }
+
+    static void noTwoRunnersShareALane() {
+        for (double time = 0; time < 60; time += 0.01) {
+            for (int i = 0; i < 5; i++) {
+                int round = (int) Math.floor(time + GlassDrops.ahead(i)), lane = GlassDrops.lane(i, round);
+                assert lane != GlassDrops.lane(i, round + 1) : "runner " + i + " comes down the same place again";
+                for (int j = 0; j < i; j++) assert lane != GlassDrops.lane(j, (int) Math.floor(time + GlassDrops.ahead(j))) : i + " and " + j + " in lane " + lane + " after " + time + " rounds";
+            }
+        }
+    }
+
+    /** What drips from the sprite of {@code act} called {@code kind} in each frame, played through on a screen {@code width} by {@code height} after a sleet, which leaves one drop at a time. */
+    private static List<List<Marks.Mark>> drips(Act act, SpriteSurface.Kind kind, float width, float height) {
+        FigureFit fit = ShowLayout.of(width, height).houseAt(0);
+        PixelguyRenderer guy = new PixelguyRenderer();
+        ParachuteRenderer parachute = new ParachuteRenderer();
+        RainTraces traces = new RainTraces();
+        PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
+        List<List<Marks.Mark>> all = new ArrayList<>();
+        for (ShowFrame shown : new ActStage(act, new Random(3), 20).actFrames()) {
+            ShowFrame frame = new ShowFrame.Builder().pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute()).weather(Weather.SUNNY)
+                    .seconds(shown.seconds()).wetness(Wetness.settled(Weather.SLEET, shown.seconds())).build();
+            boolean his = kind == SpriteSurface.Kind.PIXELGUY;
+            Marks marks = new Marks(width, height);
+            if (his ? frame.pixelguy().showing() : frame.parachute().showing() && frame.parachute().state() == Parachute.State.OPEN) {
+                SteppedSky sky = new SteppedSky();
+                sky.update(frame.sun(), frame.weather(), ShowLayout.of(width, height), 0);
+                traces.prepare(frame, sky);
+                if (his) guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), fit, light);
+                else parachute.draw(new CasitaRendererTest.Recorder(), frame.parachute(), fit, light);
+                SpriteSurface sprite = his ? guy.surface() : parachute.surface();
+                if (sprite.showing()) traces.onSprite(marks, frame, sprite);
+                all.add(marks.all);
+            } else {
+                all.add(null);
+            }
+        }
+        return all;
+    }
+
+    /** Whatever he does meanwhile, a drop that has let go, drawn two high, goes on down where it fell. */
+    static void aLooseDropFallsStraightFromHim() {
+        int seen = 0;
+        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_CLIMB}) {
+            List<Marks.Mark> before = null;
+            for (List<Marks.Mark> now : drips(act, SpriteSurface.Kind.PIXELGUY, WIDTH, HEIGHT)) {
+                if (before != null && now != null && before.size() == 2 && now.size() == 2 && before.get(0).x == before.get(1).x && now.get(0).x == now.get(1).x) {
+                    seen++;
+                    assert Math.abs(now.get(0).x - before.get(0).x) < 0.1 && now.get(0).y > before.get(0).y - 0.1 : act + ": from " + before.get(0) + " to " + now.get(0);
+                }
+                before = now;
+            }
+        }
+        assert seen > 100 : "looked at " + seen;
+    }
+
+    static void dropsFromTheParachuteReachTheFloor() {
+        FigureFit fit = ShowLayout.of(800, 1280).houseAt(0);
+        float floor = PixelguyGrid.floor(fit);
+        int fell = 0;
+        List<Marks.Mark> before = null;
+        for (List<Marks.Mark> now : drips(Act.PIXELGUY_PARACHUTE, SpriteSurface.Kind.PARACHUTE, 800, 1280)) {
+            if (before != null && now != null && before.size() == 2 && before.get(0).x == before.get(1).x && now.size() != 2) {
+                fell++;
+                assert before.get(1).bottom > floor - 0.15f * fit.houseWidth() : "gone in the air, " + (floor - before.get(1).bottom) + " px over the floor";
+            }
+            before = now;
+        }
+        assert fell > 0 : "none fell";
+    }
+
+    /** All light drops on the house in {@code pose} after a rain, {@code clock} seconds on. */
+    private static List<Marks.Mark> onHouse(Pose pose, Weather weather, float clock) {
+        Marks marks = new Marks(WIDTH, HEIGHT);
+        ShowFrame frame = new ShowFrame.Builder().pose(pose).weather(weather).seconds(clock).wetness(Wetness.settled(Weather.RAIN, clock)).build();
+        traces(frame).onHouse(marks, frame, surface(pose));
+        return marks.all;
+    }
+
+    /** A hop lifts what hangs from the eaves, but nothing that has let go. */
+    static void aLooseDropLeavesTheHouse() {
+        int seen = 0;
+        for (float clock = 0; clock < 60; clock += 0.05f) {
+            List<Marks.Mark> lifted = onHouse(Pose.NEUTRAL.toBuilder().offset(0, -0.3f).build(), Weather.SUNNY, clock);
+            for (Marks.Mark drop : onHouse(Pose.NEUTRAL, Weather.SUNNY, clock)) {
+                if (Math.abs(drop.x - FIT.centerX()) < 0.5f * HOUSE || drop.y < FIT.centerY() + 0.2f * HOUSE) continue;
+                seen++;
+                boolean there = false;
+                for (Marks.Mark other : lifted) there |= Math.hypot(other.x - drop.x, other.y - drop.y) < 1;
+                assert there : "after " + clock + " s the hop moves " + drop;
+            }
+        }
+        assert seen > 50 : "looked at " + seen;
+    }
+
+    static void theDeckCatchesWhatFallsOnIt() {
+        int seen = 0;
+        for (ShowFrame frame : new ActStage(Act.KICKFLIP, new Random(3), 40).actFrames()) {
+            HouseSurface surface = surface(frame.pose());
+            if (!surface.onDeck()) continue;
+            float deck = surface.py(CasitaGeometry.FLOOR_Y - frame.pose().skateboard().deckHeight());
+            for (Marks.Mark drop : onHouse(frame.pose(), Weather.RAIN, frame.seconds())) {
+                seen++;
+                assert drop.bottom < deck + 2 : "at " + frame.seconds() + " a drop falls through the deck: " + drop;
+            }
+        }
+        assert seen > 1000 : "looked at " + seen;
+    }
+
+    /** As the disguise grows the runs change their lanes, but only while nothing of them shows. */
+    static void theRunsFadeWhereTheDisguiseGrows() {
+        int seen = 0;
+        for (double clock = 0; clock < 40; clock += 1.7) {
+            List<Marks.Mark> before = null;
+            for (float size = 0; size <= 1; size += 0.01f) {
+                WaterShapes water = new WaterShapes();
+                WallRuns runs = new WallRuns(water);
+                HouseSurface surface = surface(Pose.NEUTRAL.toBuilder().disguise(Disguise.of(size, 0)).build());
+                for (int i = 0; i < 3; i++) runs.add(surface, clock, i, 1);
+                Marks beads = new Marks(WIDTH, HEIGHT);
+                water.light.paint(beads, false, -1);
+                if (before != null) {
+                    for (Marks.Mark bead : before) {
+                        if (bead.wide() < 0.0004f * HOUSE) continue;
+                        seen++;
+                        boolean there = false;
+                        for (Marks.Mark other : beads.all) there |= Math.hypot(other.x - bead.x, other.y - bead.y) < 0.01f * HOUSE;
+                        assert there : "at size " + size + ", clock " + clock + ", gone or elsewhere: " + bead;
+                    }
+                }
+                before = beads.all;
+            }
+        }
+        assert seen > 1000 : "looked at " + seen;
+    }
+}

@@ -11,10 +11,10 @@ enum Rainfall {
     NONE(0, 0, 0, 1, 1, 0, 0, 0),
     /** The rain in sleet, thin between the wet flakes. */
     THIN(0.45f, 8, 2, 0.8f, 0.85f, 0.12f, 0.08f, 0),
-    LIGHT(0.65f, 34, 9, 0.8f, 1, 0.13f, 0.09f, 0.3f),
-    HEAVY(1, 54, 14, 1.15f, 1.35f, 0.15f, 0.09f, 0.8f),
+    LIGHT(0.65f, 34, 5, 0.8f, 1, 0.13f, 0.09f, 0.3f),
+    HEAVY(1, 36, 6, 1.15f, 1.35f, 0.15f, 0.09f, 0.8f),
     /** A storm's rain, pulled hardest by the gusts. */
-    DRIVEN(1, 46, 12, 1.25f, 1.35f, 0.27f, 0.16f, 0.8f);
+    DRIVEN(1, 32, 4, 1.25f, 1.35f, 0.27f, 0.16f, 0.8f);
 
     /** How strong the rain far off shows, 0 to 1. */
     final float far;

@@ -260,7 +260,7 @@
       "domains": [
         "weather"
       ],
-      "description": "Optional. A Home Assistant weather entity, such as weather.forecast_home. The screensaver then shows the current weather in the day and the night sky: sun, clouds, fog, wind with leaves, rain, thunderstorms, hail, sleet or snow. The act Happy plays only in sun or snow, Sad only in rain, storm, hail or sleet. Leave empty for a sky without weather and without these two acts."
+      "description": "Optional. A Home Assistant weather entity, such as weather.forecast_home. The screensaver then shows the current weather in the day and the night sky: sun, clouds, fog, wind with leaves, rain dripping on the scene, thunderstorms, hail, sleet or snow. The act Happy plays only in sun or snow, Sad only in rain, storm, hail or sleet. Leave empty for a sky without weather and without these two acts."
     },
     {
       "key": "sunEntity",
