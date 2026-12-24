@@ -49,7 +49,7 @@ In the dance party's spin (`DanceMove.SPIN`) and in every spin of the moonwalk, 
 - A turned house changes its shape on every frame. It is filled as three changing polygons through one path, without
   keeping an outline; their colors change too, so the painter makes new blends for as long as the spin lasts and up to
   0.9 s more, until the twist is gone. Near a quarter or a half turn a twisted house shows both sides that give way to
-  each other, each at its own rows, so it is up to six polygons there. What that costs on a tablet has not been
+  each other, each at its own rows, so it is four polygons there, for a moment five. What that costs on a tablet has not been
   measured.
 - The twist and the body trail (ADR 0020) do not double: the one turns the house about its upright axis and feels only
   the turn, the other curves it across the screen and feels everything but the turn. The turn trail goes on last, so the

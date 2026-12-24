@@ -49,7 +49,7 @@ the switch **Pixelguy**:
 ![Casita's dance party in a thunderstorm](dance-party-in-storm.webp) ![Casita wishing on a shooting star](shooting-star.webp)
 
 In the screensaver the body trails every fast lean, bend and slide of the acts in the same way, the sneeze's whip and the
-dance's sway included, but not a turn of more than 300° a second, as in the flip. In the spins of the dance party and the moonwalk the roof is left behind the floor, by up to 31° in the fastest, and the house stretches about 5 %; as the turn stops the roof swings past the front by up to 6°, the house sinks by up to 2 %, and it is still again within 0.9 seconds, its feet planted throughout. The roof's tip dips when the roof
+dance's sway included, but not a turn of more than 300° a second, as in the flip. In the spins of the dance party and the moonwalk the roof is left behind the floor, by up to 31° in the fastest, and the house stretches about 5 %; as the turn stops the roof swings past the front by up to 6°, the house sinks by up to 2 %, and it is still again within 0.9 seconds, the floor and the feet taking no part in it. The roof's tip dips when the roof
 stops sharply on its way down. What hangs on the roof goes with the dip and bends with the roof under it: the thought
 bubbles and the glints of amazement. The steam leaves the roof's tip where it is and floats free of it as it rises, and
 the light bulb hangs in the scene, so a hop does not carry it along; the hearts stay put, and so do the music notes, but for the spins of the dance party and the moonwalk, where they keep up to 0.12 house widths farther from the house, the low ones most, and the drop of

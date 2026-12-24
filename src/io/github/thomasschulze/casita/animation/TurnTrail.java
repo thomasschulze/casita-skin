@@ -18,7 +18,7 @@ final class TurnTrail {
     private static final float TWIST_PULL = 0.05f;
     /** The most the turn stretches the house, as a share of its height, and how far a slow turn does for each degree a second. */
     private static final float MOST_STRETCH = 0.05f, STRETCH_PULL = 1.2e-4f;
-    /** The springs: both swing past rest and are still within about 0.8 s. */
+    /** The springs: both swing past rest and are still within 0.9 s. */
     private static final float TWIST_FREQUENCY = 18, TWIST_DAMPING = 0.4f, STRETCH_FREQUENCY = 15, STRETCH_DAMPING = 0.35f;
     /** Closer to rest than this, in degrees and as a share of the height, a spring that is not pulled is at rest: less than half a pixel on a kiosk. */
     private static final float TWIST_AT_REST = 0.1f, STRETCH_AT_REST = 5e-4f;

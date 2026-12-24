@@ -61,7 +61,7 @@ public final class TurnTrailTest {
                 assert Math.abs(pose.scaleX() * pose.scaleY() - 1) < 1e-5f : "it keeps its area at " + ms;
                 tallest = Math.max(tallest, pose.scaleY());
                 lowest = Math.min(lowest, pose.scaleY());
-                if (ms >= spinMs + 1100) assert pose.scaleY() == 1 : "its own height again at " + ms + ": " + pose.scaleY();
+                if (ms >= spinMs + 900) assert pose.scaleY() == 1 : "its own height again at " + ms + ": " + pose.scaleY();
             }
             assert tallest > 1.035f && tallest < 1.065f : "taller in " + spinMs + " ms: " + tallest;
             // Less than the 3 % from which on the walls would bow.
