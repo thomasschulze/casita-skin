@@ -52,7 +52,7 @@ final class GlassRunner {
     /** How far it has come to the side and down from where it landed. */
     float x() { return x; }
     float y() { return y; }
-    /** How many of the beads on its way it has joined. */
+    /** How many of the drops on its way it has joined. */
     float joined() { return joined; }
 
     /** How far to the side of its lane it is caught the {@code k}th time, from 0 on, and how far below the time before. */

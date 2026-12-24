@@ -40,6 +40,44 @@ The stretch of the **screensaver** in which no **act** plays. Casita stands calm
 **night rest**, sleeps.
 _Avoid_: Rest
 
+## What the weather leaves
+
+**Trace**:
+What a weather leaves on the **glass** or on a thing in the scene, such as the rain's drops, and what may outlast it (ADR
+0035).
+_Avoid_: Effect, decoration; for the wet way behind a **runner**: say trail
+
+**Glass**:
+The screen's own surface, before everything that is drawn. Drops on it lie before the whole scene and never move with it.
+_Avoid_: Lens, window, pane
+
+**Clinging drop**:
+A drop on the **glass** that stays where it landed until it dries or a runner takes it.
+_Avoid_: Bead for one on the glass
+
+**Runner**:
+A drop that runs down the **glass** by stops and starts, with a wet **trail** behind it.
+_Avoid_: Streak, tear
+
+**Splash**:
+A drop bursting where it lands on a thing in the scene, for a third of a second.
+_Avoid_: Impact
+
+**Bead**:
+Water that runs down an edge or a wall of Casita's as a small drop, on the slopes of its roof and at the foot of a **run**.
+_Avoid_: Tear, sweat, which are signs of a mood
+
+**Run**:
+A bead that trickles down Casita's front, with its pale wet **track**.
+_Avoid_: Streak, tear; Run on its own for Pixelguy's running
+
+**Drip**:
+A drop that gathers where a thing hangs free, such as an eave or a hand, and falls.
+
+**Wetness**:
+How wet the rain has made the scene and the glass, from dry to wet through, and which rain did.
+_Avoid_: Humidity
+
 ## Night
 
 **Night**:
