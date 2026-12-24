@@ -12,7 +12,7 @@ such a control: laid over the color on the lit side, while the rest of the house
 
 - **Where.** In the same fill as the shading (`Shading`), along the light's direction in the body: at the body's
   farthest point toward the light up to 80 % of the sheen's color over the shaded color, fading to nothing at 50 % of
-  the way across the blend along the curve (1 − x)³ (1 + 3x) of the way x through that reach (`Shading.sheenFade`):
+  the way across the blend along the curve (1 − x)³ (1 + 3x) of the way x through that reach (`LitBlend`):
   flat at the far point and flatter still at its end, with no bend there, so the gold rises out of the house's own
   color without a line and its last stretch is so faint that it shows strongly on about a fifth of the house. A
   fainter sheen keeps closer to the light, down to 45 % of that reach, so a faint one is a small one and never a veil.
