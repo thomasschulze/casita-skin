@@ -183,10 +183,11 @@ public final class PoseTest {
         assert Math.abs(pose.drawnScaleX() - 0.625f) < 1e-6f && Math.abs(pose.drawnScaleY() - 0.4f) < 1e-6f
                 : pose.drawnScaleX() + ", " + pose.drawnScaleY();
         assert builder.drawnScaleX() == pose.drawnScaleX() && builder.drawnScaleY() == pose.drawnScaleY() : "the builder agrees";
-        Pose solid = builder.turn(120).build();
+        Pose solid = builder.turn(120).twist(-20).build();
         assert solid.drawnScaleX() == pose.drawnScaleX() && solid.drawnScaleY() == pose.drawnScaleY() && solid.squash() == pose.squash()
                 : "a solid house turns without narrowing: " + solid.drawnScaleX();
         assert solid.turn() == 120 && solid.withoutBodyMotion().turn() == 0 : "its turn is a motion of the body";
+        assert solid.twist() == -20 && solid.withoutBodyMotion().twist() == 0 : "and so is its twist";
         Pose still = pose.withoutBodyMotion();
         assert still.drawnScaleX() == 1 && still.drawnScaleY() == 1 : "at rest at its own size, facing you";
     }

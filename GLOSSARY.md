@@ -84,8 +84,13 @@ _Avoid_: Sheen for anything but the house
 
 **Solid house**:
 Casita as it turns about its upright axis in a spin of the Dance party or the Moonwalk: 0.6 house widths deep, with a **front** that carries
-its face, a blank **back**, two walls and two roof slopes.
+its face, a blank **back**, two walls and two roof slopes. Its **turn** is how far its floor has turned.
 _Avoid_: 3D house, block, box
+
+**Twist**:
+How much farther the solid house's roof has turned than its floor, as the **turn trail** has it: left behind in a spin, past the
+front for a moment as the spin stops. The body trail is another thing: it curves the body across the screen.
+_Avoid_: Torsion, wring, drag; bend for a twist. The Dance party's twist is a move of its own, with no twist in this sense
 
 **Pixel sprite**:
 Anything drawn as in an old video game, in square cells shaded as pixel art is, its cells filled in runs along each row:
