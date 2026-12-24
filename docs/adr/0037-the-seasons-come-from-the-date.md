@@ -1,0 +1,54 @@
+# The seasons come from the date
+
+The screensaver's sky follows the sun, the moon and the weather, but a day in July looked like one in January. The user asked
+whether the screensaver respects the time of year, chose this look from a preview of the four seasons, and wanted no
+holidays and no effect at night beyond the sky's own colors.
+
+Each season shows in what the wind carries, in a single leaf on a calm, dry day, and in the tone of the open sky:
+
+- **By the date alone.** `YearClock` reads the date and the time of day in the device's time zone, once an hour and at once
+  when the clock was set. A `TimeOfYear`, how much of each `Season` there is, travels in every `ShowFrame`, as the moon's
+  phase does (ADR 0013), so the same moment still draws the same picture (ADR 0001). The switch **Southern Hemisphere**
+  takes it half a year on.
+- **Four weeks to come.** The seasons start on 1 March, 18 May, 7 September and 17 November, two to five weeks
+  before the astronomical ones, and are there in full 28 days later. The shares of the two that meet always add up
+  to one and follow `Easing.smooth`, over midnight and New Year too. A leap year's 366 days are laid over 365.
+- **`SeasonLeaf` is the one list of what flies.** It holds an outline, two colors and a size for each kind, picks a kind by
+  the time of year and a number, and draws it. `Leaves` and `LoneLeaf` use it, and so can anything on which one of the
+  wind's leaves comes to rest.
+- **The tone belongs to the open sky.** `SeasonTone` holds five colors by day, with a low sun and at night for each season,
+  and `SkyGradient` leans toward them before the clouds are mixed over it: by 85, 60 and 80 %. The clouds, the far bank,
+  the light on Casita and the glow on the horizon are worked out from that sky, so they follow without a line about
+  seasons. In a passing the two tones are mixed first and leaned toward once.
+- **The haze is autumn's own.** `AutumnHaze` is one fill over the lowest 30 % of the screen after the cloud bank, in the
+  sky's color at 95 % of the way down, 50 % dense at the bottom edge.
+- **No season without a date.** `TimeOfYear.NONE` gives the sky every tone leans from. The voice skin draws in it, and so do
+  all pictures of the preview but the sheet of the seasons, so they are the same whenever they are drawn.
+
+## Consequences
+
+- `TimeOfYearTest` and `YearClockTest` hold the dates, the south, leap years, a clock that starts in 1970, and that no share
+  moves by more than 0.25 percentage points an hour over the year, 0.45 where summer time starts. `SeasonToneTest` holds every
+  channel of the sky to 2 of 255 an hour, the night to the 0.12 mean luminance of ADR 0012 and to blue, and every low sun to
+  colors that are never muddy.
+- Autumn costs the most: four more leaves in the wind and the haze. The worst frame of all makes 413 of the 420 painter
+  calls of ADR 0012. Winter costs less than no season.
+- Reading the date makes a few small objects an hour. The other frames make none for it.
+- A leaf in the air may change its kind as the hour turns during a passing, about once in 35 to 75 hours of wind.
+- A device whose clock starts in 1970 shows winter in the north until the clock is set.
+- At the equator the seasons are those of the chosen hemisphere.
+- The pictures in the README show the sky without a season, which no device draws.
+- The user has not tested it on a device.
+
+## Considered options
+
+- **The season from Home Assistant's `sensor.season`.** Not taken: the user has to add that integration, it knows no passing,
+  and the device's date gives the same.
+- **The hemisphere from the home's coordinates.** Not taken, as for the moon (ADR 0013).
+- **Seasons that fade toward the equator.** Not taken: that needs the latitude, and the user did not want it.
+- **Frost in winter and fireflies in summer.** Not taken: they live at night, and the user wants `clear-night` and the other
+  weathers in which nothing falls to stay without effects. Frost would need the temperature too.
+- **Holidays.** Not taken: they differ by country and belief.
+- **Leaves on the ground, bare trees.** Not taken: Casita floats, there is no ground.
+- **A tone on the overcast sky as well.** Not taken: the palettes of the overcast and the storm are balanced against olive
+  and grey for themselves (ADR 0012).
