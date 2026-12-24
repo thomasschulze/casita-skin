@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * Pixelguy, the boy who runs, tumbles and waves in front of the house, climbs its roof and comes down on it on a rope: where he stands, how high he
+ * Pixelguy, the boy who runs, tumbles, waves and skates in front of the house, climbs its roof and comes down on it on a rope: where he stands, how high he
  * is, which way he faces, the move he makes, how far into it he is and how firmly he holds on to the house. He is drawn
  * with the scene, not with the house, as he runs out of the figure's room. Immutable.
  */
@@ -13,6 +13,7 @@ public final class Pixelguy {
         CROUCH(false), LAND(false), CARTWHEEL(false), FLICK_FLACK(false), SOMERSAULT(false), SNEAK(true), LEAP(false),
         HANG(false), PULL_UP(false), CLIMB(true), SIT(true),
         LOOK_RIGHT(false), LOOK_LEFT(false), ROPE(true), SLIDE(true), TOSSED(false),
+        PUSH(true), RIDE(false), FAKIE(false), POP(false), SKATE_TURN(false), HEELFLIP(false), MANUAL(true),
         PARACHUTE(false), GATHER(true), SHOULDER(false), CARRY(true);
 
         private final boolean loops;
@@ -22,8 +23,9 @@ public final class Pixelguy {
         /**
          * Whether the move repeats, so its progress counts cycles from 0: steps for a gait, so the feet follow the
          * distance and never slide, a hand's grips down the rope or on the cloth he gathers, and swings for the wave, for
-         * the legs as he sits and for the arms as he slides. Every other move runs once, its progress 0 to 1; under his
-         * parachute it is how far he swings, 0 with his feet to the left and 1 to the right.
+         * the legs as he sits, for the arms as he slides, for the leg that pushes the skateboard on, a push each two, and
+         * for the arms that balance the manual. Every other move runs once, its progress 0 to 1; under his parachute it is
+         * how far he swings, 0 with his feet to the left and 1 to the right.
          */
         public boolean loops() { return loops; }
     }

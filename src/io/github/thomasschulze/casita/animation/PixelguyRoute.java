@@ -10,7 +10,7 @@ import java.util.function.LongFunction;
  * middle where it stands in the scene, which drifts slowly with its sway. Immutable once made.
  */
 final class PixelguyRoute {
-    /** How far aside he comes from and goes to: beyond the edge of every usual screen, a 21:9 one swayed toward him too. */
+    /** How far aside he comes from and goes to: beyond the edge of every usual screen, a 21:9 one swayed toward him too; on two wheels he stops a little sooner. */
     static final float OFF = 2.0f;
     /** How much of a house width a cell of his sprite is. */
     static final float CELL = 1 / Pixelguy.CELLS_PER_HOUSE;
@@ -122,8 +122,30 @@ final class PixelguyRoute {
         throw new IllegalArgumentException(move + " never leaves the floor");
     }
 
-    /** How he gets from one end of a leg to the other: steadily, slowing to a stop as in a skid, or speeding up as in a fall. */
-    private enum Pace { STEADY, BRAKING, FALLING }
+    /** One flight of {@code ms} down to the floor from {@code fromLift} above it, on one parabola, in which he makes several moves. */
+    static final class Flight {
+        private final long ms;
+        private final float fromX, toX, fromLift;
+        private final boolean facingLeft;
+
+        Flight(long ms, float fromX, float toX, float fromLift, boolean facingLeft) {
+            this.ms = ms;
+            this.fromX = fromX;
+            this.toX = toX;
+            this.fromLift = fromLift;
+            this.facingLeft = facingLeft;
+        }
+
+        /** The part from {@code fromMs} to {@code toMs}, in {@code move}: a part {@code d} as long as the flight bows {@code d * d} as high. */
+        Leg part(Move move, long fromMs, long toMs, float fromProgress, float toProgress) {
+            float from = fromMs / (float) ms, to = toMs / (float) ms;
+            return stunt(move, toMs - fromMs, Easing.mix(fromX, toX, from), Easing.mix(fromX, toX, to), facingLeft, fromProgress, toProgress)
+                    .flying(bowOf(ms) * (to - from) * (to - from)).aloft(Easing.mix(fromLift, 0, to) + bowOf(ms) * Easing.arc(to));
+        }
+    }
+
+    /** How he gets from one end of a leg to the other: steadily, slowing to a stop as in a skid, slowing to half his speed, or speeding up as in a fall. */
+    private enum Pace { STEADY, BRAKING, HALVING, FALLING }
 
     /** A stretch of the route in which he makes one move, his progress changing steadily. Refined only while its route is made. */
     static final class Leg {
@@ -172,6 +194,12 @@ final class PixelguyRoute {
             return this;
         }
 
+        /** Rolls out to half the speed he comes with. */
+        Leg halving() {
+            pace = Pace.HALVING;
+            return this;
+        }
+
         Leg falling() {
             pace = Pace.FALLING;
             return this;
@@ -186,7 +214,7 @@ final class PixelguyRoute {
         private Pixelguy at(long into) {
             if (way != null) return way.apply(into);
             float u = into / (float) ms;
-            float along = pace == Pace.BRAKING ? 1 - (1 - u) * (1 - u) : pace == Pace.FALLING ? u * u : u;
+            float along = pace == Pace.BRAKING ? 1 - (1 - u) * (1 - u) : pace == Pace.HALVING ? u + u * (1 - u) / 3 : pace == Pace.FALLING ? u * u : u;
             float lift = Easing.mix(fromLift, toLift, along) + peak * Easing.arc(u);
             return Pixelguy.of(Easing.mix(fromX, toX, along), lift, facingLeft, move, Easing.mix(fromProgress, toProgress, u))
                     .holding(Easing.mix(fromGrip, toGrip, along));

@@ -90,10 +90,10 @@ _Avoid_: Pixelated Casita, the pixel sprite
 
 **Pixelguy**:
 The boy in a white hoodie who runs, tumbles and waves in front of Casita in the Pixelguy act, climbs it in Pixelguy
-climbs, comes down on it in Pixelguy drops in, runs past it in Pixelguy runs through and lands beside it in Pixelguy
-parachutes, drawn as pixel art on the house's floor line, on its roof, on his **rope** or on his **parachute**, his
-frames authored by `tools/pixelguy/author.py`. He is drawn with the scene, not with Casita, so he is not a **prop** (ADR
-0030).
+climbs, comes down on it in Pixelguy drops in, runs past it in Pixelguy runs through, skates past it in Pixelguy skates
+and lands beside it in Pixelguy parachutes, drawn as pixel art on the house's floor line, on its roof, on his **rope** or
+on his **parachute**, his frames authored by `tools/pixelguy/author.py`. He is drawn with the scene, not with Casita, so
+he is not a **prop** (ADR 0030).
 _Avoid_: Sailor, walker, character, guest
 
 **Rope**:

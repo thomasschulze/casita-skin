@@ -54,6 +54,8 @@ public enum Act {
     PIXELGUY_DROP_IN("actPixelguyDropIn", new PixelguyDropInAct()),
     /** Is startled by Pixelguy, who runs past it from the left to the right, and looks after him. */
     PIXELGUY_RUN_THROUGH("actPixelguyRunThrough", new PixelguyRunThroughAct()),
+    /** Watches Pixelguy skate past with half a turn in the air and a heelflip, hops for joy and looks after him as he leaves on two wheels. */
+    PIXELGUY_SKATE("actPixelguySkate", new PixelguySkateAct()),
     /** Pixelguy sinks down on a parachute, gathers it and strolls off with it on his back; the house hops for joy as he lands. */
     PIXELGUY_PARACHUTE("actPixelguyParachute", new PixelguyParachuteAct());
 

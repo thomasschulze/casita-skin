@@ -276,6 +276,14 @@
       "description": "Pixelguy runs through the scene from the left to the right, right in front of Casita. Casita starts with big eyes and a small \"o\", turns with him as he runs past and looks after him, blinking, once he is gone."
     },
     {
+      "key": "actPixelguySkate",
+      "type": "boolean",
+      "title": "Pixelguy skates",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Pixelguy skates in from the left, jumps half a turn with his board, rolls on with his back to us, turns round again in front of Casita, does a heelflip and leaves to the right on his back wheels. Casita gapes at him with ever bigger eyes, hops twice for joy, grinning, and looks after him."
+    },
+    {
       "key": "actPixelguyParachute",
       "type": "boolean",
       "title": "Pixelguy parachutes",
