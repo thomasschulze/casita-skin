@@ -47,8 +47,6 @@ final class SolidHouse {
     private float[] rowY, rowHalf;
     /** At each row and each place along the rounding, half the width the outline still has there and how far from the middle in depth it lies. */
     private float[] halfThere, depthThere;
-    /** At each row, half the house's depth and how far in depth its edges are rounded. */
-    private float[] halfDepth, rounding;
     /** At each row, how far the turned house reaches to either side, and where its front starts. */
     private float[] reach, near;
     /** At each row, the cosine and the sine of how far the house has turned there, which differ from row to row as it twists. */
@@ -146,20 +144,16 @@ final class SolidHouse {
         sinAt = new float[count];
         reach = new float[count];
         near = new float[count];
-        halfDepth = new float[count];
-        rounding = new float[count];
         halfThere = new float[count * (ROUNDING_STEPS + 1)];
         depthThere = new float[count * (ROUNDING_STEPS + 1)];
         for (int row = 0, at = 0; row < count; row++) {
             float y = rowY[row], end = y < 0 ? -rowY[0] : rowY[count - 1];
-            halfDepth[row] = SolidForm.halfDepthAt(y);
-            rounding[row] = SolidForm.roundingAt(y);
             // How far along the rounding the outline still reaches this height.
             float last = SolidForm.alongAt(Math.max(SolidForm.shrunk(1), Math.abs(y) / end));
             for (int i = 0; i <= ROUNDING_STEPS; i++, at++) {
                 float along = last * i / ROUNDING_STEPS, size = SolidForm.shrunk(along);
                 halfThere[at] = size * halfAt(y / size, row);
-                depthThere[at] = halfDepth[row] - rounding[row] * (1 - along);
+                depthThere[at] = SolidForm.HALF_DEPTH - SolidForm.ROUNDING * (1 - along);
             }
         }
     }
@@ -172,7 +166,7 @@ final class SolidHouse {
             sinAt[row] = (float) Math.sin(turned);
             float cos = Math.abs(cosAt[row]), sin = Math.abs(sinAt[row]), most = -Float.MAX_VALUE;
             for (int i = 0; i <= ROUNDING_STEPS; i++, at++) most = Math.max(most, halfThere[at] * cos + depthThere[at] * sin);
-            float inward = SolidForm.shrunk(1 - cos), middle = halfDepth[row] - rounding[row] * cos, swell = SolidForm.swell(rowHalf[row], cos, sin);
+            float inward = SolidForm.shrunk(1 - cos), middle = SolidForm.HALF_DEPTH - SolidForm.ROUNDING * cos, swell = SolidForm.swell(rowHalf[row], cos, sin);
             reach[row] = most + swell;
             near[row] = Math.min(most, middle * sin - inward * halfAt(rowY[row] / inward, row) * cos) + swell;
         }

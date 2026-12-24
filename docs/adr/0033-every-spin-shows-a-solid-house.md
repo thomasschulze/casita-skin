@@ -13,11 +13,10 @@ In the dance party's spin (`DanceMove.SPIN`) and in every spin of the moonwalk, 
 - **Its form.** The outline carried back in depth, its front and back edges rounded over 0.09 house widths, seen level
   and without perspective. The front and the back swell by 0.04 house widths each, within the 0.6, so that a twisted
   house has no hard waist at the height where it is edge-on; facing you the swell does not show. The roof is as deep as
-  the floor. `SolidForm` holds these numbers and one for a roof that comes in from the front and the back, which is 0.
-  The house shows its front or its blank back, one wall and one slope of the roof. On its way round it is between 0.60
-  and 1.07 house widths wide, before the stretch slims it or the moonwalk draws it 12 % smaller. The parts lie side by
-  side, the wall and the slope reaching 0.02 under the front, and the front goes all the way to the far edge and the
-  floor.
+  the floor. `SolidForm` holds these numbers. The house shows its front or its blank back, one wall and one slope of the
+  roof. On its way round it is between 0.60 and 1.07 house widths wide, before the stretch slims it or the moonwalk
+  draws it 12 % smaller. The parts lie side by side, the wall and the slope reaching 0.02 under the front, and the front
+  goes all the way to the far edge and the floor.
 - **Its softness.** The floor turns as the act says, and with it the hips; the roof is left behind, evenly up the house
   (`Pose.twist`): by up to 18° in the dance party's spin, 28° in the moonwalk act's and 31° in the dance party's
   moonwalk. As the turn stops, the roof swings on past the front, by up to 1.5°, 4.5° and 6°, and settles: it is within
@@ -67,6 +66,8 @@ In the dance party's spin (`DanceMove.SPIN`) and in every spin of the moonwalk, 
 
 ## Considered options
 
+- **A thinner house**, 0.38 house widths deep with a roof that narrows toward its ridge, or 0.25. Rejected by the owner
+  after seeing both in motion next to 0.6.
 - **The flat card, no narrower than its depth.** Rejected: the face still squeezes and comes round mirrored.
 - **A soft body whose outline hardly changes while the face slides round it.** Cheaper, and it keeps the pointed roof,
   but the face looks as if it slides over a house that stands still.
