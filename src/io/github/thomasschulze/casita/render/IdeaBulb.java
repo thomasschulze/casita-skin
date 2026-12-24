@@ -102,9 +102,10 @@ final class IdeaBulb {
     }
 
     private static void drawCap(Painter painter, PropLight light, float seen) {
-        float r = DRAWN, x = light.towardX(), y = light.towardY();
-        CloudLobe.fillPart(painter, CAP, 0, 1.22f * r, 0.35f * r, 0.3f * r, x, y, Colors.fade(light.lit(CasitaStyle.BULB_CAP), seen), Colors.fade(light.shade(CasitaStyle.BULB_CAP), seen));
-        CloudLobe.fillPart(painter, CONTACT, 0, 1.53f * r, 0.17f * r, 0.1f * r, x, y,
+        float r = DRAWN;
+        // The dark contact takes no gold.
+        CloudLobe.fillPart(painter, CAP, 0, 1.22f * r, 0.35f * r, 0.3f * r, light, Colors.fade(light.lit(CasitaStyle.BULB_CAP), seen), Colors.fade(light.shade(CasitaStyle.BULB_CAP), seen));
+        CloudLobe.fillPart(painter, CONTACT, 0, 1.53f * r, 0.17f * r, 0.1f * r, light.towardX(), light.towardY(),
                 Colors.fade(light.shade(CasitaStyle.BULB_CAP, 0.5f), seen), Colors.fade(light.shade(CasitaStyle.BULB_CAP, 0.8f), seen));
     }
 

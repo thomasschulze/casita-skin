@@ -123,6 +123,13 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   1,241 for the car with its wheels and 371 for the smoke. A cell is a fraction more or less than whole pixels, so where
   two rectangles meet the earlier one reaches a quarter cell under the later one, or a strip of its color bridges the
   border, and none ends hidden where its color would show. `PixelLayers` paints them in their order.
+- **A low sun gilds the car and its smoke without a rectangle more.** `LayerColors` lays the slight gold of ADR 0024
+  across the car as one thing, wheels and body, and across the smoke as another. As their shading is drawn in, it also
+  makes them lighter toward the sun and as much dimmer away from it, by as much as the house is shaded and as far as the
+  sheen has come: 7 % at sunset, 7.5 % at the most. A rectangle takes the color of its middle as a whole; one that spans
+  18 % or more of the way across, at most 110 in a frame, is a blend, so no edge shows in the gold. On the body only the
+  ten colors that are the car's alone take it, its paint, lamps and glass: he and the black parts in his hair's tones
+  are only tinted. By day and by night every color is only tinted.
 - **It stops where all of it fits.** Its middle stands 0.49 house widths left of the house's, its tail 3 cells from the
   edge of a 1024x768 screen at the far end of the sway, its nose below the mouth. It comes from and goes to 2.2 house
   widths.
@@ -146,7 +153,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   only when the frame, the face or the hair changes, `PixelguySprite` picks a move's frame and tints the figure, and
   `PixelguyRenderer` places it on the floor line or the roof. `ParachuteRenderer` does all that for the parachute, whose
   frames `PixelFrames` holds. `PixelRuns` fills the cells in runs, as it does the disguise's.
-  `SportsCarRenderer` places the car's frames and the smoke's, which `PixelLayers` reads and paints.
+  `SportsCarRenderer` places the car's frames and the smoke's, which `PixelLayers` reads and paints in `LayerColors`,
+  and `SportsCarDriver` his head at its window.
 - Pixelguy, his parachute, his sports car and its smoke are the pixel sprites whose cells are authored ahead. Pixel
   Casita and the disguise ride the house's bend and its live face, so their cells are sampled from their shapes each
   frame (ADR 0027, ADR 0028); Pixelguy is carried by the house but never bends with it, so nothing in him needs sampling
@@ -184,7 +192,9 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - `SportsCarTest` holds the car to at most 1,250 rectangles and the smoke to 375, the wheels to the floor line, the car
   to whole cells, off every usual screen at both ends and on it while it stands, both eyes clear all through and the
   mouth but for less than 0.45 seconds as it shoots off, in eight shows, the smoke to the rear tire, the leaping house's
-  roof to every usual screen, the night and the scene's order.
+  roof to every usual screen, the night and the scene's order. Under a low sun it holds both to the rectangles they take
+  by day, at most 120 of them blends, the gold on the car to steps of at most 12 levels, the three channels added up, where
+  two rectangles of one color meet side by side, and him to his own colors.
 - The user has tested the Pixelguy act on a device, not yet Pixelguy climbs, Pixelguy drops in, Pixelguy runs through,
   Pixelguy skates, Pixelguy parachutes, Pixelguy casts a spell nor Pixelguy drives in, whose car takes more fills
   than he does on foot.
@@ -217,6 +227,10 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - **Landing further left.** Not taken: the heap would leave a 1024x768 screen.
 - **The car through `PixelRuns`.** Not taken: 40 % more rectangles, in the act with the most to paint.
 - **Fewer rectangles for the car by fewer tones.** Not taken: it would save some 40 a frame and flatten the panels.
+- **Each of the car's rectangles in one flat gold.** Not taken: the longest cross most of the car, so their ends showed
+  as patches in the paint and the smoke.
+- **The car's gold in bands of whole cells.** Not taken: each band cuts the rectangles it crosses into more, and by day
+  the car already takes 1,241 of the 1,250 it may.
 - **Layers without the reach and the strips.** Not taken: they take fewer rectangles, but the sky or a far color shows
   as a thin line where two of them only touch.
 - **The wheels in the body's frames.** Not taken: every pitch would need a frame for every turn of the wheel.

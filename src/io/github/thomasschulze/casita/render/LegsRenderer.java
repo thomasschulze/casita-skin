@@ -38,6 +38,8 @@ final class LegsRenderer {
      * cotton scatters it, and without the sky's blue the other props' shade takes, which on white reads as a blue sock.
      */
     static final float SOCK_SHADE = 0.07f;
+    /** Where the colors of a gilded part lie across the leg: evenly, as the light may come from either side. */
+    private static final float[] GILDED_SHARES = {0, 0.25f, 0.5f, 0.75f, 1};
     /** Hip to ankle with the house standing on flat feet: a shorter reach bends the knee. */
     static final float LEG_LENGTH = Legs.liftAt(1) + Legs.HIP_UP - Shoe.ankleHeight();
     /**
@@ -127,16 +129,21 @@ final class LegsRenderer {
         float sockX = (sock[0] + sock[2]) / 2 * DRAWN, sockY = (sock[1] + sock[3]) / 2 * DRAWN, half = ANKLE / 2 * DRAWN;
         int sockLit = light.neutralLit(CasitaStyle.SOCK_COLOR), sockShade = light.neutralShade(CasitaStyle.SOCK_COLOR, SOCK_SHADE);
         enterDrawn(painter);
-        painter.fillRoundedPolygonGradient(drawn(sock, sockDrawn), SOCK_CUTS_DRAWN,
-                sockX + half * cos, sockY + half * sin, litAcross(sockShade, sockLit, across, seen),
-                sockX - half * cos, sockY - half * sin, litAcross(sockShade, sockLit, -across, seen));
+        float[] sockPoints = drawn(sock, sockDrawn);
+        float fromX = sockX + half * cos, fromY = sockY + half * sin, toX = sockX - half * cos, toY = sockY - half * sin;
+        if (light.gilds()) {
+            painter.fillRoundedPolygonGradient(sockPoints, SOCK_CUTS_DRAWN, fromX, fromY, toX, toY, gildedAcross(light, sockShade, sockLit, across, seen), GILDED_SHARES);
+        } else {
+            painter.fillRoundedPolygonGradient(sockPoints, SOCK_CUTS_DRAWN,
+                    fromX, fromY, litAcross(sockShade, sockLit, across, seen), toX, toY, litAcross(sockShade, sockLit, -across, seen));
+        }
         painter.restore();
         enterLeg(painter, hipX, hipY, turn, reach);
-        shadeAcross(painter, leg.trousers, HEM, light.neutralLit(CasitaStyle.TROUSERS_SHEEN), light.neutralShade(CasitaStyle.TROUSERS), across, seen);
+        shadeAcross(painter, light, leg.trousers, HEM, light.neutralLit(CasitaStyle.TROUSERS_SHEEN), light.neutralShade(CasitaStyle.TROUSERS), across, seen);
         // The stripe takes the light where it lies across the leg.
         float stripeLit = 0.5f + 0.5f * across * aside(seam) / (HEM / 2);
-        painter.fillOutline(leg.stripe(seam),
-                Colors.fade(Colors.mix(light.neutralShade(CasitaStyle.TROUSER_STRIPE), light.neutralLit(CasitaStyle.TROUSER_STRIPE), stripeLit), seen));
+        int stripe = Colors.mix(light.neutralShade(CasitaStyle.TROUSER_STRIPE), light.neutralLit(CasitaStyle.TROUSER_STRIPE), stripeLit);
+        painter.fillOutline(leg.stripe(seam), Colors.fade(light.gilded(stripe, 1 - stripeLit), seen));
         painter.restore();
     }
 
@@ -196,11 +203,22 @@ final class LegsRenderer {
 
     /**
      * Fills {@code part}, {@code thick} house widths across, already entered, from {@code lit} on the side toward the
-     * light to {@code shade} on the other, as far as the light falls {@code across} the leg, -1 to 1.
+     * light to {@code shade} on the other, as far as {@code light} falls {@code across} the leg, -1 to 1.
      */
-    private static void shadeAcross(Painter painter, Outline part, float thick, int lit, int shade, float across, float seen) {
+    private static void shadeAcross(Painter painter, PropLight light, Outline part, float thick, int lit, int shade, float across, float seen) {
         float half = thick * DRAWN / 2;
-        painter.fillOutlineGradient(part, half, DRAWN / 2, litAcross(shade, lit, across, seen), -half, DRAWN / 2, litAcross(shade, lit, -across, seen));
+        if (light.gilds()) painter.fillOutlineGradient(part, half, DRAWN / 2, -half, DRAWN / 2, gildedAcross(light, shade, lit, across, seen), GILDED_SHARES);
+        else painter.fillOutlineGradient(part, half, DRAWN / 2, litAcross(shade, lit, across, seen), -half, DRAWN / 2, litAcross(shade, lit, -across, seen));
+    }
+
+    /** The colors at {@link #GILDED_SHARES} across a leg's part, a low sun's gold on the side toward {@code light}. */
+    private static int[] gildedAcross(PropLight light, int shade, int lit, float across, float seen) {
+        int[] colors = new int[GILDED_SHARES.length];
+        for (int i = 0; i < colors.length; i++) {
+            float toward = across * (1 - 2 * GILDED_SHARES[i]);
+            colors[i] = light.gilded(litAcross(shade, lit, toward, seen), 0.5f - 0.5f * toward);
+        }
+        return colors;
     }
 
     /** The color of a side of a leg's part that lies {@code across} toward the light, -1 to 1, between {@code shade} and {@code lit}, {@code seen} visible. */

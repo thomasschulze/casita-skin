@@ -26,6 +26,8 @@ final class SportsCarFrames {
     static final int[][] WINDOWS = {{10, 92, 112, 91, 114, 90, 116, 90, 118, 89, 119, 88, 121, 88, 123, 87, 125, 86, 126, 86, 128, 85, 130, 85, 132, 84, 134, 83, 135, 83, 137, 82, 139, 132, 141}, {10, 92, 112, 91, 114, 90, 116, 90, 118, 89, 120, 88, 121, 88, 123, 87, 125, 87, 127, 86, 129, 85, 130, 85, 132, 84, 134, 83, 136, 83, 138, 82, 139}, {10, 92, 112, 91, 114, 90, 116, 90, 118, 89, 120, 89, 122, 88, 123, 87, 125, 87, 127, 86, 129, 85, 131, 85, 133, 84, 135, 84, 136, 83, 138, 82, 140}, {10, 92, 113, 91, 114, 91, 116, 90, 118, 89, 120, 89, 122, 88, 124, 87, 126, 87, 128, 86, 129, 86, 131, 85, 133, 84, 135, 84, 137, 83, 139, 82, 141}, {10, 92, 113, 91, 115, 91, 116, 90, 118, 89, 120, 89, 122, 88, 124, 88, 126, 87, 128, 86, 130, 86, 132, 85, 134, 84, 136, 84, 138, 83, 139, 83, 132}};
     /** The first frames of the wheel, rolling through a fifth of a turn and spinning, and how many there are of each. */
     static final int ROLLING = 5, ROLLS = 4, SPINNING = 9, SPINS = 2;
+    /** How many colors, the first ones, are the car's alone; the others are Pixelguy's too. */
+    static final int OWN_COLORS = 10;
     /** The colors, opaque ARGB, from index 1; index 0 is no color. */
     static final int[] PALETTE = {0, 0xFF4A2C0C, 0xFF9C6210, 0xFFD69214, 0xFFF6BE1E, 0xFFFFDC48, 0xFFFFF4A8, 0xFFF07C22, 0xFFC82A32, 0xFF2B3A55, 0xFF6F8FB4, 0xFF14131B, 0xFF201F2B, 0xFF303040, 0xFF4B4E66, 0xFF666E86, 0xFF9CA6BC, 0xFFC6CDDB, 0xFFE8ECF2};
     /** Each frame's rectangles in the order they are painted, as {@link PixelLayers} reads them. */

@@ -13,13 +13,20 @@ the truck into it, under a thick deck. The owner asked for a thin board with cle
 trucks and its seven-ply maple, each part painted as ADR 0025's rule paints a prop.
 
 Every accent but the steam and the light bulb, which are painted as props (ADR 0025), is one flat shape in one color,
-with no ink and no shading, and each is filled as one shape, so a fading accent shows no darker joins where its parts
+with no ink and no shading but a low sun's slight gold, and each is filled as one shape, so a fading accent shows no darker joins where its parts
 would overlap. The sound waves, the thought bubbles, the "z" and the music
 notes take Casita's color as its light tints it, so they show on the day and the night sky alike; the hearts are red,
 the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
 
+While a low sun lays its slight gold on the props (ADR 0024), the accents take it too, as the owner asked. The thought
+bubbles and the hearts are large enough for sides: each is golden toward the sun and in its own color from three
+quarters of the way across. The music notes, the "z", the sound waves, the tear, the drop of sweat and the glints are too small or
+too thin, so each takes about two thirds of the gold as a whole and stays in one color. At sunset the default blue's
+bubbles go from `#15A3D2` to `#4FAAC9` toward the sun, its notes to `#3BA8CC`, the hearts to `#FC5E6A` and the tear to
+`#D9ECE7`; the glints, golden already, hardly change. By day and by night they are flat.
+
 - **The thought bubbles** are flat discs in Casita's color as its light tints it, the color the sound waves take: no
-  ink, no shading. Their places and sizes are the S3-Box's: radii of 0.028, 0.05 and 0.069 house widths, the large one
+  ink, no shading but the slight gold. Their places and sizes are the S3-Box's: radii of 0.028, 0.05 and 0.069 house widths, the large one
   where the bulb lights. When an idea comes, the large one swells into the bulb's glass and fades as the glass shows. As a disc has no ink to hide the glass's edge, the glass
   comes in under it at half its size and catches up as both swell, while the bubble bobs less and less, so neither the
   glass's edge nor its neck shows past the bubble. The bubble starts to clear at 0.6 of the gathering, with the glass by
@@ -65,11 +72,13 @@ the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
 
 - `CasitaStyle` holds `BULB_WHITE` for the glass, apart from the bubbles' color, and `BOARD_PLY`, `BOARD_PLATE`,
   `BOARD_BUSHING` and `BOARD_BOLT`.
-- `ThoughtBubbles` is handed Casita's color, as `AccentRenderer` is for the sound waves, the "z" and the music notes.
+- `ThoughtBubbles` and `AccentRenderer` are handed the `PropLight` for the gold. `ThoughtBubbles` is also handed Casita's color, as `AccentRenderer` is for the sound waves, the "z" and the music notes.
   `CasitaStyle` holds no color for the notes.
 - A frame with the board draws 25 shaded parts, and 16 small ovals for the eight bolts, a head and a lit cap each,
   while the grip shows and 2 for the axles' tips while the wheels' faces do. `BoardView` keeps the darker plies', the
   truck parts' and the wheel faces' outlines for each degree of roll, with each truck part where it lies, so its blend is laid over it.
+- `CasitaRendererTest.aLowSunGildsEveryAccentButNotTheFace` and
+  `IdeaTest.aLowSunGildsTheBubbles` hold the gold.
 - `IdeaTest.theBubblesAreFlatDiscsInTheHousesColor`, `theGlassSwellsUnderTheBubble` and `theCapWaitsForTheBubbleToGiveWay`
   hold the bubbles; `SnoreTest` the "z", each one shape, in the house's tinted gray; `CasitaRendererTest` the plain hearts
   (`theHeartsAreSolidRedMostOfTheirWay`) and the notes, each one shape in the house's tinted color and clear of the house
@@ -79,12 +88,13 @@ the glints gold `#FFD23F`, the tear and the drop of sweat a pale blue `#CFEFFF`.
 - `BoardTakeOffTest` holds the stretch, `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` that the roof rises
   at most 0.03 house widths past the room, in the board tricks alone and only while the house stretches, and
   `theTakeOffIsNotCutOffOnAnyScreen` that so high a roof still lies on every usual screen.
-- The user has tested it on a device.
+- The user has tested it on a device, but for the slight gold.
 
 ## Considered options
 
 - **Inked accents**: the thought bubbles and the "z" white inked in black, the hearts red inked in black. Rejected by
   the owner: the bubbles should be blue, as on the S3-Box.
+- **Flat at sunset too.** Not kept: beside gilded props the owner wanted the bubbles and the rest to take the gold.
 - **Shaded balls in Casita's color.** Not taken: the S3-Box draws flat circles, as flat as
   the house is without soft light.
 - **The classic heart curve all round.** Rejected: its sides pinch into a sharp point, which looked edgy. A heart 35 %

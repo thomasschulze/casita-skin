@@ -13,7 +13,8 @@ disguise is pixel art on the smooth house, shaded as pixel Casita is (ADR 0027):
   tones: two shades toward indigo, its own color and two highlights toward white and cream. A cell's tone is set by
   how far it lies toward the light across its part, climbing 4.6 tones from the far side to the near one, with a
   checkerboard dither 2 cells wide where one tone gives way to the next. The cells just inside the edge that faces
-  the light take one tone more.
+  the light take one tone more. A low sun lays the props' slight gold (ADR 0024) on the tones, the more the higher a
+  tone, most on the pale highlights and none on the deepest shade; the edges and the lenses take none.
 - **A dark edge.** The hair, the nose's wings, the nose and the frame each have an edge one cell wide, the pixel
   sprite's: the material mixed 78 % toward a deep indigo, `#180A2C`. It lies where the part meets the face or a part
   behind it, in the order hair, wings, nose, frame and lenses from back to front. The lenses and the glints have no
@@ -41,8 +42,8 @@ it covers about a quarter as many cells.
   nose and its wings, and the hair.
 - `DisguiseTest` holds the cells on the grid, the dark edges, the nose shaded toward the light, the lenses'
   landscape, the hidden eyes and mouth, the nose, its wings and the moustache in their places, every cell on the
-  house, the bend, the raised eyebrows, the growth, the steady tones and the night's light.
-- The user has tested it on a device.
+  house, the bend, the raised eyebrows, the growth, the steady tones, the night's light and the low sun's gold.
+- The user has tested it on a device, but for the slight gold.
 
 ## Considered options
 

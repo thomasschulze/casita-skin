@@ -68,9 +68,19 @@ Anything drawn with Casita besides its body and face: what it stands on, the ska
 shoes, what it wears, the disguise, and what floats around it, such as the thought bubbles, the steam, the light bulb and the music notes, which
 the code calls accents. The skateboard, the legs and the bulb stand in the house's light
 (ADR 0024), and the skateboard, the shoes, the bulb and the steam are painted as the clouds are (ADR 0025), and the disguise is pixel art (ADR 0028); every other accent is one flat
-shape in one color: the glints, tear, sweat and hearts keep their colors, and the sound waves, the "z", the thought
+shape in one color, but for a low sun's **gold**: the glints, tear, sweat and hearts keep their colors, and the sound waves, the "z", the thought
 bubbles and the music notes are drawn in Casita's color, as the ESP32-S3-Box draws its thought bubbles (ADR 0026).
 _Avoid_: Accessory
+
+**Sheen**:
+The soft golden light a low sun lays on the side of the house facing it (ADR 0011).
+_Avoid_: Shine, glow
+
+**Gold**:
+The much slighter light of the same color that the low sun lays on the **props** and on the **sports car** and its
+**tire smoke** at the same time, on their side facing it or, on a small accent, all over; in the code a color is gilded (ADR 0024). The face, the bulb's glass,
+**pixel Casita** and **Pixelguy** take none.
+_Avoid_: Sheen for anything but the house
 
 **Solid house**:
 Casita as it turns about its upright axis in a spin of the Dance party or the Moonwalk: 0.6 house widths deep, with a **front** that carries

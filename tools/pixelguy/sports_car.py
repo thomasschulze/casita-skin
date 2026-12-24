@@ -35,6 +35,7 @@ PAL = {
     **{c: author.PAL[c] for c in 'KksSDdhHEPOGgwW'},
 }
 PAINT = 'XbcyYZr'
+OWN = 'XbcyYZarmM'     # the car's alone, first in the palette; a low sun gilds these on the body and leaves him his
 
 
 def inside(points, x, y):
@@ -258,6 +259,8 @@ def java_source(layouts, chars):
         f"    static final int[][] WINDOWS = {{{', '.join('{%s}' % ', '.join(map(str, [top, *sum(spans, ())])) for top, spans in map(window, BODIES.values()))}}};",
         '    /** The first frames of the wheel, rolling through a fifth of a turn and spinning, and how many there are of each. */',
         f"    static final int ROLLING = {NAMES.index('roll0')}, ROLLS = {ROLLS}, SPINNING = {NAMES.index('blur0')}, SPINS = {SPINS};",
+        "    /** How many colors, the first ones, are the car's alone; the others are Pixelguy's too. */",
+        f'    static final int OWN_COLORS = {sum(c in OWN for c in chars)};',
         *layers.java_tables(layouts, chars, PAL),
         '',
         '    private SportsCarFrames() { }',

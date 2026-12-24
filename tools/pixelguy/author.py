@@ -1208,7 +1208,7 @@ def decode(runs, palette):
 def constants(enum):
     """The constants of an enum in Pixelguy, in their order."""
     listed = re.search(r'enum ' + enum + r' \{(.*?)[;}]', PIXELGUY.read_text(encoding='utf-8'), re.S).group(1)
-    return re.findall(r'\b[A-Z_]+\b', listed)
+    return re.findall(r'(?<![.\w])[A-Z_]+\b', listed)
 
 
 def check_constants(enum, names):

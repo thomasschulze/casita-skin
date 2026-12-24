@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
+
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.Pixelguy.Face;
@@ -24,6 +26,11 @@ public final class SportsCarTest {
     private static final int MOST_FOR_THE_CAR = 1300, MOST_FOR_THE_SMOKE = 375;
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
     private static final PropLight LIGHT = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
+    /** No light, so that each color tells what it belongs to. */
+    private static final PropLight PLAIN = PropLight.of(CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), HouseLight.TOP_RIGHT);
+    private static final PropLight SUNSET = PropLight.of(STYLE, LightTintTest.sunset(1));
+    /** As many of a frame's rectangles as may be a blend, which costs more than a plain fill. */
+    private static final int MOST_BLENDS = 120;
     private static final FigureFit FIT = PixelguyClimbTest.FIT;
     private static final Set<Integer> SMOKE_COLORS = colors(TireSmokeFrames.PALETTE);
     private static final int STEP_MS = 10;
@@ -44,6 +51,11 @@ public final class SportsCarTest {
         theGaspingHouseIsNotCutOffOnAnyScreen();
         itIsBeforeTheHouse();
         theNightDarkensIt();
+        byDayAndByNightEachColorIsOnlyTinted();
+        aLowSunGildsItsSideTowardIt();
+        theGoldTakesNoMoreRectangles();
+        theGoldRunsOnFromRectangleToRectangle();
+        theGoldLeavesHimAlone();
         System.out.println("SportsCarTest passed");
     }
 
@@ -69,7 +81,7 @@ public final class SportsCarTest {
     /** Those of the act's frames, drawn without a light so that each color tells what it belongs to, that are smoke, or that are not. */
     private static PixelguyTest.Cells part(SportsCar car, FigureFit fit, boolean smoke) {
         PixelguyTest.Cells part = new PixelguyTest.Cells();
-        for (float[] rect : draw(car, fit, PropLight.of(CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), HouseLight.TOP_RIGHT)).rects) {
+        for (float[] rect : draw(car, fit, PLAIN).rects) {
             if (SMOKE_COLORS.contains((int) rect[4]) == smoke) part.rects.add(rect);
         }
         return part;
@@ -273,5 +285,131 @@ public final class SportsCarTest {
         SportsCar car = SHOW.stream().filter(STANDS).findFirst().get().sportsCar();
         double byDay = PixelguyTest.meanLuminance(draw(car, FIT, LIGHT)), byNight = PixelguyTest.meanLuminance(draw(car, FIT, PixelguyTest.NIGHT));
         assert byNight < byDay - 0.05 : "darker by night, as he is: " + byDay + " to " + byNight;
+    }
+
+    /** What a frame is painted of, each rectangle with its color, a blend's with those at its two ends across the light. */
+    private static final class Gilded extends CasitaRendererTest.Recorder {
+        /** Each as left, top, right, bottom. */
+        final List<float[]> boxes = new ArrayList<>();
+        /** The color each shows at its left and at its right end, half way up. */
+        final List<int[]> ends = new ArrayList<>();
+        int blends;
+
+        @Override public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) {
+            boxes.add(new float[] {left, top, right, bottom});
+            ends.add(new int[] {argb, argb});
+        }
+        @Override public void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+            float left = points[0], top = points[1], right = points[4], bottom = points[5], y = (top + bottom) / 2;
+            boxes.add(new float[] {left, top, right, bottom});
+            ends.add(new int[] {along(left, y, fromX, fromY, toX, toY, argbs, shares), along(right, y, fromX, fromY, toX, toY, argbs, shares)});
+            blends++;
+        }
+
+        private static int along(float x, float y, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+            float dx = toX - fromX, dy = toY - fromY;
+            float share = Math.max(0, Math.min(1, ((x - fromX) * dx + (y - fromY) * dy) / (dx * dx + dy * dy)));
+            int i = 1;
+            while (shares[i] < share) i++;
+            return Colors.mix(argbs[i - 1], argbs[i], (share - shares[i - 1]) / (shares[i] - shares[i - 1]));
+        }
+    }
+
+    private static Gilded gilded(SportsCar car, PropLight light) {
+        Gilded gilded = new Gilded();
+        if (car.showing()) new SportsCarRenderer().draw(gilded, car, FIT, light);
+        return gilded;
+    }
+
+    static void byDayAndByNightEachColorIsOnlyTinted() {
+        for (ShowFrame frame : SHOW) {
+            Gilded plain = gilded(frame.sportsCar(), PLAIN);
+            for (PropLight light : new PropLight[] {LIGHT, PixelguyTest.NIGHT}) {
+                Gilded lit = gilded(frame.sportsCar(), light);
+                assert lit.blends == 0 && lit.ends.size() == plain.ends.size() : "plain fills only";
+                for (int i = 0; i < lit.ends.size(); i++) assert lit.ends.get(i)[0] == light.lit(plain.ends.get(i)[0]) : "tinted as a whole";
+            }
+        }
+    }
+
+    /** The sun low on the right, its nose and the smoke's right side are golden, the tail and the smoke's left side are not. */
+    static void aLowSunGildsItsSideTowardIt() {
+        for (int[] palette : new int[][] {SportsCarFrames.PALETTE, TireSmokeFrames.PALETTE}) {
+            boolean smoke = palette == TireSmokeFrames.PALETTE;
+            int color = palette[smoke ? 1 : 4], lit = SUNSET.lit(color);
+            float nearest = -Float.MAX_VALUE, farthest = Float.MAX_VALUE;
+            int near = 0, far = 0;
+            SportsCar car = SHOW.stream().map(ShowFrame::sportsCar).filter(c -> c.smoke().showing() && c.smoke().millis() > 1200).findFirst().get();
+            Gilded plain = gilded(car, PLAIN), gold = gilded(car, SUNSET);
+            for (int i = 0; i < gold.boxes.size(); i++) {
+                if (plain.ends.get(i)[0] != color) continue;
+                float[] box = gold.boxes.get(i);
+                if (box[2] - box[1] > nearest) {
+                    nearest = box[2] - box[1];
+                    near = gold.ends.get(i)[1];
+                }
+                if (box[0] - box[3] < farthest) {
+                    farthest = box[0] - box[3];
+                    far = gold.ends.get(i)[0];
+                }
+            }
+            assert apart(near, lit) > 12 && Colors.luminance(near) > Colors.luminance(lit) : "golden toward the sun: " + Integer.toHexString(lit) + " to " + Integer.toHexString(near);
+            assert Colors.luminance(far) < Colors.luminance(lit) && Colors.luminance(far) > 0.9f * Colors.luminance(lit) : "a little dimmer away from it: " + Integer.toHexString(far);
+        }
+    }
+
+    /** At sunset a frame is made of the very rectangles it is made of by day, few of them blends, wherever the light stands. */
+    static void theGoldTakesNoMoreRectangles() {
+        int blends = 0;
+        for (float degrees = 0; degrees < 180; degrees += 45) {
+            PropLight sunset = SUNSET.onTurned(degrees);
+            for (ShowFrame frame : SHOW) {
+                Gilded day = gilded(frame.sportsCar(), LIGHT), gold = gilded(frame.sportsCar(), sunset);
+                assert gold.boxes.size() == day.boxes.size() : gold.boxes.size() + " rectangles, by day " + day.boxes.size();
+                for (int i = 0; i < gold.boxes.size(); i++) {
+                    for (int side = 0; side < 4; side++) assert Math.abs(gold.boxes.get(i)[side] - day.boxes.get(i)[side]) < 0.001f : "in the same places";
+                }
+                blends = Math.max(blends, gold.blends);
+            }
+        }
+        assert blends > 0 && blends <= MOST_BLENDS : blends + " blends";
+    }
+
+    /** Where two rectangles of one color meet side by side, the gold steps by no more than 12 levels of the three channels together. */
+    static void theGoldRunsOnFromRectangleToRectangle() {
+        SportsCar car = SHOW.stream().filter(STANDS).findFirst().get().sportsCar();
+        Gilded plain = gilded(car, PLAIN), gold = gilded(car, SUNSET);
+        float cell = PixelguyGrid.cell(FIT);
+        int met = 0, step = 0;
+        for (int i = 0; i < gold.boxes.size(); i++) {
+            for (int j = 0; j < gold.boxes.size(); j++) {
+                float[] left = gold.boxes.get(i), right = gold.boxes.get(j);
+                if (plain.ends.get(i)[0] != plain.ends.get(j)[0] || Math.abs(left[2] - right[0]) > 0.6f * cell) continue;
+                if (Math.abs((left[1] + left[3]) - (right[1] + right[3])) > 4 * cell || Math.min(left[3], right[3]) <= Math.max(left[1], right[1])) continue;
+                met++;
+                step = Math.max(step, apart(gold.ends.get(i)[1], gold.ends.get(j)[0]));
+            }
+        }
+        assert met > 20 && step <= 12 : met + " borders, the greatest step " + step;
+    }
+
+    /** At the wheel he keeps the colors the light gives him on foot, and so do the black parts in his hair's tones. */
+    static void theGoldLeavesHimAlone() {
+        SportsCar car = SHOW.stream().filter(STANDS).findFirst().get().sportsCar();
+        Gilded plain = gilded(car, PLAIN), gold = gilded(car, SUNSET);
+        Set<Integer> shared = new HashSet<>();
+        for (int i = SportsCarFrames.OWN_COLORS + 1; i < SportsCarFrames.PALETTE.length; i++) shared.add(SportsCarFrames.PALETTE[i]);
+        PixelLayers frames = new PixelLayers(SportsCarFrames.PALETTE, SportsCarFrames.RECTANGLES);
+        assert !car.smoke().showing() : "the wheels are painted first";
+        int wheels = frames.count(SportsCarRenderer.wheel(car, car.rearSpins())) + frames.count(SportsCarRenderer.wheel(car, car.frontSpins()));
+        int his = 0, onWheels = 0;
+        for (int i = 0; i < gold.ends.size(); i++) {
+            if (!shared.contains(plain.ends.get(i)[0])) continue;
+            boolean kept = gold.ends.get(i)[0] == SUNSET.lit(plain.ends.get(i)[0]) && gold.ends.get(i)[1] == gold.ends.get(i)[0];
+            if (i >= wheels) his++;
+            else if (!kept) onWheels++;
+            assert i < wheels || kept : "his color stays: " + Integer.toHexString(plain.ends.get(i)[0]);
+        }
+        assert his > 50 && onWheels > 50 : his + " of his, " + onWheels + " golden ones of the wheels";
     }
 }
