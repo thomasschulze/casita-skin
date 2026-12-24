@@ -53,7 +53,7 @@ its color. The screensaver's props, the skateboard, the light
 bulb's cap and the disguise, take the light's tint too and are shaded from its side; the legs' trousers, socks and shoes take only its
 brightness, not its hue, so they stay black, grey and white by moonlight and, but for that slight gold, at sunset; the bulb's glass keeps its
 white and is only shaded from the light's side; the shoes' black soles and the grey rims keep their color so they show
-on the night sky, the steam is painted nearly white in any light, and the bulb's glow is a light of its own. Off,
+on the night sky, the steam is painted nearly white in any light, a slight cream toward a low sun, and the bulb's glow is a light of its own. Off,
 Casita is flat and untinted, and its props keep their form, lit from the top right.
 
 In the voice skin, full screen and docked, this light follows the time of day, by the same sun as the screensaver's
@@ -88,12 +88,13 @@ red, orange, yellow or the sleeping grey 15 %, only a touch brighter at the top.
 color also takes that much less of the light's hue, so the default blue stays blue under the gold rather than turning
 teal (`#15A3D2` at sunset instead of `#1A989A`).
 
-While the sheen shows, what is drawn around Casita takes a slight gold of the same color, seen only on a second look: the
-thought bubbles and hearts, and in the screensaver the skateboard, the legs, the bulb's cap, the steam and the disguise,
-on their side toward the light, gone three quarters of the way across; the sound waves, the "z", the music notes, the
-tear, the drop of sweat and the sparkles, too small for sides, about two thirds as strong as a whole. At its fullest it mixes a color 17 % toward
-the gold, a blue about a quarter; the darker a thing, the less it takes, so black trousers stay black. The face, the
-bulb's glass and pixel Casita take none.
+While the sheen shows, what is drawn around Casita takes a slight gold of the same color, seen only on a second look:
+the thought bubbles, and in the screensaver the hearts, the skateboard, the legs, the bulb's cap, the steam and the
+disguise, on their side toward the light, gone three quarters of the way across. The sound waves and the "z", and in the
+screensaver the music notes, the tear, the drop of sweat and the sparkles, are too small for sides and take about two
+thirds of it all over. At its fullest it mixes a color 17 % toward the gold, a blue about a quarter toward a rosier one;
+the darker a thing, the less it takes, so black trousers stay black. The face, the bulb's glass, the landscape in the
+disguise's lenses and pixel Casita take none, nor do Pixelguy, his rope and his parachute.
 
 The color of the clear sky's top gradually replaces the cool blue in
 the shade from 6° down. Clouds and lightning do not count here; the weather only tells day from night where the sun
