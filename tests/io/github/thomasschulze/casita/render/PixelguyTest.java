@@ -83,6 +83,7 @@ public final class PixelguyTest {
         seatedItFacesUsAndLooksAside();
         besideTheHouseItCoversNeitherEyeNorMouth();
         hisActsStartAndEndOffEveryScreen();
+        runningThroughHeCoversNoEyeAndTheMouthOnlyBriefly();
         hisActStopsHimBesideTheHouse();
         theNightDarkensIt();
         theSceneDrawsItInFrontOfTheHouse();
@@ -365,7 +366,7 @@ public final class PixelguyTest {
 
     /** Each of his acts brings him from beyond an edge, the top one on a rope, and takes him there again, on every usual screen, swayed either way. */
     static void hisActsStartAndEndOffEveryScreen() {
-        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
+        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
     }
 
     private static void startsAndEndsOffEveryScreen(List<ShowFrame> frames) {
@@ -379,6 +380,18 @@ public final class PixelguyTest {
                     assert cells.right() <= 0 || cells.left() >= screen[0] || cells.bottom() <= 0 : guy + " off " + screen[0] + "x" + screen[1] + ", swayed " + sway;
                 }
             }
+        }
+    }
+
+    /** Running past the house he stays below its eyes, wide as they are, and is over its mouth for less than 450 ms, in every show. */
+    static void runningThroughHeCoversNoEyeAndTheMouthOnlyBriefly() {
+        for (int seed = 0; seed < 8; seed++) {
+            int overTheMouth = 0;
+            for (ShowFrame frame : new ActStage(Act.PIXELGUY_RUN_THROUGH, new Random(seed), 10).actFrames()) {
+                assert !PixelguyClimbTest.coversAnEye(frame) : "an eye is covered in show " + seed + " at " + frame.seconds() + ": " + frame.pixelguy();
+                if (PixelguyClimbTest.coversTheMouth(frame)) overTheMouth += 10;
+            }
+            assert overTheMouth > 0 && overTheMouth < 450 : "over the mouth for " + overTheMouth + " ms in show " + seed;
         }
     }
 

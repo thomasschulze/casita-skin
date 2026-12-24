@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.animation;
 
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.gait;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.jog;
+import static io.github.thomasschulze.casita.animation.PixelguyRoute.run;
 
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import io.github.thomasschulze.casita.animation.PixelguyRoute.Leg;
@@ -17,7 +18,7 @@ final class PixelguyAct implements Choreography {
     static final float STOP = -0.46f;
 
     static final PixelguyRoute ROUTE = new PixelguyRoute(
-        gait(Move.RUN, 1300, -PixelguyRoute.OFF, -0.40f, false, 240),
+        run(-PixelguyRoute.OFF, -0.40f),
         stunt(Move.SKID, 520, -0.40f, -0.02f, 0, 1).braking(),
         still(Move.CROUCH, 200, -0.02f),
         still(Move.STAND, 240, -0.02f),
@@ -62,12 +63,10 @@ final class PixelguyAct implements Choreography {
     @Override public void shape(long ms, Pose.Builder pose) {
         float on = Easing.window(ms, DURATION_MS, 500, 700);
         // Once he is gone the house keeps looking and bending after him until the act lets go.
-        Pixelguy guy = ROUTE.lastSeenAt(ms), behind = ROUTE.lastSeenAt(ms - PixelguyWatch.BODY_BEHIND_MS);
-        float side = PixelguyWatch.aside(behind);
+        float side = PixelguyWatch.bodySide(ROUTE, ms);
         float amazed = Easing.backOut((ms - SOMERSAULT_AT_MS) / 250f) * (1 - Easing.smooth((ms - LANDED_AT_MS - 200) / 600f));
         float greeted = 0.9f * Easing.backOut((ms - WAVE_AT_MS) / 250f) * (1 - Easing.smooth((ms - WAVED_AT_MS) / 500f));
-        pose.look(Easing.mix(pose.lookX(), PixelguyWatch.aside(guy), on),
-                Easing.mix(pose.lookY(), PixelguyWatch.down(guy), on));
+        PixelguyWatch.lookAt(pose, ROUTE.lastSeenAt(ms), on);
         pose.bend(pose.bend() + BEND * side * on);
         pose.tilt(pose.tilt() + 2 * side * on);
         pose.brows(on).browLift(on * Math.max(amazed, greeted));

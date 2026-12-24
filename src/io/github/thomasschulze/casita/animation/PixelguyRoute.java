@@ -16,6 +16,9 @@ final class PixelguyRoute {
     /** How long he takes to jog a house width, and for each step of it. */
     private static final float JOG_MS_PER_HOUSE = 2300 / 1.54f;
     private static final long JOG_STEP_MS = 315;
+    /** How long he takes to run a house width, and for each step of it. */
+    private static final float RUN_MS_PER_HOUSE = 1300 / 1.6f;
+    private static final long RUN_STEP_MS = 240;
     /** How high the roof's tip is under him as he sits on it, and how high his sprite's floor then is, 29.4 cells lower. */
     static final float TIP_LIFT = RoofLine.heightAt(0), SEAT_LIFT = TIP_LIFT - 29.4f * CELL;
     /** How far from the middle he starts or ends going along the roof's slope, near the eave and near the tip. */
@@ -51,6 +54,11 @@ final class PixelguyRoute {
     /** The jog, at the one pace he has in every act, the way he goes. */
     static Leg jog(float fromX, float toX) {
         return gait(Move.JOG, Math.round(Math.abs(toX - fromX) * JOG_MS_PER_HOUSE), fromX, toX, toX < fromX, JOG_STEP_MS);
+    }
+
+    /** The run, at the one pace he has in every act, the way he goes. */
+    static Leg run(float fromX, float toX) {
+        return gait(Move.RUN, Math.round(Math.abs(toX - fromX) * RUN_MS_PER_HOUSE), fromX, toX, toX < fromX, RUN_STEP_MS);
     }
 
     /** How high a somersault of {@code ms} bows, in house widths: all fall at one gravity, 62 cells high in 0.72 seconds. */

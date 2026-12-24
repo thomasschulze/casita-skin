@@ -161,7 +161,7 @@ public final class ShowScheduleTest {
         everything.setSun(SunPosition.TYPICAL_DAY);
         Set<Act> byDayAll = EnumSet.noneOf(Act.class);
         for (Act act : Act.values()) if (!act.needsNightSky() && !act.musicRole().needsMusic() && act.suits(Weather.UNKNOWN)) byDayAll.add(act);
-        Set<Act> seenByDay = new HashSet<>(acts(everything, 0, 45));
+        Set<Act> seenByDay = new HashSet<>(acts(everything, 0, 90));
         assert seenByDay.equals(byDayAll) : "every other act but the moods plays by day: " + seenByDay + " of " + byDayAll;
 
         ShowSchedule dusk = schedule(9, program(5000, Act.SHOOTING_STAR, Act.WINK));
