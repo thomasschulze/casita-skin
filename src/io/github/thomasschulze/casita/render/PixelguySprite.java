@@ -18,6 +18,11 @@ final class PixelguySprite {
     private final LightBands bands = LightBands.atAnyHour(PixelguyFrames.PALETTE);
     private final int[] cells = new int[PixelguyFigure.WIDTH * PixelguyFigure.HEIGHT];
 
+    private final SpriteSurface surface = new SpriteSurface(SpriteSurface.Kind.PIXELGUY);
+
+    /** The surface of what {@link #paint} last painted. Good until it paints again. */
+    SpriteSurface surface() { return surface; }
+
     /** The figure {@link #colorAt} looks at. */
     private static final class Neutral {
         static final PixelguyFigure FIGURE = new PixelguyFigure();
@@ -60,5 +65,6 @@ final class PixelguySprite {
         int boxLeft = facingLeft ? PixelguyFigure.WIDTH - 1 - last : first, hip = facingLeft ? PixelguyFigure.WIDTH - 1 - PixelguyFrames.HIP_COLUMN : PixelguyFrames.HIP_COLUMN;
         bands.lay(light, hip + 0.5f, MIDDLE_ROW, HALF_WIDTH, HALF_HEIGHT);
         bands.paint(painter, cells, columns, rows, boxLeft, figure.top(), left, top, cell);
+        surface.place(cells, columns, rows, left + boxLeft * cell, top + figure.top() * cell, cell);
     }
 }

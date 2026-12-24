@@ -40,8 +40,8 @@ The light is as ADR 0010 and 0012 have it: the same color, strength and directio
   frame makes no new outline. If the clock is corrected or the switch flipped, the next frame shows it, without a glide.
 - `MoonTest` holds the lit share, the side and the maria over all 1440 steps of a month, and that nothing jumps from one
   step to the next, at every step around new and full moon and at each 16th in between. `MoonFrameTest` holds the drawn
-  pixels around new and full moon. A full moon with its five maria makes the worst frame of
-  `SkyBudgetTest`, 410 painter calls of 420.
+  pixels around new and full moon. A full moon with its five maria is in the worst frame of
+  `SkyBudgetTest`, 412 painter calls of 420.
 - A nearly full moon in fog or at dusk looks a little like an egg, as its dark part has sunk into the sky.
 - The user has tested it on a device.
 

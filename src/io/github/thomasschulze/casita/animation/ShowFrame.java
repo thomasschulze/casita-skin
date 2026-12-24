@@ -24,6 +24,7 @@ public final class ShowFrame {
     private final SkyBodyMotion skyBodyMotion;
     private final float seconds;
     private final Weather weather;
+    private final Wetness wetness;
     private final SunPosition sun;
     private final MoonPhase moon;
     private final TimeOfYear timeOfYear;
@@ -43,6 +44,7 @@ public final class ShowFrame {
         skyBodyMotion = b.skyBodyMotion;
         seconds = b.seconds;
         weather = b.weather;
+        wetness = b.wetness != null ? b.wetness : Wetness.settled(b.weather, b.seconds);
         sun = b.sun;
         moon = b.moon;
         timeOfYear = b.timeOfYear;
@@ -75,6 +77,8 @@ public final class ShowFrame {
     public float seconds() { return seconds; }
     /** The weather the sky shows. */
     public Weather weather() { return weather; }
+    /** How wet the rain has made the scene and the glass, also for a while after it. */
+    public Wetness wetness() { return wetness; }
     /** Where the sun stands: the sky's colors, the sun's height and the stars follow it. */
     public SunPosition sun() { return sun; }
     /** The moon's phase, which the moon shows at night; the light it gives stays the same. */
@@ -106,6 +110,7 @@ public final class ShowFrame {
         private SkyBodyMotion skyBodyMotion = SkyBodyMotion.REST;
         private float seconds;
         private Weather weather = Weather.UNKNOWN;
+        private Wetness wetness;
         private SunPosition sun = SunPosition.TYPICAL_NIGHT;
         private MoonPhase moon = MoonPhase.WANING_CRESCENT;
         private TimeOfYear timeOfYear = TimeOfYear.NONE;
@@ -134,6 +139,8 @@ public final class ShowFrame {
         /** Seconds since the animation started, 0 or more. */
         public Builder seconds(float seconds) { this.seconds = seconds; return this; }
         public Builder weather(Weather weather) { this.weather = weather; return this; }
+        /** How wet it is; unless told, as wet as the weather makes it in the end. */
+        public Builder wetness(Wetness wetness) { this.wetness = wetness; return this; }
         /** Where the sun stands. */
         public Builder sun(SunPosition sun) { this.sun = sun; return this; }
         /** The moon's phase. */

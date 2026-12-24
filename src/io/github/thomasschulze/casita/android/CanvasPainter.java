@@ -95,6 +95,12 @@ final class CanvasPainter implements Painter {
         canvas.drawPath(path, blended(blend));
     }
 
+    @Override public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) {
+        changing.rewind();
+        Outline.traceShapes(points, corners, count, soft, intoChanging);
+        canvas.drawPath(changing, fill(argb));
+    }
+
     @Override public void fillCircle(float cx, float cy, float radius, int argb) { canvas.drawCircle(cx, cy, radius, fill(argb)); }
 
     @Override public void fillOval(float left, float top, float right, float bottom, int argb) {

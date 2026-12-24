@@ -25,9 +25,14 @@ final class SportsCarRenderer {
     }
 
     private final SportsCarDriver driver = new SportsCarDriver();
+    private final SpriteSurface surface = new SpriteSurface(SpriteSurface.Kind.SPORTS_CAR);
+
+    /** The car's body as {@link #draw} last drew it, for the weather to land on; he, the wheels and the smoke do not count. Good until the next frame. */
+    SpriteSurface surface() { return surface; }
 
     /** Draws {@code car} beside the house that {@code fit} places, in {@code light}. */
     void draw(Painter painter, SportsCar car, FigureFit fit, PropLight light) {
+        surface.clear();
         float cell = PixelguyGrid.cell(fit);
         if (!(cell > 0)) return;
         float floor = PixelguyGrid.floor(fit);
@@ -38,9 +43,12 @@ final class SportsCarRenderer {
         drawSmoke(painter, car.smoke(), 0, fit, floor, cell, ofSmoke);
         drawWheel(painter, wheel(car, car.rearSpins()), SportsCarFrames.REAR_AXLE, column, top, cell, colors);
         drawWheel(painter, wheel(car, car.frontSpins()), SportsCarFrames.FRONT_AXLE, column, top, cell, colors);
+        int body = body(car), columns = 2 * SportsCarFrames.MIDDLE_COLUMN + 1, rows = SportsCarFrames.FLOOR_ROW + 1;
         float bodyTop = top + (car.shakenDown() ? cell : 0);
-        Frames.CAR.paint(painter, body(car), column * cell, bodyTop, cell, colors);
-        driver.paint(painter, body(car), view(car), car.face(), car.hair(), column * cell, bodyTop, cell, light, colors.shareAt(HEAD_COLUMN, HEAD_ROW));
+        Frames.CAR.paint(painter, body, column * cell, bodyTop, cell, colors);
+        driver.paint(painter, body, view(car), car.face(), car.hair(), column * cell, bodyTop, cell, light, colors.shareAt(HEAD_COLUMN, HEAD_ROW));
+        surface.place(Frames.CAR, body, columns, rows, column * cell, bodyTop, cell);
+        surface.on(floor);
         drawSmoke(painter, car.smoke(), TireSmokeFrames.COUNT, fit, floor, cell, ofSmoke);
     }
 

@@ -40,6 +40,9 @@ final class SolidHouse {
      */
     private static final int TONES = 64;
 
+    /** How far below the eaves' height the outline still rounds into the walls. */
+    private static final float EAVE_ROUNDING = 0.05f;
+
     private final Shading shading;
     /** The unbent shape the rows are of. */
     private HouseShape shape;
@@ -173,11 +176,14 @@ final class SolidHouse {
     }
 
     /** Half the unbent house's width at height {@code y}, between its rows, looked for from row {@code from} on. */
-    private float halfAt(float y, int from) {
+    private float halfAt(float y, int from) { return between(rowHalf, y, from); }
+
+    /** What the rows' {@code widths} come to at height {@code y}, looked for from row {@code from} on. */
+    private float between(float[] widths, float y, int from) {
         int below = Math.max(1, from);
         while (below > 1 && rowY[below - 1] > y) below--;
         while (below < rowY.length - 1 && rowY[below] < y) below++;
-        return Easing.mix(rowHalf[below - 1], rowHalf[below], (y - rowY[below - 1]) / (rowY[below] - rowY[below - 1]));
+        return Easing.mix(widths[below - 1], widths[below], (y - rowY[below - 1]) / (rowY[below] - rowY[below - 1]));
     }
 
     /**
@@ -218,6 +224,28 @@ final class SolidHouse {
         float y = rowY[part.first + i];
         put(part.points, i, Math.max(x, otherX), y, axis);
         put(part.points, 2 * part.rows - 1 - i, Math.min(x, otherX), y, axis);
+    }
+
+    /** How far the turned house last drawn reaches to either side of its axis at height {@code y}, before its bend. */
+    float reachAt(float y) { return between(reach, y, 1); }
+
+    /** The height of its roof's edge {@code out} from its axis, before its bend; NaN beyond its eaves. */
+    float roofAt(float out) {
+        int row = roofRow(out);
+        if (row <= 0) return row < 0 ? Float.NaN : rowY[0];
+        return Easing.mix(rowY[row - 1], rowY[row], (out - reach[row - 1]) / (reach[row] - reach[row - 1]));
+    }
+
+    /** How steeply that edge runs down outward. */
+    float roofSlopeAt(float out) {
+        int row = roofRow(out);
+        return row <= 0 ? 0 : (rowY[row] - rowY[row - 1]) / (reach[row] - reach[row - 1]);
+    }
+
+    /** The first row of the roof that reaches {@code out}; -1 if none does. */
+    private int roofRow(float out) {
+        for (int row = 0; row < rowY.length && rowY[row] <= CasitaGeometry.EAVE_Y + EAVE_ROUNDING; row++) if (reach[row] >= out) return row;
+        return -1;
     }
 
     private static void put(float[] part, int corner, float x, float y, BentAxis axis) {
