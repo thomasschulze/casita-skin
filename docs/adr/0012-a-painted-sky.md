@@ -39,7 +39,7 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
 ## Consequences
 
 - Each rule has a test (`docs/animation.md`, *The sky behind it*). `SkyBudgetTest` holds the 420 calls
-  over many moments on twelve screens, and just after each rain gave way to another weather, as the worst frame, one of pouring rain at dusk with a shooting star, depends
+  over many moments on twelve screens, and just after each rain and snow gave way to another weather, as the worst frame, one of pouring rain at dusk with a shooting star, depends
   on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. The worst frame, with a full moon and its maria, makes 412 calls and covers 3.4 screens; the test allows 5. Two things
   keep it there: patches of fine rain, snow and hail that lie wholly off the screen are not drawn, and a cloud saves the
   canvas once for all its billows.

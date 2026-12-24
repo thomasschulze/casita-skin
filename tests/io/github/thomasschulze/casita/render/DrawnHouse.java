@@ -32,6 +32,13 @@ final class DrawnHouse extends CasitaRendererTest.Recorder {
     /** Places {@code surface} on the house in {@code pose}. */
     static void place(HouseSurface surface, Pose pose) { surface.place(pose, FIT, new BodyFrame(pose, FIT.centerX(), FIT.centerY(), FIT.houseWidth())); }
 
+    /** The surface of the house in {@code pose}. */
+    static HouseSurface surface(Pose pose) {
+        HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
+        place(surface, pose);
+        return surface;
+    }
+
     interface Drawn { void check(Pose pose, HouseSurface surface, DrawnHouse house, String at); }
 
     /** Hands over the bare house in poses of every act, turned ones and all, with its surface. */

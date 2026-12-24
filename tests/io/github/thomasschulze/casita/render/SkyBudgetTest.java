@@ -228,13 +228,13 @@ public final class SkyBudgetTest {
     }
 
     /**
-     * After a rain its water is still there while the next weather is drawn in full: each rain giving way to each weather,
+     * After a rain its water, and after snow its cap and flakes, are still there while the next weather is drawn in full: each giving way to each weather,
      * looked at again and again until all of it is gone, on nights when the stars are out too. Returns the most it found.
      */
     static int noChangeOfWeatherTakesMoreCalls() {
         int most = 0;
         for (float[] screen : new float[][] {{1280, 800}, {800, 1280}, {1920, 1080}, {1080, 1920}}) {
-            for (Weather from : new Weather[] {Weather.SLEET, Weather.RAIN, Weather.POURING, Weather.STORM}) {
+            for (Weather from : new Weather[] {Weather.SLEET, Weather.RAIN, Weather.POURING, Weather.STORM, Weather.SNOW}) {
                 for (Weather to : Weather.values()) {
                     for (float elevation : new float[] {8, -7, -20}) most = Math.max(most, mostCallsAfter(from, to, SunPosition.setting(elevation), screen[0], screen[1]));
                 }
