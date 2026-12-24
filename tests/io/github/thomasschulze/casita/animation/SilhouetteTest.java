@@ -37,6 +37,8 @@ public final class SilhouetteTest {
         KEY_MOMENTS.put(Act.PIXELGUY_CLIMB, PixelguyClimbAct.SITS_AT_MS + 90); // squashed as Pixelguy plops onto the roof
         KEY_MOMENTS.put(Act.PIXELGUY_DROP_IN, PixelguyDropInAct.BUMP_AT_MS - 150); // its hips swung out for the bump
         KEY_MOMENTS.put(Act.PIXELGUY_RUN_THROUGH, 2400L); // bent after Pixelguy, on his way out
+        KEY_MOMENTS.put(Act.PIXELGUY_SKATE, PixelguySkateAct.FIRST_HOP_AT_MS + (long) (Hop.APEX * Hop.DURATION_MS)); // hopping for joy, bent after him
+        KEY_MOMENTS.put(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.HOP_AT_MS + 190); // in the air, bent toward Pixelguy
         KEY_MOMENTS.put(Act.PIXELGUY_SPELL, PixelguySpellAct.HIT_AT_MS + 260); // thrown back and stretched by the spell
     }
 

@@ -1,11 +1,12 @@
 # Pixelguy is a pixel sprite on the floor line
 
-The Pixelguy act has a boy run, tumble and wave in front of the house, in Pixelguy climbs he climbs its roof and
-sits on the tip, in Pixelguy drops in he comes down a rope onto the tip, slides down the roof and is bumped off, in
-Pixelguy runs through he runs past it from the left to the right, and in Pixelguy casts a spell he turns it into pixel
-Casita. Pixelguy is an original character of about eight: straight black hair, tousled over the forehead and
-the top of the ear, a baggy white hoodie with a cuffed hood, baggy black jeans and black sneakers on black soles. He
-is drawn with realistic proportions, in the look of the early VGA adventure games, so he is pixel art, drawn with the
+The Pixelguy act has a boy run, tumble and wave in front of the house, in Pixelguy climbs he climbs its roof and sits on
+the tip, in Pixelguy drops in he comes down a rope onto the tip, slides down the roof and is bumped off, in Pixelguy
+runs through he runs past it from the left to the right, in Pixelguy skates he does so on a skateboard, in Pixelguy
+parachutes he sinks down beside it on a parachute, packs it and strolls off, and in Pixelguy casts a spell he turns it
+into pixel Casita. Pixelguy is an original character of about eight: straight black hair, tousled over the forehead and
+the top of the ear, a baggy white hoodie with a cuffed hood, baggy black jeans and black sneakers on black soles. He is
+drawn with realistic proportions, in the look of the early VGA adventure games, so he is pixel art, drawn with the
 scene:
 
 - **A scene element, carried by the frame.** Pixelguy runs far out of the figure's room, so he is not a prop of the
@@ -16,22 +17,34 @@ scene:
   each part toward the light from the top right: three tones per material, a dark outline where a part meets the sky
   or a part behind it, and a tone less where a part in front casts a shadow. A cell whose four neighbours all differ
   from it takes their most common color. Over that it stamps what a skeleton cannot draw, each pixeled by hand: the
-  head seen from the side, looking up, from the front and halfway between front and side, the cuffed hood, the
-  waving hand, the hand with its fingers spread and the hand over his mouth. The spread hand is pixeled level and halfway
-  up and only mirrored or turned by quarters, so its cells stay as they were drawn. That makes 125 frames for 26 moves.
-- **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 22
+  head seen from the side, looking up, from the front and halfway between front and side, the cuffed hood from the side
+  and from behind, the waving hand, the hand with its fingers spread and the hand over his mouth. The spread hand is
+  pixeled level and halfway up and only mirrored or turned by quarters, so its cells stay as they were drawn. That makes
+  169 frames for 37 moves.
+- **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 24
   colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs. A string a frame stays
   under Java's 64 KB per constant and per method. `tools/test_pixelguy_author.py` draws the frames again and fails
   while the Java source differs.
-- **Shading drawn in.** The tones are in the frames. The scene's light only tints each of the 22 colors once a frame
+- **Shading drawn in.** The tones are in the frames. The scene's light only tints each of the 24 colors once a frame
   (`PropLight.lit`), so by moonlight Pixelguy darkens with the house.
 - **Seated he faces us.** On the roof's tip he sits with his face to us, his knees apart and his hands on them, his legs
   hanging before the house. In Pixelguy climbs he looks to the right and to the left, his head halfway for 0.12 seconds,
   then in profile for 0.66 seconds, his chest turned a little after it and one hand propped beside him. `build_front`
   places these shapes, even on both sides of his hip's column. Each side he looks to has frames of its own, with only
   the head mirrored, so his body stays put and lit from the top right as he turns.
+- **On the skateboard he stands sideways.** Riding he has his chest to us and his head turned to where he rolls, his
+  feet over the axles, his knees bent and his arms out, as a skater stands. Half a turn takes him through his profile,
+  the board end on, until his back is to us, his head still turned the way he goes; the same three frames backwards turn
+  him back on the floor. Only pushing off is he in profile, his front foot on the board. `build_ride` places these
+  shapes.
+- **The board is part of his frames.** It is 47 cells long, its wheels on the row his soles fill when he stands, and it
+  takes no color of its own: grip in the black of his sneakers, maple in his skin tones, wheels and trucks in the
+  hoodie's whites and greys. `add_board` projects it from the height of its deck, tilted on its back wheels, turned
+  about the upright or rolled about its long axis. In the heelflip it rolls the opposite way to Casita's kickflip: he
+  faces us, so its grip turns toward us first.
 - **Mirrored to face left.** The frames face right, or us. Facing left, each frame is drawn as its mirror image about
-  the hip, so his light then falls from the top left. Seated he is never mirrored.
+  the hip, so his light then falls from the top left. Seated and on the skateboard he
+  is never mirrored.
 - **On the floor line, upright, a cell at a time.** The canvas has 256 cells to a house width. Standing, Pixelguy is 85
   rows tall, 0.33 house widths, a third of the house's height. His soles fill the canvas's row 148, whose bottom lies on
   the house's resting floor line; a toe tipped down reaches the row below. Column 55 is his hip, which his x places
@@ -46,30 +59,44 @@ scene:
 - **Frames by move.** A gait, walking, running, jogging, strolling, sneaking or climbing, plays its frames over and
   over, a cycle each two steps, so his feet follow the distance and never slide. The wave swings the hand out and in, a
   frame each swing, and sitting he swings his legs by turns, four frames from three drawings. Climbing down, he plays
-  the climb backwards. Every other move, a still pose, the skid, the crouch, the landing or a stunt, goes through its
-  frames once as its progress goes from 0 to 1. Down the rope a hand's grip counts as a step does: he sinks 15 cells
-  with each, as far as the hand that holds goes up his picture.
+  the climb backwards. On the skateboard a push has six frames, and on two wheels four sway his arms. Every other move,
+  a still pose, the skid, the crouch, the landing or a stunt, goes through its frames once as its progress goes from 0
+  to 1. Down the rope a hand's grip counts as a step does: he sinks 15 cells with each, as far as the hand that holds
+  goes up his picture.
 - **The rope is a scene element of its own.** `Rope` says how low its end is and how the part below Pixelguy's hands
   swings and snakes; `ShowFrame` carries it and `ShowScene` draws it after the house and before him. It hangs over the
   roof's tip, ten cells before his hip, and `PixelguyGrid` places both, so his hands never leave it. `RopeRenderer`
   draws it in his cells and on his grid, a dark edge, a fibre and a light strip that each run as far as the rope is
   straight, and a twist every eight rows counted from its end: a tall portrait screen shows some 600 rows of it, which
   cell by cell would cost several times what he does.
+- **The parachute is a scene element of its own, with frames of its own.** `Parachute` says where it is and whether it
+  is open, falling, a heap or being gathered; `ShowScene` draws it after the rope and before him.
+  `tools/pixelguy/parachute.py` shades a dome of red and white panels in his cells and writes `ParachuteFrames.java`, 19
+  frames: nine leans from left to right, five of it falling, the heap and four as he gathers it. Its canvas shares his
+  hip's column and floor row, so its lines meet in his hands while he hangs on it. Its light is drawn in from the top
+  right, as his is.
+- **The pack is part of his frames.** Two reds in his palette draw it, in his arms and on his back: his arm comes before
+  its straps and his back before the pack, which one sprite behind or before him cannot do.
+- **On the parachute he sways as it leans.** The open parachute leans one way as his legs swing out the other, both by
+  the same number, so neither runs ahead. He sinks clear of the roof and lands 0.66 house widths left of the house's
+  middle, where the narrowest usual screen still shows the heap to his left.
 - **He comes from 3.4 house widths up,** above the top edge of a portrait screen 2.8 times as high as wide. A landscape
-  screen shows only 0.3 house widths above the roof, so he slides fast down to 1.45 house widths and climbs from there,
-  and until he can be seen the shaking rope tells that he comes.
-- **The spell is its sparks, a scene element of its own.** `Spell` says from the clock alone where each spark is, how many
-  cells it is wide and which of six bright colors it has; `ShowFrame` carries it, and `ShowScene` draws it after the house
-  and before him, so the sparks fly over the house's front but never hide his hands. Through the 0.9 seconds of his
-  sweep each hand leaves a spark every 22 ms on its way round the shoulder, 4 cells wide and fading to 2 in 0.45 seconds; as he coils,
-  36 of them gather in a ball 22 cells wide behind his hip; as he thrusts, a volley of 16 and then one every 20 ms cross to the
-  house in 0.38 seconds, growing from 3 to 6 cells, and burst into two or three pieces each at 16 places all over the
-  front, clear of the eyes and the mouth. `SpellRenderer` draws each as one opaque square on his grid, at most 80 at once, in its own
-  color by day and by night, as it glows.
-- **His hands lead the sparks.** The way of the sparks round his shoulder is given in `Spell` as an angle for each picture of the
-  sweep, taken from the poses in `tools/pixelguy/author.py`.
-- **The spell lands as the house changes.** The first sparks hit as pixel Casita's first step, 64 cells across, begins (ADR
-  0027). Its cells are 4 to 8 of his wide, and the sparks, up to 6 wide, lead from his to its.
+  screen shows only 0.3 house widths above the roof, so on the rope he slides fast down to 1.45 house widths and climbs
+  from there, and until he can be seen the shaking rope tells that he comes. On the parachute he comes fast too and is
+  down to a steady 0.42 house widths a second after 1.5 seconds, when he comes into view there, and Casita, looking up a
+  second earlier, tells that he comes.
+- **The spell is its sparks, a scene element of its own.** `Spell` says from the clock alone where each spark is, how
+  many cells it is wide and which of six bright colors it has; `ShowFrame` carries it, and `ShowScene` draws it after
+  the house and before him, so the sparks fly over the house's front but never hide his hands. Through the 0.9 seconds
+  of his sweep each hand leaves a spark every 22 ms on its way round the shoulder, 4 cells wide and fading to 2 in 0.45
+  seconds; as he coils, 36 of them gather in a ball 22 cells wide behind his hip; as he thrusts, a volley of 16 and then
+  one every 20 ms cross to the house in 0.38 seconds, growing from 3 to 6 cells, and burst into two or three pieces each
+  at 16 places all over the front, clear of the eyes and the mouth. `SpellRenderer` draws each as one opaque square on
+  his grid, at most 80 at once, in its own color by day and by night, as it glows.
+- **His hands lead the sparks.** The way of the sparks round his shoulder is given in `Spell` as an angle for each
+  picture of the sweep, taken from the poses in `tools/pixelguy/author.py`.
+- **The spell lands as the house changes.** The first sparks hit as pixel Casita's first step, 64 cells across, begins
+  (ADR 0027). Its cells are 4 to 8 of his wide, and the sparks, up to 6 wide, lead from his to its.
 - **The bump is timed to touch him.** He brakes and lets go of the house at the eave, so its hips swing out without him,
   and its side reaches his back within six cells as his flight begins, while it still swings and pushes him on to the
   left faster than he fell. From there he flies on one parabola at the gravity of his somersault, split between two
@@ -79,18 +106,22 @@ scene:
 
 - `Pixelguy` holds where his hip is and how high he is in house widths, which way he faces, his move, how far into it he
   is and how firmly he holds on to the house. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but his
-  five. Each of them has a `PixelguyRoute`, and he runs at one pace in all of them, 1.23 house widths a second, and jogs
-  at one, 0.67. `Choreography.ropeAt` gives the rope, `Rope.NONE` in every act but one, and
-  `Choreography.spellAt` the spell, `Spell.NONE` in every act but one.
-- `PixelguyFrames` holds the generated frames; `PixelguySprite` reads them once, picks a move's frame and paints it;
-  `PixelguyRenderer` places it on the floor line or the roof. `PixelRuns` fills the cells in runs, as it does the
-  disguise's.
+  seven. Each of them has a `PixelguyRoute`, and he runs at one pace in all of them, 1.23 house widths a second, and
+  jogs at one, 0.67. On the skateboard he rolls at 0.5 and leaves on two wheels at 0.25, so the manual can be read on a
+  narrow screen. A flight in which he makes several moves is a `PixelguyRoute.Flight`: one parabola at the gravity of
+  his somersault, cut into its parts. `Choreography.ropeAt` gives the rope, `Rope.NONE` in every act but one,
+  `Choreography.parachuteAt` the parachute, `Parachute.NONE` in every act but one, and `Choreography.spellAt` the spell,
+  `Spell.NONE` in every act but one.
+- `PixelguyFrames` holds the generated frames; `PixelguySprite` picks a move's frame and `PixelguyRenderer` places it on
+  the floor line or the roof; `ParachuteRenderer` does both for the parachute. `PixelFrames` reads the frames of either
+  once and paints them. `PixelRuns` fills the cells in runs, as it does the disguise's.
 - Pixelguy is the one pixel sprite whose cells are authored ahead. Pixel Casita and the disguise ride the house's bend
   and its live face, so their cells are sampled from their shapes each frame (ADR 0027, ADR 0028); Pixelguy is
   carried by the house but never bends with it, so nothing in him needs sampling at run time.
 - The scene's light tints him but does not turn his shading: facing right he is lit from the top right, facing left
   from the top left, so at times his highlights face away from the sun or the moon that lights the house.
-- A pose or a stamp changes in `tools/pixelguy/`, and the tool is run again; nobody edits `PixelguyFrames.java`.
+- A pose or a stamp changes in `tools/pixelguy/`, and the tool is run again; nobody edits `PixelguyFrames.java`
+  or `ParachuteFrames.java`.
 - `PixelguyTest` holds the boxes, the floor row, the palette's size, the few lone cells, the floor line, the size, the
   whole cells, the mirror image, the lift, the frames by move, the wave's hand at the eye with sky between, the face
   kept clear while he stands beside the house, the seated frames' two eyes, even sides and turned head, the ends of
@@ -103,23 +134,39 @@ scene:
 - `PixelguyDropInTest` holds the rope to the top edge, his grid and fewer rectangles than he takes, his hands to the
   rope, him to the roof as he slides, the house's side to his back at the bump in eight shows, the face kept clear and
   all of him on every usual screen from the tip to his landing.
-- `PixelguySpellTest` holds the sparks to his grid, their number and size, to his hands through the sweep, in a ball as he
-  coils and in a stream to the house, no eye covered by more than a quarter, them between the house and him, and all of
-  him beside the house, his flung hands too, on every usual screen.
-- The user has tested the Pixelguy act on a device, not yet Pixelguy climbs, Pixelguy drops in, Pixelguy runs through nor
-  Pixelguy casts a spell.
+- `PixelguySkateTest` holds him clear of both eyes all through the act and over the mouth for less than a second, both
+  jumps four cells or more inside every usual screen, and the manual in view for 0.8 seconds on a narrow screen and 1.5
+  on a 16:10 one.
+- `PixelguyParachuteTest` holds the parachute's frames to few lone cells, its own palette and at most 650 rectangles,
+  its lines to his hands, both clear of the roof as he sinks in eight shows, the face kept clear, him, the falling
+  parachute and the heap on every usual screen, the night and the scene's order.
+- `PixelguySpellTest` holds the sparks to his grid, their number and size, to his hands through the sweep, in a ball as
+  he coils and in a stream to the house, no eye covered by more than a quarter, them between the house and him, and all
+  of him beside the house, his flung hands too, on every usual screen.
+- The user has tested the Pixelguy act on a device, not yet Pixelguy climbs, Pixelguy drops in, Pixelguy runs through,
+  Pixelguy skates, Pixelguy parachutes nor Pixelguy casts a spell.
 
 ## Considered options
 
-- **At most 24 sparks, 1 to 4 cells wide.** Built first, as a preview: at about 2 px a cell on a 1280x800 screen they looked
-  thin and few, and the owner asked for larger and denser ones.
+- **On the skateboard in profile, mirrored after half a turn.** Not taken: with his feet along the board he would look
+  like a walker on a plank, and mirrored he would face away from where he rolls.
+- **The skateboard as Casita's, a prop with a soft outline, or as a scene element of its own as the rope is.** Not
+  taken: his feet push, tilt and catch it, so it belongs to each pose, and a smooth board under a pixel sprite would not
+  look like his.
+- **At most 24 sparks, 1 to 4 cells wide.** Built first, as a preview: at about 2 px a cell on a 1280x800 screen they
+  looked thin and few, and the owner asked for larger and denser ones.
 - **The sparks in the scene's light, or over him.** Not taken: by night they would dim, and in front they would hide the
   hands that cast them.
-- **The spread hand turned to any angle, as the head is.** Not taken: the shears of a turn that is no quarter tear its thin fingers
-  apart.
+- **The spread hand turned to any angle, as the head is.** Not taken: the shears of a turn that is no quarter tear its
+  thin fingers apart.
 - **The rope as part of `Pixelguy`.** Not taken: it falls before he comes and is pulled up after he lets go.
 - **The rope as a prop of the pose, or held by the house as he is on the roof.** Not taken: it reaches from the screen's
   top edge, far out of the figure's room, and as the house breathed it would slip through his hands.
+- **The parachute in his frames.** Not taken: it is wider than his canvas, leans on its own and falls away from him.
+- **The parachute drawn from shapes at run time.** Not taken: as for him, sampling it costs more than reading it.
+- **The pack as a state of the parachute, behind him.** Not taken: it goes from his arms to his back, before him and
+  behind.
+- **Landing further left.** Not taken: the heap would leave a 1024x768 screen.
 - **The rope through `PixelRuns`.** Not taken: some 2,000 rectangles on a portrait screen.
 - **Climbing hand under hand all the way from above the screen.** Not taken: at a climber's pace a landscape screen
   would show nothing but the rope for seven seconds.

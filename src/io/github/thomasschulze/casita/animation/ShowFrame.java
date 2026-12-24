@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * One frame of the screensaver: the act playing, the house's pose, its sway, the sky by the sun's position with the
- * moon's phase, the motion of its sun or moon, its shooting star Pixelguy in front of the house, his rope and the sparks of his spell, and the weather with its lightning. Immutable; {@link ShowAnimator}
+ * moon's phase, the motion of its sun or moon, its shooting star, Pixelguy in front of the house, his rope, his parachute and the sparks of his spell, and the weather with its lightning. Immutable; {@link ShowAnimator}
  * makes them, and {@link Builder} makes one for a chosen moment.
  */
 public final class ShowFrame {
@@ -18,6 +18,7 @@ public final class ShowFrame {
     private final float shootingStar;
     private final Pixelguy pixelguy;
     private final Rope rope;
+    private final Parachute parachute;
     private final Spell spell;
     private final SkyBodyMotion skyBodyMotion;
     private final float seconds;
@@ -34,6 +35,7 @@ public final class ShowFrame {
         shootingStar = b.shootingStar;
         pixelguy = b.pixelguy;
         rope = b.rope;
+        parachute = b.parachute;
         spell = b.spell;
         skyBodyMotion = b.skyBodyMotion;
         seconds = b.seconds;
@@ -57,6 +59,8 @@ public final class ShowFrame {
     public Pixelguy pixelguy() { return pixelguy; }
     /** The rope hanging over the house, or {@link Rope#NONE}. */
     public Rope rope() { return rope; }
+    /** The parachute Pixelguy comes down on, or {@link Parachute#NONE}. */
+    public Parachute parachute() { return parachute; }
     /** The spell Pixelguy casts on the house, or {@link Spell#NONE}. */
     public Spell spell() { return spell; }
     /** How the sun by day, or the moon at night, moves in this frame. */
@@ -77,7 +81,7 @@ public final class ShowFrame {
     public int lightningStrike() { return lightningStrike; }
 
     /**
-     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, no Pixelguy, no rope, no spell, the sun or moon at rest, at 0 seconds
+     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, no Pixelguy, no rope, no parachute, no spell, the sun or moon at rest, at 0 seconds
      * and with no weather at night ({@link SunPosition#TYPICAL_NIGHT}) under a {@link MoonPhase#WANING_CRESCENT waning crescent};
      * the pose is required. {@link #build()} refuses values out of range.
      */
@@ -88,6 +92,7 @@ public final class ShowFrame {
         private float shootingStar = NO_SHOOTING_STAR;
         private Pixelguy pixelguy = Pixelguy.NONE;
         private Rope rope = Rope.NONE;
+        private Parachute parachute = Parachute.NONE;
         private Spell spell = Spell.NONE;
         private SkyBodyMotion skyBodyMotion = SkyBodyMotion.REST;
         private float seconds;
@@ -108,6 +113,8 @@ public final class ShowFrame {
         public Builder pixelguy(Pixelguy pixelguy) { this.pixelguy = pixelguy; return this; }
         /** The rope hanging over the house, or {@link Rope#NONE}. */
         public Builder rope(Rope rope) { this.rope = rope; return this; }
+        /** The parachute Pixelguy comes down on, or {@link Parachute#NONE}. */
+        public Builder parachute(Parachute parachute) { this.parachute = parachute; return this; }
         /** The spell Pixelguy casts on the house, or {@link Spell#NONE}. */
         public Builder spell(Spell spell) { this.spell = spell; return this; }
         /** How the sun or the moon moves. */
@@ -131,6 +138,7 @@ public final class ShowFrame {
             if (moon == null) throw new IllegalArgumentException("moon is required");
             if (pixelguy == null) throw new IllegalArgumentException("pixelguy is required; use Pixelguy.NONE for none");
             if (rope == null) throw new IllegalArgumentException("rope is required; use Rope.NONE for none");
+            if (parachute == null) throw new IllegalArgumentException("parachute is required; use Parachute.NONE for none");
             if (spell == null) throw new IllegalArgumentException("spell is required; use Spell.NONE for none");
             if (skyBodyMotion == null) throw new IllegalArgumentException("skyBodyMotion is required");
             if (!(sway >= -1 && sway <= 1)) throw new IllegalArgumentException("sway must be -1 to 1, was " + sway);

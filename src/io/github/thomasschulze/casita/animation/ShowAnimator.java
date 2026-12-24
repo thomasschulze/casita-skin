@@ -126,7 +126,7 @@ public final class ShowAnimator {
         bop.shape(pose, seconds, calm, asleep);
         followThrough.apply(uptimeMillis, pose);
         return frame.act(cue.act()).pose(pose.build()).shootingStar(choreography.shootingStarAt(into)).pixelguy(choreography.pixelguyAt(into))
-                .rope(choreography.ropeAt(into)).spell(choreography.spellAt(into)).build();
+                .rope(choreography.ropeAt(into)).parachute(choreography.parachuteAt(into)).spell(choreography.spellAt(into)).build();
     }
 
     /** Whether the house sleeps or dozes in {@code phase}, when it only stirs at lightning and does not bop. */

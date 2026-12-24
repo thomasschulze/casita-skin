@@ -27,6 +27,9 @@ interface Choreography {
     /** The rope hanging over the house {@code ms} into the act, or {@link Rope#NONE}. */
     default Rope ropeAt(long ms) { return Rope.NONE; }
 
+    /** Pixelguy's parachute {@code ms} into the act, or {@link Parachute#NONE}. */
+    default Parachute parachuteAt(long ms) { return Parachute.NONE; }
+
     /** The spell Pixelguy casts on the house {@code ms} into the act, or {@link Spell#NONE}. */
     default Spell spellAt(long ms) { return Spell.NONE; }
 
