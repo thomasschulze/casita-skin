@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Author Pixelguy's frames: shapes on a skeleton, sampled at the cells' centres and shaded toward the light, with the
-hand-pixeled heads, hood and waving hand stamped over them.
+hand-pixeled heads, hood and waving hand stamped over them. A head is put together from a skull, a face and hair, so each
+frame can wear any of FACES and HAIR.
 
 Writes src/.../render/PixelguyFrames.java, which the screensaver draws from. Run it again after changing a pose or a
 stamp; tools/test_pixelguy_author.py fails while the Java source is out of date.
@@ -8,9 +9,11 @@ stamp; tools/test_pixelguy_author.py fails while the Java source is out of date.
     python3 tools/pixelguy/author.py
 """
 import concurrent.futures
+import functools
 import math
 import re
 from pathlib import Path
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -511,6 +514,15 @@ def build(p):
     return parts, wrist[0] if wrist else None
 
 
+class HeadPlace(NamedTuple):
+    """Where a frame's head goes: which head, the canvas cell of its neck, turned by `spin` degrees about it, or mirrored."""
+    view: str
+    row: int
+    column: int
+    spin: float = 0
+    mirrored: bool = False
+
+
 def add_board(add, board):
     """The skateboard: `x` and `dy` move it, `tilt` turns it on its back wheels, `yaw` about the upright, 90 with its nose
     toward us, and `roll` about its long axis, its grip toward us first. We look at it from the height of its deck."""
@@ -577,10 +589,10 @@ def add_front_body(add, hx, hy, sy, turned):
 
 
 def build_ride(p):
-    """The shapes of him sideways on the board, his chest to us, or his `back`, and the pictures stamped over them, as
-    build_front() gives them. `feet` places the left and the right ankle of the picture, `toes` says how far each shoe
-    points to the right, `knees` how far each knee is out, `hunch` how far the shoulders sink, and `arms` turns the upper
-    arm and the forearm of each side out from hanging down."""
+    """The shapes of him sideways on the board, his chest to us, or his `back`, his head's place and the pictures stamped
+    under and over it, as build_front() gives them. `feet` places the left and the right ankle of the picture, `toes` says
+    how far each shoe points to the right, `knees` how far each knee is out, `hunch` how far the shoulders sink, and `arms`
+    turns the upper arm and the forearm of each side out from hanging down."""
     hx, hy = FRONT_X, HIP_Y + p['dy']
     sy = hy - 14.0 + p.get('hunch', 0)
     turned = 1.6 * p['twist']
@@ -621,23 +633,19 @@ def build_ride(p):
     def cell(x, y):
         x, y = rot(x, y, *body[0])
         return round((y + OFFY) * SCALE), math.floor((x + OFFX) * SCALE)
-    head, pc, pr = HEADS[p['head']]
-    neck_row, neck_column = cell(hx + 0.5 * abs(turned), sy - 2.2)
-    stamps = [(head, neck_row - pr, neck_column - pc)]
+    head = HeadPlace(p['head'], *cell(hx + 0.5 * abs(turned), sy - 2.2))
     if p.get('back'):
         row, column = cell(hx + turned, sy - 1.8)
-        stamps.append((HOOD_BACK, row, column - len(HOOD_BACK[0]) // 2))
-    else:
-        row, column = cell(hx + turned, sy + 3.8)
-        stamps.insert(0, (['G...G'] * 4 + ['G....'], row, column - 2))
-    return parts, stamps
+        return parts, head, [], [(HOOD_BACK, row, column - len(HOOD_BACK[0]) // 2)]
+    row, column = cell(hx + turned, sy + 3.8)
+    return parts, head, [(HOOD_STRINGS, row, column - 2)], []
 
 
 def build_front(p):
-    """The shapes of him sitting and facing us, as build() gives them, and the pictures stamped over them, the hood's two
-    strings and the head, each with its row and column. `swing` says how far the left and the right shin of the picture
-    swing toward us, 0 to 1, and `twist` how far his chest turns, -1 (left, his head mirrored) to 1 (right); `arms` places
-    the two arms."""
+    """The shapes of him sitting and facing us, as build() gives them, his head's place, and the pictures stamped under the
+    head, the hood's two strings, and over it, none, each with its row and column. `swing` says how far the left and the
+    right shin of the picture swing toward us, 0 to 1, and `twist` how far his chest turns, -1 (left, his head mirrored) to
+    1 (right); `arms` places the two arms."""
     hx, hy = FRONT_X, HIP_Y + p['dy']
     sy = hy - 14.0     # shoulder
     turned = 1.6 * p.get('twist', 0)
@@ -678,12 +686,9 @@ def build_front(p):
 
     def cell(x, y):
         return round((y + OFFY) * SCALE), math.floor((x + OFFX) * SCALE)
-    head, pc, pr = HEADS[p['head']]
-    if turned < 0:
-        head, pc = [line[::-1] for line in head], len(head[0]) - 1 - pc
     row, column = cell(hx + turned, sy + 3.8)
-    neck_row, neck_column = cell(hx + 0.5 * turned, sy - 2.2)
-    return parts, [(['G...G'] * 4 + ['G....'], row, column - 2), (head, neck_row - pr, neck_column - pc)]
+    head = HeadPlace(p['head'], *cell(hx + 0.5 * turned, sy - 2.2), mirrored=turned < 0)
+    return parts, head, [(HOOD_STRINGS, row, column - 2)], []
 
 
 def rasterize(parts):
@@ -777,12 +782,62 @@ def load(name):
     return [r for r in (HERE / name).read_text().split('\n') if r]
 
 
-# each hand-pixeled head, with the cell of it that sits on the neck
-HEADS = {'side': (load('head_side.txt'), 16, 20), 'up': (load('head_up.txt'), 17, 19),
-         'front': (load('head_front.txt'), 12, 21), 'quarter': (load('head_quarter.txt'), 12, 21)}
+# The expressions each view of the head has a face for, and the shapes his hair takes as it moves.
+FACES = ('neutral', 'smile', 'joy', 'mischief', 'focus', 'effort', 'fright', 'wink', 'blink')
+HAIR = ('still', 'back', 'stream', 'stream_up', 'forward', 'lifted', 'flying', 'pressed')
+# Facing us, he runs nowhere: there his hair swings aside, lifts and settles, but does not stream.
+HAIR_FACING = {'stream': 'back', 'stream_up': 'back', 'flying': 'lifted'}
+SCALP = 'x'               # a cell of the skull that hair must cover
+
+
+def load_stamps(name):
+    """The hand-pixeled pictures of one file, each under a line [name column row] with the cell its top left corner takes."""
+    stamps = {}
+    for line in load(name):
+        if line.startswith('['):
+            *words, column, row = line.strip('[]').split()
+            rows = []
+            stamps[' '.join(words)] = rows, int(row), int(column)
+        else:
+            rows.append(line)
+    return stamps
+
+
+# Each view's stamps, all placed on the skull's grid, and the skull's cell that sits on the neck, column and row.
+HEADS = {'side': (load_stamps('head_side.txt'), 16, 20), 'up': (load_stamps('head_up.txt'), 17, 19),
+         'front': (load_stamps('head_front.txt'), 12, 21), 'quarter': (load_stamps('head_quarter.txt'), 12, 21)}
+
+
+@functools.lru_cache(maxsize=None)
+def head(view, face='neutral', hair='still'):
+    """A head put together: the skull with the ear, the face over it, and over both the hair, its fringe above the brow.
+    Returns the picture and the cell of it that sits on the neck, column and row."""
+    stamps, neck_column, neck_row = HEADS[view]
+    if f'hair {hair}' not in stamps:
+        hair = HAIR_FACING[hair]
+    layers = [stamps[name] for name in ('skull', f'face {face}', f'hair {hair}')]
+    top, left = min(row for _, row, _ in layers), min(column for _, _, column in layers)
+    height = max(row + len(rows) for rows, row, _ in layers) - top
+    width = max(column + len(rows[0]) for rows, _, column in layers) - left
+    out = [['.'] * width for _ in range(height)]
+    for rows, row, column in layers:
+        stamp(out, rows, row - top, column - left)
+    return [''.join(r) for r in out], neck_column - left, neck_row - top
+
+
+@functools.lru_cache(maxsize=None)
+def turned_head(view, face, hair, spin, mirrored):
+    """That head turned clockwise by spin degrees about the neck, or mirrored."""
+    picture, column, row = head(view, face, hair)
+    if mirrored:
+        return [line[::-1] for line in picture], len(picture[0]) - 1 - column, row
+    return rot_grid(picture, spin, column, row)
+
+
 HOOD = load('hood.txt')   # lies on the back; its top right cell sits HOOD_AT from the neck
 HOOD_AT = (3, -2)
 HOOD_BACK = load('hood_back.txt')     # hangs on his back, seen from behind
+HOOD_STRINGS = ['G...G'] * 4 + ['G....']      # hang on his chest, seen from the front
 HAND_WAVE = load('hand_wave.txt')
 HAND_WRIST = (5, 11)      # the waving hand's wrist cell, column and row
 
@@ -790,7 +845,7 @@ HAND_WRIST = (5, 11)      # the waving hand's wrist cell, column and row
 def stamp(out, picture, row, column, keep=()):
     for y, line in enumerate(picture):
         for x, c in enumerate(line):
-            if c != '.' and (column + x, row + y) not in keep and 0 <= row + y < H and 0 <= column + x < W:
+            if c != '.' and (column + x, row + y) not in keep and 0 <= row + y < len(out) and 0 <= column + x < len(out[0]):
                 out[row + y][column + x] = c
 
 
@@ -806,7 +861,7 @@ def rot_grid(lines, deg, pc, pr):
     a = math.radians(deg - round(deg / 90) * 90)
     if abs(a) < 1e-6:
         return [''.join(r) for r in g], pc, pr
-    pad = 12
+    pad = 24      # room for the shears, for hair that flies too
     h, w = len(g) + 2 * pad, len(g[0]) + 2 * pad
     big = [['.'] * w for _ in range(h)]
     for y, r in enumerate(g):
@@ -853,51 +908,69 @@ def neck(p):
     return round(wx * SCALE) + 1, round(wy * SCALE) - 1
 
 
-def settle(out, p):
-    """A pose turned about its middle rests its lowest cell on the floor row."""
-    if not p.get('grounded'):
-        return out
-    rows = [y for y in range(H) if any(c != '.' for c in out[y])]
-    shift = FLOOR_ROW - max(rows)
-    blank = ['.'] * W
-    return [list(out[y - shift]) if 0 <= y - shift < H else list(blank) for y in range(H)]
+class Headless(NamedTuple):
+    """A frame without its head: the cells, the arm's cells the head goes behind, the head's place, and what lies over the
+    head as (picture, row, column, cells kept free). `shift` lowers the whole frame by rows onto the floor."""
+    cells: list
+    arm: set
+    head: HeadPlace
+    over: list
+    shift: int = 0
 
 
-def render(f):
-    """Frame f as H rows of W chars, '.' for no cell."""
+def draw(f):
+    """Frame f without its head."""
     p = POSES[f][1]
     if p.get('front') or p.get('ride'):
-        parts, stamps = build_ride(p) if p.get('ride') else build_front(p)
+        parts, place, under, over = build_ride(p) if p.get('ride') else build_front(p)
         out = tidy(shade(rasterize(parts)))
         if p.get('ride'):
             trim(out)
-        for picture, row, column in stamps:
+        for picture, row, column in under:
             stamp(out, picture, row, column)
-        return [''.join(r) for r in out]
+        return Headless(out, set(), place, [(*s, ()) for s in over])
     parts, wrist = build(p)
     grid = rasterize(parts)
     out = tidy(shade(grid))
     if 'board' in p:
         trim(out)
     spin = p.get('spin', 0)
-    head, pc, pr = HEADS[p.get('head', 'side')]
     nc, nr = neck(p)
     arm = {(x, y) for y in range(H) for x in range(W) if grid[y][x] and grid[y][x][0] >= 12}
-    head, pc, pr = rot_grid(head, spin, pc, pr)
-    stamp(out, head, nr - pr, nc - pc, arm)
     # the cuffed hood lies over the top of the shoulder, behind the arm only below it
     hood, hc, hr = rot_grid(HOOD, spin, len(HOOD[0]) - 1 - HOOD_AT[0], -HOOD_AT[1])
-    stamp(out, hood, nr - hr, nc - hc, {c for c in arm if c[1] > nr + 3} if not spin else arm)
+    over = [(hood, nr - hr, nc - hc, {c for c in arm if c[1] > nr + 3} if not spin else arm)]
     if wrist:
         wx, wy = wrist
-        stamp(out, HAND_WAVE, round((wy + OFFY) * SCALE) - HAND_WRIST[1], round((wx + OFFX) * SCALE) - HAND_WRIST[0])
-    return [''.join(r) for r in settle(out, p)]
+        over.append((HAND_WAVE, round((wy + OFFY) * SCALE) - HAND_WRIST[1], round((wx + OFFX) * SCALE) - HAND_WRIST[0], ()))
+    drawn = Headless(out, arm, HeadPlace(p.get('head', 'side'), nr, nc, spin), over)
+    if not p.get('grounded'):
+        return drawn
+    # a pose turned about its middle rests its lowest cell on the floor row, whatever his hair does
+    return drawn._replace(shift=FLOOR_ROW - max(y for y, r in enumerate(wear(drawn)) if r.strip('.')))
+
+
+def wear(drawn, face='neutral', hair='still'):
+    """A frame draw() drew, with a head on: H rows of W chars, '.' for no cell."""
+    out = [list(r) for r in drawn.cells]
+    place = drawn.head
+    picture, column, row = turned_head(place.view, face, hair, place.spin, place.mirrored)
+    stamp(out, picture, place.row - row, place.column - column, drawn.arm)
+    for picture, row, column, keep in drawn.over:
+        stamp(out, picture, row, column, keep)
+    blank = '.' * W
+    return [''.join(out[y - drawn.shift]) if 0 <= y - drawn.shift < H else blank for y in range(H)]
+
+
+def draw_all():
+    """Every frame without its head, in the order of NAMES, drawn in parallel."""
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        return list(pool.map(draw, range(len(POSES))))
 
 
 def render_all():
-    """Every frame, in the order of NAMES, drawn in parallel."""
-    with concurrent.futures.ProcessPoolExecutor() as pool:
-        return list(pool.map(render, range(len(POSES))))
+    """Every frame as the Java source holds it, with a neutral face and still hair, in the order of NAMES."""
+    return [wear(drawn) for drawn in draw_all()]
 
 
 # A frame's cells, row by row through its box, go into the Java source as runs of one color: a char for the color's
