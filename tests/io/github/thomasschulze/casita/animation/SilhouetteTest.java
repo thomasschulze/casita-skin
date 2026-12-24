@@ -33,7 +33,8 @@ public final class SilhouetteTest {
         KEY_MOMENTS.put(Act.MINI_CASITA, 1500L); // turned aside, looking back
         KEY_MOMENTS.put(Act.PIXEL, PixelAct.LOOK_LEFT_AT_MS + 400); // a pixel sprite, leaning after its glance to the left
         KEY_MOMENTS.put(Act.ZAK_CASITA, ZakCasitaAct.POP_AT_MS + 120); // stretched tall as the disguise pops on
-        KEY_MOMENTS.put(Act.PIXELGUY, PixelguyRoute.endOf(Pixelguy.Move.JOG) - 100); // bent after Pixelguy as he leaves
+        KEY_MOMENTS.put(Act.PIXELGUY, PixelguyAct.GONE_AT_MS - 100); // bent after Pixelguy as he leaves
+        KEY_MOMENTS.put(Act.PIXELGUY_CLIMB, PixelguyClimbAct.SITS_AT_MS + 90); // squashed as Pixelguy plops onto the roof
     }
 
     public static void main(String[] args) {

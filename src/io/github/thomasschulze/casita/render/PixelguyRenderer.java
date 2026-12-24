@@ -2,23 +2,30 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Pixelguy;
+import io.github.thomasschulze.casita.animation.Pose;
 
 /**
  * Draws Pixelguy where he is: his {@link PixelguySprite} upright on the screen, his soles on the house's resting floor
- * line or as many whole rows above it as he flies, moved a whole cell at a time as pixel art moves. Reused from frame to
- * frame on the main thread.
+ * line or as many whole rows above it as he is up, moved a whole cell at a time as pixel art moves. As far as he holds on
+ * to the house he goes where the roof next to him goes, still upright. Reused from frame to frame on the main thread.
  */
 final class PixelguyRenderer {
     private final PixelguySprite sprite = new PixelguySprite();
 
-    /** Draws {@code guy} beside the house that {@code fit} places, in {@code light}. */
-    void draw(Painter painter, Pixelguy guy, FigureFit fit, PropLight light) {
+    /** Draws {@code guy} with the house in {@code pose} that {@code fit} places, in {@code light}. */
+    void draw(Painter painter, Pixelguy guy, Pose pose, FigureFit fit, PropLight light) {
         float cell = fit.houseWidth() / Pixelguy.CELLS_PER_HOUSE;
         if (!(cell > 0)) return;
+        float x = guy.x(), lift = guy.lift();
+        if (guy.grip() > 0) {
+            BodyFrame house = new BodyFrame(pose, fit.centerX(), fit.centerY(), fit.houseWidth());
+            x += guy.grip() * house.roofShiftX(guy.x());
+            lift -= guy.grip() * house.roofShiftY(guy.x());
+        }
         int hip = guy.facingLeft() ? PixelguyFrames.CANVAS_WIDTH - 1 - PixelguyFrames.HIP_COLUMN : PixelguyFrames.HIP_COLUMN;
-        float left = cell * Math.round((fit.centerX() + guy.x() * fit.houseWidth()) / cell - hip - 0.5f);
+        float left = cell * Math.round((fit.centerX() + x * fit.houseWidth()) / cell - hip - 0.5f);
         float floor = fit.centerY() + CasitaGeometry.FLOOR_Y * fit.houseWidth();
-        float top = floor - (PixelguyFrames.FLOOR_ROW + 1 + Math.round(guy.lift() * Pixelguy.CELLS_PER_HOUSE)) * cell;
+        float top = floor - (PixelguyFrames.FLOOR_ROW + 1 + Math.round(lift * Pixelguy.CELLS_PER_HOUSE)) * cell;
         sprite.paint(painter, PixelguySprite.frameOf(guy), guy.facingLeft(), left, top, cell, light);
     }
 }

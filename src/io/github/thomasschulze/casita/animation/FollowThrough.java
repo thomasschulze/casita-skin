@@ -8,9 +8,6 @@ package io.github.thomasschulze.casita.animation;
  * Not thread safe.
  */
 final class FollowThrough {
-    /** The tip's height above the floor's middle, where the body leans around, in house widths. */
-    static final float TIP_HEIGHT = 2 * Pose.MIDDLE_ABOVE_FLOOR;
-
     private final RoofDip roofDip = new RoofDip();
     private final BodyTrail bodyTrail = new BodyTrail();
 

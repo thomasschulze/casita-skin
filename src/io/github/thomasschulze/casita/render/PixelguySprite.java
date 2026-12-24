@@ -41,7 +41,8 @@ final class PixelguySprite {
 
     /**
      * The frame {@code guy} shows: a move that loops shows each of its frames for an equal share of a cycle, two steps
-     * of a gait or two swings of the wave; any other move goes through its frames once as its progress goes from 0 to 1.
+     * of a gait or two swings of the wave or of his legs as he sits; any other move goes through its frames once as its
+     * progress goes from 0 to 1.
      */
     static int frameOf(Pixelguy guy) {
         int[] frames = PixelguyFrames.of(guy.move());

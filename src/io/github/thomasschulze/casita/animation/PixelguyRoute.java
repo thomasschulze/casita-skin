@@ -4,128 +4,147 @@ package io.github.thomasschulze.casita.animation;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 
 /**
- * Where Pixelguy goes in his act, segment by segment: he runs in from beyond the left edge, brakes in front of the
- * house, turns a cartwheel, a flick-flack and a forward somersault, strolls back, turns to the house, looks up, waves
- * and jogs off to the left. A gait keeps its pace, so its steps follow the distance; a flight rises and falls on a
- * parabola at a steady speed, its frames turning steadily. Lengths are in house widths from the house's middle where it
- * stands in the scene, which drifts slowly with its sway.
+ * Where Pixelguy goes in an act, leg by leg. A gait keeps its pace, so its steps follow the distance; a flight rises
+ * and falls on a parabola at a steady speed, its frames turning steadily. Lengths are in house widths from the house's
+ * middle where it stands in the scene, which drifts slowly with its sway. Immutable once made.
  */
 final class PixelguyRoute {
-    /** Where he comes from and goes to: beyond the edge of every usual screen, a 21:9 one swayed toward him too. */
-    static final float OFF = -2.0f;
-    /** Where he stands beside the house to look up and wave, clear of its eye and mouth. */
-    static final float STOP = -0.46f;
+    /** How far aside he comes from and goes to: beyond the edge of every usual screen, a 21:9 one swayed toward him too. */
+    static final float OFF = 2.0f;
     /** How much of a house width a cell of his sprite is. */
-    private static final float CELL = 1 / Pixelguy.CELLS_PER_HOUSE;
+    static final float CELL = 1 / Pixelguy.CELLS_PER_HOUSE;
+    /** How long he takes to jog a house width, and for each step of it. */
+    private static final float JOG_MS_PER_HOUSE = 2300 / 1.54f;
+    private static final long JOG_STEP_MS = 315;
 
-    private static final Segment[] SEGMENTS = {
-        gait(Move.RUN, 1300, OFF, -0.40f, false, 240),
-        new Segment(Move.SKID, 520, -0.40f, -0.02f, false, 0, 1 / 520f, 0, true),
-        still(Move.CROUCH, 200, -0.02f),
-        still(Move.STAND, 240, -0.02f),
-        // the cartwheel: a lunge, then over the hands with the legs straddled
-        stunt(Move.CARTWHEEL, 180, -0.02f, 0, 0, 1 / 12f, 0),
-        stunt(Move.CARTWHEEL, 660, 0, 0.30f, 1 / 12f, 1, 0),
-        still(Move.CROUCH, 140, 0.30f),
-        // the flick-flack: sit back, fly back onto the hands, push off them onto the feet
-        stunt(Move.FLICK_FLACK, 180, 0.30f, 0.30f, 0, 1 / 12f, 0),
-        stunt(Move.FLICK_FLACK, 360, 0.30f, 0.17f, 1 / 12f, 7 / 12f, 16 * CELL),
-        stunt(Move.FLICK_FLACK, 300, 0.17f, 0.06f, 7 / 12f, 1, 9 * CELL),
-        still(Move.LAND, 140, 0.06f),
-        still(Move.CROUCH, 120, 0.06f),
-        // the forward somersault: wind up deep, stretch off the floor, fly high and tucked, land deep
-        stunt(Move.SOMERSAULT, 240, 0.06f, 0.075f, 0, 0.1f, 0),
-        stunt(Move.SOMERSAULT, 80, 0.075f, 0.08f, 0.1f, 0.2f, 0),
-        stunt(Move.SOMERSAULT, 720, 0.08f, 0.34f, 0.2f, 1, 62 * CELL),
-        still(Move.LAND, 220, 0.34f),
-        still(Move.CROUCH, 160, 0.34f),
-        still(Move.STAND, 440, 0.34f),
-        gait(Move.STROLL, 2500, 0.34f, STOP, true, 600),
-        still(Move.STAND, 400, STOP),
-        still(Move.LOOK_UP, 600, STOP),
-        gait(Move.WAVE, 1200, STOP, STOP, false, 200),
-        still(Move.LOOK_UP, 400, STOP),
-        still(Move.STAND, 300, STOP),
-        gait(Move.JOG, 2300, STOP, OFF, true, 315),
-    };
-    private static final long[] STARTS = starts();
+    private final Leg[] legs;
+    private final long[] starts;
 
-    private PixelguyRoute() {}
-
-    private static long[] starts() {
-        long[] starts = new long[SEGMENTS.length + 1];
-        for (int i = 0; i < SEGMENTS.length; i++) starts[i + 1] = starts[i] + SEGMENTS[i].ms;
-        return starts;
+    PixelguyRoute(Leg... legs) {
+        this.legs = legs;
+        starts = new long[legs.length + 1];
+        for (int i = 0; i < legs.length; i++) {
+            starts[i + 1] = starts[i] + legs[i].ms;
+            if (i > 0) legs[i].goesOnFrom(legs[i - 1]);
+        }
     }
 
-    /** A gait from {@code fromX} to {@code toX} that takes a step each {@code stepMs}, or the wave, a swing each. */
-    private static Segment gait(Move move, long ms, float fromX, float toX, boolean facingLeft, long stepMs) {
-        return new Segment(move, ms, fromX, toX, facingLeft, 0, 1f / stepMs, 0, false);
+    /** A gait from {@code fromX} to {@code toX} that takes a step each {@code stepMs}, or a move on the spot that repeats as often. */
+    static Leg gait(Move move, long ms, float fromX, float toX, boolean facingLeft, long stepMs) {
+        return new Leg(move, ms, fromX, toX, facingLeft, 0, ms / (float) stepMs);
     }
 
-    /** A move at one place, facing the house. */
-    private static Segment still(Move move, long ms, float x) {
-        return new Segment(move, ms, x, x, false, 0, 1f / ms, 0, false);
+    /** A gait gone backwards: facing away from where he goes, its steps in reverse. */
+    static Leg backwards(Move move, long ms, float fromX, float toX, boolean facingLeft, long stepMs) {
+        return new Leg(move, ms, fromX, toX, facingLeft, ms / (float) stepMs, 0);
     }
 
-    /** Part of a move that runs once, from {@code fromProgress} to {@code toProgress}, flying {@code peak} high. */
-    private static Segment stunt(Move move, long ms, float fromX, float toX, float fromProgress, float toProgress, float peak) {
-        return new Segment(move, ms, fromX, toX, false, fromProgress, (toProgress - fromProgress) / ms, peak, false);
+    /** The jog, at the one pace he has in every act, the way he goes. */
+    static Leg jog(float fromX, float toX) {
+        return gait(Move.JOG, Math.round(Math.abs(toX - fromX) * JOG_MS_PER_HOUSE), fromX, toX, toX < fromX, JOG_STEP_MS);
+    }
+
+    /** A move at one place. */
+    static Leg still(Move move, long ms, float x, boolean facingLeft) {
+        return new Leg(move, ms, x, x, facingLeft, 0, 1);
+    }
+
+    /** Part of a move that runs once, from {@code fromProgress} to {@code toProgress}. */
+    static Leg stunt(Move move, long ms, float fromX, float toX, boolean facingLeft, float fromProgress, float toProgress) {
+        return new Leg(move, ms, fromX, toX, facingLeft, fromProgress, toProgress);
     }
 
     /** Where Pixelguy is {@code ms} into his act, or {@link Pixelguy#NONE} before it and once he is off. */
-    static Pixelguy at(long ms) {
-        if (ms < 0 || ms >= STARTS[SEGMENTS.length]) return Pixelguy.NONE;
+    Pixelguy at(long ms) {
+        if (ms < 0 || ms >= length()) return Pixelguy.NONE;
         int i = 0;
-        while (ms >= STARTS[i + 1]) i++;
-        Segment segment = SEGMENTS[i];
-        long into = ms - STARTS[i];
-        float u = into / (float) segment.ms, along = segment.easeOut ? 1 - (1 - u) * (1 - u) : u;
-        float progress = segment.fromProgress + segment.progressPerMs * into;
-        return Pixelguy.of(Easing.mix(segment.fromX, segment.toX, along), segment.peak * Easing.arc(u), segment.facingLeft,
-                segment.move, segment.move.loops() ? progress : Math.min(1, progress));
+        while (ms >= starts[i + 1]) i++;
+        return legs[i].at((ms - starts[i]) / (float) legs[i].ms);
     }
 
+    /** As {@link #at}, but before the act already where he comes from and once he is off still where he went, for who looks for him. */
+    Pixelguy lastSeenAt(long ms) { return at(Math.max(0, Math.min(ms, length() - 1))); }
+
+    /** When he is off, in milliseconds into the act. */
+    long length() { return starts[legs.length]; }
+
     /** When {@code move} first begins, in milliseconds into the act. */
-    static long startOf(Move move) {
-        for (int i = 0; i < SEGMENTS.length; i++) if (SEGMENTS[i].move == move) return STARTS[i];
+    long startOf(Move move) {
+        for (int i = 0; i < legs.length; i++) if (legs[i].move == move) return starts[i];
         throw new IllegalArgumentException("no " + move + " in the act");
     }
 
     /** When {@code move} last ends, in milliseconds into the act. */
-    static long endOf(Move move) {
-        for (int i = SEGMENTS.length - 1; i >= 0; i--) if (SEGMENTS[i].move == move) return STARTS[i + 1];
+    long endOf(Move move) {
+        for (int i = legs.length - 1; i >= 0; i--) if (legs[i].move == move) return starts[i + 1];
         throw new IllegalArgumentException("no " + move + " in the act");
     }
 
-    /** When {@code move} first leaves the floor, in milliseconds into the act. */
-    static long takeOffOf(Move move) {
-        for (int i = 0; i < SEGMENTS.length; i++) if (SEGMENTS[i].move == move && SEGMENTS[i].peak > 0) return STARTS[i];
+    /** When {@code move} first leaves the floor on a flight, in milliseconds into the act. */
+    long takeOffOf(Move move) {
+        for (int i = 0; i < legs.length; i++) if (legs[i].move == move && legs[i].peak > 0) return starts[i];
         throw new IllegalArgumentException(move + " never leaves the floor");
     }
 
-    /** A stretch of the route in which he makes one move, his progress growing steadily. */
-    private static final class Segment {
-        final Move move;
-        final long ms;
-        final float fromX, toX;
-        final boolean facingLeft;
-        final float fromProgress, progressPerMs;
-        /** How high he flies at the middle of the segment, in house widths; 0 on the floor. */
-        final float peak;
-        /** Whether he slows to a stop, as in a skid, rather than keeping his speed. */
-        final boolean easeOut;
+    /** How he gets from one end of a leg to the other: steadily, slowing to a stop as in a skid, or speeding up as in a fall. */
+    private enum Pace { STEADY, BRAKING, FALLING }
 
-        Segment(Move move, long ms, float fromX, float toX, boolean facingLeft, float fromProgress, float progressPerMs, float peak, boolean easeOut) {
+    /** A stretch of the route in which he makes one move, his progress changing steadily. Refined only while its route is made. */
+    static final class Leg {
+        private final Move move;
+        private final long ms;
+        private final float fromX, toX;
+        private final boolean facingLeft;
+        private final float fromProgress, toProgress;
+        private float peak;
+        private float fromLift, toLift;
+        private float fromGrip, toGrip;
+        private Pace pace = Pace.STEADY;
+
+        private Leg(Move move, long ms, float fromX, float toX, boolean facingLeft, float fromProgress, float toProgress) {
             this.move = move;
             this.ms = ms;
             this.fromX = fromX;
             this.toX = toX;
             this.facingLeft = facingLeft;
             this.fromProgress = fromProgress;
-            this.progressPerMs = progressPerMs;
-            this.peak = peak;
-            this.easeOut = easeOut;
+            this.toProgress = toProgress;
+        }
+
+        /** Flies {@code height} house widths high at the middle of the leg. */
+        Leg flying(float height) {
+            peak = height;
+            return this;
+        }
+
+        /** Goes to {@code height} house widths above the floor, at its end holding on to the house; a leg without this ends on the floor. */
+        Leg onHouse(float height) {
+            toLift = height;
+            toGrip = 1;
+            return this;
+        }
+
+        Leg braking() {
+            pace = Pace.BRAKING;
+            return this;
+        }
+
+        Leg falling() {
+            pace = Pace.FALLING;
+            return this;
+        }
+
+        /** Starts as high up, and holding on to the house as firmly, as the leg before ends. */
+        private void goesOnFrom(Leg before) {
+            fromLift = before.toLift;
+            fromGrip = before.toGrip;
+        }
+
+        private Pixelguy at(float u) {
+            float along = pace == Pace.BRAKING ? 1 - (1 - u) * (1 - u) : pace == Pace.FALLING ? u * u : u;
+            float lift = Easing.mix(fromLift, toLift, along) + peak * Easing.arc(u);
+            return Pixelguy.of(Easing.mix(fromX, toX, along), lift, facingLeft, move, Easing.mix(fromProgress, toProgress, u))
+                    .holding(Easing.mix(fromGrip, toGrip, along));
         }
     }
 }

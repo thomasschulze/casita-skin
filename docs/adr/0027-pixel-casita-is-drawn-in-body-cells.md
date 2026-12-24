@@ -32,7 +32,7 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   color over it reaches a quarter cell into the row below where that row goes on in its color, so where cells meet
   the seam shows one of their colors, never the sky.
 - **The round "O"** is a mouth of its own, `MouthShape.ROUND`: a ring, which in cells still reads as an "O", where the open
-  mouth's half disc reads as a "U".
+  mouth's half disc reads as a "U". The Pixelguy climbs act makes it too, on the smooth house.
 
 ## Consequences
 

@@ -98,14 +98,14 @@ def union(*fs):
     return lambda x, y: any(f(x, y) for f in fs)
 
 
-def ik(hx, hy, ax, ay, l1, l2):
-    """Knee of a two-bone leg from hip to ankle, the knee forward."""
+def ik(hx, hy, ax, ay, l1, l2, bend=1):
+    """Knee of a two-bone leg from hip to ankle, the knee forward; with bend -1 the elbow of an arm, bent the other way."""
     dx, dy = ax - hx, ay - hy
-    d = min(math.hypot(dx, dy), l1 + l2 - 1e-3)
+    d = max(abs(l1 - l2) + 1e-3, min(math.hypot(dx, dy), l1 + l2 - 1e-3))
     a = math.atan2(dy, dx)
     cos_k = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)
     k = math.acos(max(-1, min(1, cos_k)))
-    ang = a - k
+    ang = a - bend * k
     return hx + l1 * math.cos(ang), hy + l1 * math.sin(ang)
 
 
@@ -197,6 +197,88 @@ for i in range(6):
 for i in range(8):
     pose(f'stroll{i}', **walk(i, near_arm=(-5, 70), far_arm=(-8, 62), lean=-4, pockets=True))
 
+# --- climbing the house: he faces the roof, which rises to the right at 45 degrees ---
+
+
+def reach(p, x, y, near=True):
+    """The angles of the arm whose palm lies at (x, y) from the hip, the elbow below it, under the pose's lean."""
+    lean = p.get('lean', 0)
+    shoulder_x, shoulder_y = rot(0.6 + (0.4 if near else -1.0), -14.0, 0, 0, lean)
+    elbow_x, elbow_y = ik(shoulder_x, shoulder_y, x, y, UPPER, FORE + 1.3, bend=-1)     # to the middle of the palm
+    return (math.degrees(math.atan2(elbow_x - shoulder_x, elbow_y - shoulder_y)) + lean,
+            math.degrees(math.atan2(x - elbow_x, y - elbow_y)) + lean)
+
+
+def on_roof(t, lift=0.0):
+    """The ankle, for a leg placed from the floor, of a foot flat on the roof t units ahead of the hip."""
+    return t - 2.7 - 0.7 * lift, ROOF_AT_HIP - t - 2.7 - 0.7 * lift - ANKLE_Y, -45
+
+
+ROOF_AT_HIP = 54       # climbing, the roof's line under his hip, in units; PixelguyClimbAct.CLIMB_DEPTH follows from it
+
+
+def sneak(i):
+    """On tiptoe, knees bent, a step in four frames: the planted foot goes back 14 units, the other is lifted high."""
+    def foot(phase):
+        if phase < 0.5:
+            return 7 - 28 * phase, -1.6, 24
+        u = 2 * phase - 1
+        return -7 + 14 * u, -1.6 - 8 * math.sin(math.pi * u), 24 - 14 * u
+    phase = i / 8
+    swing = 8 * math.cos(2 * math.pi * phase)
+    return dict(dy=2.2 + 0.8 * math.cos(4 * math.pi * phase), near=foot(phase), far=foot((phase + 0.5) % 1),
+                near_arm=(20 - swing, 118 - swing), far_arm=(34 + swing, 128 + swing), lean=16)
+
+
+def climb(i):
+    """On all fours up the roof, a step in three frames: a planted foot or hand goes back 10 units."""
+    def along(phase):
+        if phase < 0.5:
+            return 5 - 20 * phase, 0
+        u = 2 * phase - 1
+        return -5 + 10 * u, 3 * math.sin(math.pi * u)
+    phase = (i + 0.5) / 6
+    near, far = along(phase), along((phase + 0.5) % 1)
+    p = dict(dy=3.8, near=on_roof(*near), far=on_roof(*far), lean=35)
+
+    def hand(foot):
+        t, lift = 17 + 0.6 * foot[0], 1.5 + foot[1]
+        return t - 0.7 * lift, ROOF_AT_HIP - t - 0.7 * lift - (HIP_Y + 3.8)
+    p['near_arm'] = reach(p, *hand(far))
+    p['far_arm'] = reach(p, *hand(near), near=False)
+    return p
+
+
+def at_eave(x, y, **p):
+    """A pose holding the eave, which is at (x, y) from the hip, with both hands."""
+    p['near_arm'] = reach(p, x, y)
+    p['far_arm'] = reach(p, x + 1.5, y - 1.0, near=False)
+    return p
+
+
+for i in range(8):
+    pose(f'sneak{i}', **sneak(i))
+# the leap to the eave: off the toes, then the knees drawn up behind
+pose('leap0', dy=-3.0, near=(-2.0, -1.5, 40), far=(-5.0, -2.0, 45), near_arm=(158, 168), far_arm=(150, 164), lean=6)
+pose('leap1', dy=-2.0, legs='rel', near=(1.0, 16.0, 15), far=(-7.0, 17.5, 25), near_arm=(158, 168), far_arm=(150, 164), lean=4)
+# hanging from the eave, the legs swinging
+pose('hang0', **at_eave(7.0, -28.0, dy=1.8, legs='rel', near=(2.5, 20.2, 12), far=(-1.0, 20.8, 12), lean=0))
+pose('hang1', **at_eave(7.0, -28.0, dy=1.8, legs='rel', near=(-1.5, 20.5, 14), far=(3.5, 19.6, 10), lean=0))
+# over the eave: arms bend, chest up, hips to the eave, a foot over it, on the roof
+pose('pull_up0', **at_eave(5.8, -24.0, dy=2.0, legs='rel', near=(5.0, 15.5, 10), far=(-2.0, 20.0, 15), lean=4))
+pose('pull_up1', **at_eave(3.4, -13.7, dy=2.4, legs='rel', near=(7.5, 13.0, 0), far=(-3.0, 19.0, 20), lean=16))
+pose('pull_up2', **at_eave(3.0, -3.3, dy=2.8, legs='rel', near=(9.0, 8.5, -10), far=(-5.0, 18.5, 25), lean=30))
+pose('pull_up3', **dict(climb(1), near=on_roof(4), far=(-9.0, -2.0, 20)))
+# on the roof's tip, the legs dangling before it by turns
+for i in range(4):
+    shins = [(0, 34), (17, 17), (34, 0), (17, 17)][i]
+    pose(f'sit{i}', dy=4.0, legs='rel', near_arm=(-22, 4), far_arm=(-26, 0), lean=-6,
+         **{leg: (THIGH * math.sin(math.radians(62)) + SHIN * math.sin(math.radians(shin)),
+                  THIGH * math.cos(math.radians(62)) + SHIN * math.cos(math.radians(shin)), 0)
+            for leg, shin in zip(('near', 'far'), shins, strict=True)})
+for i in range(6):
+    pose(f'climb{i}', **climb(i))
+
 NAMES = [n for n, _ in POSES]
 
 
@@ -219,6 +301,12 @@ MOVES = {
     'CARTWHEEL': frames_named('cartwheel'),
     'FLICK_FLACK': frames_named('flick_flack'),
     'SOMERSAULT': frames_named('somersault'),
+    'SNEAK': frames_named('sneak'),
+    'LEAP': frames_named('leap'),
+    'HANG': frames_named('hang'),
+    'PULL_UP': frames_named('pull_up'),
+    'CLIMB': frames_named('climb'),
+    'SIT': frames_named('sit'),
 }
 
 

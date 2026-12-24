@@ -27,7 +27,7 @@ public final class PixelguyTest {
     /** Where Pixelguy stands in his act while he looks up and waves, in house widths from the house's middle. */
     private static final float BESIDE = waveSpot();
     /** The usual screens, landscape and portrait, down to a phone's 21:9. */
-    private static final int[][] SCREENS = {{1280, 800}, {800, 480}, {1920, 1080}, {2400, 1080}, {2520, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280},
+    static final int[][] SCREENS = {{1280, 800}, {800, 480}, {1920, 1080}, {2400, 1080}, {2520, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280},
         {1080, 1920}, {1080, 2520}, {600, 1024}};
     /** The four tones of his skin and the white of his eyes, as the author tool's palette has them. */
     private static final Set<Integer> SKIN = new HashSet<>(Arrays.asList(0xFFBC745A, 0xFFCF8B66, 0xFFECAF87, 0xFFF8CFAB));
@@ -81,7 +81,7 @@ public final class PixelguyTest {
         itsFramesFollowItsMoves();
         itWavesWithTheHandUpAtTheEyeAndSkyBetween();
         besideTheHouseItCoversNeitherEyeNorMouth();
-        hisActStartsAndEndsOffEveryScreen();
+        hisActsStartAndEndOffEveryScreen();
         hisActStopsHimBesideTheHouse();
         theNightDarkensIt();
         theSceneDrawsItInFrontOfTheHouse();
@@ -90,7 +90,7 @@ public final class PixelguyTest {
 
     private static Cells draw(Pixelguy guy, FigureFit fit, PropLight light) {
         Cells cells = new Cells();
-        new PixelguyRenderer().draw(cells, guy, fit, light);
+        new PixelguyRenderer().draw(cells, guy, Pose.NEUTRAL, fit, light);
         return cells;
     }
 
@@ -143,7 +143,7 @@ public final class PixelguyTest {
 
     /**
      * Every frame stands on the floor row, a toe tipped down reaching at most the row below, but for a gait's frames in
-     * flight, which float over it.
+     * flight, which float over it, and the moves in which the house carries him.
      */
     static void everyFrameRestsOnTheFloorRow() {
         Set<Integer> inFlight = new HashSet<>();
@@ -152,9 +152,9 @@ public final class PixelguyTest {
             assert bottom <= PixelguyFrames.FLOOR_ROW + 1 : PixelguyFrames.NAMES[frame] + " sinks into the floor: " + bottom;
             if (bottom < PixelguyFrames.FLOOR_ROW) inFlight.add(frame);
         }
-        Set<Integer> gaits = new HashSet<>();
-        for (Move move : EnumSet.of(Move.RUN, Move.JOG)) for (int frame : PixelguyFrames.of(move)) gaits.add(frame);
-        assert gaits.containsAll(inFlight) && !inFlight.isEmpty() : "only running and jogging leave the floor: " + inFlight;
+        Set<Integer> aloft = new HashSet<>();
+        for (Move move : EnumSet.of(Move.RUN, Move.JOG, Move.LEAP, Move.HANG, Move.PULL_UP, Move.CLIMB, Move.SIT)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
+        assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging and climbing leave the floor: " + inFlight;
         int[] stand = PixelguyFrames.of(Move.STAND);
         assert extent(stand[0])[3] == PixelguyFrames.FLOOR_ROW : "standing, the soles fill the floor row";
     }
@@ -323,10 +323,14 @@ public final class PixelguyTest {
         throw new AssertionError("he waves in his act");
     }
 
-    /** His act brings him from beyond the edge and takes him there again, on every usual screen, swayed either way. */
-    static void hisActStartsAndEndsOffEveryScreen() {
+    /** Each of his acts brings him from beyond the edge and takes him there again, on every usual screen, swayed either way. */
+    static void hisActsStartAndEndOffEveryScreen() {
+        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
+    }
+
+    private static void startsAndEndsOffEveryScreen(List<ShowFrame> frames) {
         List<Pixelguy> showing = new ArrayList<>();
-        for (ShowFrame frame : actFrames()) if (frame.pixelguy().showing()) showing.add(frame.pixelguy());
+        for (ShowFrame frame : frames) if (frame.pixelguy().showing()) showing.add(frame.pixelguy());
         assert showing.size() > 100 : "he shows: " + showing.size();
         for (Pixelguy guy : new Pixelguy[] {showing.get(0), showing.get(showing.size() - 1)}) {
             for (int[] screen : SCREENS) {

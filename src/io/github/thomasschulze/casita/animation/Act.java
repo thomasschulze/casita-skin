@@ -47,7 +47,9 @@ public enum Act {
     /** Grows big glasses, a nose, bushy eyebrows and a moustache, waggles its eyebrows and looks about in disguise. */
     ZAK_CASITA("actZakCasita", new ZakCasitaAct()),
     /** Watches Pixelguy run in, turn a cartwheel, a flick-flack and a somersault, wave up at it and jog off. */
-    PIXELGUY("actPixelguy", new PixelguyAct());
+    PIXELGUY("actPixelguy", new PixelguyAct()),
+    /** Is climbed by Pixelguy, who sneaks up, sits on its roof for a while and jogs off, and looks up at him in wonder. */
+    PIXELGUY_CLIMB("actPixelguyClimb", new PixelguyClimbAct());
 
     private final String settingsKey;
     private final Choreography choreography;

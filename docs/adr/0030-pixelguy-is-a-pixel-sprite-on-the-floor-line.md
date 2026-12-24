@@ -1,9 +1,10 @@
 # Pixelguy is a pixel sprite on the floor line
 
-The Pixelguy act has a boy run, tumble and wave in front of the house. Pixelguy is an original character of about
-eight: straight black hair, tousled over the forehead and the top of the ear, a baggy white hoodie with a cuffed hood,
-baggy black jeans and black sneakers on black soles. He is drawn with realistic proportions, in the look of the early
-VGA adventure games, so he is pixel art, drawn with the scene:
+The Pixelguy act has a boy run, tumble and wave in front of the house, and in Pixelguy climbs he climbs its roof and
+sits on the tip. Pixelguy is an original character of about eight: straight black hair, tousled over the forehead and
+the top of the ear, a baggy white hoodie with a cuffed hood, baggy black jeans and black sneakers on black soles. He
+is drawn with realistic proportions, in the look of the early VGA adventure games, so he is pixel art, drawn with the
+scene:
 
 - **A scene element, carried by the frame.** Pixelguy runs far out of the figure's room, so he is not a prop of the
   pose. `ShowFrame` carries him as it carries the shooting star, and `ShowScene` draws him after the house and before
@@ -13,7 +14,7 @@ VGA adventure games, so he is pixel art, drawn with the scene:
   each part toward the light from the top right: three tones per material, a dark outline where a part meets the sky
   or a part behind it, and a tone less where a part in front casts a shadow. A cell whose four neighbours all differ
   from it takes their most common color. Over that it stamps what a skeleton cannot draw, each pixeled by hand: the
-  head seen from the side and looking up, the cuffed hood and the waving hand. That makes 69 frames for 13 moves.
+  head seen from the side and looking up, the cuffed hood and the waving hand. That makes 95 frames for 19 moves.
 - **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 22
   colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs. A string a frame stays
   under Java's 64 KB per constant and per method. `tools/test_pixelguy_author.py` draws the frames again and fails
@@ -28,20 +29,28 @@ VGA adventure games, so he is pixel art, drawn with the scene:
   from the house's middle where it stands in the scene, so he drifts with its slow sway and keeps his place beside it.
   The canvas stays upright on the screen and moves a whole cell at a time, as pixel art moves; his lift raises it by
   whole rows.
-- **Frames by move.** A gait, walking, running, jogging or strolling, plays its frames over and over, a cycle each two
-  steps, so his feet follow the distance and never slide. The wave swings the hand out and in, a frame each swing. Every
-  other move, a still pose, the skid, the crouch, the landing or a stunt, goes through its frames once as its progress
-  goes from 0 to 1.
+- **On the roof he goes with the house, still upright.** `Pixelguy.holding` says how firmly he holds on to it, 0 to 1.
+  His place is given for the resting house, along `RoofLine`; the renderer adds how far the roof nearest to him has
+  moved as the house breathes, bends, leans, squashes and dips its tip (`BodyFrame.roofShiftX`, `roofShiftY`), times his
+  hold. The hold grows during his leap to the eave and fades during his drop, so he never jumps. He is not turned with
+  the roof, so his cells stay on the screen's grid.
+- **Frames by move.** A gait, walking, running, jogging, strolling, sneaking or climbing, plays its frames over and
+  over, a cycle each two steps, so his feet follow the distance and never slide. The wave swings the hand out and in,
+  a frame each swing, and sitting he swings his legs in four frames. Climbing down, he plays the climb backwards.
+  Every other move, a still pose, the skid, the crouch, the landing or a stunt, goes through its frames once as its
+  progress goes from 0 to 1.
 
 ## Consequences
 
-- `Pixelguy` holds where his hip is and how high he flies in house widths, which way he faces, his move and how far
-  into it he is. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but Pixelguy.
+- `Pixelguy` holds where his hip is and how high he is in house widths, which way he faces, his move, how far into it he
+  is and how firmly he holds on to the house. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but his
+  two. Each of them has a `PixelguyRoute`, and he jogs at one pace in both.
 - `PixelguyFrames` holds the generated frames; `PixelguySprite` reads them once, picks a move's frame and paints it;
-  `PixelguyRenderer` places it on the floor line. `PixelRuns` fills the cells in runs, as it does the disguise's.
+  `PixelguyRenderer` places it on the floor line or the roof. `PixelRuns` fills the cells in runs, as it does the
+  disguise's.
 - Pixelguy is the one pixel sprite whose cells are authored ahead. Pixel Casita and the disguise ride the house's bend
-  and its live face, so their cells are sampled from their shapes each frame (ADR 0027, ADR 0028); Pixelguy never
-  bends with the house, so nothing in him needs sampling at run time.
+  and its live face, so their cells are sampled from their shapes each frame (ADR 0027, ADR 0028); Pixelguy is
+  carried by the house but never bends with it, so nothing in him needs sampling at run time.
 - The scene's light tints him but does not turn his shading: facing right he is lit from the top right, facing left
   from the top left, so at times his highlights face away from the sun or the moon that lights the house.
 - A pose or a stamp changes in `tools/pixelguy/`, and the tool is run again; nobody edits `PixelguyFrames.java`.
@@ -49,7 +58,10 @@ VGA adventure games, so he is pixel art, drawn with the scene:
   whole cells, the mirror image, the lift, the frames by move, the wave's hand at the eye with sky between, the face
   kept clear while he stands beside the house, the ends of his way off every usual screen, the night and the scene's
   order.
-- The user has tested it on a device.
+- `PixelguyClimbTest` holds the roof's line to the drawn outline, his place on it as the house bends, squashes and dips,
+  the whole cells there, his seat on the tip, the face kept clear all through the act and the room above the roof on
+  every usual screen.
+- The user has tested the Pixelguy act on a device, not yet Pixelguy climbs.
 
 ## Considered options
 
@@ -69,7 +81,8 @@ VGA adventure games, so he is pixel art, drawn with the scene:
 - **The frames in a file beside the code.** Not taken: `src/` uses `java.util` alone and loads no files.
 - **A prop of the pose, as the skateboard is.** Not taken: props stay inside the figure's room, which the tests hold,
   and Pixelguy runs off the screen.
-- **A grid in the body, as pixel Casita's (ADR 0027).** Not taken: Pixelguy does not lean or bend with the house.
+- **A grid in the body, as pixel Casita's (ADR 0027).** Not taken: Pixelguy does not lean or bend with the house, and on
+  the roof he only goes where it goes.
 - **The cells of the other pixel sprites**, 32 to 64 across the house for pixel Casita, 48 for the disguise. Not
   taken: standing, he would be 11 to 21 rows tall, too few for realistic proportions, a face or a cartwheel. His cells
   are a quarter to an eighth of theirs, which pixel artists avoid within one picture, but he never shares the screen

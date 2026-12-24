@@ -84,7 +84,7 @@ of its color with a dark edge, its face in cells too (ADR 0027).
 _Avoid_: Pixelated Casita, the pixel sprite
 
 **Pixelguy**:
-The boy in a white hoodie who runs, tumbles and waves in front of Casita in the Pixelguy act, drawn as pixel art on the
-house's floor line, his frames authored by `tools/pixelguy/author.py`. He is drawn with the scene, not with Casita, so
-he is not a **prop** (ADR 0030).
+The boy in a white hoodie who runs, tumbles and waves in front of Casita in the Pixelguy act and climbs it in Pixelguy
+climbs, drawn as pixel art on the house's floor line or on its roof, his frames authored by `tools/pixelguy/author.py`.
+He is drawn with the scene, not with Casita, so he is not a **prop** (ADR 0030).
 _Avoid_: Sailor, walker, character, guest
