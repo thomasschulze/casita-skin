@@ -4,8 +4,8 @@ Gestures and acts are pure functions of the moment: a `Gesture` reads only its `
 milliseconds since it began, and irregular things in them (eye darts in `Glance`, lightning through `Beats`) come from hashed
 noise on the clock rather than from a random generator. State lives only in the animators (`CasitaAnimator`,
 `ShowAnimator`) and the parts they own: the `PoseSmoother`'s current pose and speeds, the level envelope, the hop, the
-nod, the perk-up, `GestureBlink`, the follow-through, and in the screensaver the weather overlay, the bop to music and
-the show's schedule. The only random generators, those of the `Blinker`, the babbling mouth (`Babble`) and the
+nod, the perk-up, `GestureBlink`, the follow-through, and in the screensaver the weather overlay, the bop to music, the
+swing of Pixelguy's hair (`HairSwing`, which steps through its act from the start and so still depends on the moment only, ADR 0034) and the show's schedule. The only random generators, those of the `Blinker`, the babbling mouth (`Babble`) and the
 schedule, are parts of an animator too. We chose this so that one gesture instance can be shared by every animator, the sky and the house agree on a moment without
 talking to each other, the same moment always draws the same picture (which is what lets `/preview compare` prove a
 change left the drawing alone), and the tests can sample any moment without playing the frames before it.

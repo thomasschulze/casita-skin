@@ -27,8 +27,13 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   hair has eight shapes, facing us and halfway five, which stand in for the rest. `Pixelguy.looking` picks both. An
   arm, the hood or a hand that lies over the head is marked in the frame, so the head goes behind it. `PixelguyFigure`
   puts body and head together as color indices, and only then does the light tint them, so the figure has one outline
-  and one light. It has eight rows of room below the canvas for hair that hangs down as he stands on his hands. No act
-  gives him a face or moving hair yet: he looks neutral, his hair still.
+  and one light. It has eight rows of room below the canvas for hair that hangs down as he stands on his hands.
+- **His face matches what he does, beat by beat.** Each move has the face that suits it, effort in a cartwheel, mischief
+  as he sneaks, a smile as he sits, and a leg of his route puts another over it where the story asks for one: fright
+  as Casita bumps him off the eave, joy once a landing holds. Apart from a blink of 0.12 seconds and a wink of 0.45, a face shows
+  for at least 0.2 seconds. He winks at us, from the roof's tip and from his car; at Casita he grins. From the side a smile is
+  close to neutral and a wink to mischief at his size, so there joy, effort, fright and mischief carry the story.
+- **His hair swings after his head,** simulated rather than authored (ADR 0034).
 - **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 24
   colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs, and `PixelguyHeads.java`
   with the stamps of the heads. A string a frame stays under Java's 64 KB per constant and per method. The factors of
@@ -106,12 +111,13 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   picture of the sweep, taken from the poses in `tools/pixelguy/author.py`.
 - **The spell lands as the house changes.** The first sparks hit as pixel Casita's first step, 64 cells across, begins
   (ADR 0027). Its cells are 4 to 8 of his wide, and the sparks, up to 6 wide, lead from his to its.
-- **The sports car is a scene element of its own, with him in its frames.** `SportsCar` says where it is, how far its
+- **The sports car is a scene element of its own, his head put on at its window.** `SportsCar` says where it is, how far its
   nose is up, how far he has turned to us, whether the engine shakes it, which wheels spin and what smoke hangs behind
   it; `ShowScene` draws it after the house and in front of it, before the weather. `tools/pixelguy/sports_car.py` draws
-  a flat yellow wedge of no make, 208 by 58 cells, with his heads from `author.py` at the window, in 13 frames of 24
-  colors: the body pitched from two cells down to two up, two more as he turns his head, and the wheel, four rolling and
-  two spinning. A wheel is painted at each axle before the body, so the two turn apart in the burnout. The shaking moves
+  a flat yellow wedge of no make, 208 by 58 cells, in 11 frames of 24 colors: the body pitched from two cells down to
+  two up, its seat empty, and the wheel, four rolling and two spinning. With them it writes where his neck is and which
+  cells the window shows at each pitch, and `SportsCarDriver` puts the head he has on foot there, in the face and the
+  hair of the moment, cut off by the window. A wheel is painted at each axle before the body, so the two turn apart in the burnout. The shaking moves
   the body, not the wheels, a cell down or up every 40 ms.
 - **The smoke stays where it rose.** `tools/pixelguy/tire_smoke.py` draws every 50 ms of it, 51 frames of what billows
   up behind the car and as many of the low smoke before its rear tire, in three tones. It is placed by where the car
@@ -120,7 +126,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - **The car and the smoke are painted in layers, laid out ahead.** `PixelRuns` would take some 1,720 rectangles for the
   car and 790 for the smoke. `tools/pixelguy/layers.py` takes a frame apart from the top instead, each time the
   rectangle that settles the most cells for its fills, so large areas are painted first and details over them: at most
-  1,241 for the car with its wheels and 371 for the smoke. A cell is a fraction more or less than whole pixels, so where
+  777 for the body, 193 for a wheel and 371 for the smoke. His head goes over the body in runs, up to 166 rectangles, so
+  the car with him takes at most 1,297. A cell is a fraction more or less than whole pixels, so where
   two rectangles meet the earlier one reaches a quarter cell under the later one, or a strip of its color bridges the
   border, and none ends hidden where its color would show. `PixelLayers` paints them in their order.
 - **A low sun gilds the car and its smoke without a rectangle more.** `LayerColors` lays the slight gold of ADR 0024
@@ -141,7 +148,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 ## Consequences
 
 - `Pixelguy` holds where his hip is and how high he is in house widths, which way he faces, his move, how far into it he
-  is and how firmly he holds on to the house. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but the
+  is, how firmly he holds on to the house, his face and his hair. The legs of a `PixelguyRoute` give his face, and
+  `SportsCarRide` gives it at the wheel. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but the
   seven he is on foot or on his board in. Each of them has a `PixelguyRoute`, and he runs at one pace in all of them,
   1.23 house widths a second, and jogs at one, 0.67. On the skateboard he rolls at 0.5 and leaves on two wheels at 0.25,
   so the manual can be read on a narrow screen. A flight in which he makes several moves is a `PixelguyRoute.Flight`:
@@ -174,6 +182,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - `PixelguyHeadTest` holds every frame in each face and each shape of the hair to the check sums the tool writes into
   `PixelguyLooks`, the 169 frames with a neutral face and still hair to their cells before the head was a layer, none cut
   off, the mirror image, and at most 850 rectangles, but for 876 as he pops the skateboard with his hair on end.
+- `PixelguyFacesTest` holds the faces of each act in their order, those that must fall on a beat to it, how long each
+  shows, his blinks as he stands or sits, and his two winks.
 - `PixelguyClimbTest` holds the roof's line to the drawn outline, his place on it as the house bends, squashes and dips,
   the whole cells there, his seat on the tip, the face kept clear all through the act and the room above the roof on
   every usual screen.
@@ -189,7 +199,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - `PixelguySpellTest` holds the sparks to his grid, their number and size, to his hands through the sweep, in a ball as
   he coils and in a stream to the house, no eye covered by more than a quarter, them between the house and him, and all
   of him beside the house, his flung hands too, on every usual screen.
-- `SportsCarTest` holds the car to at most 1,250 rectangles and the smoke to 375, the wheels to the floor line, the car
+- `SportsCarTest` holds the car to at most 1,300 rectangles, him in it, and the smoke to 375, his head at the window to the one he has on foot,
+  the wheels to the floor line, the car
   to whole cells, off every usual screen at both ends and on it while it stands, both eyes clear all through and the
   mouth but for less than 0.45 seconds as it shoots off, in eight shows, the smoke to the rear tire, the leaping house's
   roof to every usual screen, the night and the scene's order. Under a low sun it holds both to the rectangles they take
@@ -205,6 +216,9 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   frame.
 - **The head painted as a sprite of its own, over the body.** Not taken: the light would be laid on twice, a seam would
   show at the neck, and an arm before the face would need a third layer.
+- **One face for each move.** Not taken: he jogs up to Casita smiling and off it in joy, and lands with effort before he beams.
+- **His heads in the car's frames, or as patches over them.** Not taken: nine faces and eight shapes of hair at five
+  pitches would each need cells of their own, while on foot his head is there already.
 - **The turned heads generated too.** Not taken: it would add some 60 KB for what a few shears do.
 - **On the skateboard in profile, mirrored after half a turn.** Not taken: with his feet along the board he would look
   like a walker on a plank, and mirrored he would face away from where he rolls.
@@ -230,7 +244,7 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - **Each of the car's rectangles in one flat gold.** Not taken: the longest cross most of the car, so their ends showed
   as patches in the paint and the smoke.
 - **The car's gold in bands of whole cells.** Not taken: each band cuts the rectangles it crosses into more, and by day
-  the car already takes 1,241 of the 1,250 it may.
+  the car already takes 1,297 of the 1,300 it may.
 - **Layers without the reach and the strips.** Not taken: they take fewer rectangles, but the sky or a far color shows
   as a thin line where two of them only touch.
 - **The wheels in the body's frames.** Not taken: every pitch would need a frame for every turn of the wheel.
