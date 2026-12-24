@@ -53,6 +53,11 @@ final class ShapeBatch {
         corner(at + 12, dx, dy);
     }
 
+    /** Adds a shape of {@link #CORNERS} corners, clockwise, as x, y pairs. */
+    void shape(float[] corners) {
+        if (count < MOST) System.arraycopy(corners, 0, points, 2 * CORNERS * count++, 2 * CORNERS);
+    }
+
     /** Adds an upright box. */
     void box(float left, float top, float right, float bottom) { quad(left, top, right, top, right, bottom, left, bottom); }
 

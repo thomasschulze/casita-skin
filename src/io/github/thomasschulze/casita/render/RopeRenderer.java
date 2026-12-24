@@ -50,7 +50,7 @@ final class RopeRenderer {
     }
 
     /** How many cells the rope is to the right of its middle in the row that lies {@code row} rows above the floor. */
-    private static int swing(Rope rope, int row) {
+    static int swing(Rope rope, int row) {
         return PixelguyGrid.cells(rope.swingAt(row / Pixelguy.CELLS_PER_HOUSE));
     }
 

@@ -14,7 +14,8 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * ({@link RopeRenderer}, {@link ParachuteRenderer}, {@link SpellRenderer}), or his sports car ({@link SportsCarRenderer}). The sky shows the weather as
  * its {@link WeatherLook} says: clouds, always a far bank of them low on the horizon, fog, rain, snow, hail, wind or a
  * storm, which grey the day and dim the night; the sun's light lies over the clouds that drift before it (see {@link
- * Sun#drawThroughClouds}). Where each sits comes from its {@link ShowLayout}, kept until the
+ * Sun#drawThroughClouds}). What the weather leaves on the house, on what stands before it and on the glass is drawn right after each (see {@link
+ * AllTraces}). Where each sits comes from its {@link ShowLayout}, kept until the
  * screen's size changes. The colors the sun gives the sky, the clouds and the house follow it in {@link SunStep steps}
  * (see {@link SteppedSky}), while the sun's disc and its glow on the horizon move on smoothly. Main thread only.
  */
@@ -31,6 +32,7 @@ public final class ShowScene {
     private final ParachuteRenderer parachute = new ParachuteRenderer();
     private final SpellRenderer spell = new SpellRenderer();
     private final SportsCarRenderer sportsCar = new SportsCarRenderer();
+    private final AllTraces traces = new AllTraces();
     private final SteppedSky colors = new SteppedSky();
     private ShowLayout layout;
 
@@ -62,11 +64,24 @@ public final class ShowScene {
         HouseLight light = SkyLight.at(colors.sun(), layout, fit, sky, look.skyLight, flash);
         weather.drawAround(painter, screen, frame, colors, Layer.BEHIND_HOUSE);
         casita.draw(painter, frame.pose(), style, fit, light);
+        boolean traced = traces.prepare(frame, colors);
+        if (traced) traces.onHouse(painter, frame, casita.surface(frame.pose(), fit));
         if (frame.rope().showing()) rope.draw(painter, frame.rope(), fit, PropLight.of(style, light));
-        if (frame.parachute().showing()) parachute.draw(painter, frame.parachute(), fit, PropLight.of(style, light));
+        if (traced && frame.rope().showing()) traces.onRope(painter, frame, fit);
+        if (frame.parachute().showing()) {
+            parachute.draw(painter, frame.parachute(), fit, PropLight.of(style, light));
+            traces.onSprite(painter, frame, parachute.surface());
+        }
         if (frame.spell().showing()) spell.draw(painter, frame.spell(), fit);
-        if (frame.pixelguy().showing()) pixelguy.draw(painter, frame.pixelguy(), frame.pose(), fit, PropLight.of(style, light));
-        if (frame.sportsCar().showing()) sportsCar.draw(painter, frame.sportsCar(), fit, PropLight.of(style, light));
+        if (frame.pixelguy().showing()) {
+            pixelguy.draw(painter, frame.pixelguy(), frame.pose(), fit, PropLight.of(style, light));
+            traces.onSprite(painter, frame, pixelguy.surface());
+        }
+        if (frame.sportsCar().showing()) {
+            sportsCar.draw(painter, frame.sportsCar(), fit, PropLight.of(style, light));
+            traces.onSprite(painter, frame, sportsCar.surface());
+        }
         weather.drawAround(painter, screen, frame, colors, Layer.IN_FRONT);
+        if (traced) traces.onGlass(painter, frame, screen, layout.houseAt(0));
     }
 }

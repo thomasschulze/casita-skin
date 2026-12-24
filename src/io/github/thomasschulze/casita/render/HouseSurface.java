@@ -105,7 +105,7 @@ final class HouseSurface {
     }
 
     /** Where the outline's top lies over the bent body's {@code x}, with how steeply it runs down there in {@link #slopeOver}; {@code MAX_VALUE} beside it. */
-    private float topOver(float x) {
+    float topOver(float x) {
         float y = Float.MAX_VALUE;
         for (int i = 0, n = outline.length, j = n - 2; i < n; j = i, i += 2) {
             float ax = outline[j], bx = outline[i];
@@ -128,6 +128,9 @@ final class HouseSurface {
     /** Where in the scene the body's own point {@code x}, {@code y}, bend and all, is drawn. */
     float drawnX(float x, float y) { return body.drawnX(x, y); }
     float drawnY(float x, float y) { return body.drawnY(x, y); }
+
+    /** Whether it stands more or less on its floor, not over on its side or its roof. */
+    boolean upright() { return Math.cos(Math.toRadians(pose.tilt())) > 0.5; }
 
     /** Whether the house stands on the deck of a level skateboard. */
     boolean onDeck() {
