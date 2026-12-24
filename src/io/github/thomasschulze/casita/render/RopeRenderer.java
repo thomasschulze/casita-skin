@@ -14,7 +14,7 @@ final class RopeRenderer {
     /** How far the rope reaches to either side of its middle column, its knot too, in cells. */
     private static final int HALF_WIDTH = 2, KNOT_HALF_WIDTH = 3;
     /** How many rows the knot at its end is high, and how many lie between two twists. */
-    private static final int KNOT = 6, TWIST = 8;
+    static final int KNOT = 6, TWIST = 8;
     private static final int EDGE = 0xFF5B3D24, FIBRE = 0xFFC4955A, GLEAM = 0xFFE6C48C, GROOVE = 0xFF8E6236;
 
     /** Draws {@code rope} beside the house that {@code fit} places, in {@code light}. */

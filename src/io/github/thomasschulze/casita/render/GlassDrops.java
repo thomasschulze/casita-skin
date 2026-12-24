@@ -21,8 +21,8 @@ final class GlassDrops {
     private static final float SMALL = 0.0062f, GLEAMS = 0.007f, GLEAMS_FULLY = 0.0085f;
     /** How long a trail takes to dry, in seconds. */
     private static final float TRAIL_S = 2.4f;
-    /** How far from the middle of the face no drop clings, sideways and up or down, and none runs, in house widths; and how far the face lies below the house's middle. */
-    private static final float FACE_WIDE = 0.35f, FACE_HIGH = 0.27f, FACE_LANE = 0.45f, FACE_DOWN = 0.12f;
+    /** How far from the middle of the face no drop clings, sideways and up or down, and none runs, in house widths. */
+    private static final float FACE_WIDE = 0.35f, FACE_HIGH = 0.27f, FACE_LANE = 0.45f;
     /** All corners cut as far as they go, so the shapes are round. */
     private static final float[] ROUND = all(CORNERS), ROUND_TRAIL = all(2 * TRAIL_POINTS);
     /** The runners' shape, water that gathers low, and those of the clinging drops, no two of a kind alike. */
@@ -31,6 +31,7 @@ final class GlassDrops {
     private static final float[] SHARES = {0, 0.3f, 0.58f, 0.86f, 1}, TRAIL_SHARES = {0, 0.6f, 1};
 
     private final GlassRunner runner = new GlassRunner();
+    private final Rounds rounds = new Rounds();
     private final float[] points = new float[2 * CORNERS], trail = new float[4 * TRAIL_POINTS];
     private final ShapeBatch gleams = new ShapeBatch();
     private final int[] body = new int[SHARES.length], faded = new int[SHARES.length], trailColors = new int[TRAIL_SHARES.length];
@@ -47,7 +48,7 @@ final class GlassDrops {
         height = screen.height;
         house = fit.houseWidth();
         faceX = fit.centerX();
-        faceY = fit.centerY() + FACE_DOWN * house;
+        faceY = fit.centerY() + FaceClearance.MIDDLE_Y * house;
         body[0] = look.dark(0.36f);
         body[1] = look.dark(0.15f);
         body[2] = look.between(0.8f, 0.14f);
@@ -62,12 +63,12 @@ final class GlassDrops {
 
     private void cling(double seconds, int i, float shown) {
         float period = 15 + 16 * Easing.noise(i, Salt.GLASS_CLING, 0);
-        double at = seconds / period + Easing.noise(i, Salt.GLASS_CLING, 1);
-        int round = (int) Math.floor(at), n = i * 7919 + round;
-        float age = (float) (at - round) * period, left = period - age;
+        rounds.at(seconds, period, Easing.noise(i, Salt.GLASS_CLING, 1));
+        int n = rounds.seed(i);
+        float age = rounds.age(), left = period - age;
         // Spread evenly, so some always lie before the house.
-        float spread = i * 0.618f + 0.4f * Easing.noise(n, Salt.GLASS_CLING, 2), size = Easing.noise(n, Salt.GLASS_CLING, 4);
-        float x = width * (spread - (float) Math.floor(spread)), y = height * Easing.noise(n, Salt.GLASS_CLING, 3), r = side * (0.0032f + 0.0085f * size * size * size);
+        float size = Easing.noise(n, Salt.GLASS_CLING, 4);
+        float x = width * Easing.fraction(i * 0.618f + 0.4f * Easing.noise(n, Salt.GLASS_CLING, 2)), y = height * Easing.noise(n, Salt.GLASS_CLING, 3), r = side * (0.0032f + 0.0085f * size * size * size);
         if (Math.abs(x - faceX) < FACE_WIDE * house && Math.abs(y - faceY) < FACE_HIGH * house) return;
         // It lands at once and dries from its edge in.
         float grown = Easing.mix(0.6f, 1, Easing.smooth(age / 0.16f)) * Easing.mix(0.55f, 1, Easing.smooth(left / 5));
@@ -76,11 +77,11 @@ final class GlassDrops {
 
     private void run(double seconds, int i, float shown) {
         float period = GlassRunner.roundSeconds(height / side);
-        double at = seconds / period + 0.618 * i + 0.1 * Easing.noise(i, Salt.GLASS_RUN, 1);
-        int round = (int) Math.floor(at), n = i * 7919 + round;
-        float age = (float) (at - round) * period;
+        rounds.at(seconds, period, 0.618 * i + 0.1 * Easing.noise(i, Salt.GLASS_RUN, 1));
+        int n = rounds.seed(i);
+        float age = rounds.age();
         // Its place, never the same as another's in the same round, lies beside the face, which stays free.
-        float free = FACE_LANE * house, lane = (Math.floorMod(4 * i + 3 * round, LANES) + 0.15f + 0.7f * Easing.noise(n, Salt.GLASS_RUN, 2)) / LANES;
+        float free = FACE_LANE * house, lane = (Math.floorMod(4 * i + 3 * rounds.number(), LANES) + 0.15f + 0.7f * Easing.noise(n, Salt.GLASS_RUN, 2)) / LANES;
         float x0 = 0.03f * width + lane * (0.94f * width - 2 * free), y0 = height * (0.03f + 0.32f * Easing.noise(n, Salt.GLASS_RUN, 4));
         if (x0 > faceX - free) x0 += 2 * free;
         float r = side * (0.0088f + 0.0042f * Easing.noise(n, Salt.GLASS_RUN, 5));

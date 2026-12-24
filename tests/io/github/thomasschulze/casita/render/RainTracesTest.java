@@ -54,7 +54,7 @@ public final class RainTracesTest {
 
     private static HouseSurface surface(Pose pose) {
         HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
-        surface.place(pose, FIT);
+        DrawnHouse.place(surface, pose);
         return surface;
     }
 

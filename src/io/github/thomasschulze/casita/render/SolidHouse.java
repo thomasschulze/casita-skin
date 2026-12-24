@@ -176,11 +176,14 @@ final class SolidHouse {
     }
 
     /** Half the unbent house's width at height {@code y}, between its rows, looked for from row {@code from} on. */
-    private float halfAt(float y, int from) {
+    private float halfAt(float y, int from) { return between(rowHalf, y, from); }
+
+    /** What the rows' {@code widths} come to at height {@code y}, looked for from row {@code from} on. */
+    private float between(float[] widths, float y, int from) {
         int below = Math.max(1, from);
         while (below > 1 && rowY[below - 1] > y) below--;
         while (below < rowY.length - 1 && rowY[below] < y) below++;
-        return Easing.mix(rowHalf[below - 1], rowHalf[below], (y - rowY[below - 1]) / (rowY[below] - rowY[below - 1]));
+        return Easing.mix(widths[below - 1], widths[below], (y - rowY[below - 1]) / (rowY[below] - rowY[below - 1]));
     }
 
     /**
@@ -224,11 +227,7 @@ final class SolidHouse {
     }
 
     /** How far the turned house last drawn reaches to either side of its axis at height {@code y}, before its bend. */
-    float reachAt(float y) {
-        int below = 1;
-        while (below < rowY.length - 1 && rowY[below] < y) below++;
-        return Easing.mix(reach[below - 1], reach[below], Easing.clamp01((y - rowY[below - 1]) / (rowY[below] - rowY[below - 1])));
-    }
+    float reachAt(float y) { return between(reach, y, 1); }
 
     /** The height of its roof's edge {@code out} from its axis, before its bend; NaN beyond its eaves. */
     float roofAt(float out) {

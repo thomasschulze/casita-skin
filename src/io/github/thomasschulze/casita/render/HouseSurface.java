@@ -12,7 +12,7 @@ import io.github.thomasschulze.casita.animation.Skateboard;
  */
 final class HouseSurface {
     /** How far beside its middle the deck still catches what falls, and how high the board's top lies over its deck. */
-    private static final float DECK_HALF = 0.56f, DECK_TOP = 0.012f;
+    private static final float DECK_HALF = BoardView.HALF_LENGTH - 0.02f, DECK_TOP = 0.012f;
 
     private final SolidHouse solid;
     private Pose pose;
@@ -27,12 +27,13 @@ final class HouseSurface {
     /** For the house whose turned form {@code solid} draws. */
     HouseSurface(SolidHouse solid) { this.solid = solid; }
 
-    void place(Pose pose, FigureFit fit) {
+    /** Places it on the house in {@code pose}, whose {@code body} was drawn where {@code fit} says. */
+    void place(Pose pose, FigureFit fit, BodyFrame body) {
         this.pose = pose;
         centerX = fit.centerX();
         centerY = fit.centerY();
         unit = fit.houseWidth();
-        body = new BodyFrame(pose, centerX, centerY, unit);
+        this.body = body;
         axis = body.shape().axis();
         outline = body.shape().points();
         cell = PixelCasita.opacity(pose.pixelation()) >= 0.5f ? 1f / PixelCasita.cellsAcross(pose.pixelation()) : 0;
@@ -84,15 +85,8 @@ final class HouseSurface {
     float alongY() { return alongY; }
 
     /** Where the body's point {@code x}, {@code y} on the house's front lies in the scene, going with it as the house turns. */
-    float frontX(float x, float y) {
-        float across = body.acrossOnFront(x, y);
-        return body.drawnX(axis.x(across, y), axis.y(across, y));
-    }
-
-    float frontY(float x, float y) {
-        float across = body.acrossOnFront(x, y);
-        return body.drawnY(axis.x(across, y), axis.y(across, y));
-    }
+    float frontX(float x, float y) { return bodyX(body.acrossOnFront(x, y), y); }
+    float frontY(float x, float y) { return bodyY(body.acrossOnFront(x, y), y); }
 
     /** How wide the front looks at height {@code y}: 1 facing you, 0 edge-on, less turned away. */
     float frontWidth(float y) { return body.frontWidth(y); }

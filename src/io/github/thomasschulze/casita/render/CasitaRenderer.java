@@ -17,6 +17,8 @@ public final class CasitaRenderer {
     private final SolidHouse solid = new SolidHouse(shading);
     private final PixelCasita pixelCasita = new PixelCasita();
     private final HouseSurface surface = new HouseSurface(solid);
+    /** The body last drawn. */
+    private BodyFrame drawn;
 
     /** Draws the house where {@code fit} places it. If the style has a soft light, it is {@code light}. */
     void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, HouseLight light) {
@@ -33,9 +35,9 @@ public final class CasitaRenderer {
         paint(painter, pose, style, centerX, centerY, houseWidth, HouseLight.TOP_RIGHT);
     }
 
-    /** The surface of the house as {@link #draw} last drew it, in {@code pose} where {@code fit} places it, for the weather to land on. Good until the next frame. */
+    /** The surface of the house {@link #draw} has just drawn, in {@code pose} where {@code fit} places it, for the weather to land on. Good until the next frame. */
     HouseSurface surface(Pose pose, FigureFit fit) {
-        surface.place(pose, fit);
+        surface.place(pose, fit, drawn);
         return surface;
     }
 
@@ -47,6 +49,7 @@ public final class CasitaRenderer {
         if (pose.skateboard().showing()) skateboard.draw(painter, pose, props, centerX, centerY, houseWidth);
         // The legs go behind the house, their tops hidden under its floor.
         BodyFrame frame = new BodyFrame(pose, centerX, centerY, houseWidth);
+        drawn = frame;
         // The steam rises from behind the roof.
         steam.draw(painter, pose.steam(), frame, props);
         if (pose.legs().showing()) legs.draw(painter, pose.legs(), frame, props);

@@ -39,7 +39,7 @@ public final class HouseSurfaceTest {
 
     static void noRoofLiesBesideTheHouse() {
         HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
-        surface.place(Pose.NEUTRAL, FIT);
+        DrawnHouse.place(surface, Pose.NEUTRAL);
         assert surface.roofAt(0) && !surface.roofAt(0.53f) && !surface.roofAt(-0.53f);
         DrawnHouse.check(Pose.NEUTRAL.toBuilder().turn(90).build(), "edge-on", (pose, side, house, at) -> {
             assert side.roofAt(0.2f) && !side.roofAt(0.45f) : "edge-on it is as wide as it is deep";
@@ -62,19 +62,19 @@ public final class HouseSurfaceTest {
 
     static void theFloorLiesUnderTheHouseAndItsDeck() {
         HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
-        surface.place(Pose.NEUTRAL, FIT);
+        DrawnHouse.place(surface, Pose.NEUTRAL);
         assert surface.ground(0) == CasitaGeometry.FLOOR_Y && !surface.onDeck();
-        surface.place(Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0.1f, 0, 0, 0)).build(), FIT);
+        DrawnHouse.place(surface, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0.1f, 0, 0, 0)).build());
         assert surface.onDeck() && surface.ground(0.6f) < CasitaGeometry.FLOOR_Y - Skateboard.STANDING_HEIGHT && surface.ground(0.7f) == CasitaGeometry.FLOOR_Y : "as far as the deck reaches";
-        surface.place(Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0.1f, 0, 12, 0)).build(), FIT);
+        DrawnHouse.place(surface, Pose.NEUTRAL.toBuilder().skateboard(Skateboard.of(1, 0.1f, 0, 12, 0)).build());
         assert !surface.onDeck() : "nothing lies still on a tilted one";
     }
 
     static void pixelCasitaTellsItsCells() {
         HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
-        surface.place(Pose.NEUTRAL.toBuilder().pixelation(1).build(), FIT);
+        DrawnHouse.place(surface, Pose.NEUTRAL.toBuilder().pixelation(1).build());
         assert surface.cell() == 1f / 32 : surface.cell();
-        surface.place(Pose.NEUTRAL.toBuilder().pixelation(0.01f).build(), FIT);
+        DrawnHouse.place(surface, Pose.NEUTRAL.toBuilder().pixelation(0.01f).build());
         assert surface.cell() == 0 : "still smooth as the cells only fade in";
     }
 }

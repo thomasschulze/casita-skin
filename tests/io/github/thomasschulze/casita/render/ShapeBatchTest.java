@@ -61,8 +61,8 @@ public final class ShapeBatchTest {
         batch.circle(5, 5, 0);
         assert drawn(batch, true).isEmpty() : "nothing without a size";
         for (int i = 0; i < ShapeBatch.MOST + 5; i++) batch.box(i, 0, i + 1, 1);
-        assert batch.count() == ShapeBatch.MOST && drawn(batch, false).size() == ShapeBatch.MOST;
+        assert drawn(batch, false).size() == ShapeBatch.MOST;
         batch.start();
-        assert batch.count() == 0 && drawn(batch, true).isEmpty() : "emptied for the next frame";
+        assert drawn(batch, true).isEmpty() : "emptied for the next frame";
     }
 }

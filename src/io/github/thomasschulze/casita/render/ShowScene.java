@@ -66,20 +66,22 @@ public final class ShowScene {
         casita.draw(painter, frame.pose(), style, fit, light);
         boolean traced = traces.prepare(frame, colors);
         if (traced) traces.onHouse(painter, frame, casita.surface(frame.pose(), fit));
-        if (frame.rope().showing()) rope.draw(painter, frame.rope(), fit, PropLight.of(style, light));
-        if (traced && frame.rope().showing()) traces.onRope(painter, frame, fit);
+        if (frame.rope().showing()) {
+            rope.draw(painter, frame.rope(), fit, PropLight.of(style, light));
+            if (traced) traces.onRope(painter, frame, fit);
+        }
         if (frame.parachute().showing()) {
             parachute.draw(painter, frame.parachute(), fit, PropLight.of(style, light));
-            traces.onSprite(painter, frame, parachute.surface());
+            if (traced) traces.onSprite(painter, frame, parachute.surface());
         }
         if (frame.spell().showing()) spell.draw(painter, frame.spell(), fit);
         if (frame.pixelguy().showing()) {
             pixelguy.draw(painter, frame.pixelguy(), frame.pose(), fit, PropLight.of(style, light));
-            traces.onSprite(painter, frame, pixelguy.surface());
+            if (traced) traces.onSprite(painter, frame, pixelguy.surface());
         }
         if (frame.sportsCar().showing()) {
             sportsCar.draw(painter, frame.sportsCar(), fit, PropLight.of(style, light));
-            traces.onSprite(painter, frame, sportsCar.surface());
+            if (traced) traces.onSprite(painter, frame, sportsCar.surface());
         }
         weather.drawAround(painter, screen, frame, colors, Layer.IN_FRONT);
         if (traced) traces.onGlass(painter, frame, screen, layout.houseAt(0));
