@@ -30,6 +30,9 @@ interface Choreography {
     /** Pixelguy's parachute {@code ms} into the act, or {@link Parachute#NONE}. */
     default Parachute parachuteAt(long ms) { return Parachute.NONE; }
 
+    /** Pixelguy's sports car in front of the house {@code ms} into the act, or {@link SportsCar#NONE}. */
+    default SportsCar sportsCarAt(long ms) { return SportsCar.NONE; }
+
     /**
      * How far the house's eyes follow the flakes {@code ms} into the act while it snows, 0 to 1 (see {@link
      * WeatherOverlay}); 0 leaves them to the act.

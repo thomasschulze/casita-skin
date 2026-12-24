@@ -284,6 +284,14 @@
       "description": "Pixelguy sinks down on a red and white parachute, floating to the right and the left, and lands to the left of Casita. He looks up at it and it hops for joy; then he gathers the parachute, swings the pack onto his back and strolls off to the left."
     },
     {
+      "key": "actPixelguyDriveIn",
+      "type": "boolean",
+      "title": "Pixelguy drives in",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Pixelguy races in from the left in a yellow sports car and stops right in front of Casita, which leaps up with a gasp and looks the car over. He revs the engine, burns the tires in a cloud of smoke and shoots off to the right, and Casita hops for joy."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather entity",

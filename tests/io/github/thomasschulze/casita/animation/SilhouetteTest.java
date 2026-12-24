@@ -38,6 +38,7 @@ public final class SilhouetteTest {
         KEY_MOMENTS.put(Act.PIXELGUY_DROP_IN, PixelguyDropInAct.BUMP_AT_MS - 150); // its hips swung out for the bump
         KEY_MOMENTS.put(Act.PIXELGUY_RUN_THROUGH, 2400L); // bent after Pixelguy, on his way out
         KEY_MOMENTS.put(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.HOP_AT_MS + 190); // in the air, bent toward Pixelguy
+        KEY_MOMENTS.put(Act.PIXELGUY_DRIVE_IN, PixelguyDriveInAct.GASP_AT_MS + 120); // leaping up and stretched tall with the gasp
     }
 
     public static void main(String[] args) {

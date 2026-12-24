@@ -55,7 +55,9 @@ public enum Act {
     /** Is startled by Pixelguy, who runs past it from the left to the right, and looks after him. */
     PIXELGUY_RUN_THROUGH("actPixelguyRunThrough", new PixelguyRunThroughAct()),
     /** Pixelguy sinks down on a parachute, gathers it and strolls off with it on his back; the house hops for joy as he lands. */
-    PIXELGUY_PARACHUTE("actPixelguyParachute", new PixelguyParachuteAct());
+    PIXELGUY_PARACHUTE("actPixelguyParachute", new PixelguyParachuteAct()),
+    /** Gasps at the sports car Pixelguy races in with, flinches at its burnout and grins after it. */
+    PIXELGUY_DRIVE_IN("actPixelguyDriveIn", new PixelguyDriveInAct());
 
     private final String settingsKey;
     private final Choreography choreography;
