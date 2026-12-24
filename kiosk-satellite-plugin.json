@@ -284,6 +284,14 @@
       "description": "Pixelguy skates in from the left, jumps half a turn with his board, rolls on with his back to us, turns round again in front of Casita, does a heelflip and leaves to the right on his back wheels. Casita gapes at him with ever bigger eyes, hops twice for joy, grinning, and looks after him."
     },
     {
+      "key": "actPixelguyParachute",
+      "type": "boolean",
+      "title": "Pixelguy parachutes",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Pixelguy sinks down on a red and white parachute, floating to the right and the left, and lands to the left of Casita. He looks up at it and it hops for joy; then he gathers the parachute, swings the pack onto his back and strolls off to the left."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather entity",

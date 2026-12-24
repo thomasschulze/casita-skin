@@ -78,9 +78,9 @@ _Avoid_: 3D house, block, box
 
 **Pixel sprite**:
 Anything drawn as in an old video game, in square cells shaded as pixel art is, its cells filled in runs along each row:
-**pixel Casita**, the disguise (ADR 0028), **Pixelguy** and his **rope**, the disguise and Pixelguy through `PixelRuns`. Pixel Casita's and the
-disguise's cells are sampled from their shapes each frame, in the body, so they bend with the house; Pixelguy's frames
-are authored ahead and his rope is drawn in strips (ADR 0030).
+**pixel Casita**, the disguise (ADR 0028), **Pixelguy**, his **rope** and his **parachute**, all but the rope through
+`PixelRuns`. Pixel Casita's and the disguise's cells are sampled from their shapes each frame, in the body, so they bend
+with the house; Pixelguy's and his parachute's frames are authored ahead and his rope is drawn in strips (ADR 0030).
 _Avoid_: Pixel art, 8-bit, mosaic
 
 **Pixel Casita**:
@@ -90,14 +90,22 @@ _Avoid_: Pixelated Casita, the pixel sprite
 
 **Pixelguy**:
 The boy in a white hoodie who runs, tumbles and waves in front of Casita in the Pixelguy act, climbs it in Pixelguy
-climbs, comes down on it in Pixelguy drops in, runs past it in Pixelguy runs through and skates past it in Pixelguy skates, drawn as pixel art on the house's floor line, on its roof or on his **rope**, his frames authored by `tools/pixelguy/author.py`.
-He is drawn with the scene, not with Casita, so he is not a **prop** (ADR 0030).
+climbs, comes down on it in Pixelguy drops in, runs past it in Pixelguy runs through, skates past it in Pixelguy skates
+and lands beside it in Pixelguy parachutes, drawn as pixel art on the house's floor line, on its roof, on his **rope** or
+on his **parachute**, his frames authored by `tools/pixelguy/author.py`. He is drawn with the scene, not with Casita, so
+he is not a **prop** (ADR 0030).
 _Avoid_: Sailor, walker, character, guest
 
 **Rope**:
 What Pixelguy comes down on in Pixelguy drops in: let down from beyond the top of the screen onto the roof's tip, drawn as a
 **pixel sprite** in his cells. It is drawn with the scene, so it is not a **prop** (ADR 0030).
 _Avoid_: Line, cable
+
+**Parachute**:
+What Pixelguy sinks down on in Pixelguy parachutes, red and white: open above him, falling, lying in a **heap** and
+gathered, a **pixel sprite** in his cells, drawn with the scene like the rope. Its **lines** run from its rim to his hands.
+Packed it is his **pack**, small and red, and part of his own frames (ADR 0030).
+_Avoid_: Chute, glider, canopy, cords; for the pack: backpack, bag
 
 **Bump**:
 The push Casita gives Pixelguy with its side in Pixelguy drops in, swinging its hips.

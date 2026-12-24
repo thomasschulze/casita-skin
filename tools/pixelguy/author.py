@@ -36,6 +36,8 @@ PAL = {
     'Q': (0x0E, 0x0E, 0x14), 'q': (0x1C, 0x1D, 0x27), 'u': (0x2C, 0x2E, 0x3C),
     # eyes
     'E': (0xF4, 0xF1, 0xEA), 'P': (0x1B, 0x17, 0x26),
+    # pack, the red of his parachute
+    'v': (0x8F, 0x1D, 0x2E), 'V': (0xCB, 0x34, 0x3D),
 }
 
 # material: (outline, fill tones deepest..lightest, own tone index)
@@ -51,6 +53,8 @@ MAT = {
     'truck': ('O', 'G', 0),
     'wheel': ('O', 'gwW', 1),
     'bolt': ('G', 'G', 0),
+    'pack': ('v', 'vV', 1),
+    'strap': ('Q', 'qu', 1),
 }
 
 LIGHT = (0.6, -0.8)    # toward the light, y down: top right
@@ -209,8 +213,9 @@ for i in range(8):
 def reach(p, x, y, near=True):
     """The angles of the arm whose palm lies at (x, y) from the hip, the elbow below it, under the pose's lean."""
     lean = p.get('lean', 0)
+    longer = p.get('stretch', 1)
     shoulder_x, shoulder_y = rot(0.6 + (0.4 if near else -1.0), -14.0, 0, 0, lean)
-    elbow_x, elbow_y = ik(shoulder_x, shoulder_y, x, y, UPPER, FORE + 1.3, bend=-1)     # to the middle of the palm
+    elbow_x, elbow_y = ik(shoulder_x, shoulder_y, x, y, UPPER * longer, FORE * longer + 1.3, bend=-1)     # to the middle of the palm
     return (math.degrees(math.atan2(elbow_x - shoulder_x, elbow_y - shoulder_y)) + lean,
             math.degrees(math.atan2(x - elbow_x, y - elbow_y)) + lean)
 
@@ -399,6 +404,50 @@ for i, (tilt, sway) in enumerate(((-14, 0), (-17, 8), (-20, 0), (-17, -8))):
     pose(f'manual{i}', **ride(dict(x=3.33, tilt=tilt), feet=(-9.6, 6.0), dy=2.4, lean=-11 - 0.5 * (tilt + 17), knees=(3.4, 0.8), hunch=0.6,
                               arms=((74 + sway, 88 + sway), (92 - sway, 112 - sway))))
 
+
+# --- parachuting in: hanging under the parachute, gathering it and walking off with it packed on his back ---
+
+RISERS = (-0.6, -32.6)      # his hands on the lines, from the hip as he hangs straight; parachute.py's lines end there
+
+
+def parachute(swing):
+    """Hanging by his hands, the body and, a little farther, the legs swung by so many degrees, the feet to the left."""
+    x, y = rot(*RISERS, 0, 0, swing)
+    p = dict(dx=RISERS[0] - x, dy=-1.0 + RISERS[1] - y, legs='rel', lean=swing, stretch=1.22)
+    for leg, ankle, trails in (('near', (1.4, 20.0), 1.7), ('far', (-0.8, 20.6), 1.35)):
+        p[leg] = (*rot(*ankle, 0, 0, trails * swing), 16)
+    p['near_arm'] = reach(p, x - 0.6, y)
+    p['far_arm'] = reach(p, x + 1.6, y + 0.6, near=False)
+    return p
+
+
+def gather(i):
+    """On his knees, hauling cloth in hand over hand, a grip in two frames: a hand that holds comes home low, the other
+    reaches out over it."""
+    def hand(phase):
+        home = 0.5 - 0.5 * math.cos(2 * math.pi * phase)
+        return 20.0 - 10.0 * home, 1.5 - 3.0 * home + 3.5 * math.sin(2 * math.pi * phase)
+    p = dict(dy=11.8, near=(-8.0, -1.0, 62), far=(-9.6, -1.0, 62), lean=30 + 3 * math.cos(math.pi * i))
+    p['near_arm'] = reach(p, *hand(i / 4))
+    p['far_arm'] = reach(p, *hand((i / 4 + 0.5) % 1), near=False)
+    return p
+
+
+# the pack: a red bag with a white band and a flap, about its middle, and the strap over his shoulder
+PACK = [('pack', rrect(-4.4, -6.4, 4.4, 6.6, 2.4)), ('hoodie', rrect(-4.4, 0.6, 4.4, 2.8, 0.2)), ('pack', rrect(-4.8, -7.0, 4.6, -2.2, 2.2))]
+
+
+for i in range(5):
+    pose(f'parachute{i}', **parachute(9 - 4.5 * i))
+for i in range(4):
+    pose(f'gather{i}', **gather(i))
+WORN = dict(pack=(-8.6, -8.0, 0), worn=True)
+pose('shoulder0', dy=5.0, near=(3.5, 0, 0), far=(-3.0, 0, 0), near_arm=(50, 80), far_arm=(40, 70), lean=16, pack=(13.0, -4.0, 0))
+pose('shoulder1', dy=1.0, near=(3.0, 0, 0), far=(-3.0, 0, 0), near_arm=(-62, -20), far_arm=(35, 130), lean=6, pack=(-12.0, -6.5, 20))
+pose('shoulder2', **STAND, **WORN)
+for i in range(8):
+    pose(f'carry{i}', **walk(i, near_arm=(-5, 70), far_arm=(-8, 62), lean=2, pockets=True, **WORN))
+
 NAMES = [n for n, _ in POSES]
 
 
@@ -439,19 +488,28 @@ MOVES = {
     'SKATE_TURN': frames_named('skate_turn'),
     'HEELFLIP': frames_named('heelflip'),
     'MANUAL': frames_named('manual'),
+    'PARACHUTE': frames_named('parachute'),
+    'GATHER': frames_named('gather'),
+    'SHOULDER': frames_named('shoulder'),
+    'CARRY': frames_named('carry'),
 }
+
+
+def hip(p):
+    """Where the pose has his hip, which the canvas pins to HIP_COLUMN but for a pose that swings about his hands."""
+    return HIP_X + p.get('dx', 0), HIP_Y + p.get('dy', 0)
 
 
 def pivot(p):
     """The point the whole figure spins about: the middle of the body."""
-    return HIP_X, HIP_Y + p.get('dy', 0) - 6.0
+    hx, hy = hip(p)
+    return hx, hy - 6.0
 
 
 def build(p):
     """The figure's shapes, as (z, material, Shape), and the waving wrist in units, or None."""
-    dy = p.get('dy', 0)
     lean = p.get('lean', 0)
-    hx, hy = HIP_X, HIP_Y + dy
+    hx, hy = hip(p)
     parts = []
     wrist = []
     spin = [(*pivot(p), p['spin'])] if p.get('spin') else []
@@ -484,10 +542,11 @@ def build(p):
     def arm(z, angles, near):
         up, fore = angles
         ox = sx + (0.4 if near else -1.0)
-        ex, ey = ox + UPPER * math.sin(math.radians(up)), sy + UPPER * math.cos(math.radians(up))
-        wx, wy = ex + FORE * math.sin(math.radians(fore)), ey + FORE * math.cos(math.radians(fore))
+        upper_arm, forearm = UPPER * p.get('stretch', 1), FORE * p.get('stretch', 1)
+        ex, ey = ox + upper_arm * math.sin(math.radians(up)), sy + upper_arm * math.cos(math.radians(up))
+        wx, wy = ex + forearm * math.sin(math.radians(fore)), ey + forearm * math.cos(math.radians(fore))
         add(z, 'hoodie', union(capsule(ox, sy, ex, ey, 2.9, 2.8), capsule(ex, ey, wx, wy, 2.8, 2.6)), body)
-        cx, cy = ex + (FORE - 1.0) * math.sin(math.radians(fore)), ey + (FORE - 1.0) * math.cos(math.radians(fore))
+        cx, cy = ex + (forearm - 1.0) * math.sin(math.radians(fore)), ey + (forearm - 1.0) * math.cos(math.radians(fore))
         add(z + 0.1, 'hoodie', capsule(cx, cy, wx, wy, 2.1), body)
         if near and p.get('wave'):
             wrist.append(rot(wx, wy, hx, hy, lean))
@@ -505,6 +564,16 @@ def build(p):
     add(8.2, 'hoodie', rrect(hx - 5.2, hy + 0.2, hx + 5.8, hy + 2.4, 0.8), body)
     nx, ny = hx + 1.8, sy - 1.6
     add(7.9, 'skin', rrect(nx - 1.2, ny - 3.2, nx + 1.8, ny + 0.6, 0.8), body)
+    if p.get('pack'):
+        x, y, tilt = p['pack']
+        z = 7.5 if p.get('worn') else 11
+        for part, (mat, test) in enumerate(PACK):
+            add(z + 0.05 * part, mat, lambda px, py, test=test: test(px - hx - x, py - hy - y), [(hx + x, hy + y, tilt)] + (body if p.get('worn') else []))
+        if p.get('worn'):
+            # the strap over the arm's shoulder and down before it, then back under the arm to the bag
+            add(12.6, 'strap', union(capsule(hx - 3.6, sy - 1.2, hx + 1.4, sy - 1.6, 0.9), capsule(hx + 1.4, sy - 1.6, hx + 4.4, sy + 1.2, 0.9),
+                                     capsule(hx + 4.4, sy + 1.2, hx + 4.4, sy + 5.0, 0.9)), body)
+            add(8.3, 'strap', capsule(hx + 3.0, sy + 7.6, hx - 6.0, sy + 9.4, 0.7), body)
     arm(12, p['near_arm'], True)
     if 'board' in p:
         add_board(add, p['board'])
@@ -751,8 +820,8 @@ def tidy(out):
     first of a tie in the order right, left, below, above."""
     keep = {'P', 'E', 'D', '.'}
     for _ in range(2):
-        for y in range(1, H - 1):
-            for x in range(1, W - 1):
+        for y in range(1, len(out) - 1):
+            for x in range(1, len(out[0]) - 1):
                 c = out[y][x]
                 if c in keep:
                     continue
@@ -839,7 +908,7 @@ def rot_grid(lines, deg, pc, pr):
 
 def place(p, wx, wy):
     """A body point, turned with the lean about the hip and with the spin about the pivot, in canvas units."""
-    hx, hy = HIP_X, HIP_Y + p.get('dy', 0)
+    hx, hy = hip(p)
     wx, wy = rot(wx, wy, hx, hy, p.get('lean', 0))
     if p.get('spin'):
         wx, wy = rot(wx, wy, *pivot(p), p['spin'])
@@ -848,7 +917,7 @@ def place(p, wx, wy):
 
 def neck(p):
     """The neck cell the head sits on."""
-    hx, hy = HIP_X, HIP_Y + p.get('dy', 0)
+    hx, hy = hip(p)
     wx, wy = place(p, hx + 1.8, hy - 16.6)
     return round(wx * SCALE) + 1, round(wy * SCALE) - 1
 
@@ -946,18 +1015,36 @@ def java_string(s):
     return '"' + s.replace('\\', '\\\\') + '"'
 
 
+def java_tables(frames, names, pal):
+    """The Java constants PixelFrames reads: the run base, the palette, the frames' names, their boxes and their cells."""
+    used = {c for rows in frames for r in rows for c in r}
+    palette = [c for c in pal if c in used]
+    if used - set(palette) - {'.'}:
+        raise ValueError(f'chars missing from the palette: {sorted(used - set(palette) - {"."})}')
+    boxes = [box(rows) for rows in frames]
+    runs = [encode(''.join(rows[y][left:left + w] for y in range(top, top + h)), palette)
+            for rows, (left, top, w, h) in zip(frames, boxes, strict=True)]
+    colors = ', '.join('0xFF%02X%02X%02X' % pal[c] for c in palette)
+    return [
+        '    /** The first char of a run. */',
+        f"    static final char RUN_BASE = '{RUN_BASE}';",
+        '    /** The colors, opaque ARGB, from index 1; index 0 is no cell. */',
+        f'    static final int[] PALETTE = {{0, {colors}}};',
+        '    /** Each frame\'s name, for messages. */',
+        '    static final String[] NAMES = {' + ', '.join(java_string(n) for n in names) + '};',
+        "    /** Each frame's box in the canvas: left, top, width, height. */",
+        '    static final int[][] BOXES = {' + ', '.join('{%d, %d, %d, %d}' % b for b in boxes) + '};',
+        "    /** Each frame's cells, as runs. */",
+        '    static final String[] RUNS = {',
+        *[f'        {java_string(r)},' for r in runs],
+        '    };',
+    ]
+
+
 def java_source(frames):
     """The source of PixelguyFrames for the frames render_all() drew."""
     if list(MOVES) != move_names():
         raise ValueError(f'MOVES must name the constants of Pixelguy.Move in order: {move_names()}')
-    used = {c for rows in frames for r in rows for c in r}
-    palette = [c for c in PAL if c in used]
-    if used - set(palette) - {'.'}:
-        raise ValueError(f'chars missing from PAL: {sorted(used - set(palette) - {"."})}')
-    boxes = [box(rows) for rows in frames]
-    runs = [encode(''.join(rows[y][left:left + w] for y in range(top, top + h)), palette)
-            for rows, (left, top, w, h) in zip(frames, boxes, strict=True)]
-    colors = ', '.join('0xFF%02X%02X%02X' % PAL[c] for c in palette)
     lines = [
         '// SPDX-License-Identifier: Apache-2.0',
         '// Generated by tools/pixelguy/author.py; do not edit. Change the poses or stamps there and run it again.',
@@ -979,18 +1066,7 @@ def java_source(frames):
         f'    static final int HIP_COLUMN = {HIP_COLUMN};',
         "    /** The canvas row his soles fill when he stands, its bottom on the floor; a toe tipped down reaches below it. */",
         f'    static final int FLOOR_ROW = {FLOOR_ROW};',
-        '    /** The first char of a run. */',
-        f"    static final char RUN_BASE = '{RUN_BASE}';",
-        '    /** The colors, opaque ARGB, from index 1; index 0 is no cell. */',
-        f'    static final int[] PALETTE = {{0, {colors}}};',
-        '    /** Each frame\'s name, for messages. */',
-        '    static final String[] NAMES = {' + ', '.join(java_string(n) for n in NAMES) + '};',
-        "    /** Each frame's box in the canvas: left, top, width, height. */",
-        '    static final int[][] BOXES = {' + ', '.join('{%d, %d, %d, %d}' % b for b in boxes) + '};',
-        "    /** Each frame's cells, as runs. */",
-        '    static final String[] RUNS = {',
-        *[f'        {java_string(r)},' for r in runs],
-        '    };',
+        *java_tables(frames, NAMES, PAL),
         '    /** The frames of each move, in the order of {@link Pixelguy.Move}. */',
         '    private static final int[][] MOVES = {',
         *[f'        {{{", ".join(str(NAMES.index(n)) for n in names)}}}, // {move}' for move, names in MOVES.items()],

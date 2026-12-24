@@ -163,8 +163,8 @@ public final class PixelguyTest {
         }
         Set<Integer> aloft = new HashSet<>();
         for (Move move : EnumSet.of(Move.RUN, Move.JOG, Move.LEAP, Move.HANG, Move.PULL_UP, Move.CLIMB, Move.SIT,
-                Move.LOOK_RIGHT, Move.LOOK_LEFT, Move.ROPE, Move.SLIDE, Move.TOSSED, Move.HEELFLIP)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
-        assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging, climbing, dropping in and the heelflip leave the floor: " + inFlight;
+                Move.LOOK_RIGHT, Move.LOOK_LEFT, Move.ROPE, Move.SLIDE, Move.TOSSED, Move.HEELFLIP, Move.PARACHUTE)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
+        assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging, climbing, dropping in, the heelflip and parachuting leave the floor: " + inFlight;
         int[] stand = PixelguyFrames.of(Move.STAND);
         assert extent(stand[0])[3] == PixelguyFrames.FLOOR_ROW : "standing, the soles fill the floor row";
     }
@@ -417,9 +417,9 @@ public final class PixelguyTest {
         throw new AssertionError("he waves in his act");
     }
 
-    /** Each of his acts brings him from beyond an edge, the top one on a rope, and takes him there again, on every usual screen, swayed either way. */
+    /** Each of his acts brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way. */
     static void hisActsStartAndEndOffEveryScreen() {
-        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_SKATE}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
+        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_SKATE, Act.PIXELGUY_PARACHUTE}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
     }
 
     private static void startsAndEndsOffEveryScreen(List<ShowFrame> frames) {
