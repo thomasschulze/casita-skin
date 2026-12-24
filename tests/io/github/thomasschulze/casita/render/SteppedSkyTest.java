@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 
 public final class SteppedSkyTest {
@@ -35,12 +36,12 @@ public final class SteppedSkyTest {
     /** A sun a hundredth of a degree on makes nothing new: the look, the sky and the cloud light are the same objects. */
     static void theColorsAreKeptWhileTheStepStays() {
         SteppedSky colors = new SteppedSky();
-        colors.update(SunPosition.setting(2.01f), Weather.PARTLY_CLOUDY, LANDSCAPE, 0);
+        colors.update(SunPosition.setting(2.01f), Weather.PARTLY_CLOUDY, TimeOfYear.NONE, LANDSCAPE, 0);
         WeatherLook look = colors.look();
         SkyGradient sky = colors.sky();
         CloudLight light = colors.cloudLight();
         assert colors.sun().equals(SunPosition.setting(2)) : "lit by the step's sun: " + colors.sun();
-        colors.update(SunPosition.setting(2.02f), Weather.PARTLY_CLOUDY, LANDSCAPE, 0);
+        colors.update(SunPosition.setting(2.02f), Weather.PARTLY_CLOUDY, TimeOfYear.NONE, LANDSCAPE, 0);
         assert colors.look() == look && colors.sky() == sky && colors.cloudLight() == light : "kept within the step";
         assert sameSky(sky, SkyGradient.at(SunPosition.setting(2), look.skyLight)) : "the step's sky";
     }
@@ -48,35 +49,41 @@ public final class SteppedSkyTest {
     /** The next step, the other course or another weather each work the colors out anew. */
     static void anotherStepCourseOrWeatherGivesNewColors() {
         SteppedSky colors = new SteppedSky();
-        colors.update(SunPosition.setting(2.01f), Weather.SUNNY, LANDSCAPE, 0);
+        colors.update(SunPosition.setting(2.01f), Weather.SUNNY, TimeOfYear.NONE, LANDSCAPE, 0);
         SkyGradient first = colors.sky();
-        colors.update(SunPosition.setting(2.03f), Weather.SUNNY, LANDSCAPE, 0);
+        colors.update(SunPosition.setting(2.03f), Weather.SUNNY, TimeOfYear.NONE, LANDSCAPE, 0);
         assert colors.sky() != first && colors.sun().equals(SunPosition.setting(2.05f)) : "the next step";
         SkyGradient next = colors.sky();
-        colors.update(SunPosition.rising(2.03f), Weather.SUNNY, LANDSCAPE, 0);
+        colors.update(SunPosition.rising(2.03f), Weather.SUNNY, TimeOfYear.NONE, LANDSCAPE, 0);
         assert colors.sky() != next && colors.sun().isRising() : "the morning's";
         SkyGradient morning = colors.sky();
-        colors.update(SunPosition.rising(2.03f), Weather.CLOUDY, LANDSCAPE, 0);
+        colors.update(SunPosition.rising(2.03f), Weather.CLOUDY, TimeOfYear.NONE, LANDSCAPE, 0);
         assert colors.sky() != morning && colors.look().skyLight < 1 : "an overcast one";
         CloudLight cloudy = colors.cloudLight();
-        colors.update(SunPosition.rising(2.03f).withNoonElevation(15), Weather.CLOUDY, LANDSCAPE, 0);
+        colors.update(SunPosition.rising(2.03f).withNoonElevation(15), Weather.CLOUDY, TimeOfYear.NONE, LANDSCAPE, 0);
         assert colors.cloudLight() != cloudy && colors.sun().noonElevation().isPresent() : "a noon that becomes known";
+        SkyGradient noSeason = colors.sky();
+        colors.update(SunPosition.rising(2.03f).withNoonElevation(15), Weather.CLOUDY, TimeOfYear.at(300), LANDSCAPE, 0);
+        SkyGradient autumn = colors.sky();
+        assert autumn != noSeason : "another time of year";
+        colors.update(SunPosition.rising(2.03f).withNoonElevation(15), Weather.CLOUDY, TimeOfYear.at(301), LANDSCAPE, 0);
+        assert colors.sky() == autumn : "a day on in the full season, the same sky";
     }
 
     /** The light on the clouds is worked out anew for another screen and for each step of a flash, the sky not. */
     static void theCloudLightAlsoFollowsTheLayoutAndTheFlashInItsSteps() {
         SteppedSky colors = new SteppedSky();
-        colors.update(SunPosition.setting(-3), Weather.STORM, LANDSCAPE, 0);
+        colors.update(SunPosition.setting(-3), Weather.STORM, TimeOfYear.NONE, LANDSCAPE, 0);
         SkyGradient sky = colors.sky();
         CloudLight calm = colors.cloudLight();
         ShowLayout tall = ShowLayout.of(800, 1280);
-        colors.update(SunPosition.setting(-3), Weather.STORM, tall, 0);
+        colors.update(SunPosition.setting(-3), Weather.STORM, TimeOfYear.NONE, tall, 0);
         assert colors.cloudLight() != calm && colors.sky() == sky : "a new screen, the same sky";
         CloudLight portrait = colors.cloudLight();
-        colors.update(SunPosition.setting(-3), Weather.STORM, tall, 0.5f);
+        colors.update(SunPosition.setting(-3), Weather.STORM, TimeOfYear.NONE, tall, 0.5f);
         assert colors.cloudLight() != portrait && colors.sky() == sky : "a flash lights the clouds";
         CloudLight flash = colors.cloudLight();
-        colors.update(SunPosition.setting(-3), Weather.STORM, tall, 0.51f);
+        colors.update(SunPosition.setting(-3), Weather.STORM, TimeOfYear.NONE, tall, 0.51f);
         assert colors.cloudLight() == flash : "within one step of the flash nothing changes";
     }
 

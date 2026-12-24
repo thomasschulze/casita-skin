@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 
 /**
  * The screensaver's sky by the sun's elevation: five colors from the top of the screen down to the horizon at its
@@ -10,14 +11,15 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * elevation. At -18 degrees and below it is the deep blue night; it lightens through nautical twilight (-12), dawn or
  * dusk (-6), sunrise or sunset (0) and the golden hour (6) to the day from 12 degrees, which deepens toward a high noon
  * sun at 50. The morning glows cooler and pinker than the evening. Clouds, fog or rain turn it toward an overcast sky and a storm toward a teal one,
- * each from its night's to its day's colors by the sun's {@link SunPosition#dayness() dayness}. Immutable.
+ * each from its night's to its day's colors by the sun's {@link SunPosition#dayness() dayness}. Where the sky is open it leans
+ * toward the {@link SeasonTone tone} of the season. Immutable.
  */
 final class SkyGradient {
     /** Where the colors of the {@link SkyPalette} sit, as shares of the way down the screen: closer together near the horizon, where it glows. */
-    private static final float[] PALETTE_SHARES = {0, 0.34f, 0.62f, 0.84f, 1};
+    static final float[] PALETTE_SHARES = {0, 0.34f, 0.62f, 0.84f, 1};
     /** Into how many pieces the curve through them is cut, so no crease shows where one color gives way to the next. */
     private static final int PIECES = 12;
-    private static final float[] SHARES = new float[PIECES + 1];
+    static final float[] SHARES = new float[PIECES + 1];
     static {
         for (int i = 0; i <= PIECES; i++) SHARES[i] = i / (float) PIECES;
     }
@@ -61,7 +63,10 @@ final class SkyGradient {
     static SkyGradient at(SunPosition sun, float skyLight) { return at(sun, skyLight, false); }
 
     /** The same sky, where the weather hides it turned toward an overcast one or, {@code stormy}, a storm's. */
-    static SkyGradient at(SunPosition sun, float skyLight, boolean stormy) {
+    static SkyGradient at(SunPosition sun, float skyLight, boolean stormy) { return at(sun, skyLight, stormy, TimeOfYear.NONE); }
+
+    /** The same sky at a {@code year}'s time, in the tones of its seasons as far as it is open. */
+    static SkyGradient at(SunPosition sun, float skyLight, boolean stormy, TimeOfYear year) {
         float elevation = sun.elevation(), dayness = sun.dayness();
         int above = 0;
         while (above < STEPS.length - 1 && STEPS[above].degrees < elevation) above++;
@@ -70,9 +75,9 @@ final class SkyGradient {
         int[] from = low.colors(sun.isRising()), to = high.colors(sun.isRising());
         int[] night = stormy ? STORM_NIGHT : OVERCAST_NIGHT, day = stormy ? STORM_DAY : OVERCAST_DAY;
         int[] colors = new int[SHARES.length];
-        for (int i = 0; i < colors.length; i++) {
-            colors[i] = Colors.mix(Colors.mix(from[i], to[i], share), Colors.mix(night[i], day[i], dayness), 1 - skyLight);
-        }
+        for (int i = 0; i < colors.length; i++) colors[i] = Colors.mix(from[i], to[i], share);
+        SeasonTone.lean(colors, elevation, year);
+        for (int i = 0; i < colors.length; i++) colors[i] = Colors.mix(colors[i], Colors.mix(night[i], day[i], dayness), 1 - skyLight);
         return new SkyGradient(colors);
     }
 

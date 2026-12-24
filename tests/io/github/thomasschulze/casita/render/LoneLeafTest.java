@@ -93,7 +93,7 @@ public final class LoneLeafTest {
     private static int shaded(Weather weather, float seconds, Layer layer, TimeOfYear year) {
         ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(SunPosition.TYPICAL_DAY).seconds(seconds).timeOfYear(year).build();
         SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), weather, ShowLayout.of(1280, 800), 0);
+        sky.update(frame.sun(), weather, frame.timeOfYear(), ShowLayout.of(1280, 800), 0);
         return Marks.of((painter, s) -> new WeatherLayers().drawAround(painter, Screen.of(1280, 800), frame, sky, layer), seconds, 1280, 800).of("shaded").size();
     }
 }

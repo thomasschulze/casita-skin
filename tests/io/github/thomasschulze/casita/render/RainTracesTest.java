@@ -47,7 +47,7 @@ public final class RainTracesTest {
     /** The traces of the rain in {@code frame}, or null if it leaves none. */
     private static RainTraces traces(ShowFrame frame) {
         SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), ShowLayout.of(WIDTH, HEIGHT), 0);
+        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(WIDTH, HEIGHT), 0);
         RainTraces traces = new RainTraces();
         return traces.prepare(frame, sky) ? traces : null;
     }
@@ -260,7 +260,7 @@ public final class RainTracesTest {
             Marks marks = new Marks(width, height);
             if (his ? frame.pixelguy().showing() : frame.parachute().showing() && frame.parachute().state() == Parachute.State.OPEN) {
                 SteppedSky sky = new SteppedSky();
-                sky.update(frame.sun(), frame.weather(), ShowLayout.of(width, height), 0);
+                sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(width, height), 0);
                 traces.prepare(frame, sky);
                 if (his) guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), fit, light);
                 else parachute.draw(new CasitaRendererTest.Recorder(), frame.parachute(), fit, light);

@@ -15,6 +15,7 @@ final class WeatherLayers {
     private final WetFlakes wetFlakes = new WetFlakes();
     private final Hail hail = new Hail();
     private final CloudBank bank = new CloudBank();
+    private final AutumnHaze haze = new AutumnHaze();
     private final FogBands fog = new FogBands();
     private final WindRibbons wind = new WindRibbons();
     private final Leaves leaves = new Leaves();
@@ -27,11 +28,12 @@ final class WeatherLayers {
         if (sky.look().clouds > 0) clouds.draw(painter, screen, frame.seconds(), sky.look(), sky.cloudLight());
     }
 
-    /** The far cloud bank on the horizon and wind, drawn after the clouds and the sun's light over them, which so stays behind these. */
+    /** The far cloud bank on the horizon, wind and the haze of autumn, drawn after the clouds and the sun's light over them, which so stays behind these. */
     void drawBankAndWind(Painter painter, Screen screen, ShowFrame frame, SteppedSky sky) {
         WeatherLook look = sky.look();
         bank.draw(painter, screen, frame.seconds(), look, sky.cloudLight());
         if (look.wind) wind.draw(painter, screen, frame.seconds(), look.tint.wind);
+        haze.draw(painter, screen, sky.sky(), frame.timeOfYear(), look.skyLight);
     }
 
     /** What falls or drifts on {@code layer}'s side of the house; in front, a flash of lightning lights the house too. */
