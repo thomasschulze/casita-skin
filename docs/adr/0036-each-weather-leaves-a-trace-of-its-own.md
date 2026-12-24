@@ -8,10 +8,12 @@ weathers in which nothing falls leave nothing.
   cap lies on each slope of the roof, about 0.038 house widths when full, and when the last slab let go. A slope lets go when
   the house moves faster than 0.55 house widths a second or leans more than 7.5° to that side, a bend counting for 70 %, else by
   itself after 50 to 90 seconds, slush after 7 to 14. How the slab slides, breaks and crumbles follows from the time since
-  then alone. So a hop that shakes the house also clears its roof.
+  then. So a hop that shakes the house also clears its roof.
 - **The cap grows out of the drawn edge.** It is measured at 49 places across the roof that `HouseSurface` finds, and hangs
   over the edge in soft tongues, so it bends, squashes and turns with the house. A slab is drawn by the function that drew the
   cap, moved down the slope, so nothing changes shape at the moment it lets go.
+- **A lump that has left the eave is on its own,** whatever the house does next. `OffTheEave` remembers where it left, as
+  `LooseDrops` does for the rain (ADR 0035).
 - **On Pixelguy snow lies where he does not move it himself:** on his hair and, behind his head, on his shoulders and his hood,
   never on his arms, hands or face, which the palette's indices of his topmost cells tell. He shakes it off as he tumbles.
 - **Sleet leaves both,** what the rain in it does and slush, which is half as thick as snow, greyer, and creeps.

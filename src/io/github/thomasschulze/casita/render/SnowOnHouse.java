@@ -37,14 +37,11 @@ final class SnowOnHouse {
     private final float[] edgeX = new float[ACROSS], edgeY = new float[ACROSS], outX = new float[ACROSS], outY = new float[ACROSS], thick = new float[ACROSS];
     private HouseSurface house;
     private SnowCover snow;
-    /** How far the roof reaches to either side, 1 for a house that is not turned. */
-    private float wide;
 
     /** Draws {@code snow} on {@code house}, {@code seconds} into the show, with flakes that settle while any are {@code falling}. */
     void draw(Painter painter, HouseSurface house, float seconds, SnowCover snow, boolean falling, SnowLook look) {
         this.house = house;
         this.snow = snow;
-        wide = house.wide();
         float slush = snow.slushShare();
         boolean pixels = house.cell() > 0;
         light.start();
@@ -57,7 +54,7 @@ final class SnowOnHouse {
             fill(painter, 0.001f, 1, look.shade());
             fill(painter, Easing.mix(-0.0035f, -0.0045f, slush), 1, look.lit(slush));
         }
-        slide.add(house, snow);
+        slide.add(house, seconds, snow);
         if (falling && house.upright()) for (int i = 0; i < FLAKES; i++) settle(seconds, i);
         shade.paint(painter, !pixels, look.shade());
         light.paint(painter, !pixels, look.lit(slush));
@@ -108,7 +105,7 @@ final class SnowOnHouse {
         float most = 0;
         for (int i = 0; i < ACROSS; i++) {
             float x = acrossAt(i);
-            boolean lies = house.catchesAt(wide * x);
+            boolean lies = house.overRoof(x) && house.catches();
             thick[i] = 0;
             // Where none lies the cap keeps to the last edge, with no thickness.
             edgeX[i] = lies || i == 0 ? house.edgeX() : edgeX[i - 1];
@@ -139,9 +136,10 @@ final class SnowOnHouse {
     /** On Pixel Casita: up to two cells on top of each column. */
     private void addCells() {
         int half = (int) Math.floor(REACH / cells.size());
-        for (int column = -half; column < half; column++) {
+        // Bent, its eaves are up to two cells further out or in.
+        for (int column = -half - 2; column < half + 2; column++) {
             int row = cells.rowsIn(column);
-            float lies = thickAt(cells.middleOf(column));
+            float middle = cells.middleOf(column), lies = thickAt(middle - house.swayAt(middle));
             if (row < 0 || lies < 0.25f) continue;
             cells.add(shade, column, row - 1);
             if (lies > 0.55f) cells.add(light, column, row);
@@ -154,7 +152,7 @@ final class SnowOnHouse {
         rounds.at(seconds, period, 0.27 * i);
         int n = rounds.seed(i);
         float left = period - rounds.age(), x = 0.46f * (2 * Easing.fraction(0.618f * i + 0.37f * rounds.number()) - 1);
-        if (left > 2.2f || !house.roofAt(wide * x)) return;
+        if (left > 2.2f || !house.overRoof(x)) return;
         float up = Math.max(0, left - 0.35f), sway = 0.018f * (float) Math.sin(3.1f * up + n) * Easing.smooth(up / 0.4f);
         float r = (0.005f + 0.0025f * Easing.noise(n, Salt.SNOW_ROOF, 1)) * Easing.smooth(left / 0.35f) * Easing.smooth((2.2f - left) / 0.4f);
         slide.addPuff(house.edgeX() + sway, house.edgeY() - 0.8f * THICK * snow.load(x < 0 ? 0 : 1) - 0.002f - 0.105f * up, r);

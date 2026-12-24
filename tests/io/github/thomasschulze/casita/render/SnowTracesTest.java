@@ -25,8 +25,10 @@ public final class SnowTracesTest {
     public static void main(String[] args) {
         onlySnowLeavesIt();
         theCapFollowsTheRoofInEveryAct();
+        theCapReachesBothEavesOfABentHouse();
         theCapStaysOverTheEyes();
         aSlabSlidesOffWithoutAJump();
+        whatFallsLeavesTheHouseAlone();
         pixelCasitaIsSnowedOnInCells();
         theGlassKeepsClearOfTheFace();
         noneLiesOnHisFaceOrHands();
@@ -86,6 +88,30 @@ public final class SnowTracesTest {
         assert seen[0] > 5000 : "looked at " + seen[0];
     }
 
+    /** Bent, its eaves are elsewhere: the cap ends at each of them, neither short of it nor down the wall. */
+    static void theCapReachesBothEavesOfABentHouse() {
+        for (int bend = -14; bend <= 14; bend += 7) {
+            Pose pose = Pose.NEUTRAL.toBuilder().bend(bend).build();
+            HouseSurface surface = DrawnHouse.surface(pose);
+            ShowFrame frame = frame(Weather.SNOW, 5).pose(pose).build();
+            Caps caps = new Caps();
+            traces(frame).onHouse(caps, frame, surface);
+            float[] cap = caps.all.get(2);
+            for (int side = -1; side <= 1; side += 2) {
+                float eaveX = surface.px(surface.bodyX(0.5f * side, CasitaGeometry.EAVE_Y)), eaveY = surface.py(surface.bodyY(0.5f * side, CasitaGeometry.EAVE_Y));
+                double nearest = Double.MAX_VALUE;
+                for (int i = 0; i < cap.length / 4; i++) {
+                    int back = cap.length / 2 - 1 - i;
+                    if (Math.hypot(cap[2 * i] - cap[2 * back], cap[2 * i + 1] - cap[2 * back + 1]) < 0.01 * HOUSE) continue;
+                    nearest = Math.min(nearest, Math.hypot(cap[2 * back] - eaveX, cap[2 * back + 1] - eaveY));
+                    boolean its = side < 0 ? cap[2 * back] < FIT.centerX() : cap[2 * back] > FIT.centerX();
+                    assert !its || cap[2 * back + 1] < eaveY + 0.02f * HOUSE : "bent " + bend + ": down the wall by " + (cap[2 * back + 1] - eaveY) / HOUSE + " on side " + side;
+                }
+                assert nearest < 0.07 * HOUSE : "bent " + bend + ": it ends " + nearest / HOUSE + " from the eave of side " + side;
+            }
+        }
+    }
+
     static void theCapStaysOverTheEyes() {
         Marks drawn = new Marks(WIDTH, HEIGHT);
         new CasitaRenderer().draw(drawn, Pose.NEUTRAL, ShowSceneTest.STYLE, FIT, HouseLight.TOP_RIGHT);
@@ -124,6 +150,39 @@ public final class SnowTracesTest {
             }
             assert slides > 0 && least < 0.75 * most : weather + ": " + slides + " slides, from " + least + " to " + most;
         }
+    }
+
+    /** However the house jumps about, the lumps and crumbs that have left it fall on as they would have. */
+    static void whatFallsLeavesTheHouseAlone() {
+        int seen = 0;
+        SteppedSky sky = new SteppedSky();
+        SnowTraces still = new SnowTraces(), moved = new SnowTraces();
+        Pose away = Pose.NEUTRAL.toBuilder().offset(0.3f, 0.1f).tilt(25).turn(60).build();
+        ActStage stage = new ActStage(Act.HAPPY, new Random(3), 20);
+        stage.animator().setWeather(Weather.SNOW);
+        for (ShowFrame shown : stage.actFrames()) {
+            SnowCover snow = shown.snowCover();
+            if (snow.since(0) > 2) continue;
+            ShowFrame here = frame(Weather.SNOW, shown.seconds()).snowCover(snow).build(), there = frame(Weather.SNOW, shown.seconds()).snowCover(snow).pose(snow.since(0) > 0.62f ? away : Pose.NEUTRAL).build();
+            sky.update(here.sun(), here.weather(), ShowLayout.of(WIDTH, HEIGHT), 0);
+            still.prepare(here, sky);
+            moved.prepare(there, sky);
+            Marks a = new Marks(WIDTH, HEIGHT), b = new Marks(WIDTH, HEIGHT);
+            still.onHouse(a, here, DrawnHouse.surface(here.pose()));
+            DrawnHouse.check(there.pose(), "", (pose, surface, house, at) -> moved.onHouse(b, there, surface));
+            if (there.pose() != away) continue;
+            for (Marks.Mark lump : a.all) {
+                // Those that had left by the time the house jumped are by now this far down.
+                float fallen = lump.y - FIT.centerY() - CasitaGeometry.EAVE_Y * HOUSE;
+                float since = snow.since(0) - 0.62f;
+                if (fallen < (0.1f + since + 1.3f * since * since) * HOUSE) continue;
+                seen++;
+                double nearest = Double.MAX_VALUE;
+                for (Marks.Mark other : b.all) nearest = Math.min(nearest, Math.hypot(other.x - lump.x, other.y - lump.y));
+                assert nearest < 0.002 * HOUSE : snow.since(0) + " s after it let go, " + nearest / HOUSE + " from where it would be: " + lump;
+            }
+        }
+        assert seen > 50 : "looked at " + seen;
     }
 
     static void pixelCasitaIsSnowedOnInCells() {

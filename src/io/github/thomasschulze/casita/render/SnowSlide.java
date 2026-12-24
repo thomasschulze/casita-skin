@@ -7,7 +7,7 @@ import io.github.thomasschulze.casita.animation.SnowCover;
 
 /**
  * The slab of snow that slid off a slope of the roof last: how far it has come, the powder that flies up as it lets go, and the
- * lumps it breaks into over the eave, which fall and crumble. All of it follows from the time since it let go. Slush
+ * lumps it breaks into over the eave, which fall and crumble. All of it follows from the time since it let go, but for where a lump left the house ({@link OffTheEave}). Slush
  * creeps and throws up no powder. Main thread only.
  */
 final class SnowSlide {
@@ -18,13 +18,15 @@ final class SnowSlide {
     private static final float SLIDES = 2.1f, CREEPS = 0.16f, GRAVITY = 2.6f;
     /** How long it hangs before it moves, in seconds. */
     private static final float HANGS_S = 0.05f;
-    /** Where lumps leave the roof, across and down, in house widths. */
-    private static final float EAVE_X = 0.49f, EAVE_Y = CasitaGeometry.EAVE_Y - 0.02f;
+    /** How far out on the roof lumps leave it, in house widths. */
+    private static final float EAVE_X = 0.49f;
 
     private final ShapeBatch light, shade;
     private final HouseCells cells;
     private HouseSurface house;
+    private final OffTheEave loose = new OffTheEave(2 * LUMPS);
     private SnowCover snow;
+    private float seconds;
     private int side;
 
     /** Adds to {@code light} and {@code shade}, on Pixel Casita in its {@code cells}. */
@@ -48,9 +50,10 @@ final class SnowSlide {
         return t;
     }
 
-    /** Adds what slides off either slope of {@code house}. */
-    void add(HouseSurface house, SnowCover snow) {
+    /** Adds what slides off either slope of {@code house}, {@code seconds} into the show. */
+    void add(HouseSurface house, float seconds, SnowCover snow) {
         this.house = house;
+        this.seconds = seconds;
         this.snow = snow;
         for (side = 0; side < 2; side++) {
             if (snow.since(side) >= SnowCover.SLIDES_S) continue;
@@ -63,9 +66,9 @@ final class SnowSlide {
 
     /** Puffs along the slope that rise as the slab lets go. */
     private void powder() {
-        float since = snow.since(side), way = side == 0 ? -1 : 1, left = 1 - since / 0.5f, wide = house.wide();
+        float since = snow.since(side), way = side == 0 ? -1 : 1, left = 1 - since / 0.5f;
         for (int k = 0; k < PUFFS && left > 0; k++) {
-            if (!house.roofAt(wide * way * (0.08f + 0.085f * k))) continue;
+            if (!house.overRoof(way * (0.08f + 0.085f * k))) continue;
             float up = SnowOnHouse.THICK * snow.slab(side) + (0.16f + 0.12f * noise(k, 0)) * since - 0.2f * since * since;
             addPuff(house.edgeX() + way * 0.1f * since, house.edgeY() - up, 0.0065f * left * (0.7f + 0.6f * noise(k, 1)));
         }
@@ -73,12 +76,11 @@ final class SnowSlide {
 
     private void lump(int k) {
         boolean slushy = snow.slushy(side);
-        float way = side == 0 ? -1 : 1, leaves = leavesAfter(EAVE_X - (0.45f - 0.068f * k - 0.03f * noise(k, 2)), slushy), fall = snow.since(side) - leaves;
-        if (fall < 0 || !house.roofAt(way * 0.485f * house.wide())) return;
-        float speed = slushy ? 0.12f : Math.min(0.75f, SLIDES * leaves);
-        // Loose, it goes with the house less and less.
-        float held = 1 - Easing.smooth(fall / 0.25f), restX = way * EAVE_X * house.wide();
-        float x = Easing.mix(restX, house.edgeX(), held) + way * (0.012f + 0.62f * speed * fall), y = Easing.mix(EAVE_Y, house.edgeY(), held) + 0.5f * speed * fall + 0.5f * GRAVITY * fall * fall;
+        float leaves = leavesAfter(EAVE_X - (0.45f - 0.068f * k - 0.03f * noise(k, 2)), slushy), fall = snow.since(side) - leaves;
+        if (fall < 0) return;
+        loose.left(LUMPS * side + k, snow.gone(side), seconds, house, side == 0 ? -1 : 1);
+        float speed = slushy ? 0.12f : Math.min(0.75f, SLIDES * leaves), way = loose.way();
+        float x = loose.x() + way * (0.012f + 0.62f * speed * fall), y = loose.y() + 0.5f * speed * fall + 0.5f * GRAVITY * fall * fall;
         float whole = 1 - Easing.smooth((fall - 0.22f) / (0.5f + 0.2f * noise(k, 3)));
         if (whole > 0.02f) {
             float r = (0.017f + 0.013f * noise(k, 4)) * (float) Math.sqrt(snow.slab(side) * whole), turn = 6.28f * noise(k, 5) + 5 * way * fall;
@@ -91,7 +93,7 @@ final class SnowSlide {
         // The crumbs it sheds hang back.
         float sheds = Easing.smooth(fall / 0.15f) * (1 - Easing.smooth((fall - 0.35f) / 0.65f));
         for (int j = 0; j < 3 && sheds > 0.02f; j++) {
-            addPuff(x + way * (0.025f * (j - 1) + 0.05f * fall * (noise(k, 6) - 0.3f)), Easing.mix(EAVE_Y, y, 0.75f - 0.16f * j) - 0.01f * j, (0.0055f - 0.0009f * j) * sheds);
+            addPuff(x + way * (0.025f * (j - 1) + 0.05f * fall * (noise(k, 6) - 0.3f)), Easing.mix(loose.y(), y, 0.75f - 0.16f * j) - 0.01f * j, (0.0055f - 0.0009f * j) * sheds);
         }
     }
 

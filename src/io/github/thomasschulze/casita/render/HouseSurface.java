@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.Skateboard;
 
@@ -67,8 +68,18 @@ final class HouseSurface {
         return true;
     }
 
-    /** As {@link #roofAt}, but false too where the edge is turned over, as upside down: there the house turns its floor up, and nothing lands. */
-    boolean catchesAt(float x) { return roofAt(x) && alongX > 0; }
+    /** As {@link #roofAt}, but counted along the roof wherever a bend or a turn has taken it: {@code out} is 0 at its tip and 0.5 to either side at its eaves. */
+    boolean overRoof(float out) { return roofAt(wide() * out + swayAt(out)); }
+
+    /** How far a bend takes the roof's edge aside there, 0 on a turned house, whose roof {@link #roofAt} takes unbent. */
+    float swayAt(float out) {
+        if (solid()) return 0;
+        float y = Easing.mix(CasitaGeometry.ROOF_TIP_Y, CasitaGeometry.EAVE_Y, Math.min(1, 2 * Math.abs(out)));
+        return axis.x(out, y) - out;
+    }
+
+    /** Whether anything lands on the edge {@link #roofAt} found: not where it is turned over, as upside down, when the house turns its floor up. */
+    boolean catches() { return alongX > 0; }
 
     private boolean solid() { return body.turned() && cell == 0; }
 

@@ -66,7 +66,7 @@ final class RainOnHouse {
         int n = rounds.seed(i);
         float x = 0.97f * (Easing.fraction(i * 0.618f + 0.5f * Easing.noise(n, Salt.WET_SPLASH, 2)) - 0.5f);
         if (house.cell() > 0) cells.addSplash(x, age);
-        else if (house.catchesAt(x)) burst(n, age, house.edgeX(), house.edgeY(), house.alongX(), house.alongY(), shown);
+        else if (house.roofAt(x) && house.catches()) burst(n, age, house.edgeX(), house.edgeY(), house.alongX(), house.alongY(), shown);
     }
 
     /** Adds a drop that comes down to {@code x}, {@code y} in the scene before age 0 and bursts there on what runs along {@code alongX}, {@code alongY}. */
