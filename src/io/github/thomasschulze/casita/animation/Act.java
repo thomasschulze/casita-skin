@@ -57,7 +57,9 @@ public enum Act {
     /** Watches Pixelguy skate past with half a turn in the air and a heelflip, hops for joy and looks after him as he leaves on two wheels. */
     PIXELGUY_SKATE("actPixelguySkate", new PixelguySkateAct()),
     /** Pixelguy sinks down on a parachute, gathers it and strolls off with it on his back; the house hops for joy as he lands. */
-    PIXELGUY_PARACHUTE("actPixelguyParachute", new PixelguyParachuteAct());
+    PIXELGUY_PARACHUTE("actPixelguyParachute", new PixelguyParachuteAct()),
+    /** Is turned into pixels by Pixelguy, who sneaks up, casts a spell on it, giggles and runs off, and turns smooth again once he is gone. */
+    PIXELGUY_SPELL("actPixelguySpell", new PixelguySpellAct());
 
     private final String settingsKey;
     private final Choreography choreography;

@@ -30,6 +30,9 @@ interface Choreography {
     /** Pixelguy's parachute {@code ms} into the act, or {@link Parachute#NONE}. */
     default Parachute parachuteAt(long ms) { return Parachute.NONE; }
 
+    /** The spell Pixelguy casts on the house {@code ms} into the act, or {@link Spell#NONE}. */
+    default Spell spellAt(long ms) { return Spell.NONE; }
+
     /**
      * How far the house's eyes follow the flakes {@code ms} into the act while it snows, 0 to 1 (see {@link
      * WeatherOverlay}); 0 leaves them to the act.

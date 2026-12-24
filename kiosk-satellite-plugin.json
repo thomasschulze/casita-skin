@@ -292,6 +292,14 @@
       "description": "Pixelguy sinks down on a red and white parachute, floating to the right and the left, and lands to the left of Casita. He looks up at it and it hops for joy; then he gathers the parachute, swings the pack onto his back and strolls off to the left."
     },
     {
+      "key": "actPixelguySpell",
+      "type": "boolean",
+      "title": "Pixelguy casts a spell",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Pixelguy sneaks in from the right, pushes back his sleeves, sweeps his arms round and casts a spell: bright sparks fly over and burst on Casita, who turns into pixels, gapes and looks down at itself. Pixelguy giggles and runs off to the right, and Casita turns smooth again and smiles."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather entity",

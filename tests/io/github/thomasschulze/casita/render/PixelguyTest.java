@@ -85,6 +85,8 @@ public final class PixelguyTest {
         onTheBoardItsWheelsRollOnTheFloorRow();
         theHeelflipShowsTheGripThenTheWheelsThenTheMaple();
         seatedItFacesUsAndLooksAside();
+        conjuringItSweepsBothArmsRoundThenThrustsThemAhead();
+        gigglingItHoldsAHandOverItsMouth();
         besideTheHouseItCoversNeitherEyeNorMouth();
         hisActsStartAndEndOffEveryScreen();
         runningThroughHeCoversNoEyeAndTheMouthOnlyBriefly();
@@ -353,6 +355,49 @@ public final class PixelguyTest {
     }
 
     /**
+     * Conjuring, his eye stays clear in every frame while his bare hands reach far out to both sides, then up over his
+     * hair, then low behind him, and at last both far ahead, one above the other with sky between.
+     */
+    static void conjuringItSweepsBothArmsRoundThenThrustsThemAhead() {
+        int[] frames = PixelguyFrames.of(Move.CONJURE);
+        int hip = PixelguyFrames.HIP_COLUMN, standing = extent(PixelguyFrames.of(Move.STAND)[0])[2];
+        boolean wide = false, high = false;
+        for (int frame : frames) {
+            assert eyes(frame)[1] > hip : "his eye shows in " + PixelguyFrames.NAMES[frame];
+            int[] skin = extent(frame, SKIN::contains);
+            wide |= skin[0] < hip - 28 && skin[1] > hip + 28;
+            high |= skin[2] < standing - 8;
+        }
+        assert wide : "both arms flung wide";
+        assert high : "both hands over his hair";
+        assert extent(frames[12], SKIN::contains)[0] < hip - 28 : "coiled, his hands are behind him";
+        for (int frame : new int[] {frames[13], frames[14]}) {
+            int reach = extent(frame, SKIN::contains)[1], hands = 0;
+            assert reach > hip + 36 && extent(frame)[1] == reach : "nothing reaches further ahead than his hands: " + reach;
+            boolean inHand = false;
+            for (int row = 0; row < PixelguyFrames.CANVAS_HEIGHT; row++) {
+                boolean skin = SKIN.contains(PixelguySprite.colorAt(frame, reach - 6, row));
+                if (skin && !inHand) hands++;
+                inHand = skin;
+            }
+            assert hands >= 2 : "one hand above the other in " + PixelguyFrames.NAMES[frame];
+        }
+    }
+
+    /** Giggling, he bobs up and down, his eye to be seen over the hand that covers his mouth. */
+    static void gigglingItHoldsAHandOverItsMouth() {
+        int[] giggle = PixelguyFrames.of(Move.GIGGLE);
+        assert giggle.length == 2 && extent(giggle[0])[2] < extent(giggle[1])[2] : "up, then down";
+        for (int frame : giggle) {
+            int[] eye = eyes(frame);
+            assert eye[1] > PixelguyFrames.HIP_COLUMN : "his eye shows in " + PixelguyFrames.NAMES[frame];
+            for (int row = eye[3] + 3; row <= eye[3] + 9; row++) {
+                assert SKIN.contains(PixelguySprite.colorAt(frame, eye[1] + 2, row)) : "the hand before his mouth in " + PixelguyFrames.NAMES[frame];
+            }
+        }
+    }
+
+    /**
      * Seated he shows us his face, an eye on either side of his hip and one leg as much as the other, and swings his legs by
      * turns. Looking aside he turns his head halfway, both eyes over to that side, then into profile, one eye to be seen, his body lit as before.
      */
@@ -419,7 +464,7 @@ public final class PixelguyTest {
 
     /** Each of his acts brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way. */
     static void hisActsStartAndEndOffEveryScreen() {
-        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_SKATE, Act.PIXELGUY_PARACHUTE}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
+        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_SKATE, Act.PIXELGUY_PARACHUTE, Act.PIXELGUY_SPELL}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
     }
 
     private static void startsAndEndsOffEveryScreen(List<ShowFrame> frames) {
