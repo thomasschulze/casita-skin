@@ -48,12 +48,9 @@ final class PropLight {
 
     /**
      * The same light as a pixel sprite in the body of {@code pose} sees it, pixel Casita or the disguise: turned back by the lean in steps of
-     * {@link #LEAN_STEP}, so its tones hold still while the house sways or wobbles, and mirrored with the house.
+     * {@link #LEAN_STEP}, so its tones hold still while the house sways or wobbles.
      */
-    PropLight inBody(Pose pose) {
-        PropLight turned = onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP));
-        return pose.drawnScaleX() < 0 ? turned.onMirrored() : turned;
-    }
+    PropLight inBody(Pose pose) { return onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP)); }
 
     /** The direction toward the light, a unit vector, y down. */
     float towardX() { return towardX; }

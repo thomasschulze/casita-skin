@@ -176,11 +176,11 @@ public final class PoseTest {
         return fields;
     }
 
-    /** Size changes both ways alike, the turn width only the width, a solid turn neither, and none is a squash. */
+    /** Size changes both ways alike, a turn neither, and none is a squash. */
     static void theHouseIsDrawnSquashedSizedAndTurned() {
-        Pose.Builder builder = new Pose.Builder().scale(1.25f, 0.8f).size(0.5f).turnWidth(-0.4f);
+        Pose.Builder builder = new Pose.Builder().scale(1.25f, 0.8f).size(0.5f);
         Pose pose = builder.build();
-        assert Math.abs(pose.drawnScaleX() + 0.25f) < 1e-6f && Math.abs(pose.drawnScaleY() - 0.4f) < 1e-6f
+        assert Math.abs(pose.drawnScaleX() - 0.625f) < 1e-6f && Math.abs(pose.drawnScaleY() - 0.4f) < 1e-6f
                 : pose.drawnScaleX() + ", " + pose.drawnScaleY();
         assert builder.drawnScaleX() == pose.drawnScaleX() && builder.drawnScaleY() == pose.drawnScaleY() : "the builder agrees";
         Pose solid = builder.turn(120).build();
@@ -191,13 +191,13 @@ public final class PoseTest {
         assert still.drawnScaleX() == 1 && still.drawnScaleY() == 1 : "at rest at its own size, facing you";
     }
 
-    /** The squash a builder put in comes back out, whatever the house's size or side. */
+    /** The squash a builder put in comes back out, whatever the house's size or turn. */
     static void theSquashIsReadBackFromTheScales() {
         for (float amount : new float[] {-0.15f, -0.03f, 0, 0.07f}) {
             Pose squashed = new Pose.Builder().squashOrStretch(amount).build();
             assert Math.abs(squashed.squash() - amount) < 1e-5f : amount + ": " + squashed.squash();
-            Pose smallerAndMirrored = new Pose.Builder().squashOrStretch(amount).size(0.8f).turnWidth(-0.5f).build();
-            assert Math.abs(smallerAndMirrored.squash() - amount) < 1e-5f : "mirrored and smaller, " + amount + ": " + smallerAndMirrored.squash();
+            Pose smallerAndTurned = new Pose.Builder().squashOrStretch(amount).size(0.8f).turn(120).build();
+            assert Math.abs(smallerAndTurned.squash() - amount) < 1e-5f : "turned and smaller, " + amount + ": " + smallerAndTurned.squash();
         }
         assert new Pose.Builder().scale(0, 0).build().squash() == 0 : "squeezed to nothing";
     }

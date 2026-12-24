@@ -73,12 +73,13 @@ public final class Legs {
 
     /**
      * Where the leg on {@code side} joins the floor, sideways from the floor's middle, for a house drawn
-     * {@code scaleX} of its width ({@link Pose#drawnScaleX()}): {@link #hipBodyX} without the lean, on purpose. An act places each foot
+     * {@code scaleX} of its width ({@link Pose#drawnScaleX()}) and turned by {@code turn} degrees ({@link Pose#turn()}), the
+     * hips being in the middle of its depth: {@link #hipBodyX} without the lean, on purpose. An act places each foot
      * from here, and a small lean leaves the feet where they stand: the moonwalk's 4 degrees move the drawn hip about
      * a five-hundredth of the house's width sideways, and the leg slants that little.
      */
-    public static float hipX(int side, float scaleX) {
-        return hipBodyX(side) * scaleX;
+    public static float hipX(int side, float scaleX, float turn) {
+        return hipBodyX(side) * scaleX * (float) Math.cos(Math.toRadians(turn));
     }
 
     /**

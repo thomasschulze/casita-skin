@@ -99,8 +99,9 @@ final class LegsRenderer {
         float bend = reach < length ? (float) Math.sqrt(length * length - reach * reach) / 2 : 0;
         int knee = Math.round(Math.max(-1, Math.min(1, facing)) * bend / KNEE_STEP);
         int reachStep = Math.max(1, Math.round(reach / REACH_STEP));
-        // Seen from the side the outer seam faces you; turning toe on, it moves out to the leg's outer edge.
-        int seam = Math.round(side * (1 - Math.min(1, Math.abs(facing))) * SEAM_STEPS);
+        // Seen from the side the outer seam faces you; turning toe on, it moves out to the leg's outer edge,
+        // which is on the other side while the house has its back to you.
+        int seam = Math.round(side * body.turnCos() * (1 - Math.min(1, Math.abs(facing))) * SEAM_STEPS);
         Integer key = knee * REACH_KEYS + reachStep;
         Leg leg = legs.get(key);
         if (leg == null) {

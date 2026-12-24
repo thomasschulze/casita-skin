@@ -44,7 +44,7 @@ final class ThoughtBubbles {
         Accent thoughts = pose.thoughts();
         if (!thoughts.showing()) return;
         float gathered = Idea.gathered(pose.bulb()), free = Easing.smooth(gathered), still = 1 - settled(gathered);
-        float size = (float) Math.sqrt(Math.abs(pose.drawnScaleX() * pose.drawnScaleY()));
+        float size = (float) Math.sqrt(pose.drawnScaleX() * pose.drawnScaleY());
         // The large one is where the bulb lights up, and draws the others there.
         float largeX = IdeaBulb.x(pose.bulb(), body), largeY = IdeaBulb.y(pose.bulb(), body);
         // As it clears to glass, what is left of the others clears with it.

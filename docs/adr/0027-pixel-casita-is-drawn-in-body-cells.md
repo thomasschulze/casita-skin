@@ -8,7 +8,7 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
 
 - **The grid lies in the body**, inside `BodyFrame.enter`, so it leans, bends, squashes and stretches with the house.
   Its columns lie on the middle and the walls, as every step has an even number of them, and its rows on the floor, so
-  the sprite is mirrored like the house and stands where it stood. A cell belongs to the house if its middle lies inside
+  the sprite is the same on both sides and stands where the house stood. A cell belongs to the house if its middle lies inside
   the house's bent outline (`HouseShape.points`), so the sprite never reaches more than half a cell past it.
 - **Three steps**: 64, 48 and 32 cells across the house, each held while the act's `Pose.pixelation` passes a third
   of its way. The sprite fades in over the smooth house during the first step, then is drawn alone.
@@ -19,7 +19,7 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   gives way to the next, a checkerboard two cells wide dithers between them. The cells just inside an edge that faces
   the light take a tone more, a highlight along that edge, and the edge itself, the first cell all round, is the
   house's color mixed 78 % toward a darker indigo. The light keeps its own direction, but the house's lean turns it
-  only in steps of 15°, and it is mirrored with the house, as on the disguise (`PropLight.inBody`, ADR 0028), so the
+  only in steps of 15°, as on the disguise (`PropLight.inBody`, ADR 0028), so the
   tones hold still as the house breathes and sways; the squash is left out for the same reason. The mixes are fixed, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
   keeps its shading, lit from the top right as the props are.
 - **The face is sampled into a `PixelGrid`**, a `Painter` that keeps its own moves of the canvas and colors each cell

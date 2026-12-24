@@ -248,15 +248,15 @@ public final class CasitaRendererTest {
     /**
      * In the house's color a note over the body would merge into it, so through every frame of the acts with music notes,
      * bending, leaning, swaying and turning, a note seen at least half keeps {@link #NOTES_CLEAR_OF_THE_HOUSE} from the
-     * house. The gap is measured in the body's own lengths: the moonwalk's spin narrows the notes with the house, which
-     * brings them nearer on the screen but never over it.
+     * house. The gap is measured in the body's own lengths.
      */
     static void theNotesKeepClearOfTheHouse() {
         int notes = 0;
         for (Act act : new Act[] {Act.DANCE, Act.DANCE_PARTY, Act.MOONWALK}) {
             for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
                 NotesAndBody extent = new NotesAndBody(frame.pose().turn() != 0);
-                new CasitaRenderer().draw(extent, frame.pose(), CasitaStyle.of(BODY), 0, 0, 1);
+                // Its legs stand under it, clear of the notes.
+                new CasitaRenderer().draw(extent, frame.pose().toBuilder().legs(Legs.NONE).build(), CasitaStyle.of(BODY), 0, 0, 1);
                 for (float[] note : extent.notes) {
                     notes++;
                     for (int i = 0; i < note.length; i += 2) {
@@ -531,7 +531,7 @@ public final class CasitaRendererTest {
         CasitaRenderer renderer = new CasitaRenderer();
         CasitaStyle style = CasitaStyle.of(0xFF112233);
         Pose standing = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1))
-                .legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build();
+                .legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1, 0), 0), Foot.of(Legs.hipX(1, 1, 0), 0))).build();
         Recorder recorder = new Recorder();
         renderer.draw(recorder, standing, style, 0, 0, 10);
         PropLight light = PropLight.of(style, HouseLight.TOP_RIGHT);
@@ -545,7 +545,7 @@ public final class CasitaRendererTest {
         assert recorder.calls.indexOf("outline " + Recorder.hex(CasitaStyle.SHOE_RIM)) < recorder.calls.indexOf("outline FF112233") : "behind the house";
         // Growing in, the black covers its rim, which comes in after it, so the leg fades in black, not grey.
         Recorder growing = new Recorder();
-        renderer.draw(growing, standing.toBuilder().legs(Legs.of(0.5f, 1, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0))).build(), style, 0, 0, 10);
+        renderer.draw(growing, standing.toBuilder().legs(Legs.of(0.5f, 1, Foot.of(Legs.hipX(-1, 1, 0), 0), Foot.of(Legs.hipX(1, 1, 0), 0))).build(), style, 0, 0, 10);
         String rgbRim = Recorder.hex(CasitaStyle.SHOE_RIM).substring(2);
         int rimAt = -1;
         for (int i = 0; i < growing.calls.size() && rimAt < 0; i++) if (growing.calls.get(i).startsWith("outline ") && growing.calls.get(i).endsWith(rgbRim)) rimAt = i;
@@ -583,21 +583,23 @@ public final class CasitaRendererTest {
     static void bodyFramePlacesPointsWhereItDrawsThem() {
         Pose straight = Pose.NEUTRAL.toBuilder().tilt(12).offset(0.1f, -0.2f).scale(0.7f, 1.1f).build();
         Pose bent = straight.toBuilder().bend(-15).scale(1.3f, 0.6f).build();
-        for (Pose pose : new Pose[] {straight, bent}) {
+        for (Pose pose : new Pose[] {straight, bent, straight.toBuilder().turn(70).build(), bent.toBuilder().turn(-150).build()}) {
             BodyFrame frame = new BodyFrame(pose, 3, 4, 2);
             BentAxis axis = frame.shape().axis();
             for (float[] point : new float[][] {{-Legs.HIP_X, Legs.HIP_UP}, {Legs.HIP_X, Legs.HIP_UP}, {0.4f, 0.5f}, {0, 0}}) {
                 float bodyX = point[0], aboveFloor = point[1], y = CasitaGeometry.FLOOR_Y - aboveFloor;
+                // The point lies in the middle of the house's depth, so a turn carries it toward the axis and across.
+                float across = bodyX * (float) Math.cos(Math.toRadians(pose.turn()));
                 TurnedExtent drawn = new TurnedExtent(), placed = new TurnedExtent(), riding = new TurnedExtent();
                 frame.enter(drawn);
-                drawn.point(axis.x(bodyX, y), axis.y(bodyX, y));
+                drawn.point(axis.x(across, y), axis.y(across, y));
                 frame.enterScene(placed);
                 placed.point(frame.sceneX(bodyX, aboveFloor), frame.sceneY(bodyX, aboveFloor));
                 assert Math.abs(drawn.left - placed.left) < 1e-4f && Math.abs(drawn.top - placed.top) < 1e-4f
                         : "same place: " + drawn.left + ", " + drawn.top + " and " + placed.left + ", " + placed.top;
                 frame.enter(riding);
-                frame.enterAt(riding, bodyX, y);
-                riding.point(bodyX, y);
+                frame.enterAt(riding, across, y);
+                riding.point(across, y);
                 assert Math.abs(drawn.left - riding.left) < 1e-4f && Math.abs(drawn.top - riding.top) < 1e-4f
                         : "a feature sits on the bent body: " + drawn.left + ", " + drawn.top + " and " + riding.left + ", " + riding.top;
                 frame.leaveAt(riding);
@@ -614,10 +616,10 @@ public final class CasitaRendererTest {
         float height = (float) Math.hypot(tip.left - floor.left, tip.top - floor.top);
         assert Math.abs(height - BentAxis.LENGTH * 0.6f * heightScale) < 1e-4f : "the bowed house is that much lower: " + height;
         // The route puts the feet under the hips the drawing reaches up to.
-        assert Legs.hipX(1, 0.7f) == Legs.hipBodyX(1) * 0.7f && Legs.hipX(-1, 1) == Legs.hipBodyX(-1) && Legs.hipBodyX(-1) == -Legs.HIP_X;
+        assert Legs.hipX(1, 0.7f, 0) == Legs.hipBodyX(1) * 0.7f && Legs.hipX(-1, 1, 0) == Legs.hipBodyX(-1) && Legs.hipBodyX(-1) == -Legs.HIP_X;
         assert Legs.liftAt(0) == 0 && Legs.liftAt(1) == Legs.STANDING_HEIGHT : "full legs lift the house to its standing height";
         boolean refused = false;
-        try { Legs.hipX(0, 1); } catch (IllegalArgumentException expected) { refused = true; }
+        try { Legs.hipX(0, 1, 0); } catch (IllegalArgumentException expected) { refused = true; }
         assert refused : "a side is -1 or 1";
     }
 

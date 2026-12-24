@@ -105,8 +105,6 @@ public final class ShadingTest {
         assert Shading.degreesInBody(frame(Pose.NEUTRAL), HouseLight.toward(0, -1, 0xFFFFFFFF, 0.5f, 1, 0xFFFFFFFF)) == 270 : "from above";
         BodyFrame leaning = frame(Pose.NEUTRAL.toBuilder().tilt(30).build());
         assert Shading.degreesInBody(leaning, right) == 330 : "leaning right, the light falls further up its side: " + Shading.degreesInBody(leaning, right);
-        BodyFrame mirrored = frame(Pose.NEUTRAL.toBuilder().turnWidth(-0.5f).build());
-        assert Shading.degreesInBody(mirrored, right) == 180 : "turned to its mirror side, the light falls on its other wall";
         assert Shading.degreesInBody(frame(Pose.NEUTRAL.toBuilder().scale(0, 0).build()), right) == -1;
     }
 

@@ -20,7 +20,6 @@ public final class BodyTrailTest {
         aSmoothMotionTrailsWithoutAJump();
         theGlideAsideTrailsLess();
         aSomersaultDoesNotCurlUp();
-        mirroredItTrailsTheSameWayOnScreen();
         theSameMomentTwiceAddsTheSame();
         afterAGapItStartsAtRest();
         aStalledFrameDoesNotKick();
@@ -151,12 +150,6 @@ public final class BodyTrailTest {
             boolean tipped = pose.tilt() > 20 && pose.tilt() < 340;
             assert Math.abs(pose.bend()) < (tipped ? 3 : 5) : "curls by " + pose.bend() + " at " + pose.tilt() + "°";
         }
-    }
-
-    static void mirroredItTrailsTheSameWayOnScreen() {
-        Motion slide = (ms, pose) -> pose.offset(0.001f * Math.min(ms, 200), 0);
-        float facing = mostTrailed(slide), mirrored = mostTrailed((ms, pose) -> { slide.shape(ms, pose); pose.turnWidth(-1); });
-        assert facing == mirrored : facing + ", " + mirrored;
     }
 
     static void theSameMomentTwiceAddsTheSame() {
