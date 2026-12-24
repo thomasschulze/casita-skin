@@ -6,7 +6,7 @@ purpose, and `ActAreaTest` had to list five acts as exceptions, among them the b
 hardest and were hardly checked.
 
 `Pose` has three separate things: the squash (`scaleX`, `scaleY`), the `size`, wide and high alike, and the `turn` of a
-solid house in degrees (ADR 0033). `drawnScaleX` and `drawnScaleY` multiply the first two
+solid house in degrees, with the `twist` its trailing roof adds (ADR 0033). `drawnScaleX` and `drawnScaleY` multiply the first two
 together for whoever draws or measures the whole house: `BodyFrame`, the body trail, the legs and feet under its hips,
 the thought bubbles, the board's shadow and the disguise. `HouseShape` takes only the squash, the bend and the dip,
 as the outline's shape does not depend on its size. The `turn`
@@ -18,7 +18,7 @@ is no part of `drawnScaleX`: how wide a solid house looks follows from its depth
 - `Pose.squash()`, and with it the walls' bow (ADR 0007), sees only a real squash, not a spin.
 - The somersault, the board tricks and the moonwalk set `size`; every spin, the dance party's and the
   moonwalk's, sets `turn`. The house swells with a loud voice while listening, as `size`.
-- The dance party's spin stretches 4 % taller at its height through `squashOrStretch`, so it grows slimmer as well.
+- A spin stretches the house about 5 % through `squashOrStretch`, so it grows slimmer as well. The turn trail does that, not the act (ADR 0033).
 - The somersault's shrink follows its turn, not the clock: upright the house is its own size, and from 45° on
   it is 16 % smaller. On the diagonal its corners reach farthest.
 - An act multiplies onto the size it finds, and adds to the turn, as it adds to the lean it finds.

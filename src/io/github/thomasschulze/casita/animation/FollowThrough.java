@@ -3,9 +3,9 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * What goes on a finished pose last, driven by how it moved: the roof's tip dips on a hard stop ({@link RoofDip}), the
- * body trails its fast motion ({@link BodyTrail}) and a solid house its turn ({@link TurnTrail}). Keeps state between frames: ask for frames in time order. The same
- * moment twice adds the same; after a gap of more than {@link CasitaAnimator#FRESH_START_AFTER_MS} it starts at rest.
- * Not thread safe.
+ * body trails its fast motion ({@link BodyTrail}) and a solid house its turn ({@link TurnTrail}). Keeps state between
+ * frames: ask for frames in time order. The same moment twice adds the same; after a gap of more than
+ * {@link CasitaAnimator#FRESH_START_AFTER_MS} it starts at rest. Not thread safe.
  */
 final class FollowThrough {
     private final RoofDip roofDip = new RoofDip();

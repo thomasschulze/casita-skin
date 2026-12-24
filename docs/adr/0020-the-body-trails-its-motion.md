@@ -19,6 +19,7 @@ tip has no sideways lag of its own; only its dip on a hard stop, `RoofDip`, goes
   not wobble toward the panel. That keeps to ADR 0004.
 - A body turning faster than 200° a second tumbles rather than leans: the trail fades and is gone at 300°, so the
   somersault does not curl up.
+- A turn about the upright axis is not felt here. The solid house trails that with a twist of its own (ADR 0033).
 - The springs are solved exactly (`Spring`), so the trail does not depend on the frame rate.
 - In the voice skin, with Gestures off nothing trails, and when they come back it starts at rest. The screensaver has
   no such switch and always trails.
