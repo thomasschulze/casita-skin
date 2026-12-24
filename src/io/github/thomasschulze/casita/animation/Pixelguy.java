@@ -9,17 +9,27 @@ package io.github.thomasschulze.casita.animation;
 public final class Pixelguy {
     /** What Pixelguy does: a gait or the wave, which repeat, or a move that runs once. */
     public enum Move {
-        WALK(true), RUN(true), JOG(true), STROLL(true), STAND(false), LOOK_UP(false), WAVE(true), SKID(false),
-        CROUCH(false), LAND(false), CARTWHEEL(false), FLICK_FLACK(false), SOMERSAULT(false), SNEAK(true), LEAP(false),
-        HANG(false), PULL_UP(false), CLIMB(true), SIT(true),
-        LOOK_RIGHT(false), LOOK_LEFT(false), ROPE(true), SLIDE(true), TOSSED(false),
-        PUSH(true), RIDE(false), FAKIE(false), POP(false), SKATE_TURN(false), HEELFLIP(false), MANUAL(true),
-        PARACHUTE(false), GATHER(true), SHOULDER(false), CARRY(true),
-        CONJURE(false), GIGGLE(true);
+        WALK(true, Face.NEUTRAL), RUN(true, Face.JOY), JOG(true, Face.SMILE), STROLL(true, Face.SMILE),
+        STAND(false, Face.SMILE), LOOK_UP(false, Face.SMILE), WAVE(true, Face.JOY), SKID(false, Face.EFFORT),
+        CROUCH(false, Face.FOCUS), LAND(false, Face.EFFORT), CARTWHEEL(false, Face.EFFORT), FLICK_FLACK(false, Face.EFFORT),
+        SOMERSAULT(false, Face.EFFORT), SNEAK(true, Face.MISCHIEF), LEAP(false, Face.EFFORT), HANG(false, Face.FRIGHT),
+        PULL_UP(false, Face.EFFORT), CLIMB(true, Face.EFFORT), SIT(true, Face.SMILE), LOOK_RIGHT(false, Face.SMILE),
+        LOOK_LEFT(false, Face.SMILE), ROPE(true, Face.JOY), SLIDE(true, Face.JOY), TOSSED(false, Face.FRIGHT),
+        PUSH(true, Face.SMILE), RIDE(false, Face.SMILE), FAKIE(false, Face.JOY), POP(false, Face.FOCUS),
+        SKATE_TURN(false, Face.EFFORT), HEELFLIP(false, Face.EFFORT), MANUAL(true, Face.FOCUS), PARACHUTE(false, Face.JOY),
+        GATHER(true, Face.EFFORT), SHOULDER(false, Face.EFFORT), CARRY(true, Face.SMILE), CONJURE(false, Face.FOCUS),
+        GIGGLE(true, Face.JOY);
 
         private final boolean loops;
+        private final Face face;
 
-        Move(boolean loops) { this.loops = loops; }
+        Move(boolean loops, Face face) {
+            this.loops = loops;
+            this.face = face;
+        }
+
+        /** The expression that goes with the move, unless an act has another for the moment. */
+        public Face face() { return face; }
 
         /**
          * Whether the move repeats, so its progress counts cycles from 0: steps for a gait, so the feet follow the

@@ -4,6 +4,7 @@ package io.github.thomasschulze.casita.animation;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.gait;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.stunt;
 
+import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import io.github.thomasschulze.casita.animation.PixelguyRoute.Flight;
 import io.github.thomasschulze.casita.animation.PixelguyRoute.Leg;
@@ -37,20 +38,21 @@ final class PixelguySkateAct implements Choreography {
         // he comes into view in the middle of his pushes, the last one done as he stands up on the board
         rolling(Move.PUSH, 0, 7 * PUSH_MS / 2, 1, 8),
         rolling(Move.RIDE, 7 * PUSH_MS / 2, TURN_AT_MS - 170, 0, 0),
-        rolling(Move.RIDE, TURN_AT_MS - 170, TURN_AT_MS, 1, 1),
+        rolling(Move.RIDE, TURN_AT_MS - 170, TURN_AT_MS, 1, 1).wearing(Face.FOCUS),
         TURN.part(Move.POP, 0, POP_MS, 0, 1),
         TURN.part(Move.SKATE_TURN, POP_MS, 280, 0, 1),
-        TURN.part(Move.FAKIE, 280, TURN_AIR_MS, 0, 0),
+        TURN.part(Move.FAKIE, 280, TURN_AIR_MS, 0, 0).wearing(Face.EFFORT),
         rolling(Move.FAKIE, TURNED_AT_MS, TURNED_AT_MS + 140, 1, 1),
         rolling(Move.FAKIE, TURNED_AT_MS + 140, PIVOT_AT_MS, 0, 0),
-        rolling(Move.SKATE_TURN, PIVOT_AT_MS, PIVOT_AT_MS + PIVOT_MS, 1, 0),
+        rolling(Move.SKATE_TURN, PIVOT_AT_MS, PIVOT_AT_MS + PIVOT_MS, 1, 0).wearing(Face.SMILE),
         rolling(Move.RIDE, PIVOT_AT_MS + PIVOT_MS, FLIP_AT_MS - 240, 0, 0),
-        rolling(Move.RIDE, FLIP_AT_MS - 240, FLIP_AT_MS, 1, 1),
+        rolling(Move.RIDE, FLIP_AT_MS - 240, FLIP_AT_MS, 1, 1).wearing(Face.FOCUS),
         FLIP.part(Move.POP, 0, POP_MS, 0, 1),
         FLIP.part(Move.HEELFLIP, POP_MS, 450, 0, 1),
-        FLIP.part(Move.RIDE, 450, FLIP_AIR_MS, 0, 0),
-        stunt(Move.RIDE, LANDING_MS, rolledTo(FLIPPED_AT_MS), MANUAL_FROM, false, 1, 1).halving(),
-        gait(Move.MANUAL, Math.round((AWAY - MANUAL_FROM) * MANUAL_MS_PER_HOUSE), MANUAL_FROM, AWAY, false, SWAY_MS));
+        FLIP.part(Move.RIDE, 450, FLIP_AIR_MS, 0, 0).wearing(Face.EFFORT),
+        stunt(Move.RIDE, LANDING_MS, rolledTo(FLIPPED_AT_MS), MANUAL_FROM, false, 1, 1).halving().wearing(Face.JOY),
+        gait(Move.MANUAL, Math.round((AWAY - MANUAL_FROM) * MANUAL_MS_PER_HOUSE), MANUAL_FROM, AWAY, false, SWAY_MS)
+                .wearing(Face.MISCHIEF).wearing(Face.JOY, 0, 900).wearing(Face.FOCUS, 900, 1900));
 
     /** When the house sees him: he comes into view on a landscape screen. */
     static final long NOTICES_AT_MS = 1700;

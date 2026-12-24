@@ -4,6 +4,7 @@ package io.github.thomasschulze.casita.animation;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.gait;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.still;
 
+import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 
 /**
@@ -20,6 +21,8 @@ final class PixelguyParachuteAct implements Choreography {
     /** How fast he sinks, in house widths a second, once the parachute has slowed him down, and when it has. */
     private static final float SINKS = 0.42f;
     private static final long SLOWED_AT_MS = 1500;
+    /** When he sees that it carries him and his fright becomes joy. */
+    private static final long CALMS_AT_MS = 2200;
     /** Where he turns from floating one way to the other, and how the parachute leans there, -1 (left) to 1 (right): back to the middle. */
     private static final float[] TURNS_AT_MS = {0, 800, 1900, 3200, 4000, LANDS_AT_MS};
     private static final float[] TURNS_AT = {-0.15f, -0.38f, -0.10f, -0.68f, -0.62f, LANDS_X}, LEANS = {0, 0.75f, -1, 1, -0.5f, 0};
@@ -29,13 +32,14 @@ final class PixelguyParachuteAct implements Choreography {
     private static final int GRIPS = 4;
 
     static final PixelguyRoute ROUTE = new PixelguyRoute(
-        PixelguyRoute.floating(Move.PARACHUTE, LANDS_AT_MS, PixelguyParachuteAct::sinking),
+        PixelguyRoute.floating(Move.PARACHUTE, LANDS_AT_MS, PixelguyParachuteAct::sinking)
+                .wearing(Face.FRIGHT, 0, CALMS_AT_MS).wearing(Face.FOCUS, LANDS_AT_MS - 500, LANDS_AT_MS),
         still(Move.LAND, 220, LANDS_X, false),
-        still(Move.CROUCH, 160, LANDS_X, false),
-        still(Move.STAND, 120, LANDS_X, false),
-        still(Move.LOOK_UP, 900, LANDS_X, false),
+        still(Move.CROUCH, 160, LANDS_X, false).wearing(Face.EFFORT),
+        still(Move.STAND, 120, LANDS_X, false).wearing(Face.JOY),
+        still(Move.LOOK_UP, 900, LANDS_X, false).wearing(Face.JOY, 0, 500).blinking(680),
         // turns to the parachute, kneels, gathers it and swings the pack onto his back
-        still(Move.STAND, 100, LANDS_X, true),
+        still(Move.STAND, 100, LANDS_X, true).wearing(Face.FOCUS),
         still(Move.CROUCH, 100, LANDS_X, true),
         gait(Move.GATHER, GRIPS * GRIP_MS, LANDS_X, LANDS_X, true, GRIP_MS),
         still(Move.SHOULDER, 400, LANDS_X, true),

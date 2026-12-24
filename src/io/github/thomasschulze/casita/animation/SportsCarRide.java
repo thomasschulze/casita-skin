@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
+import io.github.thomasschulze.casita.animation.Pixelguy.Face;
+import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
+
 /**
  * How the {@link SportsCar} moves in {@link PixelguyDriveInAct}: it races in from the left, brakes to a full stop with
- * its nose down and rocks back; Pixelguy looks at us, revs the engine twice, burns the tires on the spot and shoots off
+ * its nose down and rocks back; Pixelguy looks at us and winks, revs the engine twice, burns the tires on the spot and shoots off
  * to the right, its nose up. Lengths are in house widths from the house's resting middle.
  */
 final class SportsCarRide {
@@ -21,6 +24,8 @@ final class SportsCarRide {
     /** When he turns his head to us and back to the road, and how long he turns it. */
     static final long LOOKS_AT_US_MS = STOPS_AT_MS + 445, LOOKS_BACK_MS = LOOKS_AT_US_MS + 800;
     private static final long TURN_MS = 200;
+    /** When he winks at us, for how long, and when his laugh about it becomes a mischievous grin at the road. */
+    static final long WINKS_AT_MS = STOPS_AT_MS + 750, WINK_MS = 450, SCHEMES_AT_MS = STOPS_AT_MS + 1450;
     /** When he revs the engine, and for how long each time. */
     static final long[] REVS_AT_MS = {STOPS_AT_MS + 1600, STOPS_AT_MS + 2000};
     static final long REV_MS = 290;
@@ -56,6 +61,16 @@ final class SportsCarRide {
                 + Easing.smooth((ms - BURNOUT_AT_MS) / 60f) + Easing.smooth((ms - LAUNCH_AT_MS) / 100f);
         float turned = Easing.clamp01(Math.min(ms - LOOKS_AT_US_MS, LOOKS_BACK_MS + TURN_MS - ms) / (float) TURN_MS);
         boolean fast = (xAt(ms + 5) - xAt(ms - 5)) / 0.01f > BLURS_FROM;
-        return SportsCar.of(xAt(ms), ms, pitch, turned, revving > 0.3f || burning, fast || ms >= BURNOUT_AT_MS, fast, TireSmoke.of(STOP_X, ms - SMOKES_AT_MS));
+        return SportsCar.of(xAt(ms), ms, pitch, turned, revving > 0.3f || burning, fast || ms >= BURNOUT_AT_MS, fast, TireSmoke.of(STOP_X, ms - SMOKES_AT_MS))
+                .looking(faceAt(ms), Hair.STILL);
+    }
+
+    /** His expression at the wheel: glad of the speed, but while he brakes hard, and up to mischief until he shoots off. */
+    private static Face faceAt(long ms) {
+        if (ms < BRAKES_AT_MS || ms >= LAUNCH_AT_MS) return Face.JOY;
+        if (ms < STOPS_AT_MS) return Face.EFFORT;
+        if (ms < WINKS_AT_MS) return Face.SMILE;
+        if (ms < WINKS_AT_MS + WINK_MS) return Face.WINK;
+        return ms < SCHEMES_AT_MS ? Face.JOY : Face.MISCHIEF;
     }
 }
