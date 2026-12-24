@@ -108,8 +108,7 @@ final class PixelguyDropInAct implements Choreography {
         long hit = ms - ROPE_HITS_AT_MS;
         if (hit <= 0) return;
         float noticed = Easing.smooth(hit / 160f) * on;
-        Pixelguy guy = ROUTE.lastSeenAt(ms);
-        pose.look(Easing.mix(pose.lookX(), PixelguyWatch.aside(guy), noticed), Easing.mix(pose.lookY(), PixelguyWatch.down(guy), noticed));
+        PixelguyWatch.lookAt(pose, ROUTE.lastSeenAt(ms), noticed);
 
         float startled = PixelguyWatch.startled(hit);
         float puzzled = noticed * (1 - Easing.smooth((ms - SITS_AT_MS - 300) / 400f));
@@ -123,7 +122,7 @@ final class PixelguyDropInAct implements Choreography {
         // It bends toward him, but for the bump, which its hips give, until he is down again.
         float sinceBump = ms - BUMP_AT_MS;
         float bumping = Easing.smooth((ms - SLIDES_AT_MS) / 300f) * (1 - Easing.smooth((ms - LANDS_AT_MS + 200) / 400f));
-        float side = PixelguyWatch.aside(ROUTE.lastSeenAt(ms - PixelguyWatch.BODY_BEHIND_MS)) * noticed * (1 - bumping);
+        float side = PixelguyWatch.bodySide(ROUTE, ms) * noticed * (1 - bumping);
         PixelguyWatch.leanToward(pose, side);
         pose.counterBend(pose.counterBend() + Easing.keyed(SWINGS_AT_MS, COUNTER_BENDS, sinceBump));
         pose.tilt(pose.tilt() + Easing.keyed(SWINGS_AT_MS, TILTS, sinceBump));

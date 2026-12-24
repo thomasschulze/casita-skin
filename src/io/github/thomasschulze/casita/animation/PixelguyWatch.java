@@ -10,14 +10,14 @@ final class PixelguyWatch {
     /** How far his head lies below the house's eyes while he stands, in house widths. */
     private static final float HEAD_BELOW_EYES = 0.16f;
 
-    /** How far it bends and leans toward him at most as he climbs it or runs off, in degrees. */
+    /** How far it bends and leans toward him at most as he climbs it, runs past or jogs off, in degrees. */
     private static final float BEND = 6, LEAN = 1.5f;
     /** How the house gives under him as he sits down: milliseconds after it, and the squash. It holds the deepest one. */
     private static final float[] GIVES_AT_MS = {0, 70, 110, 330, 600}, GIVES = {0, -0.09f, -0.09f, 0.025f, 0};
 
     private PixelguyWatch() {}
 
-    /** How startled it is {@code afterMs} after he, or his rope, has touched it: popping a little past 1, then calming down. */
+    /** How startled it is {@code afterMs} after he, or his rope, has touched it or it has seen him: popping a little past 1, then calming down. */
     static float startled(long afterMs) {
         return Easing.backOut(afterMs / 250f) * (1 - Easing.smooth((afterMs - 700) / 600f));
     }
@@ -31,7 +31,15 @@ final class PixelguyWatch {
         pose.tilt(pose.tilt() + LEAN * side);
     }
 
-    /** How far aside the eyes look to see {@code guy}, -1 (left) to 1 (right); also how far the body turns to him. */
+    /** Turns the eyes of {@code pose} to {@code guy} by {@code amount}, 0 to 1. */
+    static void lookAt(Pose.Builder pose, Pixelguy guy, float amount) {
+        pose.look(Easing.mix(pose.lookX(), aside(guy), amount), Easing.mix(pose.lookY(), down(guy), amount));
+    }
+
+    /** How far the body turns to him on {@code route} {@code ms} into the act, -1 (left) to 1 (right): as far as the eyes, a moment behind them. */
+    static float bodySide(PixelguyRoute route, long ms) { return aside(route.lastSeenAt(ms - BODY_BEHIND_MS)); }
+
+    /** How far aside the eyes look to see {@code guy}, -1 (left) to 1 (right). */
     static float aside(Pixelguy guy) { return clampUnit(guy.x() / LOOK_REACH); }
 
     /** How far down they look, -1 (up) to 1. */

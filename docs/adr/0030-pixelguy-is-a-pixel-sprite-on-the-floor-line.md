@@ -1,7 +1,8 @@
 # Pixelguy is a pixel sprite on the floor line
 
 The Pixelguy act has a boy run, tumble and wave in front of the house, in Pixelguy climbs he climbs its roof and
-sits on the tip, and in Pixelguy drops in he comes down a rope onto the tip, slides down the roof and is bumped off. Pixelguy is an original character of about eight: straight black hair, tousled over the forehead and
+sits on the tip, in Pixelguy drops in he comes down a rope onto the tip, slides down the roof and is bumped off, and in
+Pixelguy runs through he runs past it from the left to the right. Pixelguy is an original character of about eight: straight black hair, tousled over the forehead and
 the top of the ear, a baggy white hoodie with a cuffed hood, baggy black jeans and black sneakers on black soles. He
 is drawn with realistic proportions, in the look of the early VGA adventure games, so he is pixel art, drawn with the
 scene:
@@ -64,8 +65,8 @@ scene:
 
 - `Pixelguy` holds where his hip is and how high he is in house widths, which way he faces, his move, how far into it he
   is and how firmly he holds on to the house. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but his
-  three. Each of them has a `PixelguyRoute`, and he jogs at one pace in all of them. `Choreography.ropeAt` gives the
-  rope, `Rope.NONE` in every act but one.
+  four. Each of them has a `PixelguyRoute`, and he runs at one pace in all of them, 1.23 house widths a second, and jogs
+  at one, 0.67. `Choreography.ropeAt` gives the rope, `Rope.NONE` in every act but one.
 - `PixelguyFrames` holds the generated frames; `PixelguySprite` reads them once, picks a move's frame and paints it;
   `PixelguyRenderer` places it on the floor line or the roof. `PixelRuns` fills the cells in runs, as it does the
   disguise's.
@@ -78,14 +79,16 @@ scene:
 - `PixelguyTest` holds the boxes, the floor row, the palette's size, the few lone cells, the floor line, the size, the
   whole cells, the mirror image, the lift, the frames by move, the wave's hand at the eye with sky between, the face
   kept clear while he stands beside the house, the seated frames' two eyes, even sides and turned head, the ends of
-  his way off every usual screen, the night and the scene's order.
+  his way off every usual screen, the night and the scene's order. Running through, he is over the mouth for less than
+  0.45 seconds and never over an eye, though the eyes are 15 % bigger just then: starting, the house stretches 6 %,
+  which lifts them two cells clear of his head.
 - `PixelguyClimbTest` holds the roof's line to the drawn outline, his place on it as the house bends, squashes and dips,
   the whole cells there, his seat on the tip, the face kept clear all through the act and the room above the roof on
   every usual screen.
 - `PixelguyDropInTest` holds the rope to the top edge, his grid and fewer rectangles than he takes, his hands to the
   rope, him to the roof as he slides, the house's side to his back at the bump in eight shows, the face kept clear and
   all of him on every usual screen from the tip to his landing.
-- The user has tested the Pixelguy act on a device, not yet Pixelguy climbs nor Pixelguy drops in.
+- The user has tested the Pixelguy act on a device, not yet Pixelguy climbs, Pixelguy drops in nor Pixelguy runs through.
 
 ## Considered options
 

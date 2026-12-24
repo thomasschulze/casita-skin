@@ -146,22 +146,31 @@ public final class PixelguyClimbTest {
     /** All through the act he covers neither eye, wide and looking his way, nor the mouth. */
     static void heKeepsTheFaceClear(List<ShowFrame> frames) {
         for (ShowFrame frame : frames) {
-            if (!frame.pixelguy().showing()) continue;
-            Pose pose = frame.pose();
-            BodyFrame house = new BodyFrame(pose, FIT.centerX(), FIT.centerY(), FIT.houseWidth());
-            PixelguyTest.Cells cells = draw(frame.pixelguy(), pose, FIT);
-            for (int side = -1; side <= 1; side++) {
-                float x = side == 0 ? 0 : side * CasitaGeometry.EYE_X + CasitaGeometry.LOOK_X * pose.lookX();
-                float y = side == 0 ? CasitaGeometry.MOUTH_Y : CasitaGeometry.EYE_Y + CasitaGeometry.LOOK_Y * pose.lookY();
-                float reach = side == 0 ? 0.16f : CasitaGeometry.EYE_RADIUS * pose.eyeSize();
-                float atX = FIT.centerX() + house.sceneX(x, CasitaGeometry.FLOOR_Y - y) * FIT.houseWidth();
-                float atY = FIT.centerY() + house.sceneY(x, CasitaGeometry.FLOOR_Y - y) * FIT.houseWidth();
-                for (float[] rect : cells.rects) {
-                    double away = Math.hypot(Math.max(0, Math.max(rect[0] - atX, atX - rect[2])), Math.max(0, Math.max(rect[1] - atY, atY - rect[3])));
-                    assert away > reach * FIT.houseWidth() : (side == 0 ? "the mouth" : "an eye") + " is covered at " + frame.seconds() + ": " + frame.pixelguy();
-                }
-            }
+            assert !coversAnEye(frame) : "an eye is covered at " + frame.seconds() + ": " + frame.pixelguy();
+            assert !coversTheMouth(frame) : "the mouth is covered at " + frame.seconds() + ": " + frame.pixelguy();
         }
+    }
+
+    static boolean coversAnEye(ShowFrame frame) {
+        Pose pose = frame.pose();
+        float x = CasitaGeometry.LOOK_X * pose.lookX(), y = CasitaGeometry.EYE_Y + CasitaGeometry.LOOK_Y * pose.lookY();
+        float reach = CasitaGeometry.EYE_RADIUS * pose.eyeSize();
+        return covers(frame, x - CasitaGeometry.EYE_X, y, reach) || covers(frame, x + CasitaGeometry.EYE_X, y, reach);
+    }
+
+    static boolean coversTheMouth(ShowFrame frame) { return covers(frame, 0, CasitaGeometry.MOUTH_Y, 0.16f); }
+
+    /** Whether he is drawn over the disc of {@code reach} around {@code x}, {@code y} on the house's front, in house widths. */
+    private static boolean covers(ShowFrame frame, float x, float y, float reach) {
+        if (!frame.pixelguy().showing()) return false;
+        BodyFrame house = new BodyFrame(frame.pose(), FIT.centerX(), FIT.centerY(), FIT.houseWidth());
+        float atX = FIT.centerX() + house.sceneX(x, CasitaGeometry.FLOOR_Y - y) * FIT.houseWidth();
+        float atY = FIT.centerY() + house.sceneY(x, CasitaGeometry.FLOOR_Y - y) * FIT.houseWidth();
+        for (float[] rect : draw(frame.pixelguy(), frame.pose(), FIT).rects) {
+            double away = Math.hypot(Math.max(0, Math.max(rect[0] - atX, atX - rect[2])), Math.max(0, Math.max(rect[1] - atY, atY - rect[3])));
+            if (away <= reach * FIT.houseWidth()) return true;
+        }
+        return false;
     }
 
     /** From his grab to his drop all of him is on the screen, landscape and portrait, swayed either way. */
