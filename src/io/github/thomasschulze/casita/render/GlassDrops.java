@@ -17,6 +17,8 @@ final class GlassDrops {
     private static final int CORNERS = 14, TRAIL_POINTS = 6;
     /** How many places across the glass the runners have, more than ever run at once. */
     private static final int LANES = 11;
+    /** In how many steps a drop comes and dries, so that it asks for few blends ({@link KeptBlends}); its gleam goes smoothly. */
+    private static final int FADES = 16;
     /** Below this size, as a share of the shorter side, a drop is a plain ball; a clinging one gleams more and more between the others. */
     private static final float SMALL = 0.0062f, GLEAMS = 0.007f, GLEAMS_FULLY = 0.0085f;
     /** How long a trail takes to dry, in seconds. */
@@ -138,8 +140,9 @@ final class GlassDrops {
     private void drop(float x, float y, float r, float stretch, float[] shape, float shown, boolean runs) {
         if (shown <= 0.01f || y - 2 * r > height) return;
         if (runs) painter.fillGlow(x, y + 0.25f * r, 1.5f * r * stretch, look.dark(0.26f * shown));
+        float step = (float) Math.ceil(shown * FADES) / FADES;
         if (r < SMALL * side) {
-            painter.fillBall(x, y, r, 0, 0.8f, look.light(0.68f * shown), look.dark(0.3f * shown));
+            painter.fillBall(x, y, r, 0, 0.8f, look.light(0.68f * step), look.dark(0.3f * step));
             return;
         }
         float wide = r / (float) Math.sqrt(stretch), high = r * stretch;
@@ -147,7 +150,7 @@ final class GlassDrops {
             points[2 * k] = x + wide * shape[2 * k];
             points[2 * k + 1] = y + high * shape[2 * k + 1];
         }
-        for (int k = 0; k < body.length; k++) faded[k] = Colors.fade(body[k], shown);
+        for (int k = 0; k < body.length; k++) faded[k] = Colors.fade(body[k], step);
         painter.fillRoundedPolygonGradient(points, ROUND, x, y - 1.05f * high, x, y + 1.05f * high, faded, SHARES);
         float gleam = runs ? 1 : Easing.smooth((r / side - GLEAMS) / (GLEAMS_FULLY - GLEAMS));
         // All gleams take one color, so a weak one is smaller, not paler.

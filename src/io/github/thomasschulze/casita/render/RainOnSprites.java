@@ -65,7 +65,7 @@ final class RainOnSprites {
         paint(painter, look);
     }
 
-    /** Draws the drops that slip down {@code rope} beside the house {@code fit} places, gather at its knot and fall. */
+    /** Draws the drops that slip down {@code rope} over the house {@code fit} places, gather at its knot and fall. */
     void drawOnRope(Painter painter, Rope rope, FigureFit fit, float seconds, Wetness wet, WaterLook look) {
         drops.start();
         float cell = PixelguyGrid.cell(fit), floor = PixelguyGrid.floor(fit);

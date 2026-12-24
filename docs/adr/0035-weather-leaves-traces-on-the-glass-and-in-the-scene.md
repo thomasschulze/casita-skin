@@ -15,16 +15,16 @@ everything. `AllTraces` holds one for each kind of weather that leaves any, and 
   neither a new act nor a new frame, face or shape of hair needs a line about rain.
 - **How wet it is belongs to the show.** `WetnessFollower` steps the `Wetness` of a frame (ADR 0001): water comes within
   8 seconds of rain and dries within 12, and a show that starts in the rain is wet through at once. Each rainy weather
-  has a share in it and what is seen is mixed by the shares, so no change of weather jumps. What lands stops with the
-  rain; what clings and runs outlasts it.
-- **Two clocks run the water.** The glass's runs 1.4 times as fast in a storm and 1.5 times when pouring. The house's
-  runs at 0.7 (sleet) to 1.6 times (pouring) its usual speed and up to 7 times faster yet while the house hops, shakes or
+  has a share in it and what is seen is mixed by the shares, so no change of weather jumps. What lands in the scene
+  stops with the rain; what clings and runs, and the drops on the glass, thin out as it dries.
+- **Two clocks run the water** on the glass and on the house; that on a pixel sprite keeps to the show's. The glass's runs 1.4 times as fast in a storm and 1.5 times when pouring. The house's
+  runs at 0.7 (sleet) to 1.6 times (pouring) its usual speed and up to 7 times as fast again while the house hops, shakes or
   turns, which so shakes the water off. Neither ever runs back.
-- **The face stays free.** No drop clings to the glass or runs down it before Casita's face; the runs on the wall pass
+- **The face stays free.** No drop clings to the glass or runs down it where Casita's face rests; the runs on the wall pass
   beside the eyes, and beside the disguise. No drop hangs or falls before Pixelguy's face.
 - **Water on the wall is pale and soft.** A run is a small bead with a shaded underside and a gleam, and over it a wet
-  track in the sky's light at an eleventh to a third of its strength, which fades upward.
-- **Water on a pixel sprite is pixels,** 1 or 2 cells large and on the sprite's grid, and so is water on pixel Casita, in
+  track in the sky's light at 11 to 30 % of its strength, which fades upward.
+- **Water on a pixel sprite is pixels,** 1 or 2 cells wide and up to 3 high, on the sprite's grid, a drop still falling a streak of them, and so is water on pixel Casita, in
   its cells.
 - **All traces share the frame budget** of ADR 0012. `Painter.fillShapes` fills all drops of one color in one call, which
   takes the water on the house to 5 fills and that on a sprite to 1. In return fewer drops fall through the air.
@@ -32,14 +32,15 @@ everything. `AllTraces` holds one for each kind of weather that leaves any, and 
 ## Consequences
 
 - `RainTracesTest` holds the runs to the house in every act, turned and twisted too, and off the face, the glass and
-  Pixelguy clear of theirs, him dry under his open parachute, and that nothing lands after the rain. `WetnessTest`
+  Pixelguy clear of theirs, him dry under his open parachute, and that nothing lands on the house after the rain. `WetnessTest`
   holds that no change of weather jumps and no clock runs back, `HouseSurfaceTest` and `SpriteSurfaceTest` that the
   surfaces lie where the drawing ends. `SkyBudgetTest` looks at each rain giving way to each weather, as the water of
   the first is still there.
 - A weather to come adds a value of its own beside `Wetness`, with its follower, an implementation of `WeatherTraces`
   and a line in `AllTraces`.
 - In dry weather nothing is asked of the surfaces, and every picture is as it is without traces. The voice skin has no weather.
-- A wet frame makes one new object, the surface's `BodyFrame`; the traces themselves make none.
+- Drawing a wet frame makes two small objects, the surface's `BodyFrame` and the `FigureFit` of the house at rest, and any
+  frame up to three `Wetness` values, as the clocks run on in dry weather; the traces themselves make none.
 - One path over the whole house is one call, but not a free one. The preview fills 60 drops as one path in twice the
   time of 60 circles, and Android 7 may rasterize each changing path into a texture as large as its box.
 - The user has not tested it on a device.

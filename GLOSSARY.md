@@ -52,7 +52,7 @@ The screen's own surface, before everything that is drawn. Drops on it lie befor
 _Avoid_: Lens, window, pane
 
 **Clinging drop**:
-A drop on the **glass** that stays where it landed until it dries or a runner takes it.
+A drop on the **glass** that stays where it landed until it dries or, on the way of a **runner**, is joined by it.
 _Avoid_: Bead for one on the glass
 
 **Runner**:
@@ -60,7 +60,7 @@ A drop that runs down the **glass** by stops and starts, with a wet **trail** be
 _Avoid_: Streak, tear
 
 **Splash**:
-A drop bursting where it lands on a thing in the scene, for a third of a second.
+A drop bursting where it lands on a thing in the scene, for up to 0.3 seconds.
 _Avoid_: Impact
 
 **Bead**:

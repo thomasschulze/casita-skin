@@ -130,14 +130,14 @@ every phase. Through twilight the weather's colors turn gradually from the day's
 night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens; far hail and
 sleet fade into the night, to a quarter of their day strength.
 
-Rain also reaches the glass of the screen and everything in the scene. On the glass 10 (sleet and storm) to 18 small
+Rain also reaches the glass of the screen, Casita and Pixelguy with what he brings. On the glass 10 (sleet and storm) to 18 small
 drops cling for 15 to 31 seconds, in heavy rain as briefly as 10, and dry, and 1 (sleet), 3 (`rainy`, storm) or 5 larger ones (`pouring`) run down it: each
-waits, lets go and is caught again, joins the drops on its way and leaves a wet trail that dries within 2.4 seconds. In the
+waits, lets go and is caught again, joins small drops that lie on its way and leaves a wet trail that dries within 2.4 seconds. In the
 scene drops burst on Casita's roof, beads run down its slopes, a drop falls from each eave every 1.4 (`pouring`) to 3.3 seconds (sleet) and
-thin, pale trickles run down the front, 1 in sleet up to 4 when `pouring`. When Casita hops, shakes or spins, the water runs off up to
-seven times as fast. Drops burst and drip as pixels on Pixelguy, his rope, his parachute and his sports car, whose roof and
-bonnet they run down, and on pixel Casita too. Under his open parachute Pixelguy stays dry. No drop lies or runs before
-Casita's face or Pixelguy's. The water comes within 8 seconds of rain and dries within 12 after it; when the screensaver starts
+thin, pale trickles run down the front, 1 in sleet up to 4 when `pouring` or in a storm. When Casita hops, shakes or spins, the water runs off up to
+seven times as fast. Drops burst and drip as pixels on Pixelguy, his parachute and his sports car, whose roof and
+bonnet they run down, and on pixel Casita too, and slip down his rope. Under his open parachute Pixelguy stays dry. No drop lies or runs
+on the glass where Casita's face rests, and none runs over its face or drips over Pixelguy's. The water comes within 8 seconds of rain and dries within 12 after it; when the screensaver starts
 in the rain, all is wet at once (ADR 0035).
 
 Casita shows its mood only now and then, in one of two acts that come up at random like the others, but only in fitting

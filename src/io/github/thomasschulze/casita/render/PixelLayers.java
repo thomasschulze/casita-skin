@@ -23,11 +23,14 @@ final class PixelLayers {
     private final int[] palette;
     /** Each frame's rectangles, one after the other. */
     private final float[][] frames;
+    /** The cells of each frame that was asked for. */
+    private final int[][] found;
 
     /** Frames in the colors of {@code palette}, from index 1, their {@code rectangles} as the tool writes them. */
     PixelLayers(int[] palette, String[] rectangles) {
         this.palette = palette;
         frames = new float[rectangles.length][];
+        found = new int[rectangles.length][];
         for (int i = 0; i < frames.length; i++) frames[i] = read(rectangles[i]);
     }
 
@@ -56,8 +59,13 @@ final class PixelLayers {
     /** How many rectangles {@code frame} takes. */
     int count(int frame) { return frames[frame].length / SIZE; }
 
-    /** The cells {@code frame} covers from the canvas's corner on, {@code columns} by {@code rows} of them row after row, 0 where it has none. */
+    /** The cells {@code frame} covers from the canvas's corner on, {@code columns} by {@code rows} of them row after row, 0 where it has none. Found once for each frame, so ask for the same number of cells each time. */
     int[] cells(int frame, int columns, int rows) {
+        if (found[frame] == null) found[frame] = findCells(frame, columns, rows);
+        return found[frame];
+    }
+
+    private int[] findCells(int frame, int columns, int rows) {
         int[] cells = new int[columns * rows];
         float[] of = frames[frame];
         for (int i = 0; i < of.length; i += SIZE) {

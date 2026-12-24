@@ -17,7 +17,7 @@ interface WeatherTraces {
     /** Draws what is on the house, whose {@code house} surface is as it was just drawn. */
     void onHouse(Painter painter, ShowFrame frame, HouseSurface house);
 
-    /** Draws what is on the rope that hangs beside the house {@code fit} places. */
+    /** Draws what is on the rope that hangs over the house {@code fit} places. */
     void onRope(Painter painter, ShowFrame frame, FigureFit fit);
 
     /** Draws what is on a sprite that shows, one of {@link SpriteSurface.Kind}. */
