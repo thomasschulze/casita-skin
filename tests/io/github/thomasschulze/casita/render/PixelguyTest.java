@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -23,6 +24,8 @@ public final class PixelguyTest {
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
     private static final FigureFit FIT = FigureFit.within(0, 0, 1280, 800, FigureFit.FULL_SCREEN_PADDING);
     private static final PropLight DAY = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
+    /** No light, so that each cell shows its own color. */
+    static final PropLight PLAIN = PropLight.of(CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), HouseLight.TOP_RIGHT);
     static final PropLight NIGHT = PropLight.of(STYLE, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
     /** Where Pixelguy stands in his act while he looks up and waves, in house widths from the house's middle. */
     private static final float BESIDE = waveSpot();
@@ -44,6 +47,15 @@ public final class PixelguyTest {
             rects.add(new float[] {left, top, right, bottom, argb});
             super.fillRoundRect(left, top, right, bottom, radius, argb);
         }
+        /** The blends among {@link #rects}, whose own color is the one at their middle. */
+        final Map<float[], Blend> blends = new IdentityHashMap<>();
+        @Override public void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+            Blend blend = new Blend(fromX, fromY, toX, toY, argbs, shares);
+            float[] rect = {points[0], points[1], points[4], points[5], blend.at((points[0] + points[4]) / 2, (points[1] + points[5]) / 2)};
+            rects.add(rect);
+            blends.put(rect, blend);
+            super.fillRoundedPolygonGradient(points, cornerCuts, fromX, fromY, toX, toY, argbs, shares);
+        }
         float left() { return extreme(0, false); }
         float top() { return extreme(1, false); }
         float right() { return extreme(2, true); }
@@ -60,11 +72,35 @@ public final class PixelguyTest {
             for (float[] rect : rects) {
                 for (int column = (int) Math.ceil(rect[0] / cell - 0.5f); (column + 0.5f) * cell < rect[2]; column++) {
                     for (int row = (int) Math.ceil((floor - rect[3]) / cell - 0.5f); floor - (row + 0.5f) * cell > rect[1]; row++) {
-                        grid.put(key(column, row), (int) rect[4]);
+                        grid.put(key(column, row), blends.containsKey(rect) ? blends.get(rect).at((column + 0.5f) * cell, floor - (row + 0.5f) * cell) : (int) rect[4]);
                     }
                 }
             }
             return grid;
+        }
+    }
+
+    /** The colors a blend shows along its line. */
+    static final class Blend {
+        private final float fromX, fromY, toX, toY;
+        final int[] argbs;
+        final float[] shares;
+
+        Blend(float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+            this.fromX = fromX;
+            this.fromY = fromY;
+            this.toX = toX;
+            this.toY = toY;
+            this.argbs = argbs.clone();
+            this.shares = shares.clone();
+        }
+
+        int at(float x, float y) {
+            float dx = toX - fromX, dy = toY - fromY;
+            float share = Math.max(0, Math.min(1, ((x - fromX) * dx + (y - fromY) * dy) / (dx * dx + dy * dy)));
+            int i = 1;
+            while (shares[i] < share) i++;
+            return Colors.mix(argbs[i - 1], argbs[i], (share - shares[i - 1]) / (shares[i] - shares[i - 1]));
         }
     }
 
@@ -245,7 +281,7 @@ public final class PixelguyTest {
         float cell = cell(FIT), floor = floor(FIT);
         for (Move move : new Move[] {Move.STAND, Move.WAVE, Move.RUN, Move.SOMERSAULT}) {
             Pixelguy right = Pixelguy.of(BESIDE, 0, false, move, 0.5f), left = Pixelguy.of(BESIDE, 0, true, move, 0.5f);
-            Map<Long, Integer> rightCells = draw(right).grid(cell, floor), leftCells = draw(left).grid(cell, floor);
+            Map<Long, Integer> rightCells = draw(right, FIT, PLAIN).grid(cell, floor), leftCells = draw(left, FIT, PLAIN).grid(cell, floor);
             int hip = Math.round((FIT.centerX() + BESIDE * FIT.houseWidth()) / cell - 0.5f);
             assert rightCells.size() == leftCells.size() && rightCells.size() > 1000 : move + " draws as many cells: " + rightCells.size() + ", " + leftCells.size();
             for (Map.Entry<Long, Integer> entry : rightCells.entrySet()) {

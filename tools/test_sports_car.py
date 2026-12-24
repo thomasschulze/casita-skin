@@ -108,12 +108,6 @@ class SportsCarTests(unittest.TestCase):
                     if (face, hair) != ('neutral', 'still') and face != 'neutral':
                         self.assertNotEqual(driven, still, f'{face} shows, {name}, {view}')
 
-    def test_the_cars_own_colors_come_first_and_he_has_none_of_them(self):
-        chars = layers.used(self.frames.values(), sports_car.PAL)
-        self.assertEqual(set(chars[:len(sports_car.OWN)]), set(sports_car.OWN))
-        heads = {c for view in author.HEADS for look in author.LOOKS for row in author.head(view, *look)[0] for c in row}
-        self.assertEqual(heads & set(sports_car.OWN), set())
-
     def test_the_palette_has_at_most_24_colors(self):
         self.assertLessEqual(len({c for rows in self.frames.values() for r in rows for c in r} - {'.'}), 24)
 

@@ -66,21 +66,23 @@ public final class ShowScene {
         casita.draw(painter, frame.pose(), style, fit, light);
         boolean traced = traces.prepare(frame, colors);
         if (traced) traces.onHouse(painter, frame, casita.surface(frame.pose(), fit));
+        // As the light falls on the house at rest, so the bands of light on a sprite's cells hold still while it sways.
+        PropLight still = PropLight.of(style, SkyLight.at(colors.sun(), layout, layout.houseAt(0), sky, look.skyLight, flash));
         if (frame.rope().showing()) {
-            rope.draw(painter, frame.rope(), fit, PropLight.of(style, light));
+            rope.draw(painter, frame.rope(), fit, still);
             if (traced) traces.onRope(painter, frame, fit);
         }
         if (frame.parachute().showing()) {
-            parachute.draw(painter, frame.parachute(), fit, PropLight.of(style, light));
+            parachute.draw(painter, frame.parachute(), fit, still);
             if (traced) traces.onSprite(painter, frame, parachute.surface());
         }
         if (frame.spell().showing()) spell.draw(painter, frame.spell(), fit);
         if (frame.pixelguy().showing()) {
-            pixelguy.draw(painter, frame.pixelguy(), frame.pose(), fit, PropLight.of(style, light));
+            pixelguy.draw(painter, frame.pixelguy(), frame.pose(), fit, still);
             if (traced) traces.onSprite(painter, frame, pixelguy.surface());
         }
         if (frame.sportsCar().showing()) {
-            sportsCar.draw(painter, frame.sportsCar(), fit, PropLight.of(style, light));
+            sportsCar.draw(painter, frame.sportsCar(), fit, still);
             if (traced) traces.onSprite(painter, frame, sportsCar.surface());
         }
         weather.drawAround(painter, screen, frame, colors, Layer.IN_FRONT);

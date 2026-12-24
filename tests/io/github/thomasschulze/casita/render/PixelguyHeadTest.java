@@ -123,7 +123,7 @@ public final class PixelguyHeadTest {
 
     private static Map<Long, Integer> grid(PixelguySprite sprite, int frame, Hair hair, boolean facingLeft) {
         PixelguyTest.Cells cells = new PixelguyTest.Cells();
-        sprite.paint(cells, frame, Face.SMILE, hair, facingLeft, 0, 0, 1, DAY);
+        sprite.paint(cells, frame, Face.SMILE, hair, facingLeft, 0, 0, 1, PixelguyTest.PLAIN);
         return cells.grid(1, PixelguyFigure.HEIGHT);
     }
 

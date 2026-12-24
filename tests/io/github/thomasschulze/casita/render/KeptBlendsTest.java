@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.Weather;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
 public final class KeptBlendsTest {
     /** A painter that makes its blends as plain records of what it was asked for. */
@@ -41,6 +49,7 @@ public final class KeptBlendsTest {
         anOutlineOfSeveralColorsKeepsItsBlend();
         aBendingHouseKeepsItsBlends();
         onlyTheBlendsDrawnLatelyAreKept();
+        aFrameOfPixelguysParachuteAtSunsetKeepsItsBlends();
         System.out.println("KeptBlendsTest passed");
     }
 
@@ -193,5 +202,33 @@ public final class KeptBlendsTest {
             assert blends.glow(0xFFFFFFFF) == moon : "drawn every frame, it stays";
         }
         assert blends.glow(0xFF000000) != old : "not drawn for long, it went";
+    }
+
+    /**
+     * Pixelguy on his parachute before a low sun draws the most blends, the steps of its light's bands among them. All of a
+     * frame's are kept, so the next one does not make them anew.
+     */
+    static void aFrameOfPixelguysParachuteAtSunsetKeepsItsBlends() {
+        final KeptBlends<Made.Blend> blends = kept(new Made());
+        final Set<Made.Blend> drawn = new HashSet<>();
+        Painter painter = new CasitaRendererTest.Recorder() {
+            @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int from, float toX, float toY, int to) { drawn.add(blends.outline(from, to)); }
+            @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) { drawn.add(blends.outline(argbs, shares)); }
+            @Override public void fillVerticalGradient(float l, float t, float r, float b, int[] argbs, float[] shares) { drawn.add(blends.down(argbs, shares)); }
+            @Override public void fillGlow(float cx, float cy, float r, int argb) { drawn.add(blends.glow(argb)); }
+            @Override public void fillBall(float cx, float cy, float r, float lightX, float lightY, int lit, int shade) { drawn.add(blends.ball(lightX, lightY, lit, shade)); }
+        };
+        ActStage stage = new ActStage(Act.PIXELGUY_PARACHUTE, new Random(5), 40);
+        stage.animator().setSun(SunPosition.setting(0));
+        stage.animator().setWeather(Weather.PARTLY_CLOUDY);
+        ShowScene scene = new ShowScene();
+        CasitaStyle style = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
+        int most = 0;
+        for (ShowFrame frame : stage.actFrames()) {
+            drawn.clear();
+            scene.draw(painter, frame, style, 1280, 800);
+            most = Math.max(most, drawn.size());
+        }
+        assert most > 80 && most <= KeptBlends.KEPT - 10 : most + " different blends in a frame";
     }
 }
