@@ -13,6 +13,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.ShowProgram;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 import io.github.thomasschulze.casita.render.CasitaRenderer;
 import io.github.thomasschulze.casita.render.CasitaStyle;
@@ -42,10 +43,11 @@ import javax.imageio.ImageIO;
 /**
  * Renders the skin off the kiosk: a contact sheet of every phase, a sheet of its light by the hour, an animation's frames, the skin picker thumbnail
  * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of every
- * weather at sunset, at dusk and on a portrait screen, a sheet of the sun and the moon moving, a sheet of the moon's phases, a sheet of the sky through the sun's states from night to noon and back, the frames of a
+ * weather at sunset, at dusk and on a portrait screen, a sheet of the sun and the moon moving, a sheet of the moon's phases, a sheet of the seasons, a sheet of the sky through the sun's states from night to noon and back, the frames of a
  * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Act},
- * alone, and for the README four acts, each in its own weather and light, in a folder each. Not part of the plugin
- * package.
+ * alone, and for the README four acts, each in its own weather and light, in a folder each. Only the sheet of the seasons
+ * has a date, each column its own; the others are in no season, so they are the same whenever they are drawn. Not part of
+ * the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}, or for the frames of a single act alone, by day at 1280 by
  * 800, {@code RenderPreview --act <name> <frames dir>}
@@ -96,6 +98,7 @@ public final class RenderPreview {
         writeSkySheet(new File(previews, "screensaver-sky.png"));
         writeMoonSheet(new File(previews, "screensaver-moon.png"));
         writeSunSheet(new File(previews, "screensaver-sun.png"));
+        writeSeasonsSheet(new File(previews, "screensaver-seasons.png"));
         new File(previews, "sun-day-frames").mkdirs();
         writeSunDayFrames(new File(previews, "sun-day-frames"));
         ImageIO.write(screensaverStill(), "png", new File(previews, "screensaver.png"));
@@ -357,6 +360,32 @@ public final class RenderPreview {
                 g.drawImage(show(rows[row][0], rows[row][1], frame), column * 240, y, null);
             }
             y += rows[row][1];
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", file);
+    }
+
+    /** The days the seasons' sheet shows, from 0 for 1 January: the four seasons in full, each followed by the middle of the passing to the next. */
+    private static final int[] SEASON_DAYS = {114, 151, 199, 263, 299, 334, 19, 73};
+
+    /**
+     * The year, the house in a pause, a column for each of {@link #SEASON_DAYS}: 25 April, 1 June, 19 July, 21 September,
+     * 27 October, 1 December, 20 January and 15 March, in the north. Rows: a calm, clear day as the lone leaf goes by, a
+     * windy day, a windy sunset (1 degree) and a clear night at 240 by 150, then the windy day at 150 by 240, in the left
+     * part of its 240 px column.
+     */
+    private static void writeSeasonsSheet(File file) throws IOException {
+        Weather[] weathers = {Weather.SUNNY, Weather.WINDY, Weather.WINDY, Weather.CLEAR_NIGHT, Weather.WINDY};
+        SunPosition[] suns = {SunPosition.TYPICAL_DAY, SunPosition.TYPICAL_DAY, SunPosition.setting(1), SunPosition.TYPICAL_NIGHT, SunPosition.TYPICAL_DAY};
+        BufferedImage sheet = new BufferedImage(240 * SEASON_DAYS.length, 4 * 150 + 240, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = sheet.createGraphics();
+        for (int row = 0; row < weathers.length; row++) {
+            boolean portrait = row == weathers.length - 1;
+            for (int column = 0; column < SEASON_DAYS.length; column++) {
+                // 5 seconds into the lone leaf's way.
+                ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(125).weather(weathers[row]).sun(suns[row]).timeOfYear(TimeOfYear.at(SEASON_DAYS[column])).build();
+                g.drawImage(portrait ? show(150, 240, frame) : show(240, 150, frame), column * 240, row * 150, null);
+            }
         }
         g.dispose();
         ImageIO.write(sheet, "png", file);
