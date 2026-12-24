@@ -17,7 +17,7 @@ final class RopeRenderer {
     private static final int KNOT = 6, TWIST = 8;
     private static final int EDGE = 0xFF5B3D24, FIBRE = 0xFFC4955A, GLEAM = 0xFFE6C48C, GROOVE = 0xFF8E6236;
 
-    /** How far across the rope a low sun's gold lies on its strip of light; the rest of it is too dark to take any that shows. */
+    /** How far across the rope a low sun's gold lies on its strip of light; the rest of it takes none. */
     private static final float GLEAM_SHARE = 0.05f;
 
     /** Draws {@code rope} beside the house that {@code fit} places, in {@code light}. */

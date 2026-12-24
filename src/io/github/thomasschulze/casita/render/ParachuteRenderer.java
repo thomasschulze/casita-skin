@@ -5,8 +5,8 @@ import io.github.thomasschulze.casita.animation.Parachute;
 
 /**
  * Draws Pixelguy's {@link Parachute} from its {@link ParachuteFrames}, in his cells and on his grid, so its lines stay in
- * his hands: upright on the screen, moved a whole cell at a time, always lit from the top right. Reused from frame to
- * frame on the main thread.
+ * his hands: upright on the screen, moved a whole cell at a time, its shading drawn in from the top right and a low sun's light
+ * laid over it in {@link LightBands}. Reused from frame to frame on the main thread.
  */
 final class ParachuteRenderer {
     private final LightBands bands = LightBands.underALowSun(ParachuteFrames.PALETTE);

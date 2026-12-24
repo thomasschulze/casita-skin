@@ -2,10 +2,12 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * Fills a pixel sprite's colored cells in runs of one color along each row. A run reaches a quarter cell under the next
+ * Fills a pixel sprite's colored cells in runs of one color, or of one material under a light, along each row. A run
+ * reaches a quarter cell under the next
  * run in its row and under the row below where the sprite goes on there, both drawn after it, so no seam shows what lies
  * behind between cells. Where the cell below the next run is bare, the reach under the next run is a strip of its own,
- * one row high, so no corner of the run lies on what is behind. The disguise, Pixelguy and his parachute share it.
+ * one row high, so no corner of the run lies on what is behind. The disguise, Pixelguy, his head at the wheel
+ * and his parachute share it.
  */
 final class PixelRuns {
     /** Over how much of a cell one color of a run gives way to the next, too little to see. */

@@ -62,8 +62,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   about the upright or rolled about its long axis. In the heelflip it rolls the opposite way to Casita's kickflip: he
   faces us, so its grip turns toward us first.
 - **Mirrored to face left.** The frames face right, or us. Facing left, each frame is drawn as its mirror image about
-  the hip, so his light then falls from the top left. Seated and on the skateboard he
-  is never mirrored.
+  the hip, so the light drawn into him then falls from the top left, while the bands of the scene's light stay where they
+  are. Seated and on the skateboard he is never mirrored.
 - **On the floor line, upright, a cell at a time.** The canvas has 256 cells to a house width. Standing, Pixelguy is 85
   rows tall, 0.33 house widths, a third of the house's height. His soles fill the canvas's row 148, whose bottom lies on
   the house's resting floor line; a toe tipped down reaches the row below. Column 55 is his hip, which his x places

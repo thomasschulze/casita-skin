@@ -48,8 +48,8 @@ have to as well.
   gilded by day, by night or without a soft light, `SkateboardTest`, `LegsTest`, `IdeaTest`, `DisguiseTest`,
   `SportsCarTest`, `PixelguyLightTest`, `PixelguyParachuteTest`, `PixelguyDropInTest` and `CasitaRendererTest` each prop and accent under it, the face without it, and `PixelCasitaTest` pixel Casita without it.
 - The gold costs no fill: while it shows, a part's one blend runs through six colors instead of two, a leg's through five;
-  of the sports car and its smoke, flat by day, the large rectangles become blends of nine, and of Pixelguy and
-  his parachute the rows that cross a border between two bands of light blends that step there (ADR 0030).
+  of the sports car and its smoke, flat by day, the large rectangles become blends of nine, and of his parachute the
+  rows that cross a border between two bands of light blends that step there, as Pixelguy's own do at any hour (ADR 0030).
 - A frame with a prop draws several fills for it. On the user's kiosk that runs smoothly.
 - The props have classes of their own: `ThoughtBubbles`, and Ponder's `SteamPlume` and `IdeaBulb`, beside
   `AccentRenderer`; `Shoe` draws the shoes for `LegsRenderer`, and `BoardView` holds the board's outlines for a roll.

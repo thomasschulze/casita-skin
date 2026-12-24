@@ -45,7 +45,7 @@ cannot be seen, a thin crescent of 4 % of the disc stays, and the light turns th
 other. A full moon is cream all over and shows all five maria. The phase changes only how the moon looks: its place in the
 top right and its light on Casita and the clouds are the same every night.
 
-With **Soft light** on, this sky also tints and shades Casita and its props (see [Soft light](voice-skin.md#soft-light)), from where the light really is: from the sun by
+With **Soft light** on, this sky also tints and shades Casita, its props and Pixelguy (see [Soft light](voice-skin.md#soft-light)), from where the light really is: from the sun by
 day and from the moon by night, blended through twilight, so from the top right while they stand in their corner and
 from the lower right while a low sun sinks toward the bottom edge, more steeply on a portrait screen. By day it is a
 warm white; below 15° it warms toward the color of the low sky, most at the horizon, so Casita turns warmer at sunrise

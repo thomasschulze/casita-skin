@@ -49,8 +49,9 @@ drawn in Casita's color, take the same tint, and are flat and not shaded, but fo
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
 the shade gives it, the blue `#9DB4E0` in the voice skin by day, then about 7 % toward a deep shadow, `#14161B`, so it works for
 any color, the sleeping grey and a blue in a blue sky too. The off-white face keeps
-its color. Pixelguy, in the screensaver, takes the light's tint and is about 5 % lighter on his side toward it and 5 % dimmer on the
-other, by day and by night. The screensaver's props, the skateboard, the light
+its color. Pixelguy, in the screensaver, takes the light's tint and is
+lighter on his side toward it and dimmer on the other, about 5 % each way on a clear day and 3 % by night; at the wheel of his
+sports car he only takes the tint, but for a low sun. The screensaver's props, the skateboard, the light
 bulb's cap and the disguise, take the light's tint too and are shaded from its side; the legs' trousers, socks and shoes take only its
 brightness, not its hue, so they stay black, grey and white by moonlight and, but for that slight gold, at sunset; the bulb's glass keeps its
 white and is only shaded from the light's side; the shoes' black soles and the grey rims keep their color so they show
@@ -92,8 +93,9 @@ teal (`#15A3D2` at sunset instead of `#1A989A`).
 While the sheen shows, what is drawn around Casita takes a slight gold of the same color, seen only on a second look:
 the thought bubbles, and in the screensaver the hearts, the skateboard, the legs, the bulb's cap, the steam, the
 disguise, Pixelguy with his skateboard, his parachute, his sports car and its smoke, on their side toward the light, gone
-three quarters of the way across; of his rope only the strip of light on it takes any. The car,
-its smoke and the parachute also turn about 7 % lighter toward the sun and as much dimmer away from it. The sound waves and the "z", and in the
+three quarters of the way across, on Pixelguy a little sooner; of his rope only the strip of light on it takes any. The car
+and its smoke also turn about 7 % lighter toward the sun and as much dimmer away from it, the parachute
+about 6 % lighter and 5 % dimmer. The sound waves and the "z", and in the
 screensaver the music notes, the tear, the drop of sweat and the sparkles, are too small for sides and take about two
 thirds of it all over. At its fullest it mixes a color 17 % toward the gold, a blue about a quarter toward a rosier one;
 the darker a thing, the less it takes, so black trousers stay black. The face, the bulb's glass, the landscape in the

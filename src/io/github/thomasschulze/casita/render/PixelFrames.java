@@ -43,7 +43,7 @@ final class PixelFrames {
         return cells;
     }
 
-    /** How many cells the largest of {@code boxes} has, which is how many colors {@link #paint} works on. */
+    /** How many cells the largest of {@code boxes} has, which is how many {@link #paint} works on. */
     static int largest(int[][] boxes) {
         int largest = 0;
         for (int[] box : boxes) largest = Math.max(largest, box[2] * box[3]);
