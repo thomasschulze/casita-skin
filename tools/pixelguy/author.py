@@ -269,13 +269,14 @@ pose('pull_up0', **at_eave(5.8, -24.0, dy=2.0, legs='rel', near=(5.0, 15.5, 10),
 pose('pull_up1', **at_eave(3.4, -13.7, dy=2.4, legs='rel', near=(7.5, 13.0, 0), far=(-3.0, 19.0, 20), lean=16))
 pose('pull_up2', **at_eave(3.0, -3.3, dy=2.8, legs='rel', near=(9.0, 8.5, -10), far=(-5.0, 18.5, 25), lean=30))
 pose('pull_up3', **dict(climb(1), near=on_roof(4), far=(-9.0, -2.0, 20)))
-# on the roof's tip, the legs dangling before it by turns
-for i in range(4):
-    shins = [(0, 34), (17, 17), (34, 0), (17, 17)][i]
-    pose(f'sit{i}', dy=4.0, legs='rel', near_arm=(-22, 4), far_arm=(-26, 0), lean=-6,
-         **{leg: (THIGH * math.sin(math.radians(62)) + SHIN * math.sin(math.radians(shin)),
-                  THIGH * math.cos(math.radians(62)) + SHIN * math.cos(math.radians(shin)), 0)
-            for leg, shin in zip(('near', 'far'), shins, strict=True)})
+# on the roof's tip, facing us, the legs dangling before it by turns; then looking aside, halfway and in profile
+KNEE, PROP = (8.9, 8.2, 6.6, 13.6), (9.6, 8.4, 9.0, 14.6)     # elbow and wrist from the middle and the shoulder: a hand on the knee, or beside him
+SEATED = dict(front=True, dy=4.0, head='front', arms=(KNEE, KNEE))
+pose('sit', **SEATED)
+pose('sit_left', **SEATED, swing=(1, 0))
+pose('sit_right', **SEATED, swing=(0, 1))
+pose('look_aside0', **dict(SEATED, head='quarter', twist=0.5))
+pose('look_aside1', **dict(SEATED, head='side', twist=1, arms=(PROP, KNEE)))
 for i in range(6):
     pose(f'climb{i}', **climb(i))
 
@@ -306,7 +307,8 @@ MOVES = {
     'HANG': frames_named('hang'),
     'PULL_UP': frames_named('pull_up'),
     'CLIMB': frames_named('climb'),
-    'SIT': frames_named('sit'),
+    'SIT': ['sit', 'sit_left', 'sit', 'sit_right'],
+    'LOOK_ASIDE': frames_named('look_aside'),
 }
 
 
@@ -375,6 +377,66 @@ def build(p):
     add(7.9, 'skin', rrect(nx - 1.2, ny - 3.2, nx + 1.8, ny + 0.6, 0.8), body)
     arm(12, p['near_arm'], True)
     return parts, wrist[0] if wrist else None
+
+
+FRONT_X = (HIP_COLUMN + 0.5) / SCALE - OFFX     # the hip facing us: the middle of its column, so both sides match
+
+
+def build_front(p):
+    """The shapes of him sitting and facing us, as build() gives them, and the pictures stamped over them, the hood's two
+    strings and the head, each with its row and column. `swing` says how far the left and the right shin of the picture
+    swing toward us and `twist` how far his chest turns to the right, both 0 to 1; `arms` places the two arms."""
+    hx, hy = FRONT_X, HIP_Y + p['dy']
+    sy = hy - 14.0     # shoulder
+    turned = 1.6 * p.get('twist', 0)
+    parts = []
+
+    def add(z, mat, test):
+        parts.append((z, mat, Shape(test)))
+
+    def on_grid(v):
+        return round(v * SCALE) / SCALE
+
+    def leg(side, swing):
+        kx, ky = hx + side * 6.6, hy + 3.4
+        ax, ay = on_grid(hx + side * (5.0 + 0.6 * swing)), on_grid(hy + 14.6 - 3.6 * swing)
+        half = (4 + swing) / SCALE      # of the shoe's width; it grows and shows its sole as it comes toward us
+        add(3, 'jeans', capsule(kx - side * 0.3, ky + 1, ax, ay - 3.2, 3.3, 3.5))
+        add(4.4, 'shoe', rrect(ax - half, ay - 1.4, ax + half, ay + 3.4, 1.6))
+        add(4.5, 'sole', rrect(ax - half, ay + 4 / SCALE, ax + half, ay + (6 + 2 * swing) / SCALE, 0.5))
+        add(4.6, 'jeans', capsule(ax - 1.2, ay - 2.6, ax + 1.2, ay - 2.6, 2.7))
+        # the thigh comes toward us, the knee before the hoodie's hem
+        add(9, 'jeans', capsule(hx + side * 4.4, hy + 0.6, kx, ky, 3.3, 4.1))
+
+    def arm(side, places):
+        ox, oy = hx + side * 6.4, sy + 2.6
+        ex, ey, wx, wy = places
+        ex, ey, wx, wy = hx + side * ex, sy + ey, hx + side * wx, sy + wy
+        length = math.hypot(wx - ex, wy - ey)
+        dx, dy = (wx - ex) / length, (wy - ey) / length
+        add(12, 'hoodie', union(capsule(ox, oy, ex, ey, 2.7), capsule(ex, ey, wx, wy, 2.7, 2.3)))
+        add(12.1, 'hoodie', capsule(wx - dx, wy - dy, wx, wy, 2.0))
+        add(12.2, 'skin', ellipse(wx + 1.5 * dx, wy + 1.7 * dy, 1.75, 1.75))
+
+    add(3, 'jeans', rrect(hx - 6.5, hy - 1, hx + 6.5, hy + 3.6, 2.5))
+    # the hood behind the neck, the roomy body, the kangaroo pocket, the ribbed band, the neck and the hood's two edges
+    add(7, 'hoodie', ellipse(hx + 0.3 * turned, sy - 0.3, 7.4, 3.5))
+    add(8, 'hoodie', union(ellipse(hx, sy + 4, 7.6, 5.4), rrect(hx - 6.9, sy + 2, hx + 6.9, hy + 0.8, 3)))
+    pocket = hx + turned
+    add(8.1, 'hoodie', union(rrect(pocket - 3.6, hy - 5.6, pocket + 3.6, hy - 0.6, 1), rrect(pocket - 4.8, hy - 3.4, pocket + 4.8, hy - 0.6, 1)))
+    add(8.2, 'hoodie', rrect(hx - 6.4, hy + 0.2, hx + 6.4, hy + 2.2, 0.8))
+    add(8.4, 'skin', ellipse(hx + 0.6 * turned, sy - 0.6, 2.9, 2.6))
+    for side, swing, places in zip((-1, 1), p.get('swing', (0, 0)), p['arms'], strict=True):
+        leg(side, swing)
+        add(8.6, 'hoodie', capsule(hx + side * 5.4 + 0.5 * turned, sy - 0.2, hx + side * 0.8 + turned, sy + 2.6, 1.5, 1.2))
+        arm(side, places)
+
+    def cell(x, y):
+        return round((y + OFFY) * SCALE), math.floor((x + OFFX) * SCALE)
+    head, pc, pr = HEADS[p['head']]
+    row, column = cell(hx + turned, sy + 3.8)
+    neck_row, neck_column = cell(hx + 0.5 * turned, sy - 2.2)
+    return parts, [(['G...G'] * 4 + ['G....'], row, column - 2), (head, neck_row - pr, neck_column - pc)]
 
 
 def rasterize(parts):
@@ -460,7 +522,8 @@ def load(name):
 
 
 # each hand-pixeled head, with the cell of it that sits on the neck
-HEADS = {'side': (load('head_side.txt'), 16, 20), 'up': (load('head_up.txt'), 17, 19)}
+HEADS = {'side': (load('head_side.txt'), 16, 20), 'up': (load('head_up.txt'), 17, 19),
+         'front': (load('head_front.txt'), 12, 21), 'quarter': (load('head_quarter.txt'), 12, 21)}
 HOOD = load('hood.txt')   # lies on the back; its top right cell sits HOOD_AT from the neck
 HOOD_AT = (3, -2)
 HAND_WAVE = load('hand_wave.txt')
@@ -546,6 +609,12 @@ def settle(out, p):
 def render(f):
     """Frame f as H rows of W chars, '.' for no cell."""
     p = POSES[f][1]
+    if p.get('front'):
+        parts, stamps = build_front(p)
+        out = tidy(shade(rasterize(parts)))
+        for picture, row, column in stamps:
+            stamp(out, picture, row, column)
+        return [''.join(r) for r in out]
     parts, wrist = build(p)
     grid = rasterize(parts)
     out = tidy(shade(grid))
