@@ -57,6 +57,9 @@ public final class ShowAnimatorTest {
         theRopeDropsShakesAsHeComesAndIsPulledUp();
         pixelguyRunsThroughFromTheLeftToTheRight();
         theHouseWatchesHimRunThroughAndLooksAfterHim();
+        pixelguySinksDownOnAParachuteGathersItAndStrollsOffWithIt();
+        hisParachuteFallsLiesAndIsGathered();
+        theHouseLooksUpForHimAndHopsForJoyThatHeHasLanded();
         pixelguyJogsAndRunsAtOnePace();
         nightRestStartingDuringMiniCasitaDozesOffSmoothly();
         aMoodFlinchesAtLightningToo();
@@ -288,6 +291,7 @@ public final class ShowAnimatorTest {
             assert !frames.get(frames.size() - 1).hasShootingStar();
             assert frames.get(frames.size() - 1).pixelguy() == Pixelguy.NONE : act + " leaves no Pixelguy behind";
             assert frames.get(frames.size() - 1).rope() == Rope.NONE : act + " leaves no rope behind";
+            assert frames.get(frames.size() - 1).parachute() == Parachute.NONE : act + " leaves no parachute behind";
         }
     }
 
@@ -1060,6 +1064,107 @@ public final class ShowAnimatorTest {
         assert end.brows() == 0 && end.lookX() == 0 && Math.abs(end.bend()) < 0.01f && end.eyeOpenness() == 1 : "at rest by the end";
     }
 
+    /**
+     * He sinks from above, fast and then steadily, floating to the right and the left, lands to the left of the house, looks up
+     * at it, turns to his parachute, gathers it, swings the pack onto his back and strolls off to the left. Nothing jumps.
+     */
+    static void pixelguySinksDownOnAParachuteGathersItAndStrollsOffWithIt() {
+        Choreography act = Act.PIXELGUY_PARACHUTE.choreography();
+        long lands = PixelguyParachuteAct.LANDS_AT_MS, gone = PixelguyParachuteAct.GONE_AT_MS;
+        List<Pixelguy.Move> beats = new ArrayList<>();
+        Pixelguy last = act.pixelguyAt(0);
+        assert last.lift() == PixelguyParachuteAct.ABOVE : "from above: " + last;
+        int turns = 0;
+        float way = -1;
+        for (long ms = 0; ms <= act.durationMillis(); ms++) {
+            Pixelguy guy = act.pixelguyAt(ms);
+            assert guy.showing() == ms < gone && guy.grip() == 0 : "he shows until he is off, at " + ms;
+            if (!guy.showing()) continue;
+            if (beats.isEmpty() || beats.get(beats.size() - 1) != guy.move()) beats.add(guy.move());
+            assert Math.abs(guy.x() - last.x()) < 0.002f && guy.lift() <= last.lift() && last.lift() - guy.lift() < 0.003f : "a jump at " + ms + ": " + last + " to " + guy;
+            assert guy.facingLeft() == ms >= lands + 1400 : "to the house until he has looked up at it, then to the left: " + guy;
+            if (ms < lands) {
+                assert guy.move() == Pixelguy.Move.PARACHUTE && guy.lift() > 0 : "in the air: " + guy;
+                assert Math.abs(guy.progress() - last.progress()) < 0.003f : "he swings softly, at " + ms;
+                if (Math.signum(guy.x() - last.x()) == -way) {
+                    turns++;
+                    way = -way;
+                }
+            } else {
+                assert guy.lift() == 0 : "on the floor: " + guy;
+            }
+            last = guy;
+        }
+        assert turns == 4 : "to the left and the right by turns, three times to the left: " + turns;
+        assert Math.abs(act.pixelguyAt(lands - 1000).lift() - act.pixelguyAt(lands - 500).lift() - 0.21f) < 0.001f : "steadily down at last";
+        assert beats.equals(Arrays.asList(Pixelguy.Move.PARACHUTE, Pixelguy.Move.LAND, Pixelguy.Move.CROUCH, Pixelguy.Move.STAND, Pixelguy.Move.LOOK_UP,
+                Pixelguy.Move.STAND, Pixelguy.Move.CROUCH, Pixelguy.Move.GATHER, Pixelguy.Move.SHOULDER, Pixelguy.Move.CARRY)) : beats.toString();
+        assert last.x() <= -PixelguyRoute.OFF + 0.02f : "off to the left: " + last;
+        assertTraits(Act.PIXELGUY_PARACHUTE, "actPixelguyParachute", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /** The parachute goes where he goes and leans the other way than he swings; then it falls, lies in a heap and is gathered, and is gone once it is packed. */
+    static void hisParachuteFallsLiesAndIsGathered() {
+        Choreography act = Act.PIXELGUY_PARACHUTE.choreography();
+        List<Parachute.State> states = new ArrayList<>();
+        float mostLeft = 1, mostRight = 0;
+        for (long ms = 0; ms <= act.durationMillis(); ms++) {
+            Parachute parachute = act.parachuteAt(ms);
+            Pixelguy guy = act.pixelguyAt(ms);
+            assert parachute.showing() == ms < PixelguyParachuteAct.ROUTE.endOf(Pixelguy.Move.GATHER) : "until it is packed, at " + ms;
+            if (!parachute.showing()) continue;
+            if (states.isEmpty() || states.get(states.size() - 1) != parachute.state()) states.add(parachute.state());
+            assert parachute.x() == guy.x() && parachute.lift() == guy.lift() : "its lines in his hands: " + parachute + ", " + guy;
+            assert (parachute.state() == Parachute.State.OPEN) == (guy.move() == Pixelguy.Move.PARACHUTE) : "open while he hangs on it: " + parachute;
+            if (parachute.state() != Parachute.State.OPEN) continue;
+            assert Math.abs(parachute.progress() + guy.progress() - 1) < 1e-6f : "the one leans as far as the other swings: " + parachute + ", " + guy;
+            mostLeft = Math.min(mostLeft, parachute.progress());
+            mostRight = Math.max(mostRight, parachute.progress());
+        }
+        assert states.equals(Arrays.asList(Parachute.State.values())) : states.toString();
+        assert mostLeft < 0.01f && mostRight > 0.99f : "it leans all the way to both sides: " + mostLeft + " to " + mostRight;
+        assert !Parachute.NONE.showing();
+        for (Runnable bad : Arrays.<Runnable>asList(
+                () -> Parachute.of(Float.NaN, 0, Parachute.State.OPEN, 0), () -> Parachute.of(0, -0.1f, Parachute.State.OPEN, 0),
+                () -> Parachute.of(0, Float.POSITIVE_INFINITY, Parachute.State.OPEN, 0), () -> Parachute.of(0, 0, null, 0),
+                () -> Parachute.of(0, 0, Parachute.State.HEAP, 1.01f), () -> Parachute.of(0, 0, Parachute.State.HEAP, Float.NaN))) {
+            try {
+                bad.run();
+            } catch (IllegalArgumentException expected) {
+                continue;
+            }
+            throw new AssertionError("refused");
+        }
+    }
+
+    /**
+     * It looks up for him a second before he can be seen, makes a round "o" as he comes and until he lands, laughs and hops
+     * as he looks up at it, watches him gather with open eyes, grins after him and looks after him.
+     */
+    static void theHouseLooksUpForHimAndHopsForJoyThatHeHasLanded() {
+        long sees = PixelguyParachuteAct.SEES_AT_MS, lands = PixelguyParachuteAct.LANDS_AT_MS, hop = PixelguyParachuteAct.HOP_AT_MS;
+        for (long ms = 0; ms <= PixelguyParachuteAct.LOOKS_UP_AT_MS; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_PARACHUTE, ms);
+            assert pose.lookY() == 0 && pose.brows() == 0 && pose.bend() == 0 : "it suspects nothing at " + ms;
+        }
+        Pose looksUp = shaped(Act.PIXELGUY_PARACHUTE, sees - 500), startled = shaped(Act.PIXELGUY_PARACHUTE, sees + 400);
+        assert looksUp.lookY() < -0.99f && looksUp.brows() == 1 && looksUp.mouth() == MouthShape.SMILE : "up, half a second before it sees him";
+        assert startled.eyeSize() > 1.12f && startled.browLift() > 0.9f && startled.mouth() == MouthShape.ROUND : "big eyes, brows up and an o";
+        Pose sinking = shaped(Act.PIXELGUY_PARACHUTE, lands - 100);
+        assert sinking.mouth() == MouthShape.ROUND && sinking.lookX() < -0.99f && sinking.lookY() > -0.3f && sinking.bend() < -5.9f : "it marvels until he is down";
+        Choreography act = Act.PIXELGUY_PARACHUTE.choreography();
+        assert act.pixelguyAt(hop).move() == Pixelguy.Move.LOOK_UP && act.pixelguyAt(hop + Hop.DURATION_MS).move() == Pixelguy.Move.LOOK_UP : "he sees it hop";
+        Pose top = shaped(Act.PIXELGUY_PARACHUTE, hop + 190);
+        assert top.offsetY() < -0.13f && top.mouth() == MouthShape.OPEN && top.eyeSmile() > 0.99f : "it hops, laughing: " + top.offsetY();
+        Pose watching = shaped(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.ROUTE.startOf(Pixelguy.Move.GATHER) + 700);
+        assert watching.eyeSmile() == 0 && watching.mouth() == MouthShape.SMILE && watching.bend() < -5.9f && watching.lookY() > 0.3f : "it watches him gather";
+        Pose grin = shaped(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.ROUTE.startOf(Pixelguy.Move.CARRY) + 1000), end = shaped(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.DURATION_MS);
+        assert grin.eyeSmile() > 0.8f && grin.lookX() < -0.99f && grin.bend() < -5.9f : "it grins after him";
+        Pose after = shaped(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.GONE_AT_MS - 600);
+        assert after.eyeSmile() == 0 && after.lookX() < -0.99f && after.bend() < -5.9f : "and looks after him, its eyes open again";
+        assert end.eyeSmile() == 0 && end.brows() == 0 && end.lookX() == 0 && Math.abs(end.bend()) < 0.01f : "at rest by the end";
+    }
+
     /** Wherever he jogs or runs, he is as fast and takes as many steps. */
     static void pixelguyJogsAndRunsAtOnePace() {
         assertPace(1.54f / 2.3f, 0.315f, pace(Pixelguy.Move.JOG, PixelguyAct.ROUTE, PixelguyAct.GONE_AT_MS - 1000),
@@ -1630,6 +1735,7 @@ public final class ShowAnimatorTest {
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(-1).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).moon(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).pixelguy(null).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).parachute(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).rope(null).build(),
                 () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Act.class), 0))) {

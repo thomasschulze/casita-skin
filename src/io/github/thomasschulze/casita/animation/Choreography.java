@@ -27,6 +27,9 @@ interface Choreography {
     /** The rope hanging over the house {@code ms} into the act, or {@link Rope#NONE}. */
     default Rope ropeAt(long ms) { return Rope.NONE; }
 
+    /** Pixelguy's parachute {@code ms} into the act, or {@link Parachute#NONE}. */
+    default Parachute parachuteAt(long ms) { return Parachute.NONE; }
+
     /**
      * How far the house's eyes follow the flakes {@code ms} into the act while it snows, 0 to 1 (see {@link
      * WeatherOverlay}); 0 leaves them to the act.

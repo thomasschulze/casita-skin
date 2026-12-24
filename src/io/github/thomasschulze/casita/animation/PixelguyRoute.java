@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
+import java.util.function.LongFunction;
 
 /**
  * Where Pixelguy goes in an act, leg by leg. A gait keeps its pace, so its steps follow the distance; a flight rises
@@ -82,12 +83,19 @@ final class PixelguyRoute {
         return new Leg(move, ms, fromX, toX, facingLeft, fromProgress, toProgress);
     }
 
+    /** A stretch in which he makes {@code move} and goes wherever {@code way} has him, by the milliseconds into it; it ends on the floor. */
+    static Leg floating(Move move, long ms, LongFunction<Pixelguy> way) {
+        Leg leg = new Leg(move, ms, 0, 0, false, 0, 0);
+        leg.way = way;
+        return leg;
+    }
+
     /** Where Pixelguy is {@code ms} into his act, or {@link Pixelguy#NONE} before it and once he is off. */
     Pixelguy at(long ms) {
         if (ms < 0 || ms >= length()) return Pixelguy.NONE;
         int i = 0;
         while (ms >= starts[i + 1]) i++;
-        return legs[i].at((ms - starts[i]) / (float) legs[i].ms);
+        return legs[i].at(ms - starts[i]);
     }
 
     /** As {@link #at}, but before the act already where he comes from and once he is off still where he went, for who looks for him. */
@@ -128,6 +136,8 @@ final class PixelguyRoute {
         private float fromLift, toLift;
         private float fromGrip, toGrip;
         private Pace pace = Pace.STEADY;
+        /** Where he is by the milliseconds into the leg, or null to go from one end to the other. */
+        private LongFunction<Pixelguy> way;
 
         private Leg(Move move, long ms, float fromX, float toX, boolean facingLeft, float fromProgress, float toProgress) {
             this.move = move;
@@ -173,7 +183,9 @@ final class PixelguyRoute {
             fromGrip = before.toGrip;
         }
 
-        private Pixelguy at(float u) {
+        private Pixelguy at(long into) {
+            if (way != null) return way.apply(into);
+            float u = into / (float) ms;
             float along = pace == Pace.BRAKING ? 1 - (1 - u) * (1 - u) : pace == Pace.FALLING ? u * u : u;
             float lift = Easing.mix(fromLift, toLift, along) + peak * Easing.arc(u);
             return Pixelguy.of(Easing.mix(fromX, toX, along), lift, facingLeft, move, Easing.mix(fromProgress, toProgress, u))
