@@ -36,6 +36,7 @@ public final class ShowAnimatorTest {
         moonwalkGlidesBackAndForthOnItsToes();
         dancePartysMoonwalkStepsOnLegs();
         theDancePartySpinsOnceRoundAsASolidHouse();
+        onlyTheSpinsTwistTheHouse();
         theMoonwalkSpinsTheWayItsShoesSwing();
         danceMovesLeaveThePoseAloneAtNoStrength();
         anActTakesNoLeanFromTheIdleGaze();
@@ -656,12 +657,26 @@ public final class ShowAnimatorTest {
             long from = index * DanceMove.MOVE_MS;
             if (move == DanceMove.SPIN) {
                 assertSpinsOnce(Act.DANCE_PARTY, from, from + 500, from + 1750, 1);
+                for (long ms = from; ms < from + DanceMove.MOVE_MS; ms++) assert shaped(Act.DANCE_PARTY, ms).squash() == 0 : "it leaves the stretch to its turn trail at " + ms;
                 for (long ms = from + 500; ms <= from + 1750; ms++) assert shaped(Act.DANCE_PARTY, ms).eyeOpenness() == 1 : "its eyes stay open at " + ms;
             } else if (move == DanceMove.MOONWALK) {
                 assertSpinsOnce(Act.DANCE_PARTY, from, from + 800, from + 1200, -1);
             } else {
                 for (long ms = from; ms < from + DanceMove.MOVE_MS; ms++) assert shaped(Act.DANCE_PARTY, ms).turn() == 0 : move + " faces you at " + ms;
             }
+        }
+    }
+
+    /** In its show each spin leaves the roof behind on its way; no other act, and no pause, twists the house. */
+    static void onlyTheSpinsTwistTheHouse() {
+        for (Act act : Act.values()) {
+            float left = 0, right = 0;
+            for (ShowFrame frame : new ActStage(act, new Random(6), 16).actFrames()) {
+                left = Math.min(left, frame.pose().twist());
+                right = Math.max(right, frame.pose().twist());
+            }
+            if (act == Act.MOONWALK || act == Act.DANCE_PARTY) assert left < -15 && right > 15 : act + " spins both ways: " + left + ", " + right;
+            else assert left == 0 && right == 0 : act + " twists the house: " + left + ", " + right;
         }
     }
 
