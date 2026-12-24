@@ -10,7 +10,7 @@ import io.github.thomasschulze.casita.animation.Easing;
  * Sides are given by the cosine and sine of how far they have turned. Stateless.
  */
 final class SolidForm {
-    /** How deep the house is, seen edge-on. */
+    /** How deep the house is, seen edge-on, the swell of its front and back included. */
     static final float DEPTH = 0.6f;
     /** How far in from the front and the back its edges are rounded, toward the middle of its depth as far as along its face. */
     private static final float ROUNDING = 0.09f;
@@ -18,8 +18,11 @@ final class SolidForm {
     private static final float NARROWING = 0;
     /** How gently the roof starts to come in at the eaves: 1 for a straight slope. */
     private static final float NARROWING_POWER = 1.5f;
-    /** How far the middles of the front and the back stand out, as a share of half the house's width: 0 for flat ones. */
-    private static final float SWELL = 0;
+    /**
+     * How far the middles of the front and the back stand out, as a share of half the house's width: 0 for flat ones. A flat
+     * front has a hard waist at the height where a twisted house is edge-on; a swell of 0.08 smooths it away.
+     */
+    private static final float SWELL = 0.08f;
 
     private SolidForm() {}
 

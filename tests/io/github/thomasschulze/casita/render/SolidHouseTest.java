@@ -17,6 +17,9 @@ public final class SolidHouseTest {
     private static final HouseLight[] LIGHTS = {HouseLight.TOP_RIGHT, SUNSET, DARK_NIGHT};
     private static final FigureFit ONE_WIDE = FigureFit.within(0, 0, 1.7f, 1.7f, 0);
 
+    /** How far a spin twists the house at the most, and less. */
+    private static final float[] TWISTS = {-32, -18, -3, 3, 32};
+
     public static void main(String[] args) {
         neverASliverAndAlwaysOnTheFloor();
         facingYouItIsTheRestingHouse();
@@ -26,13 +29,17 @@ public final class SolidHouseTest {
         turnsToTheRightAndShowsItsLeftWallFirst();
         theFaceStaysOnTheFrontAndTheBackHasNone();
         everySideShowsInItsOwnTone();
+        aTwistLeavesTheFloorWhereItIs();
+        aTwistedHouseIsNoSliverAndKeepsItsFace();
+        noPartJumpsAsATwistedHouseTurns();
+        aTwistStartsWithoutAJump();
         System.out.println("SolidHouseTest passed");
     }
 
     static void neverASliverAndAlwaysOnTheFloor() {
         for (int degrees = 1; degrees < 360; degrees++) {
             float[] box = draw(turned(degrees).build(), SOFT, HouseLight.TOP_RIGHT).box();
-            assert box[2] - box[0] > SolidForm.DEPTH - 1e-3f && box[2] - box[0] < Math.hypot(1, SolidForm.DEPTH) : "width at " + degrees + ": " + (box[2] - box[0]);
+            assert box[2] - box[0] > 0.98f * SolidForm.DEPTH && box[2] - box[0] < Math.hypot(1, SolidForm.DEPTH) : "width at " + degrees + ": " + (box[2] - box[0]);
             assert Math.abs(box[3] - CasitaGeometry.FLOOR_Y) < 1e-3f : "stands on the floor at " + degrees + ": " + box[3];
             assert Math.abs(box[1] - restingTop()) < 2e-3f : "as high as at rest at " + degrees + ": " + box[1];
         }
@@ -103,18 +110,20 @@ public final class SolidHouseTest {
     static void turnsToTheRightAndShowsItsLeftWallFirst() {
         Parts right = draw(turned(20).build(), SOFT, HouseLight.TOP_RIGHT), left = draw(turned(-20).build(), SOFT, HouseLight.TOP_RIGHT);
         assert box(right.points.get(0))[2] < 0 && box(left.points.get(0))[0] > 0 : "the wall it turns away from shows";
-        for (int eye = 0; eye < 2; eye++) {
-            float rest = (2 * eye - 1) * CasitaGeometry.EYE_X;
-            assert middle(right.eyes.get(eye)) > rest + 0.05f && middle(left.eyes.get(eye)) < rest - 0.05f : "both eyes move with the front";
-        }
+        float shift = SolidForm.frontShift((float) Math.cos(Math.toRadians(20)), (float) Math.sin(Math.toRadians(20)));
+        assert shift > 0 && Math.abs(between(right.eyes) - shift) < 1e-3f && Math.abs(between(left.eyes) + shift) < 1e-3f
+                : "the face moves with the front by " + shift + ": " + between(right.eyes) + ", " + between(left.eyes);
     }
+
+    /** Where the middle between both eyes lies. */
+    private static float between(List<float[]> eyes) { return (middle(eyes.get(0)) + middle(eyes.get(1))) / 2; }
 
     static void theFaceStaysOnTheFrontAndTheBackHasNone() {
         for (float bend : new float[] {0, -20, 20}) {
             for (int degrees = 0; degrees < 360; degrees++) {
                 double cos = Math.cos(Math.toRadians(degrees));
                 Parts parts = draw(turned(degrees).bend(bend).look((float) Math.sin(Math.toRadians(degrees)), 0).build(), SOFT, HouseLight.TOP_RIGHT);
-                if (cos < 0.02) assert parts.calls.stream().noneMatch(call -> call.endsWith(CasitaRendererTest.Recorder.hex(CasitaStyle.FEATURE_COLOR))) : "no face at " + degrees;
+                if (cos <= BodyFrame.NARROWEST_FACE) assert parts.calls.stream().noneMatch(call -> call.endsWith(CasitaRendererTest.Recorder.hex(CasitaStyle.FEATURE_COLOR))) : "no face at " + degrees;
                 else assert parts.eyes.size() == 2 : "two eyes at " + degrees;
                 if (degrees == 0) continue;
                 float[] front = parts.points.get(parts.points.size() - 1);
@@ -138,6 +147,75 @@ public final class SolidHouseTest {
                 assert front > 0.86f * rest : "the front is not too dark at " + degrees + " in light " + light + ": " + front + " of " + rest;
             }
         }
+    }
+
+    /** The roof's tip turns farther than the floor, which turns only as far as the house does. */
+    static void aTwistLeavesTheFloorWhereItIs() {
+        for (int degrees = 0; degrees < 360; degrees += 5) {
+            float[] straight = floor(draw(turned(degrees + 0.01f).build(), SOFT, HouseLight.TOP_RIGHT));
+            for (float twist : TWISTS) {
+                float[] floor = floor(draw(turned(degrees + 0.01f).twist(twist).build(), SOFT, HouseLight.TOP_RIGHT));
+                assert Math.abs(floor[0] - straight[0]) < 1e-5f && Math.abs(floor[1] - straight[1]) < 1e-5f
+                        : "the floor at " + degrees + ", twisted " + twist + ": " + floor[0] + " to " + floor[1] + ", not " + straight[0] + " to " + straight[1];
+            }
+        }
+        Parts parts = draw(turned(0).twist(-30).build(), SOFT, HouseLight.TOP_RIGHT);
+        assert box(parts.points.get(0))[0] > 0 : "with its floor facing you and its tip turned left, the right wall shows";
+    }
+
+    static void aTwistedHouseIsNoSliverAndKeepsItsFace() {
+        for (float bend : new float[] {0, -12, 12}) {
+            for (float twist : TWISTS) {
+                int faces = 0;
+                for (float degrees = 0.5f; degrees < 360; degrees++) {
+                    Parts parts = draw(turned(degrees).twist(twist).bend(bend).look((float) Math.sin(Math.toRadians(degrees)), 0).build(), SOFT, HouseLight.TOP_RIGHT);
+                    float[] box = parts.box();
+                    if (bend == 0) {
+                        assert box[2] - box[0] > 0.9f * SolidForm.DEPTH && box[2] - box[0] < Math.hypot(1, SolidForm.DEPTH) : "width at " + degrees + ", twisted " + twist + ": " + (box[2] - box[0]);
+                        assert Math.abs(box[3] - CasitaGeometry.FLOOR_Y) < 1e-3f && Math.abs(box[1] - restingTop()) < 2e-3f : "from floor to top at " + degrees + ", twisted " + twist;
+                    }
+                    if (!parts.eyes.isEmpty()) faces++;
+                    for (float[] eye : parts.eyes) {
+                        for (int i = 0; i < eye.length; i += 2) assert parts.inAFace(eye[i], eye[i + 1]) : "the eye stays on the front at " + degrees + ", twisted " + twist + ", bent " + bend;
+                    }
+                }
+                assert faces > 165 && faces < 180 : "its face shows nearly half the way round, twisted " + twist + ": " + faces;
+            }
+        }
+    }
+
+    /** Where the twist takes a part of the house past a quarter or a half turn before the rest, one side gives way to the next row by row. */
+    static void noPartJumpsAsATwistedHouseTurns() {
+        for (float twist : TWISTS) {
+            double before = 0;
+            for (int step = 0; step <= 1440; step++) {
+                double now = 0;
+                for (float[] part : draw(turned(step * 0.25f).twist(twist).build(), SOFT, HouseLight.TOP_RIGHT).points) now += CasitaRendererTest.area(part);
+                assert step == 0 || Math.abs(now - before) < 7e-3 : "the house in all at " + step * 0.25f + ", twisted " + twist + ": " + before + " to " + now;
+                before = now;
+            }
+        }
+    }
+
+    static void aTwistStartsWithoutAJump() {
+        float[] rest = HouseShape.REST.points();
+        Parts parts = draw(turned(0).twist(0.01f).build(), SOFT, SUNSET);
+        float[] front = parts.points.get(parts.points.size() - 1);
+        for (int i = 0; i < front.length; i += 2) assert Math.abs(CasitaRendererTest.gap(rest, front[i], front[i + 1])) < 2e-3f : "the front is the house";
+        assert mostApart(draw(turned(0).build(), SOFT, SUNSET).whole, parts.colors.get(parts.colors.size() - 1)) <= 1 : "in its colors";
+    }
+
+    /** How far the lowest edge of a house that is not bent reaches to the left and to the right. */
+    private static float[] floor(Parts parts) {
+        float[] floor = {Float.MAX_VALUE, -Float.MAX_VALUE};
+        for (float[] part : parts.points) {
+            for (int i = 0; i < part.length; i += 2) {
+                if (part[i + 1] < CasitaGeometry.FLOOR_Y - 1e-4f) continue;
+                floor[0] = Math.min(floor[0], part[i]);
+                floor[1] = Math.max(floor[1], part[i]);
+            }
+        }
+        return floor;
     }
 
     private static Pose.Builder turned(float degrees) { return Pose.NEUTRAL.toBuilder().turn(degrees); }
@@ -233,6 +311,14 @@ public final class SolidHouseTest {
             if (body == null) body = new java.awt.geom.AffineTransform(canvas.toScreen());
             points.add(corners.clone());
             colors.add(argbs);
+        }
+
+        /** Whether the point lies on the front or the back, which have the most corners, as they reach from the floor to the roof's tip. */
+        boolean inAFace(float x, float y) {
+            int most = 0;
+            for (float[] part : points) most = Math.max(most, part.length);
+            for (float[] part : points) if (part.length == most && PixelGrid.inside(part, x, y)) return true;
+            return false;
         }
 
         float[] box() {

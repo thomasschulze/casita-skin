@@ -7,7 +7,9 @@ import java.util.Arrays;
 /**
  * The house turned about its upright axis as a solid thing: its outline carried back in depth as {@link SolidForm} says, and
  * seen level from far away. It shows its front, or its blank back, one wall and one slope of the roof, each lit by the way
- * it faces. The house turns first and bends after, as its bend is meant on the screen. The parts lie side by side, the
+ * it faces. Twisted ({@link io.github.thomasschulze.casita.animation.Pose#twist()}), it turns farther or less far from row
+ * to row, so where one side gives way to the next it shows both, each at its own rows. The house turns first and bends
+ * after, as its bend is meant on the screen. The parts lie side by side, the
  * wall and the slope reaching just under the front, so no darker rim shines through at the house's edge; the front
  * reaches out to the far edge and down to the floor. Its shading's blend stays where the resting house has it, as the
  * light does not turn with the house, so the turn starts and ends without a jump. Reused from frame to frame on the main
@@ -49,7 +51,9 @@ final class SolidHouse {
     private float[] halfDepth, rounding;
     /** At each row, how far the turned house reaches to either side, and where its front starts. */
     private float[] reach, near;
-    private Part wall, roof, front;
+    /** At each row, the cosine and the sine of how far the house has turned there, which differ from row to row as it twists. */
+    private float[] cosAt, sinAt;
+    private Part leftWall, rightWall, leftRoof, rightRoof, front, back;
 
     SolidHouse(Shading shading) { this.shading = shading; }
 
@@ -71,26 +75,29 @@ final class SolidHouse {
      * body} at rest: in a {@code soft} light shaded by {@code light}, else each side in one plain color.
      */
     void draw(Painter painter, BodyFrame frame, int body, boolean soft, HouseLight light) {
-        float cos = frame.turnCos(), sin = frame.turnSin();
         measure(frame.shape().straight());
-        turn(Math.abs(cos), Math.abs(sin));
-        // On the way from the front to the side, and from the back to the other side, the front or back lies to the right.
-        float side = sin * cos < 0 ? -1 : 1;
+        turn(frame);
         HouseLight from = soft ? light : HouseLight.TOP_RIGHT;
-        double turned = Math.atan2(sin, cos), aside = Math.toRadians(LIGHT_ASIDE * from.towardX());
+        double aside = Math.toRadians(LIGHT_ASIDE * from.towardX());
         float contrast = soft ? Math.max(LEAST_CONTRAST, Shading.depth(light) / Shading.DEPTH) : 1;
         int dark = Colors.mix(body, Shading.SHADOW, DARK_DEPTH);
         if (soft) dark = Shading.farColor(dark, light);
-        float wallFacing = facing(turned + (sin > 0 ? -Math.PI / 2 : Math.PI / 2), aside);
-        place(wall, side, frame.shape().axis());
-        fill(painter, frame, wall, toned(body, dark, contrast * wallFacing), soft, light);
-        place(roof, side, frame.shape().axis());
-        fill(painter, frame, roof, toned(body, dark, contrast * (ROOF_SHARE * wallFacing + ROOF_MORE)), soft, light);
-        if (Math.abs(cos) > EDGE_ON) {
-            float facing = facing(cos > 0 ? turned : turned + Math.PI, aside), most = FRONT_DARKEST / DARKER;
+        BentAxis axis = frame.shape().axis();
+        // Each side takes one tone, by the way its middle faces.
+        double walls = frame.turnAt((CasitaGeometry.EAVE_Y + CasitaGeometry.FLOOR_Y) / 2), slopes = frame.turnAt((CasitaGeometry.ROOF_TIP_Y + CasitaGeometry.EAVE_Y) / 2);
+        for (int side = -1; side <= 1; side += 2) {
+            Part wall = side < 0 ? leftWall : rightWall, roof = side < 0 ? leftRoof : rightRoof;
+            if (placeWall(wall, side, axis)) fill(painter, frame, wall, toned(body, dark, contrast * facing(walls + side * Math.PI / 2, aside)), soft, light);
+            float slope = ROOF_SHARE * facing(slopes + side * Math.PI / 2, aside) + ROOF_MORE;
+            if (placeWall(roof, side, axis)) fill(painter, frame, roof, toned(body, dark, contrast * slope), soft, light);
+        }
+        double middle = frame.turnAt(0);
+        for (int face = 1; face >= -1; face -= 2) {
+            Part part = face > 0 ? front : back;
+            if (!placeFace(part, face, axis)) continue;
+            float facing = facing(face > 0 ? middle : middle + Math.PI, aside), most = FRONT_DARKEST / DARKER;
             if (facing < 0) facing = most * (float) Math.tanh(facing / most);
-            place(front, side, frame.shape().axis());
-            fill(painter, frame, front, toned(body, dark, contrast * facing), soft, light);
+            fill(painter, frame, part, toned(body, dark, contrast * facing), soft, light);
         }
     }
 
@@ -129,9 +136,14 @@ final class SolidHouse {
         rowHalf = Arrays.copyOf(halves, count);
         int eave = 1;
         while (eave < count - 2 && rowY[eave] < CasitaGeometry.EAVE_Y) eave++;
-        roof = new Part(0, eave + 1);
-        wall = new Part(eave - 1, count - eave + 1);
+        leftRoof = new Part(0, eave + 1);
+        rightRoof = new Part(0, eave + 1);
+        leftWall = new Part(eave - 1, count - eave + 1);
+        rightWall = new Part(eave - 1, count - eave + 1);
         front = new Part(0, count);
+        back = new Part(0, count);
+        cosAt = new float[count];
+        sinAt = new float[count];
         reach = new float[count];
         near = new float[count];
         halfDepth = new float[count];
@@ -152,14 +164,15 @@ final class SolidHouse {
         }
     }
 
-    /** Finds {@link #reach} and {@link #near} for a turn of that cosine and sine, both positive. */
-    private void turn(float cos, float sin) {
-        float inward = SolidForm.shrunk(1 - cos);
+    /** Finds {@link #reach} and {@link #near} at every row, turned there as far as {@code frame} says. */
+    private void turn(BodyFrame frame) {
         for (int row = 0, at = 0; row < rowY.length; row++) {
-            float most = -Float.MAX_VALUE;
+            double turned = frame.turnAt(rowY[row]);
+            cosAt[row] = (float) Math.cos(turned);
+            sinAt[row] = (float) Math.sin(turned);
+            float cos = Math.abs(cosAt[row]), sin = Math.abs(sinAt[row]), most = -Float.MAX_VALUE;
             for (int i = 0; i <= ROUNDING_STEPS; i++, at++) most = Math.max(most, halfThere[at] * cos + depthThere[at] * sin);
-            float swell = SolidForm.swell(rowHalf[row], cos, sin);
-            float middle = halfDepth[row] - rounding[row] * cos;
+            float inward = SolidForm.shrunk(1 - cos), middle = halfDepth[row] - rounding[row] * cos, swell = SolidForm.swell(rowHalf[row], cos, sin);
             reach[row] = most + swell;
             near[row] = Math.min(most, middle * sin - inward * halfAt(rowY[row] / inward, row) * cos) + swell;
         }
@@ -174,17 +187,43 @@ final class SolidHouse {
     }
 
     /**
-     * Writes the corners of {@code part}, down its one edge and up its other, bent along {@code axis}. {@code side} is 1
-     * with the front or back to the right, -1 to the left.
+     * Writes the corners of the wall or slope on {@code side} of the house, -1 its left, 1 its right, and says whether it is
+     * turned to you anywhere. Where the twist hides it at a row, it has no width there, at the edge it goes in at.
      */
-    private void place(Part part, float side, BentAxis axis) {
+    private boolean placeWall(Part part, int side, BentAxis axis) {
+        boolean shows = false;
         for (int i = 0; i < part.rows; i++) {
             int row = part.first + i;
-            float from = part == front ? near[row] : -reach[row];
-            float to = part == front ? reach[row] : Math.min(reach[row], near[row] + Math.min(UNDER, near[row] + reach[row]));
-            put(part.points, i, side * to, rowY[row], axis);
-            put(part.points, 2 * part.rows - 1 - i, side * from, rowY[row], axis);
+            // The left wall is out to the left while the front shows, and round to the right while the back does.
+            float out = cosAt[row] > 0 ? side : -side;
+            float inner = -reach[row];
+            if (sinAt[row] * side < 0) {
+                inner = Math.min(reach[row], near[row] + Math.min(UNDER, near[row] + reach[row]));
+                shows = true;
+            }
+            put(part, i, -out * inner, out * reach[row], axis);
         }
+        return shows;
+    }
+
+    /** Writes the corners of the front, {@code face} 1, or the back, -1, and says whether any of it shows. */
+    private boolean placeFace(Part part, int face, BentAxis axis) {
+        boolean shows = false;
+        for (int row = 0; row < part.rows; row++) {
+            boolean here = cosAt[row] * face > EDGE_ON;
+            // It leaves over the side it turns to, so that is where it has no width once it is out of sight.
+            float out = sinAt[row] * face >= 0 ? 1 : -1;
+            put(part, row, out * (here ? near[row] : reach[row]), out * reach[row], axis);
+            shows |= here;
+        }
+        return shows;
+    }
+
+    /** Writes row {@code i} of {@code part}, from {@code x} to {@code otherX}: down its right edge and up its left. */
+    private void put(Part part, int i, float x, float otherX, BentAxis axis) {
+        float y = rowY[part.first + i];
+        put(part.points, i, Math.max(x, otherX), y, axis);
+        put(part.points, 2 * part.rows - 1 - i, Math.min(x, otherX), y, axis);
     }
 
     private static void put(float[] part, int corner, float x, float y, BentAxis axis) {
