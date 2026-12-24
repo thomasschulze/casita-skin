@@ -75,7 +75,7 @@ class SportsCarTests(unittest.TestCase):
             self.assertLess(top + height - 1, sports_car.FLOOR_ROW - 1, name)
 
     def test_standing_level_it_is_208_by_58_cells_with_its_wheels(self):
-        left, top, width, _ = author.box(self.frames['to_us'])
+        left, top, width, _ = author.box(self.frames['body2'])
         self.assertEqual((left, width), (OFFSET, 208))
         self.assertAlmostEqual(sports_car.FLOOR_ROW + 1 - top, 58, delta=1)
 
@@ -96,10 +96,17 @@ class SportsCarTests(unittest.TestCase):
                     fender = next(y for y in range(arch, 0, -1) if body[y][x] == '.')
                     self.assertEqual(set(behind[:fender + 1]), {'.'}, f'{name}: the wheel shows over column {x}')
 
-    def test_his_eye_shows_at_the_window(self):
-        for name in sports_car.BODIES:
-            eyes = sum(r.count('P') for r in self.frames[name])
-            self.assertGreaterEqual(eyes, 4, name)
+    def test_his_head_shows_at_the_window_in_every_look(self):
+        for name, pitch in sports_car.BODIES.items():
+            for view in ('side', 'quarter', 'front'):
+                still = sports_car.driven(self.frames[name], pitch, view, 'neutral', 'still')
+                self.assertGreaterEqual(sum(r.count('P') for r in still), 4, f'his eye, {name}, {view}')
+                for face, hair in author.LOOKS:
+                    driven = sports_car.driven(self.frames[name], pitch, view, face, hair)
+                    changed = sum(a != b for now, empty in zip(driven, self.frames[name], strict=True) for a, b in zip(now, empty, strict=True))
+                    self.assertGreater(changed, 200, f'{name}, {view}, {face}, {hair}')
+                    if (face, hair) != ('neutral', 'still') and face != 'neutral':
+                        self.assertNotEqual(driven, still, f'{face} shows, {name}, {view}')
 
     def test_the_palette_has_at_most_24_colors(self):
         self.assertLessEqual(len({c for rows in self.frames.values() for r in rows for c in r} - {'.'}), 24)

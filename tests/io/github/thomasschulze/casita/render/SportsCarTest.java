@@ -3,6 +3,9 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.Pixelguy.Face;
+import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
+import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SportsCar;
@@ -18,7 +21,7 @@ import java.util.stream.Collectors;
 /** Pixelguy drives in: how his sports car and the smoke of its burnout are drawn, and the room they have on every usual screen. */
 public final class SportsCarTest {
     /** As many rectangles as the car with its wheels and as the smoke may take in a frame. */
-    private static final int MOST_FOR_THE_CAR = 1250, MOST_FOR_THE_SMOKE = 375;
+    private static final int MOST_FOR_THE_CAR = 1300, MOST_FOR_THE_SMOKE = 375;
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
     private static final PropLight LIGHT = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
     private static final FigureFit FIT = PixelguyClimbTest.FIT;
@@ -32,6 +35,7 @@ public final class SportsCarTest {
         thePalettesAreSmall();
         aFrameTakesFewRectangles();
         itsFramesFollowItsState();
+        hisHeadIsAtTheWindowAsItIsOnFoot();
         itStandsOnTheFloorAndMovesAWholeCellAtATime();
         itComesFromAndGoesBeyondEveryScreen();
         standingItFitsEveryScreen();
@@ -93,7 +97,7 @@ public final class SportsCarTest {
             SportsCar car = frame.sportsCar();
             if (!car.showing()) continue;
             int body = SportsCarRenderer.body(car);
-            assert body >= 0 && body <= SportsCarFrames.TO_US : car + ": " + body;
+            assert body >= 0 && body < SportsCarFrames.ROLLING : car + ": " + body;
             bodies.add(body);
             for (boolean spins : new boolean[] {car.rearSpins(), car.frontSpins()}) {
                 int wheel = SportsCarRenderer.wheel(car, spins);
@@ -103,6 +107,49 @@ public final class SportsCarTest {
             }
         }
         assert bodies.size() == SportsCarFrames.ROLLING && wheels.size() == SportsCarFrames.ROLLS + SportsCarFrames.SPINS : bodies + ", " + wheels;
+    }
+
+    /**
+     * In every look and view he has the head he has on foot, as much of it as the window shows, whichever way the car's
+     * nose goes, and in the act he drives in every view, with his hair swinging.
+     */
+    static void hisHeadIsAtTheWindowAsItIsOnFoot() {
+        PixelguyFigure onFoot = new PixelguyFigure();
+        int[] frames = {PixelguyFrames.of(Move.STAND)[0], PixelguyFrames.of(Move.SIT)[0], PixelguyFrames.of(Move.LOOK_RIGHT)[0]};
+        PropLight flat = PropLight.of(CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), HouseLight.TOP_RIGHT);
+        for (int frame : frames) {
+            int[] head = PixelguyFrames.HEADS[frame], neck = SportsCarFrames.NECKS[head[0]];
+            for (int body = 0; body < SportsCarFrames.ROLLING; body++) {
+                int[] window = SportsCarFrames.WINDOWS[body];
+                for (Face face : Face.values()) {
+                    for (Hair hair : Hair.values()) {
+                        onFoot.compose(frame, face, hair);
+                        PixelguyTest.Cells cells = new PixelguyTest.Cells();
+                        new SportsCarDriver().paint(cells, body, head[0], face, hair, 0, 0, 1, flat);
+                        Map<Long, Integer> seen = cells.grid(1, SportsCarFrames.FLOOR_ROW + 1);
+                        int compared = 0;
+                        // Above the hood of his hoodie, which lies over his neck on foot.
+                        for (int row = window[0]; row < neck[1] - 5; row++) {
+                            for (int column = window[2 * (row - window[0]) + 1]; column < window[2 * (row - window[0]) + 2]; column++) {
+                                int on = onFoot.indexAt(head[1] + column - neck[0], head[2] + row - neck[1]);
+                                int color = seen.getOrDefault((long) column << 32 | SportsCarFrames.FLOOR_ROW - row, 0);
+                                assert color == PixelguyFrames.PALETTE[on] : face + ", " + hair + " in body " + body + " at " + column + ", " + row;
+                                if (on != 0) compared++;
+                            }
+                        }
+                        assert compared > 100 : "his head shows: " + compared + " cells";
+                    }
+                }
+            }
+        }
+        Set<Integer> views = new HashSet<>();
+        Set<Hair> hair = new HashSet<>();
+        for (ShowFrame frame : SHOW) {
+            if (!frame.sportsCar().showing()) continue;
+            views.add(SportsCarRenderer.view(frame.sportsCar()));
+            hair.add(frame.sportsCar().hair());
+        }
+        assert views.size() == 3 && hair.size() >= 3 : views + ", " + hair;
     }
 
     /** Its tires stand on the floor line in every frame, and from frame to frame it is moved by whole cells. */

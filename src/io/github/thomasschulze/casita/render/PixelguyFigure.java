@@ -77,6 +77,9 @@ final class PixelguyFigure {
         }
     }
 
+    /** The cells of one of {@link PixelguyHeads}' stamps, row after row in its box, as color indices, 0 for none. */
+    static byte[] stamp(int stamp) { return Drawn.STAMPS[stamp]; }
+
     private void put(int column, int row, byte color) {
         int at = row * WIDTH + column;
         if (cells[at] > PixelguyFrames.OVER_HEAD) return;

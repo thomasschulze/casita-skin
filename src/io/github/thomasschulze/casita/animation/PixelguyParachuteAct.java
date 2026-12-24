@@ -22,7 +22,7 @@ final class PixelguyParachuteAct implements Choreography {
     private static final float SINKS = 0.42f;
     private static final long SLOWED_AT_MS = 1500;
     /** When he sees that it carries him and his fright becomes joy. */
-    private static final long CALMS_AT_MS = 2200;
+    private static final long CALMS_AT_MS = 2900;
     /** Where he turns from floating one way to the other, and how the parachute leans there, -1 (left) to 1 (right): back to the middle. */
     private static final float[] TURNS_AT_MS = {0, 800, 1900, 3200, 4000, LANDS_AT_MS};
     private static final float[] TURNS_AT = {-0.15f, -0.38f, -0.10f, -0.68f, -0.62f, LANDS_X}, LEANS = {0, 0.75f, -1, 1, -0.5f, 0};

@@ -6,8 +6,8 @@ import io.github.thomasschulze.casita.animation.TireSmoke;
 
 /**
  * Draws Pixelguy's {@link SportsCar} upright on the house's resting floor line, in his cells and on his grid, moved a
- * whole cell at a time: the smoke that billows up behind it, a wheel at each axle, the body over them, and the low smoke before
- * its rear tire. Stateless.
+ * whole cell at a time: the smoke that billows up behind it, a wheel at each axle, the body over them, him at its window, and
+ * the low smoke before its rear tire. Reused from frame to frame on the main thread.
  */
 final class SportsCarRenderer {
     /** The frames, read on first use. */
@@ -15,6 +15,8 @@ final class SportsCarRenderer {
         static final PixelLayers CAR = new PixelLayers(SportsCarFrames.PALETTE, SportsCarFrames.RECTANGLES);
         static final PixelLayers SMOKE = new PixelLayers(TireSmokeFrames.PALETTE, TireSmokeFrames.RECTANGLES);
     }
+
+    private final SportsCarDriver driver = new SportsCarDriver();
 
     /** Draws {@code car} beside the house that {@code fit} places, in {@code light}. */
     void draw(Painter painter, SportsCar car, FigureFit fit, PropLight light) {
@@ -27,7 +29,9 @@ final class SportsCarRenderer {
         drawSmoke(painter, car.smoke(), 0, fit, floor, cell, litSmoke);
         Frames.CAR.paint(painter, wheel(car, car.rearSpins()), (column + SportsCarFrames.REAR_AXLE) * cell, top, cell, lit);
         Frames.CAR.paint(painter, wheel(car, car.frontSpins()), (column + SportsCarFrames.FRONT_AXLE) * cell, top, cell, lit);
-        Frames.CAR.paint(painter, body(car), column * cell, top + (car.shakenDown() ? cell : 0), cell, lit);
+        float bodyTop = top + (car.shakenDown() ? cell : 0);
+        Frames.CAR.paint(painter, body(car), column * cell, bodyTop, cell, lit);
+        driver.paint(painter, body(car), view(car), car.face(), car.hair(), column * cell, bodyTop, cell, light);
         drawSmoke(painter, car.smoke(), TireSmokeFrames.COUNT, fit, floor, cell, litSmoke);
     }
 
@@ -39,11 +43,12 @@ final class SportsCarRenderer {
         Frames.SMOKE.paint(painter, first + (int) frame, column * cell, floor - (TireSmokeFrames.FLOOR_ROW + 1) * cell, cell, lit);
     }
 
-    /** The frame of the body: level as he turns his head to us, else pitched to the nearest cell. */
-    static int body(SportsCar car) {
-        if (car.turnedToUs() > 0.75f) return SportsCarFrames.TO_US;
-        if (car.turnedToUs() > 0.25f) return SportsCarFrames.TURNING;
-        return SportsCarFrames.LEVEL + Math.round(car.pitch());
+    /** The frame of the body, pitched to the nearest cell. */
+    static int body(SportsCar car) { return SportsCarFrames.LEVEL + Math.round(car.pitch()); }
+
+    /** The view of his head as he turns it from the road to us. */
+    static int view(SportsCar car) {
+        return car.turnedToUs() > 0.75f ? SportsCarDriver.FRONT : car.turnedToUs() > 0.25f ? SportsCarDriver.QUARTER : SportsCarDriver.SIDE;
     }
 
     /** The frame of a wheel: spinning, or rolled as far as the car has gone, its holes coming round every fifth of a turn. */
