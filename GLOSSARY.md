@@ -18,7 +18,8 @@ Casita floating in front of a sky while the kiosk is idle, alternating between *
 ## The screensaver's show
 
 **Act**:
-One of the little performances in the **screensaver**, such as Nap or Kickflip, each of which can be switched off.
+One of the little performances in the **screensaver**, such as Nap or Kickflip. Each can be switched off,
+**Pixelguy**'s only all together.
 _Avoid_: Trick
 
 **Board trick**:

@@ -3,7 +3,8 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * The screensaver's acts: the one list of them, in the order the settings and the docs follow (ADR 0023). Each can be
- * turned on or off in the settings, under its own key; the screensaver picks among those on.
+ * turned on or off in the settings, under its own key, but all of Pixelguy's under one; the screensaver picks among
+ * those on.
  */
 public enum Act {
     /** Listens, thinks and talks, as in a voice turn. */
@@ -49,19 +50,19 @@ public enum Act {
     /** Watches Pixelguy run in, turn a cartwheel, a flick-flack and a somersault, wave up at it and jog off. */
     PIXELGUY("actPixelguy", new PixelguyAct()),
     /** Is climbed by Pixelguy, who sneaks up, sits on its roof for a while and jogs off, and looks up at him in wonder. */
-    PIXELGUY_CLIMB("actPixelguyClimb", new PixelguyClimbAct()),
+    PIXELGUY_CLIMB("actPixelguy", new PixelguyClimbAct()),
     /** Is dropped in on by Pixelguy, who comes down a rope and slides down its roof, and bumps him off with its side. */
-    PIXELGUY_DROP_IN("actPixelguyDropIn", new PixelguyDropInAct()),
+    PIXELGUY_DROP_IN("actPixelguy", new PixelguyDropInAct()),
     /** Is startled by Pixelguy, who runs past it from the left to the right, and looks after him. */
-    PIXELGUY_RUN_THROUGH("actPixelguyRunThrough", new PixelguyRunThroughAct()),
+    PIXELGUY_RUN_THROUGH("actPixelguy", new PixelguyRunThroughAct()),
     /** Watches Pixelguy skate past with half a turn in the air and a heelflip, hops for joy and looks after him as he leaves on two wheels. */
-    PIXELGUY_SKATE("actPixelguySkate", new PixelguySkateAct()),
+    PIXELGUY_SKATE("actPixelguy", new PixelguySkateAct()),
     /** Pixelguy sinks down on a parachute, gathers it and strolls off with it on his back; the house hops for joy as he lands. */
-    PIXELGUY_PARACHUTE("actPixelguyParachute", new PixelguyParachuteAct()),
+    PIXELGUY_PARACHUTE("actPixelguy", new PixelguyParachuteAct()),
     /** Is turned into pixels by Pixelguy, who sneaks up, casts a spell on it, giggles and runs off, and turns smooth again once he is gone. */
-    PIXELGUY_SPELL("actPixelguySpell", new PixelguySpellAct()),
+    PIXELGUY_SPELL("actPixelguy", new PixelguySpellAct()),
     /** Gasps at the sports car Pixelguy races in with, flinches at its burnout and grins after it. */
-    PIXELGUY_DRIVE_IN("actPixelguyDriveIn", new PixelguyDriveInAct());
+    PIXELGUY_DRIVE_IN("actPixelguy", new PixelguyDriveInAct());
 
     private final String settingsKey;
     private final Choreography choreography;
@@ -71,7 +72,7 @@ public enum Act {
         this.choreography = choreography;
     }
 
-    /** The key of the act's switch in the plugin's settings, as the manifest declares it. */
+    /** The key of the act's switch in the plugin's settings, as the manifest declares it. Pixelguy's acts share one. */
     public String settingsKey() { return settingsKey; }
 
     /** Whether the act needs the night sky, so the show leaves it out until the stars are out ({@link SunPosition#hasNightSky()}). */

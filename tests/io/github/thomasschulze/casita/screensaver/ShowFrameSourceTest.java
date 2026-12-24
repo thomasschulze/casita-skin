@@ -9,15 +9,18 @@ import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.Weather;
 import io.github.thomasschulze.casita.screensaver.SurroundingsTest.Told;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 public final class ShowFrameSourceTest {
     static final int NOON = 12 * 60;
 
     public static void main(String[] args) {
         appliesChangedSettingsAtOnce();
+        oneSwitchTurnsAllOfPixelguysActsOnOrOff();
         showsTheWeatherAsItChanges();
         showsTheDaysOrTheNightsSky();
         showsTonightsMoon();
@@ -62,6 +65,30 @@ public final class ShowFrameSourceTest {
         // A flip under way ends; after it the house only pauses.
         for (long end = ms + Act.FLIP.durationMillis(); ms < end; ms += 16) frames.frameAt(ms);
         for (long end = ms + 60_000; ms < end; ms += 16) assert !frames.frameAt(ms).act().isPresent();
+    }
+
+    /** Whoever turns Pixelguy off never sees him, whatever he comes to do; with him on, every act of his has its turn. */
+    static void oneSwitchTurnsAllOfPixelguysActsOnOrOff() {
+        Set<Act> his = EnumSet.noneOf(Act.class);
+        for (Act act : Act.values()) if (act.settingsKey().equals("actPixelguy")) his.add(act);
+        Set<Act> shown = actsThatShowPixelguy(true);
+        assert shown.equals(his) : "his switch is that of every act he comes in: " + shown + ", not " + his;
+        assert actsThatShowPixelguy(false).isEmpty() : "off, he stays away";
+    }
+
+    /** The acts in which Pixelguy came, on foot or at the wheel, in 90 minutes with every other act on and his switch {@code on}. */
+    private static Set<Act> actsThatShowPixelguy(boolean on) {
+        Map<String, Object> settings = new HashMap<>();
+        settings.put("actPixelguy", on);
+        settings.put(ShowSettings.PAUSE_KEY, 5);
+        ShowSettings read = ShowSettings.from(settings);
+        ShowFrameSource frames = new ShowFrameSource(() -> read, told("above_horizon").surroundings, () -> NOON, new ShowAnimator(new Random(5)));
+        Set<Act> shown = EnumSet.noneOf(Act.class);
+        for (long ms = 0; ms < 90 * 60_000L; ms += 100) {
+            ShowFrame frame = frames.frameAt(ms);
+            if (frame.pixelguy().showing() || frame.sportsCar().showing()) shown.add(frame.act().get());
+        }
+        return shown;
     }
 
     static void showsTheWeatherAsItChanges() {

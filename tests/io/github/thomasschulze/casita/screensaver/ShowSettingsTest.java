@@ -12,6 +12,7 @@ public final class ShowSettingsTest {
     public static void main(String[] args) {
         defaultsPlayEveryActEvery15Seconds();
         switchesTurnActsOff();
+        ignoresTheSwitchesPixelguysActsOnceHad();
         holdsThePauseToItsRange();
         readsTheNightsRest();
         nightHoursMayWrapMidnight();
@@ -31,8 +32,7 @@ public final class ShowSettingsTest {
         assert ShowSettings.DEFAULT.program().acts().equals(ShowProgram.DEFAULT.acts())
                 && ShowSettings.DEFAULT.program().pauseMillis() == ShowProgram.DEFAULT.pauseMillis() : "the settings' default is the animator's";
         assert ShowSettings.DEFAULT_PAUSE_SECONDS * 1000L == ShowProgram.DEFAULT.pauseMillis();
-        java.util.Set<String> keys = new java.util.HashSet<>();
-        for (Act act : Act.values()) assert act.settingsKey().matches("act[A-Z][A-Za-z]+") && keys.add(act.settingsKey()) : act;
+        for (Act act : Act.values()) assert act.settingsKey().matches("act[A-Z][A-Za-z]+") : act;
     }
 
     static void switchesTurnActsOff() {
@@ -42,6 +42,15 @@ public final class ShowSettingsTest {
         Map<String, Object> allOff = new HashMap<>();
         for (Act act : Act.values()) allOff.put(act.settingsKey(), false);
         assert ShowSettings.from(allOff).program().acts().isEmpty();
+    }
+
+    /** Up to 3.21.0 Pixelguy's climb and his drop-in had switches of their own, which may still be stored. */
+    static void ignoresTheSwitchesPixelguysActsOnceHad() {
+        assert ShowSettings.from(map("actPixelguyClimb", false, "actPixelguyDropIn", false)).program().acts().equals(EnumSet.allOf(Act.class));
+        ShowSettings off = ShowSettings.from(map("actPixelguy", false, "actPixelguyClimb", true, "actPixelguyDropIn", true));
+        for (Act act : Act.values()) {
+            assert off.program().acts().contains(act) != act.name().startsWith("PIXELGUY") : act + " with Pixelguy off";
+        }
     }
 
     static void holdsThePauseToItsRange() {
