@@ -159,8 +159,8 @@ public final class PixelguyTest {
         }
         Set<Integer> aloft = new HashSet<>();
         for (Move move : EnumSet.of(Move.RUN, Move.JOG, Move.LEAP, Move.HANG, Move.PULL_UP, Move.CLIMB, Move.SIT,
-                Move.LOOK_RIGHT, Move.LOOK_LEFT, Move.ROPE, Move.SLIDE, Move.TOSSED)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
-        assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging, climbing and dropping in leave the floor: " + inFlight;
+                Move.LOOK_RIGHT, Move.LOOK_LEFT, Move.ROPE, Move.SLIDE, Move.TOSSED, Move.PARACHUTE)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
+        assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging, climbing, dropping in and parachuting leave the floor: " + inFlight;
         int[] stand = PixelguyFrames.of(Move.STAND);
         assert extent(stand[0])[3] == PixelguyFrames.FLOOR_ROW : "standing, the soles fill the floor row";
     }
