@@ -10,7 +10,8 @@ in one light, deeper and paler with distance, and nothing that moves without eas
 far from the top edge as from the right one, and a lower sun stands straight below it, down to the bottom edge. Between acts it floats calmly as in the voice skin: it
 breathes, smiles, blinks and lets its eyes wander. After each pause, a random act follows, never the same one twice in
 a row as long as there is more than one to choose from. The **Dance party** plays only while [music](#music) plays,
-**Happy** and **Sad** only in [weather](sky.md#weather) that fits them:
+**Happy** and **Sad** only in [weather](sky.md#weather) that fits them. Each act can be switched off in the [settings](settings.md), those with Pixelguy only all together, with
+the switch **Pixelguy**:
 
 | Act | What happens |
 | --- | --- |

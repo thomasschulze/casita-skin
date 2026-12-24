@@ -24,12 +24,17 @@ SURROUNDINGS = 'screensaver/Surroundings.java'
 SCREENSAVER_GROUP = 'Screensaver'
 
 
+def acts():
+    """The screensaver's acts in order as (name, settings key), from the one list of them: NAME("key", ...) in Act."""
+    found = re.findall(r'^    ([A-Z][A-Z0-9_]*)\("(\w+)",', (CODE / 'animation/Act.java').read_text(encoding='utf-8'), re.M)
+    if not found:
+        raise AssertionError('no acts found in Act.java')
+    return found
+
+
 def act_keys():
-    """The settings keys of the screensaver's acts in order, from the one list of them: NAME("key", ...) in Act."""
-    keys = re.findall(r'^    [A-Z][A-Z0-9_]*\("(\w+)",', (CODE / 'animation/Act.java').read_text(encoding='utf-8'), re.M)
-    if not keys:
-        raise AssertionError('no act keys found in Act.java')
-    return keys
+    """The settings keys of the acts' switches, each once, in the order of the first act of each."""
+    return list(dict.fromkeys(key for _, key in acts()))
 
 
 def documented_acts():
@@ -55,17 +60,33 @@ class ManifestTests(unittest.TestCase):
                 java_constant(SHOW, 'SOUTHERN_HEMISPHERE_KEY')}
         self.assertEqual(set(self.settings), keys)
 
-    def test_every_act_is_a_switch_that_starts_on(self):
+    def test_every_act_has_a_switch_that_starts_on(self):
         for key in act_keys():
             setting = self.settings[key]
             self.assertEqual((setting['type'], setting['default'], setting['group']), ('boolean', True, SCREENSAVER_GROUP), key)
 
-    def test_act_switches_come_in_the_order_of_the_code(self):
+    def test_act_switches_come_once_each_in_the_order_of_the_code(self):
         keys = act_keys()
-        self.assertEqual([key for key in self.settings if key in keys], keys)
+        self.assertEqual([setting['key'] for setting in self.manifest['settings'] if setting['key'] in keys], keys)
 
-    def test_docs_table_holds_every_act_by_its_title(self):
-        self.assertEqual(documented_acts(), [self.settings[key]['title'] for key in act_keys()])
+    def test_pixelguys_acts_share_one_switch(self):
+        self.assertEqual({key for name, key in acts() if name.startswith('PIXELGUY')}, {'actPixelguy'})
+        self.assertEqual(self.settings['actPixelguy']['title'], 'Pixelguy')
+
+    def test_docs_table_holds_every_act_in_the_order_of_the_code(self):
+        """An act with a switch of its own has the switch's title. Acts that share one have titles of their own, which
+        begin with the switch's and hold every word of the act's name: PIXELGUY_DROP_IN is "Pixelguy drops in"."""
+        titles, keys = documented_acts(), [key for _, key in acts()]
+        self.assertEqual(len(titles), len(keys), titles)
+        self.assertEqual(len(set(titles)), len(titles), 'every act has a title of its own')
+        for title, (name, key) in zip(titles, acts(), strict=True):
+            switch = self.settings[key]['title']
+            if keys.count(key) == 1:
+                self.assertEqual(title, switch, name)
+            else:
+                self.assertTrue(title.startswith(switch), f'{name} is listed as "{title}"')
+                for word in name.lower().split('_'):
+                    self.assertIn(word, title.lower(), name)
 
     def test_pause_range_and_default_match_the_code(self):
         pause = self.settings[java_constant(SHOW, 'PAUSE_KEY')]
