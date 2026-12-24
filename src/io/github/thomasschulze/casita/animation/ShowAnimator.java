@@ -28,6 +28,7 @@ public final class ShowAnimator {
     private final Pose.Builder pose = new Pose.Builder();
     private final WetnessFollower wetness = new WetnessFollower();
     private final SnowFollower snow = new SnowFollower();
+    private Bouts hailing = Bouts.settled(false);
     private Weather weather = Weather.UNKNOWN;
     private MoonPhase moon = MoonPhase.WANING_CRESCENT;
 
@@ -140,7 +141,8 @@ public final class ShowAnimator {
     /** Puts the house in {@code shown} into {@code frame} with what the weather has left on it by then, and on {@code guy}, {@code sheltered} under his parachute. */
     private ShowFrame.Builder weathered(ShowFrame.Builder frame, ShowSchedule.Cue cue, Pose shown, Pixelguy guy, boolean sheltered) {
         float seconds = cue.seconds(), step = cue.stepSeconds();
-        return frame.pose(shown).wetness(wetness.follow(weather, seconds, step, shown)).snowCover(snow.follow(weather, seconds, step, shown, guy, sheltered));
+        hailing = hailing.then(weather == Weather.HAIL, seconds, step);
+        return frame.pose(shown).hailing(hailing).wetness(wetness.follow(weather, seconds, step, shown)).snowCover(snow.follow(weather, seconds, step, shown, guy, sheltered));
     }
 
     /** Whether the house sleeps or dozes in {@code phase}, when it only stirs at lightning and does not bop. */

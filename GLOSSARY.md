@@ -89,6 +89,14 @@ _Avoid_: Avalanche
 **Slush**:
 What sleet leaves lying: snow that is thinner, greyer and wetter, and creeps rather than slides.
 
+**Hailstone**:
+A ball of ice that hops off what it hits. The bits it throws up are chips.
+_Avoid_: Pellet for one that hits something
+
+**Bout**:
+A stretch of the show in which one weather held, by which a hailstone tells whether it was thrown.
+_Avoid_: Spell, which is Pixelguy's
+
 **Snow cover**:
 How much snow lies on the scene in a frame, on each slope, on Pixelguy and elsewhere, and the slab that went last.
 _Avoid_: Snow depth
