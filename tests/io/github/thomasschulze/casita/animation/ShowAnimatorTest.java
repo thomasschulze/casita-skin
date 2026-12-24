@@ -57,6 +57,8 @@ public final class ShowAnimatorTest {
         theRopeDropsShakesAsHeComesAndIsPulledUp();
         pixelguyRunsThroughFromTheLeftToTheRight();
         theHouseWatchesHimRunThroughAndLooksAfterHim();
+        pixelguySkatesPastWithATurnAHeelflipAndAManual();
+        theHouseGapesAtHimHopsForJoyAndLooksAfterHim();
         pixelguyJogsAndRunsAtOnePace();
         nightRestStartingDuringMiniCasitaDozesOffSmoothly();
         aMoodFlinchesAtLightningToo();
@@ -145,8 +147,8 @@ public final class ShowAnimatorTest {
         for (Pixelguy.Move move : Pixelguy.Move.values()) {
             boolean loops = EnumSet.of(Pixelguy.Move.WALK, Pixelguy.Move.RUN, Pixelguy.Move.JOG, Pixelguy.Move.STROLL,
                     Pixelguy.Move.WAVE, Pixelguy.Move.SNEAK, Pixelguy.Move.CLIMB, Pixelguy.Move.SIT, Pixelguy.Move.ROPE,
-                    Pixelguy.Move.SLIDE).contains(move);
-            assert move.loops() == loops : move + ": the gaits, the wave and the sitting count cycles, every other move runs once";
+                    Pixelguy.Move.SLIDE, Pixelguy.Move.PUSH, Pixelguy.Move.MANUAL).contains(move);
+            assert move.loops() == loops : move + ": the gaits, the wave, the sitting, the pushing and the manual count cycles, every other move runs once";
             if (loops) assert Pixelguy.of(0, 0, false, move, 7.5f).progress() == 7.5f : move + " counts past 1";
         }
         for (Runnable bad : Arrays.<Runnable>asList(
@@ -1058,6 +1060,88 @@ public final class ShowAnimatorTest {
         assert blinks == 2 : "it blinks twice: " + blinks;
         Pose end = shaped(Act.PIXELGUY_RUN_THROUGH, length);
         assert end.brows() == 0 && end.lookX() == 0 && Math.abs(end.bend()) < 0.01f && end.eyeOpenness() == 1 : "at rest by the end";
+    }
+
+    /**
+     * He pushes in from beyond the left edge, jumps half a turn on the left of the house, rolls on with his back to us, turns back
+     * on the floor in front of it, does a heelflip on its right and leaves on two wheels. He rolls at one speed until he has landed, then at half of it.
+     */
+    static void pixelguySkatesPastWithATurnAHeelflipAndAManual() {
+        Choreography act = Act.PIXELGUY_SKATE.choreography();
+        List<Pixelguy.Move> beats = beatsOn(1, act, PixelguySkateAct.GONE_AT_MS);
+        assert beats.equals(Arrays.asList(Pixelguy.Move.PUSH, Pixelguy.Move.RIDE, Pixelguy.Move.POP, Pixelguy.Move.SKATE_TURN, Pixelguy.Move.FAKIE,
+                Pixelguy.Move.SKATE_TURN, Pixelguy.Move.RIDE, Pixelguy.Move.POP, Pixelguy.Move.HEELFLIP, Pixelguy.Move.RIDE, Pixelguy.Move.MANUAL)) : "his beats: " + beats;
+        assertFlies(act, PixelguySkateAct.TURN_AT_MS, PixelguySkateAct.TURN_AIR_MS);
+        assertFlies(act, PixelguySkateAct.FLIP_AT_MS, PixelguySkateAct.FLIP_AIR_MS);
+        long manualAt = PixelguySkateAct.ROUTE.startOf(Pixelguy.Move.MANUAL);
+        for (long ms = 0; ms < PixelguySkateAct.GONE_AT_MS; ms++) {
+            Pixelguy guy = act.pixelguyAt(ms);
+            assert !guy.facingLeft() && guy.grip() == 0 : "never mirrored, never on the house: " + guy;
+            boolean flying = ms > PixelguySkateAct.TURN_AT_MS && ms < PixelguySkateAct.TURNED_AT_MS || ms > PixelguySkateAct.FLIP_AT_MS && ms < PixelguySkateAct.FLIPPED_AT_MS;
+            assert flying == (guy.lift() > 0) : "off the floor only in his two tricks, at " + ms + ": " + guy;
+            if (ms + 100 >= PixelguySkateAct.GONE_AT_MS || ms + 100 > PixelguySkateAct.FLIPPED_AT_MS && ms < manualAt) continue;
+            float speed = (act.pixelguyAt(ms + 100).x() - guy.x()) / 0.1f;
+            assert Math.abs(speed - (ms < manualAt ? 0.5f : 0.25f)) < 1e-3f : "house widths a second at " + ms + ": " + speed;
+        }
+        float turnFrom = act.pixelguyAt(PixelguySkateAct.TURN_AT_MS).x(), turnTo = act.pixelguyAt(PixelguySkateAct.TURNED_AT_MS).x();
+        float flipFrom = act.pixelguyAt(PixelguySkateAct.FLIP_AT_MS).x(), flipTo = act.pixelguyAt(PixelguySkateAct.FLIPPED_AT_MS).x();
+        assert turnFrom < -0.6f && turnTo < -0.4f && flipFrom > 0.35f && flipTo > 0.6f : "a trick on either side of the house: " + turnFrom + " to " + turnTo + ", " + flipFrom + " to " + flipTo;
+        float pivot = act.pixelguyAt(PixelguySkateAct.PIVOT_AT_MS + PixelguySkateAct.PIVOT_MS / 2).x();
+        assert Math.abs(pivot) < 0.15f : "he turns back in front of it: " + pivot;
+        assert act.pixelguyAt(PixelguySkateAct.TURN_AT_MS + 100).progress() < 0.2f && act.pixelguyAt(PixelguySkateAct.PIVOT_AT_MS + 10).progress() > 0.9f
+                : "half a turn in the air, and backwards through it on the floor";
+        assertTraits(Act.PIXELGUY_SKATE, "actPixelguySkate", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /** From {@code takeOff} he flies on one parabola for {@code airMs}, whatever he does on it, at the gravity of his somersault. */
+    private static void assertFlies(Choreography act, long takeOff, long airMs) {
+        for (long into = 0; into <= airMs; into++) {
+            float lift = act.pixelguyAt(takeOff + into).lift(), meant = PixelguyRoute.bowOf(airMs) * Easing.arc(into / (float) airMs);
+            assert Math.abs(lift - meant) < 1e-4f : "on his parabola " + into + " ms after take-off: " + lift + ", not " + meant;
+        }
+    }
+
+    /**
+     * It suspects nothing until he is in view, watches him with raised brows, makes an "o" at the half turn, has bigger eyes
+     * yet and stretches at the heelflip, then hops twice, grinning with its eyes squeezed, and looks after him until he is gone.
+     */
+    static void theHouseGapesAtHimHopsForJoyAndLooksAfterHim() {
+        long notices = PixelguySkateAct.NOTICES_AT_MS, gone = PixelguySkateAct.GONE_AT_MS, length = PixelguySkateAct.DURATION_MS;
+        for (long ms = 0; ms <= notices; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_SKATE, ms);
+            assert pose.brows() == 0 && pose.bend() == 0 && pose.eyeSize() == 1 && pose.lookX() == 0 && pose.mouth() == MouthShape.SMILE : "it suspects nothing at " + ms;
+        }
+        Pose curious = shaped(Act.PIXELGUY_SKATE, notices + 600), gapes = shaped(Act.PIXELGUY_SKATE, PixelguySkateAct.TURN_AT_MS + 300);
+        Pose amazed = shaped(Act.PIXELGUY_SKATE, PixelguySkateAct.FLIP_AT_MS + 300);
+        assert curious.lookX() < -0.99f && curious.bend() < -5.9f && curious.mouth() == MouthShape.SMILE && curious.browLift() > 0.3f && curious.eyeSize() > 1.04f : "curious, bent toward him";
+        assert gapes.mouth() == MouthShape.ROUND && gapes.eyeSize() > 1.09f && gapes.browLift() > 0.7f && gapes.scaleY() == 1 : "an o at the half turn";
+        assert amazed.mouth() == MouthShape.ROUND && amazed.eyeSize() > 1.19f && amazed.browLift() > 0.95f && amazed.scaleY() > 1.05f && amazed.eyeOpenness() == 1
+                : "bigger eyes yet and a stretch at the heelflip";
+
+        Pose last = curious;
+        for (long ms = notices + 601; ms <= length; ms++) {
+            Pose pose = shaped(Act.PIXELGUY_SKATE, ms);
+            assert Math.abs(pose.lookX() - last.lookX()) < 0.01f && Math.abs(pose.bend() - last.bend()) < 0.05f && Math.abs(pose.eyeSize() - last.eyeSize()) < 0.01f
+                    && Math.abs(pose.scaleY() - last.scaleY()) < 0.01f && Math.abs(pose.offsetY() - last.offsetY()) < 0.005f : "no jump at " + ms;
+            if (ms <= gone) assert pose.lookX() >= last.lookX() - 1e-5f && pose.bend() >= last.bend() - 1e-5f : "it only turns on with him, at " + ms;
+            last = pose;
+        }
+        Pose first = shaped(Act.PIXELGUY_SKATE, PixelguySkateAct.FIRST_HOP_AT_MS + (long) (Hop.APEX * Hop.DURATION_MS));
+        Pose second = shaped(Act.PIXELGUY_SKATE, PixelguySkateAct.SECOND_HOP_AT_MS + (long) (Hop.APEX * Hop.DURATION_MS));
+        assert first.offsetY() < -0.13f && second.offsetY() < -0.09f && second.offsetY() > first.offsetY() : "two hops, the second lower: " + first.offsetY() + ", " + second.offsetY();
+        for (Pose hop : new Pose[] {first, second}) assert hop.eyeSmile() > 0.8f && hop.mouth() == MouthShape.OPEN && hop.bend() > 5.9f : "grinning after him, its eyes squeezed";
+
+        int blinks = 0;
+        boolean shut = false;
+        for (long ms = gone - 1500; ms <= length - 700; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_SKATE, ms);
+            assert pose.lookX() > 0.99f && pose.bend() > 5.9f && pose.mouth() == MouthShape.SMILE && pose.eyeSmile() < 0.01f : "calm, it looks after him at " + ms;
+            boolean now = pose.eyeOpenness() < 0.2f;
+            if (now && !shut) blinks++;
+            shut = now;
+        }
+        assert blinks == 2 : "it blinks twice: " + blinks;
+        assert last.brows() == 0 && last.lookX() == 0 && Math.abs(last.bend()) < 0.01f && last.eyeOpenness() == 1 && last.eyeSmile() == 0 : "at rest by the end";
     }
 
     /** Wherever he jogs or runs, he is as fast and takes as many steps. */
