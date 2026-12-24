@@ -33,6 +33,9 @@ interface Choreography {
     /** The spell Pixelguy casts on the house {@code ms} into the act, or {@link Spell#NONE}. */
     default Spell spellAt(long ms) { return Spell.NONE; }
 
+    /** Pixelguy's sports car in front of the house {@code ms} into the act, or {@link SportsCar#NONE}. */
+    default SportsCar sportsCarAt(long ms) { return SportsCar.NONE; }
+
     /**
      * How far the house's eyes follow the flakes {@code ms} into the act while it snows, 0 to 1 (see {@link
      * WeatherOverlay}); 0 leaves them to the act.
