@@ -34,6 +34,7 @@ public final class PixelCasitaTest {
         fadesInOverTheSmoothHouseThenAlone();
         everyFrameOfPixelStaysOnItsSmoothHouse();
         withoutSoftLightTheSpriteIsLitFromTheTopRight();
+        aLowSunsGoldLeavesItAlone();
         System.out.println("PixelCasitaTest passed");
     }
 
@@ -392,5 +393,19 @@ public final class PixelCasitaTest {
                     .append(' ').append(Integer.toHexString(fill.argb)).append('\n');
         }
         return cells.toString();
+    }
+
+    /** Pixel Casita is the house, not a prop: at sunset too it shows only its ramp, its edge and its face. */
+    static void aLowSunsGoldLeavesItAlone() {
+        CasitaStyle style = CasitaStyle.of(BODY).withSoftLight(true);
+        HouseLight sunset = LightTintTest.sunset(1);
+        Fills fills = new Fills();
+        new CasitaRenderer().draw(fills, pixel(1), style, FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING), sunset);
+        PixelRamp ramp = new PixelRamp().of(PropLight.of(style, sunset).lit(BODY));
+        Set<Integer> own = new HashSet<>();
+        for (int i = 0; i < PixelRamp.TONES; i++) own.add(ramp.tone(i));
+        own.add(ramp.edge());
+        own.add(WHITE);
+        for (Fill fill : fills.rects) assert own.contains(fill.argb) : "a tone of its own: " + Integer.toHexString(fill.argb);
     }
 }

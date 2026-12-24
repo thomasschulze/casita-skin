@@ -45,13 +45,13 @@ no rim over them. The shading leans, bends and squashes with the house, so the l
 place. Casita's color takes 80 % of the light's hue, taken relative to the light's own brightness, so the light's
 color moves the hue and leaves the brightness; no color channel drops below 60 % of what it was for it, so a warm or
 cool light leans the color and never replaces it. The sound waves, the "z", the thought bubbles and the music notes,
-drawn in Casita's color, take the same tint, and are flat and not shaded. Then the color grows lighter toward the light and darker away
+drawn in Casita's color, take the same tint, and are flat and not shaded, but for a low sun's slight gold (below). Then the color grows lighter toward the light and darker away
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
 the shade gives it, the blue `#9DB4E0` in the voice skin by day, then about 7 % toward a deep shadow, `#14161B`, so it works for
 any color, the sleeping grey and a blue in a blue sky too. The off-white face keeps
 its color. The screensaver's props, the skateboard, the light
 bulb's cap and the disguise, take the light's tint too and are shaded from its side; the legs' trousers, socks and shoes take only its
-brightness, not its hue, so they stay black, grey and white by moonlight and at sunset; the bulb's glass keeps its
+brightness, not its hue, so they stay black, grey and white by moonlight and, but for that slight gold, at sunset; the bulb's glass keeps its
 white and is only shaded from the light's side; the shoes' black soles and the grey rims keep their color so they show
 on the night sky, the steam is painted nearly white in any light, and the bulb's glow is a light of its own. Off,
 Casita is flat and untinted, and its props keep their form, lit from the top right.
@@ -86,7 +86,16 @@ A color takes as much of it as it has little red: the default blue all of it, a 
 about half (a blue violet such as `#7A4FD0`; a pink violet, whose red is its brightest channel, as little as a red), and a
 red, orange, yellow or the sleeping grey 15 %, only a touch brighter at the top. Under the sheen such a
 color also takes that much less of the light's hue, so the default blue stays blue under the gold rather than turning
-teal (`#15A3D2` at sunset instead of `#1A989A`). The color of the clear sky's top gradually replaces the cool blue in
+teal (`#15A3D2` at sunset instead of `#1A989A`).
+
+While the sheen shows, what is drawn around Casita takes a slight gold of the same color, seen only on a second look: the
+thought bubbles and hearts, and in the screensaver the skateboard, the legs, the bulb's cap, the steam and the disguise,
+on their side toward the light, gone three quarters of the way across; the sound waves, the "z", the music notes, the
+tear, the drop of sweat and the sparkles, too small for sides, about two thirds as strong as a whole. At its fullest it mixes a color 17 % toward
+the gold, a blue about a quarter; the darker a thing, the less it takes, so black trousers stay black. The face, the
+bulb's glass and pixel Casita take none.
+
+The color of the clear sky's top gradually replaces the cool blue in
 the shade from 6° down. Clouds and lightning do not count here; the weather only tells day from night where the sun
 entity does not. The light keeps coming from the top right. When Casita appears, the light is at once that of the
 hour; should the sun jump while it shows, as when Home Assistant's first state arrives, the light glides there within
