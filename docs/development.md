@@ -39,6 +39,10 @@ night (`docs/dance-party-in-storm.webp`) and the shooting star on a clear night 
 screensaver page shows too. All animations are lossy animated WebP at 25 fps (ADR 0031); the README's do not live under `assets/` so
 that they stay out of the package (needs Pillow).
 
+`tools/render_preview.py --act <NAME>` draws a single act instead, named by its constant in the `Act` enum in any case,
+and leaves every other picture alone: `dist/preview/act-<name>.webp`, the act and 0.6 s of the pause after it at 1280×800
+and 25 fps, by day, or at night if the act needs the night sky.
+
 `tools/pixelguy/author.py` draws Pixelguy's frames from shapes on a skeleton and the hand-pixeled stamps beside it, and
 writes them into `src/.../render/PixelguyFrames.java`. Change a pose or a stamp there and run it again; never edit the
 Java source, which `tools/test_pixelguy_author.py` checks against the tool.

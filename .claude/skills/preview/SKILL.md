@@ -17,7 +17,7 @@ a checked-in image that changes means the look really changed.
 - **Compare** (`compare` in the arguments, work that should leave the picture alone, or to see exactly what a visual
   change did): render the base and the working tree and diff every PNG.
 
-Both end with "Afterwards" and "Report".
+Both end with "Afterwards" and "Report"; Look has "Show the owner" before them.
 
 ## Look
 
@@ -43,6 +43,20 @@ Then read every picture the change touches, and only those. All under `dist/prev
 | `screensaver-frames/`, `frames/` | Several acts with short pauses; a whole voice turn, the house centred, for the README. |
 | `readme-acts/<animation name>/` | For the README, at 320×200: the kickflip in snow by day, Pixelguy at sunset, the dance party in a night storm with lightning, the shooting star. |
 
+For one act alone, large and in motion:
+
+```bash
+python3 tools/render_preview.py --act PIXELGUY_DROP_IN
+```
+
+This writes only `dist/preview/act-pixelguy-drop-in.webp`: the act and 0.6 s of the pause after it at 1280×800, 25 fps,
+by day (at night if it needs the night sky), in half a minute for an act of 11 s. The name is the act's constant in the
+`Act` enum, in any case; a wrong one lists them all. Read single frames of it, 40 ms apart:
+
+```bash
+python3 -c "from PIL import Image; act = Image.open('dist/preview/act-pixelguy-drop-in.webp'); act.seek(140); act.save('<scratchpad>/frame.png')"
+```
+
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 
 ```bash
@@ -58,6 +72,22 @@ What to check, in every picture you read:
 - colours are readable on both day and night skies.
 
 Done when every picture the change touches passes all five.
+
+## Show the owner
+
+Once you have looked at a new or changed picture yourself and fixed what you saw, open it on the owner's screen:
+
+```bash
+python3 .claude/skills/preview/scripts/show.py dist/preview/act-pixelguy-drop-in.webp
+```
+
+- Pass everything the owner should judge in one call, and make it the last call of the turn: a hook
+  (`.claude/hooks/stop-at-preview.sh`) then ends the turn. Before it, do "Afterwards" and write the "Report". Go on
+  only with the owner's answer.
+- For an act, show the `--act` animation. For new sprites or drawings, show them before anything is built on them.
+- Without a display (a cloud session, SSH) it only names the files, and the turn ends all the same.
+- **A subagent never runs `show.py`.** It reports the absolute paths to the main session, which shows them.
+- A compare run that proves nothing changed needs no stop.
 
 ## Compare
 
