@@ -145,8 +145,8 @@ public final class ShowAnimatorTest {
         for (Pixelguy.Move move : Pixelguy.Move.values()) {
             boolean loops = EnumSet.of(Pixelguy.Move.WALK, Pixelguy.Move.RUN, Pixelguy.Move.JOG, Pixelguy.Move.STROLL,
                     Pixelguy.Move.WAVE, Pixelguy.Move.SNEAK, Pixelguy.Move.CLIMB, Pixelguy.Move.SIT, Pixelguy.Move.ROPE,
-                    Pixelguy.Move.SLIDE).contains(move);
-            assert move.loops() == loops : move + ": the gaits, the wave and the sitting count cycles, every other move runs once";
+                    Pixelguy.Move.SLIDE, Pixelguy.Move.GIGGLE).contains(move);
+            assert move.loops() == loops : move + ": the gaits, the wave, the sitting and the giggle count cycles, every other move runs once";
             if (loops) assert Pixelguy.of(0, 0, false, move, 7.5f).progress() == 7.5f : move + " counts past 1";
         }
         for (Runnable bad : Arrays.<Runnable>asList(

@@ -12,7 +12,8 @@ public final class Pixelguy {
         WALK(true), RUN(true), JOG(true), STROLL(true), STAND(false), LOOK_UP(false), WAVE(true), SKID(false),
         CROUCH(false), LAND(false), CARTWHEEL(false), FLICK_FLACK(false), SOMERSAULT(false), SNEAK(true), LEAP(false),
         HANG(false), PULL_UP(false), CLIMB(true), SIT(true),
-        LOOK_RIGHT(false), LOOK_LEFT(false), ROPE(true), SLIDE(true), TOSSED(false);
+        LOOK_RIGHT(false), LOOK_LEFT(false), ROPE(true), SLIDE(true), TOSSED(false),
+        CONJURE(false), GIGGLE(true);
 
         private final boolean loops;
 
@@ -20,8 +21,8 @@ public final class Pixelguy {
 
         /**
          * Whether the move repeats, so its progress counts cycles from 0: steps for a gait, so the feet follow the
-         * distance and never slide, a hand's grips down the rope, and swings for the wave, for the legs as he sits and for
-         * the arms as he slides. Every other move runs once, its
+         * distance and never slide, a hand's grips down the rope, and swings for the wave, for the legs as he sits, for
+         * the arms as he slides and for the bobs as he giggles. Every other move runs once, its
          * progress 0 to 1.
          */
         public boolean loops() { return loops; }
