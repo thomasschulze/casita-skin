@@ -1,7 +1,7 @@
 # When the act needs something new to draw
 
-A new accent or prop is a feature of its own. Agree on it with the user, then build it before the act, in the order
-`CLAUDE.md` gives under "Workflow".
+A new accent or prop is a feature of its own. Agree on it with the user, then build it before the act and commit it
+as `CLAUDE.md` says under "Workflow".
 
 **A prop** (something the house stands on or holds) gets its own value class. The skateboard is the model:
 `animation/Skateboard.java` (with a `NONE` value), its field, getter and builder method in `animation/Pose.java`,

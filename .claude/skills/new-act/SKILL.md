@@ -97,6 +97,6 @@ the act are done.
 4. Show the owner the finished act, `act-<name>.webp`, as the `preview` skill's "Show the owner" says: the turn ends
    there. In a subagent, report its path to the main session instead. Go on once the owner has agreed.
 
-Then finish with `CLAUDE.md`'s "Workflow" order from `simplify` on (step 1 was the design, step 2 the tests), with
-the commit title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by
+Then run the built-in `simplify` on the changed code and finish as `CLAUDE.md` says under "Workflow", with the commit
+title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by
 default) and what the tests measure.
