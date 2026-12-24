@@ -1,6 +1,7 @@
 # Pixel Casita is drawn in cells of the body
 
-The Pixel act turns Casita into pixel Casita, a pixel sprite of itself, gaping and looking around confused, and back. The owner
+The Pixel act turns Casita into pixel Casita, a pixel sprite of itself, gaping and looking around confused, and back, and
+so does Pixelguy's spell in Pixelguy casts a spell. The owner
 chose a sprite as in an old video game over a mosaic of the smooth drawing, shaded as in a study of pixel-art shading
 they showed: a ramp of tones from a pale
 highlight to a deep, purple shade, dithered between, with a dark outline; and pixels no coarser than 32 across the
@@ -11,7 +12,7 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   the sprite is the same on both sides and stands where the house stood. A cell belongs to the house if its middle lies inside
   the house's bent outline (`HouseShape.points`), so the sprite never reaches more than half a cell past it.
 - **Three steps**: 64, 48 and 32 cells across the house, each held while the act's `Pose.pixelation` passes a third
-  of its way. The sprite fades in over the smooth house during the first step, then is drawn alone.
+  of its way; `PixelTurn` times it for both acts, with a duck before each change, a stretch through it and wider eyes. The sprite fades in over the smooth house during the first step, then is drawn alone.
 - **Tones**: five (`PixelRamp`, which the disguise shares, ADR 0028), from the house's color, as the light tints it, mixed 66 % and 36 % toward a deep indigo, through
   its own color, to 30 % toward white and 66 % toward a warm cream: the shades shift cool and the highlights warm, as
   pixel artists shift hue along a ramp. A cell's tone follows how far it lies toward the light across the house, the
@@ -32,20 +33,20 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   color over it reaches a quarter cell into the row below where that row goes on in its color, so where cells meet
   the seam shows one of their colors, never the sky.
 - **The round "O"** is a mouth of its own, `MouthShape.ROUND`: a ring, which in cells still reads as an "O", where the open
-  mouth's half disc reads as a "U". The Pixelguy climbs, Pixelguy drops in and Pixelguy runs through
-  acts make it too, on the smooth house.
+  mouth's half disc reads as a "U". The Pixelguy climbs, Pixelguy drops in, Pixelguy runs through, Pixelguy skates and
+  Pixelguy parachutes acts make it too, on the smooth house, and Pixelguy casts a spell on pixel Casita.
 
 ## Consequences
 
 - The sprite has an outline, which the smooth house has not (ADR 0009): it is part of the sprite's look and shows only
-  in this act.
+  in these two acts.
 - The cells inside the house and the stepped outline are found once for each shape and step and kept for the last 64
-  shapes, as the house meets the same ones again while it leans back and forth; the tones and the face each frame. The act draws the sprite for about 5 of its 6.2 seconds.
+  shapes, as the house meets the same ones again while it leans back and forth; the tones and the face each frame. The Pixel act draws the sprite for about 5 of its 6.2 seconds, Pixelguy casts a spell for 4.7 of its 10.7.
 - Each step is a visible jump, on purpose; the cells never shimmer as the house breathes or sways, because they move
   with it.
 - The tests that measure the house by its outline (`CasitaRendererTest.TurnedExtent`) measure the pose drawn smooth;
   `PixelCasitaTest` keeps the sprite on its smooth house.
-- The user has tested it on a device.
+- The user has tested it on a device in the Pixel act, not yet in Pixelguy casts a spell.
 
 ## Considered options
 

@@ -39,9 +39,9 @@ final class PixelguyDropInAct implements Choreography {
     private static final float BRAKES_AT = 0.36f, TIPS_AT = 0.47f;
     /** Where the house's side meets him and where he lands, clear of the edge of every usual screen. */
     private static final float BUMP_X = -0.495f, BUMP_LIFT = 0.24f, LANDS_AT = -0.78f;
-    /** His flight: how long, when he starts to turn, and how high its bow. */
+    /** His flight: how long, when he starts to turn, and its way. */
     private static final long FLIGHT_MS = 1000, TURNS_AFTER_MS = 300;
-    private static final float PEAK = PixelguyRoute.bowOf(FLIGHT_MS);
+    private static final PixelguyRoute.Flight FLIGHT = new PixelguyRoute.Flight(FLIGHT_MS, BUMP_X, LANDS_AT, BUMP_LIFT, true);
 
     static final PixelguyRoute ROUTE = new PixelguyRoute(ABOVE,
         onRope(850, ABOVE, 0),
@@ -56,8 +56,8 @@ final class PixelguyDropInAct implements Choreography {
         slide(560, -SLOPE_TOP, -BRAKES_AT).onHouse(slideLift(BRAKES_AT)).falling(),
         slide(200, -BRAKES_AT, -TIPS_AT).aloft(slideLift(TIPS_AT)).braking(),
         slide(310, -TIPS_AT, BUMP_X).aloft(BUMP_LIFT).falling(),
-        flight(Move.TOSSED, 0, TURNS_AFTER_MS, 0),
-        flight(Move.SOMERSAULT, TURNS_AFTER_MS, FLIGHT_MS, 0.2f),
+        FLIGHT.part(Move.TOSSED, 0, TURNS_AFTER_MS, 0, 1),
+        FLIGHT.part(Move.SOMERSAULT, TURNS_AFTER_MS, FLIGHT_MS, 0.2f, 1),
         still(Move.LAND, 220, LANDS_AT, true),
         still(Move.CROUCH, 160, LANDS_AT, true),
         still(Move.STAND, 260, LANDS_AT, true),
@@ -139,14 +139,4 @@ final class PixelguyDropInAct implements Choreography {
     private static Leg slide(long ms, float fromX, float toX) { return gait(Move.SLIDE, ms, fromX, toX, true, 180); }
 
     private static float slideLift(float aside) { return RoofLine.heightAt(aside) - SLIDE_DEPTH; }
-
-    /**
-     * The part of his flight from {@code fromMs} to {@code toMs} after the bump, his move from {@code fromProgress} to its
-     * end: both parts lie on the one parabola, of which a part {@code d} as long bows {@code d * d} as high.
-     */
-    private static Leg flight(Move move, long fromMs, long toMs, float fromProgress) {
-        float from = fromMs / (float) FLIGHT_MS, to = toMs / (float) FLIGHT_MS;
-        return stunt(move, toMs - fromMs, Easing.mix(BUMP_X, LANDS_AT, from), Easing.mix(BUMP_X, LANDS_AT, to), true, fromProgress, 1)
-                .flying(PEAK * (to - from) * (to - from)).aloft(Easing.mix(BUMP_LIFT, 0, to) + PEAK * Easing.arc(to));
-    }
 }

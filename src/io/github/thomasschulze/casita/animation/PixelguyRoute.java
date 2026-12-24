@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
+import java.util.function.LongFunction;
 
 /**
  * Where Pixelguy goes in an act, leg by leg. A gait keeps its pace, so its steps follow the distance; a flight rises
@@ -9,7 +10,7 @@ import io.github.thomasschulze.casita.animation.Pixelguy.Move;
  * middle where it stands in the scene, which drifts slowly with its sway. Immutable once made.
  */
 final class PixelguyRoute {
-    /** How far aside he comes from and goes to: beyond the edge of every usual screen, a 21:9 one swayed toward him too. */
+    /** How far aside he comes from and goes to: beyond the edge of every usual screen, a 21:9 one swayed toward him too; on two wheels he stops a little sooner. */
     static final float OFF = 2.0f;
     /** How much of a house width a cell of his sprite is. */
     static final float CELL = 1 / Pixelguy.CELLS_PER_HOUSE;
@@ -82,12 +83,19 @@ final class PixelguyRoute {
         return new Leg(move, ms, fromX, toX, facingLeft, fromProgress, toProgress);
     }
 
+    /** A stretch in which he makes {@code move} and goes wherever {@code way} has him, by the milliseconds into it; it ends on the floor. */
+    static Leg floating(Move move, long ms, LongFunction<Pixelguy> way) {
+        Leg leg = new Leg(move, ms, 0, 0, false, 0, 0);
+        leg.way = way;
+        return leg;
+    }
+
     /** Where Pixelguy is {@code ms} into his act, or {@link Pixelguy#NONE} before it and once he is off. */
     Pixelguy at(long ms) {
         if (ms < 0 || ms >= length()) return Pixelguy.NONE;
         int i = 0;
         while (ms >= starts[i + 1]) i++;
-        return legs[i].at((ms - starts[i]) / (float) legs[i].ms);
+        return legs[i].at(ms - starts[i]);
     }
 
     /** As {@link #at}, but before the act already where he comes from and once he is off still where he went, for who looks for him. */
@@ -114,8 +122,30 @@ final class PixelguyRoute {
         throw new IllegalArgumentException(move + " never leaves the floor");
     }
 
-    /** How he gets from one end of a leg to the other: steadily, slowing to a stop as in a skid, or speeding up as in a fall. */
-    private enum Pace { STEADY, BRAKING, FALLING }
+    /** One flight of {@code ms} down to the floor from {@code fromLift} above it, on one parabola, in which he makes several moves. */
+    static final class Flight {
+        private final long ms;
+        private final float fromX, toX, fromLift;
+        private final boolean facingLeft;
+
+        Flight(long ms, float fromX, float toX, float fromLift, boolean facingLeft) {
+            this.ms = ms;
+            this.fromX = fromX;
+            this.toX = toX;
+            this.fromLift = fromLift;
+            this.facingLeft = facingLeft;
+        }
+
+        /** The part from {@code fromMs} to {@code toMs}, in {@code move}: a part {@code d} as long as the flight bows {@code d * d} as high. */
+        Leg part(Move move, long fromMs, long toMs, float fromProgress, float toProgress) {
+            float from = fromMs / (float) ms, to = toMs / (float) ms;
+            return stunt(move, toMs - fromMs, Easing.mix(fromX, toX, from), Easing.mix(fromX, toX, to), facingLeft, fromProgress, toProgress)
+                    .flying(bowOf(ms) * (to - from) * (to - from)).aloft(Easing.mix(fromLift, 0, to) + bowOf(ms) * Easing.arc(to));
+        }
+    }
+
+    /** How he gets from one end of a leg to the other: steadily, slowing to a stop as in a skid, slowing to half his speed, or speeding up as in a fall. */
+    private enum Pace { STEADY, BRAKING, HALVING, FALLING }
 
     /** A stretch of the route in which he makes one move, his progress changing steadily. Refined only while its route is made. */
     static final class Leg {
@@ -128,6 +158,8 @@ final class PixelguyRoute {
         private float fromLift, toLift;
         private float fromGrip, toGrip;
         private Pace pace = Pace.STEADY;
+        /** Where he is by the milliseconds into the leg, or null to go from one end to the other. */
+        private LongFunction<Pixelguy> way;
 
         private Leg(Move move, long ms, float fromX, float toX, boolean facingLeft, float fromProgress, float toProgress) {
             this.move = move;
@@ -162,6 +194,12 @@ final class PixelguyRoute {
             return this;
         }
 
+        /** Rolls out to half the speed he comes with. */
+        Leg halving() {
+            pace = Pace.HALVING;
+            return this;
+        }
+
         Leg falling() {
             pace = Pace.FALLING;
             return this;
@@ -173,8 +211,10 @@ final class PixelguyRoute {
             fromGrip = before.toGrip;
         }
 
-        private Pixelguy at(float u) {
-            float along = pace == Pace.BRAKING ? 1 - (1 - u) * (1 - u) : pace == Pace.FALLING ? u * u : u;
+        private Pixelguy at(long into) {
+            if (way != null) return way.apply(into);
+            float u = into / (float) ms;
+            float along = pace == Pace.BRAKING ? 1 - (1 - u) * (1 - u) : pace == Pace.HALVING ? u + u * (1 - u) / 3 : pace == Pace.FALLING ? u * u : u;
             float lift = Easing.mix(fromLift, toLift, along) + peak * Easing.arc(u);
             return Pixelguy.of(Easing.mix(fromX, toX, along), lift, facingLeft, move, Easing.mix(fromProgress, toProgress, u))
                     .holding(Easing.mix(fromGrip, toGrip, along));

@@ -138,7 +138,7 @@ weather:
 | happy | **Happy**, 6.5 seconds | comes over 0.8 seconds and fades over the last 1.2: a wide, open grin, eyes squeezed shut with joy ("^ ^"), and a hop after 1.2 and after 3.8 seconds; in snow the eyes look up and follow the flakes from side to side |
 | sad | **Sad**, 7 seconds | comes over 1 second and fades over the last 1.2: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags 4 % and its roof droops 8° to the left, and one tear rolls down the wall from 2 to 4.6 seconds |
 
-With every act on and the default pause of 15 seconds, a mood comes roughly every 7 minutes by day. Neither act plays
+With every act on and the default pause of 15 seconds, a mood comes roughly every 9 minutes by day. Neither act plays
 during [night rest](screensaver.md#night-rest), or while [music](screensaver.md#music) plays and a dance is switched on. An act in progress plays to
 the end when the weather changes.
 

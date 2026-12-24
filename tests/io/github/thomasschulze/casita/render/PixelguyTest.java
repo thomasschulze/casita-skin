@@ -32,6 +32,8 @@ public final class PixelguyTest {
     /** The four tones of his skin and the white of his eyes, as the author tool's palette has them. */
     static final Set<Integer> SKIN = new HashSet<>(Arrays.asList(0xFFBC745A, 0xFFCF8B66, 0xFFECAF87, 0xFFF8CFAB));
     private static final int EYE_WHITE = 0xFFF4F1EA;
+    /** The dark edge of the board's wheels, and of his hoodie. */
+    private static final int WHEEL_EDGE = 0xFF666E86;
     /** The most cells of a frame that share their color with none of their four neighbours, as measured. */
     private static final int MOST_LONE_CELLS = 90;
 
@@ -80,7 +82,11 @@ public final class PixelguyTest {
         liftRaisesItWholeRows();
         itsFramesFollowItsMoves();
         itWavesWithTheHandUpAtTheEyeAndSkyBetween();
+        onTheBoardItsWheelsRollOnTheFloorRow();
+        theHeelflipShowsTheGripThenTheWheelsThenTheMaple();
         seatedItFacesUsAndLooksAside();
+        conjuringItSweepsBothArmsRoundThenThrustsThemAhead();
+        gigglingItHoldsAHandOverItsMouth();
         besideTheHouseItCoversNeitherEyeNorMouth();
         hisActsStartAndEndOffEveryScreen();
         runningThroughHeCoversNoEyeAndTheMouthOnlyBriefly();
@@ -159,8 +165,8 @@ public final class PixelguyTest {
         }
         Set<Integer> aloft = new HashSet<>();
         for (Move move : EnumSet.of(Move.RUN, Move.JOG, Move.LEAP, Move.HANG, Move.PULL_UP, Move.CLIMB, Move.SIT,
-                Move.LOOK_RIGHT, Move.LOOK_LEFT, Move.ROPE, Move.SLIDE, Move.TOSSED)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
-        assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging, climbing and dropping in leave the floor: " + inFlight;
+                Move.LOOK_RIGHT, Move.LOOK_LEFT, Move.ROPE, Move.SLIDE, Move.TOSSED, Move.HEELFLIP, Move.PARACHUTE)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
+        assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging, climbing, dropping in, the heelflip and parachuting leave the floor: " + inFlight;
         int[] stand = PixelguyFrames.of(Move.STAND);
         assert extent(stand[0])[3] == PixelguyFrames.FLOOR_ROW : "standing, the soles fill the floor row";
     }
@@ -299,6 +305,98 @@ public final class PixelguyTest {
         }
     }
 
+    /** Riding, some wheel, drawn in the hoodie's white or its edge, fills the floor row; on the back wheels only behind his hip. */
+    static void onTheBoardItsWheelsRollOnTheFloorRow() {
+        for (Move move : EnumSet.of(Move.PUSH, Move.RIDE, Move.FAKIE, Move.POP, Move.SKATE_TURN, Move.MANUAL)) {
+            for (int frame : PixelguyFrames.of(move)) {
+                int first = Integer.MAX_VALUE, last = -1;
+                for (int column = 0; column < PixelguyFrames.CANVAS_WIDTH; column++) {
+                    if (PixelguySprite.colorAt(frame, column, PixelguyFrames.FLOOR_ROW) != WHEEL_EDGE) continue;
+                    first = Math.min(first, column);
+                    last = column;
+                }
+                String name = PixelguyFrames.NAMES[frame];
+                assert last >= 0 : name + " rolls on the floor";
+                if (move == Move.MANUAL || move == Move.POP) assert last < PixelguyFrames.HIP_COLUMN && last - first < 5 : name + " is on its back wheels: " + first + " to " + last;
+            }
+        }
+    }
+
+    /**
+     * In the heelflip the board turns its grip toward us first, then lies on its back, its wheels up, then shows its maple:
+     * the other way round from a kickflip. All the while there is sky between his soles and the board.
+     */
+    static void theHeelflipShowsTheGripThenTheWheelsThenTheMaple() {
+        int[] flip = PixelguyFrames.of(Move.HEELFLIP);
+        int[] grip = new int[flip.length], maple = new int[flip.length];
+        for (int i = 0; i < flip.length; i++) {
+            int gap = -1;
+            for (int row = PixelguyFrames.FLOOR_ROW; row > 100 && gap < 0; row--) {
+                boolean sky = true;
+                for (int column = 0; column < PixelguyFrames.CANVAS_WIDTH; column++) sky &= PixelguySprite.colorAt(flip[i], column, row) == 0;
+                if (sky && row < extent(flip[i])[3]) gap = row;
+            }
+            assert gap > 0 : "sky under his soles in " + PixelguyFrames.NAMES[flip[i]];
+            for (int row = gap; row <= PixelguyFrames.FLOOR_ROW; row++) {
+                int color = PixelguySprite.colorAt(flip[i], PixelguyFrames.HIP_COLUMN, row);
+                if (color != 0) if (SKIN.contains(color)) maple[i]++; else grip[i]++;
+            }
+        }
+        String faces = "grip " + Arrays.toString(grip) + ", maple " + Arrays.toString(maple);
+        assert grip[1] > 9 && maple[1] == 0 : "the grip faces us first: " + faces;
+        assert maple[4] > 9 && grip[4] == 0 : "then the maple: " + faces;
+        int upturned = flip[3], top = PixelguyFrames.FLOOR_ROW, wheels = PixelguyFrames.FLOOR_ROW;
+        while (PixelguySprite.colorAt(upturned, PixelguyFrames.HIP_COLUMN, top) == 0) top--;
+        while (PixelguySprite.colorAt(upturned, PixelguyFrames.HIP_COLUMN, top) != 0) top--;
+        for (int row = top; row > top - 5; row--) {
+            for (int column = 0; column < PixelguyFrames.CANVAS_WIDTH; column++) if (PixelguySprite.colorAt(upturned, column, row) == WHEEL_EDGE) wheels = row;
+        }
+        assert wheels < top : "on its back between them, its wheels up: " + wheels + ", " + top;
+    }
+
+    /**
+     * Conjuring, his eye stays clear in every frame while his bare hands reach far out to both sides, then up over his
+     * hair, then low behind him, and at last both far ahead, one above the other with sky between.
+     */
+    static void conjuringItSweepsBothArmsRoundThenThrustsThemAhead() {
+        int[] frames = PixelguyFrames.of(Move.CONJURE);
+        int hip = PixelguyFrames.HIP_COLUMN, standing = extent(PixelguyFrames.of(Move.STAND)[0])[2];
+        boolean wide = false, high = false;
+        for (int frame : frames) {
+            assert eyes(frame)[1] > hip : "his eye shows in " + PixelguyFrames.NAMES[frame];
+            int[] skin = extent(frame, SKIN::contains);
+            wide |= skin[0] < hip - 28 && skin[1] > hip + 28;
+            high |= skin[2] < standing - 8;
+        }
+        assert wide : "both arms flung wide";
+        assert high : "both hands over his hair";
+        assert extent(frames[12], SKIN::contains)[0] < hip - 28 : "coiled, his hands are behind him";
+        for (int frame : new int[] {frames[13], frames[14]}) {
+            int reach = extent(frame, SKIN::contains)[1], hands = 0;
+            assert reach > hip + 36 && extent(frame)[1] == reach : "nothing reaches further ahead than his hands: " + reach;
+            boolean inHand = false;
+            for (int row = 0; row < PixelguyFrames.CANVAS_HEIGHT; row++) {
+                boolean skin = SKIN.contains(PixelguySprite.colorAt(frame, reach - 6, row));
+                if (skin && !inHand) hands++;
+                inHand = skin;
+            }
+            assert hands >= 2 : "one hand above the other in " + PixelguyFrames.NAMES[frame];
+        }
+    }
+
+    /** Giggling, he bobs up and down, his eye to be seen over the hand that covers his mouth. */
+    static void gigglingItHoldsAHandOverItsMouth() {
+        int[] giggle = PixelguyFrames.of(Move.GIGGLE);
+        assert giggle.length == 2 && extent(giggle[0])[2] < extent(giggle[1])[2] : "up, then down";
+        for (int frame : giggle) {
+            int[] eye = eyes(frame);
+            assert eye[1] > PixelguyFrames.HIP_COLUMN : "his eye shows in " + PixelguyFrames.NAMES[frame];
+            for (int row = eye[3] + 3; row <= eye[3] + 9; row++) {
+                assert SKIN.contains(PixelguySprite.colorAt(frame, eye[1] + 2, row)) : "the hand before his mouth in " + PixelguyFrames.NAMES[frame];
+            }
+        }
+    }
+
     /**
      * Seated he shows us his face, an eye on either side of his hip and one leg as much as the other, and swings his legs by
      * turns. Looking aside he turns his head halfway, both eyes over to that side, then into profile, one eye to be seen, his body lit as before.
@@ -364,9 +462,9 @@ public final class PixelguyTest {
         throw new AssertionError("he waves in his act");
     }
 
-    /** Each of his acts brings him from beyond an edge, the top one on a rope, and takes him there again, on every usual screen, swayed either way. */
+    /** Each of his acts brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way. */
     static void hisActsStartAndEndOffEveryScreen() {
-        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
+        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_SKATE, Act.PIXELGUY_PARACHUTE, Act.PIXELGUY_SPELL}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
     }
 
     private static void startsAndEndsOffEveryScreen(List<ShowFrame> frames) {
