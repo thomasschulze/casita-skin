@@ -94,7 +94,7 @@ final class BodyFrame {
      * narrow as the front looks. Undo it with {@link #leaveFront}.
      */
     void enterOnFront(Painter painter, float x, float y) {
-        if (turned) ride(painter, x, y, x * turnCos + SolidHouse.frontShift(turnCos, turnSin), turnCos);
+        if (turned) ride(painter, x, y, x * turnCos + SolidForm.frontShift(turnCos, turnSin), turnCos);
         else enterAt(painter, x, y);
     }
 

@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.Easing;
 import java.util.Arrays;
 
 /**
- * The house turned about its upright axis as a solid thing: its outline carried {@link #DEPTH} back, rounded in depth, and
+ * The house turned about its upright axis as a solid thing: its outline carried back in depth as {@link SolidForm} says, and
  * seen level from far away. It shows its front, or its blank back, one wall and one slope of the roof, each lit by the way
  * it faces. The house turns first and bends after, as its bend is meant on the screen. The parts lie side by side, the
  * wall and the slope reaching just under the front, so no darker rim shines through at the house's edge; the front
@@ -14,10 +14,6 @@ import java.util.Arrays;
  * thread.
  */
 final class SolidHouse {
-    /** How deep the house is, in house widths. */
-    static final float DEPTH = 0.6f;
-    /** How far in depth the edges of its front and its back are rounded. */
-    private static final float ROUNDING = 0.09f;
     /** At how many places along the rounding the outline is looked for. */
     private static final int ROUNDING_STEPS = 16;
     /** How far the wall and the roof reach under the front, so no seam shows. */
@@ -49,6 +45,8 @@ final class SolidHouse {
     private float[] rowY, rowHalf;
     /** At each row and each place along the rounding, half the width the outline still has there and how far from the middle in depth it lies. */
     private float[] halfThere, depthThere;
+    /** At each row, half the house's depth and how far in depth its edges are rounded. */
+    private float[] halfDepth, rounding;
     /** At each row, how far the turned house reaches to either side, and where its front starts. */
     private float[] reach, near;
     private Part wall, roof, front;
@@ -67,9 +65,6 @@ final class SolidHouse {
             cuts = new float[2 * rows];
         }
     }
-
-    /** How far to the right the middle of the front lies on a house turned by an angle of that cosine and sine, for what sits on it. */
-    static float frontShift(float cos, float sin) { return (DEPTH / 2 - ROUNDING * cos / 2) * sin; }
 
     /**
      * Draws the turned house on {@code painter}, already in the body {@code frame} ({@link BodyFrame#enter}), showing {@code
@@ -139,34 +134,36 @@ final class SolidHouse {
         front = new Part(0, count);
         reach = new float[count];
         near = new float[count];
+        halfDepth = new float[count];
+        rounding = new float[count];
         halfThere = new float[count * (ROUNDING_STEPS + 1)];
         depthThere = new float[count * (ROUNDING_STEPS + 1)];
         for (int row = 0, at = 0; row < count; row++) {
             float y = rowY[row], end = y < 0 ? -rowY[0] : rowY[count - 1];
+            halfDepth[row] = SolidForm.halfDepthAt(y);
+            rounding[row] = SolidForm.roundingAt(y);
             // How far along the rounding the outline still reaches this height.
-            float up = 1 - (1 - Math.max(shrunk(1), Math.abs(y) / end)) / (2 * ROUNDING);
-            float last = (float) Math.sqrt(Math.max(0, 1 - up * up));
+            float last = SolidForm.alongAt(Math.max(SolidForm.shrunk(1), Math.abs(y) / end));
             for (int i = 0; i <= ROUNDING_STEPS; i++, at++) {
-                float along = last * i / ROUNDING_STEPS, size = shrunk(along);
+                float along = last * i / ROUNDING_STEPS, size = SolidForm.shrunk(along);
                 halfThere[at] = size * halfAt(y / size, row);
-                depthThere[at] = DEPTH / 2 - ROUNDING * (1 - along);
+                depthThere[at] = halfDepth[row] - rounding[row] * (1 - along);
             }
         }
     }
 
     /** Finds {@link #reach} and {@link #near} for a turn of that cosine and sine, both positive. */
     private void turn(float cos, float sin) {
-        float middle = DEPTH / 2 - ROUNDING * cos, inward = shrunk(1 - cos);
+        float inward = SolidForm.shrunk(1 - cos);
         for (int row = 0, at = 0; row < rowY.length; row++) {
             float most = -Float.MAX_VALUE;
             for (int i = 0; i <= ROUNDING_STEPS; i++, at++) most = Math.max(most, halfThere[at] * cos + depthThere[at] * sin);
-            reach[row] = most;
-            near[row] = Math.min(most, middle * sin - inward * halfAt(rowY[row] / inward, row) * cos);
+            float swell = SolidForm.swell(rowHalf[row], cos, sin);
+            float middle = halfDepth[row] - rounding[row] * cos;
+            reach[row] = most + swell;
+            near[row] = Math.min(most, middle * sin - inward * halfAt(rowY[row] / inward, row) * cos) + swell;
         }
     }
-
-    /** How large the outline still is {@code along} the rounding, from 0 where it starts to 1 at the very front. */
-    private static float shrunk(float along) { return 1 - 2 * ROUNDING * (1 - (float) Math.sqrt(Math.max(0, 1 - along * along))); }
 
     /** Half the unbent house's width at height {@code y}, between its rows, looked for from row {@code from} on. */
     private float halfAt(float y, int from) {

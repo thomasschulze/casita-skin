@@ -32,7 +32,7 @@ public final class SolidHouseTest {
     static void neverASliverAndAlwaysOnTheFloor() {
         for (int degrees = 1; degrees < 360; degrees++) {
             float[] box = draw(turned(degrees).build(), SOFT, HouseLight.TOP_RIGHT).box();
-            assert box[2] - box[0] > 0.599f && box[2] - box[0] < 1.102f : "width at " + degrees + ": " + (box[2] - box[0]);
+            assert box[2] - box[0] > SolidForm.DEPTH - 1e-3f && box[2] - box[0] < Math.hypot(1, SolidForm.DEPTH) : "width at " + degrees + ": " + (box[2] - box[0]);
             assert Math.abs(box[3] - CasitaGeometry.FLOOR_Y) < 1e-3f : "stands on the floor at " + degrees + ": " + box[3];
             assert Math.abs(box[1] - restingTop()) < 2e-3f : "as high as at rest at " + degrees + ": " + box[1];
         }
