@@ -127,7 +127,7 @@ public final class PixelguyClimbTest {
         int seen = 0;
         for (ShowFrame frame : FRAMES) {
             Pixelguy guy = frame.pixelguy();
-            if (guy.lift() != SEATED.lift() || guy.move() != Move.SIT && guy.move() != Move.LOOK_ASIDE) continue;
+            if (guy.lift() != SEATED.lift() || guy.move() != Move.SIT && guy.move() != Move.LOOK_RIGHT && guy.move() != Move.LOOK_LEFT) continue;
             BodyFrame house = new BodyFrame(frame.pose(), FIT.centerX(), FIT.centerY(), FIT.houseWidth());
             float tip = FIT.centerY() + house.hungY(0, CasitaGeometry.ROOF_TIP_Y) * FIT.houseWidth(), cell = CELL * FIT.houseWidth();
             float hip = FIT.centerX() + house.hungX(0, CasitaGeometry.ROOF_TIP_Y) * FIT.houseWidth(), seat = -Float.MAX_VALUE;

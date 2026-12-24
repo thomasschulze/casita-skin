@@ -15,7 +15,7 @@ scene:
   or a part behind it, and a tone less where a part in front casts a shadow. A cell whose four neighbours all differ
   from it takes their most common color. Over that it stamps what a skeleton cannot draw, each pixeled by hand: the
   head seen from the side, looking up, from the front and halfway between front and side, the cuffed hood and the
-  waving hand. That makes 96 frames for 20 moves.
+  waving hand. That makes 98 frames for 21 moves.
 - **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 22
   colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs. A string a frame stays
   under Java's 64 KB per constant and per method. `tools/test_pixelguy_author.py` draws the frames again and fails
@@ -25,9 +25,10 @@ scene:
 - **Seated he faces us.** On the roof's tip he sits with his face to us, his knees apart and his hands on them, his
   legs hanging before the house. He looks to the right and to the left, his head halfway for 0.12 seconds, then in
   profile for 0.66 seconds, his chest turned a little after it and one hand propped beside him. `build_front` places
-  these shapes, even on both sides of his hip's column, so nothing jumps as he turns to either side.
+  these shapes, even on both sides of his hip's column. Each side he looks to has frames of its own, with only the head
+  mirrored, so his body stays put and lit from the top right as he turns.
 - **Mirrored to face left.** The frames face right, or us. Facing left, each frame is drawn as its mirror image about
-  the hip, so his light then falls from the top left.
+  the hip, so his light then falls from the top left. Seated he is never mirrored.
 - **On the floor line, upright, a cell at a time.** The canvas has 256 cells to a house width. Standing, Pixelguy is 85
   rows tall, 0.33 house widths, a third of the house's height. His soles fill the canvas's row 148, whose bottom lies on
   the house's resting floor line; a toe tipped down reaches the row below. Column 55 is his hip, which his x places
@@ -83,8 +84,10 @@ scene:
   Pixel act's style.
 - **Seated in profile, facing the way he climbed.** Not taken: he would look past us all the while he sits, and could
   not look to both sides.
-- **Frames of their own for facing left.** Not taken: they would double the frames, and his light falling from the
-  other side shows in no frame.
+- **Frames of their own for facing left in every move.** Not taken: they would double the frames, and his light falling
+  from the other side shows in no frame.
+- **The look to the left as the mirror image of the look to the right.** Not taken: the light on his hoodie and trousers
+  would change sides in one step as he turns from facing us, some 330 cells of his body at once.
 - **The frames in a file beside the code.** Not taken: `src/` uses `java.util` alone and loads no files.
 - **A prop of the pose, as the skateboard is.** Not taken: props stay inside the figure's room, which the tests hold,
   and Pixelguy runs off the screen.

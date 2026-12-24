@@ -44,11 +44,11 @@ final class PixelguyClimbAct implements Choreography {
         gait(Move.CLIMB, 1360, SLOPE_FOOT, SLOPE_TOP, true, 200).onHouse(TOP_LIFT),
         stunt(Move.CROUCH, 180, SLOPE_TOP, 0, true, 0, 1).onHouse(TIP_LIFT),
         // turns to us as he drops onto the tip, and sits looking to us, to the right, to us, to the left and to us
-        lookAside(200, true, 0).falling(),
+        look(Move.LOOK_LEFT, 200, 0).falling(),
         sit(),
-        lookAside(TURN_MS, false, 0), lookAside(LOOK_MS, false, 1), lookAside(TURN_MS, false, 0),
+        look(Move.LOOK_RIGHT, TURN_MS, 0), look(Move.LOOK_RIGHT, LOOK_MS, 1), look(Move.LOOK_RIGHT, TURN_MS, 0),
         sit(),
-        lookAside(TURN_MS, true, 0), lookAside(LOOK_MS, true, 1), lookAside(TURN_MS, true, 0),
+        look(Move.LOOK_LEFT, TURN_MS, 0), look(Move.LOOK_LEFT, LOOK_MS, 1), look(Move.LOOK_LEFT, TURN_MS, 0),
         sit(),
         // gets up, turned to face the roof, and goes down the left side backwards
         still(Move.CROUCH, 220, 0, false).onHouse(TIP_LIFT).braking(),
@@ -109,7 +109,7 @@ final class PixelguyClimbAct implements Choreography {
     private static Leg sit() { return gait(Move.SIT, 900, 0, 0, false, 450).onHouse(SEAT_LIFT); }
 
     /** Him seated on the tip with his head turned aside, halfway with a {@code turn} of 0 and into profile with 1. */
-    private static Leg lookAside(long ms, boolean toTheLeft, float turn) {
-        return stunt(Move.LOOK_ASIDE, ms, 0, 0, toTheLeft, turn, turn).onHouse(SEAT_LIFT);
+    private static Leg look(Move aside, long ms, float turn) {
+        return stunt(aside, ms, 0, 0, false, turn, turn).onHouse(SEAT_LIFT);
     }
 }

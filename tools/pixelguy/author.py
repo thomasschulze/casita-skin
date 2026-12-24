@@ -275,8 +275,10 @@ SEATED = dict(front=True, dy=4.0, head='front', arms=(KNEE, KNEE))
 pose('sit', **SEATED)
 pose('sit_left', **SEATED, swing=(1, 0))
 pose('sit_right', **SEATED, swing=(0, 1))
-pose('look_aside0', **dict(SEATED, head='quarter', twist=0.5))
-pose('look_aside1', **dict(SEATED, head='side', twist=1, arms=(PROP, KNEE)))
+pose('look_right0', **dict(SEATED, head='quarter', twist=0.5))
+pose('look_right1', **dict(SEATED, head='side', twist=1, arms=(PROP, KNEE)))
+pose('look_left0', **dict(SEATED, head='quarter', twist=-0.5))
+pose('look_left1', **dict(SEATED, head='side', twist=-1, arms=(KNEE, PROP)))
 for i in range(6):
     pose(f'climb{i}', **climb(i))
 
@@ -308,7 +310,8 @@ MOVES = {
     'PULL_UP': frames_named('pull_up'),
     'CLIMB': frames_named('climb'),
     'SIT': ['sit', 'sit_left', 'sit', 'sit_right'],
-    'LOOK_ASIDE': frames_named('look_aside'),
+    'LOOK_RIGHT': frames_named('look_right'),
+    'LOOK_LEFT': frames_named('look_left'),
 }
 
 
@@ -385,7 +388,8 @@ FRONT_X = (HIP_COLUMN + 0.5) / SCALE - OFFX     # the hip facing us: the middle 
 def build_front(p):
     """The shapes of him sitting and facing us, as build() gives them, and the pictures stamped over them, the hood's two
     strings and the head, each with its row and column. `swing` says how far the left and the right shin of the picture
-    swing toward us and `twist` how far his chest turns to the right, both 0 to 1; `arms` places the two arms."""
+    swing toward us, 0 to 1, and `twist` how far his chest turns, -1 (left, his head mirrored) to 1 (right); `arms` places
+    the two arms."""
     hx, hy = FRONT_X, HIP_Y + p['dy']
     sy = hy - 14.0     # shoulder
     turned = 1.6 * p.get('twist', 0)
@@ -434,6 +438,8 @@ def build_front(p):
     def cell(x, y):
         return round((y + OFFY) * SCALE), math.floor((x + OFFX) * SCALE)
     head, pc, pr = HEADS[p['head']]
+    if turned < 0:
+        head, pc = [line[::-1] for line in head], len(head[0]) - 1 - pc
     row, column = cell(hx + turned, sy + 3.8)
     neck_row, neck_column = cell(hx + 0.5 * turned, sy - 2.2)
     return parts, [(['G...G'] * 4 + ['G....'], row, column - 2), (head, neck_row - pr, neck_column - pc)]

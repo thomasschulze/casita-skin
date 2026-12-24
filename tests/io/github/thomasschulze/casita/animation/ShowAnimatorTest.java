@@ -829,7 +829,7 @@ public final class ShowAnimatorTest {
         }
         Pixelguy.Move[] expected = {Pixelguy.Move.JOG, Pixelguy.Move.SNEAK, Pixelguy.Move.LOOK_UP, Pixelguy.Move.CROUCH, Pixelguy.Move.LEAP,
                 Pixelguy.Move.HANG, Pixelguy.Move.PULL_UP, Pixelguy.Move.CLIMB, Pixelguy.Move.CROUCH,
-                Pixelguy.Move.LOOK_ASIDE, Pixelguy.Move.SIT, Pixelguy.Move.LOOK_ASIDE, Pixelguy.Move.SIT, Pixelguy.Move.LOOK_ASIDE, Pixelguy.Move.SIT,
+                Pixelguy.Move.LOOK_LEFT, Pixelguy.Move.SIT, Pixelguy.Move.LOOK_RIGHT, Pixelguy.Move.SIT, Pixelguy.Move.LOOK_LEFT, Pixelguy.Move.SIT,
                 Pixelguy.Move.CROUCH,
                 Pixelguy.Move.CLIMB, Pixelguy.Move.PULL_UP, Pixelguy.Move.HANG, Pixelguy.Move.LEAP, Pixelguy.Move.LAND, Pixelguy.Move.CROUCH,
                 Pixelguy.Move.STAND, Pixelguy.Move.JOG};
@@ -843,7 +843,7 @@ public final class ShowAnimatorTest {
 
     /**
      * Seated he faces us, looks to the right, to us again, to the left and to us again, turning his head halfway first and
-     * on the way back, and he never swaps the side his light falls from while he faces us.
+     * on the way back, and is never mirrored, so his light falls from one side all the while.
      */
     static void pixelguySeatedLooksToBothSides() {
         List<String> looks = new ArrayList<>();
@@ -851,8 +851,8 @@ public final class ShowAnimatorTest {
         for (long ms = PixelguyClimbAct.SITS_AT_MS; ms < PixelguyClimbAct.GETS_UP_AT_MS; ms++) {
             Pixelguy guy = Act.PIXELGUY_CLIMB.choreography().pixelguyAt(ms);
             assert guy.x() == 0 && guy.lift() == seated.lift() && guy.grip() == 1 : "he keeps his seat, at " + ms + ": " + guy;
-            String side = guy.facingLeft() ? "left" : "right";
-            if (guy.move() == Pixelguy.Move.SIT) assert !guy.facingLeft() : "facing us he is never mirrored, at " + ms;
+            assert !guy.facingLeft() : "seated he is never mirrored, at " + ms;
+            String side = guy.move() == Pixelguy.Move.LOOK_LEFT ? "left" : "right";
             String look = guy.move() == Pixelguy.Move.SIT ? "us" : guy.progress() == 0 ? "halfway " + side : side;
             if (looks.isEmpty() || !looks.get(looks.size() - 1).equals(look)) looks.add(look);
         }
