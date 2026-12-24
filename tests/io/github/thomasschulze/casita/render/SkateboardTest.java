@@ -28,6 +28,7 @@ public final class SkateboardTest {
         theTrucksAreBoltedThroughTheGrip();
         theNearWheelsStandApartWithoutAJumpInAKickflip();
         theNightDarkensIt();
+        aLowSunGildsItsPartsTowardIt();
         aBoardThatIsGoneDrawsNothing();
         System.out.println("SkateboardTest passed");
     }
@@ -351,6 +352,20 @@ public final class SkateboardTest {
             assert moonlit <= sunlit : "darker by night: " + byNight.fills.get(i);
         }
         assert !in(byNight, night.lit(CasitaStyle.BOARD_WHEEL)).isEmpty() : "its colors in the moon's light";
+    }
+
+    /** A low sun's gold lies in each part's own blend, on its side toward the sun, and costs no fill more. */
+    static void aLowSunGildsItsPartsTowardIt() {
+        PropLight sunset = PropLight.of(STYLE.withSoftLight(true), LightTintTest.sunset(1));
+        PlacedFills gilded = board(Skateboard.of(1, 0, 0, 0, 0), sunset), plain = board(Skateboard.of(1, 0, 0, 0, 0), PropLight.of(STYLE.withSoftLight(true), HouseLight.TOP_RIGHT));
+        assert gilded.fills.size() == plain.fills.size() : "no fill more: " + gilded.fills.size() + " against " + plain.fills.size();
+        int wheel = sunset.lit(CasitaStyle.BOARD_WHEEL);
+        List<PlacedFills.Fill> faces = in(gilded, sunset.gilded(wheel, 0));
+        assert faces.size() == 2 && sunset.gilded(wheel, 0) != wheel : "both near wheels' faces golden toward the sun: " + gilded.fills;
+        for (PlacedFills.Fill face : faces) {
+            assert face.startX > face.endX && face.startY < face.endY : "from the sun's side: " + face;
+            assert (face.to & 0xFFFFFF) == (sunset.shade(CasitaStyle.BOARD_WHEEL) & 0xFFFFFF) : "its far side as before: " + face;
+        }
     }
 
     static void aBoardThatIsGoneDrawsNothing() {

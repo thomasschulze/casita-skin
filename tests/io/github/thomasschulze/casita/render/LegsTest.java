@@ -37,6 +37,7 @@ public final class LegsTest {
         aStripeRunsDownTheOuterSeam();
         theStripeStaysOutsideAsTheHouseTurns();
         theClothesStayBlackAndWhiteInAnyLight();
+        aLowSunGildsTheSocksAndLeavesTheTrousersBlack();
         nothingJumpsWhileItMoonwalks();
         throughASpinTheFeetStayUnderTheHips();
         eachFrameHandsThePainterTheSameOutlines();
@@ -306,12 +307,11 @@ public final class LegsTest {
 
     /**
      * Black trousers, white socks, a pale grey stripe and black shoes stay black, white and grey under the blue moon and
-     * the warm sunset, with soft light on: the light makes them brighter or darker, never colored.
+     * a warm light without a sheen, with soft light on: the light makes them brighter or darker, never colored.
      */
     static void theClothesStayBlackAndWhiteInAnyLight() {
         CasitaStyle soft = STYLE.withSoftLight(true);
-        HouseLight sunset = HouseLight.toward(1, -1, 0xFFF9A060, 0.5f, 0.85f, 0xFF4268B2, Sheen.of(0xFFFDC070, 1));
-        for (HouseLight light : new HouseLight[] {LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE), sunset}) {
+        for (HouseLight light : new HouseLight[] {LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE), LightTintTest.sunset(0)}) {
             PropLight lit = PropLight.of(soft, light);
             for (float facing : new float[] {1, 0.4f}) {
                 PlacedFills legs = standing(facing, Foot.of(Legs.hipX(-1, 1, 0), 1, 1), Foot.of(Legs.hipX(1, 1, 0), 0), lit);
@@ -322,6 +322,27 @@ public final class LegsTest {
                 }
             }
         }
+    }
+
+    /**
+     * A low sun's slight gold lies on the white socks' side toward it and fades across them; trousers and shoes stay
+     * black, never brown.
+     */
+    static void aLowSunGildsTheSocksAndLeavesTheTrousersBlack() {
+        PropLight sunset = PropLight.of(STYLE.withSoftLight(true), LightTintTest.sunset(1));
+        PlacedFills legs = standing(1, Foot.of(Legs.hipX(-1, 1, 0), 0), Foot.of(Legs.hipX(1, 1, 0), 0), sunset);
+        int socks = 0;
+        for (PlacedFills.Fill fill : legs.of(PlacedFills.Kind.SHADED)) {
+            if (Colors.luminance(fill.from) < 0.4f) {
+                assert colorfulness(fill.from) <= 12 && colorfulness(fill.to) <= 12 : "black cloth and leather: " + fill;
+                continue;
+            }
+            if (fill.isIn(CasitaStyle.SHOE_RIM)) continue;
+            socks++;
+            assert blueOverRed(fill.from) <= -12 && blueOverRed(fill.from) >= -45 : "a slight gold toward the sun: " + fill;
+            assert blueOverRed(fill.to) > blueOverRed(fill.from) + 10 : "less of it on the far side: " + fill;
+        }
+        assert socks == 2 : "both socks: " + legs.fills;
     }
 
     /** How far apart {@code argb}'s brightest and darkest channels are: 0 for grey. */

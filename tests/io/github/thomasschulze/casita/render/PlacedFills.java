@@ -123,7 +123,7 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
     }
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
         super.fillOutlineGradient(outline, fromX, fromY, toX, toY, argbs, shares);
-        add(Kind.SHADED, pointsOf(outline), argbs[0], argbs[argbs.length - 1]);
+        add(Kind.SHADED, pointsOf(outline), argbs[0], argbs[argbs.length - 1], fromX, fromY, toX, toY);
     }
     @Override public void fillCircle(float cx, float cy, float radius, int argb) {
         super.fillCircle(cx, cy, radius, argb);

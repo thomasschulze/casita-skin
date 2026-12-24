@@ -29,6 +29,13 @@ final class PixelRamp {
         return this;
     }
 
+    /** The same, a low sun's gold over the tones toward {@code light}, the more the higher they are. */
+    PixelRamp of(int material, PropLight light) {
+        of(material);
+        for (int i = 0; i < TONES; i++) tones[i] = light.gilded(tones[i], 0.5f - (i - OWN_TONE) / RAMP);
+        return this;
+    }
+
     /** The tone {@code step} up the ramp, held within it. */
     int tone(int step) { return tones[Math.max(0, Math.min(TONES - 1, step))]; }
 

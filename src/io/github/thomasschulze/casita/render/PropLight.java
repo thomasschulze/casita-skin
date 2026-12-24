@@ -17,6 +17,11 @@ final class PropLight {
     /** The steps the house's lean turns the light in on a pixel sprite in the body, in degrees. */
     private static final float LEAN_STEP = 15;
 
+    /** How far across a lit thing the gold lies that an accent in one color takes as a whole. */
+    private static final float WHOLE_SHARE = 0.3f;
+    /** How far a full sheen takes a gleam's white toward its gold. */
+    private static final float GLEAM_GOLD = 0.3f;
+
     private final HouseLight light;
     /** Whether the light colors what it falls on, or only gives it form. */
     private final boolean tints;
@@ -51,6 +56,21 @@ final class PropLight {
      * {@link #LEAN_STEP}, so its tones hold still while the house sways or wobbles.
      */
     PropLight inBody(Pose pose) { return onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP)); }
+
+    /** Whether a low sun lays its gold on the props and accents ({@link Gilding}). */
+    boolean gilds() { return tints && light.sheen().strength() > 0; }
+
+    /**
+     * {@code color}, as the light already shows it, under a low sun's gold, {@code share} of the way across the thing, 0 at
+     * the point nearest the light: the color itself by day, by night and without a soft light.
+     */
+    int gilded(int color, float share) { return gilds() ? Gilding.at(color, light.sheen(), share) : color; }
+
+    /** The same for an accent in one color, too small or too thin to have a lit side. */
+    int gildedWhole(int color) { return gilded(color, WHOLE_SHARE); }
+
+    /** The white a gleam is mixed toward, a little golden in a low sun. */
+    int gleam() { return gilds() ? Colors.mix(0xFFFFFFFF, light.sheen().color(), GLEAM_GOLD * light.sheen().strength()) : 0xFFFFFFFF; }
 
     /** The direction toward the light, a unit vector, y down. */
     float towardX() { return towardX; }

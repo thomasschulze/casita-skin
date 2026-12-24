@@ -68,8 +68,8 @@ final class SteamPlume {
         painter.scale(units / CloudLobe.DRAWN, units / CloudLobe.DRAWN);
         // The billow's base is at its 0, so its middle comes to the burst's.
         painter.translate(0, BILLOW.height / 2 * CloudLobe.DRAWN);
-        BILLOW.fill(painter, turned.towardX(), turned.towardY(), Colors.fade(lit, seen), Colors.fade(shade, seen));
-        BILLOW.gleam(painter, turned.towardX(), turned.towardY(), Colors.fade(0xFFFFFFFF, GLEAM * seen));
+        BILLOW.fill(painter, turned, Colors.fade(lit, seen), Colors.fade(shade, seen));
+        BILLOW.gleam(painter, turned.towardX(), turned.towardY(), Colors.fade(turned.gleam(), GLEAM * seen));
         painter.restore();
     }
 }

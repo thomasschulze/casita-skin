@@ -69,7 +69,7 @@ final class DisguiseSprite {
     void paint(Painter painter, PropLight light) {
         lightX = light.towardX();
         lightY = light.towardY();
-        for (int i = 0; i < MATERIALS.length; i++) ramps[i].of(light.lit(MATERIALS[i]));
+        for (int i = 0; i < MATERIALS.length; i++) ramps[i].of(light.lit(MATERIALS[i]), light);
         for (int i = 0; i < LANDSCAPE.length; i++) landscape[i] = light.lit(LANDSCAPE[i]);
         measure();
         for (int at = 0; at < part.length; at++) edge[at] = isEdge(at / COLUMNS, at % COLUMNS);

@@ -8,7 +8,7 @@ import io.github.thomasschulze.casita.animation.Pose;
 
 /**
  * The thought bubbles that rise from the roof up and to the right, three flat round discs in the house's color, small to
- * large, as on the ESP32-S3-Box casita. They pop in one after another, bob gently and hang off the roof as it bends and
+ * large, as on the ESP32-S3-Box casita, a low sun's soft gold on their side toward it. They pop in one after another, bob gently and hang off the roof as it bends and
  * dips. When an idea comes they gather: the small ones drift into the large one, which swells to the size of the bulb's
  * round glass and fades as the glass shows, leaving the bend of the house for the place in the scene where the bulb
  * hangs. Stateless.
@@ -36,11 +36,25 @@ final class ThoughtBubbles {
      */
     private static final float SETTLED_BY = 0.75f;
 
+    /** A bubble with a lit side, {@link AccentRenderer#DRAWN} times as large as its radius of 1. */
+    private static final Outline DISC = disc(24);
+
+    private static Outline disc(int count) {
+        // The outline runs through the middles of its edges, so its corners lie a little outside the circle.
+        float out = AccentRenderer.DRAWN / (float) Math.cos(Math.PI / count);
+        float[] points = new float[2 * count];
+        for (int i = 0; i < count; i++) {
+            points[2 * i] = out * (float) Math.cos(2 * Math.PI * i / count);
+            points[2 * i + 1] = out * (float) Math.sin(2 * Math.PI * i / count);
+        }
+        return Outline.smoothPolygon(points);
+    }
+
     /** How far the large bubble has settled on the glass, 0 to 1: it bobs less and less, and the glass under it grows to its size. */
     static float settled(float gathered) { return Easing.smooth(gathered / SETTLED_BY); }
 
-    /** Draws the thoughts of {@code pose} around the house whose body is {@code body}, in the house's {@code color}. */
-    void draw(Painter painter, Pose pose, BodyFrame body, int color) {
+    /** Draws the thoughts of {@code pose} around the house whose body is {@code body}, in the house's {@code color}, under {@code light}. */
+    void draw(Painter painter, Pose pose, BodyFrame body, int color, PropLight light) {
         Accent thoughts = pose.thoughts();
         if (!thoughts.showing()) return;
         float gathered = Idea.gathered(pose.bulb()), free = Easing.smooth(gathered), still = 1 - settled(gathered);
@@ -67,7 +81,10 @@ final class ThoughtBubbles {
                 radius *= 1 - joined * joined;
             }
             radius *= grown * (1 + BOB * bob);
-            if (radius > 0) painter.fillCircle(x, y - 0.015f * bob, radius, Colors.fade(color, seen));
+            y -= 0.015f * bob;
+            if (radius <= 0) continue;
+            if (light.gilds()) AccentRenderer.stampGilded(painter, DISC, x, y, radius, Colors.fade(color, seen), light);
+            else painter.fillCircle(x, y, radius, Colors.fade(color, seen));
         }
         painter.restore();
     }
