@@ -52,8 +52,6 @@ public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
     /** The house as users see it by default: its own blue, with the soft light on. */
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
-    /** The docked card's corner radius, as CasitaSkinView has it. */
-    private static final float CARD_RADIUS = 28;
     /** The flat house, the original look, for the plugin icon. */
     private static final CasitaStyle FLAT_STYLE = STYLE.withSoftLight(false);
     private static final VoiceHouse VOICE = new VoiceHouse();
@@ -79,7 +77,7 @@ public final class RenderPreview {
         writeScreensaverFrames(new File(previews, "screensaver-frames"));
         new File(previews, "new-acts-frames").mkdirs();
         Act[] acts = Act.values();
-        writeNewActsFrames(new File(previews, "new-acts-frames"), acts[acts.length - 1]);
+        writeActFrames(new File(previews, "new-acts-frames"), stage(acts[acts.length - 1], 3), 480, 300);
         writeActsSheet(new File(previews, "screensaver-acts.png"));
         writeWeatherSheet(new File(previews, "screensaver-weather.png"));
         writeWeatherHoursSheet(new File(previews, "screensaver-weather-hours.png"));
@@ -97,14 +95,14 @@ public final class RenderPreview {
         return new ActStage(act, new Random(seed), SHOW_STEP_MS);
     }
 
-    /** Every 40 ms of the act on {@code stage} and the short pause after it, at {@code width} by {@code height}; returns the next index. */
-    private static int writeActFrames(File dir, ActStage stage, int width, int height, int index) throws IOException {
+    /** Every 40 ms of the act on {@code stage} and the short pause after it, at {@code width} by {@code height}. */
+    private static void writeActFrames(File dir, ActStage stage, int width, int height) throws IOException {
         List<ShowFrame> frames = new ArrayList<>(stage.actFrames());
         frames.addAll(stage.pauseAfter(ANIMATION_PAUSE_MS));
+        int index = 0;
         for (ShowFrame frame : onAnimationBeat(frames, stage.actStartMillis())) {
             ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
         }
-        return index;
     }
 
     /** Whether the frame at {@code ms} on the show's clock goes into an animation, which keeps every 40 ms. */
@@ -208,13 +206,7 @@ public final class RenderPreview {
 
     private static void writeReadmeAct(File dir, ActStage stage) throws IOException {
         dir.mkdirs();
-        writeActFrames(dir, stage, 320, 200, 0);
-    }
-
-    /** Every 40 ms of {@code acts}, one after another with a short pause between them, at 480 by 300. */
-    private static void writeNewActsFrames(File dir, Act... acts) throws IOException {
-        int index = 0;
-        for (Act act : acts) index = writeActFrames(dir, stage(act, 3), 480, 300, index);
+        writeActFrames(dir, stage, 320, 200);
     }
 
     /** The weathers in the order the weather sheets show them. */
@@ -274,8 +266,7 @@ public final class RenderPreview {
         int y = 0;
         for (int[] screen : screens) {
             for (Daylight daylight : new Daylight[] {Daylight.DAY, Daylight.NIGHT}) {
-                ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-                animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
+                ShowAnimator animator = pausing();
                 animator.setDaylight(daylight);
                 long ms = 0;
                 while (animator.frameAt(ms).skyBodyMotion().flare() == 0) ms += SHOW_STEP_MS;
@@ -332,12 +323,7 @@ public final class RenderPreview {
         int y = 0;
         for (int row = 0; row < rows.length; row++) {
             for (int column = 0; column < SUN_STATES.length; column++) {
-                ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-                animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
-                animator.setWeather(weathers[row]);
-                animator.setSun(SUN_STATES[column]);
-                ShowFrame frame = null;
-                for (long ms = 0; ms <= 6000; ms += SHOW_STEP_MS) frame = animator.frameAt(ms);
+                ShowFrame frame = pausingIn(weathers[row], SUN_STATES[column], 6000, null);
                 g.drawImage(show(rows[row][0], rows[row][1], frame), column * 240, y, null);
             }
             y += rows[row][1];
@@ -355,8 +341,7 @@ public final class RenderPreview {
      * the house in a pause while the sun climbs and sinks as the sine of its elevation follows the time of day.
      */
     private static void writeSunDayFrames(File dir) throws IOException {
-        ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
-        animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
+        ShowAnimator animator = pausing();
         double high = Math.sin(Math.toRadians(SUN_DAY_NOON)), low = Math.sin(Math.toRadians(SUN_DAY_MIDNIGHT));
         int index = 0;
         for (long ms = 0; ms < SUN_DAY_MS; ms += 40) {
@@ -398,10 +383,16 @@ public final class RenderPreview {
                 .orElseThrow(() -> new IllegalStateException("No such moment of " + act + " in " + weather));
     }
 
-    /** The house in a pause in {@code weather} under {@code sun} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
-    private static ShowFrame pausingIn(Weather weather, SunPosition sun, long fromMs, Predicate<ShowFrame> moment) {
+    /** A show without acts, the house in a pause all along. */
+    private static ShowAnimator pausing() {
         ShowAnimator animator = new ShowAnimator(new Random(SHOW_SEED));
         animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 15_000));
+        return animator;
+    }
+
+    /** The house in a pause in {@code weather} under {@code sun} from {@code fromMs} on, at the first frame {@code moment} likes, if any. */
+    private static ShowFrame pausingIn(Weather weather, SunPosition sun, long fromMs, Predicate<ShowFrame> moment) {
+        ShowAnimator animator = pausing();
         animator.setWeather(weather);
         animator.setSun(sun);
         ShowFrame frame = null;
@@ -562,7 +553,7 @@ public final class RenderPreview {
     private static BufferedImage docked(int size, CasitaStyle style, boolean dark, SunPosition sun) {
         BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
-        RoundRectangle2D card = new RoundRectangle2D.Float(0.5f, 0.5f, size - 1, size - 1, 2 * CARD_RADIUS, 2 * CARD_RADIUS);
+        RoundRectangle2D card = new RoundRectangle2D.Float(0.5f, 0.5f, size - 1, size - 1, 2 * FigureFit.DOCKED_CARD_RADIUS, 2 * FigureFit.DOCKED_CARD_RADIUS);
         g.setColor(new Color(dark ? SkinPalette.DARK_CARD : SkinPalette.LIGHT_CARD, true));
         g.fill(card);
         g.setColor(new Color(dark ? SkinPalette.DARK_CARD_EDGE : SkinPalette.LIGHT_CARD_EDGE, true));

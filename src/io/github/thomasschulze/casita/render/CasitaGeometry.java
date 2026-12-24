@@ -17,6 +17,8 @@ final class CasitaGeometry {
     static final float EYE_X = 0.219f;
     static final float EYE_Y = 0.056f;
     static final float EYE_RADIUS = 0.069f;
+    /** How far the eyes travel with a full look to the side and up or down. */
+    static final float LOOK_X = 0.035f, LOOK_Y = 0.03f;
     static final float MOUTH_Y = 0.1875f;
     static final float STROKE = 0.05f;
 

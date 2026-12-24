@@ -6,6 +6,8 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.stream.Collectors;
 
 /** A painter that keeps each fill with its place on the screen, whatever the canvas was moved, turned and stretched by. */
@@ -86,6 +88,9 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
         }
     }
 
+    /** The points along each outline, kept as a scene draws the same outlines on every frame. */
+    private static final Map<Outline, float[]> POINTS = new WeakHashMap<>();
+
     final List<Fill> fills = new ArrayList<>();
     private final MovedCanvas canvas = new MovedCanvas();
 
@@ -106,11 +111,11 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
 
     @Override public void fillOutline(Outline outline, int argb) {
         super.fillOutline(outline, argb);
-        add(Kind.OUTLINE, outline.points(8, Float.MAX_VALUE), argb, argb);
+        add(Kind.OUTLINE, pointsOf(outline), argb, argb);
     }
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
         super.fillOutlineGradient(outline, fromX, fromY, fromArgb, toX, toY, toArgb);
-        add(Kind.SHADED, outline.points(8, Float.MAX_VALUE), fromArgb, toArgb, fromX, fromY, toX, toY);
+        add(Kind.SHADED, pointsOf(outline), fromArgb, toArgb, fromX, fromY, toX, toY);
     }
     @Override public void fillVerticalGradient(float left, float top, float right, float bottom, int[] argbs, float[] shares) {
         super.fillVerticalGradient(left, top, right, bottom, argbs, shares);
@@ -118,7 +123,7 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
     }
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
         super.fillOutlineGradient(outline, fromX, fromY, toX, toY, argbs, shares);
-        add(Kind.SHADED, outline.points(8, Float.MAX_VALUE), argbs[0], argbs[argbs.length - 1]);
+        add(Kind.SHADED, pointsOf(outline), argbs[0], argbs[argbs.length - 1]);
     }
     @Override public void fillCircle(float cx, float cy, float radius, int argb) {
         super.fillCircle(cx, cy, radius, argb);
@@ -135,6 +140,8 @@ final class PlacedFills extends CasitaRendererTest.Recorder {
 
     private void add(Kind kind, float[] points, int from, int to) { add(kind, points, from, to, 0, 0, 0, 0); }
     private void add(Kind kind, float[] points, int from, int to, float... ends) { fills.add(new Fill(kind, canvas.toScreen(), points, from, to, ends)); }
+
+    private static float[] pointsOf(Outline outline) { return POINTS.computeIfAbsent(outline, o -> o.points(8, Float.MAX_VALUE)); }
 
     private static float[] disc(float cx, float cy, float radius) {
         float[] points = new float[2 * 72];

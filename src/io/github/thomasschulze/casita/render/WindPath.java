@@ -2,7 +2,6 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
-import java.util.Arrays;
 
 /**
  * One way the wind takes through the air, and the ribbon it draws along it: a gentle wave to the right that may curl once
@@ -50,7 +49,7 @@ final class WindPath {
         float head = Easing.smooth(through / HEAD_ENDS), tail = Easing.smooth((through - TAIL_STARTS) / (1 - TAIL_STARTS));
         // A ribbon just coming or almost gone is thin too.
         float widest = WIDTH * Math.min(1, 3.2f * (head - tail));
-        float[] points = new float[4 * POINTS], cuts = new float[2 * POINTS];
+        float[] points = new float[4 * POINTS];
         for (int i = 0; i < POINTS; i++) {
             float along = i / (POINTS - 1f), at = Easing.mix(tail, head, along);
             float dx = x(at + 0.002f) - x(at - 0.002f), dy = y(at + 0.002f) - y(at - 0.002f), steep = (float) Math.hypot(dx, dy);
@@ -60,8 +59,7 @@ final class WindPath {
             set(points, 2 * POINTS - 1 - i, x(at) - across, y(at) - down);
         }
         // Each corner is cut back to the middle of its edges, which leaves one smooth curve.
-        Arrays.fill(cuts, UNITS);
-        return Outline.roundedPolygon(points, cuts);
+        return Outline.smoothPolygon(points);
     }
 
     private static void set(float[] points, int i, float x, float y) {

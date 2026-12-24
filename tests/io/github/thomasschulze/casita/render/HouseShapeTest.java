@@ -195,13 +195,7 @@ public class HouseShapeTest {
     private static Pose squashed(float amount) { return Pose.NEUTRAL.toBuilder().scale(1 / (1 + amount), 1 + amount).build(); }
 
     private static float area(HouseShape shape) {
-        float[] p = shape.outline().points(64, 0.002f);
-        double sum = 0;
-        for (int i = 0, n = p.length / 2; i < n; i++) {
-            int j = (i + 1) % n;
-            sum += (double) p[2 * i] * p[2 * j + 1] - (double) p[2 * j] * p[2 * i + 1];
-        }
-        return (float) Math.abs(sum / 2);
+        return (float) CasitaRendererTest.area(shape.outline().points(64, 0.002f));
     }
 
     private static boolean crosses(float[] p, int a, int b, int c, int d) {

@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
+import java.util.Arrays;
 
 /**
  * Leaves and petals the wind carries across to the right: each rises and dips along arcs, racing down and lingering at the
@@ -51,9 +52,8 @@ final class Leaves {
     }
 
     private static Outline shape(float[] corners) {
-        float[] points = new float[corners.length], cuts = new float[corners.length / 2];
-        for (int i = 0; i < corners.length; i++) points[i] = corners[i] * UNITS;
-        for (int i = 0; i < cuts.length; i++) cuts[i] = 0.16f * UNITS;
-        return Outline.roundedPolygon(points, cuts);
+        float[] cuts = new float[corners.length / 2];
+        Arrays.fill(cuts, 0.16f);
+        return Outline.scaled(corners, cuts, UNITS);
     }
 }

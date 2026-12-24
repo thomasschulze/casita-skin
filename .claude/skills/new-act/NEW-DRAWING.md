@@ -6,8 +6,7 @@ A new accent or prop is a feature of its own. Agree on it with the user, then bu
 **A prop** (something the house stands on or holds) gets its own value class. The skateboard is the model:
 `animation/Skateboard.java` (with a `NONE` value), its field, getter and builder method in `animation/Pose.java`,
 `render/SkateboardRenderer.java` called from `render/CasitaRenderer.java`, its colours in `render/CasitaStyle.java`, lit
-and shaded through `render/PropLight.java` (ADR 0024), and its own test class, `tests/.../render/SkateboardTest.java`,
-listed in `tools/test.py`.
+and shaded through `render/PropLight.java` (ADR 0024), and its own test class, `tests/.../render/SkateboardTest.java`.
 
 **An accent** (something floating, like hearts or the bulb) is an `Accent` field in `animation/Pose.java`, drawn in
 `render/AccentRenderer.java`, or, if it needs more than a few fills, in a class of its own called from

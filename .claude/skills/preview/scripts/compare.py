@@ -9,6 +9,7 @@ The base is rendered in a temporary git worktree, the working tree into dist/pre
 compared byte for byte (rendering is deterministic, so equal code gives equal bytes). For each differing sheet, a
 side-by-side image (before | after | differences in red) goes to dist/preview-diff/. Needs a JDK and Pillow.
 """
+from concurrent.futures import ThreadPoolExecutor
 import functools
 from pathlib import Path
 import shutil
@@ -60,14 +61,14 @@ def main():
                                  capture_output=True, text=True).stdout.strip()
     print(f'Base {base_ref}: {base_commit}')
     with tempfile.TemporaryDirectory(prefix='casita-compare-') as scratch:
-        worktree, base_out = Path(scratch) / 'base', Path(scratch) / 'base-out'
+        worktree, base_out, new_out = Path(scratch) / 'base', Path(scratch) / 'base-out', ROOT / 'dist/preview'
         subprocess.run(['git', 'worktree', 'add', '--quiet', '--detach', str(worktree), base_ref], cwd=ROOT, check=True)
         try:
-            render(worktree, base_out)
+            # Each render has its own sources and its own folder, so both run at once.
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                list(pool.map(render, (worktree, ROOT), (base_out, new_out)))
         finally:
             subprocess.run(['git', 'worktree', 'remove', '--force', str(worktree)], cwd=ROOT, check=True)
-        new_out = ROOT / 'dist/preview'
-        render(ROOT, new_out)
 
         before, after = pngs(base_out), pngs(new_out)
         differing = sorted(p for p in before.keys() & after.keys() if before[p].read_bytes() != after[p].read_bytes())

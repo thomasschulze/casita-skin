@@ -12,6 +12,8 @@ public final class FigureFit {
     public static final float FULL_SCREEN_PADDING = 0.08f;
     /** The padding inside the docked card, as a share of its shorter side. */
     public static final float DOCKED_PADDING = 0.1f;
+    /** The docked card's corner radius, in dp. */
+    public static final float DOCKED_CARD_RADIUS = 28;
 
     private final float centerX;
     private final float centerY;

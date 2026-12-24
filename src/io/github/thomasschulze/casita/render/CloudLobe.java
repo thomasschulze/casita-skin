@@ -47,9 +47,7 @@ final class CloudLobe {
             points[i + 1] *= DRAWN;
         }
         // Each corner cut as far as it goes, so the points melt into one curve.
-        float[] cuts = new float[points.length / 2];
-        Arrays.fill(cuts, Float.MAX_VALUE);
-        outline = Outline.roundedPolygon(points, cuts);
+        outline = Outline.smoothPolygon(points);
         crownX = puffs[0] - middle;
         crownY = puffs[1];
         crown = puffs[2];

@@ -4,6 +4,8 @@ package io.github.thomasschulze.casita.render;
 import static io.github.thomasschulze.casita.render.CasitaGeometry.EYE_RADIUS;
 import static io.github.thomasschulze.casita.render.CasitaGeometry.EYE_X;
 import static io.github.thomasschulze.casita.render.CasitaGeometry.EYE_Y;
+import static io.github.thomasschulze.casita.render.CasitaGeometry.LOOK_X;
+import static io.github.thomasschulze.casita.render.CasitaGeometry.LOOK_Y;
 import static io.github.thomasschulze.casita.render.CasitaGeometry.MOUTH_Y;
 import static io.github.thomasschulze.casita.render.CasitaGeometry.STROKE;
 
@@ -54,8 +56,8 @@ final class FaceRenderer {
     }
 
     private void drawEyes(Painter painter, Pose pose, int color, BodyFrame frame) {
-        float y = EYE_Y + 0.03f * pose.lookY();
-        float shift = 0.035f * pose.lookX();
+        float y = EYE_Y + LOOK_Y * pose.lookY();
+        float shift = LOOK_X * pose.lookX();
         float radius = EYE_RADIUS * pose.eyeSize();
         for (int side = -1; side <= 1; side += 2) {
             float x = side * EYE_X + shift;

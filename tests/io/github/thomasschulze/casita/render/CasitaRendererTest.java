@@ -372,6 +372,7 @@ public final class CasitaRendererTest {
         return ring;
     }
 
+    /** How many calls of {@code operation} drew in {@code color}, whatever its opacity. */
     static long inColor(Recorder recorder, String operation, int color) {
         String rgb = Recorder.hex(color).substring(2);
         return recorder.calls.stream().filter(c -> c.startsWith(operation + " ") && c.endsWith(rgb)).count();
@@ -880,8 +881,6 @@ public final class CasitaRendererTest {
         }
         return Math.abs(twice) / 2;
     }
-
-    /** Whether x, y lies inside the polygon {@code outline}, as x, y pairs. */
 
     /**
      * The extent of the house and of what is drawn before it, its board, its legs and its steam, turned, leaning and

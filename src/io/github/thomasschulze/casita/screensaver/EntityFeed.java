@@ -23,8 +23,6 @@ final class EntityFeed<T> {
     private String entityId;
     /** The entity subscribed to on the current host, or null for none. */
     private String subscribed;
-    /** The event that brings {@link #subscribed}'s states, or null for none. */
-    private String subscribedEvent;
     /** The entity whose refusal the log already notes on the current host, so trying it again stays quiet. */
     private String refusedEntity;
     private volatile T current;
@@ -47,7 +45,7 @@ final class EntityFeed<T> {
 
     synchronized void start(PluginHost host) {
         this.host = host;
-        unsubscribed();
+        subscribed = null;
         refusedEntity = null;
         follow();
     }
@@ -66,14 +64,14 @@ final class EntityFeed<T> {
     }
 
     synchronized void onEvent(String event, Map<String, Object> payload) {
-        if (subscribedEvent == null || payload == null || !event.equals(subscribedEvent)) return;
+        if (subscribed == null || payload == null || !event.equals("ks." + EVENT_PREFIX + subscribed)) return;
         EntityState state = EntityState.of(payload);
         current = state.isAvailable() ? reading.apply(state) : unknown;
     }
 
     synchronized void stop() {
         host = null;
-        unsubscribed();
+        subscribed = null;
         current = unknown;
     }
 
@@ -81,7 +79,7 @@ final class EntityFeed<T> {
         if (host == null) return;
         if (subscribed != null && !subscribed.equals(entityId)) {
             String old = subscribed;
-            unsubscribed();
+            subscribed = null;
             try {
                 host.unsubscribe(EVENT_PREFIX + old);
             } catch (RuntimeException ignored) {
@@ -94,17 +92,11 @@ final class EntityFeed<T> {
             subscribed = entityId;
             // A later refusal is news again, even of this same entity.
             refusedEntity = null;
-            subscribedEvent = "ks." + EVENT_PREFIX + entityId;
         } catch (RuntimeException refused) {
             // Older hosts refuse entity events; whatever else goes wrong, the screensaver does without the entity and
             // the rest of the plugin carries on. The log notes it once while the same entity is tried again.
             if (!entityId.equals(refusedEntity)) host.log(refusedNote);
             refusedEntity = entityId;
         }
-    }
-
-    private void unsubscribed() {
-        subscribed = null;
-        subscribedEvent = null;
     }
 }

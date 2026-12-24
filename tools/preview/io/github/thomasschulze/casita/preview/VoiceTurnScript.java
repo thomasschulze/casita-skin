@@ -22,7 +22,7 @@ final class VoiceTurnScript {
 
     static float levelAt(long ms) {
         Phase phase = phaseAt(ms);
-        if (phase == Phase.LISTENING) return ms < 600 ? 0 : (float) Math.abs(Math.sin(ms / 140.0) * Math.sin(ms / 900.0));
+        if (phase == Phase.LISTENING) return ms < 600 ? 0 : PretendVoice.heardAt(ms);
         return phase == Phase.SPEAKING ? PretendVoice.levelAt(ms - THINK_UNTIL_MS) : 0;
     }
 }

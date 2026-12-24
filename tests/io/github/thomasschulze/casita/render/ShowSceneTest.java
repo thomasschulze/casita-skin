@@ -101,7 +101,7 @@ public final class ShowSceneTest {
         assert recorder.depth == 0 : "every save is restored";
         assert recorder.calls.get(0).startsWith("gradient " + CasitaRendererTest.Recorder.hex(SkyPalette.NIGHT[0])) : recorder.calls.get(0);
         assert recorder.circles.size() == stars(recorder) && stars(recorder) > 40 : "a sky full of stars: " + recorder.circles.size();
-        assert moons(recorder) == 1 && inColor(recorder, "ball", SunPalette.RIM) == 0 : "the moon, no sun";
+        assert moons(recorder) == 1 && CasitaRendererTest.inColor(recorder, "ball", SunPalette.RIM) == 0 : "the moon, no sun";
         for (float[] star : recorder.circles) assert star[0] >= 0 && star[0] <= 800 && star[1] >= 0 && star[1] <= 480 : "inside";
         assert recorder.count("outline FF112233") == 1 : "the awake house in its own color";
     }
@@ -170,7 +170,7 @@ public final class ShowSceneTest {
     }
 
     /** How many moons the frame has: a moon is the one ball in earthshine. */
-    static long moons(Recorder recorder) { return inColor(recorder, "ball", NightPalette.EARTHSHINE_SHADE); }
+    static long moons(Recorder recorder) { return CasitaRendererTest.inColor(recorder, "ball", NightPalette.EARTHSHINE_SHADE); }
 
     /** A place as {@link #circle} gives a circle: its middle and its radius. */
     static float[] place(SkyBodyPlace place) {
@@ -342,20 +342,14 @@ public final class ShowSceneTest {
         return recorder;
     }
 
-    /** How many calls of {@code operation} drew in {@code color}, whatever its opacity. */
-    static long inColor(Recorder recorder, String operation, int color) {
-        String rgb = CasitaRendererTest.Recorder.hex(color).substring(2);
-        return recorder.calls.stream().filter(c -> c.startsWith(operation + " ") && c.endsWith(rgb)).count();
-    }
-
     static void sunshineIsADaySkyWithTheSun() {
         Recorder day = draw(weather(Weather.SUNNY, 0, 10));
         assert day.calls.get(0).startsWith("gradient ") && day.count("gradient") == 1 : "one smooth blue: " + day.calls.get(0);
-        assert inColor(day, "ball", SunPalette.RIM) == 1 && inColor(day, "glow", SunPalette.RAY) == Sun.RAYS : "the sun and its rays";
+        assert CasitaRendererTest.inColor(day, "ball", SunPalette.RIM) == 1 && CasitaRendererTest.inColor(day, "glow", SunPalette.RAY) == Sun.RAYS : "the sun and its rays";
         assert stars(day) == 0 && moons(day) == 0 : "no stars, no moon";
         assert day.count("outline FF112233") == 1 : "the house";
         Recorder star = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).seconds(10).weather(Weather.SUNNY).daylight(Daylight.DAY).build());
-        assert inColor(star, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star by day";
+        assert CasitaRendererTest.inColor(star, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star by day";
     }
 
     /** Every weather comes by day and at night: the sky is the day's or the night's as the frame says, not as the weather does. */
@@ -372,13 +366,13 @@ public final class ShowSceneTest {
                     : w + " falls and drifts the same by day";
         }
         Recorder rainyDay = draw(weather(Weather.RAIN, Daylight.DAY, 0, 3));
-        assert rainyDay.count("oval ") > 30 && inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 5 : "rain falls by day too, bluer low down";
+        assert rainyDay.count("oval ") > 30 && CasitaRendererTest.inColor(rainyDay, "oval", WeatherPalette.DAY_RAIN) > 5 : "rain falls by day too, bluer low down";
         assert stones(Daylight.DAY, 3) > 20 : "hail by day";
         assert flakes(draw(weather(Weather.SNOW, Daylight.DAY, 0, 3)), WeatherPalette.DAY_SNOW) > 20 : "snow by day";
         assert draw(weather(Weather.FOG, Daylight.DAY, 0, 3)).count("glow") > 0 : "fog by day";
-        assert inColor(draw(weather(Weather.WINDY, Daylight.DAY, 0, 36)), "outline", WeatherPalette.DAY_WIND) > 0 : "wind by day";
+        assert CasitaRendererTest.inColor(draw(weather(Weather.WINDY, Daylight.DAY, 0, 36)), "outline", WeatherPalette.DAY_WIND) > 0 : "wind by day";
         Recorder stormyDay = draw(weather(Weather.STORM, Daylight.DAY, 1, 12));
-        assert inColor(stormyDay, "outline", WeatherPalette.BOLT) > 1 : "and lightning strikes";
+        assert CasitaRendererTest.inColor(stormyDay, "outline", WeatherPalette.BOLT) > 1 : "and lightning strikes";
         Recorder clearNight = draw(weather(Weather.SUNNY, Daylight.NIGHT, 0, 3));
         assert moons(clearNight) == 1 : "a sunny report after sunset shows the clear night";
     }
@@ -390,7 +384,7 @@ public final class ShowSceneTest {
         Recorder clear = draw(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)), rain = draw(weather(Weather.POURING, Daylight.DAY, 0, 20));
         assert clear.calls.get(0).equals(draw(weather(Weather.SUNNY, 0, 20)).calls.get(0)) : "a clear day is the sunny blue";
         assert !rain.calls.get(0).equals(clear.calls.get(0)) : "pouring rain greys the sky: " + rain.calls.get(0);
-        assert sunshine(weather(Weather.POURING, Daylight.DAY, 0, 20)) < sunshine(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)) - 0.3f && inColor(rain, "glow", SunPalette.RAY) == 0 : "and hides the sun and its rays";
+        assert sunshine(weather(Weather.POURING, Daylight.DAY, 0, 20)) < sunshine(weather(Weather.UNKNOWN, Daylight.DAY, 0, 20)) - 0.3f && CasitaRendererTest.inColor(rain, "glow", SunPalette.RAY) == 0 : "and hides the sun and its rays";
         Recorder cloudy = draw(weather(Weather.CLOUDY, Daylight.DAY, 0, 20)), partly = draw(weather(Weather.PARTLY_CLOUDY, Daylight.DAY, 0, 20));
         assert billows(cloudy) > billows(partly) && billows(partly) > billows(clear) && billows(clear) > 0 : "more clouds the worse it gets, and a bank of them always";
     }
@@ -425,12 +419,12 @@ public final class ShowSceneTest {
             Recorder rain = draw(weather(rainy, 0, 3));
             // The drops turn bluer low down, so only the higher ones keep the rain's color itself.
             long drops = rain.count("oval "), behind = rain.calls.subList(0, rain.calls.indexOf("outline FF112233")).stream().filter(c -> c.startsWith("oval ")).count();
-            assert inColor(rain, "oval", WeatherPalette.RAIN) > 0 && behind > drops / 2 && behind < drops : "most behind the house, some in front: " + behind + " of " + drops;
+            assert CasitaRendererTest.inColor(rain, "oval", WeatherPalette.RAIN) > 0 && behind > drops / 2 && behind < drops : "most behind the house, some in front: " + behind + " of " + drops;
             assert stars(rain) == stars(draw(weather(Weather.CLEAR_NIGHT, 0, 3))) : "the stars still there";
         }
         Recorder clear = draw(weather(Weather.CLEAR_NIGHT, 0, 3));
         assert cornerAlpha(weather(Weather.RAIN, 0, 3)) < cornerAlpha(weather(Weather.CLEAR_NIGHT, 0, 3)) : "dimmer behind the rain";
-        assert inColor(clear, "oval", WeatherPalette.RAIN) == 0 && clear.calls.size() == draw(weather(Weather.UNKNOWN, 0, 3)).calls.size()
+        assert CasitaRendererTest.inColor(clear, "oval", WeatherPalette.RAIN) == 0 && clear.calls.size() == draw(weather(Weather.UNKNOWN, 0, 3)).calls.size()
                 : "a clear night is the plain night sky";
     }
 
@@ -442,7 +436,7 @@ public final class ShowSceneTest {
 
     static void snowFalls() {
         Recorder snow = draw(weather(Weather.SNOW, 0, 4));
-        assert flakes(snow, WeatherPalette.SNOW) > 20 && inColor(snow, "outline", WeatherPalette.SNOW) > 0 : "flakes, and crystals among them";
+        assert flakes(snow, WeatherPalette.SNOW) > 20 && CasitaRendererTest.inColor(snow, "outline", WeatherPalette.SNOW) > 0 : "flakes, and crystals among them";
         Recorder sleet = draw(weather(Weather.SLEET, 0, 4));
         assert flakes(sleet, WeatherPalette.SNOW) > 10 && sleet.count("oval ") > 5 : "rain and snow together";
     }
@@ -469,9 +463,9 @@ public final class ShowSceneTest {
 
     static void aStormLightsUpWithItsLightning() {
         Recorder dark = draw(weather(Weather.STORM, 0, 12)), flash = draw(weather(Weather.STORM, 1, 12));
-        assert inColor(dark, "outline", WeatherPalette.BOLT) == 0 && inColor(dark, "glow", WeatherPalette.LIGHTNING_SKY) == 0 : "no bolt between strikes";
-        assert inColor(flash, "outline", WeatherPalette.BOLT) > 1 : "a branching bolt";
-        assert inColor(flash, "glow", WeatherPalette.LIGHTNING_SKY) == 2 : "the sky lights up, and a little in front too";
+        assert CasitaRendererTest.inColor(dark, "outline", WeatherPalette.BOLT) == 0 && CasitaRendererTest.inColor(dark, "glow", WeatherPalette.LIGHTNING_SKY) == 0 : "no bolt between strikes";
+        assert CasitaRendererTest.inColor(flash, "outline", WeatherPalette.BOLT) > 1 : "a branching bolt";
+        assert CasitaRendererTest.inColor(flash, "glow", WeatherPalette.LIGHTNING_SKY) == 2 : "the sky lights up, and a little in front too";
         // By day, as the moon's lit side is a blended outline too and stays as it is.
         Recorder darkDay = draw(weather(Weather.STORM, Daylight.DAY, 0, 12)), flashDay = draw(weather(Weather.STORM, Daylight.DAY, 1, 12));
         assert billows(flashDay) > 0 && flashDay.calls.stream().noneMatch(c -> c.startsWith("shaded ") && darkDay.calls.contains(c)) : "and every cloud with it";
@@ -484,7 +478,7 @@ public final class ShowSceneTest {
         assert behind > 0 && before == 0 : "soft banks of fog, all behind the house: " + behind + ", " + before;
         assert stones(Daylight.NIGHT, 30) > 20 : "hailstones";
         Recorder wind = draw(weather(Weather.WINDY, 0, 36));
-        assert inColor(wind, "outline", WeatherPalette.WIND) > 0 && wind.count("shaded") > 2 : "ribbons of wind, and leaves in it";
+        assert CasitaRendererTest.inColor(wind, "outline", WeatherPalette.WIND) > 0 && wind.count("shaded") > 2 : "ribbons of wind, and leaves in it";
     }
 
     static void everyWeatherDrawsOnTheScreenAndRestoresTheCanvas() {
@@ -605,7 +599,7 @@ public final class ShowSceneTest {
             }
             for (float e : new float[] {-4, -10, -60}) {
                 Recorder below = drawAt(atSun(SunPosition.setting(e), Weather.UNKNOWN), w, h);
-                assert inColor(below, "ball", SunPalette.LOW_RIM) == 0 && inColor(below, "glow", SunPalette.LOW_RAY) == 0 : "set at " + e;
+                assert CasitaRendererTest.inColor(below, "ball", SunPalette.LOW_RIM) == 0 && CasitaRendererTest.inColor(below, "glow", SunPalette.LOW_RAY) == 0 : "set at " + e;
                 assert !Sun.reachesScreen(ShowLayout.of(w, h).sunAt(SunPosition.setting(e)), h);
             }
             assert Sun.reachesScreen(ShowLayout.of(w, h).sunAt(SunPosition.setting(-1)), h) : "its rays still show just after sunset";
@@ -638,13 +632,13 @@ public final class ShowSceneTest {
 
     static void theLowSunTurnsOrange() {
         Recorder sunrise = draw(atSun(SunPosition.rising(0), Weather.UNKNOWN)), day = draw(atSun(SunPosition.rising(VeiledSun.YELLOW_DEGREES), Weather.UNKNOWN));
-        assert inColor(sunrise, "ball", SunPalette.LOW_RIM) == 1 && inColor(sunrise, "glow", SunPalette.LOW_RAY) > 0 : "orange on the horizon";
-        assert inColor(day, "ball", SunPalette.RIM) == 1 && inColor(day, "glow", SunPalette.RAY) == Sun.RAYS : "golden from 10 degrees";
+        assert CasitaRendererTest.inColor(sunrise, "ball", SunPalette.LOW_RIM) == 1 && CasitaRendererTest.inColor(sunrise, "glow", SunPalette.LOW_RAY) > 0 : "orange on the horizon";
+        assert CasitaRendererTest.inColor(day, "ball", SunPalette.RIM) == 1 && CasitaRendererTest.inColor(day, "glow", SunPalette.RAY) == Sun.RAYS : "golden from 10 degrees";
     }
 
     /** How many stars a frame has, of every color. */
     static long stars(Recorder recorder) {
-        return inColor(recorder, "circle", NightPalette.WHITE_STAR) + inColor(recorder, "circle", NightPalette.BLUE_STAR) + inColor(recorder, "circle", NightPalette.WARM_STAR);
+        return CasitaRendererTest.inColor(recorder, "circle", NightPalette.WHITE_STAR) + CasitaRendererTest.inColor(recorder, "circle", NightPalette.BLUE_STAR) + CasitaRendererTest.inColor(recorder, "circle", NightPalette.WARM_STAR);
     }
 
     /** How strongly the sun shines in its corner of a 1280 by 800 screen: its strongest glow there. */
@@ -670,7 +664,7 @@ public final class ShowSceneTest {
         assert stars(draw(atSun(SunPosition.setting(-12), Weather.UNKNOWN))) == stars(night) : "all of them at nightfall";
         assert stars(dusk) > 0.9f * stars(night) && cornerAlpha(atSun(SunPosition.setting(-6), Weather.UNKNOWN)) < cornerAlpha(atSun(SunPosition.setting(-20), Weather.UNKNOWN)) : "fainter at dusk";
         Recorder wish = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).shootingStar(0.5f).seconds(10).sun(SunPosition.setting(-1)).build());
-        assert inColor(wish, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star while the sky is still light";
+        assert CasitaRendererTest.inColor(wish, "circle", NightPalette.SHOOTING_STAR) == 0 : "no shooting star while the sky is still light";
     }
 
     static void twilightCloudsGreyTheSkyDarker() {

@@ -148,8 +148,8 @@ public final class PixelguyClimbTest {
             BodyFrame house = new BodyFrame(pose, FIT.centerX(), FIT.centerY(), FIT.houseWidth());
             PixelguyTest.Cells cells = draw(frame.pixelguy(), pose, FIT);
             for (int side = -1; side <= 1; side++) {
-                float x = side == 0 ? 0 : side * CasitaGeometry.EYE_X + 0.035f * pose.lookX();
-                float y = side == 0 ? CasitaGeometry.MOUTH_Y : CasitaGeometry.EYE_Y + 0.03f * pose.lookY();
+                float x = side == 0 ? 0 : side * CasitaGeometry.EYE_X + CasitaGeometry.LOOK_X * pose.lookX();
+                float y = side == 0 ? CasitaGeometry.MOUTH_Y : CasitaGeometry.EYE_Y + CasitaGeometry.LOOK_Y * pose.lookY();
                 float reach = side == 0 ? 0.16f : CasitaGeometry.EYE_RADIUS * pose.eyeSize();
                 float atX = FIT.centerX() + house.sceneX(x, CasitaGeometry.FLOOR_Y - y) * FIT.houseWidth();
                 float atY = FIT.centerY() + house.sceneY(x, CasitaGeometry.FLOOR_Y - y) * FIT.houseWidth();

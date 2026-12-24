@@ -32,8 +32,6 @@ public final class LandingWobbleTest {
     }
 
     private static float tilt(Act act, long ms) {
-        Pose.Builder pose = new Pose.Builder();
-        act.choreography().shape(ms, pose);
-        return pose.tilt();
+        return ShowAnimatorTest.shaped(act, ms).tilt();
     }
 }

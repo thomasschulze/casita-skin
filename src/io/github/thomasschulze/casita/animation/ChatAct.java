@@ -19,7 +19,7 @@ final class ChatAct implements Choreography {
     /** A voice that comes and goes while listening; the {@link PretendVoice} while speaking. */
     @Override public float levelAt(long ms) {
         Phase phase = phaseAt(ms);
-        if (phase == Phase.LISTENING) return ms < 400 ? 0 : (float) Math.abs(Math.sin(ms / 140.0) * Math.sin(ms / 900.0));
+        if (phase == Phase.LISTENING) return ms < 400 ? 0 : PretendVoice.heardAt(ms);
         return phase == Phase.SPEAKING ? PretendVoice.levelAt(ms - THINK_UNTIL_MS) : 0;
     }
 }
