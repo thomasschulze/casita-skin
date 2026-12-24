@@ -29,6 +29,7 @@ public final class Pose {
     private final float scaleY;
     private final float size;
     private final float turn;
+    private final float twist;
     private final float sleepiness;
     private final float eyeOpenness;
     private final float eyeSize;
@@ -69,6 +70,7 @@ public final class Pose {
         scaleY = b.scaleY;
         size = b.size;
         turn = b.turn;
+        twist = b.twist;
         sleepiness = b.sleepiness;
         eyeOpenness = b.eyeOpenness;
         eyeSize = b.eyeSize;
@@ -135,6 +137,12 @@ public final class Pose {
      * of {@link #drawnScaleX()}.
      */
     public float turn() { return turn; }
+    /**
+     * How much farther the roof's tip has turned about the upright axis than the floor, in degrees, evenly up the house:
+     * negative while it trails a turn to the right (see {@link TurnTrail}). The floor, and the hips on it, have turned by
+     * {@link #turn()} alone; 0 turns the house as one piece.
+     */
+    public float twist() { return twist; }
     /** How wide the house is drawn, as a share of its resting width: squash and size together. */
     public float drawnScaleX() { return scaleX * size; }
     /** How high the house is drawn, as a share of its resting height: squash and size together. */
@@ -219,7 +227,7 @@ public final class Pose {
     /**
      * This pose with the body at rest: no lean ({@link #tilt()}), no shift ({@link #offsetX()}, {@link #offsetY()})
      * no bend ({@link #bend()}, {@link #counterBend()}), no squash or stretch ({@link #scaleX()}, {@link #scaleY()}), its
-     * resting size, facing you, and no dip of the roof ({@link #roofDip()}). The face and the accents stay as they are.
+     * resting size, facing you, no twist ({@link #twist()}), and no dip of the roof ({@link #roofDip()}). The face and the accents stay as they are.
      */
     public Pose withoutBodyMotion() {
         return toBuilder().withoutBodyMotion().build();
@@ -236,6 +244,7 @@ public final class Pose {
         private float scaleY = 1;
         private float size = 1;
         private float turn;
+        private float twist;
         private float sleepiness;
         private float eyeOpenness = 1;
         private float eyeSize = 1;
@@ -284,6 +293,7 @@ public final class Pose {
             scaleY = p.scaleY;
             size = p.size;
             turn = p.turn;
+            twist = p.twist;
             sleepiness = p.sleepiness;
             eyeOpenness = p.eyeOpenness;
             eyeSize = p.eyeSize;
@@ -327,6 +337,7 @@ public final class Pose {
             scaleY = other.scaleY;
             size = other.size;
             turn = other.turn;
+            twist = other.twist;
             sleepiness = other.sleepiness;
             eyeOpenness = other.eyeOpenness;
             eyeSize = other.eyeSize;
@@ -360,7 +371,7 @@ public final class Pose {
         }
 
         /** Puts the body at rest, as {@link Pose#withoutBodyMotion()} says; the face and the accents stay. */
-        Builder withoutBodyMotion() { return tilt(0).bend(0).counterBend(0).offset(0, 0).scale(1, 1).size(1).turn(0).roofDip(0); }
+        Builder withoutBodyMotion() { return tilt(0).bend(0).counterBend(0).offset(0, 0).scale(1, 1).size(1).turn(0).twist(0).roofDip(0); }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
         /** Bends the body, as {@link Pose#bend()} says. */
@@ -373,6 +384,8 @@ public final class Pose {
         public Builder size(float factor) { size = factor; return this; }
         /** Turns the house about its upright axis as a solid thing, as {@link Pose#turn()} says. */
         public Builder turn(float degrees) { turn = degrees; return this; }
+        /** Twists the house about its upright axis, as {@link Pose#twist()} says. */
+        public Builder twist(float degrees) { twist = degrees; return this; }
         /**
          * Squashes or stretches the house like something soft, keeping its area: {@code amount} more height (positive,
          * tall and slim) or less (negative, flat and wide), and the width that keeps height times width as it was. It
@@ -447,6 +460,7 @@ public final class Pose {
         float scaleY() { return scaleY; }
         float size() { return size; }
         float turn() { return turn; }
+        float twist() { return twist; }
         float drawnScaleX() { return scaleX * size; }
         float drawnScaleY() { return scaleY * size; }
         float sleepiness() { return sleepiness; }
