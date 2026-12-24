@@ -47,6 +47,9 @@ public final class ShowAnimatorTest {
         pixelTurnsIntoPixelsGapesAndLooksAroundConfused();
         zakCasitaPopsOnADisguiseWagglesItsBrowsAndPopsItOff();
         pixelguyRunsInTumblesStrollsBackWavesAndJogsOff();
+        pixelguyClimbsTheHouseSitsOnItsRoofAndJogsOffToTheLeft();
+        theHouseIsAstonishedByTheClimber();
+        pixelguyJogsAtOnePace();
         nightRestStartingDuringMiniCasitaDozesOffSmoothly();
         aMoodFlinchesAtLightningToo();
         nightRestStartingDuringSadDozesOffWithoutATear();
@@ -129,10 +132,12 @@ public final class ShowAnimatorTest {
                 && guy.hashCode() == Pixelguy.of(-0.3f, 0.2f, true, Pixelguy.Move.WAVE, 2.5f).hashCode();
         assert !guy.equals(Pixelguy.of(-0.3f, 0.2f, false, Pixelguy.Move.WAVE, 2.5f)) && !guy.equals(Pixelguy.NONE);
         assert !guy.equals(Pixelguy.of(-0.3f, 0.2f, true, Pixelguy.Move.RUN, 2.5f));
+        assert guy.grip() == 0 && guy.holding(1).grip() == 1 && !guy.equals(guy.holding(1)) && guy.holding(1).equals(guy.holding(1)) : "holding on or not";
+        assert guy.holding(0.5f).x() == guy.x() && guy.holding(0.5f).lift() == guy.lift() : "holding on leaves him where he is";
         for (Pixelguy.Move move : Pixelguy.Move.values()) {
             boolean loops = EnumSet.of(Pixelguy.Move.WALK, Pixelguy.Move.RUN, Pixelguy.Move.JOG, Pixelguy.Move.STROLL,
-                    Pixelguy.Move.WAVE).contains(move);
-            assert move.loops() == loops : move + ": the gaits and the wave count cycles, every other move runs once";
+                    Pixelguy.Move.WAVE, Pixelguy.Move.SNEAK, Pixelguy.Move.CLIMB, Pixelguy.Move.SIT).contains(move);
+            assert move.loops() == loops : move + ": the gaits, the wave and the sitting count cycles, every other move runs once";
             if (loops) assert Pixelguy.of(0, 0, false, move, 7.5f).progress() == 7.5f : move + " counts past 1";
         }
         for (Runnable bad : Arrays.<Runnable>asList(
@@ -142,7 +147,8 @@ public final class ShowAnimatorTest {
                 () -> Pixelguy.of(0, 0, false, null, 0),
                 () -> Pixelguy.of(0, 0, false, Pixelguy.Move.RUN, -1),
                 () -> Pixelguy.of(0, 0, false, Pixelguy.Move.RUN, Float.NaN),
-                () -> Pixelguy.of(0, 0, false, Pixelguy.Move.SOMERSAULT, 1.01f))) {
+                () -> Pixelguy.of(0, 0, false, Pixelguy.Move.SOMERSAULT, 1.01f),
+                () -> guy.holding(-0.01f), () -> guy.holding(1.01f), () -> guy.holding(Float.NaN))) {
             try {
                 bad.run();
                 assert false : "refused";
@@ -701,7 +707,7 @@ public final class ShowAnimatorTest {
             Pixelguy guy = act.pixelguyAt(ms);
             if (!guy.showing()) {
                 assert last.showing() || ms == 0 : "gone only once he has jogged off, at " + ms;
-                assert ms >= PixelguyRoute.endOf(Pixelguy.Move.JOG) : "he stays until he is off, at " + ms;
+                assert ms >= PixelguyAct.ROUTE.endOf(Pixelguy.Move.JOG) : "he stays until he is off, at " + ms;
                 continue;
             }
             last = guy;
@@ -712,7 +718,7 @@ public final class ShowAnimatorTest {
             boolean left = guy.move() == Pixelguy.Move.STROLL || guy.move() == Pixelguy.Move.JOG;
             assert guy.facingLeft() == left : "facing the way he goes, the house while he stands: " + guy + " at " + ms;
             if (guy.move() == Pixelguy.Move.LOOK_UP || guy.move() == Pixelguy.Move.WAVE) {
-                assert guy.x() == PixelguyRoute.STOP : "he waves from his place beside the house: " + guy;
+                assert guy.x() == PixelguyAct.STOP : "he waves from his place beside the house: " + guy;
             }
         }
         Pixelguy.Move[] expected = {Pixelguy.Move.RUN, Pixelguy.Move.SKID, Pixelguy.Move.CROUCH, Pixelguy.Move.STAND,
@@ -720,28 +726,28 @@ public final class ShowAnimatorTest {
                 Pixelguy.Move.SOMERSAULT, Pixelguy.Move.LAND, Pixelguy.Move.CROUCH, Pixelguy.Move.STAND, Pixelguy.Move.STROLL,
                 Pixelguy.Move.STAND, Pixelguy.Move.LOOK_UP, Pixelguy.Move.WAVE, Pixelguy.Move.LOOK_UP, Pixelguy.Move.STAND, Pixelguy.Move.JOG};
         assert beats.equals(Arrays.asList(expected)) : "the beats: " + beats;
-        assert first.x() <= PixelguyRoute.OFF && !first.facingLeft() && last.x() <= PixelguyRoute.OFF + 0.02f : "from beyond the left edge and back: " + first + ", " + last;
-        Pixelguy braked = act.pixelguyAt(PixelguyRoute.startOf(Pixelguy.Move.CARTWHEEL) - 10);
+        assert first.x() <= -PixelguyRoute.OFF && !first.facingLeft() && last.x() <= -PixelguyRoute.OFF + 0.02f : "from beyond the left edge and back: " + first + ", " + last;
+        Pixelguy braked = act.pixelguyAt(PixelguyAct.ROUTE.startOf(Pixelguy.Move.CARTWHEEL) - 10);
         assert Math.abs(braked.x()) < 0.05f && braked.lift() == 0 : "brakes in front of the house: " + braked;
         assert mostCartwheelLift == 0 : "a cartwheel goes over the hands on the floor: " + mostCartwheelLift;
         assert mostFlickFlackLift > 12 / Pixelguy.CELLS_PER_HOUSE && mostSomersaultLift > 60 / Pixelguy.CELLS_PER_HOUSE : "high in the air: " + mostFlickFlackLift + ", " + mostSomersaultLift;
-        assert PixelguyRoute.STOP < -0.4f : "he waves from beside the house, clear of its face";
+        assert PixelguyAct.STOP < -0.4f : "he waves from beside the house, clear of its face";
 
         // In a gait the steps follow the distance, so the feet never slide.
         for (Pixelguy.Move gait : new Pixelguy.Move[] {Pixelguy.Move.RUN, Pixelguy.Move.STROLL, Pixelguy.Move.JOG}) {
-            long from = PixelguyRoute.startOf(gait), to = PixelguyRoute.endOf(gait) - 1;
+            long from = PixelguyAct.ROUTE.startOf(gait), to = PixelguyAct.ROUTE.endOf(gait) - 1;
             Pixelguy a = act.pixelguyAt(from), b = act.pixelguyAt((from + to) / 2), c = act.pixelguyAt(to);
             float early = (b.progress() - a.progress()) / Math.abs(b.x() - a.x()), late = (c.progress() - b.progress()) / Math.abs(c.x() - b.x());
             assert Math.abs(early - late) < 0.02f * early && b.progress() > a.progress() : gait + " steps per house width: " + early + ", " + late;
         }
 
         // The house: its eyes follow him, it raises its brows, bends toward him and after him.
-        long somersault = PixelguyRoute.takeOffOf(Pixelguy.Move.SOMERSAULT), wave = PixelguyRoute.startOf(Pixelguy.Move.WAVE);
-        long stroll = (PixelguyRoute.startOf(Pixelguy.Move.STROLL) + PixelguyRoute.endOf(Pixelguy.Move.STROLL)) / 2;
-        long gone = PixelguyRoute.endOf(Pixelguy.Move.JOG);
-        Pose atStop = shaped(Act.PIXELGUY, wave + 600), landed = shaped(Act.PIXELGUY, PixelguyRoute.endOf(Pixelguy.Move.SOMERSAULT) + 100);
-        Pose standing = shaped(Act.PIXELGUY, PixelguyRoute.startOf(Pixelguy.Move.SOMERSAULT));
-        Pose flying = shaped(Act.PIXELGUY, somersault + (PixelguyRoute.endOf(Pixelguy.Move.SOMERSAULT) - somersault) / 2);
+        long somersault = PixelguyAct.ROUTE.takeOffOf(Pixelguy.Move.SOMERSAULT), wave = PixelguyAct.ROUTE.startOf(Pixelguy.Move.WAVE);
+        long stroll = (PixelguyAct.ROUTE.startOf(Pixelguy.Move.STROLL) + PixelguyAct.ROUTE.endOf(Pixelguy.Move.STROLL)) / 2;
+        long gone = PixelguyAct.ROUTE.endOf(Pixelguy.Move.JOG);
+        Pose atStop = shaped(Act.PIXELGUY, wave + 600), landed = shaped(Act.PIXELGUY, PixelguyAct.ROUTE.endOf(Pixelguy.Move.SOMERSAULT) + 100);
+        Pose standing = shaped(Act.PIXELGUY, PixelguyAct.ROUTE.startOf(Pixelguy.Move.SOMERSAULT));
+        Pose flying = shaped(Act.PIXELGUY, somersault + (PixelguyAct.ROUTE.endOf(Pixelguy.Move.SOMERSAULT) - somersault) / 2);
         assert atStop.lookX() < -0.6f && landed.lookX() > 0.4f : "the eyes follow him: " + atStop.lookX() + ", " + landed.lookX();
         assert flying.lookY() < standing.lookY() - 0.3f : "and up as he flies: " + flying.lookY() + ", " + standing.lookY();
         assert shaped(Act.PIXELGUY, 2000).brows() > 0.9f : "brows grown";
@@ -755,6 +761,86 @@ public final class ShowAnimatorTest {
         Pose end = shaped(Act.PIXELGUY, length);
         assert end.brows() == 0 && end.browLift() == 0 && Math.abs(end.bend()) < 0.01f : "at rest by the end";
         assertTraits(Act.PIXELGUY, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /** He comes from the right, goes up on that side, sits on the tip for 3 s, goes down on the left and leaves there. */
+    static void pixelguyClimbsTheHouseSitsOnItsRoofAndJogsOffToTheLeft() {
+        Choreography act = Act.PIXELGUY_CLIMB.choreography();
+        List<Pixelguy.Move> beats = new ArrayList<>();
+        Pixelguy first = act.pixelguyAt(0), last = first;
+        long sat = 0;
+        for (long ms = 0; ms <= act.durationMillis(); ms++) {
+            Pixelguy guy = act.pixelguyAt(ms);
+            assert guy.showing() == ms < PixelguyClimbAct.GONE_AT_MS : "he shows until he is off, at " + ms;
+            if (!guy.showing()) continue;
+            if (beats.isEmpty() || beats.get(beats.size() - 1) != guy.move()) beats.add(guy.move());
+            // Nothing jumps: neither his way nor his hold, as he grabs the house and lets go of it.
+            assert Math.abs(guy.x() - last.x()) < 0.005f && Math.abs(guy.lift() - last.lift()) < 0.005f
+                    && Math.abs(guy.grip() - last.grip()) < 0.02f : "a jump at " + ms + ": " + last + " to " + guy;
+            assert guy.x() <= last.x() + 1e-6f : "always on to the left, at " + ms;
+            if (guy.lift() == 0) assert guy.grip() == 0 : "on the floor he holds on to nothing: " + guy;
+            if (guy.move() == Pixelguy.Move.SIT && guy.lift() == act.pixelguyAt(PixelguyClimbAct.SITS_AT_MS).lift()) sat++;
+            boolean backwards = guy.x() < 0 && guy.move() != Pixelguy.Move.STAND && guy.move() != Pixelguy.Move.JOG;
+            if (guy.x() != 0) assert guy.facingLeft() == !backwards : "facing the way he goes, but the roof as he goes down: " + guy;
+            last = guy;
+        }
+        Pixelguy.Move[] expected = {Pixelguy.Move.JOG, Pixelguy.Move.SNEAK, Pixelguy.Move.LOOK_UP, Pixelguy.Move.CROUCH, Pixelguy.Move.LEAP,
+                Pixelguy.Move.HANG, Pixelguy.Move.PULL_UP, Pixelguy.Move.CLIMB, Pixelguy.Move.CROUCH, Pixelguy.Move.SIT, Pixelguy.Move.CROUCH,
+                Pixelguy.Move.CLIMB, Pixelguy.Move.PULL_UP, Pixelguy.Move.HANG, Pixelguy.Move.LEAP, Pixelguy.Move.LAND, Pixelguy.Move.CROUCH,
+                Pixelguy.Move.STAND, Pixelguy.Move.JOG};
+        assert beats.equals(Arrays.asList(expected)) : "the beats: " + beats;
+        assert first.x() >= PixelguyRoute.OFF && last.x() <= -PixelguyRoute.OFF + 0.02f : "from the right to the left: " + first + ", " + last;
+        Pixelguy seated = act.pixelguyAt(PixelguyClimbAct.SITS_AT_MS + 1000);
+        assert seated.x() == 0 && seated.grip() == 1 && seated.lift() > 0.8f : "on the middle of the roof: " + seated;
+        assert Math.abs(sat - 3000) <= 1 : "he sits for 3 s: " + sat;
+        assertTraits(Act.PIXELGUY_CLIMB, "actPixelguyClimb", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /** It suspects nothing until he grabs it, then starts, looks up at him, blinks, smiles and bends after him. */
+    static void theHouseIsAstonishedByTheClimber() {
+        long grab = PixelguyClimbAct.GRAB_AT_MS, sits = PixelguyClimbAct.SITS_AT_MS;
+        for (long ms = 0; ms <= grab; ms += 20) {
+            Pose pose = shaped(Act.PIXELGUY_CLIMB, ms);
+            assert pose.brows() == 0 && pose.bend() == 0 && pose.eyeSize() == 1 && pose.mouth() == MouthShape.SMILE && pose.lookX() <= 0
+                    : "it suspects nothing and looks the other way, at " + ms;
+        }
+        Pose startled = shaped(Act.PIXELGUY_CLIMB, grab + 300), climbed = shaped(Act.PIXELGUY_CLIMB, grab + 600);
+        assert startled.eyeSize() > 1.15f && startled.browLift() > 0.9f && startled.mouth() == MouthShape.ROUND : "big eyes, brows up and an O";
+        assert startled.lookX() > 0.9f : "it looks at him: " + startled.lookX();
+        assert climbed.bend() > 5 : "bent toward him: " + climbed.bend();
+        assert shaped(Act.PIXELGUY_CLIMB, sits + 90).scaleY() < 0.92f : "it gives under him as he sits down";
+        Pose watching = shaped(Act.PIXELGUY_CLIMB, sits + 700);
+        assert watching.lookY() < -0.9f && Math.abs(watching.lookX()) < 0.01f : "it looks up at him: " + watching.lookX() + ", " + watching.lookY();
+        assert Math.abs(watching.bend()) < 0.01f && watching.brows() == 1 && watching.mouth() == MouthShape.ROUND : "upright, still in wonder";
+        int blinks = 0;
+        boolean shut = false;
+        for (long ms = sits; ms < PixelguyClimbAct.GETS_UP_AT_MS; ms += 10) {
+            boolean now = shaped(Act.PIXELGUY_CLIMB, ms).eyeOpenness() < 0.2f;
+            if (now && !shut) blinks++;
+            shut = now;
+        }
+        assert blinks == 2 : "it blinks twice: " + blinks;
+        Pose smiling = shaped(Act.PIXELGUY_CLIMB, PixelguyClimbAct.GETS_UP_AT_MS - 200);
+        assert smiling.mouth() == MouthShape.SMILE && smiling.eyeSize() == 1 && smiling.lookY() < -0.9f : "then smiles up at him";
+        Pose after = shaped(Act.PIXELGUY_CLIMB, PixelguyClimbAct.GONE_AT_MS - 100), end = shaped(Act.PIXELGUY_CLIMB, PixelguyClimbAct.DURATION_MS);
+        assert after.bend() < -5 && after.lookX() < -0.9f : "bent after him as he leaves: " + after.bend();
+        assert end.brows() == 0 && Math.abs(end.bend()) < 0.01f : "at rest by the end";
+    }
+
+    /** Wherever he jogs, he is as fast and takes as many steps. */
+    static void pixelguyJogsAtOnePace() {
+        float[][] paces = {pace(PixelguyAct.ROUTE, PixelguyAct.GONE_AT_MS - 1000), pace(PixelguyClimbAct.ROUTE, 0),
+                pace(PixelguyClimbAct.ROUTE, PixelguyClimbAct.GONE_AT_MS - 1000)};
+        for (float[] pace : paces) {
+            assert Math.abs(pace[0] - 1.54f / 2.3f) < 0.002f : "house widths a second: " + pace[0];
+            assert Math.abs(pace[1] - 1 / 0.315f) < 0.01f : "steps a second: " + pace[1];
+        }
+    }
+
+    private static float[] pace(PixelguyRoute route, long fromMs) {
+        Pixelguy from = route.at(fromMs), to = route.at(fromMs + 900);
+        assert from.move() == Pixelguy.Move.JOG && to.move() == Pixelguy.Move.JOG : from + ", " + to;
+        return new float[] {Math.abs(to.x() - from.x()) / 0.9f, (to.progress() - from.progress()) / 0.9f};
     }
 
     /** {@code act} alone, {@code ms} into it, on a house at rest. */

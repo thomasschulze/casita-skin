@@ -75,7 +75,7 @@ final class RoofDip {
         // The roof's speed down the body: its fall plus the squash, which brings the roof down toward the floor. A
         // change of size is no fall, so the somersault's shrink in the air does not dip the tip as a landing does.
         float down = (-movedX * (float) Math.sin(tilt) + movedY * (float) Math.cos(tilt)
-                - FollowThrough.TIP_HEIGHT * pose.size() * (pose.scaleY() - lastScaleY)) / gap;
+                - RoofLine.TIP * pose.size() * (pose.scaleY() - lastScaleY)) / gap;
         float beyondGentle = lastDownSpeed - Math.max(0, down) - SHARP_STOP * gap;
         if (lastDownSpeed > 0 && beyondGentle > 0) spring.push(DIP_SHARE * beyondGentle);
         lastDownSpeed = Math.max(0, down);

@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.RoofLine;
 
 /**
  * Where the house's body is in a pose, for the house drawn with its middle at a given place and size: its floor's
@@ -110,13 +111,35 @@ final class BodyFrame {
      * what hangs on the roof is, then leaning, squashing and stretching with the body.
      */
     float hungX(float x, float y) {
-        return toSceneX(hungAcross(x, y), hungDown(x, y));
+        return toSceneX(hungAcross(x, y, 1), hungDown(x, y, 1));
     }
 
     /** Where that point lies in the scene below the house's resting middle. */
     float hungY(float x, float y) {
-        return toSceneY(hungAcross(x, y), hungDown(x, y));
+        return toSceneY(hungAcross(x, y, 1), hungDown(x, y, 1));
     }
+
+    /**
+     * How far the roof {@code x} from the house's middle, or the eave beside it, has moved to the right in the scene from
+     * where it is on the resting house, in house widths, as the house moves, bends, leans, squashes and dips its tip.
+     */
+    float roofShiftX(float x) {
+        float at = onRoof(x), y = roofY(at), dip = dipShare(at);
+        return toSceneX(hungAcross(at, y, dip), hungDown(at, y, dip)) - at;
+    }
+
+    /** How far it has moved down. */
+    float roofShiftY(float x) {
+        float at = onRoof(x), y = roofY(at), dip = dipShare(at);
+        return toSceneY(hungAcross(at, y, dip), hungDown(at, y, dip)) - y;
+    }
+
+    private static float onRoof(float x) { return Math.max(-RoofLine.EAVE_X, Math.min(RoofLine.EAVE_X, x)); }
+
+    private static float roofY(float x) { return CasitaGeometry.FLOOR_Y - RoofLine.heightAt(x); }
+
+    /** How much of the dip the roof takes part in there: the tip all of it, the eaves none. */
+    private static float dipShare(float x) { return (RoofLine.heightAt(x) - RoofLine.EAVE) / (RoofLine.TIP - RoofLine.EAVE); }
 
     /** How far the house has moved sideways in the scene, in house widths. */
     float floorX() { return pose.offsetX(); }
@@ -126,12 +149,13 @@ final class BodyFrame {
 
     private float toSceneY(float across, float down) { return pose.offsetY() + CasitaGeometry.FLOOR_Y + across * sin + down * cos; }
 
-    private float hungAcross(float x, float y) {
-        return (axis.x(x, y) + shape.dipX()) * pose.drawnScaleX();
+    /** Where the body's point lies across its axis, {@code dip} of the roof's dip carrying it, 0 to 1. */
+    private float hungAcross(float x, float y, float dip) {
+        return (axis.x(x, y) + dip * shape.dipX()) * pose.drawnScaleX();
     }
 
-    private float hungDown(float x, float y) {
-        return (axis.y(x, y) + shape.dipY() - CasitaGeometry.FLOOR_Y) * scaleY;
+    private float hungDown(float x, float y, float dip) {
+        return (axis.y(x, y) + dip * shape.dipY() - CasitaGeometry.FLOOR_Y) * scaleY;
     }
 
     private float across(float bodyX, float aboveFloor) {

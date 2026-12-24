@@ -13,6 +13,6 @@ public enum MouthShape {
     HMM,
     /** A sad, downturned arc. Only the screensaver's {@link SadAct} makes it. */
     FROWN,
-    /** A round "O" of surprise, a ring that grows as it opens. Only the screensaver's {@link PixelAct} makes it. */
+    /** A round "O" of surprise, a ring that grows as it opens. Only the screensaver's {@link PixelAct} and {@link PixelguyClimbAct} make it. */
     ROUND
 }

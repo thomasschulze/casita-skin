@@ -252,6 +252,14 @@
       "description": "Pixelguy, a boy in pixel art, runs in, turns a cartwheel, a flick-flack and a somersault in front of Casita, strolls back, waves up at it and jogs off. Casita follows him with its eyes and raises its brows in surprise."
     },
     {
+      "key": "actPixelguyClimb",
+      "type": "boolean",
+      "title": "Pixelguy climbs",
+      "group": "Screensaver",
+      "default": true,
+      "description": "Pixelguy sneaks up from the right, leaps to the eave, climbs the roof and sits on its tip for 3 seconds, swinging his legs, then climbs down on the left and jogs off. Casita, astonished, follows him with big eyes, looks up at him and smiles."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather entity",

@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.RoofLine;
 
 /**
  * Where the parts of the little house sit, in house widths with the origin at the middle of the house: x from -0.5
@@ -10,8 +11,8 @@ import io.github.thomasschulze.casita.animation.Pose;
 final class CasitaGeometry {
     static final float FLOOR_Y = Pose.MIDDLE_ABOVE_FLOOR;
     static final float ROOF_TIP_Y = -FLOOR_Y;
-    static final float EAVE_Y = 0.0125f;
-    static final float HALF_WIDTH = 0.5f;
+    static final float EAVE_Y = RoofLine.EAVE_BELOW_MIDDLE;
+    static final float HALF_WIDTH = RoofLine.EAVE_X;
 
     static final float EYE_X = 0.219f;
     static final float EYE_Y = 0.056f;
