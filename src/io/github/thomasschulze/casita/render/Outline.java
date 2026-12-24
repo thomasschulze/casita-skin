@@ -91,7 +91,8 @@ public final class Outline {
                 float dx = inX - fromX, dy = inY - fromY, length = (float) Math.sqrt(dx * dx + dy * dy);
                 sink.quadTo((fromX + inX) / 2 + bows[i] * dy / length, (fromY + inY) / 2 - bows[i] * dx / length, inX, inY);
             }
-            sink.quadTo(cx, cy, cx + (nextX - cx) * out, cy + (nextY - cy) * out);
+            // A sharp corner is reached already.
+            if (cornerCuts[i] != 0) sink.quadTo(cx, cy, cx + (nextX - cx) * out, cy + (nextY - cy) * out);
         }
     }
 

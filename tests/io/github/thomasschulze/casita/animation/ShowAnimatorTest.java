@@ -35,6 +35,7 @@ public final class ShowAnimatorTest {
         dancePartyDancesEveryMoveOfItsRoutine();
         moonwalkGlidesBackAndForthOnItsToes();
         dancePartysMoonwalkStepsOnLegs();
+        theDancePartySpinsOnceRoundAsASolidHouse();
         danceMovesLeaveThePoseAloneAtNoStrength();
         anActTakesNoLeanFromTheIdleGaze();
         happyGrinsAndHopsForJoy();
@@ -260,7 +261,7 @@ public final class ShowAnimatorTest {
             for (Pose shaped : new Pose[] {start.build(), end.build()}) {
                 float turn = shaped.tilt() % 360;
                 assert Math.abs(turn) < 0.5f && Math.abs(shaped.offsetX()) < 0.005f && Math.abs(shaped.offsetY()) < 0.005f : act + " " + turn;
-                assert Math.abs(shaped.drawnScaleX() - 1) < 0.005f && Math.abs(shaped.drawnScaleY() - 1) < 0.005f : act;
+                assert Math.abs(shaped.drawnScaleX() - 1) < 0.005f && Math.abs(shaped.drawnScaleY() - 1) < 0.005f && shaped.turn() == 0 : act;
                 assert shaped.wink() < 0.01f && shaped.eyeSmile() < 0.01f && shaped.lashes() < 0.01f && shaped.brows() < 0.01f : act;
                 for (Accent accent : accents(shaped)) assert !accent.showing() : act + " " + accent;
                 assert !shaped.skateboard().showing() : act + " " + shaped.skateboard();
@@ -536,7 +537,7 @@ public final class ShowAnimatorTest {
         }
         assert seen.get(DanceMove.STEP_TOUCH)[0] < -0.06f && seen.get(DanceMove.STEP_TOUCH)[1] > 0.06f : "steps to both sides";
         assert seen.get(DanceMove.TWIST)[3] > 8.5f && seen.get(DanceMove.TWIST)[5] < 0.96f : "twists low";
-        assert seen.get(DanceMove.SPIN)[4] < 0 : "turns all the way round, mirror side to the front";
+        assert seen.get(DanceMove.SPIN)[4] > 0.9f : "turns as a solid house, so it never narrows: " + seen.get(DanceMove.SPIN)[4];
         assert seen.get(DanceMove.MOONWALK)[0] < -0.08f && seen.get(DanceMove.MOONWALK)[1] < 0.01f : "glides back to the left";
         assert seen.get(DanceMove.JUMP)[2] > 0.1f : "jumps: " + seen.get(DanceMove.JUMP)[2];
         assert seen.get(DanceMove.ROCK_OUT)[5] < 0.93f : "squashes hard on the beat";
@@ -627,6 +628,29 @@ public final class ShowAnimatorTest {
         assert onToe && flat : "one shoe on its toe, one flat";
     }
 
+    /**
+     * The dance party's spin winds up a little to the left, goes once round, swings a little too far and settles, its eyes
+     * open; it turns only while the move has its full strength, and never jumps. No other move turns the house so.
+     */
+    static void theDancePartySpinsOnceRoundAsASolidHouse() {
+        float before = 0, turned = 0, least = 0, most = 0;
+        for (long ms = 0; ms <= Act.DANCE_PARTY.choreography().durationMillis(); ms++) {
+            Pose p = shaped(Act.DANCE_PARTY, ms);
+            DanceMove move = DancePartyAct.ROUTINE.get(DancePartyAct.moveIndexAt(ms));
+            float beat = ms % DanceMove.MOVE_MS / (float) DanceBeat.BEAT_MS;
+            if (move != DanceMove.SPIN || beat <= 0.4f || beat >= 3.5f) assert p.turn() == 0 : move + " faces you at beat " + beat + ": " + p.turn();
+            else assert p.eyeOpenness() == 1 : "its eyes stay open at beat " + beat;
+            float step = (float) Math.IEEEremainder(p.turn() - before, 360);
+            assert Math.abs(step) < 10 * 60 / 1000f : "no jump at " + ms + ": " + step;
+            before = p.turn();
+            turned += step;
+            least = Math.min(least, turned);
+            most = Math.max(most, turned);
+        }
+        assert Math.abs(least + 15) < 0.5f && Math.abs(most - 366) < 0.5f && Math.abs(turned - 360) < 0.1f
+                : "winds up, goes round, swings past and settles: " + least + ", " + most + ", " + turned;
+    }
+
     static void danceMovesLeaveThePoseAloneAtNoStrength() {
         Pose resting = Pose.NEUTRAL.toBuilder().tilt(2).bend(3).counterBend(-1).offset(0.01f, -0.02f).look(0.3f, 0.1f).wink(0.4f).sparkles(0.5f, 0.3f).build();
         for (DanceMove move : DanceMove.values()) {
@@ -636,7 +660,7 @@ public final class ShowAnimatorTest {
                 Pose p = builder.build();
                 assert p.bend() == resting.bend() && p.counterBend() == resting.counterBend() : move + " at " + beat;
                 assert p.tilt() == resting.tilt() && p.offsetX() == resting.offsetX() && p.offsetY() == resting.offsetY() : move + " at " + beat;
-                assert p.drawnScaleX() == 1 && p.drawnScaleY() == 1 && p.lookX() == resting.lookX() && p.eyeSize() == resting.eyeSize() : move + " at " + beat;
+                assert p.drawnScaleX() == 1 && p.drawnScaleY() == 1 && p.turn() == 0 && p.lookX() == resting.lookX() && p.eyeSize() == resting.eyeSize() : move + " at " + beat;
                 assert p.mouth() == resting.mouth() && p.eyeOpenness() == resting.eyeOpenness() && p.wink() == resting.wink() : move + " at " + beat;
                 assert p.eyeSmile() == resting.eyeSmile() && p.sparkles().equals(resting.sparkles()) : move + " at " + beat;
             }

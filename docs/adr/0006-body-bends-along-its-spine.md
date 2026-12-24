@@ -19,7 +19,9 @@ outline itself, so a house standing straight makes no new shape.
 The face and the accents that sit on the body do not bend. Each eye, the mouth, the sound waves at the walls, the tear
 and the drop of sweat is drawn in a rigid frame at its own anchor (`BodyFrame.enterAt`). That frame is carried to where
 the spine takes the anchor and turned as far as the body turns there. So the eyes stay round and the smile stays an
-arc, and they sit on the curve. The legs' hips go through the same map, by `BodyFrame.sceneX` and `sceneY`. What hangs
+arc, and they sit on the curve. A house turned
+as a solid thing turns first and bends after, its face's anchors too (`BodyFrame.enterOnFront`, ADR 0033), as the bend is
+meant on the screen. The legs' hips go through the same map, by `BodyFrame.sceneX` and `sceneY`. What hangs
 on the roof, the thought bubbles, steam, glints and bulb, rides the bend the same way, each piece at its own place,
 then moves with the roof's dip. The map keeps every point on its own side of the outline, so a bubble that hangs just
 off the roof at rest still hangs just off it at any bend.

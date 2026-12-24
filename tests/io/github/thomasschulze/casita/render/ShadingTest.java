@@ -16,6 +16,7 @@ public final class ShadingTest {
         theLitSideIsLighterAndTheFarSideDarker();
         followsTheLightThroughTheLeanAndSquash();
         shadesTheBodyAndLaysNoRim();
+        aPartTakesTheWholeBodysBlend();
         aFlatBodyIsFilledPlain();
         aLowSunLaysAGoldenSheenOnTheLitSide();
         theSheenFadesSmoothlyToNothingHalfWayAcross();
@@ -49,6 +50,33 @@ public final class ShadingTest {
         }
         float[] fromTopRight = Shading.ends(HouseShape.REST, 315, new float[4]);
         assert fromTopRight[0] > 0 && fromTopRight[1] < 0 && fromTopRight[2] < 0 && fromTopRight[3] > 0 : "lit at the top right, dark at the bottom left";
+    }
+
+    /** A part in the body's own color shows just the piece of the blend the whole body has there, by day and in the low sun, bent or not. */
+    static void aPartTakesTheWholeBodysBlend() {
+        HouseLight sunset = HouseLight.toward(1, -0.2f, 0xFFFFC080, 0.5f, 1, HouseLight.VOICE_FILL, Sheen.of(0xFFFFB040, 0.8f));
+        for (HouseLight light : new HouseLight[] {HouseLight.TOP_RIGHT, sunset}) {
+            for (float bend : new float[] {0, 14}) {
+                BodyFrame frame = frame(Pose.NEUTRAL.toBuilder().bend(bend).build());
+                Blends whole = new Blends(), part = new Blends();
+                new Shading().fill(whole, frame, 0xFF336699, light);
+                new Shading().fillPart(part, frame, new float[] {0, 0, 0.2f, 0, 0, 0.2f}, new float[3], 0xFF336699, light);
+                assert whole.blends.size() == 1 && whole.blends.equals(part.blends) && whole.calls.equals(part.calls) : whole.blends + " and " + part.blends;
+            }
+        }
+    }
+
+    /** Keeps where each blend runs from and to. */
+    private static final class Blends extends CasitaRendererTest.Recorder {
+        final java.util.List<String> blends = new java.util.ArrayList<>();
+        @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
+            super.fillOutlineGradient(outline, fromX, fromY, fromArgb, toX, toY, toArgb);
+            blends.add(fromX + " " + fromY + " " + toX + " " + toY);
+        }
+        @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+            super.fillOutlineGradient(outline, fromX, fromY, toX, toY, argbs, shares);
+            blends.add(fromX + " " + fromY + " " + toX + " " + toY);
+        }
     }
 
     static void aClearDayShadesFullyAndNothingShadesMore() {

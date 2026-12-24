@@ -19,6 +19,7 @@ public class HouseShapeTest {
         theEyesStayInsideTheBentHouse();
         theTipIsWhereTheBendAndTheDipTakeIt();
         aMirroredHouseBendsTheSameWayOnScreen();
+        straightenedItKeepsItsDipAndItsBow();
         anSCurveKeepsTheHouseWhole();
         everyChannelHasShapesOfItsOwn();
         shapesComeBackAlikeAfterBeingLetGo();
@@ -132,7 +133,15 @@ public class HouseShapeTest {
         assert dippedOnly.dipX() == 0 && dippedOnly.dipY() == dippedOnly.tipY();
     }
 
-    /** Drawn mirrored, as in the spin, the body bends the other way in its own frame, so on screen it bends as asked. */
+    /** The house before it bends, for whoever turns it first. */
+    static void straightenedItKeepsItsDipAndItsBow() {
+        Pose upright = squashed(-0.1f).toBuilder().roofDip(0.02f).build();
+        HouseShape bent = HouseShape.of(upright.toBuilder().bend(12).counterBend(-5).build());
+        assert bent.straight() == HouseShape.of(upright) && bent.straight().axis().straight() : "the same dip and bow";
+        assert bent.straight().straight() == bent.straight() && bent(12).straight() == HouseShape.REST;
+    }
+
+    /** Drawn mirrored, as in the moonwalk's spin, the body bends the other way in its own frame, so on screen it bends as asked. */
     static void aMirroredHouseBendsTheSameWayOnScreen() {
         HouseShape mirrored = HouseShape.of(Pose.NEUTRAL.toBuilder().turnWidth(-1).bend(10).build());
         assert mirrored == bent(-10) : "mirrored, the bend turns over";

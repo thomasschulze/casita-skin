@@ -22,6 +22,9 @@ final class BodyFrame {
     private final float scaleY;
     private final float cos;
     private final float sin;
+    /** The turn about the upright axis ({@link Pose#turn()}): its cosine, how squarely the front faces you, and its sine. */
+    private final float turnCos, turnSin;
+    private final boolean turned;
 
     /** The body of the house in {@code pose}, drawn with its middle at {@code centerX}, {@code centerY} and {@code houseWidth} wide. */
     BodyFrame(Pose pose, float centerX, float centerY, float houseWidth) {
@@ -35,7 +38,18 @@ final class BodyFrame {
         double tilt = Math.toRadians(pose.tilt());
         cos = (float) Math.cos(tilt);
         sin = (float) Math.sin(tilt);
+        turned = pose.turn() % 360 != 0;
+        double turn = turned ? Math.toRadians(pose.turn()) : 0;
+        turnCos = (float) Math.cos(turn);
+        turnSin = (float) Math.sin(turn);
     }
+
+    /** Whether the house is turned about its upright axis, so it is drawn as a {@link SolidHouse}. */
+    boolean turned() { return turned; }
+    float turnCos() { return turnCos; }
+    float turnSin() { return turnSin; }
+    /** Whether its front shows, wide enough for a face. */
+    boolean showsFront() { return turnCos > 0.02f; }
 
     /** The house's outline in this pose. */
     HouseShape shape() { return shape; }
@@ -57,16 +71,37 @@ final class BodyFrame {
      * the body turns there. Nothing changes while the body is straight. Undo it with {@link #leaveAt}.
      */
     void enterAt(Painter painter, float x, float y) {
-        if (axis.straight()) return;
+        if (!axis.straight()) ride(painter, x, y, x, 1);
+    }
+
+    /** Carries the body's point {@code x}, {@code y} to {@code across} at its height, then along the bend, all around it drawn {@code width} as wide. */
+    private void ride(Painter painter, float x, float y, float across, float width) {
         painter.save();
-        painter.translate(axis.x(x, y), axis.y(x, y));
+        painter.translate(axis.x(across, y), axis.y(across, y));
         painter.rotate(axis.turnDegrees(y));
+        if (width != 1) painter.scale(width, 1);
         painter.translate(-x, -y);
     }
 
     /** Undoes {@link #enterAt}. */
     void leaveAt(Painter painter) {
         if (!axis.straight()) painter.restore();
+    }
+
+    /**
+     * {@link #enterAt} for what sits on the house's front, which goes with it as the house turns: the point {@code x},
+     * {@code y} is first carried to where the turned front has it and then rides the bend there, what is drawn around it as
+     * narrow as the front looks. Undo it with {@link #leaveFront}.
+     */
+    void enterOnFront(Painter painter, float x, float y) {
+        if (turned) ride(painter, x, y, x * turnCos + SolidHouse.frontShift(turnCos, turnSin), turnCos);
+        else enterAt(painter, x, y);
+    }
+
+    /** Undoes {@link #enterOnFront}. */
+    void leaveFront(Painter painter) {
+        if (turned) painter.restore();
+        else leaveAt(painter);
     }
 
     /**

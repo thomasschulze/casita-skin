@@ -16,7 +16,8 @@ such a control: laid over the color on the lit side, while the rest of the house
   flat at the far point and flatter still at its end, with no bend there, so the gold rises out of the house's own
   color without a line and its last stretch is so faint that it shows strongly on about a fifth of the house. A
   fainter sheen keeps closer to the light, down to 45 % of that reach, so a faint one is a small one and never a veil.
-  It leans, bends and squashes with the house and stays under the face.
+  It leans, bends and squashes with the house and stays under the face. While the house turns as a solid thing the sheen
+  stays where the sun is, on whichever side has turned there (ADR 0033).
 - **Its color.** The low sky's color lifted halfway to a light honey, `#FFE08A`, then three tenths of the way to a warm
   white, `#FFF8F0`, while the sun is up (`HourLight.sheenColor`): a pale honey gold by evening, a pale peach by morning,
   so Casita's own blue stays the lead. Below the horizon, at dusk and at dawn, it is lifted ever less toward the white,

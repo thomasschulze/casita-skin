@@ -42,17 +42,21 @@ final class HouseShape {
     /** The shape drawn last, as most frames draw the same shape as the one before. */
     private static HouseShape last;
     /** The resting house. */
-    static final HouseShape REST = new HouseShape(key(0, 0, 0, 0), 0, 0, 0, 0, 1, BentAxis.STRAIGHT, CasitaGeometry.HOUSE,
+    static final HouseShape REST = new HouseShape(0, 0, key(0, 0, 0, 0), 0, 0, 0, 0, 1, BentAxis.STRAIGHT, CasitaGeometry.HOUSE,
             CasitaGeometry.HOUSE_POINTS);
 
+    /** The steps its tip has dipped and its walls have bowed. */
+    private final int dips, bows;
     private final int key;
     private final float tipX, tipY, dipX, dipY, heightScale;
     private final BentAxis axis;
     private final Outline outline;
     private float[] points;
 
-    private HouseShape(int key, float tipX, float tipY, float dipX, float dipY, float heightScale, BentAxis axis, Outline outline,
+    private HouseShape(int dips, int bows, int key, float tipX, float tipY, float dipX, float dipY, float heightScale, BentAxis axis, Outline outline,
             float[] points) {
+        this.dips = dips;
+        this.bows = bows;
         this.key = key;
         this.tipX = tipX;
         this.tipY = tipY;
@@ -65,7 +69,7 @@ final class HouseShape {
     }
 
     /**
-     * The house's shape in {@code pose}, each part on its nearest step. Drawn mirrored, as the spin shows its other
+     * The house's shape in {@code pose}, each part on its nearest step. Drawn mirrored, as the moonwalk's spin shows its other
      * side, the body bends the other way in its own frame, so on screen it bends as the pose says.
      */
     static HouseShape of(Pose pose) {
@@ -73,17 +77,24 @@ final class HouseShape {
         int dips = steps(pose.roofDip(), STEP, MAX_STEPS);
         int bends = steps(side * pose.bend(), BEND_STEP, MAX_BEND_STEPS), bows = steps(WallBulge.of(pose), BOW_STEP, MAX_BOW_STEPS);
         int counterBends = steps(side * pose.counterBend(), COUNTER_BEND_STEP, MAX_COUNTER_BEND_STEPS);
+        if (last == null || last.key != key(dips, bends, counterBends, bows)) last = kept(dips, bends, counterBends, bows);
+        return last;
+    }
+
+    /** The shape at those steps, made the first time and kept. */
+    private static HouseShape kept(int dips, int bends, int counterBends, int bows) {
         if (dips == 0 && bends == 0 && counterBends == 0 && bows == 0) return REST;
         int key = key(dips, bends, counterBends, bows);
-        if (last != null && last.key == key) return last;
         HouseShape shape = SHAPES.get(key);
         if (shape == null) {
-            shape = make(key, dips * STEP, bends * BEND_STEP, counterBends * COUNTER_BEND_STEP, bows);
+            shape = make(key, dips, bends, counterBends, bows);
             SHAPES.put(key, shape);
         }
-        last = shape;
         return shape;
     }
+
+    /** This shape before it bends, its tip as far down and its walls bowed as far. */
+    HouseShape straight() { return axis.straight() ? this : kept(dips, 0, 0, bows); }
 
     /** The outline, to fill. */
     Outline outline() { return outline; }
@@ -111,13 +122,14 @@ final class HouseShape {
         return curve * DIP_SIDE + dips + MAX_STEPS;
     }
 
-    private static HouseShape make(int key, float dip, float bend, float counterBend, int bows) {
-        BentAxis axis = bend == 0 && counterBend == 0 ? BentAxis.STRAIGHT : new BentAxis(bend, counterBend);
+    private static HouseShape make(int key, int dips, int bends, int counterBends, int bows) {
+        float dip = dips * STEP;
+        BentAxis axis = bends == 0 && counterBends == 0 ? BentAxis.STRAIGHT : new BentAxis(bends * BEND_STEP, counterBends * COUNTER_BEND_STEP);
         float tipY = CasitaGeometry.ROOF_TIP_Y + dip;
         Outline flat = CasitaGeometry.house(dip, bows * BOW_STEP);
         Outline outline = axis.straight() ? flat : flat.mapped(axis);
         float x = axis.x(0, tipY), y = axis.y(0, tipY), rest = CasitaGeometry.ROOF_TIP_Y;
-        return new HouseShape(key, x, y - rest, x - axis.x(0, rest), y - axis.y(0, rest), heightScale(bows), axis, outline, null);
+        return new HouseShape(dips, bows, key, x, y - rest, x - axis.x(0, rest), y - axis.y(0, rest), heightScale(bows), axis, outline, null);
     }
 
     /** How much lower a house with walls bowed by {@code bows} steps is drawn to keep its area. */

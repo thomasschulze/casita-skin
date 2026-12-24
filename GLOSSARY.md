@@ -71,6 +71,11 @@ shape in one color: the glints, tear, sweat and hearts keep their colors, and th
 bubbles and the music notes are drawn in Casita's color, as the ESP32-S3-Box draws its thought bubbles (ADR 0026).
 _Avoid_: Accessory
 
+**Solid house**:
+Casita as it turns about its upright axis in the Dance party's spin: 0.6 house widths deep, with a **front** that carries
+its face, a blank **back**, two walls and two roof slopes. The Moonwalk's spins are flat.
+_Avoid_: 3D house, block, box
+
 **Pixel sprite**:
 Anything drawn as in an old video game, in square cells shaded as pixel art is, its cells filled in runs along each row:
 **pixel Casita**, the disguise (ADR 0028) and **Pixelguy**, the last two through `PixelRuns`. Pixel Casita's and the

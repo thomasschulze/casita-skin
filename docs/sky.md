@@ -62,7 +62,9 @@ with both), about 4 % in a downpour or a storm, and never more than 8 %, not eve
 scene's brightness too: a clear night lets 60 % of the day's light reach Casita's color, dense clouds about 88 % and a
 downpour or a storm about 86 % (light clouds about 96 %), both together the product, and a flash of lightning brings it
 back to full. However dark the scene, Casita keeps at least 72 % of its own color's brightness, so a red house stays
-red under the moon, only darker and cooler. The side away from the light leans 35 % toward the color the top of
+red under the moon, only darker and cooler. Only in the dance party's spin does each side of the house also take a tone
+of its own by the way it faces, the walls up to 66 % toward a dark tone of its color, the front and back at most 25 %.
+The side away from the light leans 35 % toward the color the top of
 the sky gives it, and not at all in a flash.
 
 The screensaver learns where the sun stands from the Home Assistant **Sun entity**, `sun.sun` by default, which Home
