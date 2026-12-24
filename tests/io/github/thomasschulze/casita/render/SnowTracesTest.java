@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.render;
+
+import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.ShowAnimator;
+import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.ShowProgram;
+import io.github.thomasschulze.casita.animation.SnowCover;
+import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.Weather;
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Random;
+
+public final class SnowTracesTest {
+    private static final float WIDTH = 1280, HEIGHT = 800;
+    private static final Screen SCREEN = Screen.of(WIDTH, HEIGHT);
+    private static final FigureFit FIT = DrawnHouse.FIT;
+    private static final float HOUSE = FIT.houseWidth();
+
+    public static void main(String[] args) {
+        onlySnowLeavesIt();
+        theCapFollowsTheRoofInEveryAct();
+        theCapStaysOverTheEyes();
+        aSlabSlidesOffWithoutAJump();
+        pixelCasitaIsSnowedOnInCells();
+        theGlassKeepsClearOfTheFace();
+        noneLiesOnHisFaceOrHands();
+        heIsBareUnderHisParachute();
+        itLiesOnHisCarAndHisParachute();
+        aFewCallsAreEnough();
+        System.out.println("SnowTracesTest passed");
+    }
+
+    private static ShowFrame.Builder frame(Weather weather, float seconds) { return new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(SunPosition.TYPICAL_DAY).seconds(seconds); }
+
+    /** The traces of the snow in {@code frame}, or null if it leaves none. */
+    private static SnowTraces traces(ShowFrame frame) {
+        SteppedSky sky = new SteppedSky();
+        sky.update(frame.sun(), frame.weather(), ShowLayout.of(WIDTH, HEIGHT), 0);
+        SnowTraces traces = new SnowTraces();
+        return traces.prepare(frame, sky) ? traces : null;
+    }
+
+    private static HouseSurface surface(Pose pose) {
+        HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
+        DrawnHouse.place(surface, pose);
+        return surface;
+    }
+
+    /** Keeps the corners of the cap's fills. */
+    private static final class Caps extends CasitaRendererTest.Recorder {
+        final List<float[]> all = new ArrayList<>();
+        @Override public void fillRoundedPolygon(float[] points, float[] cuts, int argb) { all.add(points.clone()); }
+    }
+
+    static void onlySnowLeavesIt() {
+        for (Weather weather : Weather.values()) assert (traces(frame(weather, 5).build()) != null) == (weather == Weather.SNOW || weather == Weather.SLEET) : weather;
+        assert traces(frame(Weather.SUNNY, 5).snowCover(SnowCover.settled(Weather.SNOW)).build()) != null : "it lies on after the snowfall";
+    }
+
+    /** Bent, leaning, squashed or turned: the cap's lower edge lies on the house and its upper one rises from the roof's edge. */
+    static void theCapFollowsTheRoofInEveryAct() {
+        int[] seen = {0};
+        DrawnHouse.inEveryAct((pose, surface, house, at) -> {
+            ShowFrame frame = frame(Weather.SNOW, 5).pose(pose).build();
+            Caps caps = new Caps();
+            traces(frame).onHouse(caps, frame, surface);
+            if (caps.all.isEmpty()) {
+                assert !surface.upright() : at + ": no cap";
+                return;
+            }
+            assert caps.all.size() == 3 : at + ": " + caps.all.size() + " fills";
+            float[] cap = caps.all.get(2);
+            int across = cap.length / 4;
+            for (int i = 0; i < across; i++) {
+                int back = 2 * across - 1 - i;
+                float topX = cap[2 * i], topY = cap[2 * i + 1], lowX = cap[2 * back], lowY = cap[2 * back + 1];
+                double high = Math.hypot(topX - lowX, topY - lowY);
+                assert high < 0.08 * HOUSE : at + ": " + high + " high at " + topX;
+                if (high < 0.01 * HOUSE) continue;
+                seen[0]++;
+                assert house.filled.contains(new Rectangle2D.Float(lowX - 1.5f, lowY - 1.5f, 3, 3)) || house.filled.intersects(new Rectangle2D.Float(lowX - 1.5f, lowY - 1.5f, 3, 3))
+                        : at + ": it hangs in the air at " + lowX + ", " + lowY;
+                assert !house.filled.contains(topX, topY) : at + ": its top lies in the house at " + topX + ", " + topY;
+            }
+        });
+        assert seen[0] > 5000 : "looked at " + seen[0];
+    }
+
+    static void theCapStaysOverTheEyes() {
+        Marks drawn = new Marks(WIDTH, HEIGHT);
+        new CasitaRenderer().draw(drawn, Pose.NEUTRAL, ShowSceneTest.STYLE, FIT, HouseLight.TOP_RIGHT);
+        ShowFrame frame = frame(Weather.SNOW, 5).build();
+        Caps caps = new Caps();
+        traces(frame).onHouse(caps, frame, surface(Pose.NEUTRAL));
+        int parts = 0;
+        for (Marks.Mark part : drawn.all) {
+            if ((part.argb & 0xFFFFFF) != (ShowSceneTest.STYLE.featureColor() & 0xFFFFFF)) continue;
+            parts++;
+            for (float[] cap : caps.all) {
+                for (int i = 0; i < cap.length; i += 2) assert Math.abs(cap[i] - part.x) > part.wide() / 2 || cap[i + 1] < part.top - 0.05f * HOUSE : "over " + part;
+            }
+        }
+        assert parts >= 3 : parts;
+    }
+
+    /** From frame to frame the snow over the roof changes by no more than a slab at its fastest takes over the eave, 0.027 house widths of one 0.07 high, and what grows. */
+    static void aSlabSlidesOffWithoutAJump() {
+        for (Weather weather : new Weather[] {Weather.SNOW, Weather.SLEET}) {
+            ShowAnimator animator = new ShowAnimator(new Random(3));
+            animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 60_000));
+            animator.setWeather(weather);
+            double before = -1, least = Double.MAX_VALUE, most = 0;
+            int slides = 0;
+            for (long ms = 0; ms < 100_000; ms += 20) {
+                ShowFrame frame = animator.frameAt(ms);
+                Caps caps = new Caps();
+                traces(frame).onHouse(caps, frame, surface(frame.pose()));
+                double area = caps.all.isEmpty() ? 0 : Math.abs(CasitaRendererTest.area(caps.all.get(2))) / HOUSE / HOUSE;
+                assert before < 0 || Math.abs(area - before) < 0.0028 : weather + " after " + ms + " ms from " + before + " to " + area;
+                if (frame.snowCover().since(0) == 0) slides++;
+                before = area;
+                least = Math.min(least, area);
+                most = Math.max(most, area);
+            }
+            assert slides > 0 && least < 0.75 * most : weather + ": " + slides + " slides, from " + least + " to " + most;
+        }
+    }
+
+    static void pixelCasitaIsSnowedOnInCells() {
+        Pose pose = Pose.NEUTRAL.toBuilder().pixelation(1).build();
+        ShowFrame frame = frame(Weather.SNOW, 5).pose(pose).build();
+        int[] shapes = {0};
+        traces(frame).onHouse(new CasitaRendererTest.Recorder() {
+            @Override public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) {
+                assert !soft : "cells have sharp corners";
+                shapes[0] += count;
+            }
+            @Override public void fillRoundedPolygon(float[] points, float[] cuts, int argb) { throw new AssertionError("no smooth cap"); }
+        }, frame, surface(pose));
+        assert shapes[0] > 30 : shapes[0];
+    }
+
+    static void theGlassKeepsClearOfTheFace() {
+        int seen = 0;
+        for (Weather weather : new Weather[] {Weather.SNOW, Weather.SLEET}) {
+            for (float seconds = 0; seconds < 600; seconds += 0.7f) {
+                ShowFrame frame = frame(weather, seconds).build();
+                Marks marks = new Marks(WIDTH, HEIGHT);
+                traces(frame).onGlass(marks, frame, SCREEN, FIT);
+                for (Marks.Mark mark : marks.all) {
+                    seen++;
+                    assert Math.abs(mark.x - FIT.centerX()) > 0.32f * HOUSE || Math.abs(mark.y - FIT.centerY() - 0.12f * HOUSE) > 0.24f * HOUSE : weather + " puts a flake on the face: " + mark;
+                }
+            }
+        }
+        assert seen > 5000 : "looked at " + seen;
+    }
+
+    private interface OnHim { void check(ShowFrame frame, SpriteSurface him, List<Marks.Mark> snow); }
+
+    private static void inEveryAct(OnHim check) {
+        for (Act act : Act.values()) {
+            for (ShowFrame shown : new ActStage(act, new Random(3), 90).actFrames()) {
+                if (!shown.pixelguy().showing()) continue;
+                ShowFrame frame = frame(Weather.SNOW, shown.seconds()).act(act).pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute())
+                        .build();
+                PixelguyRenderer guy = new PixelguyRenderer();
+                guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
+                if (!guy.surface().showing()) continue;
+                Marks marks = new Marks(WIDTH, HEIGHT);
+                traces(frame).onSprite(marks, frame, guy.surface());
+                check.check(frame, guy.surface(), marks.all);
+            }
+        }
+    }
+
+    /** Whatever he does, what lies on him lies on the top of a column, and never on his skin. */
+    static void noneLiesOnHisFaceOrHands() {
+        int[] seen = {0};
+        inEveryAct((frame, him, snow) -> {
+            ShapeBatch corner = new ShapeBatch();
+            him.addCells(corner, 0, 0, 1);
+            Marks first = new Marks(WIDTH, HEIGHT);
+            corner.paint(first, false, -1);
+            float left = first.all.get(0).left, top = first.all.get(0).top, cell = PixelguyGrid.cell(FIT);
+            for (Marks.Mark mark : snow) {
+                seen[0]++;
+                for (int column = Math.round((mark.left - left) / cell); column < Math.round((mark.right - left) / cell); column++) {
+                    int row = Math.round((mark.bottom - top) / cell) - 1;
+                    if (him.topAt(column) < 0 || row < him.topAt(column) - 2) continue;
+                    assert row <= him.topAt(column) : frame.act() + " at " + frame.seconds() + ": " + (row - him.topAt(column)) + " cells down him in column " + column;
+                    assert !him.skinAtTop(column) : frame.act() + " at " + frame.seconds() + ", " + frame.pixelguy() + ": on his skin at " + column + ", " + row;
+                }
+            }
+        });
+        assert seen[0] > 500 : "looked at " + seen[0];
+    }
+
+    static void heIsBareUnderHisParachute() {
+        int bare = 0;
+        ActStage stage = new ActStage(Act.PIXELGUY_PARACHUTE, new Random(3), 100);
+        stage.animator().setWeather(Weather.SNOW);
+        for (ShowFrame shown : stage.actFrames()) {
+            if (!shown.pixelguy().showing() || !shown.parachute().sheltering()) continue;
+            bare++;
+            assert shown.snowCover().onPixelguy() == 0 : "at " + shown.seconds();
+        }
+        assert bare > 10 : bare;
+    }
+
+    static void itLiesOnHisCarAndHisParachute() {
+        for (Act act : new Act[] {Act.PIXELGUY_DRIVE_IN, Act.PIXELGUY_PARACHUTE}) {
+            int seen = 0, lying = 0;
+            for (ShowFrame shown : new ActStage(act, new Random(3), 100).actFrames()) {
+                PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
+                SportsCarRenderer car = new SportsCarRenderer();
+                ParachuteRenderer parachute = new ParachuteRenderer();
+                if (shown.sportsCar().showing()) car.draw(new CasitaRendererTest.Recorder(), shown.sportsCar(), FIT, light);
+                if (shown.parachute().sheltering()) parachute.draw(new CasitaRendererTest.Recorder(), shown.parachute(), FIT, light);
+                SpriteSurface thing = act == Act.PIXELGUY_DRIVE_IN ? car.surface() : parachute.surface();
+                if (!thing.showing()) continue;
+                ShowFrame frame = frame(Weather.SNOW, shown.seconds()).pose(shown.pose()).sportsCar(shown.sportsCar()).parachute(shown.parachute()).build();
+                Marks marks = new Marks(WIDTH, HEIGHT);
+                traces(frame).onSprite(marks, frame, thing);
+                assert marks.cost.calls <= 2 : marks.cost.calls + " calls";
+                seen++;
+                if (marks.all.size() >= 6) lying++;
+            }
+            assert seen > 10 && lying > 0.8 * seen : act + ": on " + lying + " of " + seen;
+        }
+    }
+
+    static void aFewCallsAreEnough() {
+        int most = 0;
+        for (float seconds = 0; seconds < 300; seconds += 0.9f) {
+            for (Weather weather : new Weather[] {Weather.SNOW, Weather.SLEET}) {
+                ShowFrame frame = frame(weather, seconds).build();
+                Marks house = new Marks(WIDTH, HEIGHT), glass = new Marks(WIDTH, HEIGHT);
+                traces(frame).onHouse(house, frame, surface(Pose.NEUTRAL));
+                traces(frame).onGlass(glass, frame, SCREEN, FIT);
+                assert house.cost.calls <= 5 && glass.cost.calls <= 8 : weather + ": " + house.cost.calls + " on the house, " + glass.cost.calls + " on the glass";
+                most = Math.max(most, house.cost.calls + glass.cost.calls);
+            }
+        }
+        assert most > 6 : most;
+    }
+}

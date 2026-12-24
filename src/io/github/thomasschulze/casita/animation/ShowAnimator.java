@@ -121,7 +121,7 @@ public final class ShowAnimator {
             followThrough.apply(uptimeMillis, pose);
             Pose shown = pose.build();
             return frame.pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown))
-                    .snowCover(snow.follow(weather, seconds, cue.stepSeconds(), shown, Pixelguy.NONE)).build();
+                    .snowCover(snow.follow(weather, seconds, cue.stepSeconds(), shown, Pixelguy.NONE, false)).build();
         }
         Choreography choreography = cue.act().choreography();
         long into = cue.intoMillis();
@@ -133,10 +133,11 @@ public final class ShowAnimator {
         followThrough.apply(uptimeMillis, pose);
         Pose shown = pose.build();
         Pixelguy guy = choreography.pixelguyAt(into);
+        Parachute chute = choreography.parachuteAt(into);
         Hair hair = hairSwing.at(choreography, into);
-        return frame.act(cue.act()).pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown)).snowCover(snow.follow(weather, seconds, cue.stepSeconds(), shown, guy))
+        return frame.act(cue.act()).pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown)).snowCover(snow.follow(weather, seconds, cue.stepSeconds(), shown, guy, chute.sheltering()))
                 .shootingStar(choreography.shootingStarAt(into)).pixelguy(guy.withHair(hair))
-                .rope(choreography.ropeAt(into)).parachute(choreography.parachuteAt(into)).spell(choreography.spellAt(into)).sportsCar(choreography.sportsCarAt(into).withHair(hair)).build();
+                .rope(choreography.ropeAt(into)).parachute(chute).spell(choreography.spellAt(into)).sportsCar(choreography.sportsCarAt(into).withHair(hair)).build();
     }
 
     /** Whether the house sleeps or dozes in {@code phase}, when it only stirs at lightning and does not bop. */

@@ -29,7 +29,7 @@ final class SpriteSurface {
     void clear() { placed = false; }
 
     /**
-     * Takes the sprite's {@code cells} as painted, 0 where it has none, {@code columns} by {@code rows} of them row after row, the first
+     * Takes the sprite's {@code cells} as painted, 0 where it has none and for Pixelguy his palette's indices, {@code columns} by {@code rows} of them row after row, the first
      * one's corner at {@code left}, {@code top} on the screen, each {@code cell} wide. They are read before the next frame.
      */
     void place(int[] cells, int columns, int rows, float left, float top, float cell) {
@@ -101,6 +101,10 @@ final class SpriteSurface {
     int lowest() { return lowest; }
     /** The row of a column's topmost cell, or -1 if it has none. */
     int topAt(int column) { return column < 0 || column >= columns ? -1 : topAt[column]; }
+    /** Whether a column's topmost cell is Pixelguy's hair, or his skin; false for any other sprite. */
+    boolean hairAtTop(int column) { return PixelguyFigure.isHair(hisAtTop(column)); }
+    boolean skinAtTop(int column) { return PixelguyFigure.isSkin(hisAtTop(column)); }
+    private int hisAtTop(int column) { return kind == Kind.PIXELGUY && topAt(column) >= 0 ? cells[topAt[column] * columns + column] : 0; }
     /** The first bare row under that cell, where a drop can hang. */
     int underAt(int column) { return underAt[column]; }
     /** The row of the floor. */
@@ -109,8 +113,17 @@ final class SpriteSurface {
     /** Whether what leaves the column at {@code row} would run down before its face. */
     boolean beforeFace(int column, int row) { return faceSide != 0 && (column - faceColumn) * faceSide >= 0 && row < highest + 0.4f * (lowest - highest); }
 
+    /** Its face's column and the side it looks to, -1 or 1; 0 if it has none. */
+    int faceColumn() { return faceColumn; }
+    int faceSide() { return faceSide; }
+
+    /** Adds {@code wide} by {@code high} cells from {@code column} and {@code row} on to {@code batch}. */
+    void addCells(ShapeBatch batch, int column, int row, int wide, int high) {
+        batch.box(left + column * cell, top + row * cell, left + (column + wide) * cell, top + (row + high) * cell);
+    }
+
     /** Adds {@code size} by {@code size} cells from {@code column} and {@code row} on to {@code batch}. */
     void addCells(ShapeBatch batch, int column, int row, int size) {
-        batch.box(left + column * cell, top + row * cell, left + (column + size) * cell, top + (row + size) * cell);
+        addCells(batch, column, row, size, size);
     }
 }

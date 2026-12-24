@@ -37,7 +37,8 @@ final class GlassDrops {
     private final int[] body = new int[SHARES.length], faded = new int[SHARES.length], trailColors = new int[TRAIL_SHARES.length];
     private Painter painter;
     private WaterLook look;
-    private float side, width, height, faceX, faceY, house;
+    private FigureFit fit;
+    private float side, width, height;
 
     /** Draws what {@code wet} has left on the glass of {@code screen}, clear of the house's face where {@code fit} places it. */
     void draw(Painter painter, Screen screen, FigureFit fit, Wetness wet, WaterLook look) {
@@ -46,9 +47,7 @@ final class GlassDrops {
         side = screen.side;
         width = screen.width;
         height = screen.height;
-        house = fit.houseWidth();
-        faceX = fit.centerX();
-        faceY = fit.centerY() + FaceClearance.MIDDLE_Y * house;
+        this.fit = fit;
         body[0] = look.dark(0.36f);
         body[1] = look.dark(0.15f);
         body[2] = look.between(0.8f, 0.14f);
@@ -61,6 +60,17 @@ final class GlassDrops {
         gleams.paint(painter, true, look.light(0.9f));
     }
 
+    /** Whether {@code x}, {@code y} lies before the face of the house that {@code fit} places at rest, where nothing lands on the glass. */
+    static boolean nearFace(FigureFit fit, float x, float y) {
+        float house = fit.houseWidth();
+        return Math.abs(x - fit.centerX()) < FACE_WIDE * house && Math.abs(y - fit.centerY() - FaceClearance.MIDDLE_Y * house) < FACE_HIGH * house;
+    }
+
+    /** A small bead on the glass, a plain ball. */
+    static void bead(Painter painter, float x, float y, float r, float shown, WaterLook look) {
+        painter.fillBall(x, y, r, 0, 0.8f, look.light(0.68f * shown), look.dark(0.3f * shown));
+    }
+
     private void cling(double seconds, int i, float shown) {
         float period = 15 + 16 * Easing.noise(i, Salt.GLASS_CLING, 0);
         rounds.at(seconds, period, Easing.noise(i, Salt.GLASS_CLING, 1));
@@ -69,7 +79,7 @@ final class GlassDrops {
         // Spread evenly, so some always lie before the house.
         float size = Easing.noise(n, Salt.GLASS_CLING, 4);
         float x = width * Easing.fraction(i * 0.618f + 0.4f * Easing.noise(n, Salt.GLASS_CLING, 2)), y = height * Easing.noise(n, Salt.GLASS_CLING, 3), r = side * (0.0032f + 0.0085f * size * size * size);
-        if (Math.abs(x - faceX) < FACE_WIDE * house && Math.abs(y - faceY) < FACE_HIGH * house) return;
+        if (nearFace(fit, x, y)) return;
         // It lands at once and dries from its edge in.
         float grown = Easing.mix(0.6f, 1, Easing.smooth(age / 0.16f)) * Easing.mix(0.55f, 1, Easing.smooth(left / 5));
         drop(x, y, r * grown, 1, CLINGING[Math.floorMod(n, CLINGING.length)], shown * Easing.smooth(age / 0.1f) * Easing.smooth(left / 2.5f), false);
@@ -81,9 +91,9 @@ final class GlassDrops {
         int n = rounds.seed(i);
         float age = rounds.age();
         // Its place, never the same as another's in the same round, lies beside the face, which stays free.
-        float free = FACE_LANE * house, lane = (Math.floorMod(4 * i + 3 * rounds.number(), LANES) + 0.15f + 0.7f * Easing.noise(n, Salt.GLASS_RUN, 2)) / LANES;
+        float free = FACE_LANE * fit.houseWidth(), lane = (Math.floorMod(4 * i + 3 * rounds.number(), LANES) + 0.15f + 0.7f * Easing.noise(n, Salt.GLASS_RUN, 2)) / LANES;
         float x0 = 0.03f * width + lane * (0.94f * width - 2 * free), y0 = height * (0.03f + 0.32f * Easing.noise(n, Salt.GLASS_RUN, 4));
-        if (x0 > faceX - free) x0 += 2 * free;
+        if (x0 > fit.centerX() - free) x0 += 2 * free;
         float r = side * (0.0088f + 0.0042f * Easing.noise(n, Salt.GLASS_RUN, 5));
         runner.on(n, height / side);
         runner.at(age);
@@ -139,7 +149,7 @@ final class GlassDrops {
         if (shown <= 0.01f || y - 2 * r > height) return;
         if (runs) painter.fillGlow(x, y + 0.25f * r, 1.5f * r * stretch, look.dark(0.26f * shown));
         if (r < SMALL * side) {
-            painter.fillBall(x, y, r, 0, 0.8f, look.light(0.68f * shown), look.dark(0.3f * shown));
+            bead(painter, x, y, r, shown, look);
             return;
         }
         float wide = r / (float) Math.sqrt(stretch), high = r * stretch;

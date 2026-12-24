@@ -29,13 +29,13 @@ final class SnowFollower {
     private float snow, slush, onPixelguy = 1;
     private Pose last;
 
-    /** The snow {@code step} seconds after the last frame, {@code seconds} into the show, the house in {@code pose} and {@code guy} before it; as the show starts, all that {@code weather} leaves. */
-    SnowCover follow(Weather weather, float seconds, float step, Pose pose, Pixelguy guy) {
+    /** The snow {@code step} seconds after the last frame, {@code seconds} into the show, the house in {@code pose} and {@code guy} before it, {@code sheltered} under his parachute; as the show starts, all that {@code weather} leaves. */
+    SnowCover follow(Weather weather, float seconds, float step, Pose pose, Pixelguy guy, boolean sheltered) {
         float toSnow = weather == Weather.SNOW ? 1 : 0, toSlush = weather == Weather.SLEET ? 1 : 0;
         if (last == null || seconds == 0 && step == 0) {
             snow = toSnow;
             slush = toSlush;
-            onPixelguy = 1;
+            onPixelguy = sheltered ? 0 : 1;
             for (int side = 0; side < 2; side++) {
                 slopes[side] = new SnowCover.Slope();
                 slopes[side].load = SnowCover.STARTS_AT * SnowCover.thickest(snow, slush);
@@ -48,7 +48,9 @@ final class SnowFollower {
             slush = toward(slush, toSlush, step / COMES);
             float speed = HouseMotion.speed(last, pose, step), lean = pose.tilt() + BEND * pose.bend();
             for (int side = 0; side < 2; side++) follow(side, step, speed > SHAKEN || (side == 0 ? -lean : lean) > LEANS);
-            if (!guy.showing()) onPixelguy = 1;
+            // Under it he is as bare as he is dry.
+            if (sheltered) onPixelguy = 0;
+            else if (!guy.showing()) onPixelguy = 1;
             else if (tumbles(guy.move())) onPixelguy = Math.max(0, onPixelguy - SHAKES_OFF * step);
             else onPixelguy += (1 - onPixelguy) * Math.min(1, step / GATHERS);
         }

@@ -2,7 +2,6 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
-import io.github.thomasschulze.casita.animation.Parachute;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.Wetness;
 
@@ -34,7 +33,7 @@ final class RainTraces implements WeatherTraces {
     }
 
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {
-        boolean open = frame.parachute().showing() && frame.parachute().state() == Parachute.State.OPEN;
+        boolean open = frame.parachute().sheltering();
         // Under his open parachute he stays dry.
         if (sprite.kind() == SpriteSurface.Kind.PIXELGUY && open) return;
         // From one that has come down nothing drips, as it lies on the floor.

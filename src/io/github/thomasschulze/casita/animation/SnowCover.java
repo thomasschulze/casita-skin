@@ -11,7 +11,7 @@ public final class SnowCover {
     /** The seconds since a slab went that never did. */
     static final float LONG_AGO = 1000;
     /** How long after it let go the last of a slab is gone, in seconds. */
-    static final float SLIDES_S = 4;
+    public static final float SLIDES_S = 4;
     /** How thick the cap lies as a show starts, of the thickest it gets, and how thick slush gets, of dry snow. */
     static final float STARTS_AT = 0.8f, SLUSH = 0.5f;
     /** No snow anywhere. */
