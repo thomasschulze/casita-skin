@@ -18,8 +18,9 @@ final class GlassRunner {
     /** How long a round is where the glass is as high as it is wide, in seconds: more on a high one. */
     private static final float ROUND_S = 19;
 
-    private float height;
-    private int n;
+    /** How far to the side of its lane it is caught each time, how far below the time before, how far below where it landed it leaves, and how long it waits there. */
+    private final float[] aside = new float[STOPS], far = new float[STOPS], leaves = new float[STOPS], waits = new float[STOPS];
+    private float height, landed;
     private float x, y, joined;
 
     /** How long a round is on glass {@code height} high. */
@@ -27,20 +28,29 @@ final class GlassRunner {
 
     /** Looks at the drop of number {@code n} on glass {@code height} high. */
     void on(int n, float height) {
-        this.n = n;
         this.height = height;
+        landed = 1.6f + 2.4f * Easing.noise(n, Salt.GLASS_RUN, 3);
+        float down = 0;
+        for (int k = 0; k < STOPS; k++) {
+            int stop = n * 31 + k;
+            far[k] = 0.05f + 0.12f * Easing.noise(stop, Salt.GLASS_STOP, 0);
+            waits[k] = 0.25f + 1.5f * Easing.noise(stop, Salt.GLASS_STOP, 1);
+            aside[k] = (Easing.noise(stop, Salt.GLASS_STOP, 2) - 0.5f) * 0.032f;
+            down += far[k] + CREEPS;
+            leaves[k] = down;
+        }
     }
 
     /** Finds {@link #x} to {@link #joined} at {@code age} seconds into its round. */
     void at(float age) {
         x = y = joined = 0;
-        float t = age - 1.6f - 2.4f * Easing.noise(n, Salt.GLASS_RUN, 3);
+        float t = age - landed;
         for (int k = 0; k < STOPS && t > 0; k++) {
-            float slip = 0.55f + 2.6f * far(k), wait = 0.25f + 1.5f * Easing.noise(n * 31 + k, Salt.GLASS_STOP, 1);
+            float slip = 0.55f + 2.6f * far[k], wait = waits[k];
             // It creeps first, lets go, and is caught again.
             float p = Easing.clamp01(t / slip);
-            y += far(k) * p * p * (2.2f - 1.2f * p) + CREEPS * Easing.clamp01((t - slip) / wait);
-            x = Easing.mix(aside(k - 1), aside(k), Easing.smooth(p));
+            y += far[k] * p * p * (2.2f - 1.2f * p) + CREEPS * Easing.clamp01((t - slip) / wait);
+            x = Easing.mix(k == 0 ? 0 : aside[k - 1], aside[k], Easing.smooth(p));
             joined += p;
             t -= slip + wait;
         }
@@ -56,12 +66,8 @@ final class GlassRunner {
     float joined() { return joined; }
 
     /** How far to the side of its lane it is caught the {@code k}th time, from 0 on, and how far below the time before. */
-    float aside(int k) { return k < 0 ? 0 : (Easing.noise(n * 31 + k, Salt.GLASS_STOP, 2) - 0.5f) * 0.032f; }
-    float far(int k) { return 0.05f + 0.12f * Easing.noise(n * 31 + k, Salt.GLASS_STOP, 0); }
+    float aside(int k) { return aside[k]; }
+    float far(int k) { return far[k]; }
     /** How far below where it landed it leaves the {@code k}th stop. */
-    float leaves(int k) {
-        float down = 0;
-        for (int i = 0; i <= k; i++) down += far(i) + CREEPS;
-        return down;
-    }
+    float leaves(int k) { return leaves[k]; }
 }

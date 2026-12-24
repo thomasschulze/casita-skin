@@ -26,6 +26,10 @@ final class RainOnSprites {
     private static final int FALLS_HELD = 14, FALLS_FROM_ROPE = 22;
     /** The least room under a cell for a drop to hang there, in cells. */
     private static final int ROOM = 9;
+    /** How many drops of one kind each sprite has numbers for. */
+    private static final int LANES = 20;
+    /** How often a drop falls from one place, in seconds: rarely enough that it reaches the floor from high up. */
+    private static final float DRIP_S = 2.1f;
     /** How long it takes the water to run along the car, and in all until the next, in seconds. */
     private static final float RUNS_S = 2.3f, RUN_PERIOD_S = 2.8f;
     /** How long a drop takes down the rope, waits at its knot, and in all until the next, in seconds. */
@@ -33,6 +37,7 @@ final class RainOnSprites {
 
     private final ShapeBatch drops = new ShapeBatch();
     private final Rounds rounds = new Rounds();
+    private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
     private SpriteSurface sprite;
     private float lean;
 
@@ -56,7 +61,7 @@ final class RainOnSprites {
                 falling = Math.round(wet.mix(1, 2, 4, 3));
                 break;
         }
-        int lanes = 20 * sprite.kind().ordinal();
+        int lanes = LANES * sprite.kind().ordinal();
         if (rainfall != Rainfall.NONE) for (int i = 0; i < splashes; i++) splash(seconds, i, lanes + i);
         for (int i = 0; drips && i < falling; i++) {
             if (sprite.kind() == SpriteSurface.Kind.SPORTS_CAR) runAlong(seconds, i, lanes + i);
@@ -65,7 +70,7 @@ final class RainOnSprites {
         paint(painter, look);
     }
 
-    /** Draws the drops that slip down {@code rope} beside the house {@code fit} places, gather at its knot and fall. */
+    /** Draws the drops that slip down {@code rope} over the house {@code fit} places, gather at its knot and fall. */
     void drawOnRope(Painter painter, Rope rope, FigureFit fit, float seconds, Wetness wet, WaterLook look) {
         drops.start();
         float cell = PixelguyGrid.cell(fit), floor = PixelguyGrid.floor(fit);
@@ -138,7 +143,7 @@ final class RainOnSprites {
     }
 
     /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose. */
-    private void runAlong(double seconds, int i, int lane) {
+    private void runAlong(float seconds, int i, int lane) {
         rounds.at(seconds, RUN_PERIOD_S, 0.618 * i + 0.2 * Easing.noise(lane, Salt.WET_SPRITE, 5));
         float t = rounds.age(), p = t / RUNS_S;
         int roof = sprite.first(), nose = sprite.last() - 3;
@@ -149,18 +154,23 @@ final class RainOnSprites {
             for (int k = 0; k < 3; k++) if (column - k > roof && sprite.topAt(column - k) >= 0) add(column - k, sprite.topAt(column - k), k == 0 ? DROP : 1);
             return;
         }
-        int row = sprite.underAt(nose) + Math.round(0.5f * GRAVITY * (t - RUNS_S) * (t - RUNS_S));
-        if (row + DROP <= sprite.ground()) add(nose, row, DROP);
+        if (!loose.falls(lane, rounds.number(), seconds, sprite)) loose.hang(lane, rounds.number(), seconds, sprite, nose, sprite.underAt(nose));
+        int row = sprite.rowAt(loose.y(lane)) + Math.round(0.5f * GRAVITY * (t - RUNS_S) * (t - RUNS_S));
+        if (row + DROP <= sprite.ground()) add(sprite.columnAt(loose.x(lane)), row, DROP);
     }
 
     /** A drop gathers under a cell that hangs free, such as a hand's, a hem's or the canopy's rim, and falls to the floor. */
-    private void drip(double seconds, int i, int lane) {
-        boolean canopy = sprite.kind() == SpriteSurface.Kind.PARACHUTE;
-        rounds.at(seconds, canopy ? 1.5f : 2.1f, 0.618 * i + Easing.noise(lane, Salt.WET_SPRITE, 3));
+    private void drip(float seconds, int i, int lane) {
+        rounds.at(seconds, DRIP_S, 0.618 * i + Easing.noise(lane, Salt.WET_SPRITE, 3));
         float t = rounds.age() - 0.25f;
-        int column = freeColumn(rounds.seed(lane), canopy);
-        if (t < 0 || column < 0) return;
-        int from = sprite.underAt(column), ground = sprite.ground();
+        if (t < 0) return;
+        int round = rounds.number();
+        if (t < 0.35f || !loose.falls(lane, round, seconds, sprite)) {
+            int free = freeColumn(rounds.seed(lane), sprite.kind() == SpriteSurface.Kind.PARACHUTE);
+            if (free < 0) return;
+            loose.hang(lane, round, seconds, sprite, free, sprite.underAt(free));
+        }
+        int column = sprite.columnAt(loose.x(lane)), from = sprite.rowAt(loose.y(lane)), ground = sprite.ground();
         if (t < 0.35f) {
             add(column, from, t < 0.15f ? 1 : DROP);
             return;
@@ -169,6 +179,8 @@ final class RainOnSprites {
         if (sprite.held() && down > FALLS_HELD) return;
         int row = from + 1 + Math.round(down);
         if (row + DROP + 1 <= ground) {
+            // He may have turned his face to where it falls.
+            if (overFace(column, row) || overFace(column + DROP - 1, row)) return;
             add(column, row, DROP);
             add(column, row + 1, DROP);
             return;
@@ -181,6 +193,8 @@ final class RainOnSprites {
             add(column + 3, ground - 3, DROP);
         }
     }
+
+    private boolean overFace(int column, int row) { return sprite.topAt(column) >= 0 && row + DROP > sprite.topAt(column) && sprite.beforeFace(column, row); }
 
     /** The first of a few columns, by the noise of {@code n}, that hangs free in this frame, near the edges of a {@code canopy}, and never before his face; -1 if none does. */
     private int freeColumn(int n, boolean canopy) {

@@ -11,7 +11,7 @@ import io.github.thomasschulze.casita.animation.SnowCover;
  * creeps and throws up no powder. Main thread only.
  */
 final class SnowSlide {
-    /** After how many seconds all of the slab is over the eave. */
+    /** After how many seconds none of the slab is left on the roof, dry snow or slush, with time to spare. */
     static final float GONE_S = 3;
     private static final int LUMPS = 6, PUFFS = 5;
     /** How fast dry snow gathers speed down the slope and how fast slush does at first, and how fast a lump falls, in house widths a second squared. */

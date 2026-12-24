@@ -8,10 +8,10 @@ final class WaterLook {
     private int light, dark;
     private float strength;
 
-    /** Brings them up to {@code sky} with a lightning flash of {@code flash}, 0 to 1. */
+    /** Brings them up to {@code sky} with a lightning flash of {@code flash}, 0 to 1, in the clouds' steps. */
     void update(SteppedSky sky, float flash) {
         CloudLight clouds = sky.cloudLight();
-        float day = clouds.daylight(), lit = Math.max(day, flash);
+        float day = clouds.daylight(), lit = Math.max(day, CloudLight.stepped(flash));
         int rain = sky.look().tint.rain | 0xFF000000;
         int glow = Colors.mix(sky.sky().colorAt(0.95f), clouds.brightest(2, 0.2f), 0.4f);
         light = Colors.mix(Colors.mix(glow, rain, Easing.mix(0.85f, 0.35f, day)), 0xFFFFFFFF, Easing.mix(0.12f, 0.6f, lit));

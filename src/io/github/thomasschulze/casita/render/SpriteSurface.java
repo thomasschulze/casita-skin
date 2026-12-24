@@ -14,6 +14,11 @@ final class SpriteSurface {
 
     private final Kind kind;
     private int[] cells;
+    /** Where to read the cells once something asks for them, if they are not there yet. */
+    private PixelLayers layers;
+    private int frame;
+    /** The cells last read. */
+    private int[] lastRead;
     private int columns, rows;
     private float left, top, cell, floor;
     private boolean placed, read;
@@ -34,6 +39,7 @@ final class SpriteSurface {
      */
     void place(int[] cells, int columns, int rows, float left, float top, float cell) {
         this.cells = cells;
+        layers = null;
         this.columns = columns;
         this.rows = rows;
         this.left = left;
@@ -44,6 +50,13 @@ final class SpriteSurface {
         faceSide = 0;
         held = false;
         floor = top + rows * cell;
+    }
+
+    /** Takes {@code frame} of {@code layers}, painted there, as {@link #place(int[], int, int, float, float, float)} does its cells. */
+    void place(PixelLayers layers, int frame, int columns, int rows, float left, float top, float cell) {
+        place(null, columns, rows, left, top, cell);
+        this.layers = layers;
+        this.frame = frame;
     }
 
     /** Puts the floor under it there on the screen. */
@@ -68,6 +81,12 @@ final class SpriteSurface {
 
     private void read() {
         read = true;
+        if (layers != null) {
+            cells = layers.cells(frame, columns, rows);
+            // The layers' cells never change, so what was found in them still holds.
+            if (cells == lastRead) return;
+        }
+        lastRead = cells;
         if (topAt.length < columns) {
             topAt = new int[columns];
             underAt = new int[columns];
@@ -112,6 +131,13 @@ final class SpriteSurface {
     }
     /** The first bare row under that cell, where a drop can hang. */
     int underAt(int column) { return underAt[column]; }
+    /** Where a column's left edge and a row's top lie on the screen, and the column and the row nearest to a place there. */
+    float x(int column) { return left + column * cell; }
+    float y(int row) { return top + row * cell; }
+    int columnAt(float x) { return Math.round((x - left) / cell); }
+    int rowAt(float y) { return Math.round((y - top) / cell); }
+    /** How wide a cell is on the screen. */
+    float cell() { return cell; }
     /** The row of the floor. */
     int ground() { return Math.round((floor - top) / cell); }
 

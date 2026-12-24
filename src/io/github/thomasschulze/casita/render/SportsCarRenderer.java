@@ -24,12 +24,10 @@ final class SportsCarRenderer {
         static final PixelLayers SMOKE = new PixelLayers(TireSmokeFrames.PALETTE, TireSmokeFrames.RECTANGLES);
     }
 
-    /** The body's cells in each of its frames, found the first time a frame is drawn; he, the wheels and the smoke do not count. */
-    private final int[][] bodies = new int[SportsCarFrames.ROLLING][];
     private final SportsCarDriver driver = new SportsCarDriver();
     private final SpriteSurface surface = new SpriteSurface(SpriteSurface.Kind.SPORTS_CAR);
 
-    /** The car's body as {@link #draw} last drew it, for the weather to land on. Good until the next frame. */
+    /** The car's body as {@link #draw} last drew it, for the weather to land on; he, the wheels and the smoke do not count. Good until the next frame. */
     SpriteSurface surface() { return surface; }
 
     /** Draws {@code car} beside the house that {@code fit} places, in {@code light}. */
@@ -49,8 +47,7 @@ final class SportsCarRenderer {
         float bodyTop = top + (car.shakenDown() ? cell : 0);
         Frames.CAR.paint(painter, body, column * cell, bodyTop, cell, colors);
         driver.paint(painter, body, view(car), car.face(), car.hair(), column * cell, bodyTop, cell, light, colors.shareAt(HEAD_COLUMN, HEAD_ROW));
-        if (bodies[body] == null) bodies[body] = Frames.CAR.cells(body, columns, rows);
-        surface.place(bodies[body], columns, rows, column * cell, bodyTop, cell);
+        surface.place(Frames.CAR, body, columns, rows, column * cell, bodyTop, cell);
         surface.on(floor);
         drawSmoke(painter, car.smoke(), TireSmokeFrames.COUNT, fit, floor, cell, ofSmoke);
     }
