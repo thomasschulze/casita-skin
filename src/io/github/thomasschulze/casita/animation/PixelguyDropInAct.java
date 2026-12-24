@@ -2,7 +2,6 @@
 package io.github.thomasschulze.casita.animation;
 
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.CELL;
-import static io.github.thomasschulze.casita.animation.PixelguyRoute.SLOPE_FOOT;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.SLOPE_TOP;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.TIP_LIFT;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.gait;
@@ -17,14 +16,14 @@ import io.github.thomasschulze.casita.animation.PixelguyRoute.Leg;
 
 /**
  * A rope drops onto the roof's tip, Pixelguy comes down it, sits for a moment and slides down the left side of the roof.
- * The house swings its hips aside and, as he shoots past the eave, bumps him with its side: he flies up, turns a
+ * As he tips over the eave the house swings its hips out from under him and back, and bumps him with its side: he flies up, turns a
  * somersault, lands and jogs off. The house starts as the rope hits it, watches him come and grins after him.
  */
 final class PixelguyDropInAct implements Choreography {
     /** How far the rope is before his hip: ROPE in tools/pixelguy/author.py. It hangs over the middle of the roof. */
     private static final float ROPE_BEFORE_HIM = 10 * CELL;
-    /** From how high up he and the rope come: above the top edge of every usual screen, a 9:21 one too. */
-    static final float ABOVE = 2.95f;
+    /** From how high up he and the rope come: above the top edge of every usual screen, up to a portrait one 2.8 times as high as wide. */
+    static final float ABOVE = 3.4f;
     /** How far the rope's end hangs down before the roof's tip. */
     private static final float ROPE_END = TIP_LIFT - 0.03f;
     /** How high his hands are over his sprite's floor as he holds the rope. */
@@ -36,24 +35,27 @@ final class PixelguyDropInAct implements Choreography {
     private static final long CLIMB_MS = 1750;
     /** How far below the roof under his hip his sprite's floor lies as he slides. */
     private static final float SLIDE_DEPTH = 24 * CELL;
+    /** Where he starts to brake with his heels, and where he tips over the eave. */
+    private static final float BRAKES_AT = 0.36f, TIPS_AT = 0.47f;
     /** Where the house's side meets him and where he lands, clear of the edge of every usual screen. */
-    private static final float BUMP_X = -0.55f, BUMP_LIFT = 0.24f, LANDS_AT = -0.78f;
+    private static final float BUMP_X = -0.495f, BUMP_LIFT = 0.24f, LANDS_AT = -0.78f;
     /** His flight: how long, when he starts to turn, and how high its bow. */
     private static final long FLIGHT_MS = 1000, TURNS_AFTER_MS = 300;
     private static final float PEAK = PixelguyRoute.bowOf(FLIGHT_MS);
 
     static final PixelguyRoute ROUTE = new PixelguyRoute(ABOVE,
-        onRope(900, ABOVE, 0),
-        onRope(1000, HAND_UNDER_HAND, 0).braking(),
+        onRope(850, ABOVE, 0),
+        onRope(1100, HAND_UNDER_HAND, 0).braking(),
         onRope(CLIMB_MS, LETS_GO, (HAND_UNDER_HAND - LETS_GO) / GRIP),
         // lets go, turning to us as he drops onto the tip, sits and looks where to go
         stunt(Move.LOOK_LEFT, 200, ROPE_BEFORE_HIM, 0, false, 0, 0).onHouse(PixelguyRoute.SEAT_LIFT).falling(),
         sit(900),
         look(Move.LOOK_LEFT, 120, 0), look(Move.LOOK_LEFT, 480, 1),
-        // pushes off, slides down the left side and shoots past the eave
+        // pushes off, slides down the left side, brakes too late and tips over the eave, letting go of the house
         slide(160, 0, -SLOPE_TOP).onHouse(slideLift(SLOPE_TOP)).braking(),
-        slide(700, -SLOPE_TOP, -SLOPE_FOOT).onHouse(slideLift(SLOPE_FOOT)).falling(),
-        slide(160, -SLOPE_FOOT, BUMP_X).aloft(BUMP_LIFT),
+        slide(560, -SLOPE_TOP, -BRAKES_AT).onHouse(slideLift(BRAKES_AT)).falling(),
+        slide(200, -BRAKES_AT, -TIPS_AT).aloft(slideLift(TIPS_AT)).braking(),
+        slide(310, -TIPS_AT, BUMP_X).aloft(BUMP_LIFT).falling(),
         flight(Move.TOSSED, 0, TURNS_AFTER_MS, 0),
         flight(Move.SOMERSAULT, TURNS_AFTER_MS, FLIGHT_MS, 0.2f),
         still(Move.LAND, 220, LANDS_AT, true),
@@ -77,8 +79,8 @@ final class PixelguyDropInAct implements Choreography {
      * The bump, in milliseconds from when it meets him: the house swings its hips to the right, waits, swings them to the
      * left through him, holds and settles. Its foot goes aside by OFFSETS; COUNTER_BENDS puts its hips ahead of its roof.
      */
-    private static final float[] SWINGS_AT_MS = {-480, -200, -100, 40, 85, 480};
-    private static final float[] OFFSETS = {0, 0.14f, 0.14f, 0.005f, 0.005f, 0}, TILTS = {0, 3, 3, -2, -2, 0},
+    private static final float[] SWINGS_AT_MS = {-330, -170, -90, 45, 90, 480};
+    private static final float[] OFFSETS = {0, 0.17f, 0.17f, 0.045f, 0.045f, 0}, TILTS = {0, 3, 3, -2, -2, 0},
             COUNTER_BENDS = {0, 6, 6, -10, -10, 0};
 
     @Override public long durationMillis() { return DURATION_MS; }

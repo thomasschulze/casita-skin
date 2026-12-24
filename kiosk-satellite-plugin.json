@@ -265,7 +265,7 @@
       "title": "Pixelguy drops in",
       "group": "Screensaver",
       "default": true,
-      "description": "A rope drops onto the roof and Pixelguy climbs down it, sits on the tip for a moment and slides down the left side of the roof. As he shoots past the eave, Casita bumps him with its side: he flies up, turns a somersault, lands and jogs off, and Casita grins after him."
+      "description": "A rope drops onto the roof and Pixelguy climbs down it, sits on the tip for a moment and slides down the left side of the roof. As he tips over the eave, Casita bumps him with its side: he flies up, turns a somersault, lands and jogs off, and Casita grins after him."
     },
     {
       "key": "weatherEntity",

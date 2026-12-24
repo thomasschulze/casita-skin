@@ -949,8 +949,8 @@ public final class ShowAnimatorTest {
         assert sitting.scaleY() < 0.92f : "it gives under him as he sits down";
         assert shaped(Act.PIXELGUY_DROP_IN, PixelguyDropInAct.SLIDES_AT_MS).mouth() == MouthShape.SMILE : "then smiles";
         Pose windUp = shaped(Act.PIXELGUY_DROP_IN, bump - 150), hips = shaped(Act.PIXELGUY_DROP_IN, bump + 60);
-        assert windUp.offsetX() > 0.12f && windUp.tilt() > 2 && windUp.counterBend() > 4 : "it swings its hips to the right first";
-        assert hips.offsetX() < 0.02f && hips.tilt() < -1 && hips.counterBend() < -8 : "then to the left, ahead of its roof";
+        assert windUp.offsetX() > 0.15f && windUp.tilt() > 2 && windUp.counterBend() > 4 : "it swings its hips to the right first";
+        assert hips.offsetX() < 0.05f && hips.tilt() < -1 && hips.counterBend() < -8 : "then to the left, ahead of its roof";
         assert shaped(Act.PIXELGUY_DROP_IN, bump + 300).browLift() > 0.9f : "its brows shoot up as he flies";
         Pose grin = shaped(Act.PIXELGUY_DROP_IN, gone - 200), end = shaped(Act.PIXELGUY_DROP_IN, PixelguyDropInAct.DURATION_MS);
         assert grin.eyeSmile() > 0.8f && grin.bend() < -5 && grin.lookX() < -0.9f : "it grins and bends after him";

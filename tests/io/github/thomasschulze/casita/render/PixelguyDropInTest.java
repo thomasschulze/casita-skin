@@ -24,7 +24,7 @@ public final class PixelguyDropInTest {
     private static final float CELL = 1 / Pixelguy.CELLS_PER_HOUSE;
     private static final int STEP_MS = 10;
     private static final List<ShowFrame> FRAMES = frames(5);
-    private static final Rope HANGING = Rope.of(RoofLine.TIP, 3, 0, 0);
+    private static final Rope HANGING = Rope.of(RoofLine.TIP, 3.4f, 0, 0);
     /** How far his back lies behind his hip, in cells. */
     private static final int BACK = 12;
     /** How high his hip is over his sprite's floor as he shoots past the eave, in cells. */
@@ -40,6 +40,7 @@ public final class PixelguyDropInTest {
         theNightDarkensTheRope();
         slidingHeTouchesTheRoof();
         theHousesSideMeetsHisBack();
+        theBumpPushesHimAlong();
         PixelguyClimbTest.heKeepsTheFaceClear(FRAMES);
         onTheHouseAndInTheAirHeFitsEveryScreen();
         System.out.println("PixelguyDropInTest passed");
@@ -68,7 +69,7 @@ public final class PixelguyDropInTest {
                 assert rects < most : rects + " rectangles on " + screen[0] + "x" + screen[1] + ", he has " + most;
             }
             assert PixelguyClimbTest.draw(FRAMES.get(0).pixelguy(), Pose.NEUTRAL, fit).rects.isEmpty() : "nor to draw of him above the screen";
-            assert draw(Rope.of(2.95f, 3, 0, 0), fit, LIGHT).rects.isEmpty() || screen[1] > 2 * screen[0] : "nothing of it above the screen";
+            assert draw(FRAMES.get(0).rope(), fit, LIGHT).rects.isEmpty() : "nothing of it above the screen";
         }
     }
 
@@ -137,7 +138,7 @@ public final class PixelguyDropInTest {
         for (ShowFrame frame : FRAMES) {
             Rope rope = frame.rope();
             if (!rope.showing()) continue;
-            for (float up = Math.max(0, rope.end()); up < 3; up += CELL) most = Math.max(most, Math.abs(rope.swingAt(up + CELL) - rope.swingAt(up)) / CELL);
+            for (float up = Math.max(0, rope.end()); up < 3.4f; up += CELL) most = Math.max(most, Math.abs(rope.swingAt(up + CELL) - rope.swingAt(up)) / CELL);
         }
         assert most > 0.2f && most < 1 : "it snakes softly: " + most + " cells a row";
     }
@@ -205,11 +206,27 @@ public final class PixelguyDropInTest {
         }
     }
 
+    /** The bump speeds him up: he is faster to the left right after it than before, and the house does not drag him along as it swings. */
+    static void theBumpPushesHimAlong() {
+        for (int seed = 0; seed < 8; seed++) {
+            List<ShowFrame> frames = frames(seed);
+            int bump = 0;
+            while (frames.get(bump).pixelguy().move() != Move.TOSSED) bump++;
+            float before = drawnX(frames.get(bump - 6)) - drawnX(frames.get(bump - 1)), after = drawnX(frames.get(bump)) - drawnX(frames.get(bump + 5));
+            assert before > 0 && after > 1.3f * before : "pushed to the left: from " + before + " to " + after + ", show " + seed;
+            for (int i = bump - 30; i < bump; i++) assert drawnX(frames.get(i)) <= drawnX(frames.get(i - 1)) + 1e-4f : "never back to the right, show " + seed;
+        }
+    }
+
+    /** Where he is drawn, from the house's resting middle: with the roof as far as he holds on to it. */
+    private static float drawnX(ShowFrame frame) {
+        Pixelguy guy = frame.pixelguy();
+        return guy.x() + guy.grip() * new BodyFrame(frame.pose(), 0, 0, 1).roofShiftX(guy.x());
+    }
+
     /** How far to the right of his back the house's left wall is at the height of his hip, in cells. */
     private static float gap(ShowFrame frame) {
-        Pixelguy guy = frame.pixelguy();
-        float x = guy.x() + guy.grip() * new BodyFrame(frame.pose(), 0, 0, 1).roofShiftX(guy.x());
-        return (wall(frame) - x) / CELL - BACK;
+        return (wall(frame) - drawnX(frame)) / CELL - BACK;
     }
 
     private static float wall(ShowFrame frame) {

@@ -22,11 +22,11 @@ scene:
   while the Java source differs.
 - **Shading drawn in.** The tones are in the frames. The scene's light only tints each of the 22 colors once a frame
   (`PropLight.lit`), so by moonlight Pixelguy darkens with the house.
-- **Seated he faces us.** On the roof's tip he sits with his face to us, his knees apart and his hands on them, his
-  legs hanging before the house. He looks to the right and to the left, his head halfway for 0.12 seconds, then in
-  profile for 0.66 seconds, his chest turned a little after it and one hand propped beside him. `build_front` places
-  these shapes, even on both sides of his hip's column. Each side he looks to has frames of its own, with only the head
-  mirrored, so his body stays put and lit from the top right as he turns.
+- **Seated he faces us.** On the roof's tip he sits with his face to us, his knees apart and his hands on them, his legs
+  hanging before the house. In Pixelguy climbs he looks to the right and to the left, his head halfway for 0.12 seconds,
+  then in profile for 0.66 seconds, his chest turned a little after it and one hand propped beside him. `build_front`
+  places these shapes, even on both sides of his hip's column. Each side he looks to has frames of its own, with only
+  the head mirrored, so his body stays put and lit from the top right as he turns.
 - **Mirrored to face left.** The frames face right, or us. Facing left, each frame is drawn as its mirror image about
   the hip, so his light then falls from the top left. Seated he is never mirrored.
 - **On the floor line, upright, a cell at a time.** The canvas has 256 cells to a house width. Standing, Pixelguy is 85
@@ -41,30 +41,31 @@ scene:
   hold. The hold grows during his leap to the eave and fades during his drop, so he never jumps. He is not turned with
   the roof, so his cells stay on the screen's grid.
 - **Frames by move.** A gait, walking, running, jogging, strolling, sneaking or climbing, plays its frames over and
-  over, a cycle each two steps, so his feet follow the distance and never slide. The wave swings the hand out and in,
-  a frame each swing, and sitting he swings his legs by turns, four frames from three drawings. Climbing down, he
-  plays the climb backwards. Every other move, a still pose, the skid, the crouch, the landing or a stunt, goes
-  through its frames once as its progress goes from 0 to 1. Down the rope a hand's grip counts as a step does: he sinks 15
-  cells with each, as far as the hand that holds goes up his picture.
-- **The rope is a scene element of its own.** `Rope` says how low its end is and how the part below
-  Pixelguy's hands swings and snakes; `ShowFrame` carries it and `ShowScene` draws it after the house and before him. It
-  hangs over the roof's tip, ten cells before his hip, and `PixelguyGrid` places both, so his hands never leave
-  it. `RopeRenderer` draws it in his cells and on his grid, a dark edge, a fibre and a light strip that each run as far as
-  the rope is straight, and a twist every eight rows counted from its end: a tall portrait screen shows some 500 rows of
-  it, which cell by cell would cost several times what he does.
-- **He comes from 2.95 house widths up,** above the top edge of a 9:21 portrait screen. A landscape screen shows only 0.3
-  house widths above the roof, so he slides fast down to 1.45 house widths and climbs from there, and until he can be seen the shaking rope
-  tells that he comes.
-- **The bump is timed to touch him.** Past the eave he lets go of the house, and its side reaches his back within six
-  cells as his flight begins, while it still swings. From there he flies on one parabola at the gravity of his
-  somersault, split between two moves, and lands where the narrowest usual screen still shows all of him.
+  over, a cycle each two steps, so his feet follow the distance and never slide. The wave swings the hand out and in, a
+  frame each swing, and sitting he swings his legs by turns, four frames from three drawings. Climbing down, he plays
+  the climb backwards. Every other move, a still pose, the skid, the crouch, the landing or a stunt, goes through its
+  frames once as its progress goes from 0 to 1. Down the rope a hand's grip counts as a step does: he sinks 15 cells
+  with each, as far as the hand that holds goes up his picture.
+- **The rope is a scene element of its own.** `Rope` says how low its end is and how the part below Pixelguy's hands
+  swings and snakes; `ShowFrame` carries it and `ShowScene` draws it after the house and before him. It hangs over the
+  roof's tip, ten cells before his hip, and `PixelguyGrid` places both, so his hands never leave it. `RopeRenderer`
+  draws it in his cells and on his grid, a dark edge, a fibre and a light strip that each run as far as the rope is
+  straight, and a twist every eight rows counted from its end: a tall portrait screen shows some 600 rows of it, which
+  cell by cell would cost several times what he does.
+- **He comes from 3.4 house widths up,** above the top edge of a portrait screen 2.8 times as high as wide. A landscape
+  screen shows only 0.3 house widths above the roof, so he slides fast down to 1.45 house widths and climbs from there,
+  and until he can be seen the shaking rope tells that he comes.
+- **The bump is timed to touch him.** He brakes and lets go of the house at the eave, so its hips swing out without him,
+  and its side reaches his back within six cells as his flight begins, while it still swings and pushes him on to the
+  left faster than he fell. From there he flies on one parabola at the gravity of his somersault, split between two
+  moves, and lands where the narrowest usual screen still shows all of him.
 
 ## Consequences
 
 - `Pixelguy` holds where his hip is and how high he is in house widths, which way he faces, his move, how far into it he
   is and how firmly he holds on to the house. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but his
-  three. Each of them has a `PixelguyRoute`, and he jogs at one pace in all of them. `Choreography.ropeAt` gives the rope, `Rope.NONE` in
-  every act but one.
+  three. Each of them has a `PixelguyRoute`, and he jogs at one pace in all of them. `Choreography.ropeAt` gives the
+  rope, `Rope.NONE` in every act but one.
 - `PixelguyFrames` holds the generated frames; `PixelguySprite` reads them once, picks a move's frame and paints it;
   `PixelguyRenderer` places it on the floor line or the roof. `PixelRuns` fills the cells in runs, as it does the
   disguise's.
@@ -81,9 +82,9 @@ scene:
 - `PixelguyClimbTest` holds the roof's line to the drawn outline, his place on it as the house bends, squashes and dips,
   the whole cells there, his seat on the tip, the face kept clear all through the act and the room above the roof on
   every usual screen.
-- `PixelguyDropInTest` holds the rope to the top edge, his grid and fewer rectangles than he takes, his hands to the rope,
-  him to the roof as he slides, the house's side to his back at the bump in eight shows, the face kept clear and all of
-  him on every usual screen from the tip to his landing.
+- `PixelguyDropInTest` holds the rope to the top edge, his grid and fewer rectangles than he takes, his hands to the
+  rope, him to the roof as he slides, the house's side to his back at the bump in eight shows, the face kept clear and
+  all of him on every usual screen from the tip to his landing.
 - The user has tested the Pixelguy act on a device, not yet Pixelguy climbs nor Pixelguy drops in.
 
 ## Considered options
@@ -92,8 +93,8 @@ scene:
 - **The rope as a prop of the pose, or held by the house as he is on the roof.** Not taken: it reaches from the screen's
   top edge, far out of the figure's room, and as the house breathed it would slip through his hands.
 - **The rope through `PixelRuns`.** Not taken: some 2,000 rectangles on a portrait screen.
-- **Climbing hand under hand all the way from above the screen.** Not taken: at a climber's pace a landscape screen would
-  show nothing but the rope for four seconds.
+- **Climbing hand under hand all the way from above the screen.** Not taken: at a climber's pace a landscape screen
+  would show nothing but the rope for seven seconds.
 - **A walker drawn cell by cell in letters, one per material, and shaded at run time.** Built first: a sailor 56 by 72
   cells with a `PixelRamp` per material and a dark edge all round. Replaced: a cartwheel, a flick-flack and a
   somersault need dozens of frames, more than can be drawn by hand at that size, and the owner asked for a boy in

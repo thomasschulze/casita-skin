@@ -26,9 +26,9 @@ public final class PixelguyTest {
     static final PropLight NIGHT = PropLight.of(STYLE, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
     /** Where Pixelguy stands in his act while he looks up and waves, in house widths from the house's middle. */
     private static final float BESIDE = waveSpot();
-    /** The usual screens, landscape and portrait, down to a phone's 21:9. */
+    /** The usual screens, landscape and portrait, down to a phone's 22:9. */
     static final int[][] SCREENS = {{1280, 800}, {800, 480}, {1920, 1080}, {2400, 1080}, {2520, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280},
-        {1080, 1920}, {1080, 2520}, {600, 1024}};
+        {1080, 1920}, {1080, 2520}, {1080, 2640}, {600, 1024}};
     /** The four tones of his skin and the white of his eyes, as the author tool's palette has them. */
     static final Set<Integer> SKIN = new HashSet<>(Arrays.asList(0xFFBC745A, 0xFFCF8B66, 0xFFECAF87, 0xFFF8CFAB));
     private static final int EYE_WHITE = 0xFFF4F1EA;

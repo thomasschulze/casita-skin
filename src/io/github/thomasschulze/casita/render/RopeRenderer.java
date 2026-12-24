@@ -8,7 +8,7 @@ import io.github.thomasschulze.casita.animation.Rope;
  * Draws the {@link Rope} from the top of the screen down to its knotted end, as pixel art in Pixelguy's cells and on his
  * grid, so his hands stay on it: five cells wide with a dark edge, a strip of light toward the top right and a twist every
  * {@link #TWIST} rows, counted from its end so the twists travel with it. Where it hangs straight one strip fills many
- * rows, as a tall screen shows some 500 of them. Stateless.
+ * rows, as a tall screen shows some 600 of them. Stateless.
  */
 final class RopeRenderer {
     /** How far the rope reaches to either side of its middle column, its knot too, in cells. */
