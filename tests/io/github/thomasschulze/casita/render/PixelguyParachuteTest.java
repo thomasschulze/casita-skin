@@ -11,6 +11,7 @@ import io.github.thomasschulze.casita.animation.RoofLine;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.function.Predicate;
 
@@ -41,6 +42,7 @@ public final class PixelguyParachuteTest {
         heComesFromBeyondEveryScreen();
         itIsBetweenTheHouseAndHim();
         theNightDarkensIt();
+        aLowSunGildsItWithoutMoreRectangles();
         System.out.println("PixelguyParachuteTest passed");
     }
 
@@ -228,5 +230,39 @@ public final class PixelguyParachuteTest {
         Parachute open = Parachute.of(-0.6f, 0.2f, Parachute.State.OPEN, 0.5f);
         double byDay = PixelguyTest.meanLuminance(draw(open, FIT, LIGHT)), byNight = PixelguyTest.meanLuminance(draw(open, FIT, PixelguyTest.NIGHT));
         assert byNight < byDay - 0.05 : "darker by night, as he is: " + byDay + " to " + byNight;
+    }
+
+    /** By day and by night the light only tints it; a low sun gilds its side toward it in the very rectangles it has by day. */
+    static void aLowSunGildsItWithoutMoreRectangles() {
+        PropLight sunset = PropLight.of(STYLE, LightTintTest.sunset(1));
+        int blends = 0;
+        for (Parachute.State state : Parachute.State.values()) {
+            for (int k = 0; k < 20; k++) {
+                Parachute parachute = Parachute.of(-0.66f, 0, state, (k + 0.5f) / 20);
+                PixelguyTest.Cells plain = draw(parachute, FIT, PixelguyTest.PLAIN), gold = draw(parachute, FIT, sunset);
+                for (PropLight light : new PropLight[] {LIGHT, PixelguyTest.NIGHT}) {
+                    PixelguyTest.Cells lit = draw(parachute, FIT, light);
+                    assert lit.blends.isEmpty() && lit.rects.size() == plain.rects.size() : "only tinted";
+                    for (int i = 0; i < lit.rects.size(); i++) assert (int) lit.rects.get(i)[4] == light.lit((int) plain.rects.get(i)[4]) : "only tinted";
+                }
+                assert gold.rects.size() == plain.rects.size() : gold.rects.size() + " rectangles, by day " + plain.rects.size();
+                blends = Math.max(blends, gold.blends.size());
+            }
+        }
+        assert blends > 50 && blends <= 180 : blends + " blends";
+        float cell = PixelguyGrid.cell(FIT), floor = PixelguyGrid.floor(FIT);
+        Parachute open = Parachute.of(-0.66f, 0, Parachute.State.OPEN, 0.5f);
+        Map<Long, Integer> own = draw(open, FIT, PixelguyTest.PLAIN).grid(cell, floor), gold = draw(open, FIT, sunset).grid(cell, floor);
+        double[] sums = new double[2];
+        int[] counts = new int[2];
+        int middle = PixelguyGrid.column(FIT, -0.66f);
+        for (Map.Entry<Long, Integer> entry : own.entrySet()) {
+            int side = (entry.getKey() >> 32) < middle ? 0 : 1;
+            float lit = Colors.luminance(sunset.lit(entry.getValue()));
+            if (lit < 0.4f) continue;
+            sums[side] += Colors.luminance(gold.get(entry.getKey())) / lit;
+            counts[side]++;
+        }
+        assert counts[0] > 20 && counts[1] > 20 && sums[1] / counts[1] > 1.03 * sums[0] / counts[0] : "lighter toward the sun: " + sums[0] / counts[0] + " of " + counts[0] + ", " + sums[1] / counts[1] + " of " + counts[1];
     }
 }

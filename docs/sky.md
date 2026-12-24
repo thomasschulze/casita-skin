@@ -45,7 +45,7 @@ cannot be seen, a thin crescent of 4 % of the disc stays, and the light turns th
 other. A full moon is cream all over and shows all five maria. The phase changes only how the moon looks: its place in the
 top right and its light on Casita and the clouds are the same every night.
 
-With **Soft light** on, this sky also tints and shades Casita and its props (see [Soft light](voice-skin.md#soft-light)), from where the light really is: from the sun by
+With **Soft light** on, this sky also tints and shades Casita, its props and Pixelguy (see [Soft light](voice-skin.md#soft-light)), from where the light really is: from the sun by
 day and from the moon by night, blended through twilight, so from the top right while they stand in their corner and
 from the lower right while a low sun sinks toward the bottom edge, more steeply on a portrait screen. By day it is a
 warm white; below 15° it warms toward the color of the low sky, most at the horizon, so Casita turns warmer at sunrise
@@ -53,7 +53,7 @@ and sunset. The low sun also lays the voice skin's golden sheen (see [Soft light
 facing it, by the same hours and strength, but from where the sun really stands: on the lower right as it sets, along
 the floor on a portrait screen, turning with the sun and the house as it leans, jumps and flips. While the sheen glows
 the light keeps to the sun; it turns to the moon only as the sheen fades through dusk, mostly while the sun sinks from
-about −7° to −11°. The props, the sports car with its smoke and what floats around Casita take a much slighter gold on the same side or, where they are small, all over. Light clouds leave about 70 % of the sheen, dense clouds, fog, rain, snow and storms none; a flash
+about −7° to −11°. The props, Pixelguy with his rope, his parachute and his sports car with its smoke, and what floats around Casita take a much slighter gold on the same side or, where they are small, all over. Light clouds leave about 70 % of the sheen, dense clouds, fog, rain, snow and storms none; a flash
 of lightning is white, not gold. By night it is a pale, cool moonlight, about two thirds as strong. Dense clouds, fog, rain, sleet, hail and
 snow make it greyer and fainter, to about 60 % of its strength and to about half in a downpour or a storm; light clouds
 dim it only a little, wind not at all. A flash of lightning makes it bright white for the length of the flash. The

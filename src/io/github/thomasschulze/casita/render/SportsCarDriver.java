@@ -26,12 +26,16 @@ final class SportsCarDriver {
     private int right;
     private int bottom;
 
-    /** Paints his head at the window of the car's {@code body}, whose canvas's top left corner is at {@code x}, {@code y}, each cell {@code cell} wide, in {@code light}. */
-    void paint(Painter painter, int body, int view, Face face, Hair hair, float x, float y, float cell, PropLight light) {
+    /**
+     * Paints his head at the window of the car's {@code body}, whose canvas's top left corner is at {@code x}, {@code y},
+     * each cell {@code cell} wide, in {@code light}. Under a low sun he takes the light {@code share} of the way across the
+     * car as a whole, as he is a small part of it.
+     */
+    void paint(Painter painter, int body, int view, Face face, Hair hair, float x, float y, float cell, PropLight light, float share) {
         compose(body, view, face, hair);
         int columns = right - left, rows = bottom - top;
         int[] lit = new int[PixelguyFrames.PALETTE.length];
-        for (int i = 1; i < lit.length; i++) lit[i] = light.lit(PixelguyFrames.PALETTE[i]);
+        for (int i = 1; i < lit.length; i++) lit[i] = light.across(PixelguyFrames.PALETTE[i], share);
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) colors[row * columns + column] = lit[cells[(top + row) * SportsCarFrames.WIDTH + left + column]];
         }

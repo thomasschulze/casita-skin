@@ -5,8 +5,8 @@ import io.github.thomasschulze.casita.animation.Pose;
 
 /**
  * The scene's light on what the house rides, wears and thinks of: its skateboard, its legs, socks and shoes, and the
- * bulb. Each material shows a lit color toward the light and a shade away from it, tinted as the house
- * itself is ({@link LightTint}), so a prop stands in the same sunset or moonlight; black, grey and white clothes take
+ * bulb, and on Pixelguy and what he brings. Each material shows a lit color toward the light and a shade away from it,
+ * tinted as the house itself is ({@link LightTint}), so a prop stands in the same sunset or moonlight; black, grey and white clothes take
  * only its brightness ({@link #neutralLit}). A small thing turns away from the
  * light faster than a wall does, so its shade is deeper than the house's. Without a soft light a prop keeps its form,
  * lit from the top right, and its own colors. Immutable.
@@ -57,7 +57,7 @@ final class PropLight {
      */
     PropLight inBody(Pose pose) { return onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP)); }
 
-    /** Whether a low sun lays its gold on the props, the accents and the sports car ({@link Gilding}). */
+    /** Whether a low sun lays its gold on the props, the accents and Pixelguy with what he brings ({@link Gilding}). */
     boolean gilds() { return tints && light.sheen().strength() > 0; }
 
     /**
@@ -75,8 +75,14 @@ final class PropLight {
      * away from it as the house is, so far as the sheen has come.
      */
     int across(int material, float share) {
-        int lit = lit(material);
-        return gilds() ? gilded(Colors.scaled(lit, 1 + light.sheen().strength() * Shading.depth(light) * (1 - 2 * share)), share) : lit;
+        return gilds() ? shaded(material, share, light.sheen().strength()) : lit(material);
+    }
+
+    /** The same, but as much lighter and dimmer at any hour, as Pixelguy is: without a soft light, {@link #lit} only. */
+    int shaded(int material, float share) { return tints ? shaded(material, share, 1) : lit(material); }
+
+    private int shaded(int material, float share, float much) {
+        return gilded(Colors.scaled(lit(material), 1 + much * Shading.depth(light) * (1 - 2 * share)), share);
     }
 
     /** The white a gleam is mixed toward, a little golden in a low sun. */

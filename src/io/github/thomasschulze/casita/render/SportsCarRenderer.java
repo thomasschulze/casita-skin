@@ -7,12 +7,14 @@ import io.github.thomasschulze.casita.animation.TireSmoke;
 /**
  * Draws Pixelguy's {@link SportsCar} upright on the house's resting floor line, in his cells and on his grid, moved a
  * whole cell at a time: the smoke that billows up behind it, a wheel at each axle, the body over them, him at its window, and
- * the low smoke before its rear tire. A low sun gilds the car as one thing and the smoke as another, but not him. Reused
+ * the low smoke before its rear tire. A low sun gilds the car, him in it, as one thing and the smoke as another. Reused
  * from frame to frame on the main thread.
  */
 final class SportsCarRenderer {
     /** The canvas row the car's middle lies in, and how many cells the way across the light is laid out for: shorter than the car, so its nose and tail take the full of it, and higher, so it runs mostly along the car. */
     private static final float MIDDLE_ROW = 32, HALF_LENGTH = 80, HALF_HEIGHT = 60;
+    /** The middle of his head on the canvas. */
+    private static final float HEAD_COLUMN = 106, HEAD_ROW = 18;
     /** The middle of the smoke at its fullest on its canvas, and how many cells it reaches from there. */
     private static final float SMOKE_COLUMN = 70, SMOKE_ROW = 60, SMOKE_HALF_WIDTH = 58, SMOKE_HALF_HEIGHT = 36;
 
@@ -37,8 +39,8 @@ final class SportsCarRenderer {
         drawWheel(painter, wheel(car, car.rearSpins()), SportsCarFrames.REAR_AXLE, column, top, cell, colors);
         drawWheel(painter, wheel(car, car.frontSpins()), SportsCarFrames.FRONT_AXLE, column, top, cell, colors);
         float bodyTop = top + (car.shakenDown() ? cell : 0);
-        Frames.CAR.paint(painter, body(car), column * cell, bodyTop, cell, colors.gildingFirst(SportsCarFrames.OWN_COLORS));
-        driver.paint(painter, body(car), view(car), car.face(), car.hair(), column * cell, bodyTop, cell, light);
+        Frames.CAR.paint(painter, body(car), column * cell, bodyTop, cell, colors);
+        driver.paint(painter, body(car), view(car), car.face(), car.hair(), column * cell, bodyTop, cell, light, colors.shareAt(HEAD_COLUMN, HEAD_ROW));
         drawSmoke(painter, car.smoke(), TireSmokeFrames.COUNT, fit, floor, cell, ofSmoke);
     }
 

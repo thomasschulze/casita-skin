@@ -62,11 +62,13 @@ public final class ShowScene {
         HouseLight light = SkyLight.at(colors.sun(), layout, fit, sky, look.skyLight, flash);
         weather.drawAround(painter, screen, frame, colors, Layer.BEHIND_HOUSE);
         casita.draw(painter, frame.pose(), style, fit, light);
-        if (frame.rope().showing()) rope.draw(painter, frame.rope(), fit, PropLight.of(style, light));
-        if (frame.parachute().showing()) parachute.draw(painter, frame.parachute(), fit, PropLight.of(style, light));
+        // As the light falls on the house at rest, so the bands of light on a sprite's cells hold still while it sways.
+        PropLight still = PropLight.of(style, SkyLight.at(colors.sun(), layout, layout.houseAt(0), sky, look.skyLight, flash));
+        if (frame.rope().showing()) rope.draw(painter, frame.rope(), fit, still);
+        if (frame.parachute().showing()) parachute.draw(painter, frame.parachute(), fit, still);
         if (frame.spell().showing()) spell.draw(painter, frame.spell(), fit);
-        if (frame.pixelguy().showing()) pixelguy.draw(painter, frame.pixelguy(), frame.pose(), fit, PropLight.of(style, light));
-        if (frame.sportsCar().showing()) sportsCar.draw(painter, frame.sportsCar(), fit, PropLight.of(style, light));
+        if (frame.pixelguy().showing()) pixelguy.draw(painter, frame.pixelguy(), frame.pose(), fit, still);
+        if (frame.sportsCar().showing()) sportsCar.draw(painter, frame.sportsCar(), fit, still);
         weather.drawAround(painter, screen, frame, colors, Layer.IN_FRONT);
     }
 }
