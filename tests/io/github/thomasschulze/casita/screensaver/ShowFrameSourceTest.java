@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.screensaver;
 
 import io.github.thomasschulze.casita.animation.Daylight;
 import io.github.thomasschulze.casita.animation.MoonPhase;
+import io.github.thomasschulze.casita.animation.Season;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SunPosition;
@@ -25,6 +26,7 @@ public final class ShowFrameSourceTest {
         showsTheDaysOrTheNightsSky();
         showsTonightsMoon();
         turnsTheMoonForTheSouth();
+        showsTheSeasonOfNorthOrSouth();
         dancesWhileTheMusicPlays();
         sleepsInTheNightHours();
         readsTheDevicesTimeOfDay();
@@ -133,6 +135,19 @@ public final class ShowFrameSourceTest {
         assert frames.frameAt(16).moon().equals(north.fromSouth()) : "the next frame shows it from the south: " + frames.frameAt(16).moon();
         settings.put(ShowSettings.SOUTHERN_HEMISPHERE_KEY, false);
         assert frames.frameAt(32).moon().equals(north) : "and back";
+    }
+
+    /** The same date is the middle of summer in the north and of winter in the south; the date is the device's alone. */
+    static void showsTheSeasonOfNorthOrSouth() {
+        Map<String, Object> settings = new HashMap<>();
+        Told told = new Told();
+        told.wallMillis = SunReadingTest.at("2026-07-19T12:00:00Z");
+        ShowFrameSource frames = new ShowFrameSource(() -> ShowSettings.from(settings), told.surroundings, () -> NOON, new ShowAnimator(new Random(4)));
+        assert frames.frameAt(0).timeOfYear().share(Season.SUMMER) == 1 : "the north's from the first frame on, unless switched";
+        settings.put(ShowSettings.SOUTHERN_HEMISPHERE_KEY, true);
+        assert frames.frameAt(16).timeOfYear().share(Season.WINTER) == 1 : "the south's on the next frame";
+        told.wallMillis = SunReadingTest.at("2027-01-20T12:00:00Z");
+        assert frames.frameAt(32).timeOfYear().share(Season.SUMMER) == 1 : "and it follows the date";
     }
 
     static void dancesWhileTheMusicPlays() {
