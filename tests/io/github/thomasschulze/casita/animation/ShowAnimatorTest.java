@@ -866,7 +866,7 @@ public final class ShowAnimatorTest {
         Pixelguy seated = act.pixelguyAt(PixelguyClimbAct.SITS_AT_MS + 1000);
         assert seated.x() == 0 && seated.grip() == 1 && seated.lift() > 0.8f : "on the middle of the roof: " + seated;
         assert PixelguyClimbAct.GETS_UP_AT_MS - PixelguyClimbAct.SITS_AT_MS == 4500 : "he sits for 4.5 s";
-        assertTraits(Act.PIXELGUY_CLIMB, "actPixelguyClimb", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_CLIMB, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /**
@@ -943,7 +943,7 @@ public final class ShowAnimatorTest {
         assert beats.equals(Arrays.asList(expected)) : "the beats: " + beats;
         assert first.lift() == PixelguyDropInAct.ABOVE && last.x() <= -PixelguyRoute.OFF + 0.02f : "from above to the left: " + first + ", " + last;
         assert highest > act.pixelguyAt(PixelguyDropInAct.BUMP_AT_MS).lift() + 0.3f : "bumped high up: " + highest;
-        assertTraits(Act.PIXELGUY_DROP_IN, "actPixelguyDropIn", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_DROP_IN, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /** It suspects nothing until the rope hits it, looks up with an "o", smiles once he sits, swings its hips and grins after him. */
@@ -1019,7 +1019,7 @@ public final class ShowAnimatorTest {
             Pixelguy guy = act.pixelguyAt(ms);
             assert !guy.facingLeft() && guy.lift() == 0 && guy.grip() == 0 : "on the floor, facing the way he goes: " + guy;
         }
-        assertTraits(Act.PIXELGUY_RUN_THROUGH, "actPixelguyRunThrough", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_RUN_THROUGH, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /**
@@ -1097,7 +1097,7 @@ public final class ShowAnimatorTest {
         assert Math.abs(pivot) < 0.15f : "he turns back in front of it: " + pivot;
         assert act.pixelguyAt(PixelguySkateAct.TURN_AT_MS + 100).progress() < 0.2f && act.pixelguyAt(PixelguySkateAct.PIVOT_AT_MS + 10).progress() > 0.9f
                 : "half a turn in the air, and backwards through it on the floor";
-        assertTraits(Act.PIXELGUY_SKATE, "actPixelguySkate", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_SKATE, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /** From {@code takeOff} he flies on one parabola for {@code airMs}, whatever he does on it, at the gravity of his somersault. */
@@ -1187,7 +1187,7 @@ public final class ShowAnimatorTest {
         assert beats.equals(Arrays.asList(Pixelguy.Move.PARACHUTE, Pixelguy.Move.LAND, Pixelguy.Move.CROUCH, Pixelguy.Move.STAND, Pixelguy.Move.LOOK_UP,
                 Pixelguy.Move.STAND, Pixelguy.Move.CROUCH, Pixelguy.Move.GATHER, Pixelguy.Move.SHOULDER, Pixelguy.Move.CARRY)) : beats.toString();
         assert last.x() <= -PixelguyRoute.OFF + 0.02f : "off to the left: " + last;
-        assertTraits(Act.PIXELGUY_PARACHUTE, "actPixelguyParachute", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_PARACHUTE, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /** The parachute goes where he goes and leans the other way than he swings; then it falls, lies in a heap and is gathered, and is gone once it is packed. */
@@ -1276,7 +1276,7 @@ public final class ShowAnimatorTest {
                 last = guy.progress();
             }
         }
-        assertTraits(Act.PIXELGUY_SPELL, "actPixelguySpell", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_SPELL, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /**
