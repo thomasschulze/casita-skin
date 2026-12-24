@@ -4,10 +4,11 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Bouts;
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
+import java.util.Arrays;
 
 /**
- * Hailstones on Casita's roof: each hits it where it is drawn, throws up a few chips, hops three times, lower each time,
- * rolls down the slope faster and faster and falls over the eave. On Pixel Casita a stone is one cell. Three fills. Main
+ * Hailstones on Casita's roof: each hits it where it is drawn, throws up a few chips, hops up to three times, lower each time,
+ * while it runs down the slope faster and faster, and falls over the eave. On Pixel Casita a stone is one cell. Three fills. Main
  * thread only.
  */
 final class HailOnHouse {
@@ -26,8 +27,12 @@ final class HailOnHouse {
     private final HouseCells cells = new HouseCells();
     private final Rounds rounds = new Rounds();
     private final OffTheEave loose = new OffTheEave(STONES);
+    /** The last round of each whose stone the roof did not catch. */
+    private final int[] missed = new int[STONES];
     private HouseSurface house;
     private HailLook look;
+
+    HailOnHouse() { Arrays.fill(missed, Integer.MIN_VALUE); }
 
     /** Draws the stones on {@code house}, {@code seconds} into the show, that were thrown during {@code hail}. */
     void draw(Painter painter, HouseSurface house, float seconds, Bouts hail, HailLook look) {
@@ -47,19 +52,19 @@ final class HailOnHouse {
     private void stone(float seconds, int i, Bouts hail) {
         float period = 1.9f + 0.7f * Easing.noise(i, Salt.HAIL_ROOF);
         rounds.at(seconds, period, Easing.noise(i, Salt.HAIL_ROOF, 1));
-        if (!hail.during(seconds - rounds.age())) return;
+        if (missed[i] == rounds.number() || !hail.during(seconds - rounds.age())) return;
         int n = rounds.seed(i);
         // Spread over the roof evenly, but none on the very tip.
         float t = rounds.age() - FALL_S, from = 0.94f * (Easing.fraction(i * 0.618f + 0.45f * Easing.noise(n, Salt.HAIL_ROOF, 2)) - 0.5f), way = from < 0 ? -1 : 1;
         from = way * Math.max(0.02f, Math.abs(from));
         float size = 0.0088f + 0.0046f * Easing.noise(n, Salt.HAIL_ROOF, 3), spring = 0.75f + 0.5f * Easing.noise(n, Salt.HAIL_ROOF, 4);
         if (t < 0) {
-            if (house.overRoof(from) && house.catches()) ball(house.edgeX() + house.alongY() * size - LEAN * SPEED * t, house.edgeY() - house.alongX() * size + SPEED * t, size);
+            if (roofCatches(i, from)) ball(house.edgeX() + house.alongY() * size - LEAN * SPEED * t, house.edgeY() - house.alongX() * size + SPEED * t, size);
             return;
         }
         float kick = KICK * spring, leaves = ((float) Math.sqrt(kick * kick + 2 * ROLLS * (REACH - Math.abs(from))) - kick) / ROLLS;
         if (t < leaves) {
-            if (!house.overRoof(from + way * (kick * t + 0.5f * ROLLS * t * t)) || !house.catches()) return;
+            if (!roofCatches(i, from + way * (kick * t + 0.5f * ROLLS * t * t))) return;
             float high = hop(t, spring);
             if (t < CHIPS_S && house.cell() == 0) {
                 for (int k = -1; k <= 1; k++) {
@@ -72,9 +77,17 @@ final class HailOnHouse {
             return;
         }
         loose.left(i, rounds.number(), seconds, house, (int) way);
-        float fall = t - leaves, speed = 0.7f * (kick + ROLLS * leaves);
-        float x = loose.x() + loose.way() * (0.6f * size + speed * fall), y = loose.y() - 0.6f * size + speed * fall + 0.5f * GRAVITY * fall * fall;
+        // One that was in the midst of a hop goes on with it.
+        float fall = t - leaves, speed = 0.7f * (kick + ROLLS * leaves), high = hop(leaves, spring), rises = (high - hop(leaves - 0.01f, spring)) / 0.01f;
+        float x = loose.x() + loose.outX() * (size + 0.6f * high) + loose.way() * speed * fall, y = loose.y() + loose.outY() * (size + high) + (speed + loose.outY() * rises) * fall + 0.5f * GRAVITY * fall * fall;
         ball(x, y, size * Easing.smooth((period - rounds.age()) / 0.15f));
+    }
+
+    /** Finds the roof {@code out} from its tip for the {@code i}th stone. Where it catches none, as upside down, the stone is gone for the rest of its round. */
+    private boolean roofCatches(int i, float out) {
+        if (house.overRoof(out) && house.catches()) return true;
+        missed[i] = rounds.number();
+        return false;
     }
 
     /** How high a stone of that {@code spring} is over the slope {@code t} seconds after it hit. */

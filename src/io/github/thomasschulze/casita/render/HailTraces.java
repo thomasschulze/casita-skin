@@ -9,7 +9,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
  */
 final class HailTraces implements WeatherTraces {
     /** The longest a stone takes from its throw to its end, in seconds. */
-    static final float LASTS_S = 3.2f;
+    static final float LASTS_S = 2.6f;
 
     private final HailLook look = new HailLook();
     private final HailOnHouse house = new HailOnHouse();
@@ -32,8 +32,8 @@ final class HailTraces implements WeatherTraces {
 
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {
         // One that falls in gives way under them.
-        if (sprite.kind() == SpriteSurface.Kind.PARACHUTE && !frame.parachute().sheltering()) return;
-        sprites.draw(painter, sprite, frame.seconds(), frame.hailing(), look);
+        boolean hit = sprite.kind() != SpriteSurface.Kind.PARACHUTE || frame.parachute().sheltering();
+        sprites.draw(painter, sprite, hit, frame.seconds(), frame.hailing(), look);
     }
 
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) {

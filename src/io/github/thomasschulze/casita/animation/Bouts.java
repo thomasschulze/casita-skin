@@ -22,9 +22,9 @@ public final class Bouts {
     /** Those of a weather that has always held, or never. */
     public static Bouts settled(boolean holds) { return holds ? ALWAYS : NONE; }
 
-    /** These, {@code step} seconds after the last frame and {@code seconds} into the show, now that the weather {@code holds} or not; as the show starts over, settled ones. */
+    /** These, {@code step} seconds after the last frame and {@code seconds} into the show, now that the weather {@code holds} or not; as the show starts over or its clock comes round again, settled ones. */
     Bouts then(boolean holds, float seconds, float step) {
-        if (seconds == 0 && step == 0) return settled(holds);
+        if (seconds == 0 && step == 0 || seconds < from || until != STILL && seconds < until) return settled(holds);
         if (holds == (until == STILL)) return this;
         return holds ? new Bouts(seconds, STILL, from, until) : new Bouts(from, seconds, earlierFrom, earlierUntil);
     }

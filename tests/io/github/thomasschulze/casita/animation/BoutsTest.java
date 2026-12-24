@@ -10,6 +10,7 @@ public final class BoutsTest {
         theyKnowWhenItHeld();
         theyRememberTheOneBefore();
         aNewShowForgets();
+        theClockComesRound();
         theShowCarriesThem();
         System.out.println("BoutsTest passed");
     }
@@ -35,6 +36,11 @@ public final class BoutsTest {
 
     static void aNewShowForgets() {
         assert !Bouts.settled(true).then(false, 0, 0).during(-1) && Bouts.settled(false).then(true, 0, 0).during(-1);
+    }
+
+    static void theClockComesRound() {
+        assert !Bouts.settled(true).then(false, 3600, 0.02f).then(false, 0.01f, 0.02f).during(5) : "it does not hail again";
+        assert Bouts.settled(false).then(true, 67_000, 0.02f).then(true, 0.01f, 0.02f).during(5) : "it still hails";
     }
 
     static void theShowCarriesThem() {

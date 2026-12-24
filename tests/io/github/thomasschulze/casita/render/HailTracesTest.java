@@ -9,8 +9,10 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.ShowProgram;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
@@ -19,15 +21,20 @@ public final class HailTracesTest {
     private static final Screen SCREEN = Screen.of(WIDTH, HEIGHT);
     private static final FigureFit FIT = DrawnHouse.FIT;
     private static final float HOUSE = FIT.houseWidth();
+    private static final HailTraces TRACES = new HailTraces();
 
     public static void main(String[] args) {
         onlyHailLeavesIt();
         noStoneIsInTheHouse();
         theyHopAndFallOverTheEave();
+        noneJumpsOnItsWay();
         nothingSwitchesWithTheWeather();
         pixelCasitaIsHitInCells();
         theGlassKeepsClearOfTheFace();
         nonePassesHisFace();
+        noneFallsBeforeHisThings();
+        eachIsThrownBeforeItHops();
+        aStoneTheRoofMissedNeverFalls();
         aFewCallsAreEnough();
         System.out.println("HailTracesTest passed");
     }
@@ -36,10 +43,14 @@ public final class HailTracesTest {
 
     /** The traces of the hail in {@code frame}, or null if it leaves none. */
     private static HailTraces traces(ShowFrame frame) {
+        HailTraces traces = new HailTraces();
+        return traces.prepare(frame, sky(frame)) ? traces : null;
+    }
+
+    private static SteppedSky sky(ShowFrame frame) {
         SteppedSky sky = new SteppedSky();
         sky.update(frame.sun(), frame.weather(), ShowLayout.of(WIDTH, HEIGHT), 0);
-        HailTraces traces = new HailTraces();
-        return traces.prepare(frame, sky) ? traces : null;
+        return sky;
     }
 
     /** Where the stones are in {@code frame} on the house at rest and on the glass. */
@@ -85,6 +96,38 @@ public final class HailTracesTest {
             }
         }
         assert over > 200 && beside > 200 : over + " in the air over the roof, " + beside + " beside the walls";
+    }
+
+    /** Also one that goes over the eave in the midst of a hop is still there a moment later, close by. */
+    static void noneJumpsOnItsWay() {
+        HouseSurface house = DrawnHouse.surface(Pose.NEUTRAL);
+        Marks before = new Marks(WIDTH, HEIGHT);
+        for (int i = 0; i < 24_000; i++) {
+            ShowFrame frame = frame(Weather.HAIL, 0.005f * i).build();
+            if (i == 0) TRACES.prepare(frame, sky(frame));
+            Marks now = new Marks(WIDTH, HEIGHT);
+            TRACES.onHouse(now, frame, house);
+            for (Marks.Mark stone : before.all) {
+                if (stone.wide() < 0.0176f * HOUSE || stone.y > HEIGHT) continue;
+                float nearest = nearest(now, stone.x, stone.y);
+                assert nearest < 0.016f * HOUSE : "at " + frame.seconds() + " one is off by " + nearest / HOUSE + " house widths: " + stone;
+            }
+            before = now;
+        }
+    }
+
+    /** Thrown at a house on its roof, none falls from its eave when it stands again. */
+    static void aStoneTheRoofMissedNeverFalls() {
+        HouseSurface over = DrawnHouse.surface(Pose.NEUTRAL.toBuilder().tilt(180).build()), upright = DrawnHouse.surface(Pose.NEUTRAL);
+        HailTraces traces = new HailTraces();
+        for (int i = 0; i < 160; i++) {
+            ShowFrame frame = frame(Weather.HAIL, 0.02f * i).build();
+            if (i == 0) traces.prepare(frame, sky(frame));
+            Marks marks = new Marks(WIDTH, HEIGHT);
+            traces.onHouse(marks, frame, i < 135 ? over : upright);
+            if (i < 135) assert i < 100 || marks.all.isEmpty() : "at " + frame.seconds() + ": " + marks.all;
+            else if (i < 138) for (Marks.Mark stone : marks.all) assert stone.y < FIT.centerY() : "one falls that never lay on the roof: " + stone;
+        }
     }
 
     /** The places of the marks, each with its size. */
@@ -143,28 +186,103 @@ public final class HailTracesTest {
         assert seen > 1000 : "looked at " + seen;
     }
 
-    static void nonePassesHisFace() {
-        int seen = 0;
+    /** What the hail leaves on one sprite in a frame that shows it. */
+    private interface OnSprite { void check(ShowFrame frame, SpriteSurface sprite, Marks marks, String at); }
+
+    /** Lets it hail through every act, on whatever sprite of {@code kind} that shows, a frame every 20 ms. */
+    private static void inEveryAct(SpriteSurface.Kind kind, OnSprite check) {
         for (Act act : Act.values()) {
-            for (ShowFrame shown : new ActStage(act, new Random(3), 90).actFrames()) {
-                if (!shown.pixelguy().showing()) continue;
-                ShowFrame frame = frame(Weather.HAIL, shown.seconds()).pose(shown.pose()).pixelguy(shown.pixelguy()).build();
-                PixelguyRenderer guy = new PixelguyRenderer();
-                guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
-                SpriteSurface him = guy.surface();
-                if (!him.showing()) continue;
-                Marks marks = new Marks(WIDTH, HEIGHT);
-                HailTraces traces = traces(frame);
-                traces.onSprite(marks, frame, him);
-                assert marks.cost.calls <= 2 : marks.cost.calls + " calls";
-                seen += marks.all.size();
-                for (Marks.Mark stone : marks.all) {
-                    int column = him.columnAt(stone.x), row = him.rowAt(stone.y);
-                    if (him.topAt(column) >= 0 && row > him.topAt(column) + 1) assert !him.beforeFace(column, row) : act + " at " + frame.seconds() + ": a stone before his face";
+            PixelguyRenderer guy = new PixelguyRenderer();
+            SportsCarRenderer car = new SportsCarRenderer();
+            ParachuteRenderer parachute = new ParachuteRenderer();
+            HailTraces traces = new HailTraces();
+            for (ShowFrame shown : new ActStage(act, new Random(3), 20).actFrames()) {
+                ShowFrame frame = frame(Weather.HAIL, shown.seconds()).pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute()).sportsCar(shown.sportsCar()).build();
+                CasitaRendererTest.Recorder off = new CasitaRendererTest.Recorder();
+                PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
+                SpriteSurface sprite;
+                if (kind == SpriteSurface.Kind.PIXELGUY) {
+                    if (!frame.pixelguy().showing() || frame.parachute().sheltering()) continue;
+                    guy.draw(off, frame.pixelguy(), frame.pose(), FIT, light);
+                    sprite = guy.surface();
+                } else if (kind == SpriteSurface.Kind.SPORTS_CAR) {
+                    if (!frame.sportsCar().showing()) continue;
+                    car.draw(off, frame.sportsCar(), FIT, light);
+                    sprite = car.surface();
+                } else {
+                    if (!frame.parachute().showing()) continue;
+                    parachute.draw(off, frame.parachute(), FIT, light);
+                    sprite = parachute.surface();
                 }
+                if (!sprite.showing() || !traces.prepare(frame, sky(frame))) continue;
+                Marks marks = new Marks(WIDTH, HEIGHT);
+                traces.onSprite(marks, frame, sprite);
+                assert marks.cost.calls <= 2 : marks.cost.calls + " calls";
+                check.check(frame, sprite, marks, act + " at " + frame.seconds());
             }
         }
-        assert seen > 500 : "looked at " + seen;
+    }
+
+    static void nonePassesHisFace() {
+        int[] seen = {0};
+        inEveryAct(SpriteSurface.Kind.PIXELGUY, (frame, him, marks, at) -> {
+            seen[0] += marks.all.size();
+            for (Marks.Mark stone : marks.all) {
+                int column = him.columnAt(stone.x), row = him.rowAt(stone.y);
+                if (him.topAt(column) >= 0 && row > him.topAt(column) + 1) assert !him.beforeFace(column, row) : at + ": a stone before his face";
+            }
+        });
+        assert seen[0] > 500 : "looked at " + seen[0];
+    }
+
+    /** Off the car and the canopy they fall behind them, not over the window he looks out of. */
+    static void noneFallsBeforeHisThings() {
+        int[] seen = {0};
+        for (SpriteSurface.Kind kind : new SpriteSurface.Kind[] {SpriteSurface.Kind.SPORTS_CAR, SpriteSurface.Kind.PARACHUTE}) {
+            inEveryAct(kind, (frame, thing, marks, at) -> {
+                for (Marks.Mark stone : marks.all) {
+                    int column = thing.columnAt(stone.x), top = thing.topAt(column);
+                    seen[0]++;
+                    // Where it hits a slope it may dip in a little.
+                    assert top < 0 || thing.rowAt(stone.y) < top + 12 : at + ": " + (thing.rowAt(stone.y) - top) + " cells down before the " + kind;
+                }
+            });
+        }
+        assert seen[0] > 1000 : "looked at " + seen[0];
+    }
+
+    /** A stone that was not there a frame before is on its way down to the sprite, faster than any falls that has hopped. */
+    static void eachIsThrownBeforeItHops() {
+        int[] thrown = {0};
+        for (SpriteSurface.Kind kind : SpriteSurface.Kind.values()) {
+            float[] last = {-1};
+            Marks[] before = {null};
+            List<Marks.Mark> fresh = new ArrayList<>();
+            inEveryAct(kind, (frame, sprite, marks, at) -> {
+                boolean next = before[0] != null && Math.abs(frame.seconds() - last[0] - 0.02f) < 0.005f;
+                float cell = sprite.cell();
+                for (Marks.Mark stone : fresh) {
+                    if (!next || nearest(marks, stone.x, stone.y) > 20 * cell) continue;
+                    thrown[0]++;
+                    // It goes along with what it is about to hit.
+                    boolean falls = false;
+                    for (Marks.Mark now : marks.all) falls |= now.y > stone.y + 3 * cell && now.y < stone.y + 24 * cell && Math.abs(now.x - stone.x) < 40 * cell;
+                    assert falls : at + ": one that has not been thrown on the " + kind + ": " + stone;
+                }
+                fresh.clear();
+                if (next) for (Marks.Mark stone : marks.all) if (nearest(before[0], stone.x, stone.y) > 20 * cell) fresh.add(stone);
+                before[0] = marks;
+                last[0] = frame.seconds();
+            });
+        }
+        assert thrown[0] > 100 : "looked at " + thrown[0];
+    }
+
+    /** How far the nearest mark is from there. */
+    private static float nearest(Marks marks, float x, float y) {
+        float nearest = Float.MAX_VALUE;
+        for (Marks.Mark mark : marks.all) nearest = Math.min(nearest, (float) Math.hypot(mark.x - x, mark.y - y));
+        return nearest;
     }
 
     static void aFewCallsAreEnough() {
