@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Pixelguy;
 
-/** The screen's grid of cells in which Pixelguy and his rope are drawn, both on it, so his hands stay on the rope. */
+/** The screen's grid of cells in which Pixelguy, his rope, his parachute, his spell and his sports car are drawn, all on it, so his hands stay on what they hold. */
 final class PixelguyGrid {
     private PixelguyGrid() {}
 

@@ -3,11 +3,11 @@
 The Pixelguy act has a boy run, tumble and wave in front of the house, in Pixelguy climbs he climbs its roof and sits on
 the tip, in Pixelguy drops in he comes down a rope onto the tip, slides down the roof and is bumped off, in Pixelguy
 runs through he runs past it from the left to the right, in Pixelguy skates he does so on a skateboard, in Pixelguy
-parachutes he sinks down beside it on a parachute, packs it and strolls off, and in Pixelguy casts a spell he turns it
-into pixel Casita. Pixelguy is an original character of about eight: straight black hair, tousled over the forehead and
-the top of the ear, a baggy white hoodie with a cuffed hood, baggy black jeans and black sneakers on black soles. He is
-drawn with realistic proportions, in the look of the early VGA adventure games, so he is pixel art, drawn with the
-scene:
+parachutes he sinks down beside it on a parachute, packs it and strolls off, in Pixelguy casts a spell he turns it into
+pixel Casita, and in Pixelguy drives in he stops a sports car before it, burns its tires and shoots off. Pixelguy is an
+original character of about eight: straight black hair, tousled over the forehead and the top of the ear, a baggy white
+hoodie with a cuffed hood, baggy black jeans and black sneakers on black soles. He is drawn with realistic proportions,
+in the look of the early VGA adventure games, so he is pixel art, drawn with the scene:
 
 - **A scene element, carried by the frame.** Pixelguy runs far out of the figure's room, so he is not a prop of the
   pose. `ShowFrame` carries him as it carries the shooting star, and `ShowScene` draws him after the house and before
@@ -24,7 +24,7 @@ scene:
 - **The head is a layer, put on before the light.** Each frame is drawn without its head and says which head it wears,
   where its neck is, and how the head turns or is mirrored. A head is three stamps, one over the other: the skull with
   the ear, a face, and hair with the fringe over the brow. Each view has nine faces; from the side and looking up his
-  hair has eight shapes, facing us and halfway five, two of them for two shapes each. `Pixelguy.looking` picks both. An
+  hair has eight shapes, facing us and halfway five, which stand in for the rest. `Pixelguy.looking` picks both. An
   arm, the hood or a hand that lies over the head is marked in the frame, so the head goes behind it. `PixelguyFigure`
   puts body and head together as color indices, and only then does the light tint them, so the figure has one outline
   and one light. It has eight rows of room below the canvas for hair that hangs down as he stands on his hands. No act
@@ -68,10 +68,10 @@ scene:
 - **Frames by move.** A gait, walking, running, jogging, strolling, sneaking or climbing, plays its frames over and
   over, a cycle each two steps, so his feet follow the distance and never slide. The wave swings the hand out and in, a
   frame each swing, and sitting he swings his legs by turns, four frames from three drawings. Climbing down, he plays
-  the climb backwards. On the skateboard a push has six frames, and on two wheels four sway his arms. Every other move,
-  a still pose, the skid, the crouch, the landing or a stunt, goes through its frames once as its progress goes from 0
-  to 1. Down the rope a hand's grip counts as a step does: he sinks 15 cells with each, as far as the hand that holds
-  goes up his picture.
+  the climb backwards. On the skateboard a push has six frames, and on two wheels four sway his arms. Gathering his
+  parachute, giggling and sliding down the roof repeat too. Every other move, a still pose, the skid, the crouch, the
+  landing or a stunt, goes through its frames once as its progress goes from 0 to 1. Down the rope a hand's grip counts
+  as a step does: he sinks 15 cells with each, as far as the hand that holds goes up his picture.
 - **The rope is a scene element of its own.** `Rope` says how low its end is and how the part below Pixelguy's hands
   swings and snakes; `ShowFrame` carries it and `ShowScene` draws it after the house and before him. It hangs over the
   roof's tip, ten cells before his hip, and `PixelguyGrid` places both, so his hands never leave it. `RopeRenderer`
@@ -106,6 +106,26 @@ scene:
   picture of the sweep, taken from the poses in `tools/pixelguy/author.py`.
 - **The spell lands as the house changes.** The first sparks hit as pixel Casita's first step, 64 cells across, begins
   (ADR 0027). Its cells are 4 to 8 of his wide, and the sparks, up to 6 wide, lead from his to its.
+- **The sports car is a scene element of its own, with him in its frames.** `SportsCar` says where it is, how far its
+  nose is up, how far he has turned to us, whether the engine shakes it, which wheels spin and what smoke hangs behind
+  it; `ShowScene` draws it after the house and in front of it, before the weather. `tools/pixelguy/sports_car.py` draws
+  a flat yellow wedge of no make, 208 by 58 cells, with his heads from `author.py` at the window, in 13 frames of 24
+  colors: the body pitched from two cells down to two up, two more as he turns his head, and the wheel, four rolling and
+  two spinning. A wheel is painted at each axle before the body, so the two turn apart in the burnout. The shaking moves
+  the body, not the wheels, a cell down or up every 40 ms.
+- **The smoke stays where it rose.** `tools/pixelguy/tire_smoke.py` draws every 50 ms of it, 51 frames of what billows
+  up behind the car and as many of the low smoke before its rear tire, in three tones. It is placed by where the car
+  stood, so it hangs there as the car shoots off, and the tool knows the car's way to let the last puffs follow the
+  tire.
+- **The car and the smoke are painted in layers, laid out ahead.** `PixelRuns` would take some 1,720 rectangles for the
+  car and 790 for the smoke. `tools/pixelguy/layers.py` takes a frame apart from the top instead, each time the
+  rectangle that settles the most cells for its fills, so large areas are painted first and details over them: at most
+  1,241 for the car with its wheels and 371 for the smoke. A cell is a fraction more or less than whole pixels, so where
+  two rectangles meet the earlier one reaches a quarter cell under the later one, or a strip of its color bridges the
+  border, and none ends hidden where its color would show. `PixelLayers` paints them in their order.
+- **It stops where all of it fits.** Its middle stands 0.49 house widths left of the house's, its tail 3 cells from the
+  edge of a 1024x768 screen at the far end of the sway, its nose below the mouth. It comes from and goes to 2.2 house
+  widths.
 - **The bump is timed to touch him.** He brakes and lets go of the house at the eave, so its hips swing out without him,
   and its side reaches his back within six cells as his flight begins, while it still swings and pushes him on to the
   left faster than he fell. From there he flies on one parabola at the gravity of his somersault, split between two
@@ -114,24 +134,29 @@ scene:
 ## Consequences
 
 - `Pixelguy` holds where his hip is and how high he is in house widths, which way he faces, his move, how far into it he
-  is and how firmly he holds on to the house. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but his
-  seven. Each of them has a `PixelguyRoute`, and he runs at one pace in all of them, 1.23 house widths a second, and
-  jogs at one, 0.67. On the skateboard he rolls at 0.5 and leaves on two wheels at 0.25, so the manual can be read on a
-  narrow screen. A flight in which he makes several moves is a `PixelguyRoute.Flight`: one parabola at the gravity of
-  his somersault, cut into its parts. `Choreography.ropeAt` gives the rope, `Rope.NONE` in every act but one,
-  `Choreography.parachuteAt` the parachute, `Parachute.NONE` in every act but one, and `Choreography.spellAt` the spell,
-  `Spell.NONE` in every act but one.
+  is and how firmly he holds on to the house. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but the
+  seven he is on foot or on his board in. Each of them has a `PixelguyRoute`, and he runs at one pace in all of them,
+  1.23 house widths a second, and jogs at one, 0.67. On the skateboard he rolls at 0.5 and leaves on two wheels at 0.25,
+  so the manual can be read on a narrow screen. A flight in which he makes several moves is a `PixelguyRoute.Flight`:
+  one parabola at the gravity of his somersault, cut into its parts. `Choreography.ropeAt` gives the rope, `Rope.NONE`
+  in every act but one, `Choreography.parachuteAt` the parachute, `Parachute.NONE` in every act but one,
+  `Choreography.spellAt` the spell, `Spell.NONE` in every act but one, and `Choreography.sportsCarAt` the sports car,
+  `SportsCar.NONE` in every act but one, whose way `SportsCarRide` holds.
 - `PixelguyFrames` holds the generated bodies and `PixelguyHeads` the heads; `PixelguyFigure` puts them together, again
   only when the frame, the face or the hair changes, `PixelguySprite` picks a move's frame and tints the figure, and
   `PixelguyRenderer` places it on the floor line or the roof. `ParachuteRenderer` does all that for the parachute, whose
   frames `PixelFrames` holds. `PixelRuns` fills the cells in runs, as it does the disguise's.
-- Pixelguy is the one pixel sprite whose cells are authored ahead. Pixel Casita and the disguise ride the house's bend
-  and its live face, so their cells are sampled from their shapes each frame (ADR 0027, ADR 0028); Pixelguy is
-  carried by the house but never bends with it, so nothing in him needs sampling at run time.
+  `SportsCarRenderer` places the car's frames and the smoke's, which `PixelLayers` reads and paints.
+- Pixelguy, his parachute, his sports car and its smoke are the pixel sprites whose cells are authored ahead. Pixel
+  Casita and the disguise ride the house's bend and its live face, so their cells are sampled from their shapes each
+  frame (ADR 0027, ADR 0028); Pixelguy is carried by the house but never bends with it, so nothing in him needs sampling
+  at run time.
 - The scene's light tints him but does not turn his shading: facing right he is lit from the top right, facing left
   from the top left, so at times his highlights face away from the sun or the moon that lights the house.
 - A pose or a stamp changes in `tools/pixelguy/`, and the tool is run again; nobody edits `PixelguyFrames.java`,
-  `PixelguyHeads.java` or `ParachuteFrames.java`.
+  `PixelguyHeads.java`, `ParachuteFrames.java`, `SportsCarFrames.java` or `TireSmokeFrames.java`. Laying out the car or
+  the smoke takes minutes, so `tools/test_sports_car.py` does not repeat it: it paints the rectangles in the Java source
+  and compares the cells with the pictures the tools draw.
 - `PixelguyTest` holds the boxes, the floor row, the palette's size, the few lone cells, the floor line, the size, the
   whole cells, the mirror image, the lift, the frames by move, the wave's hand at the eye with sky between, the face
   kept clear while he stands beside the house, the seated frames' two eyes, even sides and turned head, the ends of
@@ -156,8 +181,13 @@ scene:
 - `PixelguySpellTest` holds the sparks to his grid, their number and size, to his hands through the sweep, in a ball as
   he coils and in a stream to the house, no eye covered by more than a quarter, them between the house and him, and all
   of him beside the house, his flung hands too, on every usual screen.
+- `SportsCarTest` holds the car to at most 1,250 rectangles and the smoke to 375, the wheels to the floor line, the car
+  to whole cells, off every usual screen at both ends and on it while it stands, both eyes clear all through and the
+  mouth but for less than 0.45 seconds as it shoots off, in eight shows, the smoke to the rear tire, the leaping house's
+  roof to every usual screen, the night and the scene's order.
 - The user has tested the Pixelguy act on a device, not yet Pixelguy climbs, Pixelguy drops in, Pixelguy runs through,
-  Pixelguy skates, Pixelguy parachutes nor Pixelguy casts a spell.
+  Pixelguy skates, Pixelguy parachutes, Pixelguy casts a spell nor Pixelguy drives in, whose car takes more fills
+  than he does on foot.
 
 ## Considered options
 
@@ -185,6 +215,11 @@ scene:
 - **The pack as a state of the parachute, behind him.** Not taken: it goes from his arms to his back, before him and
   behind.
 - **Landing further left.** Not taken: the heap would leave a 1024x768 screen.
+- **The car through `PixelRuns`.** Not taken: 40 % more rectangles, in the act with the most to paint.
+- **Fewer rectangles for the car by fewer tones.** Not taken: it would save some 40 a frame and flatten the panels.
+- **Layers without the reach and the strips.** Not taken: they take fewer rectangles, but the sky or a far color shows
+  as a thin line where two of them only touch.
+- **The wheels in the body's frames.** Not taken: every pitch would need a frame for every turn of the wheel.
 - **The rope through `PixelRuns`.** Not taken: some 2,000 rectangles on a portrait screen.
 - **Climbing hand under hand all the way from above the screen.** Not taken: at a climber's pace a landscape screen
   would show nothing but the rope for seven seconds.

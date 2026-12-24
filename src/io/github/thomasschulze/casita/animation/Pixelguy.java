@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * Pixelguy, the boy who runs, tumbles, waves and skates in front of the house, climbs its roof, comes down on it on a rope and casts a spell on it: where he stands, how high he
+ * Pixelguy, the boy who runs, tumbles, waves and skates in front of the house, climbs its roof, comes down on it on a rope and beside it on a parachute and casts a spell on it: where he stands, how high he
  * is, which way he faces, the move he makes, how far into it he is, how firmly he holds on to the house, and the look of
  * his face and hair. He is drawn with the scene, not with the house, as he runs out of the figure's room. Immutable.
  */

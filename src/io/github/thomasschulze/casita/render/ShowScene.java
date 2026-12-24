@@ -11,7 +11,7 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * and late in twilight the stars, the moon in its phase top right and now and then a shooting star; and the house floating in it just as large and in the same place as the voice skin draws
  * it full screen, lit by its sky if the style has a soft light (see {@link SkyLight}), with Pixelguy in front of it while
  * one of his acts plays ({@link PixelguyRenderer}), his rope, his parachute or the sparks of his spell behind him
- * ({@link RopeRenderer}, {@link ParachuteRenderer}, {@link SpellRenderer}). The sky shows the weather as
+ * ({@link RopeRenderer}, {@link ParachuteRenderer}, {@link SpellRenderer}), or his sports car ({@link SportsCarRenderer}). The sky shows the weather as
  * its {@link WeatherLook} says: clouds, always a far bank of them low on the horizon, fog, rain, snow, hail, wind or a
  * storm, which grey the day and dim the night; the sun's light lies over the clouds that drift before it (see {@link
  * Sun#drawThroughClouds}). Where each sits comes from its {@link ShowLayout}, kept until the
@@ -30,6 +30,7 @@ public final class ShowScene {
     private final RopeRenderer rope = new RopeRenderer();
     private final ParachuteRenderer parachute = new ParachuteRenderer();
     private final SpellRenderer spell = new SpellRenderer();
+    private final SportsCarRenderer sportsCar = new SportsCarRenderer();
     private final SteppedSky colors = new SteppedSky();
     private ShowLayout layout;
 
@@ -65,6 +66,7 @@ public final class ShowScene {
         if (frame.parachute().showing()) parachute.draw(painter, frame.parachute(), fit, PropLight.of(style, light));
         if (frame.spell().showing()) spell.draw(painter, frame.spell(), fit);
         if (frame.pixelguy().showing()) pixelguy.draw(painter, frame.pixelguy(), frame.pose(), fit, PropLight.of(style, light));
+        if (frame.sportsCar().showing()) sportsCar.draw(painter, frame.sportsCar(), fit, PropLight.of(style, light));
         weather.drawAround(painter, screen, frame, colors, Layer.IN_FRONT);
     }
 }

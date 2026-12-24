@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 public final class PixelguyClimbTest {
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR);
     private static final PropLight LIGHT = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
-    private static final FigureFit FIT = ShowLayout.of(1280, 800).houseAt(0);
+    static final FigureFit FIT = ShowLayout.of(1280, 800).houseAt(0);
     private static final float CELL = 1 / Pixelguy.CELLS_PER_HOUSE;
     private static final List<ShowFrame> FRAMES = new ActStage(Act.PIXELGUY_CLIMB, new Random(5), 20).actFrames();
     /** Him seated on the tip, facing us. */
@@ -151,22 +151,30 @@ public final class PixelguyClimbTest {
         }
     }
 
-    static boolean coversAnEye(ShowFrame frame) {
-        Pose pose = frame.pose();
-        float x = CasitaGeometry.LOOK_X * pose.lookX(), y = CasitaGeometry.EYE_Y + CasitaGeometry.LOOK_Y * pose.lookY();
-        float reach = CasitaGeometry.EYE_RADIUS * pose.eyeSize();
-        return covers(frame, x - CasitaGeometry.EYE_X, y, reach) || covers(frame, x + CasitaGeometry.EYE_X, y, reach);
+    static boolean coversAnEye(ShowFrame frame) { return coversAnEye(frame.pose(), drawnIn(frame)); }
+
+    static boolean coversTheMouth(ShowFrame frame) { return coversTheMouth(frame.pose(), drawnIn(frame)); }
+
+    /** What is drawn of him in {@code frame} beside the house on {@link #FIT}, if anything. */
+    private static PixelguyTest.Cells drawnIn(ShowFrame frame) {
+        return frame.pixelguy().showing() ? draw(frame.pixelguy(), frame.pose(), FIT) : new PixelguyTest.Cells();
     }
 
-    static boolean coversTheMouth(ShowFrame frame) { return covers(frame, 0, CasitaGeometry.MOUTH_Y, 0.16f); }
+    /** Whether {@code cells}, drawn beside the house on {@link #FIT}, cover part of an eye in {@code pose}. */
+    static boolean coversAnEye(Pose pose, PixelguyTest.Cells cells) {
+        float x = CasitaGeometry.LOOK_X * pose.lookX(), y = CasitaGeometry.EYE_Y + CasitaGeometry.LOOK_Y * pose.lookY();
+        float reach = CasitaGeometry.EYE_RADIUS * pose.eyeSize();
+        return covers(pose, cells, x - CasitaGeometry.EYE_X, y, reach) || covers(pose, cells, x + CasitaGeometry.EYE_X, y, reach);
+    }
 
-    /** Whether he is drawn over the disc of {@code reach} around {@code x}, {@code y} on the house's front, in house widths. */
-    private static boolean covers(ShowFrame frame, float x, float y, float reach) {
-        if (!frame.pixelguy().showing()) return false;
-        BodyFrame house = new BodyFrame(frame.pose(), FIT.centerX(), FIT.centerY(), FIT.houseWidth());
+    static boolean coversTheMouth(Pose pose, PixelguyTest.Cells cells) { return covers(pose, cells, 0, CasitaGeometry.MOUTH_Y, 0.16f); }
+
+    /** Whether {@code cells} lie over the disc of {@code reach} around {@code x}, {@code y} on the house's front, in house widths. */
+    private static boolean covers(Pose pose, PixelguyTest.Cells cells, float x, float y, float reach) {
+        BodyFrame house = new BodyFrame(pose, FIT.centerX(), FIT.centerY(), FIT.houseWidth());
         float atX = FIT.centerX() + house.sceneX(x, CasitaGeometry.FLOOR_Y - y) * FIT.houseWidth();
         float atY = FIT.centerY() + house.sceneY(x, CasitaGeometry.FLOOR_Y - y) * FIT.houseWidth();
-        for (float[] rect : draw(frame.pixelguy(), frame.pose(), FIT).rects) {
+        for (float[] rect : cells.rects) {
             double away = Math.hypot(Math.max(0, Math.max(rect[0] - atX, atX - rect[2])), Math.max(0, Math.max(rect[1] - atY, atY - rect[3])));
             if (away <= reach * FIT.houseWidth()) return true;
         }
