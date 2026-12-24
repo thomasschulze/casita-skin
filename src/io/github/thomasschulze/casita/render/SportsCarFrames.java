@@ -22,6 +22,8 @@ final class SportsCarFrames {
     static final int TURNING = 5, TO_US = 6;
     /** The first frames of the wheel, rolling through a fifth of a turn and spinning, and how many there are of each. */
     static final int ROLLING = 7, ROLLS = 4, SPINNING = 11, SPINS = 2;
+    /** How many colors, the first ones, are the car's alone; the others are Pixelguy's too. */
+    static final int OWN_COLORS = 10;
     /** The colors, opaque ARGB, from index 1; index 0 is no color. */
     static final int[] PALETTE = {0, 0xFF4A2C0C, 0xFF9C6210, 0xFFD69214, 0xFFF6BE1E, 0xFFFFDC48, 0xFFFFF4A8, 0xFFF07C22, 0xFFC82A32, 0xFF2B3A55, 0xFF6F8FB4, 0xFFBC745A, 0xFFCF8B66, 0xFFECAF87, 0xFFF8CFAB, 0xFF14131B, 0xFF201F2B, 0xFF303040, 0xFF4B4E66, 0xFFF4F1EA, 0xFF1B1726, 0xFF666E86, 0xFF9CA6BC, 0xFFC6CDDB, 0xFFE8ECF2};
     /** Each frame's rectangles in the order they are painted, as {@link PixelLayers} reads them. */

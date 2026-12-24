@@ -101,6 +101,12 @@ class SportsCarTests(unittest.TestCase):
             eyes = sum(r.count('P') for r in self.frames[name])
             self.assertGreaterEqual(eyes, 4, name)
 
+    def test_the_cars_own_colors_come_first_and_he_has_none_of_them(self):
+        chars = layers.used(self.frames.values(), sports_car.PAL)
+        self.assertEqual(set(chars[:len(sports_car.OWN)]), set(sports_car.OWN))
+        heads = {c for head, *_ in author.HEADS.values() for row in head for c in row}
+        self.assertEqual(heads & set(sports_car.OWN), set())
+
     def test_the_palette_has_at_most_24_colors(self):
         self.assertLessEqual(len({c for rows in self.frames.values() for r in rows for c in r} - {'.'}), 24)
 

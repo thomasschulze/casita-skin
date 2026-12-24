@@ -89,12 +89,13 @@ color also takes that much less of the light's hue, so the default blue stays bl
 teal (`#15A3D2` at sunset instead of `#1A989A`).
 
 While the sheen shows, what is drawn around Casita takes a slight gold of the same color, seen only on a second look:
-the thought bubbles, and in the screensaver the hearts, the skateboard, the legs, the bulb's cap, the steam and the
-disguise, on their side toward the light, gone three quarters of the way across. The sound waves and the "z", and in the
+the thought bubbles, and in the screensaver the hearts, the skateboard, the legs, the bulb's cap, the steam, the
+disguise, the sports car and its smoke, on their side toward the light, gone three quarters of the way across. The car
+and its smoke also turn about 7 % lighter toward the sun and as much dimmer away from it. The sound waves and the "z", and in the
 screensaver the music notes, the tear, the drop of sweat and the sparkles, are too small for sides and take about two
 thirds of it all over. At its fullest it mixes a color 17 % toward the gold, a blue about a quarter toward a rosier one;
 the darker a thing, the less it takes, so black trousers stay black. The face, the bulb's glass, the landscape in the
-disguise's lenses and pixel Casita take none, nor do Pixelguy, his rope, his parachute and his sports car.
+disguise's lenses and pixel Casita take none, nor do Pixelguy, at the wheel too, his rope and his parachute.
 
 The color of the clear sky's top gradually replaces the cool blue in
 the shade from 6° down. Clouds and lightning do not count here; the weather only tells day from night where the sun
