@@ -133,13 +133,19 @@ public final class PixelguyTest {
     /** The first and last column and row of the white of a frame's eyes, in the canvas. */
     private static int[] eyes(int frame) { return extent(frame, color -> color == EYE_WHITE); }
 
-    /** Each frame's runs fill its box exactly, with a cell on each of the box's edges, and only palette colors. */
+    /** Each frame without its head fills its box exactly, with a cell on each of the box's edges; with it, it has only palette colors. */
     static void everyFrameFillsItsBox() {
         assert frames() == PixelguyFrames.BOXES.length && frames() == PixelguyFrames.RUNS.length;
         Set<Integer> palette = new HashSet<>();
         for (int color : PixelguyFrames.PALETTE) palette.add(color);
+        byte[][] bodies = PixelFrames.read(PixelguyFrames.NAMES, PixelguyFrames.BOXES, PixelguyFrames.RUN_BASE, PixelguyFrames.RUNS);
         for (int frame = 0; frame < frames(); frame++) {
-            int[] box = PixelguyFrames.BOXES[frame], extent = extent(frame);
+            int[] box = PixelguyFrames.BOXES[frame], extent = {Integer.MAX_VALUE, -1, Integer.MAX_VALUE, -1};
+            for (int i = 0; i < box[2] * box[3]; i++) {
+                if (bodies[frame][i] == 0) continue;
+                int column = box[0] + i % box[2], row = box[1] + i / box[2];
+                extent = new int[] {Math.min(extent[0], column), Math.max(extent[1], column), Math.min(extent[2], row), Math.max(extent[3], row)};
+            }
             String name = PixelguyFrames.NAMES[frame];
             assert extent[0] == box[0] && extent[1] == box[0] + box[2] - 1 && extent[2] == box[1] && extent[3] == box[1] + box[3] - 1
                     : name + " fills its box: " + Arrays.toString(extent) + " in " + Arrays.toString(box);
@@ -149,7 +155,7 @@ public final class PixelguyTest {
                 }
             }
         }
-        assert PixelguySprite.colorAt(0, -1, 0) == 0 && PixelguySprite.colorAt(0, 0, PixelguyFrames.CANVAS_HEIGHT) == 0 : "nothing off the canvas";
+        assert PixelguySprite.colorAt(0, -1, 0) == 0 && PixelguySprite.colorAt(0, 0, PixelguyFigure.HEIGHT) == 0 : "nothing off the canvas";
     }
 
     /**

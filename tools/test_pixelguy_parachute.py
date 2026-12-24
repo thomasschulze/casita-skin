@@ -30,7 +30,7 @@ class ParachuteTests(unittest.TestCase):
         for name in (n for n in self.frames if n.startswith('open')):
             self.assertIn(self.frames[name][row][column], 'O', name)
         for i in range(5):
-            guy = author.render(author.NAMES.index(f'parachute{i}'))
+            guy = author.wear(author.draw(author.NAMES.index(f'parachute{i}')))
             around = {guy[row - parachute.FLOOR_ROW + author.FLOOR_ROW + dy][column - parachute.HIP_COLUMN + author.HIP_COLUMN + dx]
                       for dx in (-1, 0, 1) for dy in (0, 1, 2)}
             self.assertTrue(around & set('Kks'), f'a hand in parachute{i}: {around}')

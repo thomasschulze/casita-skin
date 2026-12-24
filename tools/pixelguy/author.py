@@ -3,8 +3,9 @@
 hand-pixeled heads, hood and hands stamped over them. A head is put together from a skull, a face and hair, so each frame
 can wear any of FACES and HAIR.
 
-Writes src/.../render/PixelguyFrames.java, which the screensaver draws from. Run it again after changing a pose or a
-stamp; tools/test_pixelguy_author.py fails while the Java source is out of date.
+Writes src/.../render/PixelguyFrames.java, his frames without their heads, and PixelguyHeads.java, the stamps of the heads,
+which the screensaver puts together, and tests/.../render/PixelguyLooks.java, which holds it to what this tool puts
+together. Run it again after changing a pose or a stamp; tools/test_pixelguy_author.py fails while one is out of date.
 
     python3 tools/pixelguy/author.py
 """
@@ -12,16 +13,20 @@ import concurrent.futures
 import functools
 import math
 import re
+import zlib
 from pathlib import Path
 from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 JAVA = ROOT / 'src/io/github/thomasschulze/casita/render/PixelguyFrames.java'
-MOVE_ENUM = ROOT / 'src/io/github/thomasschulze/casita/animation/Pixelguy.java'
+HEADS_JAVA = JAVA.with_name('PixelguyHeads.java')
+LOOKS_JAVA = ROOT / 'tests/io/github/thomasschulze/casita/render/PixelguyLooks.java'
+PIXELGUY = ROOT / 'src/io/github/thomasschulze/casita/animation/Pixelguy.java'
 
 SCALE = 1.5            # cells per unit of the measures below
 W, H = 120, 150        # canvas in cells; the floor is the last row
+HAIR_ROOM = 8          # rows below the canvas for the hair that hangs down as he stands on his hands
 FLOOR = 62             # sole bottom edge, in units
 OFFX, OFFY = (W / SCALE - 40) / 2, H / SCALE - 62   # where the 40x62 unit figure sits in the canvas
 
@@ -1109,26 +1114,59 @@ def draw(f):
 
 
 def wear(drawn, face='neutral', hair='still'):
-    """A frame draw() drew, with a head on: H rows of W chars, '.' for no cell."""
+    """A frame draw() drew, with a head on: H + HAIR_ROOM rows of W chars, '.' for no cell."""
     out = [list(r) for r in drawn.cells]
     place = drawn.head
     picture, column, row = turned_head(place.view, face, hair, place.spin, place.mirrored)
     stamp(out, picture, place.row - row, place.column - column, drawn.arm)
     for picture, row, column, keep in drawn.over:
         stamp(out, picture, row, column, keep)
+    return lowered(out, drawn.shift)
+
+
+def lowered(cells, shift):
+    """Rows of cells moved down by `shift`, in the room there is with the hair's."""
     blank = '.' * W
-    return [''.join(out[y - drawn.shift]) if 0 <= y - drawn.shift < H else blank for y in range(H)]
+    return [''.join(cells[y - shift]) if 0 <= y - shift < len(cells) else blank for y in range(H + HAIR_ROOM)]
+
+
+# The looks a frame is tested in: every face with still hair, then every shape of his hair with a neutral face.
+LOOKS = [(face, 'still') for face in FACES] + [('neutral', hair) for hair in HAIR]
+
+
+@functools.lru_cache(maxsize=None)
+def reach(view, spin, mirrored):
+    """The cells, from the neck, that a head covers in any of its looks."""
+    heads = [turned_head(view, *look, spin, mirrored) for look in LOOKS]
+    return {(x - column, y - row) for picture, column, row in heads for y, line in enumerate(picture) for x, c in enumerate(line) if c != '.'}
+
+
+def over(c):
+    """The char of a body's cell of color c that lies over the head."""
+    return chr(0xE000 + ord(c))
+
+
+def body(drawn):
+    """A frame draw() drew, without the head: rows of chars as wear() gives them, each cell that lies over the head, where
+    any look of it reaches, given by over()."""
+    out = [list(r) for r in drawn.cells]
+    in_front = set(drawn.arm)
+    for picture, row, column, keep in drawn.over:
+        stamp(out, picture, row, column, keep)
+        in_front |= {(column + x, row + y) for y, line in enumerate(picture) for x, c in enumerate(line)
+                     if c != '.' and (column + x, row + y) not in keep}
+    place = drawn.head
+    for x, y in in_front & {(place.column + dx, place.row + dy) for dx, dy in reach(place.view, place.spin, place.mirrored)}:
+        if out[y][x] == '.':
+            raise ValueError(f'nothing at {x}, {y} to lie over the head')
+        out[y][x] = over(out[y][x])
+    return lowered(out, drawn.shift)
 
 
 def draw_all():
     """Every frame without its head, in the order of NAMES, drawn in parallel."""
     with concurrent.futures.ProcessPoolExecutor() as pool:
         return list(pool.map(draw, range(len(POSES))))
-
-
-def render_all():
-    """Every frame as the Java source holds it, with a neutral face and still hair, in the order of NAMES."""
-    return [wear(drawn) for drawn in draw_all()]
 
 
 # A frame's cells, row by row through its box, go into the Java source as runs of one color: a char for the color's
@@ -1167,46 +1205,170 @@ def decode(runs, palette):
     return ''.join(out)
 
 
-def move_names():
-    """The constants of Pixelguy.Move, in their order."""
-    body = re.search(r'enum Move \{(.*?);', MOVE_ENUM.read_text(), re.S).group(1)
-    return re.findall(r'([A-Z_]+)\(', body)
+def constants(enum):
+    """The constants of an enum in Pixelguy, in their order."""
+    listed = re.search(r'enum ' + enum + r' \{(.*?)[;}]', PIXELGUY.read_text(encoding='utf-8'), re.S).group(1)
+    return re.findall(r'\b[A-Z_]+\b', listed)
+
+
+def check_constants(enum, names):
+    """Fails unless the names are those of an enum in Pixelguy, in its order."""
+    if [n.upper() for n in names] != constants(enum):
+        raise ValueError(f'the names must be the constants of Pixelguy.{enum} in order: {constants(enum)}')
 
 
 def java_string(s):
     return '"' + s.replace('\\', '\\\\') + '"'
 
 
-def java_tables(frames, names, pal):
-    """The Java constants PixelFrames reads: the run base, the palette, the frames' names, their boxes and their cells."""
-    used = {c for rows in frames for r in rows for c in r}
+def palette_of(pal, *pictures):
+    """The chars of pal that the pictures use, in its order."""
+    used = {c for rows in pictures for r in rows for c in r}
     palette = [c for c in pal if c in used]
     if used - set(palette) - {'.'}:
         raise ValueError(f'chars missing from the palette: {sorted(used - set(palette) - {"."})}')
-    boxes = [box(rows) for rows in frames]
-    runs = [encode(''.join(rows[y][left:left + w] for y in range(top, top + h)), palette)
-            for rows, (left, top, w, h) in zip(frames, boxes, strict=True)]
+    return palette
+
+
+def java_colors(palette, pal):
+    """The Java constants of the runs' first char and of the colors."""
     colors = ', '.join('0xFF%02X%02X%02X' % pal[c] for c in palette)
     return [
         '    /** The first char of a run. */',
         f"    static final char RUN_BASE = '{RUN_BASE}';",
         '    /** The colors, opaque ARGB, from index 1; index 0 is no cell. */',
         f'    static final int[] PALETTE = {{0, {colors}}};',
-        '    /** Each frame\'s name, for messages. */',
+    ]
+
+
+def java_cells(what, names, boxed, boxes, runs):
+    """The Java constants of pictures: their names, their boxes and their cells. `what` they are and where they are `boxed`
+    goes into the comments."""
+    return [
+        f"    /** Each {what}'s name, for messages. */",
         '    static final String[] NAMES = {' + ', '.join(java_string(n) for n in names) + '};',
-        "    /** Each frame's box in the canvas: left, top, width, height. */",
+        f"    /** Each {what}'s box {boxed}: left, top, width, height. */",
         '    static final int[][] BOXES = {' + ', '.join('{%d, %d, %d, %d}' % b for b in boxes) + '};',
-        "    /** Each frame's cells, as runs. */",
+        f"    /** Each {what}'s cells, as runs. */",
         '    static final String[] RUNS = {',
         *[f'        {java_string(r)},' for r in runs],
         '    };',
     ]
 
 
-def java_source(frames):
-    """The source of PixelguyFrames for the frames render_all() drew."""
-    if list(MOVES) != move_names():
-        raise ValueError(f'MOVES must name the constants of Pixelguy.Move in order: {move_names()}')
+def boxed_runs(picture, palette):
+    """A picture's box and the runs of the cells in it."""
+    left, top, w, h = box(picture)
+    return (left, top, w, h), encode(''.join(row[left:left + w] for row in picture[top:top + h]), palette)
+
+
+def java_tables(frames, names, pal):
+    """The Java constants PixelFrames reads: the run base, the palette, the frames' names, their boxes and their cells."""
+    palette = palette_of(pal, *frames)
+    boxes, runs = zip(*(boxed_runs(frame, palette) for frame in frames), strict=True)
+    return [*java_colors(palette, pal), *java_cells('frame', names, 'in the canvas', boxes, runs)]
+
+
+OVER_HEAD = 32         # what a body's cell adds to its color's index where it lies over the head
+
+
+def head_palette(frames):
+    """His colors, for the frames wear() gives, and for the stamps, which use no others."""
+    return palette_of(PAL, *frames, *(without_scalp(rows) for stamps, _, _ in HEADS.values() for rows, _, _ in stamps.values()))
+
+
+def without_scalp(rows):
+    """A skull without the cells that hair always covers."""
+    return [line.replace(SCALP, '.') for line in rows]
+
+
+def shears(spin):
+    """How rot_grid() turns by spin degrees: the quarter turns, and how far a row shifts for each row from the pivot, twice,
+    and in between a column for each column."""
+    quarters = round(spin / 90)
+    rest = math.radians(spin - quarters * 90)
+    return quarters % 4, 0.0 - math.tan(rest / 2), math.sin(rest)
+
+
+def java_heads(palette):
+    """The source of PixelguyHeads: the skulls, faces and hair of every view of the head."""
+    check_constants('Face', FACES)
+    check_constants('Hair', HAIR)
+    names, boxes, runs = [], [], []
+    for view, (stamps, neck_column, neck_row) in HEADS.items():
+        for name, (rows, row, column) in stamps.items():
+            (left, top, w, h), cells = boxed_runs(without_scalp(rows), palette)
+            names.append(f'{view} {name}')
+            boxes.append((left + column - neck_column, top + row - neck_row, w, h))
+            runs.append(cells)
+
+    def index(view, name):
+        return names.index(f'{view} {name}')
+
+    def hair(view):
+        stamps = HEADS[view][0]
+        return [index(view, f'hair {shape if f"hair {shape}" in stamps else HAIR_FACING[shape]}') for shape in HAIR]
+
+    def table(rows):
+        return '{' + ', '.join('{' + ', '.join(map(str, row)) + '}' for row in rows) + '};'
+    return '\n'.join([
+        '// SPDX-License-Identifier: Apache-2.0',
+        '// Generated by tools/pixelguy/author.py; do not edit. Change the stamps there and run it again.',
+        'package io.github.thomasschulze.casita.render;',
+        '',
+        '/**',
+        " * The stamps Pixelguy's head is put together from in each of its views, facing right or us: " + ', '.join(HEADS) + '.',
+        ' * The skull comes first, with the ear, the face over it, and over both the hair. The cells are runs as in',
+        ' * {@link PixelguyFrames}, in its colors, each box counted from the cell that sits on the neck.',
+        ' */',
+        'final class PixelguyHeads {',
+        *java_cells('stamp', names, 'from the neck', boxes, runs),
+        "    /** Each view's skull. */",
+        '    static final int[] SKULLS = {' + ', '.join(str(index(view, 'skull')) for view in HEADS) + '};',
+        "    /** Each view's faces, in the order of {@code Pixelguy.Face}. */",
+        '    static final int[][] FACES = ' + table([index(view, f'face {face}') for face in FACES] for view in HEADS),
+        "    /** Each view's shapes of the hair, in the order of {@code Pixelguy.Hair}; some views use one for two. */",
+        '    static final int[][] HAIR = ' + table(hair(view) for view in HEADS),
+        '',
+        '    private PixelguyHeads() { }',
+        '}',
+        '',
+    ])
+
+
+def java_looks(drawn, palette):
+    """The source of the tests' PixelguyLooks: a check sum over each frame in all its looks."""
+    index = str.maketrans({'.': 0, **{c: i + 1 for i, c in enumerate(palette)}})
+    sums = [zlib.crc32(''.join(row for look in LOOKS for row in wear(frame, *look)).translate(index).encode('latin-1')) for frame in drawn]
+    rows = [', '.join('0x%08X' % c for c in sums[i:i + 10]) for i in range(0, len(sums), 10)]
+    return '\n'.join([
+        '// SPDX-License-Identifier: Apache-2.0',
+        '// Generated by tools/pixelguy/author.py; do not edit.',
+        'package io.github.thomasschulze.casita.render;',
+        '',
+        "/** What tools/pixelguy/author.py puts together from Pixelguy's frames and heads, as check sums. */",
+        'final class PixelguyLooks {',
+        '    /**',
+        "     * The CRC-32 of each frame: the color index of each cell, row by row through the canvas and the hair's room below",
+        '     * it, with every face and still hair, then with a neutral face and every shape of the hair.',
+        '     */',
+        '    static final int[] SUMS = {',
+        *[f'        {row},' for row in rows],
+        '    };',
+        '',
+        '    private PixelguyLooks() { }',
+        '}',
+        '',
+    ])
+
+
+def java_frames(drawn, palette):
+    """The source of PixelguyFrames for the frames draw_all() drew: his bodies, and where each one's head goes."""
+    check_constants('Move', MOVES)
+    boxes, runs = zip(*(boxed_runs(body(frame), [*palette, *[None] * (OVER_HEAD - len(palette)), *map(over, palette)]) for frame in drawn), strict=True)
+    turns = sorted({shears(frame.head.spin)[1:] for frame in drawn})
+    heads = [(list(HEADS).index(frame.head.view), frame.head.column, frame.head.row + frame.shift, int(frame.head.mirrored),
+              shears(frame.head.spin)[0], turns.index(shears(frame.head.spin)[1:])) for frame in drawn]
     lines = [
         '// SPDX-License-Identifier: Apache-2.0',
         '// Generated by tools/pixelguy/author.py; do not edit. Change the poses or stamps there and run it again.',
@@ -1216,9 +1378,10 @@ def java_source(frames):
         '',
         '/**',
         f" * Pixelguy's frames, facing right, each cut from a canvas {W} by {H} cells whose column {HIP_COLUMN} is his hip and",
-        f' * whose row {FLOOR_ROW} his soles fill when he stands. A frame keeps the smallest box around its cells, and those cells',
-        ' * row by row as runs of one color: a char for the index in {@link #PALETTE}, 0 for no cell, then a char for the',
-        f" * length, both counted from '{RUN_BASE}'.",
+        f' * whose row {FLOOR_ROW} his soles fill when he stands, and each without its head, which {{@link PixelguyHeads}} has. A',
+        ' * frame keeps the smallest box around its cells, and those cells row by row as runs of one color: a char for the',
+        ' * index in {@link #PALETTE}, 0 for no cell, then a char for the length less one, both counted from',
+        f" * '{RUN_BASE}'.",
         ' */',
         'final class PixelguyFrames {',
         '    /** The canvas the frames are cut from, in cells. */',
@@ -1228,7 +1391,19 @@ def java_source(frames):
         f'    static final int HIP_COLUMN = {HIP_COLUMN};',
         "    /** The canvas row his soles fill when he stands, its bottom on the floor; a toe tipped down reaches below it. */",
         f'    static final int FLOOR_ROW = {FLOOR_ROW};',
-        *java_tables(frames, NAMES, PAL),
+        '    /** How many rows below the canvas his hair may hang down as he stands on his hands. */',
+        f'    static final int HAIR_ROOM = {HAIR_ROOM};',
+        "    /** What a cell's index is higher by where it lies over the head: an arm, the hood, a hand. */",
+        f'    static final int OVER_HEAD = {OVER_HEAD};',
+        *java_colors(palette, PAL),
+        *java_cells('frame', NAMES, 'in the canvas', boxes, runs),
+        '    /**',
+        "     * Each frame's head: its view in {@link PixelguyHeads}, the column and row of the neck in the canvas, 1 if it is",
+        '     * mirrored, then how it turns about the neck: the quarter turns clockwise and the rest in {@link #SHEARS}.',
+        '     */',
+        '    static final int[][] HEADS = {' + ', '.join('{%d, %d, %d, %d, %d, %d}' % h for h in heads) + '};',
+        '    /** How far a row shifts for each row below the neck, then a column down for each column right of it, then a row again. */',
+        '    static final double[][] SHEARS = {' + ', '.join('{%r, %r}' % turn for turn in turns) + '};',
         '    /** The frames of each move, in the order of {@link Pixelguy.Move}. */',
         '    private static final int[][] MOVES = {',
         *[f'        {{{", ".join(str(NAMES.index(n)) for n in names)}}}, // {move}' for move, names in MOVES.items()],
@@ -1244,9 +1419,16 @@ def java_source(frames):
     return '\n'.join(lines)
 
 
+def java_sources(drawn):
+    """Every Java file this tool writes, with its source, for the frames draw_all() drew."""
+    palette = head_palette([wear(frame) for frame in drawn])
+    return {JAVA: java_frames(drawn, palette), HEADS_JAVA: java_heads(palette), LOOKS_JAVA: java_looks(drawn, palette)}
+
+
 def main():
-    JAVA.write_text(java_source(render_all()), encoding='utf-8', newline='\n')
-    print(f'{len(POSES)} frames written to {JAVA.relative_to(ROOT)}')
+    for path, source in java_sources(draw_all()).items():
+        path.write_text(source, encoding='utf-8', newline='\n')
+        print(f'{path.relative_to(ROOT)} written, {len(source)} chars')
 
 
 if __name__ == '__main__':

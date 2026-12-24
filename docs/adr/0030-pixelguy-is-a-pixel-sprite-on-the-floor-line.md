@@ -21,10 +21,19 @@ scene:
   and from behind, the waving hand, the hand with its fingers spread and the hand over his mouth. The spread hand is
   pixeled level and halfway up and only mirrored or turned by quarters, so its cells stay as they were drawn. That makes
   169 frames for 37 moves.
+- **The head is a layer, put on before the light.** Each frame is drawn without its head and says which head it wears,
+  where its neck is, and how the head turns or is mirrored. A head is three stamps, one over the other: the skull with
+  the ear, a face, and hair with the fringe over the brow. Each view has nine faces; from the side and looking up his
+  hair has eight shapes, facing us and halfway five, two of them for two shapes each. `Pixelguy.looking` picks both. An
+  arm, the hood or a hand that lies over the head is marked in the frame, so the head goes behind it. `PixelguyFigure`
+  puts body and head together as color indices, and only then does the light tint them, so the figure has one outline
+  and one light. It has eight rows of room below the canvas for hair that hangs down as he stands on his hands. No act
+  gives him a face or moving hair yet: he looks neutral, his hair still.
 - **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 24
-  colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs. A string a frame stays
-  under Java's 64 KB per constant and per method. `tools/test_pixelguy_author.py` draws the frames again and fails
-  while the Java source differs.
+  colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs, and `PixelguyHeads.java`
+  with the stamps of the heads. A string a frame stays under Java's 64 KB per constant and per method. The factors of
+  the shears that turn a head are in the source too, so the device turns each cell exactly where the tool does.
+  `tools/test_pixelguy_author.py` draws everything again and fails while a Java source differs.
 - **Shading drawn in.** The tones are in the frames. The scene's light only tints each of the 24 colors once a frame
   (`PropLight.lit`), so by moonlight Pixelguy darkens with the house.
 - **Seated he faces us.** On the roof's tip he sits with his face to us, his knees apart and his hands on them, his legs
@@ -112,22 +121,26 @@ scene:
   his somersault, cut into its parts. `Choreography.ropeAt` gives the rope, `Rope.NONE` in every act but one,
   `Choreography.parachuteAt` the parachute, `Parachute.NONE` in every act but one, and `Choreography.spellAt` the spell,
   `Spell.NONE` in every act but one.
-- `PixelguyFrames` holds the generated frames; `PixelguySprite` picks a move's frame and `PixelguyRenderer` places it on
-  the floor line or the roof; `ParachuteRenderer` does both for the parachute. `PixelFrames` reads the frames of either
-  once and paints them. `PixelRuns` fills the cells in runs, as it does the disguise's.
+- `PixelguyFrames` holds the generated bodies and `PixelguyHeads` the heads; `PixelguyFigure` puts them together, again
+  only when the frame, the face or the hair changes, `PixelguySprite` picks a move's frame and tints the figure, and
+  `PixelguyRenderer` places it on the floor line or the roof. `ParachuteRenderer` does all that for the parachute, whose
+  frames `PixelFrames` holds. `PixelRuns` fills the cells in runs, as it does the disguise's.
 - Pixelguy is the one pixel sprite whose cells are authored ahead. Pixel Casita and the disguise ride the house's bend
   and its live face, so their cells are sampled from their shapes each frame (ADR 0027, ADR 0028); Pixelguy is
   carried by the house but never bends with it, so nothing in him needs sampling at run time.
 - The scene's light tints him but does not turn his shading: facing right he is lit from the top right, facing left
   from the top left, so at times his highlights face away from the sun or the moon that lights the house.
-- A pose or a stamp changes in `tools/pixelguy/`, and the tool is run again; nobody edits `PixelguyFrames.java`
-  or `ParachuteFrames.java`.
+- A pose or a stamp changes in `tools/pixelguy/`, and the tool is run again; nobody edits `PixelguyFrames.java`,
+  `PixelguyHeads.java` or `ParachuteFrames.java`.
 - `PixelguyTest` holds the boxes, the floor row, the palette's size, the few lone cells, the floor line, the size, the
   whole cells, the mirror image, the lift, the frames by move, the wave's hand at the eye with sky between, the face
   kept clear while he stands beside the house, the seated frames' two eyes, even sides and turned head, the ends of
   his way off every usual screen, the night and the scene's order. Running through, he is over the mouth for less than
   0.45 seconds and never over an eye, though the eyes are 15 % bigger just then: starting, the house stretches 6 %,
   which lifts them two cells clear of his head.
+- `PixelguyHeadTest` holds every frame in each face and each shape of the hair to the check sums the tool writes into
+  `PixelguyLooks`, the 169 frames with a neutral face and still hair to their cells before the head was a layer, none cut
+  off, the mirror image, and at most 850 rectangles, but for 876 as he pops the skateboard with his hair on end.
 - `PixelguyClimbTest` holds the roof's line to the drawn outline, his place on it as the house bends, squashes and dips,
   the whole cells there, his seat on the tip, the face kept clear all through the act and the room above the roof on
   every usual screen.
@@ -148,6 +161,11 @@ scene:
 
 ## Considered options
 
+- **The heads drawn into every frame.** Not taken: nine faces and eight shapes of hair would need 72 pictures of each
+  frame.
+- **The head painted as a sprite of its own, over the body.** Not taken: the light would be laid on twice, a seam would
+  show at the neck, and an arm before the face would need a third layer.
+- **The turned heads generated too.** Not taken: it would add some 60 KB for what a few shears do.
 - **On the skateboard in profile, mirrored after half a turn.** Not taken: with his feet along the board he would look
   like a walker on a plank, and mirrored he would face away from where he rolls.
 - **The skateboard as Casita's, a prop with a soft outline, or as a scene element of its own as the rope is.** Not

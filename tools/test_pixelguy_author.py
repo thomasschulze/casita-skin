@@ -14,11 +14,10 @@ class AuthorTests(unittest.TestCase):
         cls.drawn = author.draw_all()
         cls.frames = [author.wear(drawn) for drawn in cls.drawn]
 
-    def test_the_java_source_holds_the_frames_the_tool_draws(self):
-        self.assertTrue(author.JAVA.exists(), 'run python3 tools/pixelguy/author.py')
-        written = author.JAVA.read_text(encoding='utf-8')
-        self.assertEqual(written, author.java_source(self.frames),
-                         'PixelguyFrames.java is out of date: run python3 tools/pixelguy/author.py')
+    def test_the_java_sources_hold_what_the_tool_draws(self):
+        for path, source in author.java_sources(self.drawn).items():
+            self.assertTrue(path.exists(), 'run python3 tools/pixelguy/author.py')
+            self.assertEqual(path.read_text(encoding='utf-8'), source, f'{path.name} is out of date: run python3 tools/pixelguy/author.py')
 
     def test_runs_read_back_as_the_cells(self):
         palette = ['a', 'b']
@@ -28,7 +27,7 @@ class AuthorTests(unittest.TestCase):
         self.assertTrue(all(author.RUN_BASE <= c <= '~' for c in runs), runs)
 
     def test_every_move_names_frames_that_exist(self):
-        self.assertEqual(list(author.MOVES), author.move_names())
+        self.assertEqual(list(author.MOVES), author.constants('Move'))
         for move, names in author.MOVES.items():
             self.assertTrue(names, move)
             self.assertTrue(set(names) <= set(author.NAMES), move)

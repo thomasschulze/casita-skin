@@ -3,8 +3,8 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * Pixelguy, the boy who runs, tumbles, waves and skates in front of the house, climbs its roof, comes down on it on a rope and casts a spell on it: where he stands, how high he
- * is, which way he faces, the move he makes, how far into it he is and how firmly he holds on to the house. He is drawn
- * with the scene, not with the house, as he runs out of the figure's room. Immutable.
+ * is, which way he faces, the move he makes, how far into it he is, how firmly he holds on to the house, and the look of
+ * his face and hair. He is drawn with the scene, not with the house, as he runs out of the figure's room. Immutable.
  */
 public final class Pixelguy {
     /** What Pixelguy does: a gait or the wave, which repeat, or a move that runs once. */
@@ -31,11 +31,17 @@ public final class Pixelguy {
         public boolean loops() { return loops; }
     }
 
+    /** The expression on his face. */
+    public enum Face { NEUTRAL, SMILE, JOY, MISCHIEF, FOCUS, EFFORT, FRIGHT, WINK, BLINK }
+
+    /** The shape his hair takes as he moves, in his head's own frame: {@code BACK} is away from where he looks. */
+    public enum Hair { STILL, BACK, STREAM, STREAM_UP, FORWARD, LIFTED, FLYING, PRESSED }
+
     /** How many cells of his sprite fit across the house, which sets his size and how high a cell lifts him. */
     public static final float CELLS_PER_HOUSE = 256;
 
     /** No Pixelguy at all. */
-    public static final Pixelguy NONE = new Pixelguy(false, 0, 0, false, Move.STAND, 0, 0);
+    public static final Pixelguy NONE = new Pixelguy(false, 0, 0, false, Move.STAND, 0, 0, Face.NEUTRAL, Hair.STILL);
 
     private final boolean showing;
     private final float x;
@@ -44,8 +50,10 @@ public final class Pixelguy {
     private final Move move;
     private final float progress;
     private final float grip;
+    private final Face face;
+    private final Hair hair;
 
-    private Pixelguy(boolean showing, float x, float lift, boolean facingLeft, Move move, float progress, float grip) {
+    private Pixelguy(boolean showing, float x, float lift, boolean facingLeft, Move move, float progress, float grip, Face face, Hair hair) {
         this.showing = showing;
         this.x = x;
         this.lift = lift;
@@ -53,13 +61,15 @@ public final class Pixelguy {
         this.move = move;
         this.progress = progress;
         this.grip = grip;
+        this.face = face;
+        this.hair = hair;
     }
 
     /**
      * Pixelguy {@code x} house widths from the house's resting middle, positive right, which drifts slowly with the
      * house's sway, so he keeps his place beside it, {@code lift} house widths above
      * the floor, facing left or right, {@code progress} into his {@code move}: cycles if it {@link Move#loops loops},
-     * else 0 to 1.
+     * else 0 to 1. His face is neutral and his hair still.
      */
     public static Pixelguy of(float x, float lift, boolean facingLeft, Move move, float progress) {
         if (!Float.isFinite(x) || !Float.isFinite(lift)) throw new IllegalArgumentException("Pixelguy stands somewhere: " + x + ", " + lift);
@@ -68,7 +78,7 @@ public final class Pixelguy {
         if (!(progress >= 0) || !Float.isFinite(progress) || !move.loops() && progress > 1) {
             throw new IllegalArgumentException(move + " runs from 0" + (move.loops() ? "" : " to 1") + ": " + progress);
         }
-        return new Pixelguy(true, x, lift, facingLeft, move, progress, 0);
+        return new Pixelguy(true, x, lift, facingLeft, move, progress, 0, Face.NEUTRAL, Hair.STILL);
     }
 
     /**
@@ -77,7 +87,13 @@ public final class Pixelguy {
      */
     public Pixelguy holding(float grip) {
         if (!(grip >= 0 && grip <= 1)) throw new IllegalArgumentException("a grip is 0 to 1: " + grip);
-        return new Pixelguy(showing, x, lift, facingLeft, move, progress, grip);
+        return new Pixelguy(showing, x, lift, facingLeft, move, progress, grip, face, hair);
+    }
+
+    /** Him with this expression, his hair in this shape. */
+    public Pixelguy looking(Face face, Hair hair) {
+        if (face == null || hair == null) throw new IllegalArgumentException("Pixelguy always has a face and hair: " + face + ", " + hair);
+        return new Pixelguy(showing, x, lift, facingLeft, move, progress, grip, face, hair);
     }
 
     /** Whether there is a Pixelguy to draw. */
@@ -94,13 +110,17 @@ public final class Pixelguy {
     public float progress() { return progress; }
     /** How firmly he holds on to the house, 0 to 1 (see {@link #holding}). */
     public float grip() { return grip; }
+    /** The expression on his face. */
+    public Face face() { return face; }
+    /** The shape of his hair. */
+    public Hair hair() { return hair; }
 
     @Override public boolean equals(Object other) {
         if (!(other instanceof Pixelguy)) return false;
         Pixelguy that = (Pixelguy) other;
         return showing == that.showing && Float.compare(x, that.x) == 0 && Float.compare(lift, that.lift) == 0
                 && facingLeft == that.facingLeft && move == that.move && Float.compare(progress, that.progress) == 0
-                && Float.compare(grip, that.grip) == 0;
+                && Float.compare(grip, that.grip) == 0 && face == that.face && hair == that.hair;
     }
 
     @Override public int hashCode() {
@@ -110,11 +130,14 @@ public final class Pixelguy {
         h = 31 * h + Boolean.hashCode(facingLeft);
         h = 31 * h + move.hashCode();
         h = 31 * h + Float.hashCode(progress);
-        return 31 * h + Float.hashCode(grip);
+        h = 31 * h + Float.hashCode(grip);
+        h = 31 * h + face.hashCode();
+        return 31 * h + hair.hashCode();
     }
 
     @Override public String toString() {
-        return showing ? "Pixelguy(" + x + ", " + lift + ", " + (facingLeft ? "left" : "right") + ", " + move + " " + progress + (grip > 0 ? ", holding " + grip : "") + ")"
+        return showing ? "Pixelguy(" + x + ", " + lift + ", " + (facingLeft ? "left" : "right") + ", " + move + " " + progress + (grip > 0 ? ", holding " + grip : "")
+                + (face != Face.NEUTRAL || hair != Hair.STILL ? ", " + face + ", hair " + hair : "") + ")"
                 : "Pixelguy.NONE";
     }
 }
