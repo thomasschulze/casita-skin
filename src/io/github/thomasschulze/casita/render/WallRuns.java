@@ -61,14 +61,16 @@ final class WallRuns {
         int n = rounds.seed(i);
         float p = rounds.share();
         side = (i + rounds.number()) % 2 == 0 ? -1 : 1;
-        boolean disguised = house.pose().disguise().showing();
+        // As the disguise grows, the runs beside the face fade before those beside the disguise come.
+        float worn = Easing.clamp01(house.pose().disguise().size());
+        boolean disguised = worn >= 0.5f;
         start = disguised ? BESIDE_DISGUISE : Easing.mix(STARTS_FROM, MOST, Easing.noise(n, Salt.WET_RUN, 2));
         beside = disguised ? BESIDE_DISGUISE : Easing.mix(BESIDE_FACE, MOST, 0.6f * Easing.noise(n, Salt.WET_RUN, 4));
         wiggle = 6.28f * Easing.noise(n, Salt.WET_RUN, 3);
         findTop();
         float creeps = Easing.clamp01(p * 1.06f + 0.036f * Easing.wave(1.06f * p, 0.25f));
         y = Easing.mix(top, ENDS_AT, creeps);
-        shown = Easing.smooth(p / 0.06f) * Easing.smooth((ENDS_AT - y) / 0.05f) * Easing.smooth((house.frontWidth(y) - NARROWEST) / (NARROW - NARROWEST));
+        shown = Easing.smooth(Math.abs(2 * worn - 1)) * Easing.smooth(p / 0.06f) * Easing.smooth((ENDS_AT - y) / 0.05f) * Easing.smooth((house.frontWidth(y) - NARROWEST) / (NARROW - NARROWEST));
         length = Math.min(0.12f + 0.08f * Easing.noise(n, Salt.WET_RUN, 5), y - top);
         return shown > 0.02f;
     }

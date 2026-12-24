@@ -20,6 +20,9 @@ everything. `AllTraces` holds one for each kind of weather that leaves any, and 
 - **Two clocks run the water** on the glass and on the house; that on a pixel sprite keeps to the show's. The glass's runs 1.4 times as fast in a storm and 1.5 times when pouring. The house's
   runs at 0.7 (sleet) to 1.6 times (pouring) its usual speed and up to 7 times as fast again while the house hops, shakes or
   turns, which so shakes the water off. Neither ever runs back.
+- **A drop that has let go is on its own.** It falls straight down where it let go, whatever the house or the sprite does
+  next. From an eave it does so by the clock, as the height of a resting eave is known. A sprite's next frame has other edges,
+  so `LooseDrops` remembers the place for the length of the fall, the one state in the drawing of the rain.
 - **The face stays free.** No drop clings to the glass or runs down it where Casita's face rests; the runs on the wall pass
   beside the eyes, and beside the disguise. No drop hangs or falls before Pixelguy's face.
 - **Water on the wall is pale and soft.** A run is a small bead with a shaded underside and a gleam, and over it a wet

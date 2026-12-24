@@ -77,13 +77,19 @@ final class GlassDrops {
         drop(x, y, r * grown, 1, CLINGING[Math.floorMod(n, CLINGING.length)], shown * Easing.smooth(age / 0.1f) * Easing.smooth(left / 2.5f), false);
     }
 
+    /** How many rounds the {@code i}th runner is ahead of the clock. */
+    static double ahead(int i) { return 0.618 * i + 0.1 * Easing.noise(i, Salt.GLASS_RUN, 1); }
+
+    /** The place across the glass where the {@code i}th runner comes down in its round of number {@code round}, never that of another that runs at the same time, nor its last one. */
+    static int lane(int i, int round) { return Math.floorMod(5 * i + 3 * round, LANES); }
+
     private void run(double seconds, int i, float shown) {
         float period = GlassRunner.roundSeconds(height / side);
-        rounds.at(seconds, period, 0.618 * i + 0.1 * Easing.noise(i, Salt.GLASS_RUN, 1));
+        rounds.at(seconds, period, ahead(i));
         int n = rounds.seed(i);
         float age = rounds.age();
-        // Its place, never the same as another's in the same round, lies beside the face, which stays free.
-        float free = FACE_LANE * house, lane = (Math.floorMod(4 * i + 3 * rounds.number(), LANES) + 0.15f + 0.7f * Easing.noise(n, Salt.GLASS_RUN, 2)) / LANES;
+        // Its place lies beside the face, which stays free.
+        float free = FACE_LANE * house, lane = (lane(i, rounds.number()) + 0.15f + 0.7f * Easing.noise(n, Salt.GLASS_RUN, 2)) / LANES;
         float x0 = 0.03f * width + lane * (0.94f * width - 2 * free), y0 = height * (0.03f + 0.32f * Easing.noise(n, Salt.GLASS_RUN, 4));
         if (x0 > faceX - free) x0 += 2 * free;
         float r = side * (0.0088f + 0.0042f * Easing.noise(n, Salt.GLASS_RUN, 5));

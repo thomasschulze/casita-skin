@@ -122,6 +122,13 @@ final class SpriteSurface {
     int topAt(int column) { return column < 0 || column >= columns ? -1 : topAt[column]; }
     /** The first bare row under that cell, where a drop can hang. */
     int underAt(int column) { return underAt[column]; }
+    /** Where a column's left edge and a row's top lie on the screen, and the column and the row nearest to a place there. */
+    float x(int column) { return left + column * cell; }
+    float y(int row) { return top + row * cell; }
+    int columnAt(float x) { return Math.round((x - left) / cell); }
+    int rowAt(float y) { return Math.round((y - top) / cell); }
+    /** How wide a cell is on the screen. */
+    float cell() { return cell; }
     /** The row of the floor. */
     int ground() { return Math.round((floor - top) / cell); }
 

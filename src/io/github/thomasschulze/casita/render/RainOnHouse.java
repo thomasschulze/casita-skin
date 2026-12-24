@@ -19,6 +19,8 @@ final class RainOnHouse {
     static final float FALLS = 2.4f;
     /** How fast what bursts up falls again and how fast a drop falls from the house, in house widths a second squared. */
     static final float GRAVITY = 2.6f, DROP_GRAVITY = 3.2f;
+    /** How long after it lets go a drop still goes up and down with the house, less and less, in seconds. */
+    private static final float RELEASED_S = 0.2f;
     /** How long a bead takes down the slope and how often a drop falls from an eave, in seconds on the house's clock. */
     private static final float BEAD_S = 3.1f, DRIP_S = 2.3f, NOSE_DRIP_S = 4.2f;
     /** Where the drops hang under the eaves. */
@@ -116,14 +118,14 @@ final class RainOnHouse {
             addDrop(eaveX, eaveY + 0.006f * grow, r * grow, r * (0.8f + 0.5f * grow) * grow);
             return;
         }
-        float fall = t - hang, y = eaveY + 0.006f + 0.5f * DROP_GRAVITY * fall * fall;
-        // Once loose it goes with the house less and less.
-        float x = Easing.mix(eaveX, side * (reach + 0.6f * r) + 0.5f * (eaveX - side * reach), Easing.clamp01((y - eaveY) / 0.25f)), ground = house.ground(x);
+        // Once loose it goes with the house less and less, and soon falls from where the eave of a house at rest is.
+        float fall = t - hang, from = Easing.mix(eaveY, DRIP_Y, Easing.smooth(fall / RELEASED_S)), y = from + 0.006f + 0.5f * DROP_GRAVITY * fall * fall;
+        float x = Easing.mix(eaveX, side * (reach + 0.6f * r) + 0.5f * (eaveX - side * reach), Easing.clamp01((y - from) / 0.25f)), ground = house.ground(x);
         if (y < ground - r) {
             addDrop(x, y, 0.88f * r, 1.35f * r);
             return;
         }
-        float age = fall - (float) Math.sqrt(2 * Math.max(0, ground - eaveY) / DROP_GRAVITY);
+        float age = fall - (float) Math.sqrt(2 * Math.max(0, ground - from) / DROP_GRAVITY);
         if (age >= 0 && age < SPLASH_S && house.cell() == 0) burst(n, age, x, ground, 1, 0, 0.85f * shown);
     }
 
@@ -153,7 +155,7 @@ final class RainOnHouse {
         float age = rounds.age() - FALL_S;
         if (age > SPLASH_S) return;
         int n = rounds.seed(i) + 50_021;
-        float spread = 2 * Easing.noise(n, Salt.WET_DRIP, 3), side = spread < 1 ? -1 : 1, x = house.pose().skateboard().offsetX() + side * (0.525f + 0.05f * (spread % 1));
+        float spread = 2 * Easing.noise(n, Salt.WET_DRIP, 3), side = spread < 1 ? -1 : 1, x = house.pose().skateboard().offsetX() + side * (0.525f + 0.03f * (spread % 1));
         burst(n, age, x, house.ground(x) - 0.023f, 1, 0, 0.8f);
     }
 }
