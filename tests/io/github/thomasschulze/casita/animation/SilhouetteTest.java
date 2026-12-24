@@ -35,6 +35,7 @@ public final class SilhouetteTest {
         KEY_MOMENTS.put(Act.ZAK_CASITA, ZakCasitaAct.POP_AT_MS + 120); // stretched tall as the disguise pops on
         KEY_MOMENTS.put(Act.PIXELGUY, PixelguyAct.GONE_AT_MS - 100); // bent after Pixelguy as he leaves
         KEY_MOMENTS.put(Act.PIXELGUY_CLIMB, PixelguyClimbAct.SITS_AT_MS + 90); // squashed as Pixelguy plops onto the roof
+        KEY_MOMENTS.put(Act.PIXELGUY_DROP_IN, PixelguyDropInAct.BUMP_AT_MS - 150); // its hips swung out for the bump
     }
 
     public static void main(String[] args) {

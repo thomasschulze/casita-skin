@@ -16,12 +16,21 @@ final class PixelguyRoute {
     /** How long he takes to jog a house width, and for each step of it. */
     private static final float JOG_MS_PER_HOUSE = 2300 / 1.54f;
     private static final long JOG_STEP_MS = 315;
+    /** How high the roof's tip is under him as he sits on it, and how high his sprite's floor then is, 29.4 cells lower. */
+    static final float TIP_LIFT = RoofLine.heightAt(0), SEAT_LIFT = TIP_LIFT - 29.4f * CELL;
+    /** How far from the middle he starts or ends going along the roof's slope, near the eave and near the tip. */
+    static final float SLOPE_FOOT = 0.46f, SLOPE_TOP = 0.06f;
 
     private final Leg[] legs;
     private final long[] starts;
 
-    PixelguyRoute(Leg... legs) {
+    /** A route that starts on the floor. */
+    PixelguyRoute(Leg... legs) { this(0, legs); }
+
+    /** A route that starts {@code fromLift} house widths above the floor. */
+    PixelguyRoute(float fromLift, Leg... legs) {
         this.legs = legs;
+        legs[0].fromLift = fromLift;
         starts = new long[legs.length + 1];
         for (int i = 0; i < legs.length; i++) {
             starts[i + 1] = starts[i] + legs[i].ms;
@@ -44,9 +53,20 @@ final class PixelguyRoute {
         return gait(Move.JOG, Math.round(Math.abs(toX - fromX) * JOG_MS_PER_HOUSE), fromX, toX, toX < fromX, JOG_STEP_MS);
     }
 
+    /** How high a somersault of {@code ms} bows, in house widths: all fall at one gravity, 62 cells high in 0.72 seconds. */
+    static float bowOf(long ms) { return 62 * CELL * (ms / 720f) * (ms / 720f); }
+
     /** A move at one place. */
     static Leg still(Move move, long ms, float x, boolean facingLeft) {
         return new Leg(move, ms, x, x, facingLeft, 0, 1);
+    }
+
+    /** Him seated on the tip facing us for {@code ms}, swinging one leg, then the other, 0.45 seconds each. */
+    static Leg sit(long ms) { return gait(Move.SIT, ms, 0, 0, false, 450).onHouse(SEAT_LIFT); }
+
+    /** Him seated on the tip with his head turned aside, halfway with a {@code turn} of 0 and into profile with 1. */
+    static Leg look(Move aside, long ms, float turn) {
+        return stunt(aside, ms, 0, 0, false, turn, turn).onHouse(SEAT_LIFT);
     }
 
     /** Part of a move that runs once, from {@code fromProgress} to {@code toProgress}. */
@@ -119,8 +139,13 @@ final class PixelguyRoute {
 
         /** Goes to {@code height} house widths above the floor, at its end holding on to the house; a leg without this ends on the floor. */
         Leg onHouse(float height) {
-            toLift = height;
             toGrip = 1;
+            return aloft(height);
+        }
+
+        /** Goes to {@code height} house widths above the floor without holding on to the house, on a rope or in the air. */
+        Leg aloft(float height) {
+            toLift = height;
             return this;
         }
 

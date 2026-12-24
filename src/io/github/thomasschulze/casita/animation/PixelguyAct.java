@@ -34,7 +34,7 @@ final class PixelguyAct implements Choreography {
         // the forward somersault: wind up deep, stretch off the floor, fly high and tucked, land deep
         stunt(Move.SOMERSAULT, 240, 0.06f, 0.075f, 0, 0.1f),
         stunt(Move.SOMERSAULT, 80, 0.075f, 0.08f, 0.1f, 0.2f),
-        stunt(Move.SOMERSAULT, 720, 0.08f, 0.34f, 0.2f, 1).flying(62 * PixelguyRoute.CELL),
+        stunt(Move.SOMERSAULT, 720, 0.08f, 0.34f, 0.2f, 1).flying(PixelguyRoute.bowOf(720)),
         still(Move.LAND, 220, 0.34f),
         still(Move.CROUCH, 160, 0.34f),
         still(Move.STAND, 440, 0.34f),

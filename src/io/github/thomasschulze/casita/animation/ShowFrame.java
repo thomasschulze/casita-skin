@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * One frame of the screensaver: the act playing, the house's pose, its sway, the sky by the sun's position with the
- * moon's phase, the motion of its sun or moon, its shooting star and Pixelguy in front of the house, and the weather with its lightning. Immutable; {@link ShowAnimator}
+ * moon's phase, the motion of its sun or moon, its shooting star Pixelguy in front of the house and his rope, and the weather with its lightning. Immutable; {@link ShowAnimator}
  * makes them, and {@link Builder} makes one for a chosen moment.
  */
 public final class ShowFrame {
@@ -17,6 +17,7 @@ public final class ShowFrame {
     private final float sway;
     private final float shootingStar;
     private final Pixelguy pixelguy;
+    private final Rope rope;
     private final SkyBodyMotion skyBodyMotion;
     private final float seconds;
     private final Weather weather;
@@ -31,6 +32,7 @@ public final class ShowFrame {
         sway = b.sway;
         shootingStar = b.shootingStar;
         pixelguy = b.pixelguy;
+        rope = b.rope;
         skyBodyMotion = b.skyBodyMotion;
         seconds = b.seconds;
         weather = b.weather;
@@ -51,6 +53,8 @@ public final class ShowFrame {
     public float shootingStarProgress() { return shootingStar; }
     /** Pixelguy in front of the house, or {@link Pixelguy#NONE}. */
     public Pixelguy pixelguy() { return pixelguy; }
+    /** The rope hanging over the house, or {@link Rope#NONE}. */
+    public Rope rope() { return rope; }
     /** How the sun by day, or the moon at night, moves in this frame. */
     public SkyBodyMotion skyBodyMotion() { return skyBodyMotion; }
     /** Seconds since the screensaver's animation started, for the sky's slow motion and the stars' twinkle. */
@@ -69,7 +73,7 @@ public final class ShowFrame {
     public int lightningStrike() { return lightningStrike; }
 
     /**
-     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, no Pixelguy, the sun or moon at rest, at 0 seconds
+     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, no Pixelguy, no rope, the sun or moon at rest, at 0 seconds
      * and with no weather at night ({@link SunPosition#TYPICAL_NIGHT}) under a {@link MoonPhase#WANING_CRESCENT waning crescent};
      * the pose is required. {@link #build()} refuses values out of range.
      */
@@ -79,6 +83,7 @@ public final class ShowFrame {
         private float sway;
         private float shootingStar = NO_SHOOTING_STAR;
         private Pixelguy pixelguy = Pixelguy.NONE;
+        private Rope rope = Rope.NONE;
         private SkyBodyMotion skyBodyMotion = SkyBodyMotion.REST;
         private float seconds;
         private Weather weather = Weather.UNKNOWN;
@@ -96,6 +101,8 @@ public final class ShowFrame {
         public Builder shootingStar(float progress) { this.shootingStar = progress; return this; }
         /** Pixelguy in front of the house, or {@link Pixelguy#NONE}. */
         public Builder pixelguy(Pixelguy pixelguy) { this.pixelguy = pixelguy; return this; }
+        /** The rope hanging over the house, or {@link Rope#NONE}. */
+        public Builder rope(Rope rope) { this.rope = rope; return this; }
         /** How the sun or the moon moves. */
         public Builder skyBodyMotion(SkyBodyMotion motion) { this.skyBodyMotion = motion; return this; }
         /** Seconds since the animation started, 0 or more. */
@@ -116,6 +123,7 @@ public final class ShowFrame {
             if (sun == null) throw new IllegalArgumentException("sun is required");
             if (moon == null) throw new IllegalArgumentException("moon is required");
             if (pixelguy == null) throw new IllegalArgumentException("pixelguy is required; use Pixelguy.NONE for none");
+            if (rope == null) throw new IllegalArgumentException("rope is required; use Rope.NONE for none");
             if (skyBodyMotion == null) throw new IllegalArgumentException("skyBodyMotion is required");
             if (!(sway >= -1 && sway <= 1)) throw new IllegalArgumentException("sway must be -1 to 1, was " + sway);
             if (shootingStar != NO_SHOOTING_STAR && !(shootingStar >= 0 && shootingStar <= 1)) {

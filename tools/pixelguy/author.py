@@ -282,6 +282,37 @@ pose('look_left1', **dict(SEATED, head='side', twist=-1, arms=(KNEE, PROP)))
 for i in range(6):
     pose(f'climb{i}', **climb(i))
 
+# --- dropping in: down a rope onto the roof, down the roof on his seat and off with a bump ---
+
+ROPE = (HIP_COLUMN + 10.5) / SCALE - OFFX - HIP_X   # the middle of the rope before him, from the hip; PixelguyDropInAct.ROPE_BEFORE_HIM follows from it
+
+
+def rope(i):
+    """Down a rope hand under hand, a step in three frames: a hand that holds goes up 10 units as he sinks, the other
+    reaches down past it, a little off the rope; the shins clasp the rope, the knees giving by turns."""
+    def hand(phase):
+        if phase < 0.5:
+            return ROPE, -14 - 20 * phase
+        u = 2 * phase - 1
+        return ROPE - 2 * math.sin(math.pi * u), -24 + 10 * u
+    phase = (i + 0.5) / 6
+    give = 1.5 * math.cos(2 * math.pi * phase)
+    p = dict(dy=0, legs='rel', near=(ROPE - 1.5, 15 + give, 12), far=(ROPE + 0.5, 15 - give, 12), lean=-14)
+    p['near_arm'] = reach(p, *hand(phase))
+    p['far_arm'] = reach(p, *hand((phase + 0.5) % 1), near=False)
+    return p
+
+
+for i in range(6):
+    pose(f'rope{i}', **rope(i))
+# on his seat down a roof that falls to the right at 45 degrees, the legs ahead, the arms thrown up and waving
+SLIDING = dict(dy=4.0, legs='rel', near=(12.0, 15.0, 0), far=(10.6, 15.6, 0), lean=-14)
+pose('slide0', **SLIDING, near_arm=(160, 172), far_arm=(205, 192))
+pose('slide1', **SLIDING, near_arm=(138, 152), far_arm=(222, 208))
+# bumped from behind: the hips fly ahead, the arms and legs trail, then the arms swing over as he begins to turn
+pose('tossed0', dy=0, legs='rel', near=(-6.0, 18.0, 25), far=(-10.5, 15.5, 30), near_arm=(-115, -95), far_arm=(-135, -120), lean=-10, head='up')
+pose('tossed1', dy=6.5, legs='rel', near=(-3.0, 16.0, 20), far=(-8.0, 14.0, 25), near_arm=(150, 165), far_arm=(-160, -150), spin=22)
+
 NAMES = [n for n, _ in POSES]
 
 
@@ -312,6 +343,9 @@ MOVES = {
     'SIT': ['sit', 'sit_left', 'sit', 'sit_right'],
     'LOOK_RIGHT': frames_named('look_right'),
     'LOOK_LEFT': frames_named('look_left'),
+    'ROPE': frames_named('rope'),
+    'SLIDE': frames_named('slide'),
+    'TOSSED': frames_named('tossed'),
 }
 
 

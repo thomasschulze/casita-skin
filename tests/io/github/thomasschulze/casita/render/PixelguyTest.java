@@ -23,14 +23,14 @@ public final class PixelguyTest {
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
     private static final FigureFit FIT = FigureFit.within(0, 0, 1280, 800, FigureFit.FULL_SCREEN_PADDING);
     private static final PropLight DAY = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
-    private static final PropLight NIGHT = PropLight.of(STYLE, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
+    static final PropLight NIGHT = PropLight.of(STYLE, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
     /** Where Pixelguy stands in his act while he looks up and waves, in house widths from the house's middle. */
     private static final float BESIDE = waveSpot();
     /** The usual screens, landscape and portrait, down to a phone's 21:9. */
     static final int[][] SCREENS = {{1280, 800}, {800, 480}, {1920, 1080}, {2400, 1080}, {2520, 1080}, {1024, 768}, {800, 800}, {480, 800}, {800, 1280},
         {1080, 1920}, {1080, 2520}, {600, 1024}};
     /** The four tones of his skin and the white of his eyes, as the author tool's palette has them. */
-    private static final Set<Integer> SKIN = new HashSet<>(Arrays.asList(0xFFBC745A, 0xFFCF8B66, 0xFFECAF87, 0xFFF8CFAB));
+    static final Set<Integer> SKIN = new HashSet<>(Arrays.asList(0xFFBC745A, 0xFFCF8B66, 0xFFECAF87, 0xFFF8CFAB));
     private static final int EYE_WHITE = 0xFFF4F1EA;
     /** The most cells of a frame that share their color with none of their four neighbours, as measured. */
     private static final int MOST_LONE_CELLS = 90;
@@ -158,8 +158,8 @@ public final class PixelguyTest {
         }
         Set<Integer> aloft = new HashSet<>();
         for (Move move : EnumSet.of(Move.RUN, Move.JOG, Move.LEAP, Move.HANG, Move.PULL_UP, Move.CLIMB, Move.SIT,
-                Move.LOOK_RIGHT, Move.LOOK_LEFT)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
-        assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging and climbing leave the floor: " + inFlight;
+                Move.LOOK_RIGHT, Move.LOOK_LEFT, Move.ROPE, Move.SLIDE, Move.TOSSED)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
+        assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging, climbing and dropping in leave the floor: " + inFlight;
         int[] stand = PixelguyFrames.of(Move.STAND);
         assert extent(stand[0])[3] == PixelguyFrames.FLOOR_ROW : "standing, the soles fill the floor row";
     }
@@ -363,9 +363,9 @@ public final class PixelguyTest {
         throw new AssertionError("he waves in his act");
     }
 
-    /** Each of his acts brings him from beyond the edge and takes him there again, on every usual screen, swayed either way. */
+    /** Each of his acts brings him from beyond an edge, the top one on a rope, and takes him there again, on every usual screen, swayed either way. */
     static void hisActsStartAndEndOffEveryScreen() {
-        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
+        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
     }
 
     private static void startsAndEndsOffEveryScreen(List<ShowFrame> frames) {
@@ -376,7 +376,7 @@ public final class PixelguyTest {
             for (int[] screen : SCREENS) {
                 for (float sway : new float[] {-1, 0, 1}) {
                     Cells cells = draw(guy, ShowLayout.of(screen[0], screen[1]).houseAt(sway), DAY);
-                    assert cells.right() <= 0 || cells.left() >= screen[0] : guy + " off " + screen[0] + "x" + screen[1] + ", swayed " + sway;
+                    assert cells.right() <= 0 || cells.left() >= screen[0] || cells.bottom() <= 0 : guy + " off " + screen[0] + "x" + screen[1] + ", swayed " + sway;
                 }
             }
         }
@@ -400,7 +400,7 @@ public final class PixelguyTest {
         assert byNight < byDay - 0.05 : "darker by night, as the disguise is: " + byDay + " to " + byNight;
     }
 
-    private static double meanLuminance(Cells cells) {
+    static double meanLuminance(Cells cells) {
         double sum = 0, area = 0;
         for (float[] rect : cells.rects) {
             double size = (rect[2] - rect[0]) * (rect[3] - rect[1]);

@@ -32,12 +32,23 @@ public final class JumpTest {
         boardTrickFallsAtOneRate(Act.KICKFLIP, KickflipAct.POP_AT_MS, KickflipAct.AIR_MS, KickflipAct.HOP_OFF_AT_MS);
         boardTrickFallsAtOneRate(Act.OLLIE, OllieAct.POP_AT_MS, OllieAct.AIR_MS, OllieAct.HOP_OFF_AT_MS);
         fallsAtOneRate("the finale", JumpTest::finale);
+        fallsAtOneRate("Pixelguy bumped off", share -> bumped(share).lift());
     }
 
     static void everyJumpKeepsItsHeight() {
         assert Math.abs(hop(0.5f) - 0.14f) < 1e-3f : hop(0.5f);
         assert Math.abs(somersault(0.5f) - FlipAct.LIFT) < 1e-3f : somersault(0.5f);
         assert Math.abs(finale(0.5f) - 0.16f) < 1e-3f : finale(0.5f);
+        assert Math.abs(bumped(0.5f).lift() - 0.5875f) < 1e-3f : bumped(0.5f);
+    }
+
+    /** Pixelguy after the bump, from it to his landing: tossed, then turning, on one bow and at a steady speed across. */
+    private static Pixelguy bumped(float share) {
+        long from = PixelguyDropInAct.BUMP_AT_MS, to = PixelguyDropInAct.LANDS_AT_MS;
+        Pixelguy guy = PixelguyDropInAct.ROUTE.at(from + Math.round(share * (to - from))), first = PixelguyDropInAct.ROUTE.at(from);
+        float lands = PixelguyDropInAct.ROUTE.at(to).x();
+        assert Math.abs(guy.x() - Easing.mix(first.x(), lands, share)) < 1e-3f : "steadily across: " + guy;
+        return guy;
     }
 
     /** Onto the board, in the trick itself and off the board again. */

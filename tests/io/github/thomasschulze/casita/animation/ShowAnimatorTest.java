@@ -52,6 +52,9 @@ public final class ShowAnimatorTest {
         pixelguyClimbsTheHouseSitsOnItsRoofAndJogsOffToTheLeft();
         pixelguySeatedLooksToBothSides();
         theHouseIsAstonishedByTheClimber();
+        pixelguyDropsInOnARopeSlidesDownTheRoofAndIsBumpedOff();
+        theHouseWatchesHimComeAndBumpsHimWithItsSide();
+        theRopeDropsShakesAsHeComesAndIsPulledUp();
         pixelguyJogsAtOnePace();
         nightRestStartingDuringMiniCasitaDozesOffSmoothly();
         aMoodFlinchesAtLightningToo();
@@ -139,7 +142,8 @@ public final class ShowAnimatorTest {
         assert guy.holding(0.5f).x() == guy.x() && guy.holding(0.5f).lift() == guy.lift() : "holding on leaves him where he is";
         for (Pixelguy.Move move : Pixelguy.Move.values()) {
             boolean loops = EnumSet.of(Pixelguy.Move.WALK, Pixelguy.Move.RUN, Pixelguy.Move.JOG, Pixelguy.Move.STROLL,
-                    Pixelguy.Move.WAVE, Pixelguy.Move.SNEAK, Pixelguy.Move.CLIMB, Pixelguy.Move.SIT).contains(move);
+                    Pixelguy.Move.WAVE, Pixelguy.Move.SNEAK, Pixelguy.Move.CLIMB, Pixelguy.Move.SIT, Pixelguy.Move.ROPE,
+                    Pixelguy.Move.SLIDE).contains(move);
             assert move.loops() == loops : move + ": the gaits, the wave and the sitting count cycles, every other move runs once";
             if (loops) assert Pixelguy.of(0, 0, false, move, 7.5f).progress() == 7.5f : move + " counts past 1";
         }
@@ -281,6 +285,7 @@ public final class ShowAnimatorTest {
             assert Math.abs(last.offsetY()) < 0.01f && Math.abs(last.tilt()) < 3 : act + " settles: " + last.tilt();
             assert !frames.get(frames.size() - 1).hasShootingStar();
             assert frames.get(frames.size() - 1).pixelguy() == Pixelguy.NONE : act + " leaves no Pixelguy behind";
+            assert frames.get(frames.size() - 1).rope() == Rope.NONE : act + " leaves no rope behind";
         }
     }
 
@@ -808,24 +813,36 @@ public final class ShowAnimatorTest {
         assertTraits(Act.PIXELGUY, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
-    /** He comes from the right, goes up on that side, sits on the tip for 4.5 s, goes down on the left and leaves there. */
-    static void pixelguyClimbsTheHouseSitsOnItsRoofAndJogsOffToTheLeft() {
-        Choreography act = Act.PIXELGUY_CLIMB.choreography();
+    /**
+     * His moves in {@code act}, one after another, in which he shows until {@code goneAt} and only ever goes on to the
+     * left. Nothing jumps: neither his way nor his hold, as he grabs the house and lets go of it.
+     */
+    private static List<Pixelguy.Move> beatsOnToTheLeft(Choreography act, long goneAt) {
         List<Pixelguy.Move> beats = new ArrayList<>();
-        Pixelguy first = act.pixelguyAt(0), last = first;
+        Pixelguy last = act.pixelguyAt(0);
         for (long ms = 0; ms <= act.durationMillis(); ms++) {
             Pixelguy guy = act.pixelguyAt(ms);
-            assert guy.showing() == ms < PixelguyClimbAct.GONE_AT_MS : "he shows until he is off, at " + ms;
+            assert guy.showing() == ms < goneAt : "he shows until he is off, at " + ms;
             if (!guy.showing()) continue;
             if (beats.isEmpty() || beats.get(beats.size() - 1) != guy.move()) beats.add(guy.move());
-            // Nothing jumps: neither his way nor his hold, as he grabs the house and lets go of it.
             assert Math.abs(guy.x() - last.x()) < 0.005f && Math.abs(guy.lift() - last.lift()) < 0.005f
                     && Math.abs(guy.grip() - last.grip()) < 0.02f : "a jump at " + ms + ": " + last + " to " + guy;
             assert guy.x() <= last.x() + 1e-6f : "always on to the left, at " + ms;
+            last = guy;
+        }
+        return beats;
+    }
+
+    /** He comes from the right, goes up on that side, sits on the tip for 4.5 s, goes down on the left and leaves there. */
+    static void pixelguyClimbsTheHouseSitsOnItsRoofAndJogsOffToTheLeft() {
+        Choreography act = Act.PIXELGUY_CLIMB.choreography();
+        List<Pixelguy.Move> beats = beatsOnToTheLeft(act, PixelguyClimbAct.GONE_AT_MS);
+        Pixelguy first = act.pixelguyAt(0), last = act.pixelguyAt(PixelguyClimbAct.GONE_AT_MS - 1);
+        for (long ms = 0; ms < PixelguyClimbAct.GONE_AT_MS; ms++) {
+            Pixelguy guy = act.pixelguyAt(ms);
             if (guy.lift() == 0) assert guy.grip() == 0 : "on the floor he holds on to nothing: " + guy;
             boolean backwards = guy.x() < 0 && guy.move() != Pixelguy.Move.STAND && guy.move() != Pixelguy.Move.JOG;
             if (guy.x() != 0) assert guy.facingLeft() == !backwards : "facing the way he goes, but the roof as he goes down: " + guy;
-            last = guy;
         }
         Pixelguy.Move[] expected = {Pixelguy.Move.JOG, Pixelguy.Move.SNEAK, Pixelguy.Move.LOOK_UP, Pixelguy.Move.CROUCH, Pixelguy.Move.LEAP,
                 Pixelguy.Move.HANG, Pixelguy.Move.PULL_UP, Pixelguy.Move.CLIMB, Pixelguy.Move.CROUCH,
@@ -890,10 +907,100 @@ public final class ShowAnimatorTest {
         assert end.brows() == 0 && Math.abs(end.bend()) < 0.01f : "at rest by the end";
     }
 
+    /**
+     * He comes down a rope from above, sits on the tip, slides down the left side of the roof, is bumped off beside the
+     * wall, flies up, turns a somersault, lands and jogs off to the left.
+     */
+    static void pixelguyDropsInOnARopeSlidesDownTheRoofAndIsBumpedOff() {
+        Choreography act = Act.PIXELGUY_DROP_IN.choreography();
+        List<Pixelguy.Move> beats = beatsOnToTheLeft(act, PixelguyDropInAct.GONE_AT_MS);
+        Pixelguy first = act.pixelguyAt(0), last = first;
+        float highest = 0;
+        for (long ms = 0; ms < PixelguyDropInAct.GONE_AT_MS; ms++) {
+            Pixelguy guy = act.pixelguyAt(ms);
+            boolean toUs = guy.move() == Pixelguy.Move.SIT || guy.move() == Pixelguy.Move.LOOK_LEFT;
+            assert guy.facingLeft() != toUs : "facing the way he goes, seated us: " + guy;
+            if (guy.move() == Pixelguy.Move.ROPE) assert guy.grip() == 0 && guy.lift() <= last.lift() : "down the rope, not held by the house: " + guy;
+            if (ms >= PixelguyDropInAct.BUMP_AT_MS) {
+                assert guy.grip() == 0 : "off the house for good: " + guy;
+                highest = Math.max(highest, guy.lift());
+            }
+            last = guy;
+        }
+        Pixelguy.Move[] expected = {Pixelguy.Move.ROPE, Pixelguy.Move.LOOK_LEFT, Pixelguy.Move.SIT, Pixelguy.Move.LOOK_LEFT, Pixelguy.Move.SLIDE,
+                Pixelguy.Move.TOSSED, Pixelguy.Move.SOMERSAULT, Pixelguy.Move.LAND, Pixelguy.Move.CROUCH, Pixelguy.Move.STAND, Pixelguy.Move.JOG};
+        assert beats.equals(Arrays.asList(expected)) : "the beats: " + beats;
+        assert first.lift() == PixelguyDropInAct.ABOVE && last.x() <= -PixelguyRoute.OFF + 0.02f : "from above to the left: " + first + ", " + last;
+        assert highest > act.pixelguyAt(PixelguyDropInAct.BUMP_AT_MS).lift() + 0.3f : "bumped high up: " + highest;
+        assertTraits(Act.PIXELGUY_DROP_IN, "actPixelguyDropIn", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /** It suspects nothing until the rope hits it, looks up with an "o", smiles once he sits, swings its hips and grins after him. */
+    static void theHouseWatchesHimComeAndBumpsHimWithItsSide() {
+        long hit = PixelguyDropInAct.ROPE_HITS_AT_MS, bump = PixelguyDropInAct.BUMP_AT_MS, gone = PixelguyDropInAct.GONE_AT_MS;
+        for (long ms = 0; ms <= hit; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_DROP_IN, ms);
+            assert pose.brows() == 0 && pose.bend() == 0 && pose.scaleY() == 1 && pose.lookY() == 0 && pose.mouth() == MouthShape.SMILE : "it suspects nothing at " + ms;
+        }
+        assert shaped(Act.PIXELGUY_DROP_IN, hit + 130).scaleY() < 0.96f : "the rope's end hits it";
+        Pose startled = shaped(Act.PIXELGUY_DROP_IN, hit + 400), sitting = shaped(Act.PIXELGUY_DROP_IN, PixelguyDropInAct.SITS_AT_MS + 90);
+        assert startled.eyeSize() > 1.12f && startled.browLift() > 0.9f && startled.mouth() == MouthShape.ROUND && startled.lookY() < -0.9f
+                : "it starts and looks up";
+        assert sitting.scaleY() < 0.92f : "it gives under him as he sits down";
+        assert shaped(Act.PIXELGUY_DROP_IN, PixelguyDropInAct.SLIDES_AT_MS).mouth() == MouthShape.SMILE : "then smiles";
+        Pose windUp = shaped(Act.PIXELGUY_DROP_IN, bump - 150), hips = shaped(Act.PIXELGUY_DROP_IN, bump + 60);
+        assert windUp.offsetX() > 0.12f && windUp.tilt() > 2 && windUp.counterBend() > 4 : "it swings its hips to the right first";
+        assert hips.offsetX() < 0.02f && hips.tilt() < -1 && hips.counterBend() < -8 : "then to the left, ahead of its roof";
+        assert shaped(Act.PIXELGUY_DROP_IN, bump + 300).browLift() > 0.9f : "its brows shoot up as he flies";
+        Pose grin = shaped(Act.PIXELGUY_DROP_IN, gone - 200), end = shaped(Act.PIXELGUY_DROP_IN, PixelguyDropInAct.DURATION_MS);
+        assert grin.eyeSmile() > 0.8f && grin.bend() < -5 && grin.lookX() < -0.9f : "it grins and bends after him";
+        assert end.brows() == 0 && end.eyeSmile() == 0 && Math.abs(end.bend()) < 0.01f : "at rest by the end";
+    }
+
+    /** The rope falls onto the tip, hangs straight where he holds it, never jumps and is gone before he slides far. */
+    static void theRopeDropsShakesAsHeComesAndIsPulledUp() {
+        Choreography act = Act.PIXELGUY_DROP_IN.choreography();
+        Rope before = act.ropeAt(0);
+        assert before.end() >= PixelguyDropInAct.ABOVE : "from above: " + before;
+        Rope down = act.ropeAt(PixelguyDropInAct.ROPE_HITS_AT_MS);
+        assert Math.abs(down.end() - PixelguyRoute.TIP_LIFT) < 0.05f : "down to the tip: " + down;
+        float shaken = 0;
+        for (long ms = 1; ms <= PixelguyDropInAct.DURATION_MS; ms++) {
+            Rope rope = act.ropeAt(ms);
+            if (!rope.showing()) {
+                assert ms > PixelguyDropInAct.SITS_AT_MS && ms < PixelguyDropInAct.SLIDES_AT_MS && before.end() > 2.9f
+                        : "gone once it is up, at " + ms + ": " + before;
+                break;
+            }
+            assert Math.abs(rope.end() - before.end()) < 0.01f : "its end never jumps, at " + ms;
+            for (float up = 1; up < 3; up += 0.1f) {
+                if (rope.end() > up || before.end() > up) continue;
+                assert Math.abs(rope.swingAt(up) - before.swingAt(up)) < 0.004f : "nor does it, at " + ms + ", " + up;
+            }
+            Pixelguy guy = act.pixelguyAt(ms);
+            if (guy.move() == Pixelguy.Move.ROPE) {
+                assert rope.swingAt(guy.lift() + 0.26f) == 0 && rope.swingAt(guy.lift() + 0.4f) == 0 : "straight from his hands up, at " + ms;
+                if (guy.lift() > 1.3f && ms > 1800) shaken = Math.max(shaken, Math.abs(rope.swingAt(rope.end())));
+            }
+            before = rope;
+        }
+        assert act.ropeAt(PixelguyDropInAct.SLIDES_AT_MS) == Rope.NONE : "out of his way as he slides";
+        assert shaken > 0.015f : "it shakes before he can be seen: " + shaken;
+        assert Rope.of(2, 2, 0.1f, 0.1f).swingAt(1) == 0 && !Rope.NONE.showing() : "held at its end it does not swing";
+        for (float bad : new float[] {Float.NaN, Float.POSITIVE_INFINITY}) {
+            try {
+                Rope.of(bad, 1, 0, 0);
+                assert false : "refused: " + bad;
+            } catch (IllegalArgumentException expected) {
+                // as it should
+            }
+        }
+    }
+
     /** Wherever he jogs, he is as fast and takes as many steps. */
     static void pixelguyJogsAtOnePace() {
         float[][] paces = {pace(PixelguyAct.ROUTE, PixelguyAct.GONE_AT_MS - 1000), pace(PixelguyClimbAct.ROUTE, 0),
-                pace(PixelguyClimbAct.ROUTE, PixelguyClimbAct.GONE_AT_MS - 1000)};
+                pace(PixelguyClimbAct.ROUTE, PixelguyClimbAct.GONE_AT_MS - 1000), pace(PixelguyDropInAct.ROUTE, PixelguyDropInAct.GONE_AT_MS - 1000)};
         for (float[] pace : paces) {
             assert Math.abs(pace[0] - 1.54f / 2.3f) < 0.002f : "house widths a second: " + pace[0];
             assert Math.abs(pace[1] - 1 / 0.315f) < 0.01f : "steps a second: " + pace[1];
@@ -1454,6 +1561,7 @@ public final class ShowAnimatorTest {
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(-1).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).moon(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).pixelguy(null).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).rope(null).build(),
                 () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Act.class), 0))) {
             try {

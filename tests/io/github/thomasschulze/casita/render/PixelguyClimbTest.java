@@ -10,6 +10,7 @@ import io.github.thomasschulze.casita.animation.RoofLine;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 
 /** Pixelguy on the roof: he goes wherever the house takes him, keeps its face clear and fits every usual screen. */
 public final class PixelguyClimbTest {
@@ -28,12 +29,12 @@ public final class PixelguyClimbTest {
         heMovesInWholeCellsOnTheRoof();
         climbingHeTouchesTheRoof();
         heSitsOnTheTip();
-        heKeepsTheFaceClear();
+        heKeepsTheFaceClear(FRAMES);
         onTheHouseHeFitsEveryScreen();
         System.out.println("PixelguyClimbTest passed");
     }
 
-    private static PixelguyTest.Cells draw(Pixelguy guy, Pose pose, FigureFit fit) {
+    static PixelguyTest.Cells draw(Pixelguy guy, Pose pose, FigureFit fit) {
         PixelguyTest.Cells cells = new PixelguyTest.Cells();
         new PixelguyRenderer().draw(cells, guy, pose, fit, LIGHT);
         return cells;
@@ -143,8 +144,8 @@ public final class PixelguyClimbTest {
     }
 
     /** All through the act he covers neither eye, wide and looking his way, nor the mouth. */
-    static void heKeepsTheFaceClear() {
-        for (ShowFrame frame : FRAMES) {
+    static void heKeepsTheFaceClear(List<ShowFrame> frames) {
+        for (ShowFrame frame : frames) {
             if (!frame.pixelguy().showing()) continue;
             Pose pose = frame.pose();
             BodyFrame house = new BodyFrame(pose, FIT.centerX(), FIT.centerY(), FIT.houseWidth());
@@ -165,12 +166,17 @@ public final class PixelguyClimbTest {
 
     /** From his grab to his drop all of him is on the screen, landscape and portrait, swayed either way. */
     static void onTheHouseHeFitsEveryScreen() {
+        fitsEveryScreen(FRAMES, frame -> frame.pixelguy().grip() == 1);
+    }
+
+    /** All of him is on every usual screen, swayed either way, in those of {@code frames} that {@code which} picks. */
+    static void fitsEveryScreen(List<ShowFrame> frames, Predicate<ShowFrame> which) {
         for (int[] screen : PixelguyTest.SCREENS) {
             for (float sway : new float[] {-1, 1}) {
                 FigureFit fit = ShowLayout.of(screen[0], screen[1]).houseAt(sway);
                 float cell = CELL * fit.houseWidth();
-                for (ShowFrame frame : FRAMES) {
-                    if (frame.pixelguy().grip() < 1) continue;
+                for (ShowFrame frame : frames) {
+                    if (!which.test(frame)) continue;
                     PixelguyTest.Cells cells = draw(frame.pixelguy(), frame.pose(), fit);
                     assert cells.left() >= 0 && cells.right() <= screen[0] && cells.top() >= 0 : frame.pixelguy() + " leaves " + screen[0] + "x" + screen[1]
                             + " by " + Math.min(cells.left(), Math.min(screen[0] - cells.right(), cells.top())) / cell + " cells";

@@ -1,7 +1,7 @@
 # Pixelguy is a pixel sprite on the floor line
 
-The Pixelguy act has a boy run, tumble and wave in front of the house, and in Pixelguy climbs he climbs its roof and
-sits on the tip. Pixelguy is an original character of about eight: straight black hair, tousled over the forehead and
+The Pixelguy act has a boy run, tumble and wave in front of the house, in Pixelguy climbs he climbs its roof and
+sits on the tip, and in Pixelguy drops in he comes down a rope onto the tip, slides down the roof and is bumped off. Pixelguy is an original character of about eight: straight black hair, tousled over the forehead and
 the top of the ear, a baggy white hoodie with a cuffed hood, baggy black jeans and black sneakers on black soles. He
 is drawn with realistic proportions, in the look of the early VGA adventure games, so he is pixel art, drawn with the
 scene:
@@ -15,7 +15,7 @@ scene:
   or a part behind it, and a tone less where a part in front casts a shadow. A cell whose four neighbours all differ
   from it takes their most common color. Over that it stamps what a skeleton cannot draw, each pixeled by hand: the
   head seen from the side, looking up, from the front and halfway between front and side, the cuffed hood and the
-  waving hand. That makes 98 frames for 21 moves.
+  waving hand. That makes 108 frames for 24 moves.
 - **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 22
   colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs. A string a frame stays
   under Java's 64 KB per constant and per method. `tools/test_pixelguy_author.py` draws the frames again and fails
@@ -44,13 +44,27 @@ scene:
   over, a cycle each two steps, so his feet follow the distance and never slide. The wave swings the hand out and in,
   a frame each swing, and sitting he swings his legs by turns, four frames from three drawings. Climbing down, he
   plays the climb backwards. Every other move, a still pose, the skid, the crouch, the landing or a stunt, goes
-  through its frames once as its progress goes from 0 to 1.
+  through its frames once as its progress goes from 0 to 1. Down the rope a hand's grip counts as a step does: he sinks 15
+  cells with each, as far as the hand that holds goes up his picture.
+- **The rope is a scene element of its own.** `Rope` says how low its end is and how the part below
+  Pixelguy's hands swings and snakes; `ShowFrame` carries it and `ShowScene` draws it after the house and before him. It
+  hangs over the roof's tip, ten cells before his hip, and `PixelguyGrid` places both, so his hands never leave
+  it. `RopeRenderer` draws it in his cells and on his grid, a dark edge, a fibre and a light strip that each run as far as
+  the rope is straight, and a twist every eight rows counted from its end: a tall portrait screen shows some 500 rows of
+  it, which cell by cell would cost several times what he does.
+- **He comes from 2.95 house widths up,** above the top edge of a 9:21 portrait screen. A landscape screen shows only 0.3
+  house widths above the roof, so he slides fast down to 1.45 house widths and climbs from there, and until he can be seen the shaking rope
+  tells that he comes.
+- **The bump is timed to touch him.** Past the eave he lets go of the house, and its side reaches his back within six
+  cells as his flight begins, while it still swings. From there he flies on one parabola at the gravity of his
+  somersault, split between two moves, and lands where the narrowest usual screen still shows all of him.
 
 ## Consequences
 
 - `Pixelguy` holds where his hip is and how high he is in house widths, which way he faces, his move, how far into it he
   is and how firmly he holds on to the house. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but his
-  two. Each of them has a `PixelguyRoute`, and he jogs at one pace in both.
+  three. Each of them has a `PixelguyRoute`, and he jogs at one pace in all of them. `Choreography.ropeAt` gives the rope, `Rope.NONE` in
+  every act but one.
 - `PixelguyFrames` holds the generated frames; `PixelguySprite` reads them once, picks a move's frame and paints it;
   `PixelguyRenderer` places it on the floor line or the roof. `PixelRuns` fills the cells in runs, as it does the
   disguise's.
@@ -67,10 +81,19 @@ scene:
 - `PixelguyClimbTest` holds the roof's line to the drawn outline, his place on it as the house bends, squashes and dips,
   the whole cells there, his seat on the tip, the face kept clear all through the act and the room above the roof on
   every usual screen.
-- The user has tested the Pixelguy act on a device, not yet Pixelguy climbs.
+- `PixelguyDropInTest` holds the rope to the top edge, his grid and fewer rectangles than he takes, his hands to the rope,
+  him to the roof as he slides, the house's side to his back at the bump in eight shows, the face kept clear and all of
+  him on every usual screen from the tip to his landing.
+- The user has tested the Pixelguy act on a device, not yet Pixelguy climbs nor Pixelguy drops in.
 
 ## Considered options
 
+- **The rope as part of `Pixelguy`.** Not taken: it falls before he comes and is pulled up after he lets go.
+- **The rope as a prop of the pose, or held by the house as he is on the roof.** Not taken: it reaches from the screen's
+  top edge, far out of the figure's room, and as the house breathed it would slip through his hands.
+- **The rope through `PixelRuns`.** Not taken: some 2,000 rectangles on a portrait screen.
+- **Climbing hand under hand all the way from above the screen.** Not taken: at a climber's pace a landscape screen would
+  show nothing but the rope for four seconds.
 - **A walker drawn cell by cell in letters, one per material, and shaded at run time.** Built first: a sailor 56 by 72
   cells with a `PixelRamp` per material and a dark edge all round. Replaced: a cartwheel, a flick-flack and a
   somersault need dozens of frames, more than can be drawn by hand at that size, and the owner asked for a boy in
