@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
+import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 import java.util.Random;
 
 /**
@@ -22,6 +23,7 @@ public final class ShowAnimator {
     private final WeatherOverlay weatherOverlay = new WeatherOverlay();
     private final MusicBop bop = new MusicBop();
     private final FollowThrough followThrough = new FollowThrough();
+    private final HairSwing hairSwing = new HairSwing();
     /** The frame's pose, refilled every frame, so each frame builds only the one pose it shows. */
     private final Pose.Builder pose = new Pose.Builder();
     private final WetnessFollower wetness = new WetnessFollower();
@@ -128,8 +130,10 @@ public final class ShowAnimator {
         bop.shape(pose, seconds, calm, asleep);
         followThrough.apply(uptimeMillis, pose);
         Pose shown = pose.build();
-        return frame.act(cue.act()).pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown)).shootingStar(choreography.shootingStarAt(into)).pixelguy(choreography.pixelguyAt(into))
-                .rope(choreography.ropeAt(into)).parachute(choreography.parachuteAt(into)).spell(choreography.spellAt(into)).sportsCar(choreography.sportsCarAt(into)).build();
+        Hair hair = hairSwing.at(choreography, into);
+        return frame.act(cue.act()).pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown))
+                .shootingStar(choreography.shootingStarAt(into)).pixelguy(choreography.pixelguyAt(into).withHair(hair))
+                .rope(choreography.ropeAt(into)).parachute(choreography.parachuteAt(into)).spell(choreography.spellAt(into)).sportsCar(choreography.sportsCarAt(into).withHair(hair)).build();
     }
 
     /** Whether the house sleeps or dozes in {@code phase}, when it only stirs at lightning and does not bop. */

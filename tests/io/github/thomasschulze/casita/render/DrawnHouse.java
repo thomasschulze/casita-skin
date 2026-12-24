@@ -37,7 +37,9 @@ final class DrawnHouse extends CasitaRendererTest.Recorder {
             int[] at = {0};
             for (ShowFrame frame : new ActStage(act, new Random(3), 610).actFrames()) check(frame.pose(), act + " in frame " + at[0]++, drawn);
         }
-        for (int turn = 0; turn < 360; turn += 15) check(Pose.NEUTRAL.toBuilder().turn(turn).build(), "turned " + turn, drawn);
+        for (int turn = 0; turn < 360; turn += 15) {
+            for (int twist = -20; twist <= 20; twist += 20) check(Pose.NEUTRAL.toBuilder().turn(turn).twist(twist).build(), "turned " + turn + ", twisted " + twist, drawn);
+        }
     }
 
     static void check(Pose pose, String at, Drawn drawn) {

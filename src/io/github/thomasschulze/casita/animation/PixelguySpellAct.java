@@ -7,6 +7,7 @@ import static io.github.thomasschulze.casita.animation.PixelguyRoute.run;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.still;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.stunt;
 
+import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import io.github.thomasschulze.casita.animation.PixelguyRoute.Leg;
 
@@ -27,13 +28,13 @@ final class PixelguySpellAct implements Choreography {
     static final PixelguyRoute ROUTE = new PixelguyRoute(
         jog(PixelguyRoute.OFF, 1.3f),
         gait(Move.SNEAK, 1588, 1.3f, CASTS_AT, true, 241),
-        still(Move.LOOK_UP, 300, CASTS_AT, true),
-        conjure(560, SLEEVES, SWEEP),
+        still(Move.LOOK_UP, 300, CASTS_AT, true).wearing(Face.MISCHIEF),
+        conjure(560, SLEEVES, SWEEP).wearing(Face.MISCHIEF),
         conjure(Spell.SWEEP_MS, SWEEP, COIL),
         conjure(Spell.COIL_MS, COIL, THRUST),
         tremble(0), tremble(1), tremble(0), tremble(1), tremble(0), tremble(1), tremble(0), tremble(1), tremble(0), tremble(1),
         gait(Move.GIGGLE, 2100, CASTS_AT, CASTS_AT, true, 140),
-        still(Move.CROUCH, 140, CASTS_AT, false),
+        still(Move.CROUCH, 140, CASTS_AT, false).wearing(Face.JOY),
         run(CASTS_AT, PixelguyRoute.OFF));
 
     static final long CONJURES_AT_MS = ROUTE.startOf(Move.CONJURE);
@@ -96,5 +97,5 @@ final class PixelguySpellAct implements Choreography {
         return stunt(Move.CONJURE, ms, CASTS_AT, CASTS_AT, true, (from + 0.01f) / PICTURES, (to - 0.01f) / PICTURES);
     }
 
-    private static Leg tremble(int picture) { return conjure(TREMBLE_MS, THRUST + picture, THRUST + picture + 1); }
+    private static Leg tremble(int picture) { return conjure(TREMBLE_MS, THRUST + picture, THRUST + picture + 1).wearing(Face.EFFORT); }
 }

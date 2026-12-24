@@ -3,8 +3,9 @@ package io.github.thomasschulze.casita.render;
 
 /**
  * The frames of a sprite authored ahead, their shading drawn in, so the light only tints each palette color once a frame:
- * each frame's cells, row by row through its box in the canvas, as indices into the palette. Pixelguy and his parachute
- * share it. Immutable; it reads the runs once, as it is made.
+ * each frame's cells, row by row through its box in the canvas, as indices into the palette. Pixelguy's parachute is one;
+ * he, whose head is a layer of its own, shares only how the runs are read. Immutable; it reads the runs once, as it is
+ * made.
  */
 final class PixelFrames {
     private final int canvasWidth;
@@ -21,8 +22,14 @@ final class PixelFrames {
         this.canvasWidth = canvasWidth;
         this.palette = palette;
         this.boxes = boxes;
-        cells = new byte[runs.length][];
-        for (int frame = 0; frame < cells.length; frame++) cells[frame] = read(runs[frame], runBase, boxes[frame], names[frame]);
+        cells = read(names, boxes, runBase, runs);
+    }
+
+    /** The cells of pictures, row by row through each one's box, as the indices their runs count (see the constructor). */
+    static byte[][] read(String[] names, int[][] boxes, char runBase, String[] runs) {
+        byte[][] cells = new byte[runs.length][];
+        for (int i = 0; i < cells.length; i++) cells[i] = read(runs[i], runBase, boxes[i], names[i]);
+        return cells;
     }
 
     private static byte[] read(String runs, char runBase, int[] box, String name) {

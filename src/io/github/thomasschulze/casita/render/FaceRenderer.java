@@ -46,11 +46,10 @@ final class FaceRenderer {
     /** The round "O": how far its ring's middle sits below the smile's, and its radius closed and wide open. */
     private static final float ROUND_DROP = 0.075f, ROUND_MIN_RADIUS = 0.04f, ROUND_MAX_RADIUS = 0.085f;
 
-    /** Draws the face of {@code pose} in {@code color} on the body {@code frame}, already entered, unless its front is turned away. */
+    /** Draws the face of {@code pose} in {@code color} on the body {@code frame}, already entered, each feature unless the front is turned away where it sits. */
     void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
-        if (!frame.showsFront()) return;
-        if (!DisguiseRenderer.hidesTheEyes(pose.disguise())) drawEyes(painter, pose, color, frame);
-        if (DisguiseRenderer.hidesTheMouth(pose.disguise())) return;
+        if (frame.showsFront(EYE_Y - EYE_RADIUS, EYE_Y + EYE_RADIUS) && !DisguiseRenderer.hidesTheEyes(pose.disguise())) drawEyes(painter, pose, color, frame);
+        if (!frame.showsFront(MOUTH_Y, MOUTH_Y + SMILE_RADIUS) || DisguiseRenderer.hidesTheMouth(pose.disguise())) return;
         frame.enterOnFront(painter, 0, MOUTH_Y);
         drawMouth(painter, pose, color);
         frame.leaveFront(painter);
