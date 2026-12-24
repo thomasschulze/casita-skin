@@ -7,7 +7,7 @@
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
   "entryClass": "io.github.thomasschulze.casita.CasitaPlugin",
-  "description": "Casita is an animated house that brings your voice assistant to life, in the style of the ESP32-S3-Box. It breathes, blinks, looks around, and bends and sways as it moves. As a voice skin, it hops up at the wake word, listens with big eyes, thinks with thought bubbles, nods as it speaks and sleeps while Voice Satellite is off. It shows no text and moves aside for results such as images or the weather forecast. As a screensaver, it floats under a sky that follows Home Assistant's sun and performs little acts: it naps, sneezes, dances, rides a skateboard and more. You can turn off each act. With a weather entity, the sky shows your weather. With a media player, Casita dances while music plays. During night rest it mostly sleeps.",
+  "description": "Casita is an animated house that brings your voice assistant to life, in the style of the ESP32-S3-Box. It breathes, blinks, looks around, and bends and sways as it moves. As a voice skin, it hops up at the wake word, listens with big eyes, thinks with thought bubbles, nods as it speaks and sleeps while Voice Satellite is off. It shows no text and moves aside for results such as images or the weather forecast. As a screensaver, it floats under a sky that follows Home Assistant's sun and performs little acts: it naps, sneezes, dances, rides a skateboard and more. You can turn acts off. With a weather entity, the sky shows your weather. With a media player, Casita dances while music plays. During night rest it mostly sleeps.",
   "author": "thomasschulze",
   "license": "Apache-2.0",
   "capabilities": [
@@ -249,55 +249,7 @@
       "title": "Pixelguy",
       "group": "Screensaver",
       "default": true,
-      "description": "Pixelguy, a boy in pixel art, runs in, turns a cartwheel, a flick-flack and a somersault in front of Casita, strolls back, waves up at it and jogs off. Casita follows him with its eyes and raises its brows in surprise."
-    },
-    {
-      "key": "actPixelguyClimb",
-      "type": "boolean",
-      "title": "Pixelguy climbs",
-      "group": "Screensaver",
-      "default": true,
-      "description": "Pixelguy sneaks up from the right, leaps to the eave, climbs the roof and sits on its tip for 4.5 seconds, swinging his legs and looking to both sides, then climbs down on the left and jogs off. Casita, astonished, follows him with big eyes, looks up at him and smiles."
-    },
-    {
-      "key": "actPixelguyDropIn",
-      "type": "boolean",
-      "title": "Pixelguy drops in",
-      "group": "Screensaver",
-      "default": true,
-      "description": "A rope drops onto the roof and Pixelguy climbs down it, sits on the tip for a moment and slides down the left side of the roof. As he tips over the eave, Casita bumps him with its side: he flies up, turns a somersault, lands and jogs off, and Casita grins after him."
-    },
-    {
-      "key": "actPixelguyRunThrough",
-      "type": "boolean",
-      "title": "Pixelguy runs through",
-      "group": "Screensaver",
-      "default": true,
-      "description": "Pixelguy runs through the scene from the left to the right, right in front of Casita. Casita starts with big eyes and a small \"o\", turns with him as he runs past and looks after him, blinking, once he is gone."
-    },
-    {
-      "key": "actPixelguySkate",
-      "type": "boolean",
-      "title": "Pixelguy skates",
-      "group": "Screensaver",
-      "default": true,
-      "description": "Pixelguy skates in from the left, jumps half a turn with his board, rolls on with his back to us, turns round again in front of Casita, does a heelflip and leaves to the right on his back wheels. Casita gapes at him with ever bigger eyes, hops twice for joy, grinning, and looks after him."
-    },
-    {
-      "key": "actPixelguyParachute",
-      "type": "boolean",
-      "title": "Pixelguy parachutes",
-      "group": "Screensaver",
-      "default": true,
-      "description": "Pixelguy sinks down on a red and white parachute, floating to the right and the left, and lands to the left of Casita. He looks up at it and it hops for joy; then he gathers the parachute, swings the pack onto his back and strolls off to the left."
-    },
-    {
-      "key": "actPixelguySpell",
-      "type": "boolean",
-      "title": "Pixelguy casts a spell",
-      "group": "Screensaver",
-      "default": true,
-      "description": "Pixelguy sneaks in from the right, pushes back his sleeves, sweeps his arms round and casts a spell: bright sparks fly over and burst on Casita, who turns into pixels, gapes and looks down at itself. Pixelguy giggles and runs off to the right, and Casita turns smooth again and smiles."
+      "description": "Pixelguy, a boy in pixel art, visits Casita, now one way, now another: he may tumble in front of it, climb its roof, drop in from above, ride past or play a prank on it, and then he is off again. Casita follows him with its eyes, amazed or amused. This switch turns all his visits on or off."
     },
     {
       "key": "weatherEntity",

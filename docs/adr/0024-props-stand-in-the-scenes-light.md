@@ -33,7 +33,7 @@ have to as well.
   turn, the leg's for steps of its knee and its reach, stretched along the leg.
 - **What keeps its own color.** The face; the hearts, glints, tear and drop of sweat, which float
   around the house as the props do, but for the slight gold; pixel Casita, which is the house and takes no gold
-  (ADR 0027); Pixelguy, his rope and his parachute, whose frames the light only tints (ADR 0030); the contact under the bulb's cap, which takes none; the grey rims of the shoes and trousers, so they show on the night sky, and the
+  (ADR 0027); Pixelguy, his rope, his parachute and his sports car, whose frames the light only tints (ADR 0030); the contact under the bulb's cap, which takes none; the grey rims of the shoes and trousers, so they show on the night sky, and the
   shoes' black soles; the bulb's glass, white while cold and warm as it lights, which takes only the light's
   direction, and its filament and halo, a light of their own; and the house's shadow on the deck. The thought bubbles, the "z", the sound waves and the music notes
   are drawn in the house's tinted color, as the body is (ADR 0026).

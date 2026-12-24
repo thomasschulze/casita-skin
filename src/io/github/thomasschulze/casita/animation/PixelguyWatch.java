@@ -25,7 +25,7 @@ final class PixelguyWatch {
     /** How far the house is squashed {@code afterMs} after he has sat down on its roof. */
     static float givesUnderHim(long afterMs) { return Easing.keyed(GIVES_AT_MS, GIVES, afterMs); }
 
-    /** Bends and leans {@code pose} toward him, {@code side} from -1 (left) to 1 (right). */
+    /** Bends and leans {@code pose} toward him, {@code side} from -1 (left) to 1 (right), or a little past them where it swings after him. */
     static void leanToward(Pose.Builder pose, float side) {
         pose.bend(pose.bend() + BEND * side);
         pose.tilt(pose.tilt() + LEAN * side);
@@ -40,7 +40,10 @@ final class PixelguyWatch {
     static float bodySide(PixelguyRoute route, long ms) { return aside(route.lastSeenAt(ms - BODY_BEHIND_MS)); }
 
     /** How far aside the eyes look to see {@code guy}, -1 (left) to 1 (right). */
-    static float aside(Pixelguy guy) { return clampUnit(guy.x() / LOOK_REACH); }
+    static float aside(Pixelguy guy) { return aside(guy.x()); }
+
+    /** How far aside they look to see what is {@code x} house widths from the middle. */
+    static float aside(float x) { return clampUnit(x / LOOK_REACH); }
 
     /** How far down they look, -1 (up) to 1. */
     static float down(Pixelguy guy) { return clampUnit((HEAD_BELOW_EYES - guy.lift()) / LOOK_REACH); }

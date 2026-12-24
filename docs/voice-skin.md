@@ -94,7 +94,7 @@ disguise, on their side toward the light, gone three quarters of the way across.
 screensaver the music notes, the tear, the drop of sweat and the sparkles, are too small for sides and take about two
 thirds of it all over. At its fullest it mixes a color 17 % toward the gold, a blue about a quarter toward a rosier one;
 the darker a thing, the less it takes, so black trousers stay black. The face, the bulb's glass, the landscape in the
-disguise's lenses and pixel Casita take none, nor do Pixelguy, his rope and his parachute.
+disguise's lenses and pixel Casita take none, nor do Pixelguy, his rope, his parachute and his sports car.
 
 The color of the clear sky's top gradually replaces the cool blue in
 the shade from 6° down. Clouds and lightning do not count here; the weather only tells day from night where the sun
