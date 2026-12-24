@@ -8,7 +8,7 @@ import java.util.Random;
  * Animates the screensaver: in its pauses the house breathes, blinks and looks about as it does in the voice skin,
  * and now and then it plays one of the program's acts. The whole house sways slowly from side to side, the sun or the moon
  * moves now and then (see {@link SkyBodyMotion}), and the house feels the weather: in the rain it now and then plays a sad
- * act, in sunshine and snow a happy one, and it flinches at lightning (see {@link WeatherOverlay}); the rain makes it wet (see {@link WetnessFollower}). During the night rest it mostly sleeps (see {@link #setNightRest}): it sleeps
+ * act, in sunshine and snow a happy one, and it flinches at lightning (see {@link WeatherOverlay}); the rain makes it wet (see {@link WetnessFollower}) and snow gathers on it (see {@link SnowFollower}). During the night rest it mostly sleeps (see {@link #setNightRest}): it sleeps
  * through its pauses, peeks around now and then, and wakes gently only for the quiet acts (see {@link
  * Act#playsDuringNightRest()}). While music plays and a dance is on it dances (see {@link #setMusicPlaying}): it
  * plays only the dances, with short pauses, and bops along between them (see {@link MusicBop}); the acts that {@link
@@ -27,6 +27,7 @@ public final class ShowAnimator {
     /** The frame's pose, refilled every frame, so each frame builds only the one pose it shows. */
     private final Pose.Builder pose = new Pose.Builder();
     private final WetnessFollower wetness = new WetnessFollower();
+    private final SnowFollower snow = new SnowFollower();
     private Weather weather = Weather.UNKNOWN;
     private MoonPhase moon = MoonPhase.WANING_CRESCENT;
 
@@ -119,7 +120,8 @@ public final class ShowAnimator {
             if (!asleep) Hop.shape(cue.intoMorningHopMillis(), pose);
             followThrough.apply(uptimeMillis, pose);
             Pose shown = pose.build();
-            return frame.pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown)).build();
+            return frame.pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown))
+                    .snowCover(snow.follow(weather, seconds, cue.stepSeconds(), shown, Pixelguy.NONE)).build();
         }
         Choreography choreography = cue.act().choreography();
         long into = cue.intoMillis();
@@ -130,9 +132,10 @@ public final class ShowAnimator {
         bop.shape(pose, seconds, calm, asleep);
         followThrough.apply(uptimeMillis, pose);
         Pose shown = pose.build();
+        Pixelguy guy = choreography.pixelguyAt(into);
         Hair hair = hairSwing.at(choreography, into);
-        return frame.act(cue.act()).pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown))
-                .shootingStar(choreography.shootingStarAt(into)).pixelguy(choreography.pixelguyAt(into).withHair(hair))
+        return frame.act(cue.act()).pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown)).snowCover(snow.follow(weather, seconds, cue.stepSeconds(), shown, guy))
+                .shootingStar(choreography.shootingStarAt(into)).pixelguy(guy.withHair(hair))
                 .rope(choreography.ropeAt(into)).parachute(choreography.parachuteAt(into)).spell(choreography.spellAt(into)).sportsCar(choreography.sportsCarAt(into).withHair(hair)).build();
     }
 

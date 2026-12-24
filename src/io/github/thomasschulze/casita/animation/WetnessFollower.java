@@ -13,10 +13,6 @@ final class WetnessFollower {
     static final float SHAKEN = 7;
     /** How fast the house moves, in house widths a second, when the water starts to notice and when it runs off fastest. */
     private static final float MOVES_FROM = 0.25f, MOVES_FULLY = 1.6f;
-    /** How many degrees of a lean or a turn move the water as much as a house width. */
-    private static final float DEGREES = 90;
-    /** After a gap longer than this, in seconds, nothing tells how the house has moved. */
-    private static final float LONGEST_STEP = 0.5f;
 
     private Wetness wet = Wetness.DRY;
     private float amount;
@@ -60,9 +56,6 @@ final class WetnessFollower {
 
     /** How many times as fast the water runs, the house having moved to {@code pose} within {@code step} seconds. */
     private float shaken(Pose pose, float step) {
-        if (!(step > 0) || step > LONGEST_STEP) return 1;
-        float moved = Math.abs(pose.offsetX() - last.offsetX()) + Math.abs(pose.offsetY() - last.offsetY()) + Math.abs(pose.scaleY() - last.scaleY())
-                + (Math.abs(pose.tilt() - last.tilt()) + (float) Math.abs(Math.IEEEremainder(pose.turn() - last.turn(), 360))) / DEGREES;
-        return 1 + (SHAKEN - 1) * Easing.smooth((moved / step - MOVES_FROM) / (MOVES_FULLY - MOVES_FROM));
+        return 1 + (SHAKEN - 1) * Easing.smooth((HouseMotion.speed(last, pose, step) - MOVES_FROM) / (MOVES_FULLY - MOVES_FROM));
     }
 }
