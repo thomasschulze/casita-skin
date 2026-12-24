@@ -94,9 +94,15 @@ final class BodyFrame {
      * narrow as the front looks. Undo it with {@link #leaveFront}.
      */
     void enterOnFront(Painter painter, float x, float y) {
-        if (turned) ride(painter, x, y, x * turnCos + SolidHouse.frontShift(turnCos, turnSin), turnCos);
+        if (turned) ride(painter, x, y, acrossOnFront(x, y), frontWidth(y));
         else enterAt(painter, x, y);
     }
+
+    /** How wide the front looks at height {@code y}: 1 facing you, 0 edge-on, less than 0 turned away. */
+    float frontWidth(float y) { return turnCos; }
+
+    /** Where the turned front has its point {@code x}, {@code y} across the body, before the bend. */
+    float acrossOnFront(float x, float y) { return turned ? x * frontWidth(y) + SolidHouse.frontShift(turnCos, turnSin) : x; }
 
     /** Undoes {@link #enterOnFront}. */
     void leaveFront(Painter painter) {
@@ -175,6 +181,15 @@ final class BodyFrame {
 
     /** How much of the dip the roof takes part in there: the tip all of it, the eaves none. */
     private static float dipShare(float x) { return (RoofLine.heightAt(x) - RoofLine.EAVE) / (RoofLine.TIP - RoofLine.EAVE); }
+
+    /**
+     * Where a point of the outline as it is drawn, bent already, {@code x}, {@code y} in {@link #enter}'s body lengths, lies
+     * in the scene ({@link #enterScene}), sideways from the house's resting middle.
+     */
+    float drawnX(float x, float y) { return toSceneX(x * pose.drawnScaleX(), (y - CasitaGeometry.FLOOR_Y) * scaleY); }
+
+    /** Where that point lies in the scene below the house's resting middle. */
+    float drawnY(float x, float y) { return toSceneY(x * pose.drawnScaleX(), (y - CasitaGeometry.FLOOR_Y) * scaleY); }
 
     /** How far the house has moved sideways in the scene, in house widths. */
     float floorX() { return pose.offsetX(); }

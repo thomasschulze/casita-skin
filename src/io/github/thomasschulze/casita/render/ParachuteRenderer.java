@@ -12,6 +12,8 @@ final class ParachuteRenderer {
     private final int[] lit = new int[ParachuteFrames.PALETTE.length];
     private final int[] colors = new int[PixelFrames.largest(ParachuteFrames.BOXES)];
 
+    private final SpriteSurface surface = new SpriteSurface(SpriteSurface.Kind.PARACHUTE);
+
     /** The frames, read on first use. */
     private static final class Frames {
         static final PixelFrames ALL = new PixelFrames(ParachuteFrames.CANVAS_WIDTH, ParachuteFrames.PALETTE, ParachuteFrames.NAMES,
@@ -27,8 +29,12 @@ final class ParachuteRenderer {
     /** The color of a frame's cell, unlit, by its column and row in the canvas; 0 where the frame has none. */
     static int colorAt(int frame, int column, int row) { return Frames.ALL.colorAt(frame, column, row); }
 
+    /** It as {@link #draw} last drew it, for the weather to land on. Good until the next frame. */
+    SpriteSurface surface() { return surface; }
+
     /** Draws {@code parachute} beside the house that {@code fit} places, in {@code light}. */
     void draw(Painter painter, Parachute parachute, FigureFit fit, PropLight light) {
+        surface.clear();
         float cell = PixelguyGrid.cell(fit);
         if (!(cell > 0)) return;
         float left = cell * (PixelguyGrid.column(fit, parachute.x()) - ParachuteFrames.HIP_COLUMN);
@@ -38,5 +44,7 @@ final class ParachuteRenderer {
         // While he is only just coming in, nothing of it shows below the top edge.
         if (top + (box[1] + box[3]) * cell <= 0) return;
         Frames.ALL.paint(painter, frame, false, left, top, cell, light, lit, colors);
+        surface.place(colors, box[2], box[3], left + box[0] * cell, top + box[1] * cell, cell);
+        surface.on(PixelguyGrid.floor(fit));
     }
 }

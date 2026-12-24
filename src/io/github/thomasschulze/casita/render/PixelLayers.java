@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import java.util.Arrays;
+
 /**
  * The frames of a large pixel sprite authored ahead, each laid out as rectangles painted over each other, the larger ones
  * first and the details over them, which takes far fewer fills than {@link PixelRuns}. {@code tools/pixelguy/layers.py}
@@ -53,6 +55,20 @@ final class PixelLayers {
 
     /** How many rectangles {@code frame} takes. */
     int count(int frame) { return frames[frame].length / SIZE; }
+
+    /** The cells {@code frame} covers from the canvas's corner on, {@code columns} by {@code rows} of them row after row, 0 where it has none. */
+    int[] cells(int frame, int columns, int rows) {
+        int[] cells = new int[columns * rows];
+        float[] of = frames[frame];
+        for (int i = 0; i < of.length; i += SIZE) {
+            // What a rectangle reaches under the next is less than half a cell.
+            int left = Math.max(0, Math.round(of[i + 1])), right = Math.min(columns, Math.round(of[i + 3]));
+            for (int row = Math.max(0, Math.round(of[i + 2])); row < Math.min(rows, Math.round(of[i + 4])); row++) {
+                Arrays.fill(cells, row * columns + left, row * columns + Math.max(left, right), 1);
+            }
+        }
+        return cells;
+    }
 
     /** The palette's colors in {@code light}, crossing the sprite as {@link LayerColors#of} says, for {@link #paint}: ask once a frame, whatever is painted in it. */
     LayerColors colors(PropLight light, float middleX, float middleY, float halfX, float halfY) {

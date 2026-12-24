@@ -3,7 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Pose;
 
-/** Draws the little house in a {@link Pose} with any {@link Painter}. Stateless. */
+/** Draws the little house in a {@link Pose} with any {@link Painter}. Reused from frame to frame on the main thread. */
 public final class CasitaRenderer {
     private final FaceRenderer face = new FaceRenderer();
     private final AccentRenderer accents = new AccentRenderer();
@@ -16,6 +16,7 @@ public final class CasitaRenderer {
     private final Shading shading = new Shading();
     private final SolidHouse solid = new SolidHouse(shading);
     private final PixelCasita pixelCasita = new PixelCasita();
+    private final HouseSurface surface = new HouseSurface(solid);
 
     /** Draws the house where {@code fit} places it. If the style has a soft light, it is {@code light}. */
     void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, HouseLight light) {
@@ -30,6 +31,12 @@ public final class CasitaRenderer {
      */
     public void draw(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth) {
         paint(painter, pose, style, centerX, centerY, houseWidth, HouseLight.TOP_RIGHT);
+    }
+
+    /** The surface of the house as {@link #draw} last drew it, in {@code pose} where {@code fit} places it, for the weather to land on. Good until the next frame. */
+    HouseSurface surface(Pose pose, FigureFit fit) {
+        surface.place(pose, fit);
+        return surface;
     }
 
     private void paint(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth, HouseLight light) {

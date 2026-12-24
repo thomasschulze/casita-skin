@@ -42,6 +42,9 @@ final class SolidHouse {
      */
     private static final int TONES = 64;
 
+    /** How far below the eaves' height the outline still rounds into the walls. */
+    private static final float EAVE_ROUNDING = 0.05f;
+
     private final Shading shading;
     /** The unbent shape the rows are of. */
     private HouseShape shape;
@@ -188,6 +191,32 @@ final class SolidHouse {
             put(part.points, i, side * to, rowY[row], axis);
             put(part.points, 2 * part.rows - 1 - i, side * from, rowY[row], axis);
         }
+    }
+
+    /** How far the turned house last drawn reaches to either side of its axis at height {@code y}, before its bend. */
+    float reachAt(float y) {
+        int below = 1;
+        while (below < rowY.length - 1 && rowY[below] < y) below++;
+        return Easing.mix(reach[below - 1], reach[below], Easing.clamp01((y - rowY[below - 1]) / (rowY[below] - rowY[below - 1])));
+    }
+
+    /** The height of its roof's edge {@code out} from its axis, before its bend; NaN beyond its eaves. */
+    float roofAt(float out) {
+        int row = roofRow(out);
+        if (row <= 0) return row < 0 ? Float.NaN : rowY[0];
+        return Easing.mix(rowY[row - 1], rowY[row], (out - reach[row - 1]) / (reach[row] - reach[row - 1]));
+    }
+
+    /** How steeply that edge runs down outward. */
+    float roofSlopeAt(float out) {
+        int row = roofRow(out);
+        return row <= 0 ? 0 : (rowY[row] - rowY[row - 1]) / (reach[row] - reach[row - 1]);
+    }
+
+    /** The first row of the roof that reaches {@code out}; -1 if none does. */
+    private int roofRow(float out) {
+        for (int row = 0; row < rowY.length && rowY[row] <= CasitaGeometry.EAVE_Y + EAVE_ROUNDING; row++) if (reach[row] >= out) return row;
+        return -1;
     }
 
     private static void put(float[] part, int corner, float x, float y, BentAxis axis) {

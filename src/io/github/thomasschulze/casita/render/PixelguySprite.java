@@ -35,9 +35,11 @@ final class PixelguySprite {
 
     /**
      * Paints {@code frame}, mirrored if it faces left, the canvas's top left corner at {@code left}, {@code top}, each
-     * cell {@code cell} wide, in {@code light}.
+     * cell {@code cell} wide, in {@code light}. {@code surface} takes the cells it paints.
      */
-    void paint(Painter painter, int frame, boolean facingLeft, float left, float top, float cell, PropLight light) {
+    void paint(Painter painter, int frame, boolean facingLeft, float left, float top, float cell, PropLight light, SpriteSurface surface) {
         Frames.ALL.paint(painter, frame, facingLeft, left, top, cell, light, lit, colors);
+        int[] box = PixelguyFrames.BOXES[frame];
+        surface.place(colors, box[2], box[3], left + (facingLeft ? PixelguyFrames.CANVAS_WIDTH - box[0] - box[2] : box[0]) * cell, top + box[1] * cell, cell);
     }
 }
