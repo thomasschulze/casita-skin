@@ -78,23 +78,26 @@ _Avoid_: 3D house, block, box
 
 **Pixel sprite**:
 Anything drawn as in an old video game, in square cells shaded as pixel art is, its cells filled in runs along each row:
-**pixel Casita**, the disguise (ADR 0028), **Pixelguy**, his **rope**, his **parachute** and his **sports car** with its
-**tire smoke**: the rope in strips, the car and the smoke through `PixelLayers`, the others through `PixelRuns`. Pixel
-Casita's and the disguise's cells are sampled from their shapes each frame, in the body, so they bend with the house; all
-that is Pixelguy's but the rope is authored ahead, frame by frame (ADR 0030).
+**pixel Casita**, the disguise (ADR 0028), **Pixelguy**, his **rope**, his **parachute**, the **sparks** of his
+**spell** and his **sports car** with its **tire smoke**: the rope in strips, each spark one square, the car and the smoke
+through `PixelLayers`, the others through `PixelRuns`. Pixel Casita's and the disguise's cells are sampled from their
+shapes each frame, in the body, so they bend with the house; Pixelguy's frames, his parachute's, his car's and its
+smoke's are authored ahead (ADR 0030).
 _Avoid_: Pixel art, 8-bit, mosaic
 
 **Pixel Casita**:
-Casita as a **pixel sprite** of itself, as the Pixel act shows it: square cells in the body, in a dithered ramp of tones
-of its color with a dark edge, its face in cells too (ADR 0027).
+Casita as a **pixel sprite** of itself, as the Pixel act and, under Pixelguy's **spell**, Pixelguy casts a spell show
+it: square cells in the body, in a dithered ramp of tones of its color with a dark edge, its face in cells too (ADR
+0027).
 _Avoid_: Pixelated Casita, the pixel sprite
 
 **Pixelguy**:
 The boy in a white hoodie who runs, tumbles and waves in front of Casita in the Pixelguy act, climbs it in Pixelguy
-climbs, comes down on it in Pixelguy drops in, runs past it in Pixelguy runs through, lands beside it in Pixelguy
-parachutes and stops his **sports car** before it in Pixelguy drives in, drawn as pixel art on the house's floor line, on its roof, on his **rope** or on his **parachute**, his
-frames authored by `tools/pixelguy/author.py`. He is drawn with the scene, not with Casita, so he is not a **prop** (ADR
-0030).
+climbs, comes down on it in Pixelguy drops in, runs past it in Pixelguy runs through, skates past it in Pixelguy skates,
+lands beside it in Pixelguy parachutes, turns it into **pixel Casita** in Pixelguy casts a spell and stops his **sports
+car** before it in Pixelguy drives in, drawn as pixel art on the house's floor line, on its roof, on his **rope**, on his
+**parachute** or at the wheel, his frames authored by `tools/pixelguy/author.py`, those at the wheel with the car. He is drawn with the scene, not with
+Casita, so he is not a **prop** (ADR 0030).
 _Avoid_: Sailor, walker, character, guest
 
 **Rope**:
@@ -107,6 +110,16 @@ What Pixelguy sinks down on in Pixelguy parachutes, red and white: open above hi
 gathered, a **pixel sprite** in his cells, drawn with the scene like the rope. Its **lines** run from its rim to his hands.
 Packed it is his **pack**, small and red, and part of his own frames (ADR 0030).
 _Avoid_: Chute, glider, canopy, cords; for the pack: backpack, bag
+
+**Spell**:
+What Pixelguy casts on Casita in Pixelguy casts a spell, turning it into **pixel Casita** until he is gone. It shows as its
+**sparks**, drawn with the scene, so it is not a **prop** (ADR 0030).
+_Avoid_: Magic, curse, enchantment
+
+**Sparks**:
+The bright squares of Pixelguy's **spell**, in his cells: they trail his hands, gather in a ball, stream across to Casita and
+burst on its front.
+_Avoid_: Stars, particles, glitter
 
 **Sports car**:
 What Pixelguy races in with in Pixelguy drives in, flat, wedge-shaped and yellow, of no make: a **pixel sprite** in his

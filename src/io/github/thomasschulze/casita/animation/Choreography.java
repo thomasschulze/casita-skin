@@ -30,6 +30,9 @@ interface Choreography {
     /** Pixelguy's parachute {@code ms} into the act, or {@link Parachute#NONE}. */
     default Parachute parachuteAt(long ms) { return Parachute.NONE; }
 
+    /** The spell Pixelguy casts on the house {@code ms} into the act, or {@link Spell#NONE}. */
+    default Spell spellAt(long ms) { return Spell.NONE; }
+
     /** Pixelguy's sports car in front of the house {@code ms} into the act, or {@link SportsCar#NONE}. */
     default SportsCar sportsCarAt(long ms) { return SportsCar.NONE; }
 

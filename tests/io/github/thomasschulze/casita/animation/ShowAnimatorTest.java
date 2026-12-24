@@ -57,9 +57,14 @@ public final class ShowAnimatorTest {
         theRopeDropsShakesAsHeComesAndIsPulledUp();
         pixelguyRunsThroughFromTheLeftToTheRight();
         theHouseWatchesHimRunThroughAndLooksAfterHim();
+        pixelguySkatesPastWithATurnAHeelflipAndAManual();
+        theHouseGapesAtHimHopsForJoyAndLooksAfterHim();
         pixelguySinksDownOnAParachuteGathersItAndStrollsOffWithIt();
         hisParachuteFallsLiesAndIsGathered();
         theHouseLooksUpForHimAndHopsForJoyThatHeHasLanded();
+        pixelguySneaksUpCastsASpellAndRunsOffToTheRight();
+        theSpellTurnsTheHouseIntoPixelsUntilHeIsGone();
+        theSpellPlaysWhileHeCastsIt();
         theSportsCarRacesInStopsBurnsItsTiresAndShootsOff();
         thePartsOfTheSportsCarFollowItsWay();
         theHouseGaspsAtTheSportsCarAndHopsForJoyAfterIt();
@@ -151,8 +156,8 @@ public final class ShowAnimatorTest {
         for (Pixelguy.Move move : Pixelguy.Move.values()) {
             boolean loops = EnumSet.of(Pixelguy.Move.WALK, Pixelguy.Move.RUN, Pixelguy.Move.JOG, Pixelguy.Move.STROLL,
                     Pixelguy.Move.WAVE, Pixelguy.Move.SNEAK, Pixelguy.Move.CLIMB, Pixelguy.Move.SIT, Pixelguy.Move.ROPE,
-                    Pixelguy.Move.SLIDE, Pixelguy.Move.GATHER, Pixelguy.Move.CARRY).contains(move);
-            assert move.loops() == loops : move + ": the gaits, the wave, the sitting and the gathering count cycles, every other move runs once";
+                    Pixelguy.Move.SLIDE, Pixelguy.Move.PUSH, Pixelguy.Move.MANUAL, Pixelguy.Move.GATHER, Pixelguy.Move.CARRY, Pixelguy.Move.GIGGLE).contains(move);
+            assert move.loops() == loops : move + ": the gaits, the wave, the sitting, the pushing, the manual, the gathering and the giggle count cycles, every other move runs once";
             if (loops) assert Pixelguy.of(0, 0, false, move, 7.5f).progress() == 7.5f : move + " counts past 1";
         }
         for (Runnable bad : Arrays.<Runnable>asList(
@@ -825,7 +830,7 @@ public final class ShowAnimatorTest {
 
     /**
      * His moves in {@code act}, one after another, in which he shows until {@code goneAt} and only ever goes on
-     * {@code way}, -1 for the left and 1 for the right. Nothing jumps: neither his way nor his hold, as he grabs the house and lets go of it.
+     * {@code way}, -1 for the left and 1 for the right, or either way with 0. Nothing jumps: neither his way nor his hold, as he grabs the house and lets go of it.
      */
     private static List<Pixelguy.Move> beatsOn(int way, Choreography act, long goneAt) {
         List<Pixelguy.Move> beats = new ArrayList<>();
@@ -1069,6 +1074,88 @@ public final class ShowAnimatorTest {
     }
 
     /**
+     * He pushes in from beyond the left edge, jumps half a turn on the left of the house, rolls on with his back to us, turns back
+     * on the floor in front of it, does a heelflip on its right and leaves on two wheels. He rolls at one speed until he has landed, then at half of it.
+     */
+    static void pixelguySkatesPastWithATurnAHeelflipAndAManual() {
+        Choreography act = Act.PIXELGUY_SKATE.choreography();
+        List<Pixelguy.Move> beats = beatsOn(1, act, PixelguySkateAct.GONE_AT_MS);
+        assert beats.equals(Arrays.asList(Pixelguy.Move.PUSH, Pixelguy.Move.RIDE, Pixelguy.Move.POP, Pixelguy.Move.SKATE_TURN, Pixelguy.Move.FAKIE,
+                Pixelguy.Move.SKATE_TURN, Pixelguy.Move.RIDE, Pixelguy.Move.POP, Pixelguy.Move.HEELFLIP, Pixelguy.Move.RIDE, Pixelguy.Move.MANUAL)) : "his beats: " + beats;
+        assertFlies(act, PixelguySkateAct.TURN_AT_MS, PixelguySkateAct.TURN_AIR_MS);
+        assertFlies(act, PixelguySkateAct.FLIP_AT_MS, PixelguySkateAct.FLIP_AIR_MS);
+        long manualAt = PixelguySkateAct.ROUTE.startOf(Pixelguy.Move.MANUAL);
+        for (long ms = 0; ms < PixelguySkateAct.GONE_AT_MS; ms++) {
+            Pixelguy guy = act.pixelguyAt(ms);
+            assert !guy.facingLeft() && guy.grip() == 0 : "never mirrored, never on the house: " + guy;
+            boolean flying = ms > PixelguySkateAct.TURN_AT_MS && ms < PixelguySkateAct.TURNED_AT_MS || ms > PixelguySkateAct.FLIP_AT_MS && ms < PixelguySkateAct.FLIPPED_AT_MS;
+            assert flying == (guy.lift() > 0) : "off the floor only in his two tricks, at " + ms + ": " + guy;
+            if (ms + 100 >= PixelguySkateAct.GONE_AT_MS || ms + 100 > PixelguySkateAct.FLIPPED_AT_MS && ms < manualAt) continue;
+            float speed = (act.pixelguyAt(ms + 100).x() - guy.x()) / 0.1f;
+            assert Math.abs(speed - (ms < manualAt ? 0.5f : 0.25f)) < 1e-3f : "house widths a second at " + ms + ": " + speed;
+        }
+        float turnFrom = act.pixelguyAt(PixelguySkateAct.TURN_AT_MS).x(), turnTo = act.pixelguyAt(PixelguySkateAct.TURNED_AT_MS).x();
+        float flipFrom = act.pixelguyAt(PixelguySkateAct.FLIP_AT_MS).x(), flipTo = act.pixelguyAt(PixelguySkateAct.FLIPPED_AT_MS).x();
+        assert turnFrom < -0.6f && turnTo < -0.4f && flipFrom > 0.35f && flipTo > 0.6f : "a trick on either side of the house: " + turnFrom + " to " + turnTo + ", " + flipFrom + " to " + flipTo;
+        float pivot = act.pixelguyAt(PixelguySkateAct.PIVOT_AT_MS + PixelguySkateAct.PIVOT_MS / 2).x();
+        assert Math.abs(pivot) < 0.15f : "he turns back in front of it: " + pivot;
+        assert act.pixelguyAt(PixelguySkateAct.TURN_AT_MS + 100).progress() < 0.2f && act.pixelguyAt(PixelguySkateAct.PIVOT_AT_MS + 10).progress() > 0.9f
+                : "half a turn in the air, and backwards through it on the floor";
+        assertTraits(Act.PIXELGUY_SKATE, "actPixelguySkate", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /** From {@code takeOff} he flies on one parabola for {@code airMs}, whatever he does on it, at the gravity of his somersault. */
+    private static void assertFlies(Choreography act, long takeOff, long airMs) {
+        for (long into = 0; into <= airMs; into++) {
+            float lift = act.pixelguyAt(takeOff + into).lift(), meant = PixelguyRoute.bowOf(airMs) * Easing.arc(into / (float) airMs);
+            assert Math.abs(lift - meant) < 1e-4f : "on his parabola " + into + " ms after take-off: " + lift + ", not " + meant;
+        }
+    }
+
+    /**
+     * It suspects nothing until he is in view, watches him with raised brows, makes an "o" at the half turn, has bigger eyes
+     * yet and stretches at the heelflip, then hops twice, grinning with its eyes squeezed, and looks after him until he is gone.
+     */
+    static void theHouseGapesAtHimHopsForJoyAndLooksAfterHim() {
+        long notices = PixelguySkateAct.NOTICES_AT_MS, gone = PixelguySkateAct.GONE_AT_MS, length = PixelguySkateAct.DURATION_MS;
+        for (long ms = 0; ms <= notices; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_SKATE, ms);
+            assert pose.brows() == 0 && pose.bend() == 0 && pose.eyeSize() == 1 && pose.lookX() == 0 && pose.mouth() == MouthShape.SMILE : "it suspects nothing at " + ms;
+        }
+        Pose curious = shaped(Act.PIXELGUY_SKATE, notices + 600), gapes = shaped(Act.PIXELGUY_SKATE, PixelguySkateAct.TURN_AT_MS + 300);
+        Pose amazed = shaped(Act.PIXELGUY_SKATE, PixelguySkateAct.FLIP_AT_MS + 300);
+        assert curious.lookX() < -0.99f && curious.bend() < -5.9f && curious.mouth() == MouthShape.SMILE && curious.browLift() > 0.3f && curious.eyeSize() > 1.04f : "curious, bent toward him";
+        assert gapes.mouth() == MouthShape.ROUND && gapes.eyeSize() > 1.09f && gapes.browLift() > 0.7f && gapes.scaleY() == 1 : "an o at the half turn";
+        assert amazed.mouth() == MouthShape.ROUND && amazed.eyeSize() > 1.19f && amazed.browLift() > 0.95f && amazed.scaleY() > 1.05f && amazed.eyeOpenness() == 1
+                : "bigger eyes yet and a stretch at the heelflip";
+
+        Pose last = curious;
+        for (long ms = notices + 601; ms <= length; ms++) {
+            Pose pose = shaped(Act.PIXELGUY_SKATE, ms);
+            assert Math.abs(pose.lookX() - last.lookX()) < 0.01f && Math.abs(pose.bend() - last.bend()) < 0.05f && Math.abs(pose.eyeSize() - last.eyeSize()) < 0.01f
+                    && Math.abs(pose.scaleY() - last.scaleY()) < 0.01f && Math.abs(pose.offsetY() - last.offsetY()) < 0.005f : "no jump at " + ms;
+            if (ms <= gone) assert pose.lookX() >= last.lookX() - 1e-5f && pose.bend() >= last.bend() - 1e-5f : "it only turns on with him, at " + ms;
+            last = pose;
+        }
+        Pose first = shaped(Act.PIXELGUY_SKATE, PixelguySkateAct.FIRST_HOP_AT_MS + (long) (Hop.APEX * Hop.DURATION_MS));
+        Pose second = shaped(Act.PIXELGUY_SKATE, PixelguySkateAct.SECOND_HOP_AT_MS + (long) (Hop.APEX * Hop.DURATION_MS));
+        assert first.offsetY() < -0.13f && second.offsetY() < -0.09f && second.offsetY() > first.offsetY() : "two hops, the second lower: " + first.offsetY() + ", " + second.offsetY();
+        for (Pose hop : new Pose[] {first, second}) assert hop.eyeSmile() > 0.8f && hop.mouth() == MouthShape.OPEN && hop.bend() > 5.9f : "grinning after him, its eyes squeezed";
+
+        int blinks = 0;
+        boolean shut = false;
+        for (long ms = gone - 1500; ms <= length - 700; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_SKATE, ms);
+            assert pose.lookX() > 0.99f && pose.bend() > 5.9f && pose.mouth() == MouthShape.SMILE && pose.eyeSmile() < 0.01f : "calm, it looks after him at " + ms;
+            boolean now = pose.eyeOpenness() < 0.2f;
+            if (now && !shut) blinks++;
+            shut = now;
+        }
+        assert blinks == 2 : "it blinks twice: " + blinks;
+        assert last.brows() == 0 && last.lookX() == 0 && Math.abs(last.bend()) < 0.01f && last.eyeOpenness() == 1 && last.eyeSmile() == 0 : "at rest by the end";
+    }
+
+    /**
      * He sinks from above, fast and then steadily, floating to the right and the left, lands to the left of the house, looks up
      * at it, turns to his parachute, gathers it, swings the pack onto his back and strolls off to the left. Nothing jumps.
      */
@@ -1167,6 +1254,107 @@ public final class ShowAnimatorTest {
         Pose after = shaped(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.GONE_AT_MS - 600);
         assert after.eyeSmile() == 0 && after.lookX() < -0.99f && after.bend() < -5.9f : "and looks after him, its eyes open again";
         assert end.eyeSmile() == 0 && end.brows() == 0 && end.lookX() == 0 && Math.abs(end.bend()) < 0.01f : "at rest by the end";
+    }
+
+
+    /**
+     * He comes from the right, sneaks up to one place beside the house, casts his spell there, all its pictures in order and
+     * the thrust's two by turns, giggles, turns round and runs off to where he came from.
+     */
+    static void pixelguySneaksUpCastsASpellAndRunsOffToTheRight() {
+        Choreography act = Act.PIXELGUY_SPELL.choreography();
+        List<Pixelguy.Move> beats = beatsOn(0, act, PixelguySpellAct.GONE_AT_MS);
+        assert beats.equals(Arrays.asList(Pixelguy.Move.JOG, Pixelguy.Move.SNEAK, Pixelguy.Move.LOOK_UP, Pixelguy.Move.CONJURE, Pixelguy.Move.GIGGLE,
+                Pixelguy.Move.CROUCH, Pixelguy.Move.RUN)) : beats;
+        assert act.pixelguyAt(0).x() >= PixelguyRoute.OFF && act.pixelguyAt(PixelguySpellAct.GONE_AT_MS - 1).x() >= PixelguyRoute.OFF - 0.02f : "from the right and back";
+        float last = 0;
+        for (long ms = 0; ms < PixelguySpellAct.GONE_AT_MS; ms++) {
+            Pixelguy guy = act.pixelguyAt(ms);
+            boolean leaving = guy.move() == Pixelguy.Move.CROUCH || guy.move() == Pixelguy.Move.RUN;
+            assert guy.facingLeft() != leaving && guy.lift() == 0 && guy.grip() == 0 : "facing the house until he leaves, on the floor: " + guy;
+            if (guy.move() != Pixelguy.Move.JOG && guy.move() != Pixelguy.Move.SNEAK && guy.move() != Pixelguy.Move.RUN) {
+                assert guy.x() == PixelguySpellAct.CASTS_AT : "in one place: " + guy;
+            }
+            if (guy.move() == Pixelguy.Move.CONJURE && guy.progress() < 13 / 15f) {
+                assert guy.progress() >= last : "one picture after another, at " + ms;
+                last = guy.progress();
+            }
+        }
+        assertTraits(Act.PIXELGUY_SPELL, "actPixelguySpell", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /**
+     * It looks the other way until he sweeps his arms, leans over to see, ducks, and is thrown back and stretched as the
+     * spell hits and it turns into pixels, a step at a time. It gapes, looks down at itself, blinking twice, then at him
+     * and after him, and turns smooth again once he is gone.
+     */
+    static void theSpellTurnsTheHouseIntoPixelsUntilHeIsGone() {
+        long hit = PixelguySpellAct.HIT_AT_MS, gone = PixelguySpellAct.GONE_AT_MS, smooth = PixelguySpellAct.SMOOTH_AT_MS, length = PixelguySpellAct.DURATION_MS;
+        for (long ms = 0; ms <= PixelguySpellAct.SWEEPS_AT_MS; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_SPELL, ms);
+            assert pose.brows() == 0 && pose.bend() == 0 && pose.lookX() <= 0 && pose.lookX() >= -0.4f && pose.mouth() == MouthShape.SMILE : "it suspects nothing at " + ms;
+        }
+        Pose curious = shaped(Act.PIXELGUY_SPELL, PixelguySpellAct.SWEEPS_AT_MS + 850), ducked = shaped(Act.PIXELGUY_SPELL, hit - 100);
+        assert curious.lookX() > 0.99f && curious.bend() > 2 && curious.bend() < 4 && curious.brows() == 1 : "it leans over to see: " + curious.bend();
+        assert ducked.squash() < -0.08f : "it ducks as the sparks come: " + ducked.squash();
+        Pose thrown = shaped(Act.PIXELGUY_SPELL, hit + 230);
+        assert thrown.bend() < -5.9f && thrown.squash() > 0.1f && thrown.eyeOpenness() < 0.1f && thrown.browLift() > 1 : "thrown back, tall, its eyes shut: " + thrown.bend();
+
+        float last = 0;
+        for (long ms = 0; ms <= length; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_SPELL, ms);
+            if (ms <= hit) assert pose.pixelation() == 0 : "smooth until the spell hits, at " + ms;
+            else if (ms <= smooth) assert pose.pixelation() >= last : "into pixels and no way back, at " + ms;
+            else assert pose.pixelation() <= last : "smooth again, at " + ms;
+            if (ms >= hit + PixelTurn.MORPH_MS && ms <= smooth) assert pose.pixelation() == 1 && pose.mouth() == MouthShape.ROUND : "pixel Casita gapes at " + ms;
+            last = pose.pixelation();
+        }
+        assert smooth > gone : "it stays enchanted until he is gone";
+
+        int blinks = 0;
+        boolean shut = false;
+        for (long ms = PixelguySpellAct.LOOKS_DOWN_AT_MS + 200; ms <= PixelguySpellAct.LOOKS_BACK_AT_MS - 200; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_SPELL, ms);
+            assert Math.abs(pose.lookX()) < 0.01f && pose.lookY() > 0.75f : "down at itself at " + ms;
+            boolean now = pose.eyeOpenness() < 0.2f;
+            if (now && !shut) blinks++;
+            shut = now;
+        }
+        assert blinks == 2 : "it blinks twice: " + blinks;
+        for (long ms = PixelguySpellAct.LOOKS_BACK_AT_MS + 650; ms < gone; ms += 10) {
+            Pose pose = shaped(Act.PIXELGUY_SPELL, ms);
+            assert pose.lookX() > 0.99f && pose.bend() > 3 && pose.browLift() > 0.99f : "at him and after him at " + ms;
+        }
+        Pose glad = shaped(Act.PIXELGUY_SPELL, PixelguySpellAct.SMILE_AT_MS + 300), end = shaped(Act.PIXELGUY_SPELL, length);
+        assert glad.mouth() == MouthShape.SMILE && glad.eyeSmile() > 0.6f && glad.pixelation() < 0.01f : "smooth and glad";
+        assert end.brows() == 0 && end.lookX() == 0 && end.bend() == 0 && end.eyeSmile() == 0 && end.eyeSize() == 1 : "at rest by the end";
+
+        Pose before = shaped(Act.PIXELGUY_SPELL, 0);
+        for (long ms = 1; ms <= length; ms++) {
+            Pose pose = shaped(Act.PIXELGUY_SPELL, ms);
+            assert Math.abs(pose.lookX() - before.lookX()) < 0.02f && Math.abs(pose.lookY() - before.lookY()) < 0.02f && Math.abs(pose.bend() - before.bend()) < 0.08f
+                    && Math.abs(pose.squash() - before.squash()) < 0.01f : "no jump at " + ms;
+            before = pose;
+        }
+    }
+
+    /** From the first sweep on until a while after he has thrown it, the frame carries his spell, the same for the same moment. */
+    static void theSpellPlaysWhileHeCastsIt() {
+        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().spell() == Spell.NONE && !Spell.NONE.showing() : "none by default";
+        Choreography act = Act.PIXELGUY_SPELL.choreography();
+        for (long ms = 0; ms <= PixelguySpellAct.DURATION_MS; ms++) {
+            boolean casting = ms >= PixelguySpellAct.SWEEPS_AT_MS && ms < PixelguySpellAct.SWEEPS_AT_MS + Spell.LENGTH_MS;
+            assert act.spellAt(ms).showing() == casting : "a spell while he casts it, at " + ms;
+        }
+        List<String> once = new ArrayList<>(), again = new ArrayList<>();
+        act.spellAt(PixelguySpellAct.HIT_AT_MS + 90).each((x, up, cells, hue) -> once.add(x + " " + up + " " + cells + " " + hue));
+        act.spellAt(PixelguySpellAct.HIT_AT_MS + 90).each((x, up, cells, hue) -> again.add(x + " " + up + " " + cells + " " + hue));
+        assert !once.isEmpty() && once.equals(again) : "all from the clock";
+        Spell.NONE.each((x, up, cells, hue) -> {
+            throw new AssertionError("no spark without a spell");
+        });
+        ShowAnimator animator = new ActStage(Act.PIXELGUY_SPELL, new Random(5), 10).animator();
+        assert animator.frameAt(0).spell() == Spell.NONE : "none in a pause";
     }
 
     /** It races in from the left, brakes to a full stop beside the house, stands, and shoots off to the right, faster and faster. Nothing jumps. */
@@ -1290,10 +1478,11 @@ public final class ShowAnimatorTest {
     /** Wherever he jogs or runs, he is as fast and takes as many steps. */
     static void pixelguyJogsAndRunsAtOnePace() {
         assertPace(1.54f / 2.3f, 0.315f, pace(Pixelguy.Move.JOG, PixelguyAct.ROUTE, PixelguyAct.GONE_AT_MS - 1000),
-                pace(Pixelguy.Move.JOG, PixelguyClimbAct.ROUTE, 0), pace(Pixelguy.Move.JOG, PixelguyClimbAct.ROUTE, PixelguyClimbAct.GONE_AT_MS - 1000),
+                pace(Pixelguy.Move.JOG, PixelguyClimbAct.ROUTE, 0), pace(Pixelguy.Move.JOG, PixelguySpellAct.ROUTE, 0), pace(Pixelguy.Move.JOG, PixelguyClimbAct.ROUTE, PixelguyClimbAct.GONE_AT_MS - 1000),
                 pace(Pixelguy.Move.JOG, PixelguyDropInAct.ROUTE, PixelguyDropInAct.GONE_AT_MS - 1000));
         assertPace(1.6f / 1.3f, 0.24f, pace(Pixelguy.Move.RUN, PixelguyAct.ROUTE, 0), pace(Pixelguy.Move.RUN, PixelguyRunThroughAct.ROUTE, 0),
-                pace(Pixelguy.Move.RUN, PixelguyRunThroughAct.ROUTE, PixelguyRunThroughAct.GONE_AT_MS - 1000));
+                pace(Pixelguy.Move.RUN, PixelguyRunThroughAct.ROUTE, PixelguyRunThroughAct.GONE_AT_MS - 1000),
+                pace(Pixelguy.Move.RUN, PixelguySpellAct.ROUTE, PixelguySpellAct.GONE_AT_MS - 1000));
     }
 
     private static void assertPace(float housesPerSecond, float stepSeconds, float[]... paces) {
@@ -1507,17 +1696,17 @@ public final class ShowAnimatorTest {
             if (ms < PixelAct.PIXELATE_AT_MS) {
                 assert pose.pixelation() == 0 : "smooth until it pixelates, at " + ms;
                 ducked = Math.min(ducked, pose.squash());
-            } else if (ms <= PixelAct.PIXELATE_AT_MS + PixelAct.MORPH_MS) {
+            } else if (ms <= PixelAct.PIXELATE_AT_MS + PixelTurn.MORPH_MS) {
                 assert pose.pixelation() >= before : "turns into pixels without going back, at " + ms;
                 stretched = Math.max(stretched, pose.squash());
             }
-            if (ms >= PixelAct.PIXELATE_AT_MS + PixelAct.MORPH_MS && ms <= PixelAct.SMOOTH_AT_MS) {
+            if (ms >= PixelAct.PIXELATE_AT_MS + PixelTurn.MORPH_MS && ms <= PixelAct.SMOOTH_AT_MS) {
                 assert pose.pixelation() == 1 : "a whole sprite at " + ms + ": " + pose.pixelation();
             }
-            if (ms > PixelAct.SMOOTH_AT_MS && ms <= PixelAct.SMOOTH_AT_MS + PixelAct.MORPH_MS) {
+            if (ms > PixelAct.SMOOTH_AT_MS && ms <= PixelAct.SMOOTH_AT_MS + PixelTurn.MORPH_MS) {
                 assert pose.pixelation() <= before : "turns smooth without going back, at " + ms;
             }
-            if (ms >= PixelAct.SMOOTH_AT_MS + PixelAct.MORPH_MS) assert pose.pixelation() == 0 : "smooth again at " + ms;
+            if (ms >= PixelAct.SMOOTH_AT_MS + PixelTurn.MORPH_MS) assert pose.pixelation() == 0 : "smooth again at " + ms;
             if (ms >= PixelAct.GAPE_AT_MS + 200 && ms <= PixelAct.SMOOTH_AT_MS) {
                 assert pose.mouth() == MouthShape.ROUND && pose.mouthOpenness() > 0.9f : "a big O at " + ms + ": " + pose.mouth() + " " + pose.mouthOpenness();
             }
@@ -1528,7 +1717,7 @@ public final class ShowAnimatorTest {
         assert stretched > 0.08f : "pops up tall as it turns into pixelation: " + stretched;
         assert blinked : "blinks while it looks itself over";
         Pose whole = shaped(Act.PIXEL, PixelAct.GAPE_AT_MS - 50);
-        assert Math.abs(whole.eyeSize() - 1 - PixelAct.EYES_GROW) < 1e-4f : "wide eyes in the whole sprite, before it gapes: " + whole.eyeSize();
+        assert Math.abs(whole.eyeSize() - 1 - PixelTurn.EYES_GROW) < 1e-4f : "wide eyes in the whole sprite, before it gapes: " + whole.eyeSize();
 
         Pose left = shaped(Act.PIXEL, PixelAct.LOOK_LEFT_AT_MS + 400), right = shaped(Act.PIXEL, PixelAct.LOOK_RIGHT_AT_MS + 400);
         assert left.lookX() < -0.8f && left.tilt() + left.bend() < -6 : "looks left, leaning that way: " + left.lookX() + ", " + left.tilt();

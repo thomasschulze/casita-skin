@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Author Pixelguy's frames: shapes on a skeleton, sampled at the cells' centres and shaded toward the light, with the
-hand-pixeled heads, hood and waving hand stamped over them.
+hand-pixeled heads, hood and hands stamped over them.
 
 Writes src/.../render/PixelguyFrames.java, which the screensaver draws from. Run it again after changing a pose or a
 stamp; tools/test_pixelguy_author.py fails while the Java source is out of date.
@@ -47,6 +47,12 @@ MAT = {
     'jeans': ('N', 'njJ', 1),
     'shoe': ('Q', 'qu', 1),
     'sole': ('Q', 'Q', 0),
+    # the skateboard, in the colors he wears: black grip, maple deck, grey trucks and white wheels
+    'grip': ('Q', 'qu', 1),
+    'maple': ('K', 'ksS', 1),
+    'truck': ('O', 'G', 0),
+    'wheel': ('O', 'gwW', 1),
+    'bolt': ('G', 'G', 0),
     'pack': ('v', 'vV', 1),
     'strap': ('Q', 'qu', 1),
 }
@@ -115,6 +121,7 @@ def ik(hx, hy, ax, ay, l1, l2, bend=1):
 
 THIGH, SHIN = 11, 10.5
 UPPER, FORE = 7.5, 6.5
+CAST_FORE = 8.5        # a bare forearm looks longer than a sleeved one, and more so as he flings it
 HIP_X, HIP_Y = 16.5, 35.2
 ANKLE_Y = FLOOR - 4.2
 HIP_COLUMN = round((HIP_X + OFFX) * SCALE)   # the canvas column the screensaver's x pins down
@@ -318,6 +325,87 @@ pose('slide1', **SLIDING, near_arm=(138, 152), far_arm=(222, 208))
 pose('tossed0', dy=0, legs='rel', near=(-6.0, 18.0, 25), far=(-10.5, 15.5, 30), near_arm=(-115, -95), far_arm=(-135, -120), lean=-10, head='up')
 pose('tossed1', dy=6.5, legs='rel', near=(-3.0, 16.0, 20), far=(-8.0, 14.0, 25), near_arm=(150, 165), far_arm=(-160, -150), spin=22)
 
+# --- on a skateboard: he rides sideways, his chest to us, and after half a turn his back, looking where he rolls ---
+
+FRONT_X = (HIP_COLUMN + 0.5) / SCALE - OFFX     # the hip facing us: the middle of its column, so both sides match
+DECK_LENGTH, DECK_WIDTH = 23.4 / SCALE, 6.2 / SCALE     # half of each
+DECK_TOP = 140 / SCALE - OFFY       # rolling, the deck's top row is row 140 and its wheels fill row 148
+GRIP, DECK = 1 / SCALE, 3 / SCALE   # the grip tape, and the whole deck with it
+KICK_FROM, KICK = 16 / SCALE, 3 / SCALE     # where the nose and the tail begin to rise, and how far they do
+AXLE = 13 / SCALE                   # the axles from the board's middle
+WHEEL_DOWN, WHEEL = 5 / SCALE, 1.75        # the wheels' middles below the deck's, and their radius
+WHEEL_OUT, WHEEL_WIDTH = 5 / SCALE, 1.2     # the wheels' middles from the board's long axis, and half their width
+ON_BOARD = DECK_TOP - 3.8           # the ankle of a foot flat on the deck
+
+
+def aboard(board, along, up=0.0):
+    """The ankle of a foot that stands `along` from the middle of a board, tilted as it is, `up` above it."""
+    x, y = FRONT_X + board.get('x', 0) + along * math.cos(math.radians(board.get('yaw', 0))), ON_BOARD - up + board.get('dy', 0)
+    if 'tilt' in board:
+        x, y = rot(x, y, *axle(board), board['tilt'])
+    return x, y, board.get('tilt', 0)
+
+
+def axle(board):
+    """What a tilted board turns about: the axle of its back wheels, which keep to the floor."""
+    return FRONT_X + board.get('x', 0) - AXLE, DECK_TOP + DECK / 2 + WHEEL_DOWN + board.get('dy', 0)
+
+
+def ride(board=None, feet=(-7.4, 7.0), up=(0, 0), **p):
+    """Standing sideways on the board, the feet over the axles."""
+    board = board or {}
+    return dict(dict(ride=True, board=board, head='side', dy=0.0, lean=0, twist=0.8, toes=(0.2, 1.6), knees=(1.6, 1.6),
+                     feet=tuple(aboard(board, *foot) for foot in zip(feet, up, strict=True))), **p)
+
+
+def push(k):
+    """Pushing off, his front foot on the board and pointing ahead, the near one swinging past it, on the floor for half the cycle."""
+    near, dy, lean, arms = PUSH[k]
+    x, y, _ = aboard({}, 5.5)
+    return dict(board={}, dy=dy, lean=lean, near=near, far=(x - HIP_X - 0.8, y - ANKLE_Y, 0), near_arm=arms[0], far_arm=arms[1])
+
+
+# Each push frame: (near ankle, body dy, lean, arms). The foot reaches ahead, plants, goes back with the floor, and swings through.
+PUSH = [
+    ((7.5, -3.5, -8), 0.6, 10, ((-35, 10), (30, 75))),
+    ((5.0, 0, 0), 2.6, 16, ((-20, 25), (15, 70))),
+    ((-4.5, 0, 0), 3.0, 22, ((15, 60), (-15, 30))),
+    ((-13.0, -3.2, 42), 2.0, 23, ((45, 85), (-45, -10))),
+    ((-11.5, -8.5, 48), 1.0, 20, ((35, 80), (-35, 5))),
+    ((-1.0, -9.0, 20), 0.2, 12, ((-5, 45), (0, 45))),
+]
+for i in range(6):
+    pose(f'push{i}', **push(i))
+RELAXED = dict(dy=0.6, lean=3, knees=(2.6, 2.4), hunch=0.4, arms=((44, 26), (50, 68)))
+CROUCHED = dict(dy=6.5, lean=8, knees=(4.0, 3.6), hunch=1.8, arms=((66, 50), (56, 84)))
+pose('ride0', **ride(**RELAXED))
+pose('ride1', **ride(**CROUCHED))
+pose('fakie0', **ride(**RELAXED, back=True))
+pose('fakie1', **ride(**CROUCHED, back=True))
+# the back foot kicks the tail down, the front knee and both arms fly up
+pose('pop', **ride(dict(tilt=-35), feet=(-11.0, 5.0), dy=-1.5, lean=-5, knees=(2.0, 2.6), arms=((95, 118), (110, 138))))
+# half a turn, his chest toward where he rolls: the board shortens until it points at us, then lengthens again
+TURNING = dict(dy=2.0, lean=4, knees=(1.8, 2.4), arms=((85, 105), (80, 110)))
+pose('skate_turn0', **ride(dict(yaw=45), **TURNING, twist=1.6))
+pose('skate_turn1', board=dict(yaw=90), dy=2.0, lean=10, near=(0.2, -6.0, 0), far=(-0.4, -6.0, 0), near_arm=(75, 100), far_arm=(-70, -95))
+pose('skate_turn2', **ride(dict(yaw=135), feet=(7.4, -7.0), **TURNING, twist=-1.2, back=True))
+# the front heel kicks out over the toe side, toward us: the grip shows first, then the wheels, then the maple; he
+# draws both feet up above it and reaches down for it with them. Each: roll, the feet along and above the board, arms
+for i, (roll, feet, up, arms) in enumerate((
+        (40, (-7.0, 11.5), (4.0, 3.5), ((80, 100), (98, 126))),
+        (90, (-6.8, 11.0), (8.0, 6.5), ((90, 112), (100, 130))),
+        (145, (-6.6, 8.4), (9.5, 9.0), ((98, 122), (100, 130))),
+        (195, (-6.6, 6.8), (10.0, 10.0), ((100, 126), (100, 128))),
+        (265, (-6.8, 6.8), (8.0, 8.0), ((96, 116), (94, 118))),
+        (325, (-7.2, 7.0), (4.5, 4.5), ((86, 98), (84, 102))))):
+    pose(f'heelflip{i}', **ride(dict(roll=roll, dy=-3.0), feet=feet, up=up, dy=-1.5, lean=(-5, -5, -3, 0, 2, 3)[i], knees=(3.4, 3.4 if i > 1 else 1.4),
+                                toes=(0.2, 1.6 if i > 1 else 3.0), arms=arms))
+# on the back wheels, his weight over them, the front leg pushed out, the arms see-sawing
+for i, (tilt, sway) in enumerate(((-14, 0), (-17, 8), (-20, 0), (-17, -8))):
+    pose(f'manual{i}', **ride(dict(x=3.33, tilt=tilt), feet=(-9.6, 6.0), dy=2.4, lean=-11 - 0.5 * (tilt + 17), knees=(3.4, 0.8), hunch=0.6,
+                              arms=((74 + sway, 88 + sway), (92 - sway, 112 - sway))))
+
+
 # --- parachuting in: hanging under the parachute, gathering it and walking off with it packed on his back ---
 
 RISERS = (-0.6, -32.6)      # his hands on the lines, from the hip as he hangs straight; parachute.py's lines end there
@@ -361,6 +449,49 @@ pose('shoulder2', **STAND, **WORN)
 for i in range(8):
     pose(f'carry{i}', **walk(i, near_arm=(-5, 70), far_arm=(-8, 62), lean=2, pockets=True, **WORN))
 
+
+# --- casting a spell: he faces the house, the arms bare to the elbow once each sleeve is pushed back ---
+
+CASTING = dict(sleeves=(1, 1), cast=True)
+
+
+def push_sleeve(near, bared):
+    """One arm held out before him, the other hand on its sleeve, which it has pushed back by bared, 0 to 1."""
+    p = dict(dy=0.4, near=(2.6, 0, 0), far=(-2.4, 0, 0), lean=4)
+    along = 11.5 - 5.0 * bared
+    if near:      # the near arm held out: the far hand comes round over it
+        p.update(near_arm=(52, 106), sleeves=(bared, 1), far_over=True)
+        p['far_arm'] = reach(p, along, -11.0 + 1.6 * bared, near=False)
+    else:
+        p.update(far_arm=(60, 112), sleeves=(0, bared))
+        p['near_arm'] = reach(p, along - 1, -11.8 + 1.8 * bared)
+    return p
+
+
+for i, (near, bared) in enumerate([(False, 0.1), (False, 1), (True, 0.1), (True, 1)]):
+    pose(f'conjure{i}', **push_sleeve(near, bared))
+SWEEP = [
+    dict(dy=3.4, near=(4.5, 0, 0), far=(-4.0, 0, 0), near_arm=(2, 22), far_arm=(48, 78), lean=12),
+    dict(dy=1.8, near=(4.5, 0, 0), far=(-4.0, 0, 0), near_arm=(-42, -58), far_arm=(74, 92), lean=4),
+    dict(dy=0.6, near=(4.5, 0, 0), far=(-4.0, 0, 0), near_arm=(-92, -104), far_arm=(98, 112), lean=-3),
+    dict(dy=-0.8, near=(4.0, -0.8, 12), far=(-3.6, -0.8, 12), near_arm=(-138, -146), far_arm=(128, 140), lean=-6, head='up'),
+    dict(dy=-1.6, near=(3.6, -1.6, 24), far=(-3.2, -1.6, 24), near_arm=(204, 192), far_arm=(164, 160), lean=-4, head='up'),
+    dict(dy=-0.4, near=(4.5, -0.5, 8), far=(-4.2, -0.5, 8), near_arm=(108, 130), far_arm=(-140, -148), lean=2),
+    dict(dy=1.2, near=(5.0, 0, 0), far=(-5.0, 0, 0), near_arm=(88, 84), far_arm=(-96, -100), lean=4),
+    dict(dy=2.4, near=(5.5, 0, 0), far=(-5.5, 0, 0), near_arm=(40, 34), far_arm=(-60, -66), lean=0),
+]
+for i, p in enumerate(SWEEP):
+    pose(f'conjure{4 + i}', **CASTING, **p)
+pose('conjure12', **CASTING, dy=5.2, near=(6.5, 0, 0), far=(-6.5, 0, 0), near_arm=(-68, 6), far_arm=(-92, -40), lean=-10)
+pose('conjure13', **CASTING, dy=4.4, near=(10.5, 0, 0), far=(-10.0, -1.6, 30), near_arm=(94, 92), far_arm=(120, 114), lean=16)
+pose('conjure14', **CASTING, dy=3.8, near=(10.5, 0, 0), far=(-10.0, -1.6, 30), near_arm=(88, 92), far_arm=(114, 114), lean=13)
+# giggling, a hand over his mouth and the other on his belly, the shoulders bobbing
+for i, (dy, lean) in enumerate([(0.0, 2), (1.3, 7)]):
+    p = dict(sleeves=(1, 1), giggle=True, far_over=True, dy=dy, near=(1.8, 0, 0), far=(-2.0, 0, 0), lean=lean)
+    p['near_arm'] = reach(p, 7.8, -17.6)
+    p['far_arm'] = reach(p, 4.6, -4.4, near=False)
+    pose(f'giggle{i}', **p)
+
 NAMES = [n for n, _ in POSES]
 
 
@@ -394,10 +525,19 @@ MOVES = {
     'ROPE': frames_named('rope'),
     'SLIDE': frames_named('slide'),
     'TOSSED': frames_named('tossed'),
+    'PUSH': frames_named('push'),
+    'RIDE': frames_named('ride'),
+    'FAKIE': frames_named('fakie'),
+    'POP': ['pop'],
+    'SKATE_TURN': frames_named('skate_turn'),
+    'HEELFLIP': frames_named('heelflip'),
+    'MANUAL': frames_named('manual'),
     'PARACHUTE': frames_named('parachute'),
     'GATHER': frames_named('gather'),
     'SHOULDER': frames_named('shoulder'),
     'CARRY': frames_named('carry'),
+    'CONJURE': frames_named('conjure'),
+    'GIGGLE': frames_named('giggle'),
 }
 
 
@@ -413,11 +553,14 @@ def pivot(p):
 
 
 def build(p):
-    """The figure's shapes, as (z, material, Shape), and the waving wrist in units, or None."""
+    """The figure's shapes, as (z, material, Shape), and the hands to stamp, the far one first, each as its
+    wrist in units and the way it points, clockwise from right. `sleeves` says how far each sleeve, the near and the far
+    one, is pushed back, 0 to 1 (at the elbow), `cast` spreads both hands' fingers, and `far_over` brings the far hand
+    round over the near arm."""
     lean = p.get('lean', 0)
     hx, hy = hip(p)
     parts = []
-    wrist = []
+    hands = []
     spin = [(*pivot(p), p['spin'])] if p.get('spin') else []
 
     def add(z, mat, test, turns=()):
@@ -447,20 +590,36 @@ def build(p):
 
     def arm(z, angles, near):
         up, fore = angles
+        stretch = p.get('stretch', 1)
+        upper_arm, length = UPPER * stretch, (CAST_FORE if p.get('cast') else FORE) * stretch
         ox = sx + (0.4 if near else -1.0)
-        upper_arm, forearm = UPPER * p.get('stretch', 1), FORE * p.get('stretch', 1)
         ex, ey = ox + upper_arm * math.sin(math.radians(up)), sy + upper_arm * math.cos(math.radians(up))
-        wx, wy = ex + forearm * math.sin(math.radians(fore)), ey + forearm * math.cos(math.radians(fore))
-        add(z, 'hoodie', union(capsule(ox, sy, ex, ey, 2.9, 2.8), capsule(ex, ey, wx, wy, 2.8, 2.6)), body)
-        cx, cy = ex + (forearm - 1.0) * math.sin(math.radians(fore)), ey + (forearm - 1.0) * math.cos(math.radians(fore))
-        add(z + 0.1, 'hoodie', capsule(cx, cy, wx, wy, 2.1), body)
-        if near and p.get('wave'):
-            wrist.append(rot(wx, wy, hx, hy, lean))
+        wx, wy = ex + length * math.sin(math.radians(fore)), ey + length * math.cos(math.radians(fore))
+        bare = p.get('sleeves', (0, 0))[0 if near else 1]
+        hand = ellipse(wx + 1.3 * math.sin(math.radians(fore)), wy + 1.3 * math.cos(math.radians(fore)), 1.7, 1.7)
+        if bare:
+            # the sleeve ends in a bunch of folds, and the bare forearm comes out of it, all one with the hand
+            back, girth = 0.15 + 0.8 * bare, 2.2 + 0.6 * bare
+            cx, cy = wx + (ex - wx) * back, wy + (ey - wy) * back
+            fx, fy = 0.6 * math.sin(math.radians(fore)), 0.6 * math.cos(math.radians(fore))
+            forearm = capsule(ex, ey, wx, wy, 2.0, 1.4)
+            stamped = p.get('cast') or near and p.get('giggle')
+            add(z, 'skin', forearm if stamped else union(forearm, hand), body)
+            add(z + 0.1, 'hoodie', union(capsule(ox, sy, ex, ey, 2.9, 2.8), capsule(ex, ey, cx, cy, 2.8, girth)), body)
+            add(z + 0.2, 'hoodie', capsule(cx - fx, cy - fy, cx + fx, cy + fy, girth), body)
+        else:
+            add(z, 'hoodie', union(capsule(ox, sy, ex, ey, 2.9, 2.8), capsule(ex, ey, wx, wy, 2.8, 2.6)), body)
+            cx, cy = ex + (length - 1.0) * math.sin(math.radians(fore)), ey + (length - 1.0) * math.cos(math.radians(fore))
+            add(z + 0.1, 'hoodie', capsule(cx, cy, wx, wy, 2.1), body)
+        if p.get('cast') or near and p.get('wave'):
+            hands.append((*rot(wx, wy, hx, hy, lean), 90 - fore + lean))
             return
         if p.get('pockets'):
             return
-        hand = ellipse(wx + 1.3 * math.sin(math.radians(fore)), wy + 1.3 * math.cos(math.radians(fore)), 1.7, 1.7)
-        add(z + 0.2, 'skin', hand, body)
+        if not near and p.get('far_over'):
+            add(z + 12, 'skin', hand, body)
+        elif not bare:
+            add(z + 0.2, 'skin', hand, body)
 
     arm(1, p['far_arm'], False)
 
@@ -481,10 +640,131 @@ def build(p):
                                      capsule(hx + 4.4, sy + 1.2, hx + 4.4, sy + 5.0, 0.9)), body)
             add(8.3, 'strap', capsule(hx + 3.0, sy + 7.6, hx - 6.0, sy + 9.4, 0.7), body)
     arm(12, p['near_arm'], True)
-    return parts, wrist[0] if wrist else None
+    if 'board' in p:
+        add_board(add, p['board'])
+    return parts, hands
 
 
-FRONT_X = (HIP_COLUMN + 0.5) / SCALE - OFFX     # the hip facing us: the middle of its column, so both sides match
+def add_board(add, board):
+    """The skateboard: `x` and `dy` move it, `tilt` turns it on its back wheels, `yaw` about the upright, 90 with its nose
+    toward us, and `roll` about its long axis, its grip toward us first. We look at it from the height of its deck."""
+    cx, cy = FRONT_X + board.get('x', 0), DECK_TOP + DECK / 2 + board.get('dy', 0)
+    c, s = math.cos(math.radians(board.get('roll', 0))), math.sin(math.radians(board.get('roll', 0)))
+    cos_yaw, sin_yaw = math.cos(math.radians(board.get('yaw', 0))), math.sin(math.radians(board.get('yaw', 0)))
+    turns = [(*axle(board), board['tilt'])] if 'tilt' in board else []
+
+    def slab(low, high, inset=0.0):
+        """The deck between two heights in it."""
+        def half_width(a):
+            end = max(0, (abs(a) - (DECK_LENGTH - DECK_WIDTH)) / DECK_WIDTH)
+            return DECK_WIDTH * math.sqrt(max(0, 1 - end * end)) - inset
+
+        def covers(a, y):
+            kick = c * KICK * max(0, (abs(a) - KICK_FROM) / (DECK_LENGTH - KICK_FROM))
+            reach = abs(s) * half_width(a)
+            return abs(a) <= DECK_LENGTH and min(low * c, high * c) - reach < cy - y - kick <= max(low * c, high * c) + reach
+
+        def test(x, y):
+            if not sin_yaw:
+                return covers(x - cx, y)
+            return any(abs((a * cos_yaw - (x - cx)) / sin_yaw) <= half_width(a) and covers(a, y)
+                       for a in (DECK_LENGTH * (k / 24 - 1) for k in range(49)))
+        return test
+
+    grip_shows = s >= 0 and not sin_yaw
+    add(5.0 if grip_shows else 5.1, 'maple', slab(-DECK / 2, DECK / 2 - GRIP), turns)
+    add(5.1 if grip_shows else 5.0, 'grip', slab(DECK / 2 - GRIP, DECK / 2), turns)
+    for end in (-1, 1):
+        x = cx + end * AXLE * cos_yaw
+        if s > 0.7:
+            for side in (-1, 1):      # the trucks' bolts, two and two
+                y = cy - side * 1.3 * s
+                add(5.2, 'bolt', rrect(x - 1.5, y - 0.35, x + 1.5, y + 0.35, 0), turns)
+        hub = cy + WHEEL_DOWN * c
+        half = 0.8 * abs(cos_yaw) + WHEEL_OUT * abs(sin_yaw)
+        add(5.15 if s < -0.3 else 4.9, 'truck', union(     # the hanger between the wheels, and what holds it to the deck
+            rrect(x - half, hub - 3 * abs(s) - 0.4, x + half, hub + 3 * abs(s) + 0.4, 0),
+            rrect(x - half, min(cy, hub), x + half, max(cy, hub), 0)), turns)
+        for side in (-1, 1):
+            across = side * WHEEL_OUT
+            wx, wy = x - across * sin_yaw, cy + WHEEL_DOWN * c + across * s
+            hx, hy = WHEEL * abs(cos_yaw) + WHEEL_WIDTH * abs(sin_yaw), WHEEL * abs(c) + WHEEL_WIDTH * abs(s)
+            depth = -WHEEL_DOWN * s + across * c
+            if turns:       # upright and on the grid, as a wheel looks alike however it is turned
+                wx, wy = rot(wx, wy, *turns[0])
+                wx, wy = (math.floor((wx + OFFX) * SCALE) + 0.5) / SCALE - OFFX, (math.floor((wy + OFFY) * SCALE) + 0.5) / SCALE - OFFY
+            shape = ellipse(wx, wy, WHEEL, WHEEL) if not s and not sin_yaw else rrect(wx - hx, wy - hy, wx + hx, wy + hy, 0.9)
+            add(5.3 if depth > 0 else 4.8, 'wheel', shape)
+
+
+def add_front_body(add, hx, hy, sy, turned):
+    """His roomy hoodie facing us, over the hood behind the neck, with the pocket, the ribbed band, the neck and the
+    hood's two edges, the chest turned by `turned` to a side."""
+    add(7, 'hoodie', ellipse(hx + 0.3 * turned, sy - 0.3, 7.4, 3.5))
+    add(8, 'hoodie', union(ellipse(hx, sy + 4, 7.6, 5.4), rrect(hx - 6.9, sy + 2, hx + 6.9, hy + 0.8, 3)))
+    pocket = hx + turned
+    add(8.1, 'hoodie', union(rrect(pocket - 3.6, hy - 5.6, pocket + 3.6, hy - 0.6, 1), rrect(pocket - 4.8, hy - 3.4, pocket + 4.8, hy - 0.6, 1)))
+    add(8.2, 'hoodie', rrect(hx - 6.4, hy + 0.2, hx + 6.4, hy + 2.2, 0.8))
+    add(8.4, 'skin', ellipse(hx + 0.6 * turned, sy - 0.6, 2.9, 2.6))
+    for side in (-1, 1):
+        add(8.6, 'hoodie', capsule(hx + side * 5.4 + 0.5 * turned, sy - 0.2, hx + side * 0.8 + turned, sy + 2.6, 1.5, 1.2))
+
+
+def build_ride(p):
+    """The shapes of him sideways on the board, his chest to us, or his `back`, and the pictures stamped over them, as
+    build_front() gives them. `feet` places the left and the right ankle of the picture, `toes` says how far each shoe
+    points to the right, `knees` how far each knee is out, `hunch` how far the shoulders sink, and `arms` turns the upper
+    arm and the forearm of each side out from hanging down."""
+    hx, hy = FRONT_X, HIP_Y + p['dy']
+    sy = hy - 14.0 + p.get('hunch', 0)
+    turned = 1.6 * p['twist']
+    parts = []
+    body = [(hx, hy, p['lean'])]
+
+    def add(z, mat, test, turns=()):
+        parts.append((z, mat, Shape(test, turns)))
+
+    def add_body(z, mat, test):
+        add(z, mat, test, body)
+
+    for side, (ax, ay, pitch), toe, out in zip((-1, 1), p['feet'], p['toes'], p['knees'], strict=True):
+        sx, kx, ky = hx + side * 3.2, (hx + side * 3.2 + ax) / 2 + side * out, (hy + ay) / 2 - 0.6
+        add(3, 'jeans', union(capsule(sx, hy + 0.4, kx, ky, 3.7, 3.7), capsule(kx, ky, ax, ay - 3.4, 3.7, 3.6)))
+        turns = [(ax, ay, pitch)]
+        left, right = ax - 2.7 + min(0, toe), ax + 2.7 + max(0, toe)
+        add(4.4, 'shoe', rrect(left, ay - 1.4, right, ay + 3.0, 1.6), turns)
+        add(4.5, 'sole', rrect(left - 0.1, ay + 2.6, right + 0.1, ay + 3.8, 0.5), turns)
+        add(4.6, 'jeans', capsule(ax - 1.4, ay - 2.8, ax + 1.0, ay - 2.8, 3.0), turns)
+    add(3.2, 'jeans', rrect(hx - 6.2, hy - 1, hx + 6.2, hy + 3.4, 2.5), body)
+
+    if p.get('back'):
+        add_body(8, 'hoodie', union(ellipse(hx, sy + 4, 7.6, 5.4), rrect(hx - 6.9, sy + 2, hx + 6.9, hy + 0.8, 3)))
+        add_body(8.2, 'hoodie', rrect(hx - 6.4, hy + 0.2, hx + 6.4, hy + 2.2, 0.8))
+    else:
+        add_front_body(add_body, hx, hy, sy, turned)
+    for side, (up, fore) in zip((-1, 1), p['arms'], strict=True):
+        ox, oy = hx + side * 5.6, sy + 2.4
+        ex, ey = ox + side * UPPER * math.sin(math.radians(up)), oy + UPPER * math.cos(math.radians(up))
+        dx, dy = side * math.sin(math.radians(fore)), math.cos(math.radians(fore))
+        wx, wy = ex + FORE * dx, ey + FORE * dy
+        add_body(12, 'hoodie', union(capsule(ox, oy, ex, ey, 2.7), capsule(ex, ey, wx, wy, 2.7, 2.4)))
+        add_body(12.1, 'hoodie', capsule(wx - dx, wy - dy, wx, wy, 2.0))
+        add_body(12.2, 'skin', ellipse(wx + 1.5 * dx, wy + 1.5 * dy, 1.75, 1.75))
+    add_board(add, p['board'])
+
+    def cell(x, y):
+        x, y = rot(x, y, *body[0])
+        return round((y + OFFY) * SCALE), math.floor((x + OFFX) * SCALE)
+    head, pc, pr = HEADS[p['head']]
+    neck_row, neck_column = cell(hx + 0.5 * abs(turned), sy - 2.2)
+    stamps = [(head, neck_row - pr, neck_column - pc)]
+    if p.get('back'):
+        row, column = cell(hx + turned, sy - 1.8)
+        stamps.append((HOOD_BACK, row, column - len(HOOD_BACK[0]) // 2))
+    else:
+        row, column = cell(hx + turned, sy + 3.8)
+        stamps.insert(0, (['G...G'] * 4 + ['G....'], row, column - 2))
+    return parts, stamps
 
 
 def build_front(p):
@@ -525,16 +805,9 @@ def build_front(p):
         add(12.2, 'skin', ellipse(wx + 1.5 * dx, wy + 1.7 * dy, 1.75, 1.75))
 
     add(3, 'jeans', rrect(hx - 6.5, hy - 1, hx + 6.5, hy + 3.6, 2.5))
-    # the hood behind the neck, the roomy body, the kangaroo pocket, the ribbed band, the neck and the hood's two edges
-    add(7, 'hoodie', ellipse(hx + 0.3 * turned, sy - 0.3, 7.4, 3.5))
-    add(8, 'hoodie', union(ellipse(hx, sy + 4, 7.6, 5.4), rrect(hx - 6.9, sy + 2, hx + 6.9, hy + 0.8, 3)))
-    pocket = hx + turned
-    add(8.1, 'hoodie', union(rrect(pocket - 3.6, hy - 5.6, pocket + 3.6, hy - 0.6, 1), rrect(pocket - 4.8, hy - 3.4, pocket + 4.8, hy - 0.6, 1)))
-    add(8.2, 'hoodie', rrect(hx - 6.4, hy + 0.2, hx + 6.4, hy + 2.2, 0.8))
-    add(8.4, 'skin', ellipse(hx + 0.6 * turned, sy - 0.6, 2.9, 2.6))
+    add_front_body(add, hx, hy, sy, turned)
     for side, swing, places in zip((-1, 1), p.get('swing', (0, 0)), p['arms'], strict=True):
         leg(side, swing)
-        add(8.6, 'hoodie', capsule(hx + side * 5.4 + 0.5 * turned, sy - 0.2, hx + side * 0.8 + turned, sy + 2.6, 1.5, 1.2))
         arm(side, places)
 
     def cell(x, y):
@@ -625,6 +898,15 @@ def tidy(out):
     return out
 
 
+def trim(out):
+    """Drops the cells that stick out alone, the sky on three sides of them."""
+    alone = [(x, y) for y in range(1, H - 1) for x in range(1, W - 1) if out[y][x] != '.'
+             and [out[y][x + 1], out[y][x - 1], out[y + 1][x], out[y - 1][x]].count('.') >= 3]
+    for x, y in alone:
+        out[y][x] = '.'
+    return out
+
+
 def load(name):
     return [r for r in (HERE / name).read_text().split('\n') if r]
 
@@ -634,8 +916,13 @@ HEADS = {'side': (load('head_side.txt'), 16, 20), 'up': (load('head_up.txt'), 17
          'front': (load('head_front.txt'), 12, 21), 'quarter': (load('head_quarter.txt'), 12, 21)}
 HOOD = load('hood.txt')   # lies on the back; its top right cell sits HOOD_AT from the neck
 HOOD_AT = (3, -2)
+HOOD_BACK = load('hood_back.txt')     # hangs on his back, seen from behind
 HAND_WAVE = load('hand_wave.txt')
 HAND_WRIST = (5, 11)      # the waving hand's wrist cell, column and row
+# the hand with its fingers spread, pointing right and halfway up from there, each with its wrist cell
+HANDS_CAST = ((load('hand_cast.txt'), 1, 5), (load('hand_cast_up.txt'), 2, 9))
+HAND_MOUTH = load('hand_mouth.txt')   # over his mouth; its top left cell sits MOUTH_AT from the neck
+MOUTH_AT = (2, -7)
 
 
 def stamp(out, picture, row, column, keep=()):
@@ -688,6 +975,19 @@ def rot_grid(lines, deg, pc, pr):
     return [''.join(r) for r in big], px, py
 
 
+def stamp_cast(out, hand, keep=()):
+    """The spread hand at its wrist, pointing on from the forearm, to the nearest eighth of a turn, so every cell stays as
+    it was pixeled. A hand pointing left is the mirror image of one pointing right."""
+    wx, wy, points = hand
+    dx, dy = math.cos(math.radians(points)), math.sin(math.radians(points))
+    eighths = round(math.degrees(math.atan2(dy, abs(dx))) / 45)      # down from level, -2 to 2
+    picture, column, row = HANDS_CAST[eighths % 2]
+    picture, column, row = rot_grid(picture, 90 * math.ceil(eighths / 2), column, row)
+    if dx < 0:
+        picture, column = [line[::-1] for line in picture], len(picture[0]) - 1 - column
+    stamp(out, picture, math.floor((wy + OFFY) * SCALE) - row, math.floor((wx + OFFX) * SCALE) - column, keep)
+
+
 def place(p, wx, wy):
     """A body point, turned with the lean about the hip and with the spin about the pivot, in canvas units."""
     hx, hy = hip(p)
@@ -717,26 +1017,37 @@ def settle(out, p):
 def render(f):
     """Frame f as H rows of W chars, '.' for no cell."""
     p = POSES[f][1]
-    if p.get('front'):
-        parts, stamps = build_front(p)
+    if p.get('front') or p.get('ride'):
+        parts, stamps = build_ride(p) if p.get('ride') else build_front(p)
         out = tidy(shade(rasterize(parts)))
+        if p.get('ride'):
+            trim(out)
         for picture, row, column in stamps:
             stamp(out, picture, row, column)
         return [''.join(r) for r in out]
-    parts, wrist = build(p)
+    parts, hands = build(p)
     grid = rasterize(parts)
     out = tidy(shade(grid))
+    if 'board' in p:
+        trim(out)
     spin = p.get('spin', 0)
     head, pc, pr = HEADS[p.get('head', 'side')]
     nc, nr = neck(p)
+    if p.get('cast'):
+        far = {(x, y) for y in range(H) for x in range(W) if grid[y][x] and grid[y][x][0] > 1.5}
+        stamp_cast(out, hands[0], far)
     arm = {(x, y) for y in range(H) for x in range(W) if grid[y][x] and grid[y][x][0] >= 12}
     head, pc, pr = rot_grid(head, spin, pc, pr)
     stamp(out, head, nr - pr, nc - pc, arm)
     # the cuffed hood lies over the top of the shoulder, behind the arm only below it
     hood, hc, hr = rot_grid(HOOD, spin, len(HOOD[0]) - 1 - HOOD_AT[0], -HOOD_AT[1])
     stamp(out, hood, nr - hr, nc - hc, {c for c in arm if c[1] > nr + 3} if not spin else arm)
-    if wrist:
-        wx, wy = wrist
+    if p.get('cast'):
+        stamp_cast(out, hands[1])
+    elif p.get('giggle'):
+        stamp(out, HAND_MOUTH, nr + MOUTH_AT[1], nc + MOUTH_AT[0])
+    elif hands:
+        wx, wy, _ = hands[0]
         stamp(out, HAND_WAVE, round((wy + OFFY) * SCALE) - HAND_WRIST[1], round((wx + OFFX) * SCALE) - HAND_WRIST[0])
     return [''.join(r) for r in settle(out, p)]
 
