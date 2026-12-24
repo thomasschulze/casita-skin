@@ -140,6 +140,17 @@ bonnet they run down, and on pixel Casita too. Under his open parachute Pixelguy
 Casita's face or Pixelguy's. The water comes within 8 seconds of rain and dries within 12 after it; when the screensaver starts
 in the rain, all is wet at once (ADR 0035).
 
+Snow stays lying. A cap gathers on both slopes of Casita's roof, up to about 4 % of the house's width thick, first in small drifts that grow
+together, two thirds of it within 13 seconds; it follows the roof through every hop, bend and turn. When Casita hops, shakes, spins or leans
+more than 7.5° to a side, or by itself after 50 to 90 seconds, the snow on a slope lets go, slides over the eave in under a second and breaks
+into lumps that crumble as they fall; then the slope gathers snow anew. On pixel Casita the cap and the lumps are whole cells. Patches
+of snow lie on Pixelguy's hair, his shoulders and his hood, on his sports car and on his open parachute, under which he stays bare; a cartwheel, a
+somersault, a leap or a skid shakes it off him, and it is back within a few seconds. Up to 6 flakes at a time land on the glass as small stars, lie for 2 seconds,
+melt into a drop that slips a little way and dry, each after 12 to 17 seconds. No snow lies on Casita's face or Pixelguy's. In sleet it is
+slush, beside what the rain in it leaves: half as thick, a little greyer, it creeps off the roof in about 3 seconds, after 7 to 14 of lying, and
+up to 4 flakes on the glass melt within 1.5 seconds. Snow comes within 8 seconds of the weather, and what lies melts within 10 after it; when the
+screensaver starts in snow, the roof is covered at once, to 80 % (ADR 0035).
+
 Casita shows its mood only now and then, in one of two acts that come up at random like the others, but only in fitting
 weather:
 

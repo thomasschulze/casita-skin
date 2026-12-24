@@ -39,3 +39,7 @@ issue.
   bulb.
 - **Effect:** Hardly seen: a drop of a few pixels for up to 0.3 seconds.
 - **Why it was left:** The bulb is drawn within the house, and a seam there would be for this alone.
+- **The cap of snow measures the roof anew on every frame.** `HouseSurface.topOver` walks some 170 points of the outline for
+  each of its 49 places, though the outline is the same array while the house's shape does not change. To do if a tablet drops
+  frames in `snowy`: keep the edge for each place until that array changes, and fill the cap's three layers with
+  `fillShapes`, which spares two square roots a corner.
