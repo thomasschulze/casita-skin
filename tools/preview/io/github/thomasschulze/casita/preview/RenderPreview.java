@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 
 /**
@@ -46,7 +47,8 @@ import javax.imageio.ImageIO;
  * alone, and for the README four acts, each in its own weather and light, in a folder each. Not part of the plugin
  * package.
  *
- * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}
+ * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}, or for the frames of a single act alone, by day at 1280 by
+ * 800, {@code RenderPreview --act <name> <frames dir>}
  */
 public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
@@ -65,6 +67,17 @@ public final class RenderPreview {
     private static final long ANIMATION_PAUSE_MS = 600;
 
     public static void main(String[] args) throws IOException {
+        if (args[0].equals("--act")) {
+            Act act = null;
+            try {
+                act = actNamed(args[1]);
+            } catch (IllegalArgumentException error) {
+                System.err.println(error.getMessage());
+                System.exit(1);
+            }
+            writeActFrames(new File(args[2]), stageByDay(act), 1280, 800);
+            return;
+        }
         File previews = new File(args[0]);
         File assets = new File(args[1]);
         new File(previews, "frames").mkdirs();
@@ -75,7 +88,6 @@ public final class RenderPreview {
         ImageIO.write(icon(), "png", new File(assets, "icon.png"));
         new File(previews, "screensaver-frames").mkdirs();
         writeScreensaverFrames(new File(previews, "screensaver-frames"));
-        new File(previews, "new-acts-frames").mkdirs();
         Act[] acts = Act.values();
         writeActFrames(new File(previews, "new-acts-frames"), stage(acts[acts.length - 1], 3), 480, 300);
         writeActsSheet(new File(previews, "screensaver-acts.png"));
@@ -90,17 +102,36 @@ public final class RenderPreview {
         writeReadmeActFrames(new File(previews, "readme-acts"));
     }
 
+    /** The act whose constant is {@code name}, in any case. */
+    static Act actNamed(String name) {
+        for (Act act : Act.values()) if (act.name().equalsIgnoreCase(name)) return act;
+        throw new IllegalArgumentException("There is no act " + name + ". The acts are " + Arrays.stream(Act.values()).map(Act::name).collect(Collectors.joining(", ")) + ".");
+    }
+
+    /** {@code act} alone on a stage by day, or at night if it needs the night sky. */
+    static ActStage stageByDay(Act act) {
+        ActStage stage = stage(act, 3);
+        if (!act.needsNightSky()) stage.animator().setSun(SunPosition.TYPICAL_DAY);
+        return stage;
+    }
+
     /** {@code act} alone on a stage, stepped as the preview steps. */
     private static ActStage stage(Act act, long seed) {
         return new ActStage(act, new Random(seed), SHOW_STEP_MS);
     }
 
-    /** Every 40 ms of the act on {@code stage} and the short pause after it, at {@code width} by {@code height}. */
-    private static void writeActFrames(File dir, ActStage stage, int width, int height) throws IOException {
+    /** Every 40 ms of the act on {@code stage} and the short pause after it. */
+    static List<ShowFrame> animationFrames(ActStage stage) {
         List<ShowFrame> frames = new ArrayList<>(stage.actFrames());
         frames.addAll(stage.pauseAfter(ANIMATION_PAUSE_MS));
+        return onAnimationBeat(frames, stage.actStartMillis());
+    }
+
+    /** The {@link #animationFrames} of {@code stage} at {@code width} by {@code height}. */
+    private static void writeActFrames(File dir, ActStage stage, int width, int height) throws IOException {
+        dir.mkdirs();
         int index = 0;
-        for (ShowFrame frame : onAnimationBeat(frames, stage.actStartMillis())) {
+        for (ShowFrame frame : animationFrames(stage)) {
             ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
         }
     }
@@ -205,7 +236,6 @@ public final class RenderPreview {
     }
 
     private static void writeReadmeAct(File dir, ActStage stage) throws IOException {
-        dir.mkdirs();
         writeActFrames(dir, stage, 320, 200);
     }
 

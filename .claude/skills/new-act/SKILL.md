@@ -88,11 +88,14 @@ the act are done.
 
 1. `python3 tools/test.py` passes. `ShowFrameSourceTest` plays the whole default program, so a new act can shift what
    its long runs see: if it fails, check the act's night flags and music role before you touch its numbers.
-2. Look at the act with the `preview` skill: its row of `screensaver-acts.png` (the second to last; the last is the night
-   rest) and a few frames of `new-acts-frames/`. Fix and render again until it passes that skill's "What to check".
+2. Look at the act with the `preview` skill: `python3 tools/render_preview.py --act <NAME>` and a few frames of its
+   `act-<name>.webp`, then, after a full render, its row of `screensaver-acts.png` (the second to last; the last is the
+   night rest). Fix and render again until it passes that skill's "What to check".
 3. Run `/preview compare`. Expected to differ: `screensaver-acts.png` (one row taller, reported as "size changed"),
    `new-acts-frames/` (the new act) and `screensaver-frames/` (the random choice now includes it, unless it has a mood: that show has no weather). Find the cause of any
    other difference before committing.
+4. Show the owner the finished act, `act-<name>.webp`, as the `preview` skill's "Show the owner" says: the turn ends
+   there. In a subagent, report its path to the main session instead. Go on once the owner has agreed.
 
 Then finish with `CLAUDE.md`'s "Workflow" order from `simplify` on (step 1 was the design, step 2 the tests), with
 the commit title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by

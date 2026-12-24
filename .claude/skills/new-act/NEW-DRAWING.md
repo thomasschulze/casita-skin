@@ -15,4 +15,8 @@ and a builder setter taking an `Accent`: they check it draws something, stays in
 accent is hidden as the act starts and ends. Only an accent the house's own phases show (as `ListeningGesture` shows the
 sound waves) also goes into `ShowAnimatorTest.PHASE_ACCENTS`, and a test fails until it is there.
 
-Done when the suite passes with the new drawing. Then return to the act steps in [SKILL.md](SKILL.md).
+Before the act is built on a new drawing or new sprites, render them, look at them and fix what you see, then show them
+to the owner as the `preview` skill's "Show the owner" says: the turn ends there. In a subagent, report the paths to the
+main session instead.
+
+Done when the suite passes with the new drawing and the owner has agreed to it. Then return to the act steps in [SKILL.md](SKILL.md).
