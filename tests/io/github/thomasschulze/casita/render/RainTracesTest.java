@@ -59,12 +59,6 @@ public final class RainTracesTest {
         return marks.all;
     }
 
-    private static HouseSurface surface(Pose pose) {
-        HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
-        DrawnHouse.place(surface, pose);
-        return surface;
-    }
-
     static void aDrySceneIsLeftAlone() {
         for (Weather weather : Weather.values()) assert (traces(frame(weather, 5).build()) != null) == RAINS.contains(weather) : weather;
         assert traces(frame(Weather.SUNNY, 5).wetness(Wetness.settled(Weather.RAIN, 5)).build()) != null : "after the rain it still is wet";
@@ -92,7 +86,7 @@ public final class RainTracesTest {
     }
 
     static void theRunsKeepOffTheFace() {
-        HouseSurface surface = surface(Pose.NEUTRAL);
+        HouseSurface surface = DrawnHouse.surface(Pose.NEUTRAL);
         Marks drawn = new Marks(WIDTH, HEIGHT);
         new CasitaRenderer().draw(drawn, Pose.NEUTRAL, ShowSceneTest.STYLE, FIT, HouseLight.TOP_RIGHT);
         List<Marks.Mark> face = new ArrayList<>();
@@ -119,7 +113,7 @@ public final class RainTracesTest {
     /** The films lie over each other at the bead and leave off one by one above it. */
     static void theRunsFadeUpward() {
         WaterShapes water = new WaterShapes();
-        new WallRuns(water).add(surface(Pose.NEUTRAL), 5, 0, 1);
+        new WallRuns(water).add(DrawnHouse.surface(Pose.NEUTRAL), 5, 0, 1);
         float above = -Float.MAX_VALUE;
         for (ShapeBatch film : water.films) {
             Marks marks = new Marks(WIDTH, HEIGHT);
@@ -143,14 +137,14 @@ public final class RainTracesTest {
     /** How many drops are over the house's roof. */
     private static int onRoof(ShowFrame frame) {
         Marks marks = new Marks(WIDTH, HEIGHT);
-        traces(frame).onHouse(marks, frame, surface(Pose.NEUTRAL));
+        traces(frame).onHouse(marks, frame, DrawnHouse.surface(Pose.NEUTRAL));
         int over = 0;
         for (Marks.Mark mark : marks.all) if (mark.bottom < roofOver(mark.x) - 0.012f * HOUSE) over++;
         return over;
     }
 
     private static float roofOver(float x) {
-        HouseSurface surface = surface(Pose.NEUTRAL);
+        HouseSurface surface = DrawnHouse.surface(Pose.NEUTRAL);
         return surface.roofAt((x - FIT.centerX()) / HOUSE) ? surface.py(surface.edgeY()) : -1;
     }
 
@@ -189,7 +183,7 @@ public final class RainTracesTest {
         int dry = 0, wet = 0;
         for (ShowFrame shown : new ActStage(Act.PIXELGUY_PARACHUTE, new Random(3), 100).actFrames()) {
             if (!shown.pixelguy().showing()) continue;
-            boolean open = shown.parachute().showing() && shown.parachute().state() == Parachute.State.OPEN;
+            boolean open = shown.parachute().sheltering();
             int drops = onHim(shown);
             if (open) assert drops == 0 : "wet under it at " + shown.seconds();
             if (open) dry++;
@@ -205,7 +199,11 @@ public final class RainTracesTest {
         PixelguyRenderer guy = new PixelguyRenderer();
         guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
         Marks marks = new Marks(WIDTH, HEIGHT);
-        if (guy.surface().showing()) traces(frame).onSprite(marks, frame, guy.surface());
+        SteppedSky sky = new SteppedSky();
+        sky.update(frame.sun(), frame.weather(), ShowLayout.of(WIDTH, HEIGHT), 0);
+        AllTraces traces = new AllTraces();
+        traces.prepare(frame, sky);
+        traces.onSprite(marks, frame, guy.surface());
         return marks.all;
     }
 
@@ -309,7 +307,7 @@ public final class RainTracesTest {
     private static List<Marks.Mark> onHouse(Pose pose, Weather weather, float clock) {
         Marks marks = new Marks(WIDTH, HEIGHT);
         ShowFrame frame = new ShowFrame.Builder().pose(pose).weather(weather).seconds(clock).wetness(Wetness.settled(Weather.RAIN, clock)).build();
-        traces(frame).onHouse(marks, frame, surface(pose));
+        traces(frame).onHouse(marks, frame, DrawnHouse.surface(pose));
         return marks.all;
     }
 
@@ -332,7 +330,7 @@ public final class RainTracesTest {
     static void theDeckCatchesWhatFallsOnIt() {
         int seen = 0;
         for (ShowFrame frame : new ActStage(Act.KICKFLIP, new Random(3), 40).actFrames()) {
-            HouseSurface surface = surface(frame.pose());
+            HouseSurface surface = DrawnHouse.surface(frame.pose());
             if (!surface.onDeck()) continue;
             float deck = surface.py(CasitaGeometry.FLOOR_Y - frame.pose().skateboard().deckHeight());
             for (Marks.Mark drop : onHouse(frame.pose(), Weather.RAIN, frame.seconds())) {
@@ -351,7 +349,7 @@ public final class RainTracesTest {
             for (float size = 0; size <= 1; size += 0.01f) {
                 WaterShapes water = new WaterShapes();
                 WallRuns runs = new WallRuns(water);
-                HouseSurface surface = surface(Pose.NEUTRAL.toBuilder().disguise(Disguise.of(size, 0)).build());
+                HouseSurface surface = DrawnHouse.surface(Pose.NEUTRAL.toBuilder().disguise(Disguise.of(size, 0)).build());
                 for (int i = 0; i < 3; i++) runs.add(surface, clock, i, 1);
                 Marks beads = new Marks(WIDTH, HEIGHT);
                 water.light.paint(beads, false, -1);

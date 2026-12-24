@@ -140,6 +140,19 @@ bonnet they run down, and on pixel Casita too, and slip down his rope. Under his
 on the glass where Casita's face rests, and none runs over its face or drips over Pixelguy's. The water comes within 8 seconds of rain and dries within 12 after it; when the screensaver starts
 in the rain, all is wet at once (ADR 0035).
 
+Snow stays lying. A cap gathers on both slopes of Casita's roof, about 4 % of the house's width thick and at its highest 5 %, first in
+small drifts that grow together: two thirds of it within 15 seconds on a slope that has just lost its last, within 19 when the snow only begins.
+It follows the roof through every hop, bend and turn. When Casita hops, shakes or spins, both slopes let go of their snow; when it leans more
+than 7.5° to a side, a bend counting for 70 %, the one on that side does, and each by itself after 50 to 90 seconds. The snow slides over the
+eave in under a second and breaks into lumps that crumble as they fall; then the slope gathers snow anew. On pixel Casita the cap and the lumps
+are whole cells. Patches of snow lie on Pixelguy's hair, his shoulders and his hood, on his sports car and on his open parachute, under which he
+stays bare; he shakes it off in a cartwheel, a flick-flack, a somersault, a heelflip, a leap, a landing or a skid and as Casita bumps him off, and it is back
+within a few seconds. Up to 6 flakes at a time land on the glass as small stars, one place every 12 to 17 seconds; each lies for about
+2 seconds, melts into a drop within 3 more, which slips a little way and dries. No snow lies on Casita's face or Pixelguy's. In sleet it is slush,
+beside what the rain in it leaves: half as thick, a little greyer, it creeps off the roof in 1.4 seconds after 7 to 14 of lying, and up to 4 flakes
+on the glass lie for 0.7 seconds and melt within 1.4. Snow comes within 8 seconds of the weather, and what lies melts within 10
+after it; when the screensaver starts in snow, the roof is covered at once, to 80 % (ADR 0036).
+
 Casita shows its mood only now and then, in one of two acts that come up at random like the others, but only in fitting
 weather:
 

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Easing;
+
 /**
  * Something that comes again and again, such as a drop that falls, read off the clock: which round it is in and how far
  * into it. Each round has a seed of its own for the noise that makes it differ from the last. Reused for one thing after
@@ -25,4 +27,7 @@ final class Rounds {
     float age() { return share * period; }
     /** The noise's number for the {@code i}th thing of a kind in this round. */
     int seed(int i) { return i * 7919 + number; }
+
+    /** How strongly the {@code i}th of {@code count} things shows, counted from 0: the last one only as far as the count reaches into it. */
+    static float shown(float count, int i) { return Easing.clamp01(count - i); }
 }

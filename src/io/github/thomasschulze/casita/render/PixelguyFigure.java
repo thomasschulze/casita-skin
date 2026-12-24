@@ -96,6 +96,10 @@ final class PixelguyFigure {
         return index > PixelguyFrames.OVER_HEAD ? index - PixelguyFrames.OVER_HEAD : index;
     }
 
+    /** Whether a color's index in the palette is one of his skin's, or of his hair's. */
+    static boolean isSkin(int index) { return index >= 1 && index <= 4; }
+    static boolean isHair(int index) { return index >= 5 && index <= 8; }
+
     /** The first column with a cell. */
     int left() { return left; }
     /** The first row with a cell. */

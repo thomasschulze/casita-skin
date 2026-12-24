@@ -110,6 +110,7 @@ public final class PixelguyTest {
         everyFrameFillsItsBox();
         everyFrameRestsOnTheFloorRow();
         itHasAtMost24Colors();
+        itsPaletteBeginsWithSkinAndHair();
         itsFramesHaveFewLoneCells();
         itStandsInCellsOnTheFloorLine();
         itIsAThirdAsTallAsTheHouse();
@@ -214,6 +215,15 @@ public final class PixelguyTest {
     }
 
     /** Pixel art keeps a small palette: at most 24 colors. */
+    /** The surface tells his skin and his hair by where the author tool puts them in the palette. */
+    static void itsPaletteBeginsWithSkinAndHair() {
+        Set<Integer> hair = new HashSet<>(Arrays.asList(0xFF14131B, 0xFF201F2B, 0xFF303040, 0xFF4B4E66));
+        for (int i = 0; i < PixelguyFrames.PALETTE.length; i++) {
+            assert PixelguyFigure.isSkin(i) == SKIN.contains(PixelguyFrames.PALETTE[i]) : "skin at " + i;
+            assert PixelguyFigure.isHair(i) == hair.contains(PixelguyFrames.PALETTE[i]) : "hair at " + i;
+        }
+    }
+
     static void itHasAtMost24Colors() {
         assert PixelguyFrames.PALETTE.length - 1 <= 24 : "colors: " + (PixelguyFrames.PALETTE.length - 1);
         assert PixelguyFrames.PALETTE[0] == 0 : "index 0 is no cell";

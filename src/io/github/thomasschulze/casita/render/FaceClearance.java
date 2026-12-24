@@ -8,6 +8,8 @@ package io.github.thomasschulze.casita.render;
 final class FaceClearance {
     /** The face's middle below the house's, and the room kept free to either side and above and below it, in house widths. */
     static final float MIDDLE_Y = 0.12f, HALF_WIDTH = 0.42f, HALF_HEIGHT = 0.34f;
+    /** How far from the middle of the face nothing lands on the glass, sideways and up or down, in house widths. */
+    private static final float GLASS_WIDE = 0.35f, GLASS_HIGH = 0.27f;
 
     private final Screen screen;
     private final float centerX, centerY, aside, halfHeight;
@@ -19,6 +21,12 @@ final class FaceClearance {
         centerY = house.centerY() + MIDDLE_Y * house.houseWidth();
         aside = HALF_WIDTH * house.houseWidth();
         halfHeight = HALF_HEIGHT * house.houseWidth();
+    }
+
+    /** Whether {@code x}, {@code y} on the glass lies before the face of the house that {@code fit} places at rest, where nothing lands. */
+    static boolean near(FigureFit fit, float x, float y) {
+        float house = fit.houseWidth();
+        return Math.abs(x - fit.centerX()) < GLASS_WIDE * house && Math.abs(y - fit.centerY() - MIDDLE_Y * house) < GLASS_HIGH * house;
     }
 
     /** Whether this is the clearance on {@code screen}. */

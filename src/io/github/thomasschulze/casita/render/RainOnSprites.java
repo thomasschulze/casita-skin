@@ -139,8 +139,7 @@ final class RainOnSprites {
 
     /** Adds a drop in the air, unless it would hang before the sprite, as before his face. */
     private void addClear(int column, int row, int size) {
-        for (int at = column; at < column + size; at++) if (sprite.topAt(at) >= 0 && row + size > sprite.topAt(at) + 1) return;
-        add(column, row, size);
+        if (!sprite.before(column, row - 1, size)) add(column, row, size);
     }
 
     /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose. */

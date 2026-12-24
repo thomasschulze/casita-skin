@@ -39,3 +39,19 @@ issue.
   bulb.
 - **Effect:** Hardly seen: a drop of a few pixels for up to 0.3 seconds.
 - **Why it was left:** The bulb is drawn within the house, and a seam there would be for this alone.
+
+## The cap of snow measures the roof anew on every frame (2026-12-25)
+
+- **Where:** `SnowOnHouse.measure`, `HouseSurface.topOver`.
+- **What:** Each of the cap's 49 places walks some 170 points of the outline, though the outline is the same array while the
+  house's shape does not change. On a desktop computer all the snow takes 0.02 ms a frame without the painting itself.
+- **Effect:** Perhaps half a millisecond on a slow tablet.
+- **Why it was left:** It takes a device to measure. If it shows, keep the edge for each place until the array changes.
+
+## In a flip some of the snow falls before Casita's face (2026-12-25)
+
+- **Where:** `SnowSlide.lump`, `OffTheEave`.
+- **What:** The hop into the flip shakes the snow loose, and the last lumps leave the eave while the house is upside down
+  over its place. They then fall past the front, eyes and all.
+- **Effect:** A few crumbs before the face for half a second, once in a flip in `snowy`.
+- **Why it was left:** To let them fall behind the house, its drawn outline would have to be cut out of them.

@@ -49,6 +49,8 @@ public final class Parachute {
 
     /** Whether there is a parachute to draw. */
     public boolean showing() { return showing; }
+    /** Whether it is open above him, so that no weather reaches him. */
+    public boolean sheltering() { return showing && state == State.OPEN; }
     /** Where the hip of the Pixelguy it belongs to is, in house widths from the house's resting middle, positive right. */
     public float x() { return x; }
     /** How high above the floor he is, in house widths. */

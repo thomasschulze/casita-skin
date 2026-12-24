@@ -7,7 +7,8 @@ under a license that allows no derived work, so only its look was the model.
 
 What a weather leaves is a **trace**, and `WeatherTraces` is the one place where a weather adds its own: it is asked
 right after each thing is drawn what lies on it, on the house, the rope, a pixel sprite and at last the glass, before
-everything. `AllTraces` holds one for each kind of weather that leaves any, and `RainTraces` is the rain's.
+everything. `AllTraces` holds one for each kind of weather that leaves any. `RainTraces` is the rain's; what the others
+leave is in ADR 0036.
 
 - **Traces lie on what was drawn, not on a model of it.** `HouseSurface` finds the edge of the roof in the outline that
   was just filled, or in the rows of the turned and twisted `SolidHouse`, and carries places on the front as the face is
@@ -37,11 +38,11 @@ everything. `AllTraces` holds one for each kind of weather that leaves any, and 
 - `RainTracesTest` holds the runs to the house in every act, turned and twisted too, and off the face, the glass and
   Pixelguy clear of theirs, him dry under his open parachute, and that nothing lands on the house after the rain. `WetnessTest`
   holds that no change of weather jumps and no clock runs back, `HouseSurfaceTest` and `SpriteSurfaceTest` that the
-  surfaces lie where the drawing ends. `SkyBudgetTest` looks at each rain giving way to each weather, as the water of
-  the first is still there.
+  surfaces lie where the drawing ends. `SkyBudgetTest` looks at each rain and at snow giving way to each weather, as what
+  the first left is still there.
 - A weather to come adds a value of its own beside `Wetness`, with its follower, an implementation of `WeatherTraces`
   and a line in `AllTraces`.
-- In dry weather nothing is asked of the surfaces, and every picture is as it is without traces. The voice skin has no weather.
+- In weather that leaves no trace nothing is asked of the surfaces, and every picture is as it is without traces. The voice skin has no weather.
 - Drawing a wet frame makes two small objects, the surface's `BodyFrame` and the `FigureFit` of the house at rest, and any
   frame up to three `Wetness` values, as the clocks run on in dry weather; the traces themselves make none.
 - One path over the whole house is one call, but not a free one. The preview fills 60 drops as one path in twice the

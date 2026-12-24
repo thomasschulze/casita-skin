@@ -130,8 +130,11 @@ public final class Easing {
      */
     static float smoothNoise(float position, Salt salt, int k) {
         int n = (int) Math.floor(position);
-        return mix(noise(n, salt, k), noise(n + 1, salt, k), smooth(position - n));
+        return smoothNoise(n, position - n, salt, k);
     }
+
+    /** The {@code k}th number of {@code salt} {@code share} of the way from its {@code n}th to the next, for a position too large to keep its share as one float. */
+    public static float smoothNoise(int n, float share, Salt salt, int k) { return mix(noise(n, salt, k), noise(n + 1, salt, k), smooth(share)); }
 
     private static float hashed(int n, int salt) {
         int h = n * 0x9E3779B1 + salt * 0x85EBCA77;

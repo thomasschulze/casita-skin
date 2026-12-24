@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 
 /** The {@link WeatherTraces} of every kind of weather that leaves some, drawn in this order. Main thread only. */
 final class AllTraces implements WeatherTraces {
-    private final WeatherTraces[] all = {new RainTraces()};
+    private final WeatherTraces[] all = {new RainTraces(), new SnowTraces()};
     /** Those that leave something in this frame, from the first on. */
     private final WeatherTraces[] showing = new WeatherTraces[all.length];
     private int count;
@@ -25,7 +25,7 @@ final class AllTraces implements WeatherTraces {
     }
 
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {
-        if (!sprite.showing()) return;
+        if (!sprite.showing() || sprite.kind() == SpriteSurface.Kind.PIXELGUY && frame.parachute().sheltering()) return;
         for (int i = 0; i < count; i++) showing[i].onSprite(painter, frame, sprite);
     }
 

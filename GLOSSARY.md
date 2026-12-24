@@ -78,6 +78,21 @@ A drop that gathers where a thing hangs free, such as an eave or a hand, and fal
 How wet the rain has made the scene and the glass, from dry to wet through, and which rain did.
 _Avoid_: Humidity
 
+**Cap**:
+The snow that lies on Casita's roof, along its drawn edge, on each slope for itself.
+_Avoid_: Layer, blanket, hat
+
+**Slab**:
+The cap of one slope once it has let go: it slides down in one piece and breaks into lumps over the eave.
+_Avoid_: Avalanche
+
+**Slush**:
+What sleet leaves lying: snow that is thinner, greyer and wetter, and creeps rather than slides.
+
+**Snow cover**:
+How much snow lies on the scene in a frame, on each slope, on Pixelguy and elsewhere, and the slab that went last.
+_Avoid_: Snow depth
+
 ## Night
 
 **Night**:
