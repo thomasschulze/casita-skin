@@ -14,7 +14,7 @@ final class PixelguyRenderer {
 
     /** Draws {@code guy} with the house in {@code pose} that {@code fit} places, in {@code light}. */
     void draw(Painter painter, Pixelguy guy, Pose pose, FigureFit fit, PropLight light) {
-        float cell = fit.houseWidth() / Pixelguy.CELLS_PER_HOUSE;
+        float cell = PixelguyGrid.cell(fit);
         if (!(cell > 0)) return;
         float x = guy.x(), lift = guy.lift();
         if (guy.grip() > 0) {
@@ -23,9 +23,10 @@ final class PixelguyRenderer {
             lift -= guy.grip() * house.roofShiftY(guy.x());
         }
         int hip = guy.facingLeft() ? PixelguyFrames.CANVAS_WIDTH - 1 - PixelguyFrames.HIP_COLUMN : PixelguyFrames.HIP_COLUMN;
-        float left = cell * Math.round((fit.centerX() + x * fit.houseWidth()) / cell - hip - 0.5f);
-        float floor = fit.centerY() + CasitaGeometry.FLOOR_Y * fit.houseWidth();
-        float top = floor - (PixelguyFrames.FLOOR_ROW + 1 + Math.round(lift * Pixelguy.CELLS_PER_HOUSE)) * cell;
+        float left = cell * (PixelguyGrid.column(fit, x) - hip);
+        float top = PixelguyGrid.floor(fit) - (PixelguyFrames.FLOOR_ROW + 1 + PixelguyGrid.cells(lift)) * cell;
+        // On his rope he waits and starts above the top edge, where nothing of him shows.
+        if (top + PixelguyFrames.CANVAS_HEIGHT * cell <= 0) return;
         sprite.paint(painter, PixelguySprite.frameOf(guy), guy.facingLeft(), left, top, cell, light);
     }
 }

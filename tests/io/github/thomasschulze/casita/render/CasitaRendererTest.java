@@ -963,12 +963,12 @@ public final class CasitaRendererTest {
     }
 
     /**
-     * Somersaulting, riding, flipping or tipped nose up in the ollie, or moonwalking on its legs, the house and its props
+     * Somersaulting, riding, flipping or tipped nose up in the ollie, moonwalking on its legs or swinging its hips, the house and its props
      * stay in the figure's room in every frame, but for the roof as the house takes off from the board, in every show, as
      * the breath the act plays over differs from one to the next.
      */
     static void actsThatLeaveTheFloorStayInsideTheFigure() {
-        for (Act act : new Act[] {Act.FLIP, Act.KICKFLIP, Act.OLLIE, Act.MOONWALK, Act.ZAK_CASITA}) {
+        for (Act act : new Act[] {Act.FLIP, Act.KICKFLIP, Act.OLLIE, Act.MOONWALK, Act.ZAK_CASITA, Act.PIXELGUY_DROP_IN}) {
             for (int seed = 0; seed < 8; seed++) {
                 for (ShowFrame frame : new ActStage(act, new Random(seed), 16).actFrames()) {
                     TurnedExtent.of(frame.pose()).assertInsideTheFigure(act + ", show " + seed, roomAbove(act, frame.pose()));

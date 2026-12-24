@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
-/** Where the house looks to see Pixelguy, and to which side of it he is. */
+/** What Pixelguy's acts share of how the house takes him: where it looks to see him, how it starts, leans toward him and gives under him. */
 final class PixelguyWatch {
     /** How long the body lags behind the eyes as they follow him. */
     static final long BODY_BEHIND_MS = 150;
@@ -10,7 +10,26 @@ final class PixelguyWatch {
     /** How far his head lies below the house's eyes while he stands, in house widths. */
     private static final float HEAD_BELOW_EYES = 0.16f;
 
+    /** How far it bends and leans toward him at most as he climbs it or runs off, in degrees. */
+    private static final float BEND = 6, LEAN = 1.5f;
+    /** How the house gives under him as he sits down: milliseconds after it, and the squash. It holds the deepest one. */
+    private static final float[] GIVES_AT_MS = {0, 70, 110, 330, 600}, GIVES = {0, -0.09f, -0.09f, 0.025f, 0};
+
     private PixelguyWatch() {}
+
+    /** How startled it is {@code afterMs} after he, or his rope, has touched it: popping a little past 1, then calming down. */
+    static float startled(long afterMs) {
+        return Easing.backOut(afterMs / 250f) * (1 - Easing.smooth((afterMs - 700) / 600f));
+    }
+
+    /** How far the house is squashed {@code afterMs} after he has sat down on its roof. */
+    static float givesUnderHim(long afterMs) { return Easing.keyed(GIVES_AT_MS, GIVES, afterMs); }
+
+    /** Bends and leans {@code pose} toward him, {@code side} from -1 (left) to 1 (right). */
+    static void leanToward(Pose.Builder pose, float side) {
+        pose.bend(pose.bend() + BEND * side);
+        pose.tilt(pose.tilt() + LEAN * side);
+    }
 
     /** How far aside the eyes look to see {@code guy}, -1 (left) to 1 (right); also how far the body turns to him. */
     static float aside(Pixelguy guy) { return clampUnit(guy.x() / LOOK_REACH); }

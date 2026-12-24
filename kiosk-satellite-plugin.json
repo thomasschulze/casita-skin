@@ -260,6 +260,14 @@
       "description": "Pixelguy sneaks up from the right, leaps to the eave, climbs the roof and sits on its tip for 4.5 seconds, swinging his legs and looking to both sides, then climbs down on the left and jogs off. Casita, astonished, follows him with big eyes, looks up at him and smiles."
     },
     {
+      "key": "actPixelguyDropIn",
+      "type": "boolean",
+      "title": "Pixelguy drops in",
+      "group": "Screensaver",
+      "default": true,
+      "description": "A rope drops onto the roof and Pixelguy climbs down it, sits on the tip for a moment and slides down the left side of the roof. As he tips over the eave, Casita bumps him with its side: he flies up, turns a somersault, lands and jogs off, and Casita grins after him."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather entity",

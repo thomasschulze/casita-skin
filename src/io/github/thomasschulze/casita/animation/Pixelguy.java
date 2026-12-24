@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * Pixelguy, the boy who runs, tumbles and waves in front of the house and climbs its roof: where he stands, how high he
+ * Pixelguy, the boy who runs, tumbles and waves in front of the house, climbs its roof and comes down on it on a rope: where he stands, how high he
  * is, which way he faces, the move he makes, how far into it he is and how firmly he holds on to the house. He is drawn
  * with the scene, not with the house, as he runs out of the figure's room. Immutable.
  */
@@ -12,7 +12,7 @@ public final class Pixelguy {
         WALK(true), RUN(true), JOG(true), STROLL(true), STAND(false), LOOK_UP(false), WAVE(true), SKID(false),
         CROUCH(false), LAND(false), CARTWHEEL(false), FLICK_FLACK(false), SOMERSAULT(false), SNEAK(true), LEAP(false),
         HANG(false), PULL_UP(false), CLIMB(true), SIT(true),
-        LOOK_RIGHT(false), LOOK_LEFT(false);
+        LOOK_RIGHT(false), LOOK_LEFT(false), ROPE(true), SLIDE(true), TOSSED(false);
 
         private final boolean loops;
 
@@ -20,7 +20,8 @@ public final class Pixelguy {
 
         /**
          * Whether the move repeats, so its progress counts cycles from 0: steps for a gait, so the feet follow the
-         * distance and never slide, and swings for the wave and for the legs as he sits. Every other move runs once, its
+         * distance and never slide, a hand's grips down the rope, and swings for the wave, for the legs as he sits and for
+         * the arms as he slides. Every other move runs once, its
          * progress 0 to 1.
          */
         public boolean loops() { return loops; }
