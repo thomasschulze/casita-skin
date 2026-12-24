@@ -318,7 +318,7 @@ pose('slide1', **SLIDING, near_arm=(138, 152), far_arm=(222, 208))
 pose('tossed0', dy=0, legs='rel', near=(-6.0, 18.0, 25), far=(-10.5, 15.5, 30), near_arm=(-115, -95), far_arm=(-135, -120), lean=-10, head='up')
 pose('tossed1', dy=6.5, legs='rel', near=(-3.0, 16.0, 20), far=(-8.0, 14.0, 25), near_arm=(150, 165), far_arm=(-160, -150), spin=22)
 
-# --- parachuting in: hanging under the canopy, gathering it and walking off with it packed on his back ---
+# --- parachuting in: hanging under the parachute, gathering it and walking off with it packed on his back ---
 
 RISERS = (-0.6, -32.6)      # his hands on the lines, from the hip as he hangs straight; parachute.py's lines end there
 
