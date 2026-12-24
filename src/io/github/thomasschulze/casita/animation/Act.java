@@ -53,7 +53,9 @@ public enum Act {
     /** Is dropped in on by Pixelguy, who comes down a rope and slides down its roof, and bumps him off with its side. */
     PIXELGUY_DROP_IN("actPixelguyDropIn", new PixelguyDropInAct()),
     /** Is startled by Pixelguy, who runs past it from the left to the right, and looks after him. */
-    PIXELGUY_RUN_THROUGH("actPixelguyRunThrough", new PixelguyRunThroughAct());
+    PIXELGUY_RUN_THROUGH("actPixelguyRunThrough", new PixelguyRunThroughAct()),
+    /** Watches Pixelguy skate past with half a turn in the air and a heelflip, hops for joy and looks after him as he leaves on two wheels. */
+    PIXELGUY_SKATE("actPixelguySkate", new PixelguySkateAct());
 
     private final String settingsKey;
     private final Choreography choreography;

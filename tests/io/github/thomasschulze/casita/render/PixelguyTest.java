@@ -419,7 +419,7 @@ public final class PixelguyTest {
 
     /** Each of his acts brings him from beyond an edge, the top one on a rope, and takes him there again, on every usual screen, swayed either way. */
     static void hisActsStartAndEndOffEveryScreen() {
-        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
+        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_SKATE}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
     }
 
     private static void startsAndEndsOffEveryScreen(List<ShowFrame> frames) {
