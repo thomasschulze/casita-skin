@@ -71,11 +71,12 @@ public final class ShowFrameSourceTest {
     static void oneSwitchTurnsAllOfPixelguysActsOnOrOff() {
         Set<Act> his = EnumSet.noneOf(Act.class);
         for (Act act : Act.values()) if (act.settingsKey().equals("actPixelguy")) his.add(act);
-        assert actsThatShowPixelguy(true).equals(his) : "his switch is that of every act he comes in: " + his;
+        Set<Act> shown = actsThatShowPixelguy(true);
+        assert shown.equals(his) : "his switch is that of every act he comes in: " + shown + ", not " + his;
         assert actsThatShowPixelguy(false).isEmpty() : "off, he stays away";
     }
 
-    /** The acts in which Pixelguy came in 90 minutes with every other act on and his switch {@code on}. */
+    /** The acts in which Pixelguy came, on foot or at the wheel, in 90 minutes with every other act on and his switch {@code on}. */
     private static Set<Act> actsThatShowPixelguy(boolean on) {
         Map<String, Object> settings = new HashMap<>();
         settings.put("actPixelguy", on);
@@ -85,7 +86,7 @@ public final class ShowFrameSourceTest {
         Set<Act> shown = EnumSet.noneOf(Act.class);
         for (long ms = 0; ms < 90 * 60_000L; ms += 100) {
             ShowFrame frame = frames.frameAt(ms);
-            if (frame.pixelguy().showing()) shown.add(frame.act().get());
+            if (frame.pixelguy().showing() || frame.sportsCar().showing()) shown.add(frame.act().get());
         }
         return shown;
     }

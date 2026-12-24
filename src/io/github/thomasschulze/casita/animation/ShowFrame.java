@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * One frame of the screensaver: the act playing, the house's pose, its sway, the sky by the sun's position with the
- * moon's phase, the motion of its sun or moon, its shooting star, Pixelguy in front of the house, his rope, his parachute and the sparks of his spell, and the weather with its lightning. Immutable; {@link ShowAnimator}
+ * moon's phase, the motion of its sun or moon, its shooting star, Pixelguy in front of the house, his rope, his parachute, the sparks of his spell and his sports car, and the weather with its lightning. Immutable; {@link ShowAnimator}
  * makes them, and {@link Builder} makes one for a chosen moment.
  */
 public final class ShowFrame {
@@ -20,6 +20,7 @@ public final class ShowFrame {
     private final Rope rope;
     private final Parachute parachute;
     private final Spell spell;
+    private final SportsCar sportsCar;
     private final SkyBodyMotion skyBodyMotion;
     private final float seconds;
     private final Weather weather;
@@ -37,6 +38,7 @@ public final class ShowFrame {
         rope = b.rope;
         parachute = b.parachute;
         spell = b.spell;
+        sportsCar = b.sportsCar;
         skyBodyMotion = b.skyBodyMotion;
         seconds = b.seconds;
         weather = b.weather;
@@ -63,6 +65,8 @@ public final class ShowFrame {
     public Parachute parachute() { return parachute; }
     /** The spell Pixelguy casts on the house, or {@link Spell#NONE}. */
     public Spell spell() { return spell; }
+    /** Pixelguy's sports car in front of the house, or {@link SportsCar#NONE}. */
+    public SportsCar sportsCar() { return sportsCar; }
     /** How the sun by day, or the moon at night, moves in this frame. */
     public SkyBodyMotion skyBodyMotion() { return skyBodyMotion; }
     /** Seconds since the screensaver's animation started, for the sky's slow motion and the stars' twinkle. */
@@ -81,7 +85,7 @@ public final class ShowFrame {
     public int lightningStrike() { return lightningStrike; }
 
     /**
-     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, no Pixelguy, no rope, no parachute, no spell, the sun or moon at rest, at 0 seconds
+     * Builds a {@link ShowFrame}. Starts with no act, no sway, no shooting star, no Pixelguy, no rope, no parachute, no spell, no sports car, the sun or moon at rest, at 0 seconds
      * and with no weather at night ({@link SunPosition#TYPICAL_NIGHT}) under a {@link MoonPhase#WANING_CRESCENT waning crescent};
      * the pose is required. {@link #build()} refuses values out of range.
      */
@@ -94,6 +98,7 @@ public final class ShowFrame {
         private Rope rope = Rope.NONE;
         private Parachute parachute = Parachute.NONE;
         private Spell spell = Spell.NONE;
+        private SportsCar sportsCar = SportsCar.NONE;
         private SkyBodyMotion skyBodyMotion = SkyBodyMotion.REST;
         private float seconds;
         private Weather weather = Weather.UNKNOWN;
@@ -117,6 +122,8 @@ public final class ShowFrame {
         public Builder parachute(Parachute parachute) { this.parachute = parachute; return this; }
         /** The spell Pixelguy casts on the house, or {@link Spell#NONE}. */
         public Builder spell(Spell spell) { this.spell = spell; return this; }
+        /** Pixelguy's sports car in front of the house, or {@link SportsCar#NONE}. */
+        public Builder sportsCar(SportsCar sportsCar) { this.sportsCar = sportsCar; return this; }
         /** How the sun or the moon moves. */
         public Builder skyBodyMotion(SkyBodyMotion motion) { this.skyBodyMotion = motion; return this; }
         /** Seconds since the animation started, 0 or more. */
@@ -140,6 +147,7 @@ public final class ShowFrame {
             if (rope == null) throw new IllegalArgumentException("rope is required; use Rope.NONE for none");
             if (parachute == null) throw new IllegalArgumentException("parachute is required; use Parachute.NONE for none");
             if (spell == null) throw new IllegalArgumentException("spell is required; use Spell.NONE for none");
+            if (sportsCar == null) throw new IllegalArgumentException("sportsCar is required; use SportsCar.NONE for none");
             if (skyBodyMotion == null) throw new IllegalArgumentException("skyBodyMotion is required");
             if (!(sway >= -1 && sway <= 1)) throw new IllegalArgumentException("sway must be -1 to 1, was " + sway);
             if (shootingStar != NO_SHOOTING_STAR && !(shootingStar >= 0 && shootingStar <= 1)) {

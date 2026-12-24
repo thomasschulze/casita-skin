@@ -7,8 +7,8 @@ order, went unnoticed.
 
 The `Act` enum is the one list. Two copies have to exist beside it, and `tools/test_casita_manifest.py` compares both
 with it in order: the manifest's switches, key by key, which Kiosk Satellite reads from the file, and the acts table, act
-by act, which says what each act does. There are no other lists: `docs/settings.md` points to the table, and the description names only the
-acts that matter to someone choosing the plugin.
+by act, which says what each act does. There are no other lists: `docs/settings.md` points to the table, and the
+description names only the acts that matter to someone choosing the plugin.
 
 Each act names the key of its switch. An act of the house has a switch of its own; the acts a visitor comes in share
 one, so all of Pixelguy's are under `actPixelguy`, titled Pixelguy and on by default. Off, none of them plays; on, each is
@@ -31,7 +31,7 @@ acts, and with each new one the settings would grow by another switch for the sa
 
 ## Considered options
 
-- **A switch for each act of Pixelguy's.** Replaced: seven switches for one character, more with every new act, and
+- **A switch for each act of Pixelguy's.** Replaced: eight switches for one character, more with every new act, and
   someone who wants him gone had to find them all.
 - **Off if any of his stored switches is off.** Not taken: whoever left out only the climb would lose him altogether,
   and the keys would have to be read for ever.

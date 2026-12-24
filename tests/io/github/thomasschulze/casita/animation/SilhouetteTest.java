@@ -40,6 +40,7 @@ public final class SilhouetteTest {
         KEY_MOMENTS.put(Act.PIXELGUY_SKATE, PixelguySkateAct.FIRST_HOP_AT_MS + (long) (Hop.APEX * Hop.DURATION_MS)); // hopping for joy, bent after him
         KEY_MOMENTS.put(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.HOP_AT_MS + 190); // in the air, bent toward Pixelguy
         KEY_MOMENTS.put(Act.PIXELGUY_SPELL, PixelguySpellAct.HIT_AT_MS + 260); // thrown back and stretched by the spell
+        KEY_MOMENTS.put(Act.PIXELGUY_DRIVE_IN, PixelguyDriveInAct.GASP_AT_MS + 120); // leaping up and stretched tall with the gasp
     }
 
     public static void main(String[] args) {
