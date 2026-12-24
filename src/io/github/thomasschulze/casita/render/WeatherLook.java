@@ -82,6 +82,9 @@ final class WeatherLook {
         storm = b.cloudTone == CloudTone.STORM;
     }
 
+    /** Whether the air is calm and dry: nothing falls, blows or hides the sky low down. */
+    boolean calmAndDry() { return rainfall == Rainfall.NONE && !snow && !hail && !fog && !wind; }
+
     /** Whether wet flakes of snow fall in the rain: sleet is the only weather with its thin rain. */
     boolean sleet() { return rainfall == Rainfall.THIN; }
 

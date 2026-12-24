@@ -65,19 +65,20 @@ final class SeasonLeaf {
 
     /**
      * Draws it around {@code x}, {@code y}, turned by {@code degrees}: {@code length} long, times its own size, and as broad
-     * as {@code tumble} shows of it, from -1, its one side, over its edge at 0 to 1, its other side. {@code light} falls on it.
+     * as {@code tumble} shows of it, from -1, its one side, over its edge at 0 to 1, its other side. {@code light} falls on it,
+     * and it shows by {@code opacity}, 0 to 1.
      */
-    void draw(Painter painter, float x, float y, float length, float degrees, float tumble, int light) {
+    void draw(Painter painter, float x, float y, float length, float degrees, float tumble, int light, float opacity) {
         boolean round = outline == SEED;
         // A seed's hairs stand all round, so it shows nearly as broad from any side.
         float scale = size * length / UNITS, broad = round ? 0.8f + 0.2f * Math.abs(tumble) : 0.22f + 0.78f * Math.abs(tumble);
-        int up = Colors.multiply(tumble > 0 ? lit : shade, light), down = Colors.multiply(tumble > 0 ? shade : lit, light);
+        int up = Colors.fade(Colors.multiply(tumble > 0 ? lit : shade, light), opacity), down = Colors.fade(Colors.multiply(tumble > 0 ? shade : lit, light), opacity);
         painter.save();
         painter.translate(x, y);
         painter.rotate(degrees);
         painter.scale(scale, broad * scale);
         // White hairs need a shade around them on a light sky, as snow does.
-        if (round) painter.fillGlow(0.2f * UNITS, 0, 0.55f * UNITS, Colors.fade(Colors.multiply(WeatherPalette.SNOW_SHADE, light), 0.45f));
+        if (round) painter.fillGlow(0.2f * UNITS, 0, 0.55f * UNITS, Colors.fade(Colors.multiply(WeatherPalette.SNOW_SHADE, light), 0.45f * opacity));
         painter.fillOutlineGradient(outline, 0, -0.25f * UNITS, up, 0, 0.25f * UNITS, down);
         painter.restore();
     }

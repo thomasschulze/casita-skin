@@ -40,7 +40,7 @@ final class Leaves {
             float swing = 6.28f * (along * run / (0.42f * side) + Easing.noise(i, Salt.LEAF_TUMBLE)), arc = side * (near ? NEAR_ARC : ARC);
             float x = along * run - 2 * size + 0.45f * ARC * side * (float) Math.sin(swing), y = height * (near ? Easing.mix(NEAR_HIGHEST, NEAR_LOWEST, lane) : Easing.mix(HIGHEST, LOWEST, lane));
             float turn = -34 * (float) Math.sin(swing) + 25 * (float) Math.sin(0.5f * swing), tumble = (float) Math.cos(0.5f * swing + 1.7f * seconds);
-            SeasonLeaf.of(year, flight).draw(painter, x, y + arc * (float) Math.cos(swing), size, turn, tumble, light);
+            SeasonLeaf.of(year, flight).draw(painter, x, y + arc * (float) Math.cos(swing), size, turn, tumble, light, 1);
         }
     }
 
