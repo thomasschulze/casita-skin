@@ -12,6 +12,9 @@ import io.github.thomasschulze.casita.animation.RoofLine;
  * house widths at the resting size, before the squash or stretch. Immutable.
  */
 final class BodyFrame {
+    /** The cosine of a turn below which what sits on the front is no longer drawn, too narrow to keep off its edge. */
+    static final float NARROWEST_FACE = 0.06f;
+
     private final Pose pose;
     private final HouseShape shape;
     private final BentAxis axis;
@@ -22,7 +25,7 @@ final class BodyFrame {
     private final float scaleY;
     private final float cos;
     private final float sin;
-    /** The turn about the upright axis ({@link Pose#turn()}): its cosine, how squarely the front faces you, and its sine. */
+    /** The turn of the floor about the upright axis ({@link Pose#turn()}): its cosine, how squarely the front faces you, and its sine. */
     private final float turnCos, turnSin;
     private final boolean turned;
 
@@ -38,18 +41,22 @@ final class BodyFrame {
         double tilt = Math.toRadians(pose.tilt());
         cos = (float) Math.cos(tilt);
         sin = (float) Math.sin(tilt);
-        turned = pose.turn() % 360 != 0;
+        turned = pose.turn() % 360 != 0 || pose.twist() != 0;
         double turn = turned ? Math.toRadians(pose.turn()) : 0;
         turnCos = (float) Math.cos(turn);
         turnSin = (float) Math.sin(turn);
     }
 
-    /** Whether the house is turned about its upright axis, so it is drawn as a {@link SolidHouse}. */
+    /** Whether the house is turned or twisted about its upright axis, so it is drawn as a {@link SolidHouse}. */
     boolean turned() { return turned; }
     float turnCos() { return turnCos; }
     float turnSin() { return turnSin; }
-    /** Whether its front shows, wide enough for a face. */
-    boolean showsFront() { return turnCos > 0.02f; }
+    /** How far the house has turned at height {@code y}, in radians: the floor by its turn alone, the roof's tip by all of its twist more. */
+    double turnAt(float y) { return Math.toRadians(pose.turn() + pose.twist() * (CasitaGeometry.FLOOR_Y - y) / BentAxis.LENGTH); }
+    /** Whether its front shows from height {@code top} down to {@code bottom}, wide enough for what sits on it there. */
+    boolean showsFront(float top, float bottom) {
+        return !turned || Math.min(Math.cos(turnAt(top)), Math.cos(turnAt(bottom))) > NARROWEST_FACE;
+    }
 
     /** The house's outline in this pose. */
     HouseShape shape() { return shape; }
@@ -91,11 +98,16 @@ final class BodyFrame {
     /**
      * {@link #enterAt} for what sits on the house's front, which goes with it as the house turns: the point {@code x},
      * {@code y} is first carried to where the turned front has it and then rides the bend there, what is drawn around it as
-     * narrow as the front looks. Undo it with {@link #leaveFront}.
+     * narrow as the front looks at that height. Undo it with {@link #leaveFront}.
      */
     void enterOnFront(Painter painter, float x, float y) {
-        if (turned) ride(painter, x, y, x * turnCos + SolidHouse.frontShift(turnCos, turnSin), turnCos);
-        else enterAt(painter, x, y);
+        if (!turned) {
+            enterAt(painter, x, y);
+            return;
+        }
+        double turn = turnAt(y);
+        float across = (float) Math.cos(turn);
+        ride(painter, x, y, x * across + SolidForm.frontShift(across, (float) Math.sin(turn)), across);
     }
 
     /** Undoes {@link #enterOnFront}. */
