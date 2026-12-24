@@ -36,6 +36,7 @@ public final class ShowAnimatorTest {
         moonwalkGlidesBackAndForthOnItsToes();
         dancePartysMoonwalkStepsOnLegs();
         theDancePartySpinsOnceRoundAsASolidHouse();
+        theMoonwalkSpinsTheWayItsShoesSwing();
         danceMovesLeaveThePoseAloneAtNoStrength();
         anActTakesNoLeanFromTheIdleGaze();
         happyGrinsAndHopsForJoy();
@@ -515,8 +516,8 @@ public final class ShowAnimatorTest {
         assert DancePartyAct.ROUTINE.get(DancePartyAct.ROUTINE.size() - 1) == DanceMove.FINALE : "the finale comes last";
         java.util.Map<DanceMove, float[]> seen = new java.util.EnumMap<>(DanceMove.class);
         for (DanceMove move : DanceMove.values()) {
-            // lowest offset x, highest offset x, highest lift, largest lean, narrowest width, lowest height, sparkles, wink, notes
-            seen.put(move, new float[] {0, 0, 0, 0, 1, 1, 0, 0, 0});
+            // lowest offset x, highest offset x, highest lift, largest lean, lowest height, sparkles, wink, notes
+            seen.put(move, new float[] {0, 0, 0, 0, 1, 0, 0, 0});
         }
         for (long ms = 0; ms <= party.durationMillis(); ms += 10) {
             Pose.Builder builder = Pose.NEUTRAL.toBuilder();
@@ -527,26 +528,23 @@ public final class ShowAnimatorTest {
             s[1] = Math.max(s[1], p.offsetX());
             s[2] = Math.max(s[2], -p.offsetY());
             s[3] = Math.max(s[3], SCurveTest.furthestTurn(p));
-            s[4] = Math.min(s[4], p.drawnScaleX());
-            s[5] = Math.min(s[5], p.scaleY());
-            s[6] = Math.max(s[6], p.sparkles().visibility());
-            s[7] = Math.max(s[7], p.wink());
-            s[8] = Math.max(s[8], p.notes().visibility());
-            assert Math.abs(p.drawnScaleX()) >= SpinTurn.MIN_WIDTH * MoonwalkRoute.SIZE_ON_LEGS - 1e-4f : "never quite edge-on: " + p.drawnScaleX() + " at " + ms;
+            s[4] = Math.min(s[4], p.scaleY());
+            s[5] = Math.max(s[5], p.sparkles().visibility());
+            s[6] = Math.max(s[6], p.wink());
+            s[7] = Math.max(s[7], p.notes().visibility());
             assert Math.abs(p.offsetX()) < 0.2f && p.offsetY() > -0.25f && Math.abs(p.tilt()) < 20 : "stays in its frame at " + ms;
         }
         assert seen.get(DanceMove.STEP_TOUCH)[0] < -0.06f && seen.get(DanceMove.STEP_TOUCH)[1] > 0.06f : "steps to both sides";
-        assert seen.get(DanceMove.TWIST)[3] > 8.5f && seen.get(DanceMove.TWIST)[5] < 0.96f : "twists low";
-        assert seen.get(DanceMove.SPIN)[4] > 0.9f : "turns as a solid house, so it never narrows: " + seen.get(DanceMove.SPIN)[4];
+        assert seen.get(DanceMove.TWIST)[3] > 8.5f && seen.get(DanceMove.TWIST)[4] < 0.96f : "twists low";
         assert seen.get(DanceMove.MOONWALK)[0] < -0.08f && seen.get(DanceMove.MOONWALK)[1] < 0.01f : "glides back to the left";
         assert seen.get(DanceMove.JUMP)[2] > 0.1f : "jumps: " + seen.get(DanceMove.JUMP)[2];
-        assert seen.get(DanceMove.ROCK_OUT)[5] < 0.93f : "squashes hard on the beat";
+        assert seen.get(DanceMove.ROCK_OUT)[4] < 0.93f : "squashes hard on the beat";
         assert seen.get(DanceMove.LEAN)[3] > 16 : "leans far over";
         float[] finale = seen.get(DanceMove.FINALE);
-        assert finale[2] > 0.14f && finale[6] > 0.8f && finale[7] > 0.9f : "leaps with sparkles and winks: " + Arrays.toString(finale);
+        assert finale[2] > 0.14f && finale[5] > 0.8f && finale[6] > 0.9f : "leaps with sparkles and winks: " + Arrays.toString(finale);
         for (DanceMove move : DanceMove.values()) {
-            assert seen.get(move)[8] > 0.99f : "notes rise all along: " + move;
-            if (move != DanceMove.FINALE) assert seen.get(move)[6] < 0.01f && seen.get(move)[7] < 0.01f : "only the finale sparkles and winks: " + move;
+            assert seen.get(move)[7] > 0.99f : "notes rise all along: " + move;
+            if (move != DanceMove.FINALE) assert seen.get(move)[5] < 0.01f && seen.get(move)[6] < 0.01f : "only the finale sparkles and winks: " + move;
         }
         assertTraits(Act.DANCE_PARTY, "actDanceParty", Mood.NEUTRAL, MusicRole.DANCE_ONLY_TO_MUSIC);
         for (Act act : Act.values()) {
@@ -597,13 +595,12 @@ public final class ShowAnimatorTest {
         assert plantedStaysPut : "the shoe on its toe stays put on the floor";
         assert oneFlatOneOnItsToe : "one shoe flat, the other up on its toe";
         assert highestToeStand > 0.99f : "ends up on the tips of both shoes";
-        boolean facedLeft = false, spunNarrow = false;
+        boolean facedLeft = false;
         for (ShowFrame frame : play(Act.MOONWALK)) {
             facedLeft |= frame.pose().legs().facing() < -0.99f;
-            spunNarrow |= Math.abs(frame.pose().drawnScaleX()) < 0.2f;
             assert frame.pose().notes().visibility() < 0.01f || frame.pose().legs().visibility() > 0 : "notes only while it dances";
         }
-        assert facedLeft && spunNarrow : "turns round with a spin to glide back";
+        assert facedLeft : "turns round to glide back";
         assertTraits(Act.MOONWALK, "actMoonwalk", Mood.NEUTRAL, MusicRole.DANCE);
     }
 
@@ -629,26 +626,49 @@ public final class ShowAnimatorTest {
     }
 
     /**
-     * The dance party's spin winds up a little to the left, goes once round, swings a little too far and settles, its eyes
-     * open; it turns only while the move has its full strength, and never jumps. No other move turns the house so.
+     * The dance party spins once to the right from the second beat on, over two and a half beats, straight away and never
+     * back, its eyes open. Its moonwalk spins as the moonwalk does; no other move turns the house.
      */
     static void theDancePartySpinsOnceRoundAsASolidHouse() {
-        float before = 0, turned = 0, least = 0, most = 0;
-        for (long ms = 0; ms <= Act.DANCE_PARTY.choreography().durationMillis(); ms++) {
-            Pose p = shaped(Act.DANCE_PARTY, ms);
-            DanceMove move = DancePartyAct.ROUTINE.get(DancePartyAct.moveIndexAt(ms));
-            float beat = ms % DanceMove.MOVE_MS / (float) DanceBeat.BEAT_MS;
-            if (move != DanceMove.SPIN || beat <= 0.4f || beat >= 3.5f) assert p.turn() == 0 : move + " faces you at beat " + beat + ": " + p.turn();
-            else assert p.eyeOpenness() == 1 : "its eyes stay open at beat " + beat;
-            float step = (float) Math.IEEEremainder(p.turn() - before, 360);
-            assert Math.abs(step) < 10 * 60 / 1000f : "no jump at " + ms + ": " + step;
-            before = p.turn();
-            turned += step;
-            least = Math.min(least, turned);
-            most = Math.max(most, turned);
+        for (int index = 0; index < DancePartyAct.ROUTINE.size(); index++) {
+            DanceMove move = DancePartyAct.ROUTINE.get(index);
+            long from = index * DanceMove.MOVE_MS;
+            if (move == DanceMove.SPIN) {
+                assertSpinsOnce(Act.DANCE_PARTY, from, from + 500, from + 1750, 1);
+                for (long ms = from + 500; ms <= from + 1750; ms++) assert shaped(Act.DANCE_PARTY, ms).eyeOpenness() == 1 : "its eyes stay open at " + ms;
+            } else if (move == DanceMove.MOONWALK) {
+                assertSpinsOnce(Act.DANCE_PARTY, from, from + 800, from + 1200, -1);
+            } else {
+                for (long ms = from; ms < from + DanceMove.MOVE_MS; ms++) assert shaped(Act.DANCE_PARTY, ms).turn() == 0 : move + " faces you at " + ms;
+            }
         }
-        assert Math.abs(least + 15) < 0.5f && Math.abs(most - 366) < 0.5f && Math.abs(turned - 360) < 0.1f
-                : "winds up, goes round, swings past and settles: " + least + ", " + most + ", " + turned;
+    }
+
+    /** At either end the moonwalk turns as a solid house the way its shoes swing round through the front: to the left, then to the right. */
+    static void theMoonwalkSpinsTheWayItsShoesSwing() {
+        long first = MoonwalkAct.ROUTE_AT_MS + 1500, second = first + 600 + 3000;
+        assertSpinsOnce(Act.MOONWALK, 0, first, first + 600, -1);
+        assertSpinsOnce(Act.MOONWALK, first + 600, second, second + 600, 1);
+        for (long ms = second + 600; ms <= Act.MOONWALK.durationMillis(); ms++) assert shaped(Act.MOONWALK, ms).turn() == 0 : "faces you at " + ms;
+        for (long ms = first + 1; ms < first + 600; ms++) {
+            Pose p = shaped(Act.MOONWALK, ms);
+            // The shoes swing half round while the house goes once round, both toward the same side.
+            double shoes = Math.cos(Math.toRadians((p.turn() > 0 ? p.turn() - 360 : p.turn()) / 2));
+            assert Math.abs(p.legs().facing() - shoes) < 1e-3f : "at " + ms + ": " + p.legs().facing() + ", " + shoes;
+        }
+    }
+
+    /** From {@code from} on, {@code act} faces you until {@code startsAt}, then turns once round to {@code side} by {@code endsAt}, never back and without a jump. */
+    private static void assertSpinsOnce(Act act, long from, long startsAt, long endsAt, int side) {
+        float before = 0, turned = 0, fastest = 1.5f * 360 / (endsAt - startsAt);
+        for (long ms = from; ms <= endsAt; ms++) {
+            float turn = shaped(act, ms).turn(), step = side * (float) Math.IEEEremainder(turn - before, 360);
+            if (ms <= startsAt) assert turn == 0 : act + " faces you at " + ms + ": " + turn;
+            assert step > -1e-3f && step < 1.02f * fastest : act + " turns one way without a jump at " + ms + ": " + step;
+            turned += step;
+            before = turn;
+        }
+        assert Math.abs(turned - 360) < 0.1f && Math.abs(before) < 0.1f : act + " goes once round: " + turned + ", " + before;
     }
 
     static void danceMovesLeaveThePoseAloneAtNoStrength() {

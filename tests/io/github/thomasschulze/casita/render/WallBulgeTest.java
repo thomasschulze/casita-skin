@@ -7,7 +7,7 @@ public final class WallBulgeTest {
     public static void main(String[] args) {
         onlyARealSquashBowsTheWalls();
         bowsMoreTheFlatterItIsUpToTheCap();
-        survivesAMirroredOrFlatHouse();
+        survivesAFlatHouse();
         System.out.println("WallBulgeTest passed");
     }
 
@@ -31,8 +31,7 @@ public final class WallBulgeTest {
         assert previous == WallBulge.MAX : "capped: " + previous;
     }
 
-    static void survivesAMirroredOrFlatHouse() {
-        assert WallBulge.of(scaled(1 / 0.9f, 0.9f).toBuilder().turnWidth(-1).build()) == WallBulge.of(scaled(1 / 0.9f, 0.9f)) : "a mirrored house bows alike";
+    static void survivesAFlatHouse() {
         assert WallBulge.of(scaled(0, 1)) == 0 && WallBulge.of(scaled(1, 0)) == 0 && WallBulge.of(scaled(1, -1)) == 0;
     }
 

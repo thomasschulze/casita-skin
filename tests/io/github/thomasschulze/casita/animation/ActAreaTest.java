@@ -3,8 +3,7 @@ package io.github.thomasschulze.casita.animation;
 
 /**
  * The house squashes and stretches like something soft: as it gets taller it gets slimmer, and its area stays as it
- * was, in every act. An act that draws it smaller or turns it says so apart from the squash, as its size and its turn
- * width, or its turn where it turns as a solid house.
+ * was, in every act. An act that draws it smaller or turns it says so apart from the squash, as its size and its turn.
  */
 public final class ActAreaTest {
     private static final long FRAME_MS = 5;
@@ -33,7 +32,6 @@ public final class ActAreaTest {
             for (long ms = 0; ms < act.choreography().durationMillis(); ms += FRAME_MS) {
                 Pose pose = ShowAnimatorTest.shaped(act, ms);
                 assert pose.size() <= 1 && pose.size() > 0.8f : act + " size at " + ms + " ms: " + pose.size();
-                assert Math.abs(pose.turnWidth()) <= 1 : act + " turn width at " + ms + " ms: " + pose.turnWidth();
                 assert Math.abs(pose.turn()) <= 180 : act + " turn at " + ms + " ms: " + pose.turn();
             }
         }

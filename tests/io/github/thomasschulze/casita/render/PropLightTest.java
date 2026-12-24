@@ -57,7 +57,7 @@ public final class PropLightTest {
 
     /**
      * In the body of a pose the light is turned back by the lean in steps of 15°, so a pixel sprite's tones hold still
-     * while the house sways, and mirrored with the house.
+     * while the house sways.
      */
     static void inTheBodyTheLeanTurnsTheLightInSteps() {
         PropLight light = PropLight.of(FLAT, HouseLight.TOP_RIGHT);
@@ -66,7 +66,5 @@ public final class PropLightTest {
         assert light.inBody(upright.toBuilder().tilt(7).build()) == light : "a lean of less than half a step leaves it alone";
         PropLight leaning = light.inBody(upright.toBuilder().tilt(8).build()), turned = light.onTurned(15);
         assert leaning.towardX() == turned.towardX() && leaning.towardY() == turned.towardY() : "past half a step, it turns back a whole step";
-        PropLight mirrored = light.inBody(upright.toBuilder().turnWidth(-1).build());
-        assert mirrored.towardX() == -light.towardX() && mirrored.towardY() == light.towardY() : "mirrored with the house";
     }
 }

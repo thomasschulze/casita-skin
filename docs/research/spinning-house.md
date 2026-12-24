@@ -8,8 +8,8 @@ This note builds on [animation-principles.md](animation-principles.md) (timing, 
 [bending-body.md](bending-body.md) (deformation, Live2D's and other runtimes' deformers) and
 [shading-and-lighting.md](shading-and-lighting.md) (how light meets a surface), and does not repeat them.
 
-**Status.** The solid house is built for the dance party's spin (ADR 0033), which states the numbers in use; the
-moonwalk's spins are still flat. The text below describes the code before that. It has not been seen on a device.
+**Status.** The solid house is built for every spin (ADR 0033), which states the numbers in use, without the wind-up and the
+overshoot this note proposes. The text below describes the code before that. It has not been seen on a device.
 
 ## How this was researched, and how far to trust it
 

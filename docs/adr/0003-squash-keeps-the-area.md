@@ -3,7 +3,7 @@
 Squash and stretch reads as a soft body only if the volume stays: taller means slimmer. So every act, and the flinch at
 lightning, squashes through `Pose.Builder.squashOrStretch`, which keeps the area exactly. What draws the house smaller or
 turns it on purpose, the somersault, the board tricks, the spins, the moonwalk and the listening swell, does so through
-channels of their own, `size`, `turnWidth` and `turn` (ADR 0016), not through the squash. The gestures' breath and speaking
+channels of their own, `size` and `turn` (ADR 0016), not through the squash. The gestures' breath and speaking
 bounce and the nod set the scales directly with `Pose.Builder.scale`, by at most 4 %; they are not acts.
 
 ## Consequences

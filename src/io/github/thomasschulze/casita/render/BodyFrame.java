@@ -127,9 +127,9 @@ final class BodyFrame {
     }
 
     /**
-     * Where the body's point {@code bodyX} to the right of its floor's middle and {@code aboveFloor} up from the floor
-     * lies in the scene ({@link #enterScene}), sideways from the house's resting middle, as the body bends, leans,
-     * squashes and stretches.
+     * Where the body's point, in the middle of its depth, {@code bodyX} to the right of its floor's middle and {@code aboveFloor} up from the floor
+     * lies in the scene ({@link #enterScene}), sideways from the house's resting middle, as the body turns, bends,
+     * leans, squashes and stretches.
      */
     float sceneX(float bodyX, float aboveFloor) {
         return toSceneX(across(bodyX, aboveFloor), down(bodyX, aboveFloor));
@@ -194,10 +194,10 @@ final class BodyFrame {
     }
 
     private float across(float bodyX, float aboveFloor) {
-        return axis.x(bodyX, CasitaGeometry.FLOOR_Y - aboveFloor) * pose.drawnScaleX();
+        return hungAcross(bodyX * turnCos, CasitaGeometry.FLOOR_Y - aboveFloor, 0);
     }
 
     private float down(float bodyX, float aboveFloor) {
-        return (axis.y(bodyX, CasitaGeometry.FLOOR_Y - aboveFloor) - CasitaGeometry.FLOOR_Y) * scaleY;
+        return hungDown(bodyX * turnCos, CasitaGeometry.FLOOR_Y - aboveFloor, 0);
     }
 }

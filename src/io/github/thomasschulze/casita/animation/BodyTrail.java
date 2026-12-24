@@ -78,7 +78,7 @@ final class BodyTrail {
             // How fast the tip moves across the body: with the slide, with the lean around the floor and with the bend.
             float across = moveX * (float) Math.cos(tilt) + moveY * (float) Math.sin(tilt)
                     + (float) Math.toRadians(turning) * RoofLine.TIP * pose.drawnScaleY()
-                    + (tipShift - lastTipShift) / gap * Math.abs(pose.drawnScaleX());
+                    + (tipShift - lastTipShift) / gap * pose.drawnScaleX();
             boolean gliding = shiftX != lastShiftX || shiftY != lastShiftY;
             float pull = pull(across, Math.abs(turning), gliding ? MOST_PULL_GLIDING : MOST_PULL);
             upper = upperSpring.follow(upper, pull, gap);

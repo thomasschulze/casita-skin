@@ -68,15 +68,11 @@ final class HouseShape {
         this.points = points;
     }
 
-    /**
-     * The house's shape in {@code pose}, each part on its nearest step. Drawn mirrored, as the moonwalk's spin shows its other
-     * side, the body bends the other way in its own frame, so on screen it bends as the pose says.
-     */
+    /** The house's shape in {@code pose}, each part on its nearest step. */
     static HouseShape of(Pose pose) {
-        int side = pose.turnWidth() < 0 ? -1 : 1;
         int dips = steps(pose.roofDip(), STEP, MAX_STEPS);
-        int bends = steps(side * pose.bend(), BEND_STEP, MAX_BEND_STEPS), bows = steps(WallBulge.of(pose), BOW_STEP, MAX_BOW_STEPS);
-        int counterBends = steps(side * pose.counterBend(), COUNTER_BEND_STEP, MAX_COUNTER_BEND_STEPS);
+        int bends = steps(pose.bend(), BEND_STEP, MAX_BEND_STEPS), bows = steps(WallBulge.of(pose), BOW_STEP, MAX_BOW_STEPS);
+        int counterBends = steps(pose.counterBend(), COUNTER_BEND_STEP, MAX_COUNTER_BEND_STEPS);
         if (last == null || last.key != key(dips, bends, counterBends, bows)) last = kept(dips, bends, counterBends, bows);
         return last;
     }

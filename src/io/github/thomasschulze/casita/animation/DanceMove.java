@@ -37,18 +37,17 @@ enum DanceMove {
         }
     },
     /**
-     * Spins once about its upright axis as a solid house, showing its walls and its back: it winds up a little to the left,
-     * goes round to the right, swings a little too far and settles, lifting a little on its way, eyes open.
+     * Spins once to the right about its upright axis from the second beat on, over two and a half beats, as a solid
+     * house, showing its walls and its back, lifting a little on its way, eyes open.
      */
     SPIN {
         @Override void shape(float intoBeats, float strength, Pose.Builder pose) {
-            float degrees = Easing.keyed(SPIN_AT_BEATS, SPIN_DEGREES, intoBeats);
-            float lift = Easing.bump((intoBeats - SPIN_AT_BEATS[1]) / (SPIN_AT_BEATS[3] - SPIN_AT_BEATS[1]));
-            // Counted the short way round, so once round it faces you again rather than being a whole turn away.
-            pose.turn(pose.turn() + strength * (float) Math.IEEEremainder(degrees, 360));
+            float progress = (intoBeats - SPIN_FROM_BEAT) / SPIN_BEATS;
+            float lift = Easing.bump(progress);
+            pose.turn(pose.turn() + strength * SpinTurn.turnAt(1, progress));
             pose.squashOrStretch(0.04f * strength * lift);
             pose.offset(pose.offsetX(), pose.offsetY() - 0.04f * strength * lift);
-            pose.look(Easing.mix(pose.lookX(), 0.8f * (float) Math.sin(Math.toRadians(degrees)), strength), pose.lookY());
+            pose.look(Easing.mix(pose.lookX(), 0.8f * SpinTurn.sidewaysAt(progress), strength), pose.lookY());
             pose.eyeOpenness(Easing.mix(pose.eyeOpenness(), 1, strength));
             if (showsFace(strength)) pose.mouth(MouthShape.SMILE);
         }
@@ -136,11 +135,8 @@ enum DanceMove {
      * move reads it, and so does the plain dance ({@link DanceAct}), so all dances turn their faces alike.
      */
     static final float FACE_FROM_STRENGTH = 0.5f;
-    /**
-     * How far the spin has turned, in degrees, at some of its beats: wound up, round and past, settled. It turns only while
-     * the dance party gives the move its full strength.
-     */
-    private static final float[] SPIN_AT_BEATS = {0.4f, 0.9f, 3.1f, 3.5f}, SPIN_DEGREES = {0, -15, 366, 360};
+    /** The spin turns from this beat on, for this many beats: only while the dance party gives the move its full strength. */
+    private static final float SPIN_FROM_BEAT = 1, SPIN_BEATS = 2.5f;
     /** The moonwalk's way: out to the left and back, a step a beat, with a spin between; it lasts the whole move. */
     static final MoonwalkRoute MOONWALK_ROUTE = MoonwalkRoute.facingRight().glide(1.6f).spin(0.8f).glide(1.6f).build();
     /** The finale's sparkles burst out just after the leap and twinkle until the move ends. */

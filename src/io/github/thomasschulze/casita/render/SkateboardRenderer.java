@@ -136,7 +136,7 @@ final class SkateboardRenderer {
         if (strength < 0.01f) return;
         painter.save();
         painter.translate((pose.offsetX() - board.offsetX()) * BoardView.DRAWN, view.down(BoardView.THICKNESS / 2, 0));
-        painter.scale(SHADOW_REACH * Math.abs(pose.drawnScaleX()) * BoardView.DRAWN, SHADOW_ACROSS * BoardView.DRAWN);
+        painter.scale(SHADOW_REACH * pose.drawnScaleX() * BoardView.DRAWN, SHADOW_ACROSS * BoardView.DRAWN);
         painter.fillGlow(0, 0, 1, Colors.fade(CasitaStyle.CONTACT_SHADOW, strength));
         painter.restore();
     }

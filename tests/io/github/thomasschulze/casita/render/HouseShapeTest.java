@@ -18,7 +18,6 @@ public class HouseShapeTest {
         aBentHouseStaysOneClosedOutline();
         theEyesStayInsideTheBentHouse();
         theTipIsWhereTheBendAndTheDipTakeIt();
-        aMirroredHouseBendsTheSameWayOnScreen();
         straightenedItKeepsItsDipAndItsBow();
         anSCurveKeepsTheHouseWhole();
         everyChannelHasShapesOfItsOwn();
@@ -139,15 +138,6 @@ public class HouseShapeTest {
         HouseShape bent = HouseShape.of(upright.toBuilder().bend(12).counterBend(-5).build());
         assert bent.straight() == HouseShape.of(upright) && bent.straight().axis().straight() : "the same dip and bow";
         assert bent.straight().straight() == bent.straight() && bent(12).straight() == HouseShape.REST;
-    }
-
-    /** Drawn mirrored, as in the moonwalk's spin, the body bends the other way in its own frame, so on screen it bends as asked. */
-    static void aMirroredHouseBendsTheSameWayOnScreen() {
-        HouseShape mirrored = HouseShape.of(Pose.NEUTRAL.toBuilder().turnWidth(-1).bend(10).build());
-        assert mirrored == bent(-10) : "mirrored, the bend turns over";
-        Pose curved = Pose.NEUTRAL.toBuilder().bend(10).counterBend(6).build();
-        assert HouseShape.of(curved.toBuilder().turnWidth(-1).build()) == HouseShape.of(curved.toBuilder().bend(-10).counterBend(-6).build())
-                : "and so does the counter bend";
     }
 
     /** Over all of both bends, bowed or not: its area and one closed outline, with the eyes well inside. */

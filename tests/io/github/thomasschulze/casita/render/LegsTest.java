@@ -6,6 +6,7 @@ import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.Foot;
 import io.github.thomasschulze.casita.animation.Legs;
 import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.ShowFrame;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -34,8 +35,10 @@ public final class LegsTest {
         theSockIsWhite();
         theTrousersEndAtAHem();
         aStripeRunsDownTheOuterSeam();
+        theStripeStaysOutsideAsTheHouseTurns();
         theClothesStayBlackAndWhiteInAnyLight();
         nothingJumpsWhileItMoonwalks();
+        throughASpinTheFeetStayUnderTheHips();
         eachFrameHandsThePainterTheSameOutlines();
         System.out.println("LegsTest passed");
     }
@@ -194,7 +197,7 @@ public final class LegsTest {
     }
 
     /** The legs standing on flat feet, pointing {@code facing}, as their fills land on a screen {@link #SCALE} pixels to a house width. */
-    private static PlacedFills standing(float facing) { return standing(facing, Foot.of(Legs.hipX(-1, 1), 0), Foot.of(Legs.hipX(1, 1), 0), LIGHT); }
+    private static PlacedFills standing(float facing) { return standing(facing, Foot.of(Legs.hipX(-1, 1, 0), 0), Foot.of(Legs.hipX(1, 1, 0), 0), LIGHT); }
 
     /**
      * The legs hand the painter the same kept outlines on every frame, so a canvas makes each one's path once; only
@@ -216,7 +219,7 @@ public final class LegsTest {
                 else first.add(outline);
             }
         };
-        Pose pose = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1)).legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1), 0.3f), Foot.of(Legs.hipX(1, 1), 0))).build();
+        Pose pose = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1)).legs(Legs.of(1, 1, Foot.of(Legs.hipX(-1, 1, 0), 0.3f), Foot.of(Legs.hipX(1, 1, 0), 0))).build();
         LegsRenderer renderer = new LegsRenderer();
         renderer.draw(painter, pose.legs(), new BodyFrame(pose, 0, 0, 1), LIGHT);
         assert polygons[0] == 4 : "each sock and its rim as corners: " + polygons[0];
@@ -226,8 +229,11 @@ public final class LegsTest {
     }
 
     /** The legs on {@code left} and {@code right}, pointing {@code facing} in {@code light}, as their fills land on a screen {@link #SCALE} pixels to a house width. */
-    private static PlacedFills standing(float facing, Foot left, Foot right, PropLight light) {
-        Pose pose = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1))
+    private static PlacedFills standing(float facing, Foot left, Foot right, PropLight light) { return standing(facing, 0, left, right, light); }
+
+    /** The same under a house turned by {@code turn} degrees. */
+    private static PlacedFills standing(float facing, float turn, Foot left, Foot right, PropLight light) {
+        Pose pose = Pose.NEUTRAL.toBuilder().offset(0, -Legs.liftAt(1)).turn(turn)
                 .legs(Legs.of(1, facing, left, right)).build();
         PlacedFills fills = new PlacedFills();
         fills.scale(SCALE, SCALE);
@@ -308,7 +314,7 @@ public final class LegsTest {
         for (HouseLight light : new HouseLight[] {LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE), sunset}) {
             PropLight lit = PropLight.of(soft, light);
             for (float facing : new float[] {1, 0.4f}) {
-                PlacedFills legs = standing(facing, Foot.of(Legs.hipX(-1, 1), 1, 1), Foot.of(Legs.hipX(1, 1), 0), lit);
+                PlacedFills legs = standing(facing, Foot.of(Legs.hipX(-1, 1, 0), 1, 1), Foot.of(Legs.hipX(1, 1, 0), 0), lit);
                 for (PlacedFills.Fill fill : legs.fills) {
                     for (int argb : new int[] {fill.from, fill.to}) {
                         assert colorfulness(argb) <= 3 : "black, white and grey in any light, facing " + facing + ": " + fill;
@@ -381,6 +387,36 @@ public final class LegsTest {
                 else assert Math.abs(aside) < 0.15f : "down the middle, from the side: " + aside;
             }
         }
+    }
+
+    /** With the house's back to you its hips have changed sides, and each stripe with them, so it still runs down the outer edge. */
+    static void theStripeStaysOutsideAsTheHouseTurns() {
+        PlacedFills legs = standing(0, 180, Foot.of(Legs.hipX(-1, 1, 180), 0), Foot.of(Legs.hipX(1, 1, 180), 0), LIGHT);
+        List<PlacedFills.Fill> trousers = trousers(legs), stripes = in(legs, PlacedFills.Kind.OUTLINE, CasitaStyle.TROUSER_STRIPE, 0.3f);
+        assert trousers.size() == 2 && stripes.size() == 2 : legs.calls;
+        for (int i = 0; i < 2; i++) {
+            float y = (trousers.get(i).top + trousers.get(i).bottom) / 2, leg = middleAt(trousers.get(i), y);
+            assert (middleAt(stripes.get(i), y) - leg) * leg > 0 : "away from the house's middle: " + stripes.get(i) + " on " + trousers.get(i);
+        }
+    }
+
+    /** Through every spin the hips swing round with the house and the feet stay under them, but for the little the lean moves them. */
+    static void throughASpinTheFeetStayUnderTheHips() {
+        int turned = 0;
+        float leastApart = 1, mostApart = -1;
+        for (ShowFrame frame : new ActStage(Act.MOONWALK, new Random(3), 10).actFrames()) {
+            Pose pose = frame.pose();
+            if (pose.turn() == 0) continue;
+            turned++;
+            BodyFrame body = new BodyFrame(pose, 0, 0, 1);
+            float left = body.sceneX(Legs.hipBodyX(-1), Legs.HIP_UP), right = body.sceneX(Legs.hipBodyX(1), Legs.HIP_UP);
+            assert Math.abs(left - pose.legs().left().x()) < 0.02f && Math.abs(right - pose.legs().right().x()) < 0.02f
+                    : "at " + pose.turn() + "°: " + left + ", " + right + " over " + pose.legs();
+            leastApart = Math.min(leastApart, right - left);
+            mostApart = Math.max(mostApart, right - left);
+        }
+        assert turned > 60 : "spins: " + turned;
+        assert leastApart < -1.7f * Legs.HIP_X * 0.88f && mostApart > 1.7f * Legs.HIP_X * 0.88f : "they change sides and come back: " + leastApart + ", " + mostApart;
     }
 
     /** Through the whole moonwalk, its glides, spins and toe stand, no part of the legs or shoes jumps from one frame to the next. */

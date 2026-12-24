@@ -21,7 +21,7 @@ final class WallBulge {
 
     /**
      * How far out the walls' control points lie in {@code pose}, in house widths: 0 for straight walls, up to
-     * {@link #MAX}. The squash is read from the pose's height against its width, whether or not it is mirrored.
+     * {@link #MAX}. The squash is read from the pose's height against its width.
      */
     static float of(Pose pose) {
         return Math.min(MAX, PER_SQUASH * Math.max(0, -pose.squash() - FROM));

@@ -72,8 +72,8 @@ bubbles and the music notes are drawn in Casita's color, as the ESP32-S3-Box dra
 _Avoid_: Accessory
 
 **Solid house**:
-Casita as it turns about its upright axis in the Dance party's spin: 0.6 house widths deep, with a **front** that carries
-its face, a blank **back**, two walls and two roof slopes. The Moonwalk's spins are flat.
+Casita as it turns about its upright axis in a spin of the Dance party or the Moonwalk: 0.6 house widths deep, with a **front** that carries
+its face, a blank **back**, two walls and two roof slopes.
 _Avoid_: 3D house, block, box
 
 **Pixel sprite**:
