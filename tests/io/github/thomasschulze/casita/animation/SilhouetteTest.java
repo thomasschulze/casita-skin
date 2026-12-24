@@ -37,6 +37,7 @@ public final class SilhouetteTest {
         KEY_MOMENTS.put(Act.PIXELGUY_CLIMB, PixelguyClimbAct.SITS_AT_MS + 90); // squashed as Pixelguy plops onto the roof
         KEY_MOMENTS.put(Act.PIXELGUY_DROP_IN, PixelguyDropInAct.BUMP_AT_MS - 150); // its hips swung out for the bump
         KEY_MOMENTS.put(Act.PIXELGUY_RUN_THROUGH, 2400L); // bent after Pixelguy, on his way out
+        KEY_MOMENTS.put(Act.PIXELGUY_SPELL, PixelguySpellAct.HIT_AT_MS + 260); // thrown back and stretched by the spell
     }
 
     public static void main(String[] args) {

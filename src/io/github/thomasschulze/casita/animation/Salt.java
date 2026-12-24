@@ -36,7 +36,9 @@ public enum Salt {
     IDLE_GLANCE(0x1D1E, 5),
     /** How the breaths and the sways of a house at rest come unevenly, each {@link Loop} its own way. */
     IDLE_BREATH(101, 2), IDLE_SWAY(103, 2), LISTENING_SWAY(105, 2), THINKING_SWAY(107, 2), SPEAKING_SWAY(109, 2),
-    SLEEPING_BREATH(111, 2), DOZING_BREATH(113, 2), DOZING_SWAY(115, 2);
+    SLEEPING_BREATH(111, 2), DOZING_BREATH(113, 2), DOZING_SWAY(115, 2),
+    /** Where the sparks of Pixelguy's spell trail his hands, gather in a ball and burst on the house. */
+    SPELL_TRAIL(121), SPELL_BALL(123, 2), SPELL_BURST(125);
 
     /** How far apart the rows of one constant are. */
     private static final int ROW = 100;

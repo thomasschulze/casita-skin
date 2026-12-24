@@ -8,8 +8,8 @@ package io.github.thomasschulze.casita.animation;
  */
 final class PixelAct implements Choreography {
     static final long DURATION_MS = 6200;
-    /** When the house starts turning into pixels, and how long it takes to turn, either way. */
-    static final long PIXELATE_AT_MS = 250, MORPH_MS = 600;
+    /** When the house starts turning into pixels. */
+    static final long PIXELATE_AT_MS = PixelTurn.DUCKS_BEFORE_MS;
     /** When the mouth falls open into its "O". */
     static final long GAPE_AT_MS = 950;
     static final long LOOK_LEFT_AT_MS = 1400, LOOK_RIGHT_AT_MS = 2400, LOOK_DOWN_AT_MS = 3400;
@@ -22,11 +22,10 @@ final class PixelAct implements Choreography {
      * its floor's corners keep to the figure's room.
      */
     static final float BEND = 6, TILT = 1.5f;
-    /** How much wider the eyes grow in the sprite. */
-    static final float EYES_GROW = 0.2f;
     /** The blinks while it looks itself over, and how long each lasts. */
     private static final long[] BLINKS_AT_MS = {3800, 4050};
     private static final long BLINK_MS = 160;
+    private static final PixelTurn TURN = new PixelTurn(PIXELATE_AT_MS, SMOOTH_AT_MS);
     private static final float[] LOOK_X_AT = {1200, LOOK_LEFT_AT_MS, 2150, LOOK_RIGHT_AT_MS, 3150, LOOK_DOWN_AT_MS};
     private static final float[] LOOK_X = {0, -1, -1, 1, 1, 0};
     private static final float[] LOOK_Y_AT = {3150, LOOK_DOWN_AT_MS, 4250, 4500};
@@ -38,21 +37,13 @@ final class PixelAct implements Choreography {
 
     @Override public void shape(long ms, Pose.Builder pose) {
         float on = Easing.window(ms, DURATION_MS, 300, 900);
-        float pixelation = Math.min(Easing.clamp01((ms - PIXELATE_AT_MS) / (float) MORPH_MS), 1 - Easing.clamp01((ms - SMOOTH_AT_MS) / (float) MORPH_MS));
-        pose.pixelation(pixelation);
-
-        // A duck before each change and a stretch through it, the first the bigger one.
-        float squash = -0.09f * Easing.bump(ms / 300f) + 0.11f * Easing.bump((ms - PIXELATE_AT_MS) / 500f)
-                - 0.06f * Easing.bump((ms - SMOOTH_AT_MS + 150) / 300f) + 0.06f * Easing.bump((ms - SMOOTH_AT_MS) / 500f);
-        pose.squashOrStretch(squash);
+        TURN.shape(ms, pose);
         float lean = Easing.keyed(LEAN_AT, LOOK_X, ms);
         pose.tilt(pose.tilt() + TILT * lean);
         pose.bend(pose.bend() + BEND * lean);
 
         pose.look(Easing.mix(pose.lookX(), Easing.keyed(LOOK_X_AT, LOOK_X, ms), on),
                 Easing.mix(pose.lookY(), Easing.keyed(LOOK_Y_AT, LOOK_Y, ms), on));
-        // The eyes widen as the house turns into pixels, to a size that makes round pixel eyes.
-        pose.eyeSize(pose.eyeSize() * (1 + EYES_GROW * pixelation));
         float gape = Easing.smooth((ms - GAPE_AT_MS) / 200f);
         float blink = Easing.bumps(ms, BLINKS_AT_MS, BLINK_MS);
         pose.eyeOpenness(pose.eyeOpenness() * (1 - blink));

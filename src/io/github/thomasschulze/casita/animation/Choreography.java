@@ -27,6 +27,9 @@ interface Choreography {
     /** The rope hanging over the house {@code ms} into the act, or {@link Rope#NONE}. */
     default Rope ropeAt(long ms) { return Rope.NONE; }
 
+    /** The spell Pixelguy casts on the house {@code ms} into the act, or {@link Spell#NONE}. */
+    default Spell spellAt(long ms) { return Spell.NONE; }
+
     /**
      * How far the house's eyes follow the flakes {@code ms} into the act while it snows, 0 to 1 (see {@link
      * WeatherOverlay}); 0 leaves them to the act.

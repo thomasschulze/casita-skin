@@ -17,7 +17,7 @@ of lightning, in pauses and acts alike, and asleep only stir.
 - In every weather but a storm, a pausing or sleeping Casita has exactly the pose it has without weather;
   `WeatherOverlayTest.onlyAStormTouchesAPause` holds that. The soft light on it still follows the sky.
 - In a storm Casita flinches out of its normal smile, not out of a sad face.
-- With every act on, 19 can come up by day, so with the default pause a mood comes roughly every 7 minutes. A user who
+- With every act on, 22 can come up by day, so with the default pause a mood comes roughly every 8 minutes. A user who
   wants it more often switches other acts off.
 - Without a weather entity neither act ever plays, though both switches are on. Their descriptions say so. If they are the
   only acts on, Casita only pauses until the weather fits.
