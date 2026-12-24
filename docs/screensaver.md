@@ -44,14 +44,15 @@ the switch **Pixelguy**:
 | Pixelguy casts a spell | Pixelguy jogs in from beyond the right edge and tiptoes up to 0.76 house widths right of Casita's middle, while Casita looks a little to the left; he looks up, pushes back one sleeve, then the other, and after 3.5 seconds sweeps his bare arms round, one forward and one back over his head, both hands trailing bright sparks. Casita's eyes slide to him, its brows go up and it leans 3° toward him to see. He coils, the sparks gather in a ball between his hands behind his hip, and after 4.6 seconds he thrusts both hands at Casita and holds them out, trembling, for 1.1 seconds: a stream of sparks, growing from 3 to 6 of his cells, flies across and bursts all over its front. Casita ducks 9 %, and as the first ones hit, after 5 seconds, it squeezes its eyes shut, is thrown back 7.5° and stretched 11 %, its brows shoot up and it turns into pixel Casita in 0.6 seconds, as in the Pixel act, gaping with a round "O". Pixelguy giggles for 2.1 seconds, a hand over his mouth; Casita looks down at itself, blinks twice, looks at him, leans 4.5° toward him and stays so as he turns round and runs off to the right, as fast as in the Pixelguy act. Once he is gone it ducks, turns smooth again in 0.6 seconds with a 6 % stretch and smiles, its eyes squinting happily; 10.7 seconds |
 | Pixelguy drives in | Pixelguy races in from beyond the left edge in a flat yellow sports car, brakes for a second with its nose down and, after 1.4 seconds, stands to the left of Casita, its nose below Casita's mouth. Casita's eyes dart to the car after 0.2 seconds; as it stops, Casita leaps up with a gasp, stretching up to 17 %, its eyes 40 % bigger and its mouth a round "o", with sparkles over its roof, then leans in, bent up to 6° toward the car, and runs its eyes along it to the nose and back. Pixelguy turns his head to us for 0.8 seconds and winks for 0.45, then revs the engine twice, and Casita starts each time. He burns the tires for 1.3 seconds: the rear wheels spin, the body shakes and white smoke billows up behind the car, while Casita leans up to 5° away from it, its eyes narrowed and its mouth open. Then the car shoots off to the right, its nose up, over Casita's mouth for less than half a second, and is gone after 1.3 seconds; Casita turns after it with wide eyes, bending up to 8°, grins, its eyes squinting happily, and hops for joy as the last smoke fades; 7.4 seconds |
 
-Pixelguy's face acts along, in nine expressions. He clenches his teeth in a cartwheel, on the climb and in the heelflip,
-is frightened as he hangs from the eave, as Casita bumps him off it and as he falls into view on his parachute, beams once
-a landing holds, looks mischievous as he sneaks up and as he burns the tires, and concentrates as he sweeps up the
-spell. He blinks now and then as he stands or sits. Each other expression shows for at least 0.2 seconds.
+Pixelguy's face acts along, in eight expressions. He clenches his teeth in a cartwheel, on the climb and in the
+heelflip, is frightened as Casita bumps him off its eave and as he falls into view on his parachute, beams once a
+landing holds, looks mischievous as he sneaks up and as he burns the tires, and concentrates as he sweeps up the spell.
+He blinks now and then as he stands or sits. Each other expression shows for at least 0.2 seconds.
 
-His hair swings after his head: it streams back as he runs, skates or drives, as far as the car's window shows it, swings
-forward as he stops, lifts as he falls, flutters under the parachute, is pressed down as he lands and hangs in the
-cartwheel, the flick-flack and the somersault. Each of its eight shapes shows for at least 0.1 seconds.
+His hair swings after his head: it streams back as he runs or drives, as far as the car's window shows it, is blown back
+a little as he jogs or skates, swings forward as he stops, lifts as he falls, flutters under the parachute, is pressed
+down as he lands and hangs in the cartwheel, the flick-flack and the somersault. Each of its eight shapes shows for at
+least 0.1 seconds.
 
 ![Casita kickflipping in the snow](kickflip-in-snow.webp) ![Pixelguy visiting Casita at sunset](pixelguy-at-sunset.webp)
 

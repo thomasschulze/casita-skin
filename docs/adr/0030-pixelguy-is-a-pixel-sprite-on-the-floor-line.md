@@ -30,10 +30,10 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   and one light. It has eight rows of room below the canvas for hair that hangs down as he stands on his hands.
 - **His face matches what he does, beat by beat.** Each move has the face that suits it, effort in a cartwheel, mischief
   as he sneaks, a smile as he sits, and a leg of his route puts another over it where the story asks for one: fright
-  as Casita bumps him off the eave, joy once a landing holds. Apart from a blink of 0.12 seconds and a wink of 0.45, a face shows
+  as he tips over the eave, joy once a landing holds. Apart from a blink of 0.12 seconds and a wink of 0.45, a face shows
   for at least 0.2 seconds. He winks at us, from the roof's tip and from his car; at Casita he grins. From the side a smile is
   close to neutral and a wink to mischief at his size, so there joy, effort, fright and mischief carry the story.
-- **His hair swings after his head,** simulated rather than authored (ADR 0034).
+- **His hair swings after his head** on two springs; its shapes are authored, its motion is not (ADR 0034).
 - **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 24
   colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs, and `PixelguyHeads.java`
   with the stamps of the heads. A string a frame stays under Java's 64 KB per constant and per method. The factors of
@@ -112,9 +112,9 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - **The spell lands as the house changes.** The first sparks hit as pixel Casita's first step, 64 cells across, begins
   (ADR 0027). Its cells are 4 to 8 of his wide, and the sparks, up to 6 wide, lead from his to its.
 - **The sports car is a scene element of its own, his head put on at its window.** `SportsCar` says where it is, how far its
-  nose is up, how far he has turned to us, whether the engine shakes it, which wheels spin and what smoke hangs behind
+  nose is up, how far he has turned to us, his face and his hair, whether the engine shakes it, which wheels spin and what smoke hangs behind
   it; `ShowScene` draws it after the house and in front of it, before the weather. `tools/pixelguy/sports_car.py` draws
-  a flat yellow wedge of no make, 208 by 58 cells, in 11 frames of 24 colors: the body pitched from two cells down to
+  a flat yellow wedge of no make, 208 by 58 cells, in 11 frames of 18 colors: the body pitched from two cells down to
   two up, its seat empty, and the wheel, four rolling and two spinning. With them it writes where his neck is and which
   cells the window shows at each pitch, and `SportsCarDriver` puts the head he has on foot there, in the face and the
   hair of the moment, cut off by the window. A wheel is painted at each axle before the body, so the two turn apart in the burnout. The shaking moves
@@ -216,7 +216,7 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   frame.
 - **The head painted as a sprite of its own, over the body.** Not taken: the light would be laid on twice, a seam would
   show at the neck, and an arm before the face would need a third layer.
-- **One face for each move.** Not taken: he jogs up to Casita smiling and off it in joy, and lands with effort before he beams.
+- **One face for each move.** Not taken: he crouches in focus before a jump and in joy after a landing.
 - **His heads in the car's frames, or as patches over them.** Not taken: nine faces and eight shapes of hair at five
   pitches would each need cells of their own, while on foot his head is there already.
 - **The turned heads generated too.** Not taken: it would add some 60 KB for what a few shears do.

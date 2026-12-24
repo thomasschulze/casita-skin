@@ -114,7 +114,8 @@ _Avoid_: Sailor, walker, character, guest
 
 **Expression**:
 Which of Pixelguy's nine faces he wears, by what he does at the moment: neutral, smile, joy, effort, fright, mischief,
-focus, wink or blink. In the code a `Face`, worn by a leg of his route (ADR 0030).
+focus, wink or blink. Neutral shows in no act. In the code a `Face`: his move's own unless a leg of his
+route wears another; at the wheel `SportsCarRide` gives it (ADR 0030).
 _Avoid_: Mood, emotion
 
 **Hair**:
