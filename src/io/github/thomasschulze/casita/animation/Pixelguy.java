@@ -33,6 +33,14 @@ public final class Pixelguy {
             this.turns = turns;
         }
 
+        /** Whether he throws himself about so that nothing the weather leaves stays on him. */
+        boolean shakesOff() {
+            switch (this) {
+                case CARTWHEEL: case FLICK_FLACK: case SOMERSAULT: case TOSSED: case LEAP: case LAND: case SKID: case HEELFLIP: return true;
+                default: return false;
+            }
+        }
+
         /** The expression that goes with the move, unless an act has another for the moment. */
         public Face face() { return face; }
 

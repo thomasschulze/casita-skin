@@ -20,7 +20,7 @@ interface WeatherTraces {
     /** Draws what is on the rope that hangs beside the house {@code fit} places. */
     void onRope(Painter painter, ShowFrame frame, FigureFit fit);
 
-    /** Draws what is on a sprite that shows, one of {@link SpriteSurface.Kind}. */
+    /** Draws what is on a sprite that shows, one of {@link SpriteSurface.Kind}. {@link AllTraces} asks for none on Pixelguy while his open parachute is above him: no weather reaches him there. */
     void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite);
 
     /** Draws what is on the glass of {@code screen}, before all else, clear of the face of the house that {@code fit} places at rest. */

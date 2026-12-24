@@ -31,20 +31,11 @@ final class SnowTraces implements WeatherTraces {
     @Override public void onRope(Painter painter, ShowFrame frame, FigureFit fit) {}
 
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {
+        // As a parachute falls in, it sheds what lay on it.
+        if (sprite.kind() == SpriteSurface.Kind.PARACHUTE && !frame.parachute().sheltering()) return;
         SnowCover snow = frame.snowCover();
-        float share = snow.amount();
-        switch (sprite.kind()) {
-            case PIXELGUY:
-                share *= snow.onPixelguy();
-                break;
-            case PARACHUTE:
-                // As it falls in, it sheds what lay on it.
-                if (!frame.parachute().sheltering()) return;
-                break;
-            default:
-                break;
-        }
-        if (share > 0) sprites.draw(painter, sprite, frame.seconds(), share, snow, falling && !(sprite.kind() == SpriteSurface.Kind.PIXELGUY && frame.parachute().sheltering()), look);
+        float share = snow.amount() * (sprite.kind() == SpriteSurface.Kind.PIXELGUY ? snow.onPixelguy() : 1);
+        if (share > 0) sprites.draw(painter, sprite, frame.seconds(), share, snow.slushShare(), falling, look);
     }
 
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) { glass.draw(painter, screen, fit, frame.seconds(), frame.snowCover(), look, water); }

@@ -5,7 +5,7 @@ package io.github.thomasschulze.casita.animation;
  * The snow that has gathered on the scene in a frame: on each slope of the roof how thick the cap lies, and the slab that
  * slid off it last with how long ago that was, which is all there is to know to draw the slide; how much of it Pixelguy
  * carries; and how much there is of it elsewhere, by whether it is snow or sleet's slush, so a change of weather never
- * jumps ({@link #mix}). Side 0 is the left slope. {@link SnowFollower} carries it from frame to frame. Immutable.
+ * jumps ({@link #slushShare}). Side 0 is the left slope. {@link SnowFollower} carries it from frame to frame. Immutable.
  */
 public final class SnowCover {
     /** The seconds since a slab went that never did. */
@@ -17,11 +17,14 @@ public final class SnowCover {
     /** No snow anywhere. */
     public static final SnowCover NONE = new SnowCover(0, 0, new Slope(), new Slope(), 1);
 
-    /** One slope of the roof. Written by nobody but the follower, which hands out a copy. */
+    /** One slope of the roof. Written only as it is made and by the follower, which hands out a copy. */
     static final class Slope {
         float load, slab, since = LONG_AGO;
         int gone;
         boolean slushy;
+
+        /** Whether any lies on it or still slides off it. */
+        boolean showing() { return load > 0 || since < SLIDES_S; }
 
         Slope copy() {
             Slope slope = new Slope();
@@ -57,14 +60,17 @@ public final class SnowCover {
     /** How thick the cap gets, 0 to 1, where there is so much of either. */
     static float thickest(float snow, float slush) { return snow + SLUSH * slush; }
 
-    /** What snow and sleet leave, mixed as each has a share in it: less while it comes or goes, 0 when neither is there. */
-    public float mix(float inSnow, float inSleet) { return snow * inSnow + slush * inSleet; }
+    /** How much dry snow there is and how much slush, 0 to 1 each: less while either comes or goes. */
+    public float snow() { return snow; }
+    public float slush() { return slush; }
+    /** How much of all of it is slush, 0 to 1. */
+    public float slushShare() { return amount() > 0 ? slush / amount() : 0; }
 
     /** How much snow of either kind there is, 0 to 1. */
     public float amount() { return snow + slush; }
 
     /** Whether there is any left to see. */
-    public boolean showing() { return amount() > 0 || left.load > 0 || right.load > 0 || left.since < SLIDES_S || right.since < SLIDES_S; }
+    public boolean showing() { return amount() > 0 || left.showing() || right.showing(); }
 
     /** How thick the cap lies on the slope of {@code side}, 0 (bare) to 1. */
     public float load(int side) { return slope(side).load; }

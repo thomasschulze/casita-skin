@@ -21,8 +21,8 @@ final class GlassDrops {
     private static final float SMALL = 0.0062f, GLEAMS = 0.007f, GLEAMS_FULLY = 0.0085f;
     /** How long a trail takes to dry, in seconds. */
     private static final float TRAIL_S = 2.4f;
-    /** How far from the middle of the face no drop clings, sideways and up or down, and none runs, in house widths. */
-    private static final float FACE_WIDE = 0.35f, FACE_HIGH = 0.27f, FACE_LANE = 0.45f;
+    /** How far beside the middle of the face no drop runs, in house widths. */
+    private static final float FACE_LANE = 0.45f;
     /** All corners cut as far as they go, so the shapes are round. */
     private static final float[] ROUND = all(CORNERS), ROUND_TRAIL = all(2 * TRAIL_POINTS);
     /** The runners' shape, water that gathers low, and those of the clinging drops, no two of a kind alike. */
@@ -55,19 +55,13 @@ final class GlassDrops {
         body[4] = look.light(0.4f);
         gleams.start();
         float clinging = wet.mix(10, 18, 18, 10), running = wet.mix(1, 3, 5, 3);
-        for (int i = 0; i < clinging; i++) cling(wet.glassSeconds(), i, RainTraces.shown(clinging, i));
-        for (int i = 0; i < running; i++) run(wet.glassSeconds(), i, RainTraces.shown(running, i));
+        for (int i = 0; i < clinging; i++) cling(wet.glassSeconds(), i, Rounds.shown(clinging, i));
+        for (int i = 0; i < running; i++) run(wet.glassSeconds(), i, Rounds.shown(running, i));
         gleams.paint(painter, true, look.light(0.9f));
     }
 
-    /** Whether {@code x}, {@code y} lies before the face of the house that {@code fit} places at rest, where nothing lands on the glass. */
-    static boolean nearFace(FigureFit fit, float x, float y) {
-        float house = fit.houseWidth();
-        return Math.abs(x - fit.centerX()) < FACE_WIDE * house && Math.abs(y - fit.centerY() - FaceClearance.MIDDLE_Y * house) < FACE_HIGH * house;
-    }
-
-    /** A small bead on the glass, a plain ball. */
-    static void bead(Painter painter, float x, float y, float r, float shown, WaterLook look) {
+    /** A small drop on the glass, a plain ball. */
+    static void small(Painter painter, float x, float y, float r, float shown, WaterLook look) {
         painter.fillBall(x, y, r, 0, 0.8f, look.light(0.68f * shown), look.dark(0.3f * shown));
     }
 
@@ -79,7 +73,7 @@ final class GlassDrops {
         // Spread evenly, so some always lie before the house.
         float size = Easing.noise(n, Salt.GLASS_CLING, 4);
         float x = width * Easing.fraction(i * 0.618f + 0.4f * Easing.noise(n, Salt.GLASS_CLING, 2)), y = height * Easing.noise(n, Salt.GLASS_CLING, 3), r = side * (0.0032f + 0.0085f * size * size * size);
-        if (nearFace(fit, x, y)) return;
+        if (FaceClearance.near(fit, x, y)) return;
         // It lands at once and dries from its edge in.
         float grown = Easing.mix(0.6f, 1, Easing.smooth(age / 0.16f)) * Easing.mix(0.55f, 1, Easing.smooth(left / 5));
         drop(x, y, r * grown, 1, CLINGING[Math.floorMod(n, CLINGING.length)], shown * Easing.smooth(age / 0.1f) * Easing.smooth(left / 2.5f), false);
@@ -149,7 +143,7 @@ final class GlassDrops {
         if (shown <= 0.01f || y - 2 * r > height) return;
         if (runs) painter.fillGlow(x, y + 0.25f * r, 1.5f * r * stretch, look.dark(0.26f * shown));
         if (r < SMALL * side) {
-            bead(painter, x, y, r, shown, look);
+            small(painter, x, y, r, shown, look);
             return;
         }
         float wide = r / (float) Math.sqrt(stretch), high = r * stretch;

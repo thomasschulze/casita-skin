@@ -40,13 +40,13 @@ final class RainOnHouse {
         if (pixels) cells.on(house);
         float splashes = rainfall == Rainfall.NONE ? 0 : wet.mix(2, 5, 11, 9);
         if (pixels) splashes /= 2;
-        for (int i = 0; i < splashes; i++) splash(seconds, i, RainTraces.shown(splashes, i));
+        for (int i = 0; i < splashes; i++) splash(seconds, i, Rounds.shown(splashes, i));
         float beads = pixels ? 0 : wet.mix(2, 4, 6, 6);
-        for (int i = 0; i < beads; i++) bead(wet.houseSeconds(), i, RainTraces.shown(beads, i));
+        for (int i = 0; i < beads; i++) bead(wet.houseSeconds(), i, Rounds.shown(beads, i));
         float walls = wet.mix(1, 3, 4, 4);
         for (int i = 0; i < walls; i++) {
             if (pixels) runs.addCells(house, cells, wet.houseSeconds(), i);
-            else runs.add(house, wet.houseSeconds(), i, RainTraces.shown(walls, i));
+            else runs.add(house, wet.houseSeconds(), i, Rounds.shown(walls, i));
         }
         if (house.upright()) {
             for (int side = -1; side <= 1; side += 2) drip(wet.houseSeconds(), side, wet.amount());
@@ -64,8 +64,7 @@ final class RainOnHouse {
         int n = rounds.seed(i);
         float x = 0.97f * (Easing.fraction(i * 0.618f + 0.5f * Easing.noise(n, Salt.WET_SPLASH, 2)) - 0.5f);
         if (house.cell() > 0) cells.addSplash(x, age);
-        // Upside down it turns its floor to the rain.
-        else if (house.roofAt(x) && house.alongX() > 0) burst(n, age, house.edgeX(), house.edgeY(), house.alongX(), house.alongY(), shown);
+        else if (house.catchesAt(x)) burst(n, age, house.edgeX(), house.edgeY(), house.alongX(), house.alongY(), shown);
     }
 
     /** Adds a drop that comes down to {@code x}, {@code y} in the scene before age 0 and bursts there on what runs along {@code alongX}, {@code alongY}. */
@@ -93,7 +92,7 @@ final class RainOnHouse {
     private void bead(double clock, int i, float shown) {
         rounds.at(clock, BEAD_S, 0.618 * i);
         float p = rounds.share(), way = p * (0.35f + 0.65f * p * p);
-        float reach = house.reachAt(EAVE_Y) / 0.5f;
+        float reach = house.wide();
         float x = (i % 2 == 0 ? -1 : 1) * Easing.mix(0.05f + 0.28f * Easing.noise(rounds.seed(i), Salt.WET_BEAD, 0), 0.478f, way) * reach;
         if (!house.roofAt(x)) return;
         float grow = shown * Easing.smooth(p / 0.25f) * Easing.smooth((1 - p) / 0.06f), unit = house.unit();

@@ -3,7 +3,6 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
-import io.github.thomasschulze.casita.animation.SnowCover;
 
 /**
  * Snow on Pixelguy, his car and his parachute, in their cells: patches on the topmost ones that wax and wane slowly, and
@@ -28,11 +27,10 @@ final class SnowOnSprites {
     private boolean high;
 
     /** Draws the snow on {@code sprite}, {@code share} of what it can carry, 0 to 1, {@code seconds} into the show, with flakes that settle while any are {@code falling}. */
-    void draw(Painter painter, SpriteSurface sprite, float seconds, float share, SnowCover snow, boolean falling, SnowLook look) {
+    void draw(Painter painter, SpriteSurface sprite, float seconds, float share, float slush, boolean falling, SnowLook look) {
         this.sprite = sprite;
         light.start();
         shade.start();
-        float slush = snow.amount() > 0 ? snow.mix(0, 1) / snow.amount() : 0;
         boolean him = sprite.kind() == SpriteSurface.Kind.PIXELGUY;
         int lowest = sprite.highest() + (int) ((him ? DOWN_HIM : DOWN_THINGS) * (sprite.lowest() - sprite.highest()));
         float less = NONE_LEFT * (1 - share) + SLUSH * slush;
@@ -44,11 +42,11 @@ final class SnowOnSprites {
             while (hair(last + 1, deep)) last++;
             patches(seconds, first, last, lowest, first, 4, 0.36f + less, 0);
             // Behind his head lie his shoulders and his hood.
-            if (sprite.faceSide() > 0) patches(seconds, sprite.first() + 1, first - 1, lowest, first, 5, 0.3f + less, 7);
-            else patches(seconds, last + 1, sprite.last() - 1, lowest, last, 5, 0.3f + less, 7);
+            if (sprite.faceSide() > 0) patches(seconds, sprite.first(), first - 1, lowest, first, 5, 0.3f + less, 7);
+            else patches(seconds, last + 1, sprite.last(), lowest, last, 5, 0.3f + less, 7);
         } else {
             boolean car = sprite.kind() == SpriteSurface.Kind.SPORTS_CAR;
-            patches(seconds, sprite.first() + 1, sprite.last() - 1, lowest, sprite.first(), 4, (car ? 0.24f : 0.36f) + less, car ? 2 : 1);
+            patches(seconds, sprite.first(), sprite.last(), lowest, sprite.first(), 4, (car ? 0.24f : 0.36f) + less, car ? 2 : 1);
         }
         if (falling) for (int i = 0; i < 2; i++) settle(seconds, i, lowest);
         shade.paint(painter, false, look.shade());
@@ -97,16 +95,15 @@ final class SnowOnSprites {
     }
 
     /** How much snow lies {@code column} cells along, 0 to 1. */
-    private static float lying(double seconds, int column, int thing) {
+    private float lying(double seconds, int column, int thing) {
         float across = column / PATCH + 50 * thing;
         int patch = (int) Math.floor(across);
         return Easing.mix(patch(seconds, patch), patch(seconds, patch + 1), Easing.smooth(across - patch));
     }
 
-    private static float patch(double seconds, int patch) {
-        double at = seconds / CHANGES_S + 0.37 * patch;
-        int step = (int) Math.floor(at);
-        return Easing.mix(Easing.noise(patch * 131 + step, Salt.SNOW_SPRITE), Easing.noise(patch * 131 + step + 1, Salt.SNOW_SPRITE), Easing.smooth((float) (at - step)));
+    private float patch(double seconds, int patch) {
+        rounds.at(seconds, CHANGES_S, 0.37 * patch);
+        return Easing.smoothNoise(patch * 131 + rounds.number(), rounds.share(), Salt.SNOW_SPRITE, 0);
     }
 
     /** A flake comes down on the topmost cell of a column. */
@@ -119,7 +116,6 @@ final class SnowOnSprites {
         if (top < 0 || top > lowest || left > 1.3f || sprite.beforeFace(column, top)) return;
         int where = column + Math.round(3 * (float) Math.sin(3 * left + n) * Math.min(1, 2 * left)), row = top - 2 - Math.round(26 * left);
         // Not before a higher part of the sprite, such as his face.
-        for (int beside = where; beside < where + 2; beside++) if (sprite.topAt(beside) >= 0 && row + 2 > sprite.topAt(beside)) return;
-        sprite.addCells(light, where, row, 2);
+        if (!sprite.before(where, row, 2)) sprite.addCells(light, where, row, 2);
     }
 }

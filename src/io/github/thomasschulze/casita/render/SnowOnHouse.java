@@ -21,12 +21,17 @@ final class SnowOnHouse {
     /** How many flakes come down on the roof in turn. */
     private static final int FLAKES = 4;
     private static final float[] ROUND = new float[2 * ACROSS];
-    static { Arrays.fill(ROUND, Float.MAX_VALUE); }
+    /** How far the cap hangs over the edge at each place across. */
+    private static final float[] HANGS = new float[ACROSS];
+    static {
+        Arrays.fill(ROUND, Float.MAX_VALUE);
+        for (int i = 0; i < ACROSS; i++) HANGS[i] = hangs(acrossAt(i));
+    }
 
     private final ShapeBatch light = new ShapeBatch(), shade = new ShapeBatch();
     private final Rounds rounds = new Rounds();
-    private final SnowSlide slide = new SnowSlide(light, shade);
     private final HouseCells cells = new HouseCells();
+    private final SnowSlide slide = new SnowSlide(light, shade, cells);
     private final float[] points = new float[4 * ACROSS];
     /** The roof's edge at each place across, the way the snow grows out of it and how thick it lies there, as a share of {@link #THICK}. */
     private final float[] edgeX = new float[ACROSS], edgeY = new float[ACROSS], outX = new float[ACROSS], outY = new float[ACROSS], thick = new float[ACROSS];
@@ -39,8 +44,8 @@ final class SnowOnHouse {
     void draw(Painter painter, HouseSurface house, float seconds, SnowCover snow, boolean falling, SnowLook look) {
         this.house = house;
         this.snow = snow;
-        wide = house.reachAt(CasitaGeometry.EAVE_Y) / 0.5f;
-        float slush = snow.amount() > 0 ? snow.mix(0, 1) / snow.amount() : 0;
+        wide = house.wide();
+        float slush = snow.slushShare();
         boolean pixels = house.cell() > 0;
         light.start();
         shade.start();
@@ -52,7 +57,7 @@ final class SnowOnHouse {
             fill(painter, 0.001f, 1, look.shade());
             fill(painter, Easing.mix(-0.0035f, -0.0045f, slush), 1, look.lit(slush));
         }
-        slide.add(house, cells, snow);
+        slide.add(house, snow);
         if (falling && house.upright()) for (int i = 0; i < FLAKES; i++) settle(seconds, i);
         shade.paint(painter, !pixels, look.shade());
         light.paint(painter, !pixels, look.lit(slush));
@@ -78,7 +83,7 @@ final class SnowOnHouse {
         float out = Math.abs(x), cap = lying(x, towardTip(snow.load(side), side, out), snow.gone(side));
         // Rounded off over the eave.
         float end = Easing.clamp01((REACH - out) / 0.06f), round = (float) Math.sqrt(end * (2 - end)), since = snow.since(side);
-        if (since > SnowSlide.GONE_S || snow.slab(side) == 0) return cap * round;
+        if (since > SnowSlide.GONE_S) return cap * round;
         // It lets go as it lay, tears off a little below the tip and gets shorter as it goes over the eave.
         float from = out - SnowSlide.slid(since, snow.slushy(side)), torn = Easing.mix(1, Easing.smooth(from / 0.07f), Easing.smooth(since / 0.15f));
         float slab = from < 0 ? 0 : torn * lying(Math.copySign(from, x), towardTip(snow.slab(side), side, from), snow.gone(side) - 1);
@@ -103,18 +108,13 @@ final class SnowOnHouse {
         float most = 0;
         for (int i = 0; i < ACROSS; i++) {
             float x = acrossAt(i);
-            // Upside down, as in a somersault, it turns its floor up, where none lies.
-            boolean lies = house.roofAt(wide * x) && house.alongX() > 0;
-            thick[i] = lies ? thickAt(x) : 0;
-            if (!lies && i > 0) {
-                edgeX[i] = edgeX[i - 1];
-                edgeY[i] = edgeY[i - 1];
-                outX[i] = outX[i - 1];
-                outY[i] = outY[i - 1];
-                continue;
-            }
-            edgeX[i] = house.edgeX();
-            edgeY[i] = house.edgeY();
+            boolean lies = house.catchesAt(wide * x);
+            thick[i] = 0;
+            // Where none lies the cap keeps to the last edge, with no thickness.
+            edgeX[i] = lies || i == 0 ? house.edgeX() : edgeX[i - 1];
+            edgeY[i] = lies || i == 0 ? house.edgeY() : edgeY[i - 1];
+            if (!lies) continue;
+            thick[i] = thickAt(x);
             float x1 = (1 - UPWARD) * house.alongY(), y1 = -(1 - UPWARD) * house.alongX() - UPWARD, length = (float) Math.hypot(x1, y1);
             outX[i] = x1 / length;
             outY[i] = y1 / length;
@@ -126,7 +126,7 @@ final class SnowOnHouse {
     /** Fills the cap from {@code under} its lower edge up to {@code share} of its thickness. */
     private void fill(Painter painter, float under, float share, int argb) {
         for (int i = 0; i < ACROSS; i++) {
-            float high = THICK * thick[i] * share, low = -(under + hangs(acrossAt(i)) * Math.min(1, thick[i])) * Easing.clamp01(5 * thick[i]);
+            float high = THICK * thick[i] * share, low = -(under + HANGS[i] * Math.min(1, thick[i])) * Easing.clamp01(5 * thick[i]);
             int back = 2 * ACROSS - 1 - i;
             points[2 * i] = house.px(edgeX[i] + outX[i] * high);
             points[2 * i + 1] = house.py(edgeY[i] + outY[i] * high);

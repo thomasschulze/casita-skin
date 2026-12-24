@@ -31,32 +31,32 @@ final class SnowFollower {
 
     /** The snow {@code step} seconds after the last frame, {@code seconds} into the show, the house in {@code pose} and {@code guy} before it, {@code sheltered} under his parachute; as the show starts, all that {@code weather} leaves. */
     SnowCover follow(Weather weather, float seconds, float step, Pose pose, Pixelguy guy, boolean sheltered) {
-        float toSnow = weather == Weather.SNOW ? 1 : 0, toSlush = weather == Weather.SLEET ? 1 : 0;
+        SnowCover settled = SnowCover.settled(weather);
         if (last == null || seconds == 0 && step == 0) {
-            snow = toSnow;
-            slush = toSlush;
+            snow = settled.snow();
+            slush = settled.slush();
             onPixelguy = sheltered ? 0 : 1;
             for (int side = 0; side < 2; side++) {
                 slopes[side] = new SnowCover.Slope();
-                slopes[side].load = SnowCover.STARTS_AT * SnowCover.thickest(snow, slush);
+                slopes[side].load = settled.load(side);
                 // The two do not slip together.
                 lain[side] = side == 0 ? SLUSH_LIES / 2 : 0;
             }
         } else {
             step = Math.max(0, step);
-            snow = toward(snow, toSnow, step / COMES);
-            slush = toward(slush, toSlush, step / COMES);
+            snow = toward(snow, settled.snow(), step / COMES);
+            slush = toward(slush, settled.slush(), step / COMES);
             float speed = HouseMotion.speed(last, pose, step), lean = pose.tilt() + BEND * pose.bend();
             for (int side = 0; side < 2; side++) follow(side, step, speed > SHAKEN || (side == 0 ? -lean : lean) > LEANS);
             // Under it he is as bare as he is dry.
             if (sheltered) onPixelguy = 0;
             else if (!guy.showing()) onPixelguy = 1;
-            else if (tumbles(guy.move())) onPixelguy = Math.max(0, onPixelguy - SHAKES_OFF * step);
+            else if (guy.move().shakesOff()) onPixelguy = Math.max(0, onPixelguy - SHAKES_OFF * step);
             else onPixelguy += (1 - onPixelguy) * Math.min(1, step / GATHERS);
         }
         last = pose;
-        SnowCover cover = new SnowCover(snow, slush, slopes[0].copy(), slopes[1].copy(), onPixelguy);
-        return cover.showing() ? cover : SnowCover.NONE;
+        boolean showing = snow + slush > 0 || slopes[0].showing() || slopes[1].showing();
+        return showing ? new SnowCover(snow, slush, slopes[0].copy(), slopes[1].copy(), onPixelguy) : SnowCover.NONE;
     }
 
     private void follow(int side, float step, boolean shaken) {
@@ -64,7 +64,7 @@ final class SnowFollower {
         float thickest = SnowCover.thickest(snow, slush);
         boolean slushy = slush > snow;
         slope.since = Math.min(SnowCover.LONG_AGO, slope.since + step);
-        lain[side] += step;
+        lain[side] = slope.load > 0 || thickest > 0 ? lain[side] + step : 0;
         float noise = Easing.noise(2 * slope.gone + side, Salt.SNOW_SLIPS), lies = slushy ? SLUSH_LIES + SLUSH_LONGER * noise : SNOW_LIES + SNOW_LONGER * noise;
         if (slope.load > LEAST_SLAB && (shaken || lain[side] > lies)) {
             slope.slab = slope.load;
@@ -77,12 +77,4 @@ final class SnowFollower {
     }
 
     private static float toward(float from, float to, float by) { return from < to ? Math.min(to, from + by) : Math.max(to, from - by); }
-
-    /** Whether he throws himself about so that no snow stays on him. */
-    private static boolean tumbles(Pixelguy.Move move) {
-        switch (move) {
-            case CARTWHEEL: case FLICK_FLACK: case SOMERSAULT: case TOSSED: case LEAP: case LAND: case SKID: case HEELFLIP: return true;
-            default: return false;
-        }
-    }
 }

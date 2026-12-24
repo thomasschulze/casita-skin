@@ -15,6 +15,7 @@ public final class SnowCoverTest {
         aLeanLetsGoOfTheLowerSlope();
         itGrowsAgain();
         leftAloneItSlipsNowAndThen();
+        theFirstSnowLiesAsLongAsAnyOther();
         aTumbleShakesItOffPixelguy();
         theSameTimesGiveTheSameSnow();
         theFrameRateHardlyMatters();
@@ -41,7 +42,7 @@ public final class SnowCoverTest {
             float lies = weather == Weather.SNOW ? 0.8f : weather == Weather.SLEET ? 0.4f : 0;
             assert snow.load(0) == lies && snow.load(1) == lies && snow.showing() == lies > 0 : weather + ": " + snow.load(0) + ", " + snow.load(1);
         }
-        assert SnowCover.settled(Weather.SNOW).mix(1, 2) == 1 && SnowCover.settled(Weather.SLEET).mix(1, 2) == 2 : "each leaves its own";
+        assert SnowCover.settled(Weather.SNOW).slushShare() == 0 && SnowCover.settled(Weather.SLEET).slushShare() == 1 : "each leaves its own";
         SnowFollower again = in(Weather.SUNNY);
         rest(again, Weather.SUNNY, 1);
         assert again.follow(Weather.SNOW, 0, 0, Pose.NEUTRAL, Pixelguy.NONE, false).load(0) == 0.8f : "and so when it starts over";
@@ -119,6 +120,13 @@ public final class SnowCoverTest {
             }
             assert gone >= 6 : weather + " slipped " + gone + " times in ten minutes";
         }
+    }
+
+    static void theFirstSnowLiesAsLongAsAnyOther() {
+        SnowFollower follower = in(Weather.SUNNY);
+        rest(follower, Weather.SUNNY, 300);
+        SnowCover snow = rest(follower, Weather.SNOW, 45);
+        assert snow.gone(0) == 0 && snow.gone(1) == 0 && snow.load(0) > 0.9 : "a bare roof counted as snowed on: " + snow.gone(0) + ", " + snow.gone(1) + ", " + snow.load(0);
     }
 
     static void aTumbleShakesItOffPixelguy() {

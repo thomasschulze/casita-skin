@@ -46,12 +46,6 @@ public final class SnowTracesTest {
         return traces.prepare(frame, sky) ? traces : null;
     }
 
-    private static HouseSurface surface(Pose pose) {
-        HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
-        DrawnHouse.place(surface, pose);
-        return surface;
-    }
-
     /** Keeps the corners of the cap's fills. */
     private static final class Caps extends CasitaRendererTest.Recorder {
         final List<float[]> all = new ArrayList<>();
@@ -84,7 +78,7 @@ public final class SnowTracesTest {
                 assert high < 0.08 * HOUSE : at + ": " + high + " high at " + topX;
                 if (high < 0.01 * HOUSE) continue;
                 seen[0]++;
-                assert house.filled.contains(new Rectangle2D.Float(lowX - 1.5f, lowY - 1.5f, 3, 3)) || house.filled.intersects(new Rectangle2D.Float(lowX - 1.5f, lowY - 1.5f, 3, 3))
+                assert house.filled.intersects(new Rectangle2D.Float(lowX - 1.5f, lowY - 1.5f, 3, 3))
                         : at + ": it hangs in the air at " + lowX + ", " + lowY;
                 assert !house.filled.contains(topX, topY) : at + ": its top lies in the house at " + topX + ", " + topY;
             }
@@ -97,7 +91,7 @@ public final class SnowTracesTest {
         new CasitaRenderer().draw(drawn, Pose.NEUTRAL, ShowSceneTest.STYLE, FIT, HouseLight.TOP_RIGHT);
         ShowFrame frame = frame(Weather.SNOW, 5).build();
         Caps caps = new Caps();
-        traces(frame).onHouse(caps, frame, surface(Pose.NEUTRAL));
+        traces(frame).onHouse(caps, frame, DrawnHouse.surface(Pose.NEUTRAL));
         int parts = 0;
         for (Marks.Mark part : drawn.all) {
             if ((part.argb & 0xFFFFFF) != (ShowSceneTest.STYLE.featureColor() & 0xFFFFFF)) continue;
@@ -120,7 +114,7 @@ public final class SnowTracesTest {
             for (long ms = 0; ms < 100_000; ms += 20) {
                 ShowFrame frame = animator.frameAt(ms);
                 Caps caps = new Caps();
-                traces(frame).onHouse(caps, frame, surface(frame.pose()));
+                traces(frame).onHouse(caps, frame, DrawnHouse.surface(frame.pose()));
                 double area = caps.all.isEmpty() ? 0 : Math.abs(CasitaRendererTest.area(caps.all.get(2))) / HOUSE / HOUSE;
                 assert before < 0 || Math.abs(area - before) < 0.0028 : weather + " after " + ms + " ms from " + before + " to " + area;
                 if (frame.snowCover().since(0) == 0) slides++;
@@ -142,7 +136,7 @@ public final class SnowTracesTest {
                 shapes[0] += count;
             }
             @Override public void fillRoundedPolygon(float[] points, float[] cuts, int argb) { throw new AssertionError("no smooth cap"); }
-        }, frame, surface(pose));
+        }, frame, DrawnHouse.surface(pose));
         assert shapes[0] > 30 : shapes[0];
     }
 
@@ -242,7 +236,7 @@ public final class SnowTracesTest {
             for (Weather weather : new Weather[] {Weather.SNOW, Weather.SLEET}) {
                 ShowFrame frame = frame(weather, seconds).build();
                 Marks house = new Marks(WIDTH, HEIGHT), glass = new Marks(WIDTH, HEIGHT);
-                traces(frame).onHouse(house, frame, surface(Pose.NEUTRAL));
+                traces(frame).onHouse(house, frame, DrawnHouse.surface(Pose.NEUTRAL));
                 traces(frame).onGlass(glass, frame, SCREEN, FIT);
                 assert house.cost.calls <= 5 && glass.cost.calls <= 8 : weather + ": " + house.cost.calls + " on the house, " + glass.cost.calls + " on the glass";
                 most = Math.max(most, house.cost.calls + glass.cost.calls);

@@ -67,6 +67,9 @@ final class HouseSurface {
         return true;
     }
 
+    /** As {@link #roofAt}, but false too where the edge is turned over, as upside down: there the house turns its floor up, and nothing lands. */
+    boolean catchesAt(float x) { return roofAt(x) && alongX > 0; }
+
     private boolean solid() { return body.turned() && cell == 0; }
 
     /** Keeps the edge at one point of the bent body, running toward the other, as the house leans and is squashed. */
@@ -114,6 +117,9 @@ final class HouseSurface {
 
     /** How far the house reaches to either side at height {@code y}, unbent. */
     float reachAt(float y) { return solid() ? solid.reachAt(y) : 0.5f; }
+
+    /** How wide it looks at its eaves, 1 for a house that is not turned. */
+    float wide() { return reachAt(CasitaGeometry.EAVE_Y) / 0.5f; }
 
     /** Where the point {@code x}, {@code y} of what shows of the house, unbent, lies in the scene. */
     float bodyX(float x, float y) { return body.drawnX(axis.x(x, y), axis.y(x, y)); }

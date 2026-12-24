@@ -105,6 +105,11 @@ final class SpriteSurface {
     boolean hairAtTop(int column) { return PixelguyFigure.isHair(hisAtTop(column)); }
     boolean skinAtTop(int column) { return PixelguyFigure.isSkin(hisAtTop(column)); }
     private int hisAtTop(int column) { return kind == Kind.PIXELGUY && topAt(column) >= 0 ? cells[topAt[column] * columns + column] : 0; }
+    /** Whether {@code size} by {@code size} cells from {@code column} and {@code row} on would reach down before the sprite. */
+    boolean before(int column, int row, int size) {
+        for (int at = column; at < column + size; at++) if (topAt(at) >= 0 && row + size > topAt(at)) return true;
+        return false;
+    }
     /** The first bare row under that cell, where a drop can hang. */
     int underAt(int column) { return underAt[column]; }
     /** The row of the floor. */
@@ -113,8 +118,7 @@ final class SpriteSurface {
     /** Whether what leaves the column at {@code row} would run down before its face. */
     boolean beforeFace(int column, int row) { return faceSide != 0 && (column - faceColumn) * faceSide >= 0 && row < highest + 0.4f * (lowest - highest); }
 
-    /** Its face's column and the side it looks to, -1 or 1; 0 if it has none. */
-    int faceColumn() { return faceColumn; }
+    /** The side its face looks to, -1 or 1; 0 if it has none. */
     int faceSide() { return faceSide; }
 
     /** Adds {@code wide} by {@code high} cells from {@code column} and {@code row} on to {@code batch}. */

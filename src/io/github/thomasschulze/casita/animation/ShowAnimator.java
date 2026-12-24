@@ -119,9 +119,7 @@ public final class ShowAnimator {
             bop.shape(pose, seconds, 1, asleep);
             if (!asleep) Hop.shape(cue.intoMorningHopMillis(), pose);
             followThrough.apply(uptimeMillis, pose);
-            Pose shown = pose.build();
-            return frame.pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown))
-                    .snowCover(snow.follow(weather, seconds, cue.stepSeconds(), shown, Pixelguy.NONE, false)).build();
+            return weathered(frame, cue, pose.build(), Pixelguy.NONE, false).build();
         }
         Choreography choreography = cue.act().choreography();
         long into = cue.intoMillis();
@@ -131,13 +129,18 @@ public final class ShowAnimator {
         weatherOverlay.shape(pose, seconds, choreography.flakeGazeAt(into), asleep);
         bop.shape(pose, seconds, calm, asleep);
         followThrough.apply(uptimeMillis, pose);
-        Pose shown = pose.build();
         Pixelguy guy = choreography.pixelguyAt(into);
         Parachute chute = choreography.parachuteAt(into);
         Hair hair = hairSwing.at(choreography, into);
-        return frame.act(cue.act()).pose(shown).wetness(wetness.follow(weather, seconds, cue.stepSeconds(), shown)).snowCover(snow.follow(weather, seconds, cue.stepSeconds(), shown, guy, chute.sheltering()))
+        return weathered(frame, cue, pose.build(), guy, chute.sheltering()).act(cue.act())
                 .shootingStar(choreography.shootingStarAt(into)).pixelguy(guy.withHair(hair))
                 .rope(choreography.ropeAt(into)).parachute(chute).spell(choreography.spellAt(into)).sportsCar(choreography.sportsCarAt(into).withHair(hair)).build();
+    }
+
+    /** Puts the house in {@code shown} into {@code frame} with what the weather has left on it by then, and on {@code guy}, {@code sheltered} under his parachute. */
+    private ShowFrame.Builder weathered(ShowFrame.Builder frame, ShowSchedule.Cue cue, Pose shown, Pixelguy guy, boolean sheltered) {
+        float seconds = cue.seconds(), step = cue.stepSeconds();
+        return frame.pose(shown).wetness(wetness.follow(weather, seconds, step, shown)).snowCover(snow.follow(weather, seconds, step, shown, guy, sheltered));
     }
 
     /** Whether the house sleeps or dozes in {@code phase}, when it only stirs at lightning and does not bop. */

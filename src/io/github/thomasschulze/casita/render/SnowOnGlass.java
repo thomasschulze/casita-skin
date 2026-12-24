@@ -6,14 +6,14 @@ import io.github.thomasschulze.casita.animation.Salt;
 import io.github.thomasschulze.casita.animation.SnowCover;
 
 /**
- * Snow on the glass of the screen: now and then a flake lands as a small star, melts to a bead from the ends of its arms
+ * Snow on the glass of the screen: now and then a flake lands as a small star, melts to a drop from the ends of its arms
  * in, slips a little and dries. Sleet's melt and slip sooner. The house's face stays free of them. Main thread only.
  */
 final class SnowOnGlass {
     /** How many flakes are on the glass in turn, in snow and in sleet. */
     private static final int IN_SNOW = 6, IN_SLEET = 4;
-    /** The largest a bead gets, as a share of the shorter side: a plain ball still looks like water at that size. */
-    private static final float BEAD = 0.0062f;
+    /** The largest a drop gets, as a share of the shorter side: a plain ball still looks like water at that size. */
+    private static final float LARGEST = 0.0062f;
 
     private final ShapeBatch light = new ShapeBatch(), shade = new ShapeBatch();
     private final Rounds rounds = new Rounds();
@@ -30,9 +30,9 @@ final class SnowOnGlass {
         this.water = water;
         light.start();
         shade.start();
-        float dry = snow.mix(IN_SNOW, 0), wet = snow.mix(0, IN_SLEET);
-        for (int i = 0; i < dry; i++) flake(seconds, i, RainTraces.shown(dry, i), false);
-        for (int i = 0; i < wet; i++) flake(seconds, IN_SNOW + i, RainTraces.shown(wet, i), true);
+        float dry = IN_SNOW * snow.snow(), wet = IN_SLEET * snow.slush();
+        for (int i = 0; i < dry; i++) flake(seconds, i, Rounds.shown(dry, i), false);
+        for (int i = 0; i < wet; i++) flake(seconds, IN_SNOW + i, Rounds.shown(wet, i), true);
         shade.paint(painter, true, Colors.fade(look.shade(), 0.55f));
         light.paint(painter, true, Colors.fade(look.lit(0), 0.95f));
     }
@@ -44,12 +44,12 @@ final class SnowOnGlass {
         float age = rounds.age(), side = screen.side, lies = wet ? 0.7f : 2.2f, melts = wet ? 1.4f : 2.6f;
         float x = screen.width * Easing.fraction(0.618f * i + 0.31f * rounds.number() + 0.2f * Easing.noise(n, Salt.SNOW_GLASS, 1)), y = screen.height * (0.06f + 0.82f * Easing.noise(n, Salt.SNOW_GLASS, 2));
         float r = side * (0.0085f + 0.006f * Easing.noise(n, Salt.SNOW_GLASS, 3)), far = side * (wet ? 1.6f : 1) * (0.03f + 0.06f * Easing.noise(n, Salt.SNOW_GLASS, 4));
-        if (GlassDrops.nearFace(fit, x, y) || GlassDrops.nearFace(fit, x, y + far)) return;
-        // The bead slips a little way, stops and dries.
+        if (FaceClearance.near(fit, x, y) || FaceClearance.near(fit, x, y + far)) return;
+        // The drop slips a little way, stops and dries.
         float melted = Easing.smooth((age - lies) / melts), down = far * Easing.smooth((age - lies - 0.8f * melts - 0.5f) / (wet ? 1.6f : 2.4f));
         float dries = Easing.smooth((period - age - 0.2f) / 2.5f), whole = 1 - melted;
         if (melted > 0.05f) {
-            GlassDrops.bead(painter, x, y + 0.3f * r * melted + down, Math.min(BEAD * side, 0.62f * r) * (0.45f + 0.55f * melted) * Easing.mix(0.6f, 1, dries), shown * Easing.smooth(2 * melted) * dries, water);
+            GlassDrops.small(painter, x, y + 0.3f * r * melted + down, Math.min(LARGEST * side, 0.62f * r) * (0.45f + 0.55f * melted) * Easing.mix(0.6f, 1, dries), shown * Easing.smooth(2 * melted) * dries, water);
         }
         // All flakes take one color, so one that comes or goes with the weather is smaller, not paler.
         if (whole > 0.03f) star(x, y + 0.25f * r * melted, r * (float) Math.sqrt(shown) * Easing.mix(1.25f, 1, Easing.smooth(age / 0.18f)) * Easing.smooth(age / 0.08f), whole, 6.28f * Easing.noise(n, Salt.SNOW_GLASS, 5));

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
-import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.Wetness;
 
@@ -34,8 +33,6 @@ final class RainTraces implements WeatherTraces {
 
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {
         boolean open = frame.parachute().sheltering();
-        // Under his open parachute he stays dry.
-        if (sprite.kind() == SpriteSurface.Kind.PIXELGUY && open) return;
         // From one that has come down nothing drips, as it lies on the floor.
         sprites.draw(painter, sprite, sprite.kind() != SpriteSurface.Kind.PARACHUTE || open, frame.seconds(), frame.wetness(), rainfall, look);
     }
@@ -43,7 +40,4 @@ final class RainTraces implements WeatherTraces {
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) {
         glass.draw(painter, screen, fit, frame.wetness(), look);
     }
-
-    /** How strongly the {@code i}th of {@code count} things shows, counted from 0: the last one only as far as the count reaches into it. */
-    static float shown(float count, int i) { return Easing.clamp01(count - i); }
 }
