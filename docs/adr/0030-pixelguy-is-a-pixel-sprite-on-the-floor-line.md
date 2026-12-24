@@ -39,8 +39,13 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   with the stamps of the heads. A string a frame stays under Java's 64 KB per constant and per method. The factors of
   the shears that turn a head are in the source too, so the device turns each cell exactly where the tool does.
   `tools/test_pixelguy_author.py` draws everything again and fails while a Java source differs.
-- **Shading drawn in.** The tones are in the frames. The scene's light only tints each of the 24 colors once a frame
-  (`PropLight.lit`), so by moonlight Pixelguy darkens with the house.
+- **Shading drawn in, the scene's light laid over it in three bands.** The tones are in the frames. The light tints each
+  of the 24 colors (`PropLight.lit`), so by moonlight Pixelguy darkens with the house, and `LightBands` lays it across
+  the whole figure, head and body in one, by day and by night too: three flat bands of whole cells, square to the light,
+  5 % lighter toward it, 1 % lighter round his middle and 5 % dimmer away from it, less in a fainter light. Under a low
+  sun they take the slight gold of ADR 0024, his hair and his trousers next to none. The bands lie about his hip and
+  stay there, whichever way he turns his head and however his hair swings, so no step shows at his neck and nothing
+  crawls over him. They take the light as it falls on the house at rest, so they hold still while it sways.
 - **Seated he faces us.** On the roof's tip he sits with his face to us, his knees apart and his hands on them, his legs
   hanging before the house. In Pixelguy climbs he looks to the right and to the left, his head halfway for 0.12 seconds,
   then in profile for 0.66 seconds, his chest turned a little after it and one hand propped beside him. `build_front`
@@ -88,7 +93,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   `tools/pixelguy/parachute.py` shades a dome of red and white panels in his cells and writes `ParachuteFrames.java`, 19
   frames: nine leans from left to right, five of it falling, the heap and four as he gathers it. Its canvas shares his
   hip's column and floor row, so its lines meet in his hands while he hangs on it. Its light is drawn in from the top
-  right, as his is.
+  right, as his is. Under a low sun it is gilded, lighter toward the sun and dimmer away from it as the car is, in seven
+  bands across its dome; by day and by night it is only tinted. Of the rope only the light strip takes the gold.
 - **The pack is part of his frames.** Two reds in his palette draw it, in his arms and on his back: his arm comes before
   its straps and his back before the pack, which one sprite behind or before him cannot do.
 - **On the parachute he sways as it leans.** The open parachute leans one way as his legs swing out the other, both by
@@ -134,9 +140,9 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   across the car as one thing, wheels and body, and across the smoke as another. As their shading is drawn in, it also
   makes them lighter toward the sun and as much dimmer away from it, by as much as the house is shaded and as far as the
   sheen has come: 7 % at sunset, 7.5 % at the most. A rectangle takes the color of its middle as a whole; one that spans
-  18 % or more of the way across, at most 110 in a frame, is a blend, so no edge shows in the gold. On the body only the
-  ten colors that are the car's alone take it, its paint, lamps and glass: he and the black parts in his hair's tones
-  are only tinted. By day and by night every color is only tinted.
+  18 % or more of the way across, at most 120 in a frame, is a blend, so no edge shows in the gold; the blacks, which
+  hardly take any light, are never one. His head at the window takes the light of its place in the car in one tone for
+  each color. By day and by night every color is only tinted.
 - **It stops where all of it fits.** Its middle stands 0.49 house widths left of the house's, its tail 3 cells from the
   edge of a 1024x768 screen at the far end of the sway, its nose below the mouth. It comes from and goes to 2.2 house
   widths.
@@ -158,17 +164,20 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   `Choreography.spellAt` the spell, `Spell.NONE` in every act but one, and `Choreography.sportsCarAt` the sports car,
   `SportsCar.NONE` in every act but one, whose way `SportsCarRide` holds.
 - `PixelguyFrames` holds the generated bodies and `PixelguyHeads` the heads; `PixelguyFigure` puts them together, again
-  only when the frame, the face or the hair changes, `PixelguySprite` picks a move's frame and tints the figure, and
+  only when the frame, the face or the hair changes, `PixelguySprite` picks a move's frame and paints the figure in `LightBands`, and
   `PixelguyRenderer` places it on the floor line or the roof. `ParachuteRenderer` does all that for the parachute, whose
-  frames `PixelFrames` holds. `PixelRuns` fills the cells in runs, as it does the disguise's.
+  frames `PixelFrames` holds. `PixelRuns` fills the cells in runs, as it does the disguise's; a run goes on through a band's border, filled with a
+  blend that steps there from one color to the next, so the light takes no rectangle more: at most 125 of his and 170 of the
+  parachute's are blends.
   `SportsCarRenderer` places the car's frames and the smoke's, which `PixelLayers` reads and paints in `LayerColors`,
   and `SportsCarDriver` his head at its window.
 - Pixelguy, his parachute, his sports car and its smoke are the pixel sprites whose cells are authored ahead. Pixel
   Casita and the disguise ride the house's bend and its live face, so their cells are sampled from their shapes each
   frame (ADR 0027, ADR 0028); Pixelguy is carried by the house but never bends with it, so nothing in him needs sampling
   at run time.
-- The scene's light tints him but does not turn his shading: facing right he is lit from the top right, facing left
-  from the top left, so at times his highlights face away from the sun or the moon that lights the house.
+- The scene's light does not turn the shading drawn into him: facing right he is lit from the top right, facing left
+  from the top left, so at times his highlights face away from the sun or the moon that lights the house. The bands of
+  light over them are the scene's, whichever way he faces.
 - A pose or a stamp changes in `tools/pixelguy/`, and the tool is run again; nobody edits `PixelguyFrames.java`,
   `PixelguyHeads.java`, `ParachuteFrames.java`, `SportsCarFrames.java` or `TireSmokeFrames.java`. Laying out the car or
   the smoke takes minutes, so `tools/test_sports_car.py` does not repeat it: it paints the rectangles in the Java source
@@ -205,7 +214,11 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   mouth but for less than 0.45 seconds as it shoots off, in eight shows, the smoke to the rear tire, the leaping house's
   roof to every usual screen, the night and the scene's order. Under a low sun it holds both to the rectangles they take
   by day, at most 120 of them blends, the gold on the car to steps of at most 12 levels, the three channels added up, where
-  two rectangles of one color meet side by side, and him to his own colors.
+  two rectangles of one color meet side by side, and his skin to one golden tone a color.
+- `PixelguyLightTest` holds his bands to three tones, lighter toward the light whichever way he faces, his hair and trousers to
+  dark ones, a color in the same place to the same tone in any look, and while the house sways, and him to the rectangles he
+  takes unlit, at most 130 of them blends. `PixelguyParachuteTest` holds the parachute to its rectangles and, by day and by night,
+  to its tint, and `PixelguyDropInTest` the gold to the rope's light strip.
 - The user has tested the Pixelguy act on a device, not yet Pixelguy climbs, Pixelguy drops in, Pixelguy runs through,
   Pixelguy skates, Pixelguy parachutes, Pixelguy casts a spell nor Pixelguy drives in, whose car takes more fills
   than he does on foot.
@@ -219,6 +232,11 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - **One face for each move.** Not taken: he crouches in focus before a jump and in joy after a landing.
 - **His heads in the car's frames, or as patches over them.** Not taken: nine faces and eight shapes of hair at five
   pitches would each need cells of their own, while on foot his head is there already.
+- **Runs cut at the borders of the bands.** Built first, as a preview: it looks the same but takes some 80 rectangles more, and he
+  already takes 850.
+- **The bands in the light on the swaying house.** Not taken: its direction turns by up to 6° as the house sways, so along
+  each border single cells would blink.
+- **The gold on his shading turned as he faces left.** Not taken: his frames would have to be relit, twice as many.
 - **The turned heads generated too.** Not taken: it would add some 60 KB for what a few shears do.
 - **On the skateboard in profile, mirrored after half a turn.** Not taken: with his feet along the board he would look
   like a walker on a plank, and mirrored he would face away from where he rolls.

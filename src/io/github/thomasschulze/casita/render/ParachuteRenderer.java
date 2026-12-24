@@ -9,8 +9,8 @@ import io.github.thomasschulze.casita.animation.Parachute;
  * frame on the main thread.
  */
 final class ParachuteRenderer {
-    private final int[] lit = new int[ParachuteFrames.PALETTE.length];
-    private final int[] colors = new int[PixelFrames.largest(ParachuteFrames.BOXES)];
+    private final LightBands bands = LightBands.underALowSun(ParachuteFrames.PALETTE);
+    private final int[] cells = new int[PixelFrames.largest(ParachuteFrames.BOXES)];
 
     /** The frames, read on first use. */
     private static final class Frames {
@@ -37,6 +37,6 @@ final class ParachuteRenderer {
         int[] box = ParachuteFrames.BOXES[frame];
         // While he is only just coming in, nothing of it shows below the top edge.
         if (top + (box[1] + box[3]) * cell <= 0) return;
-        Frames.ALL.paint(painter, frame, false, left, top, cell, light, lit, colors);
+        Frames.ALL.paint(painter, frame, left, top, cell, light, bands, cells);
     }
 }

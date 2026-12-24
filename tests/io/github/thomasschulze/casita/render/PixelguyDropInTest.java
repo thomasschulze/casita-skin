@@ -43,6 +43,7 @@ public final class PixelguyDropInTest {
         theBumpPushesHimAlong();
         PixelguyClimbTest.heKeepsTheFaceClear(FRAMES);
         onTheHouseAndInTheAirHeFitsEveryScreen();
+        aLowSunGildsTheRopesStripOfLight();
         System.out.println("PixelguyDropInTest passed");
     }
 
@@ -239,5 +240,20 @@ public final class PixelguyDropInTest {
         Set<Move> shown = EnumSet.of(Move.SIT, Move.LOOK_LEFT, Move.SLIDE, Move.TOSSED, Move.SOMERSAULT, Move.LAND, Move.CROUCH, Move.STAND);
         PixelguyClimbTest.fitsEveryScreen(FRAMES, frame -> frame.pixelguy().showing() && shown.contains(frame.pixelguy().move())
                 && (frame.pixelguy().move() != Move.LOOK_LEFT || frame.pixelguy().grip() == 1));
+    }
+
+    static void aLowSunGildsTheRopesStripOfLight() {
+        PropLight sunset = PropLight.of(STYLE, LightTintTest.sunset(1));
+        PixelguyTest.Cells plain = draw(HANGING, FIT, PixelguyTest.PLAIN), day = draw(HANGING, FIT, LIGHT), gold = draw(HANGING, FIT, sunset);
+        int gilded = 0;
+        assert gold.rects.size() == plain.rects.size() : "no fill more";
+        for (int i = 0; i < plain.rects.size(); i++) {
+            int own = (int) plain.rects.get(i)[4], now = (int) gold.rects.get(i)[4];
+            assert (int) day.rects.get(i)[4] == LIGHT.lit(own) : "only tinted by day";
+            if (now == sunset.lit(own)) continue;
+            gilded++;
+            assert own == 0xFFE6C48C : "the strip of light only: " + Integer.toHexString(own);
+        }
+        assert gilded > 0;
     }
 }

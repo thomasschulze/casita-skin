@@ -6,13 +6,17 @@ import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 
 /**
- * Pixelguy as pixel art: his {@link PixelguyFigure}, head and body in one, tinted by the light and filled in runs. Facing
- * left, it is its mirror image. Reused from frame to frame on the main thread.
+ * Pixelguy as pixel art: his {@link PixelguyFigure}, head and body in one, in the {@link LightBands} of the scene's
+ * light and filled in runs. Facing left, it is its mirror image, but the light stays where it is. Reused from frame to
+ * frame on the main thread.
  */
 final class PixelguySprite {
+    /** The canvas row his middle lies in as he stands, and how many cells the way across the light is laid out for from there and from his hip: about his trunk's width and half his height. */
+    private static final float MIDDLE_ROW = 106, HALF_WIDTH = 9, HALF_HEIGHT = 42;
+
     private final PixelguyFigure figure = new PixelguyFigure();
-    private final int[] lit = new int[PixelguyFrames.PALETTE.length];
-    private final int[] colors = new int[PixelguyFigure.WIDTH * PixelguyFigure.HEIGHT];
+    private final LightBands bands = LightBands.atAnyHour(PixelguyFrames.PALETTE);
+    private final int[] cells = new int[PixelguyFigure.WIDTH * PixelguyFigure.HEIGHT];
 
     /** The figure {@link #colorAt} looks at. */
     private static final class Neutral {
@@ -47,14 +51,14 @@ final class PixelguySprite {
      */
     void paint(Painter painter, int frame, Face face, Hair hair, boolean facingLeft, float left, float top, float cell, PropLight light) {
         figure.compose(frame, face, hair);
-        for (int i = 1; i < lit.length; i++) lit[i] = light.lit(PixelguyFrames.PALETTE[i]);
         int columns = figure.columns(), rows = figure.rows(), first = figure.left(), last = first + columns - 1;
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
-                colors[row * columns + column] = lit[figure.indexAt(facingLeft ? last - column : first + column, figure.top() + row)];
+                cells[row * columns + column] = figure.indexAt(facingLeft ? last - column : first + column, figure.top() + row);
             }
         }
-        int boxLeft = facingLeft ? PixelguyFigure.WIDTH - 1 - last : first;
-        PixelRuns.fill(painter, colors, columns, rows, left + boxLeft * cell, top + figure.top() * cell, cell);
+        int boxLeft = facingLeft ? PixelguyFigure.WIDTH - 1 - last : first, hip = facingLeft ? PixelguyFigure.WIDTH - 1 - PixelguyFrames.HIP_COLUMN : PixelguyFrames.HIP_COLUMN;
+        bands.lay(light, hip + 0.5f, MIDDLE_ROW, HALF_WIDTH, HALF_HEIGHT);
+        bands.paint(painter, cells, columns, rows, boxLeft, figure.top(), left, top, cell);
     }
 }

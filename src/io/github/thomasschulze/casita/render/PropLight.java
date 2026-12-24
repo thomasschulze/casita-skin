@@ -75,8 +75,14 @@ final class PropLight {
      * away from it as the house is, so far as the sheen has come.
      */
     int across(int material, float share) {
-        int lit = lit(material);
-        return gilds() ? gilded(Colors.scaled(lit, 1 + light.sheen().strength() * Shading.depth(light) * (1 - 2 * share)), share) : lit;
+        return gilds() ? shaded(material, share, light.sheen().strength()) : lit(material);
+    }
+
+    /** The same, but as much lighter and dimmer at any hour, as Pixelguy is: without a soft light, {@link #lit} only. */
+    int shaded(int material, float share) { return tints ? shaded(material, share, 1) : lit(material); }
+
+    private int shaded(int material, float share, float much) {
+        return gilded(Colors.scaled(lit(material), 1 + much * Shading.depth(light) * (1 - 2 * share)), share);
     }
 
     /** The white a gleam is mixed toward, a little golden in a low sun. */

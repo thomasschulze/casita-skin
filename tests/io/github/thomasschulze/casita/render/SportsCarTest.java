@@ -27,7 +27,7 @@ public final class SportsCarTest {
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
     private static final PropLight LIGHT = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
     /** No light, so that each color tells what it belongs to. */
-    private static final PropLight PLAIN = PropLight.of(CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), HouseLight.TOP_RIGHT);
+    private static final PropLight PLAIN = PixelguyTest.PLAIN;
     private static final PropLight SUNSET = PropLight.of(STYLE, LightTintTest.sunset(1));
     /** As many of a frame's rectangles as may be a blend, which costs more than a plain fill. */
     private static final int MOST_BLENDS = 120;
@@ -55,7 +55,7 @@ public final class SportsCarTest {
         aLowSunGildsItsSideTowardIt();
         theGoldTakesNoMoreRectangles();
         theGoldRunsOnFromRectangleToRectangle();
-        theGoldLeavesHimAlone();
+        theGoldLiesOnHimAsOnTheCar();
         System.out.println("SportsCarTest passed");
     }
 
@@ -137,7 +137,7 @@ public final class SportsCarTest {
                     for (Hair hair : Hair.values()) {
                         onFoot.compose(frame, face, hair);
                         PixelguyTest.Cells cells = new PixelguyTest.Cells();
-                        new SportsCarDriver().paint(cells, body, head[0], face, hair, 0, 0, 1, flat);
+                        new SportsCarDriver().paint(cells, body, head[0], face, hair, 0, 0, 1, flat, 0.5f);
                         Map<Long, Integer> seen = cells.grid(1, SportsCarFrames.FLOOR_ROW + 1);
                         int compared = 0;
                         // Above the hood of his hoodie, which lies over his neck on foot.
@@ -393,23 +393,18 @@ public final class SportsCarTest {
         assert met > 20 && step <= 12 : met + " borders, the greatest step " + step;
     }
 
-    /** At the wheel he keeps the colors the light gives him on foot, and so do the black parts in his hair's tones. */
-    static void theGoldLeavesHimAlone() {
+    /** At the wheel he takes the gold of his place in the car, his head in one tone each, and by day and by night he is only tinted. */
+    static void theGoldLiesOnHimAsOnTheCar() {
         SportsCar car = SHOW.stream().filter(STANDS).findFirst().get().sportsCar();
         Gilded plain = gilded(car, PLAIN), gold = gilded(car, SUNSET);
-        Set<Integer> shared = new HashSet<>();
-        for (int i = SportsCarFrames.OWN_COLORS + 1; i < SportsCarFrames.PALETTE.length; i++) shared.add(SportsCarFrames.PALETTE[i]);
-        PixelLayers frames = new PixelLayers(SportsCarFrames.PALETTE, SportsCarFrames.RECTANGLES);
-        assert !car.smoke().showing() : "the wheels are painted first";
-        int wheels = frames.count(SportsCarRenderer.wheel(car, car.rearSpins())) + frames.count(SportsCarRenderer.wheel(car, car.frontSpins()));
-        int his = 0, onWheels = 0;
+        Set<Integer> golden = new HashSet<>();
         for (int i = 0; i < gold.ends.size(); i++) {
-            if (!shared.contains(plain.ends.get(i)[0])) continue;
-            boolean kept = gold.ends.get(i)[0] == SUNSET.lit(plain.ends.get(i)[0]) && gold.ends.get(i)[1] == gold.ends.get(i)[0];
-            if (i >= wheels) his++;
-            else if (!kept) onWheels++;
-            assert i < wheels || kept : "his color stays: " + Integer.toHexString(plain.ends.get(i)[0]);
+            int own = plain.ends.get(i)[0];
+            if (!PixelguyTest.SKIN.contains(own)) continue;
+            assert gold.ends.get(i)[0] == gold.ends.get(i)[1] : "one tone";
+            assert gold.ends.get(i)[0] != SUNSET.lit(own) && apart(gold.ends.get(i)[0], SUNSET.lit(own)) < 30 : "a slight gold: " + Integer.toHexString(gold.ends.get(i)[0]);
+            golden.add(gold.ends.get(i)[0]);
         }
-        assert his > 50 && onWheels > 50 : his + " of his, " + onWheels + " golden ones of the wheels";
+        assert golden.size() >= 3 && golden.size() <= PixelguyTest.SKIN.size() : golden.size() + " golden tones of his skin";
     }
 }

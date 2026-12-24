@@ -18,6 +18,8 @@ says anything about his hair.
 
 ## Consequences
 
+- His hair swings through the light on him, not with it: the three bands of `LightBands` stay about his hip (ADR 0030), so a
+  strand that swings toward the sun turns up to 10 % lighter in two steps, by day at most 10 levels of a channel, as his hair is dark.
 - It streams as he runs and in the car, as far as the window shows it, is blown back as he jogs and skates, swings
   forward as he stops, lifts as he falls, flutters under the parachute, is pressed down as he lands and hangs in his
   handstands and somersaults. A new act or a new move gets all that without a line about hair.
