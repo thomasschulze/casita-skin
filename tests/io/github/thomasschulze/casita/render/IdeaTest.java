@@ -45,6 +45,7 @@ public final class IdeaTest {
         theBubblesAreFlatDiscsInTheHousesColor();
         theSteamIsPaintedAsTheClouds();
         aLowSunGildsTheSteamAndTheCapButNotTheGlass();
+        aLowSunGildsTheBubbles();
         System.out.println("IdeaTest passed");
     }
 
@@ -77,7 +78,7 @@ public final class IdeaTest {
         BodyFrame frame = frame(pose);
         new SteamPlume().draw(painter, pose.steam(), frame, LIGHT);
         new IdeaBulb().draw(painter, pose.bulb(), frame, LIGHT);
-        new ThoughtBubbles().draw(painter, pose, frame, BUBBLE);
+        new ThoughtBubbles().draw(painter, pose, frame, BUBBLE, LIGHT);
     }
 
     private static PlacedFills steam(float cycle) { return steam(cycle, LIGHT); }
@@ -147,7 +148,7 @@ public final class IdeaTest {
     /** Each thought bubble as x, y, how far its edge reaches from its middle and alpha, the smallest first. */
     private static List<float[]> bubbles(Pose pose) {
         PlacedFills fills = new PlacedFills();
-        new ThoughtBubbles().draw(fills, pose, frame(pose), BUBBLE);
+        new ThoughtBubbles().draw(fills, pose, frame(pose), BUBBLE, LIGHT);
         List<float[]> bubbles = new ArrayList<>();
         for (PlacedFills.Fill disc : fills.fills) {
             if (disc.isIn(BUBBLE)) bubbles.add(new float[] {disc.x(), disc.y(), disc.farthest(disc.x(), disc.y()), disc.alpha()});
@@ -244,7 +245,7 @@ public final class IdeaTest {
         for (int ms = LETS_GO; ms <= AHA + 50; ms += STEP) {
             Pose pose = poseAt(ms);
             PlacedFills bubbles = new PlacedFills();
-            new ThoughtBubbles().draw(bubbles, pose, frame(pose), BUBBLE);
+            new ThoughtBubbles().draw(bubbles, pose, frame(pose), BUBBLE, LIGHT);
             PlacedFills.Fill large = bubbles.fills.stream().filter(f -> f.isIn(BUBBLE)).reduce((a, b) -> b).orElse(null);
             Optional<PlacedFills.Fill> glass = glass(bulb(ms));
             float bubble = large == null ? 0 : large.alpha(), seen = glass.map(PlacedFills.Fill::alpha).orElse(0f);
@@ -268,7 +269,7 @@ public final class IdeaTest {
         for (int ms = LETS_GO; ms < AHA; ms += STEP) {
             Pose pose = poseAt(ms);
             PlacedFills bubbles = new PlacedFills();
-            new ThoughtBubbles().draw(bubbles, pose, frame(pose), BUBBLE);
+            new ThoughtBubbles().draw(bubbles, pose, frame(pose), BUBBLE, LIGHT);
             PlacedFills.Fill large = bubbles.fills.stream().filter(f -> f.isIn(BUBBLE)).reduce((a, b) -> b).orElse(null);
             PlacedFills.Fill glass = glass(bulb(ms)).orElse(null);
             if (large == null || glass == null || large.alpha() < 0.1f) continue;
@@ -290,7 +291,7 @@ public final class IdeaTest {
         for (int ms = LETS_GO; ms <= AHA; ms += STEP) {
             Pose pose = poseAt(ms);
             PlacedFills bubbles = new PlacedFills();
-            new ThoughtBubbles().draw(bubbles, pose, frame(pose), BUBBLE);
+            new ThoughtBubbles().draw(bubbles, pose, frame(pose), BUBBLE, LIGHT);
             float bubble = bubbles.fills.stream().filter(f -> f.isIn(BUBBLE)).reduce((a, b) -> b).map(PlacedFills.Fill::alpha).orElse(0f);
             PlacedFills drawn = bulb(ms);
             float cap = cap(drawn);
@@ -379,6 +380,21 @@ public final class IdeaTest {
         }
         PlacedFills.Fill moonlit = steam(cycle, PropLight.of(STYLE.withSoftLight(true), LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE))).only(PlacedFills.Kind.SHADED);
         assert Colors.luminance(moonlit.from) > 0.8f && moonlit.from != byDay : "nearly white by moonlight too, in its tint: " + moonlit;
+    }
+
+    /** A low sun's slight gold lies on the bubbles' side toward it, in the one fill each has anyway. */
+    static void aLowSunGildsTheBubbles() {
+        PropLight sunset = PropLight.of(STYLE.withSoftLight(true), LightTintTest.sunset(1));
+        int house = sunset.lit(STYLE.bodyColor());
+        Pose thinking = Pose.NEUTRAL.toBuilder().thoughts(1, 0.25f).build();
+        PlacedFills bubbles = new PlacedFills();
+        new ThoughtBubbles().draw(bubbles, thinking, frame(thinking), house, sunset);
+        assert bubbles.fills.size() == 3 : "three discs: " + bubbles.fills;
+        for (PlacedFills.Fill disc : bubbles.fills) {
+            assert disc.kind == PlacedFills.Kind.SHADED && disc.isRound() : "round: " + disc;
+            assert disc.from == sunset.gilded(house, 0) && disc.to == house && disc.from != house : "golden toward the sun, in the house's color away from it: " + disc;
+            assert disc.startX > disc.endX && disc.startY < disc.endY : "from the top right: " + disc;
+        }
     }
 
     /** The steam and the bulb's cap take a low sun's slight gold; the glass is a light itself. */

@@ -78,6 +78,7 @@ public final class CasitaRendererTest {
         theNotesAreFlatInTheHousesColor();
         theNotesKeepClearOfTheHouse();
         theHeartsAreSolidRedMostOfTheirWay();
+        aLowSunGildsEveryAccentButNotTheFace();
         drawsTheWeathersMoods();
         theRoundMouthIsARingThatGrows();
         drawsAmazementStrainAndIdeas();
@@ -323,6 +324,30 @@ public final class CasitaRendererTest {
             }
         }
         assert solid > seen / 2 : "solid red through most of its way: " + solid + " of " + seen;
+    }
+
+    /**
+     * Under a low sun each accent takes its slight gold: the hearts on their side toward it, all others, small or thin, as
+     * a whole. The face keeps its white and the house its own sheen.
+     */
+    static void aLowSunGildsEveryAccentButNotTheFace() {
+        CasitaStyle style = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
+        HouseLight sunset = LightTintTest.sunset(1);
+        PropLight light = PropLight.of(style, sunset);
+        FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
+        int gold = light.gildedWhole(light.lit(style.bodyColor())), drop = light.gildedWhole(CasitaStyle.TEAR_COLOR), glint = light.gildedWhole(CasitaStyle.SPARKLE_COLOR);
+        assert gold != light.lit(style.bodyColor()) && drop != CasitaStyle.TEAR_COLOR && glint != CasitaStyle.SPARKLE_COLOR;
+        Recorder bare = new Recorder(), all = new Recorder();
+        new CasitaRenderer().draw(bare, Pose.NEUTRAL, style, fit, sunset);
+        new CasitaRenderer().draw(all, Pose.NEUTRAL.toBuilder().notes(1, 0.3f).soundWaves(Accent.of(1, 0.3f), 1).tear(1, 0.6f).sweat(1, 0.55f).sparkles(1, 0.4f).hearts(1, 0.3f).build(), style, fit, sunset);
+        assert inColor(all, "outline", gold) == 3 && inColor(all, "strokeArc", gold) == 6 : "three notes and six waves: " + all.calls;
+        assert inColor(all, "outline", drop) == 2 && inColor(all, "outline", glint) > 0 : "the tear, the sweat and the glints: " + all.calls;
+        String golden = Recorder.hex(light.gilded(CasitaStyle.HEART_COLOR, 0)).substring(2), red = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2);
+        assert !golden.equals(red) && all.calls.stream().filter(c -> c.startsWith("shaded ") && c.startsWith(golden, 9) && c.endsWith(red)).count() == 3 : "three hearts from gold to red: " + all.calls;
+        List<String> house = new ArrayList<>(all.calls);
+        house.retainAll(bare.calls);
+        assert house.equals(bare.calls) : "house and face as without them: " + house + " against " + bare.calls;
+        for (String call : bare.calls) assert call.startsWith("shaded ") || call.endsWith(Recorder.hex(CasitaStyle.FEATURE_COLOR)) : "the face in its white: " + call;
     }
 
     static void drawsTheWeathersMoods() {

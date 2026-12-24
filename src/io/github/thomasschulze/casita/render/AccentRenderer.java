@@ -15,7 +15,8 @@ import java.util.Map;
 /**
  * Draws what floats around the house: listening sound waves, z's as it sleeps and, for the screensaver, music notes, all
  * in its color, and hearts, a tear, glints of amazement and a drop of sweat: all flat, in one color each, with no ink
- * or shading. The thoughts, steam and bulb have classes of their own
+ * or shading, but for the soft gold of a low sun, which lies on the hearts' side toward it and on every other accent as
+ * a whole. The thoughts, steam and bulb have classes of their own
  * ({@link ThoughtBubbles}, {@link SteamPlume}, {@link IdeaBulb}). Everything stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
  * music notes, which rise about 0.002 house widths above it just before each third of their cycle: they play only in
  * the screensaver, which has room around the figure. The glints move with the roof's tip as the roof dips (see
@@ -26,8 +27,8 @@ import java.util.Map;
 final class AccentRenderer {
     private static final int WAVE_RINGS = 3;
     private static final int SNORE_LETTERS = 3;
-    /** The z's, the notes and the hearts are made this many times larger than their units, as the canvas keeps a path at its size. */
-    private static final float DRAWN = 100;
+    /** The z's, the notes, the hearts and a gilded thought bubble are made this many times larger than their units, as the canvas keeps a path at its size. */
+    static final float DRAWN = 100;
     /** A z's half height at its settled size, and how thick its strokes are once it has popped up, in house widths. */
     private static final float LETTER = 0.029f, LETTER_STROKE = 0.022f;
     /** How far each z leans, in degrees clockwise, and how far it rocks either way as it drifts. */
@@ -135,15 +136,19 @@ final class AccentRenderer {
             new float[] {0, -1.25f, 0.8f, 0.2f, 0, 1, -0.8f, 0.2f},
             new float[] {0.08f, 0.6f, 0.75f, 0.6f});
 
-    /** Draws the accents of {@code pose} in the body {@code frame}, already entered, around the house. */
-    void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
+    /**
+     * Draws the accents of {@code pose} in the body {@code frame}, already entered, around the house whose color is
+     * {@code body}, under {@code light}.
+     */
+    void draw(Painter painter, Pose pose, int body, BodyFrame frame, PropLight light) {
+        int color = light.gildedWhole(body);
         if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color, frame);
         if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
         if (pose.notes().showing()) drawNotes(painter, pose.notes(), color, frame);
-        if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
-        if (pose.tear().showing()) drawTear(painter, pose, frame);
-        if (pose.sweat().showing()) drawSweat(painter, pose.sweat(), frame);
-        if (pose.sparkles().showing()) drawSparkles(painter, pose.sparkles(), frame);
+        if (pose.hearts().showing()) drawHearts(painter, pose.hearts(), light.onTurned(pose.tilt()));
+        if (pose.tear().showing()) drawTear(painter, pose, frame, light);
+        if (pose.sweat().showing()) drawSweat(painter, pose.sweat(), frame, light);
+        if (pose.sparkles().showing()) drawSparkles(painter, pose.sparkles(), frame, light);
     }
 
     /** Ripples leave both walls and fade as they spread; a louder voice makes them stronger. */
@@ -232,7 +237,7 @@ final class AccentRenderer {
     }
 
     /** A tear wells up under the left eye, runs down the wall and fades before the floor. */
-    private void drawTear(Painter painter, Pose pose, BodyFrame frame) {
+    private void drawTear(Painter painter, Pose pose, BodyFrame frame, PropLight light) {
         float p = clamp01(pose.tear().cycle());
         float well = clamp01(p / 0.25f), run = clamp01((p - 0.25f) / 0.65f), fade = 1 - clamp01((p - 0.85f) / 0.15f);
         if (pose.tear().visibility() * fade <= 0.01f) return;
@@ -242,7 +247,7 @@ final class AccentRenderer {
         float y = from + (0.4f - from) * run * run;
         float half = 0.05f * (0.4f + 0.6f * well);
         frame.enterOnFront(painter, x, y);
-        stamp(painter, TEAR, x, y, half, Colors.fade(CasitaStyle.TEAR_COLOR, pose.tear().visibility() * fade));
+        stamp(painter, TEAR, x, y, half, Colors.fade(light.gildedWhole(CasitaStyle.TEAR_COLOR), pose.tear().visibility() * fade));
         frame.leaveFront(painter);
     }
 
@@ -255,27 +260,38 @@ final class AccentRenderer {
         painter.restore();
     }
 
+    /** The same for a shape made {@link #DRAWN} times as large, a low sun's gold on its side toward {@code light}. */
+    static void stampGilded(Painter painter, Outline shape, float x, float y, float half, int color, PropLight light) {
+        painter.save();
+        painter.translate(x, y);
+        painter.scale(half / DRAWN, half / DRAWN);
+        CloudLobe.fillGilded(painter, shape, 0, 0, DRAWN, light, color, color);
+        painter.restore();
+    }
+
     /** Little red hearts float up on the right of the roof, growing and fading. They come in and go fast, solid red most of their way. */
-    private void drawHearts(Painter painter, Accent hearts) {
+    private void drawHearts(Painter painter, Accent hearts, PropLight light) {
         for (int i = 0; i < HEARTS; i++) {
             float progress = fraction(hearts.cycle() + i / (float) HEARTS);
             float x = 0.24f + 0.2f * progress + 0.03f * wave(progress + i * 0.4f, 1);
             float y = -0.3f - 0.26f * progress;
             float half = 0.04f + 0.03f * progress;
             float seen = clamp01(2 * hearts.visibility() * bump(progress));
-            stamp(painter, HEART, x, y, half / DRAWN, Colors.fade(CasitaStyle.HEART_COLOR, seen));
+            int color = Colors.fade(CasitaStyle.HEART_COLOR, seen);
+            if (light.gilds()) stampGilded(painter, HEART, x, y, half, color, light);
+            else stamp(painter, HEART, x, y, half / DRAWN, color);
         }
     }
 
     /** A drop of sweat wells up under the right of the roof, runs down the wall and fades before the floor. */
-    private void drawSweat(Painter painter, Accent sweat, BodyFrame frame) {
+    private void drawSweat(Painter painter, Accent sweat, BodyFrame frame, PropLight light) {
         float p = clamp01(sweat.cycle());
         float well = clamp01(p / 0.2f), run = clamp01((p - 0.2f) / 0.7f), fade = 1 - clamp01((p - 0.8f) / 0.2f);
         if (sweat.visibility() * fade <= 0.01f) return;
         float x = 0.36f + 0.02f * run, y = -0.03f + 0.38f * run * run;
         float half = 0.06f * (0.4f + 0.6f * well);
         frame.enterAt(painter, x, y);
-        stamp(painter, TEAR, x, y, half, Colors.fade(CasitaStyle.TEAR_COLOR, sweat.visibility() * fade));
+        stamp(painter, TEAR, x, y, half, Colors.fade(light.gildedWhole(CasitaStyle.TEAR_COLOR), sweat.visibility() * fade));
         frame.leaveAt(painter);
     }
 
@@ -283,7 +299,8 @@ final class AccentRenderer {
      * Glints pop out one after another from above the roof, fly outward and fade. They move with the roof's tip as the
      * roof dips, and each rides the bend at its own place ({@link BodyFrame#enterAt}), so they hang off the roof as at rest.
      */
-    private void drawSparkles(Painter painter, Accent sparkles, BodyFrame frame) {
+    private void drawSparkles(Painter painter, Accent sparkles, BodyFrame frame, PropLight light) {
+        int color = light.gildedWhole(CasitaStyle.SPARKLE_COLOR);
         HouseShape shape = frame.shape();
         painter.save();
         painter.translate(shape.dipX(), shape.dipY());
@@ -298,7 +315,7 @@ final class AccentRenderer {
             float half = (i % 2 == 0 ? 0.07f : 0.052f) * Math.min(clamp01(p / 0.12f), 1 - 0.5f * p);
             float alpha = sparkles.visibility() * (1 - clamp01((p - 0.55f) / 0.45f));
             frame.enterAt(painter, x, y);
-            stamp(painter, GLINT, x, y, half, Colors.fade(CasitaStyle.SPARKLE_COLOR, alpha));
+            stamp(painter, GLINT, x, y, half, Colors.fade(color, alpha));
             frame.leaveAt(painter);
         }
         painter.restore();
