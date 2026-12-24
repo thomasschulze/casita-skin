@@ -37,7 +37,7 @@ class AuthorTests(unittest.TestCase):
         self.assertEqual(author.HIP_COLUMN, 55)
 
     def test_standing_and_tumbling_he_rests_on_the_floor_row(self):
-        for name in ('stand', 'look_up', 'wave_out', 'cartwheel3', 'flick_flack9', 'somersault5'):
+        for name in ('stand', 'look_up', 'wave_out', 'cartwheel3', 'flick_flack9', 'somersault5', 'conjure0', 'conjure6', 'conjure12', 'giggle0'):
             rows = self.frames[author.NAMES.index(name)]
             left, top, width, height = author.box(rows)
             self.assertEqual(top + height - 1, author.FLOOR_ROW, name)
