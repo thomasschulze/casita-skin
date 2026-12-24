@@ -77,9 +77,9 @@ The soft golden light a low sun lays on the side of the house facing it (ADR 001
 _Avoid_: Shine, glow
 
 **Gold**:
-The much slighter light of the same color that the low sun lays on the **props** at the same time, on their side facing
-it or, on a small accent, all over; in the code a color is gilded (ADR 0024). The face, the bulb's glass and
-**pixel Casita** take none.
+The much slighter light of the same color that the low sun lays on the **props** and on the **sports car** and its
+**tire smoke** at the same time, on their side facing it or, on a small accent, all over; in the code a color is gilded (ADR 0024). The face, the bulb's glass,
+**pixel Casita** and **Pixelguy** take none.
 _Avoid_: Sheen for anything but the house
 
 **Solid house**:

@@ -4,8 +4,8 @@ package io.github.thomasschulze.casita.render;
 /**
  * The frames of a large pixel sprite authored ahead, each laid out as rectangles painted over each other, the larger ones
  * first and the details over them, which takes far fewer fills than {@link PixelRuns}. {@code tools/pixelguy/layers.py}
- * lays them out, so that wherever two rectangles meet one reaches under the other and no seam shows what lies behind. The
- * light only tints each palette color. Immutable; it reads the rectangles once, as it is made.
+ * lays them out, so that wherever two rectangles meet one reaches under the other and no seam shows what lies behind.
+ * {@link LayerColors} color them for the light. Immutable; it reads the rectangles once, as it is made.
  */
 final class PixelLayers {
     /** How far a rectangle reaches under one painted after it, in cells: REACH in the tool. */
@@ -54,18 +54,14 @@ final class PixelLayers {
     /** How many rectangles {@code frame} takes. */
     int count(int frame) { return frames[frame].length / SIZE; }
 
-    /** The colors in {@code light}, by their index, for {@link #paint}: ask once a frame, whatever is painted in it. */
-    int[] lit(PropLight light) {
-        int[] lit = new int[palette.length];
-        for (int i = 1; i < lit.length; i++) lit[i] = light.lit(palette[i]);
-        return lit;
+    /** The palette's colors in {@code light}, crossing the sprite as {@link LayerColors#of} says, for {@link #paint}: ask once a frame, whatever is painted in it. */
+    LayerColors colors(PropLight light, float middleX, float middleY, float halfX, float halfY) {
+        return LayerColors.of(palette, light, middleX, middleY, halfX, halfY);
     }
 
-    /** Paints {@code frame} in the colors {@code lit}, the canvas's top left corner at {@code left}, {@code top}, each cell {@code cell} wide. */
-    void paint(Painter painter, int frame, float left, float top, float cell, int[] lit) {
+    /** Paints {@code frame} in {@code colors}, the canvas's top left corner at {@code left}, {@code top}, each cell {@code cell} wide. */
+    void paint(Painter painter, int frame, float left, float top, float cell, LayerColors colors) {
         float[] of = frames[frame];
-        for (int i = 0; i < of.length; i += SIZE) {
-            painter.fillRoundRect(left + of[i + 1] * cell, top + of[i + 2] * cell, left + of[i + 3] * cell, top + of[i + 4] * cell, 0, lit[(int) of[i]]);
-        }
+        for (int i = 0; i < of.length; i += SIZE) colors.fill(painter, (int) of[i], of[i + 1], of[i + 2], of[i + 3], of[i + 4], left, top, cell);
     }
 }
