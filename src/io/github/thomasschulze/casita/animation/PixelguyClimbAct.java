@@ -12,6 +12,7 @@ import static io.github.thomasschulze.casita.animation.PixelguyRoute.sit;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.still;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.stunt;
 
+import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 
 /**
@@ -34,32 +35,33 @@ final class PixelguyClimbAct implements Choreography {
     static final PixelguyRoute ROUTE = new PixelguyRoute(
         jog(PixelguyRoute.OFF, 1.3f),
         gait(Move.SNEAK, 2000, 1.3f, WALL, true, 241),
-        still(Move.LOOK_UP, 320, WALL, true),
+        still(Move.LOOK_UP, 320, WALL, true).wearing(Face.MISCHIEF),
         still(Move.CROUCH, 200, WALL, true),
         // up the right side, facing the roof
         stunt(Move.LEAP, 280, WALL, HANG, true, 0, 1).onHouse(HANG_LIFT).braking(),
         still(Move.HANG, 420, HANG, true).onHouse(HANG_LIFT),
         stunt(Move.PULL_UP, 620, HANG, SLOPE_FOOT, true, 0, 1).onHouse(FOOT_LIFT),
         gait(Move.CLIMB, 1360, SLOPE_FOOT, SLOPE_TOP, true, 200).onHouse(TOP_LIFT),
-        stunt(Move.CROUCH, 180, SLOPE_TOP, 0, true, 0, 1).onHouse(TIP_LIFT),
+        stunt(Move.CROUCH, 180, SLOPE_TOP, 0, true, 0, 1).onHouse(TIP_LIFT).wearing(Face.EFFORT),
         // turns to us as he drops onto the tip, and sits looking to us, to the right, to us, to the left and to us
-        look(Move.LOOK_LEFT, 200, 0).falling(),
-        sit(900),
-        look(Move.LOOK_RIGHT, TURN_MS, 0), look(Move.LOOK_RIGHT, LOOK_MS, 1), look(Move.LOOK_RIGHT, TURN_MS, 0),
-        sit(900),
-        look(Move.LOOK_LEFT, TURN_MS, 0), look(Move.LOOK_LEFT, LOOK_MS, 1), look(Move.LOOK_LEFT, TURN_MS, 0),
-        sit(900),
+        look(Move.LOOK_LEFT, 200, 0).falling().wearing(Face.JOY),
+        sit(900).wearing(Face.JOY),
+        look(Move.LOOK_RIGHT, TURN_MS, 0), look(Move.LOOK_RIGHT, LOOK_MS, 1).blinking(340), look(Move.LOOK_RIGHT, TURN_MS, 0),
+        sit(900).blinking(330).blinking(570),
+        look(Move.LOOK_LEFT, TURN_MS, 0), look(Move.LOOK_LEFT, LOOK_MS, 1).blinking(260), look(Move.LOOK_LEFT, TURN_MS, 0),
+        // winks at us
+        sit(900).wearing(Face.WINK, 200, 650).wearing(Face.JOY, 650, 900),
         // gets up, turned to face the roof, and goes down the left side backwards
         still(Move.CROUCH, 220, 0, false).onHouse(TIP_LIFT).braking(),
         still(Move.CROUCH, 180, 0, false).onHouse(TIP_LIFT),
         stunt(Move.CROUCH, 160, 0, -SLOPE_TOP, false, 0, 1).onHouse(TOP_LIFT),
-        backwards(Move.CLIMB, 1220, -SLOPE_TOP, -SLOPE_FOOT, false, 179).onHouse(FOOT_LIFT),
-        stunt(Move.PULL_UP, 520, -SLOPE_FOOT, -HANG, false, 1, 0).onHouse(HANG_LIFT),
+        backwards(Move.CLIMB, 1220, -SLOPE_TOP, -SLOPE_FOOT, false, 179).onHouse(FOOT_LIFT).wearing(Face.FOCUS),
+        stunt(Move.PULL_UP, 520, -SLOPE_FOOT, -HANG, false, 1, 0).onHouse(HANG_LIFT).wearing(Face.FOCUS),
         still(Move.HANG, 280, -HANG, false).onHouse(HANG_LIFT),
-        stunt(Move.LEAP, 220, -HANG, -0.56f, false, 1, 0).falling(),
+        stunt(Move.LEAP, 220, -HANG, -0.56f, false, 1, 0).falling().wearing(Face.FRIGHT),
         still(Move.LAND, 200, -0.56f, false),
-        still(Move.CROUCH, 140, -0.56f, false),
-        still(Move.STAND, 160, -0.56f, true),
+        still(Move.CROUCH, 140, -0.56f, false).wearing(Face.JOY),
+        still(Move.STAND, 160, -0.56f, true).wearing(Face.JOY),
         jog(-0.56f, -PixelguyRoute.OFF));
 
     static final long GRAB_AT_MS = ROUTE.startOf(Move.HANG);

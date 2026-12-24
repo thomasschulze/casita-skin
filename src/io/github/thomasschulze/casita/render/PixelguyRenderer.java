@@ -26,7 +26,7 @@ final class PixelguyRenderer {
         float left = cell * (PixelguyGrid.column(fit, x) - hip);
         float top = PixelguyGrid.floor(fit) - (PixelguyFrames.FLOOR_ROW + 1 + PixelguyGrid.cells(lift)) * cell;
         // On his rope he waits and starts above the top edge, where nothing of him shows.
-        if (top + PixelguyFrames.CANVAS_HEIGHT * cell <= 0) return;
-        sprite.paint(painter, PixelguySprite.frameOf(guy), guy.facingLeft(), left, top, cell, light);
+        if (top + PixelguyFigure.HEIGHT * cell <= 0) return;
+        sprite.paint(painter, PixelguySprite.frameOf(guy), guy.face(), guy.hair(), guy.facingLeft(), left, top, cell, light);
     }
 }

@@ -5,6 +5,7 @@ import static io.github.thomasschulze.casita.animation.PixelguyRoute.gait;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.jog;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.run;
 
+import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import io.github.thomasschulze.casita.animation.PixelguyRoute.Leg;
 
@@ -21,29 +22,29 @@ final class PixelguyAct implements Choreography {
         run(-PixelguyRoute.OFF, -0.40f),
         stunt(Move.SKID, 520, -0.40f, -0.02f, 0, 1).braking(),
         still(Move.CROUCH, 200, -0.02f),
-        still(Move.STAND, 240, -0.02f),
+        still(Move.STAND, 240, -0.02f).wearing(Face.FOCUS),
         // the cartwheel: a lunge, then over the hands with the legs straddled
-        stunt(Move.CARTWHEEL, 180, -0.02f, 0, 0, 1 / 12f),
+        stunt(Move.CARTWHEEL, 180, -0.02f, 0, 0, 1 / 12f).wearing(Face.FOCUS),
         stunt(Move.CARTWHEEL, 660, 0, 0.30f, 1 / 12f, 1),
-        still(Move.CROUCH, 140, 0.30f),
+        still(Move.CROUCH, 140, 0.30f).wearing(Face.JOY),
         // the flick-flack: sit back, fly back onto the hands, push off them onto the feet
-        stunt(Move.FLICK_FLACK, 180, 0.30f, 0.30f, 0, 1 / 12f),
+        stunt(Move.FLICK_FLACK, 180, 0.30f, 0.30f, 0, 1 / 12f).wearing(Face.JOY),
         stunt(Move.FLICK_FLACK, 360, 0.30f, 0.17f, 1 / 12f, 7 / 12f).flying(16 * PixelguyRoute.CELL),
         stunt(Move.FLICK_FLACK, 300, 0.17f, 0.06f, 7 / 12f, 1).flying(9 * PixelguyRoute.CELL),
-        still(Move.LAND, 140, 0.06f),
-        still(Move.CROUCH, 120, 0.06f),
+        still(Move.LAND, 140, 0.06f).wearing(Face.JOY),
+        still(Move.CROUCH, 120, 0.06f).wearing(Face.JOY),
         // the forward somersault: wind up deep, stretch off the floor, fly high and tucked, land deep
-        stunt(Move.SOMERSAULT, 240, 0.06f, 0.075f, 0, 0.1f),
-        stunt(Move.SOMERSAULT, 80, 0.075f, 0.08f, 0.1f, 0.2f),
+        stunt(Move.SOMERSAULT, 240, 0.06f, 0.075f, 0, 0.1f).wearing(Face.FOCUS),
+        stunt(Move.SOMERSAULT, 80, 0.075f, 0.08f, 0.1f, 0.2f).wearing(Face.FOCUS),
         stunt(Move.SOMERSAULT, 720, 0.08f, 0.34f, 0.2f, 1).flying(PixelguyRoute.bowOf(720)),
         still(Move.LAND, 220, 0.34f),
-        still(Move.CROUCH, 160, 0.34f),
-        still(Move.STAND, 440, 0.34f),
+        still(Move.CROUCH, 160, 0.34f).wearing(Face.JOY),
+        still(Move.STAND, 440, 0.34f).wearing(Face.JOY),
         gait(Move.STROLL, 2500, 0.34f, STOP, true, 600),
-        still(Move.STAND, 400, STOP),
-        still(Move.LOOK_UP, 600, STOP),
+        still(Move.STAND, 400, STOP).blinking(220),
+        still(Move.LOOK_UP, 600, STOP).blinking(420),
         gait(Move.WAVE, 1200, STOP, STOP, false, 200),
-        still(Move.LOOK_UP, 400, STOP),
+        still(Move.LOOK_UP, 400, STOP).blinking(200),
         still(Move.STAND, 300, STOP),
         jog(STOP, -PixelguyRoute.OFF));
 

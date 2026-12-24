@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Author the frames of Pixelguy's sports car: its body with him at the wheel, pitched nose up and nose down and with
-his head turned to us, and its wheel, rolling and spinning. The body is flat panels, each in the tone its slant gives
-it toward the light, with a dark edge around it; his heads are author.py's.
+"""Author the frames of Pixelguy's sports car: its body, pitched nose up and nose down, and its wheel, rolling and
+spinning, and the window at which his head shows, which is author.py's and put on as the car is drawn. The body is flat
+panels, each in the tone its slant gives it toward the light, with a dark edge around it.
 
 Writes src/.../render/SportsCarFrames.java, which the screensaver draws from. Run it again after changing a frame;
 tools/test_sports_car.py fails while the Java source is out of date.
@@ -121,14 +121,13 @@ def fill(grid, pitch, char, points):
                 grid[y][x] = char
 
 
-def body(head, pitch):
-    """The body with a head at the window, slanted by the pitch: every column stays upright."""
+def body(pitch):
+    """The body, his seat empty, slanted by the pitch: every column stays upright."""
     grid = [['.'] * W for _ in range(H)]
     fill(grid, pitch, 'y', BODY)
     car = {(x, y) for y in range(H) for x in range(W) if grid[y][x] != '.'}
     for char, points in PANELS:
         fill(grid, pitch, char, points)
-    seat_driver(grid, author.HEADS[head][0], pitch)
     for char, points in MIRROR:
         fill(grid, pitch, char, points)
     for x, y in car:
@@ -148,15 +147,29 @@ def body(head, pitch):
     return out
 
 
-def seat_driver(grid, head, pitch):
-    """Stamps a head into the window, where the roof and the door leave it to be seen."""
-    left, bottom = HEAD_AT[0] + (W - LENGTH) // 2, FLOOR_ROW + 1 - HEAD_AT[1]
-    bottom -= round(pitch * (2 * (HEAD_AT[0] + len(head[0]) / 2) / LENGTH - 1))
-    for i, line in enumerate(head):
+def neck(view):
+    """The canvas cell his neck is in, column and row. He sits so near the car's middle that it stays as the car pitches."""
+    head, column, row = author.head(view)
+    return HEAD_AT[0] + (W - LENGTH) // 2 + column, FLOOR_ROW + 1 - HEAD_AT[1] - len(head) + 1 + row
+
+
+def window(pitch):
+    """The rows of the window, from the top: the first column of each and the one after its last."""
+    rows = [[x for x in range(W) if inside(WINDOW, *middle(x, y, pitch))] for y in range(H)]
+    return next(y for y, row in enumerate(rows) if row), [(row[0], row[-1] + 1) for row in rows if row]
+
+
+def driven(rows, pitch, view, face, hair):
+    """A body of render() with him at the wheel: his head behind the window, where the roof and the door leave it to be seen."""
+    grid, (top, spans) = [list(r) for r in rows], window(pitch)
+    picture, head_column, head_row = author.head(view, face, hair)
+    left, first = neck(view)[0] - head_column, neck(view)[1] - head_row
+    for i, line in enumerate(picture):
         for j, c in enumerate(line):
-            x, y = left + j, bottom - len(head) + 1 + i
-            if c != '.' and inside(WINDOW, *middle(x, y, pitch)):
+            x, y = left + j, first + i
+            if c != '.' and 0 <= y - top < len(spans) and spans[y - top][0] <= x < spans[y - top][1]:
                 grid[y][x] = c
+    return [''.join(r) for r in grid]
 
 
 # --- the wheel: five round holes in a flat disc, and the dark of the arch behind it ---
@@ -197,8 +210,7 @@ def wheel(face, turn):
     return grid
 
 
-BODIES = {f'ahead{i}': ('side', i - PITCH) for i in range(2 * PITCH + 1)}
-BODIES.update({'turning': ('quarter', 0), 'to_us': ('front', 0)})
+BODIES = {f'body{i}': i - PITCH for i in range(2 * PITCH + 1)}
 ROLLS, SPINS = 4, 2     # frames of the wheel's way through a fifth of a turn, after which its five holes look alike
 WHEELS = {f'roll{i}': (rim, -72 / ROLLS * i) for i in range(ROLLS)}
 WHEELS.update({f'blur{i}': (blurred_rim, -72 / SPINS * i) for i in range(SPINS)})
@@ -207,7 +219,7 @@ NAMES = [*BODIES, *WHEELS]
 
 def render(name):
     """A frame as H rows of W chars, '.' for no cell."""
-    grid = body(*BODIES[name]) if name in BODIES else wheel(*WHEELS[name])
+    grid = body(BODIES[name]) if name in BODIES else wheel(*WHEELS[name])
     return [''.join(r) for r in author.tidy(grid)]
 
 
@@ -224,13 +236,15 @@ def java_source(layouts, chars):
         'package io.github.thomasschulze.casita.render;',
         '',
         '/**',
-        " * The frames of Pixelguy's sports car, as {@link PixelLayers} reads them: its body with him at the wheel, from nose down",
-        ' * to nose up, then level with his head turning to us, and its wheel, rolling and spinning. A wheel is painted at each axle',
-        f' * before the body, which covers its top. The canvas is {W} by {H} cells. They are lit from the top right.',
+        " * The frames of Pixelguy's sports car, as {@link PixelLayers} reads them: its body, from nose down to nose up, and its wheel,",
+        ' * rolling and spinning. A wheel is painted at each axle before the body, which covers its top, and his head over the body, at',
+        f' * the window. The canvas is {W} by {H} cells. They are lit from the top right.',
         ' */',
         'final class SportsCarFrames {',
         "    /** The canvas column on whose left edge the car's middle lies, or a wheel's. */",
         f'    static final int MIDDLE_COLUMN = {MIDDLE_COLUMN};',
+        '    /** The width of the canvas in cells. */',
+        f'    static final int WIDTH = {W};',
         '    /** The canvas row the wheels stand in, its bottom on the floor. */',
         f'    static final int FLOOR_ROW = {FLOOR_ROW};',
         "    /** The axles, in cells from the car's middle, forward positive, and how many cells the wheels are around. */",
@@ -238,9 +252,11 @@ def java_source(layouts, chars):
         f'    static final int FRONT_AXLE = {FRONT_AXLE - LENGTH // 2};',
         f'    static final float AROUND_WHEEL = {2 * math.pi * TIRE:.1f}f;',
         '    /** The frame of the level body, those with the nose a cell or two up after it and down before it. */',
-        f"    static final int LEVEL = {NAMES.index(f'ahead{PITCH}')};",
-        '    /** The frames of the level body with his head halfway and fully turned to us. */',
-        f"    static final int TURNING = {NAMES.index('turning')}, TO_US = {NAMES.index('to_us')};",
+        f"    static final int LEVEL = {NAMES.index(f'body{PITCH}')};",
+        '    /** The cell his neck is in, column and row, for each view of his head in the order of {@link PixelguyHeads}. */',
+        f"    static final int[][] NECKS = {{{', '.join('{%d, %d}' % neck(view) for view in author.HEADS)}}};",
+        "    /** For each body, the window's first row, then for each row the first column of the window and the one after its last. */",
+        f"    static final int[][] WINDOWS = {{{', '.join('{%s}' % ', '.join(map(str, [top, *sum(spans, ())])) for top, spans in map(window, BODIES.values()))}}};",
         '    /** The first frames of the wheel, rolling through a fifth of a turn and spinning, and how many there are of each. */',
         f"    static final int ROLLING = {NAMES.index('roll0')}, ROLLS = {ROLLS}, SPINNING = {NAMES.index('blur0')}, SPINS = {SPINS};",
         "    /** How many colors, the first ones, are the car's alone; the others are Pixelguy's too. */",

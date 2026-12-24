@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
+import io.github.thomasschulze.casita.animation.Pixelguy.Face;
+import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.LongFunction;
 
 /**
@@ -12,6 +16,8 @@ import java.util.function.LongFunction;
 final class PixelguyRoute {
     /** How far aside he comes from and goes to: beyond the edge of every usual screen, a 21:9 one swayed toward him too; on two wheels he stops a little sooner. */
     static final float OFF = 2.0f;
+    /** How long he shuts his eyes to blink. */
+    private static final long BLINK_MS = 120;
     /** How much of a house width a cell of his sprite is. */
     static final float CELL = 1 / Pixelguy.CELLS_PER_HOUSE;
     /** How long he takes to jog a house width, and for each step of it. */
@@ -90,7 +96,7 @@ final class PixelguyRoute {
         return leg;
     }
 
-    /** Where Pixelguy is {@code ms} into his act, or {@link Pixelguy#NONE} before it and once he is off. */
+    /** Where Pixelguy is {@code ms} into his act and the face he makes, his hair still, or {@link Pixelguy#NONE} before it and once he is off. */
     Pixelguy at(long ms) {
         if (ms < 0 || ms >= length()) return Pixelguy.NONE;
         int i = 0;
@@ -147,6 +153,18 @@ final class PixelguyRoute {
     /** How he gets from one end of a leg to the other: steadily, slowing to a stop as in a skid, slowing to half his speed, or speeding up as in a fall. */
     private enum Pace { STEADY, BRAKING, HALVING, FALLING }
 
+    /** An expression he has for a part of a leg, from {@code from} to before {@code until}, in milliseconds into it. */
+    private static final class Expression {
+        private final Face face;
+        private final long from, until;
+
+        private Expression(Face face, long from, long until) {
+            this.face = face;
+            this.from = from;
+            this.until = until;
+        }
+    }
+
     /** A stretch of the route in which he makes one move, his progress changing steadily. Refined only while its route is made. */
     static final class Leg {
         private final Move move;
@@ -160,6 +178,8 @@ final class PixelguyRoute {
         private Pace pace = Pace.STEADY;
         /** Where he is by the milliseconds into the leg, or null to go from one end to the other. */
         private LongFunction<Pixelguy> way;
+        /** The faces he makes other than his move's own, a later one over an earlier one. */
+        private final List<Expression> expressions = new ArrayList<>(0);
 
         private Leg(Move move, long ms, float fromX, float toX, boolean facingLeft, float fromProgress, float toProgress) {
             this.move = move;
@@ -205,13 +225,35 @@ final class PixelguyRoute {
             return this;
         }
 
+        /** Has this expression all along, not the one that goes with the move. */
+        Leg wearing(Face face) { return wearing(face, 0, ms); }
+
+        /** Has this expression from {@code fromMs} to before {@code untilMs} into the leg. */
+        Leg wearing(Face face, long fromMs, long untilMs) {
+            expressions.add(new Expression(face, fromMs, untilMs));
+            return this;
+        }
+
+        /** Blinks {@code afterMs} into the leg. */
+        Leg blinking(long afterMs) { return wearing(Face.BLINK, afterMs, afterMs + BLINK_MS); }
+
         /** Starts as high up, and holding on to the house as firmly, as the leg before ends. */
         private void goesOnFrom(Leg before) {
             fromLift = before.toLift;
             fromGrip = before.toGrip;
         }
 
-        private Pixelguy at(long into) {
+        private Pixelguy at(long into) { return placeAt(into).looking(faceAt(into), Hair.STILL); }
+
+        private Face faceAt(long into) {
+            for (int i = expressions.size() - 1; i >= 0; i--) {
+                Expression expression = expressions.get(i);
+                if (into >= expression.from && into < expression.until) return expression.face;
+            }
+            return move.face();
+        }
+
+        private Pixelguy placeAt(long into) {
             if (way != null) return way.apply(into);
             float u = into / (float) ms;
             float along = pace == Pace.BRAKING ? 1 - (1 - u) * (1 - u) : pace == Pace.HALVING ? u + u * (1 - u) / 3 : pace == Pace.FALLING ? u * u : u;

@@ -112,9 +112,21 @@ The boy in a white hoodie who runs, tumbles and waves in front of Casita in the 
 climbs, comes down on it in Pixelguy drops in, runs past it in Pixelguy runs through, skates past it in Pixelguy skates,
 lands beside it in Pixelguy parachutes, turns it into **pixel Casita** in Pixelguy casts a spell and stops his **sports
 car** before it in Pixelguy drives in, drawn as pixel art on the house's floor line, on its roof, on his **rope**, on his
-**parachute** or at the wheel, his frames authored by `tools/pixelguy/author.py`, those at the wheel with the car. He is drawn with the scene, not with
+**parachute** or at the wheel, his frames authored by `tools/pixelguy/author.py`. His head is a layer over them, on foot
+and at the wheel: it wears his **expression** and his **hair**. He is drawn with the scene, not with
 Casita, so he is not a **prop** (ADR 0030).
 _Avoid_: Sailor, walker, character, guest
+
+**Expression**:
+Which of Pixelguy's nine faces he wears, by what he does at the moment: neutral, smile, joy, effort, fright, mischief,
+focus, wink or blink. Neutral shows in no act. In the code a `Face`: his move's own unless a leg of his
+route wears another; at the wheel `SportsCarRide` gives it (ADR 0030).
+_Avoid_: Mood, emotion
+
+**Hair**:
+Pixelguy's, in one of eight shapes, from still to flying. It **swings** after his head on springs: his way drags it, a stop
+throws it on, and it hangs as he is upside down (ADR 0034).
+_Avoid_: Hairstyle, strands; for its motion: physics, simulation
 
 **Rope**:
 What Pixelguy comes down on in Pixelguy drops in: let down from beyond the top of the screen onto the roof's tip, drawn as a
