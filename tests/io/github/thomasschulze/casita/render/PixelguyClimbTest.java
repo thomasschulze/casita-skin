@@ -18,6 +18,8 @@ public final class PixelguyClimbTest {
     private static final FigureFit FIT = ShowLayout.of(1280, 800).houseAt(0);
     private static final float CELL = 1 / Pixelguy.CELLS_PER_HOUSE;
     private static final List<ShowFrame> FRAMES = new ActStage(Act.PIXELGUY_CLIMB, new Random(5), 20).actFrames();
+    /** Him seated on the tip, facing us. */
+    private static final Pixelguy SEATED = FRAMES.stream().map(ShowFrame::pixelguy).filter(guy -> guy.move() == Move.SIT).findFirst().get();
 
     public static void main(String[] args) {
         theRoofLineIsTheDrawnRoof();
@@ -125,7 +127,7 @@ public final class PixelguyClimbTest {
         int seen = 0;
         for (ShowFrame frame : FRAMES) {
             Pixelguy guy = frame.pixelguy();
-            if (!guy.showing() || guy.move() != Move.SIT || guy.progress() == 0) continue;
+            if (guy.lift() != SEATED.lift() || guy.move() != Move.SIT && guy.move() != Move.LOOK_RIGHT && guy.move() != Move.LOOK_LEFT) continue;
             BodyFrame house = new BodyFrame(frame.pose(), FIT.centerX(), FIT.centerY(), FIT.houseWidth());
             float tip = FIT.centerY() + house.hungY(0, CasitaGeometry.ROOF_TIP_Y) * FIT.houseWidth(), cell = CELL * FIT.houseWidth();
             float hip = FIT.centerX() + house.hungX(0, CasitaGeometry.ROOF_TIP_Y) * FIT.houseWidth(), seat = -Float.MAX_VALUE;
@@ -137,7 +139,7 @@ public final class PixelguyClimbTest {
             assert (tip - cells.top()) / cell > 40 && cells.bottom() > seat : "his body above it, his legs before it";
             seen++;
         }
-        assert seen > 100 : "he sits: " + seen;
+        assert seen > 200 : "he sits: " + seen;
     }
 
     /** All through the act he covers neither eye, wide and looking his way, nor the mouth. */

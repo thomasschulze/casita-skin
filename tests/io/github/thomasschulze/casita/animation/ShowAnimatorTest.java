@@ -50,6 +50,7 @@ public final class ShowAnimatorTest {
         zakCasitaPopsOnADisguiseWagglesItsBrowsAndPopsItOff();
         pixelguyRunsInTumblesStrollsBackWavesAndJogsOff();
         pixelguyClimbsTheHouseSitsOnItsRoofAndJogsOffToTheLeft();
+        pixelguySeatedLooksToBothSides();
         theHouseIsAstonishedByTheClimber();
         pixelguyJogsAtOnePace();
         nightRestStartingDuringMiniCasitaDozesOffSmoothly();
@@ -807,12 +808,11 @@ public final class ShowAnimatorTest {
         assertTraits(Act.PIXELGUY, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
-    /** He comes from the right, goes up on that side, sits on the tip for 3 s, goes down on the left and leaves there. */
+    /** He comes from the right, goes up on that side, sits on the tip for 4.5 s, goes down on the left and leaves there. */
     static void pixelguyClimbsTheHouseSitsOnItsRoofAndJogsOffToTheLeft() {
         Choreography act = Act.PIXELGUY_CLIMB.choreography();
         List<Pixelguy.Move> beats = new ArrayList<>();
         Pixelguy first = act.pixelguyAt(0), last = first;
-        long sat = 0;
         for (long ms = 0; ms <= act.durationMillis(); ms++) {
             Pixelguy guy = act.pixelguyAt(ms);
             assert guy.showing() == ms < PixelguyClimbAct.GONE_AT_MS : "he shows until he is off, at " + ms;
@@ -823,21 +823,40 @@ public final class ShowAnimatorTest {
                     && Math.abs(guy.grip() - last.grip()) < 0.02f : "a jump at " + ms + ": " + last + " to " + guy;
             assert guy.x() <= last.x() + 1e-6f : "always on to the left, at " + ms;
             if (guy.lift() == 0) assert guy.grip() == 0 : "on the floor he holds on to nothing: " + guy;
-            if (guy.move() == Pixelguy.Move.SIT && guy.lift() == act.pixelguyAt(PixelguyClimbAct.SITS_AT_MS).lift()) sat++;
             boolean backwards = guy.x() < 0 && guy.move() != Pixelguy.Move.STAND && guy.move() != Pixelguy.Move.JOG;
             if (guy.x() != 0) assert guy.facingLeft() == !backwards : "facing the way he goes, but the roof as he goes down: " + guy;
             last = guy;
         }
         Pixelguy.Move[] expected = {Pixelguy.Move.JOG, Pixelguy.Move.SNEAK, Pixelguy.Move.LOOK_UP, Pixelguy.Move.CROUCH, Pixelguy.Move.LEAP,
-                Pixelguy.Move.HANG, Pixelguy.Move.PULL_UP, Pixelguy.Move.CLIMB, Pixelguy.Move.CROUCH, Pixelguy.Move.SIT, Pixelguy.Move.CROUCH,
+                Pixelguy.Move.HANG, Pixelguy.Move.PULL_UP, Pixelguy.Move.CLIMB, Pixelguy.Move.CROUCH,
+                Pixelguy.Move.LOOK_LEFT, Pixelguy.Move.SIT, Pixelguy.Move.LOOK_RIGHT, Pixelguy.Move.SIT, Pixelguy.Move.LOOK_LEFT, Pixelguy.Move.SIT,
+                Pixelguy.Move.CROUCH,
                 Pixelguy.Move.CLIMB, Pixelguy.Move.PULL_UP, Pixelguy.Move.HANG, Pixelguy.Move.LEAP, Pixelguy.Move.LAND, Pixelguy.Move.CROUCH,
                 Pixelguy.Move.STAND, Pixelguy.Move.JOG};
         assert beats.equals(Arrays.asList(expected)) : "the beats: " + beats;
         assert first.x() >= PixelguyRoute.OFF && last.x() <= -PixelguyRoute.OFF + 0.02f : "from the right to the left: " + first + ", " + last;
         Pixelguy seated = act.pixelguyAt(PixelguyClimbAct.SITS_AT_MS + 1000);
         assert seated.x() == 0 && seated.grip() == 1 && seated.lift() > 0.8f : "on the middle of the roof: " + seated;
-        assert Math.abs(sat - 3000) <= 1 : "he sits for 3 s: " + sat;
+        assert PixelguyClimbAct.GETS_UP_AT_MS - PixelguyClimbAct.SITS_AT_MS == 4500 : "he sits for 4.5 s";
         assertTraits(Act.PIXELGUY_CLIMB, "actPixelguyClimb", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /**
+     * Seated he faces us, looks to the right, to us again, to the left and to us again, turning his head halfway first and
+     * on the way back, and is never mirrored, so his light falls from one side all the while.
+     */
+    static void pixelguySeatedLooksToBothSides() {
+        List<String> looks = new ArrayList<>();
+        Pixelguy seated = Act.PIXELGUY_CLIMB.choreography().pixelguyAt(PixelguyClimbAct.SITS_AT_MS);
+        for (long ms = PixelguyClimbAct.SITS_AT_MS; ms < PixelguyClimbAct.GETS_UP_AT_MS; ms++) {
+            Pixelguy guy = Act.PIXELGUY_CLIMB.choreography().pixelguyAt(ms);
+            assert guy.x() == 0 && guy.lift() == seated.lift() && guy.grip() == 1 : "he keeps his seat, at " + ms + ": " + guy;
+            assert !guy.facingLeft() : "seated he is never mirrored, at " + ms;
+            String side = guy.move() == Pixelguy.Move.LOOK_LEFT ? "left" : "right";
+            String look = guy.move() == Pixelguy.Move.SIT ? "us" : guy.progress() == 0 ? "halfway " + side : side;
+            if (looks.isEmpty() || !looks.get(looks.size() - 1).equals(look)) looks.add(look);
+        }
+        assert looks.equals(Arrays.asList("us", "halfway right", "right", "halfway right", "us", "halfway left", "left", "halfway left", "us")) : looks;
     }
 
     /** It suspects nothing until he grabs it, then starts, looks up at him, blinks, smiles and bends after him. */

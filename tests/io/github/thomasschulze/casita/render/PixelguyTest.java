@@ -80,6 +80,7 @@ public final class PixelguyTest {
         liftRaisesItWholeRows();
         itsFramesFollowItsMoves();
         itWavesWithTheHandUpAtTheEyeAndSkyBetween();
+        seatedItFacesUsAndLooksAside();
         besideTheHouseItCoversNeitherEyeNorMouth();
         hisActsStartAndEndOffEveryScreen();
         hisActStopsHimBesideTheHouse();
@@ -122,6 +123,9 @@ public final class PixelguyTest {
         return extent;
     }
 
+    /** The first and last column and row of the white of a frame's eyes, in the canvas. */
+    private static int[] eyes(int frame) { return extent(frame, color -> color == EYE_WHITE); }
+
     /** Each frame's runs fill its box exactly, with a cell on each of the box's edges, and only palette colors. */
     static void everyFrameFillsItsBox() {
         assert frames() == PixelguyFrames.BOXES.length && frames() == PixelguyFrames.RUNS.length;
@@ -153,7 +157,8 @@ public final class PixelguyTest {
             if (bottom < PixelguyFrames.FLOOR_ROW) inFlight.add(frame);
         }
         Set<Integer> aloft = new HashSet<>();
-        for (Move move : EnumSet.of(Move.RUN, Move.JOG, Move.LEAP, Move.HANG, Move.PULL_UP, Move.CLIMB, Move.SIT)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
+        for (Move move : EnumSet.of(Move.RUN, Move.JOG, Move.LEAP, Move.HANG, Move.PULL_UP, Move.CLIMB, Move.SIT,
+                Move.LOOK_RIGHT, Move.LOOK_LEFT)) for (int frame : PixelguyFrames.of(move)) aloft.add(frame);
         assert aloft.containsAll(inFlight) && !inFlight.isEmpty() : "only running, jogging and climbing leave the floor: " + inFlight;
         int[] stand = PixelguyFrames.of(Move.STAND);
         assert extent(stand[0])[3] == PixelguyFrames.FLOOR_ROW : "standing, the soles fill the floor row";
@@ -279,7 +284,7 @@ public final class PixelguyTest {
     /** Waving, his hand is up at his eye and away from his face, with sky between them. */
     static void itWavesWithTheHandUpAtTheEyeAndSkyBetween() {
         for (int frame : PixelguyFrames.of(Move.WAVE)) {
-            int[] eye = extent(frame, color -> color == EYE_WHITE);
+            int[] eye = eyes(frame);
             assert eye[1] >= 0 : "an eye in " + PixelguyFrames.NAMES[frame];
             boolean apart = false;
             for (int row = eye[2]; row <= eye[3] && !apart; row++) {
@@ -290,6 +295,41 @@ public final class PixelguyTest {
                 apart = column > sky && column < PixelguyFrames.CANVAS_WIDTH && SKIN.contains(PixelguySprite.colorAt(frame, column, row));
             }
             assert apart : "the hand at the eye's height with sky between in " + PixelguyFrames.NAMES[frame];
+        }
+    }
+
+    /**
+     * Seated he shows us his face, an eye on either side of his hip and one leg as much as the other, and swings his legs by
+     * turns. Looking aside he turns his head halfway, both eyes over to that side, then into profile, one eye to be seen, his body lit as before.
+     */
+    static void seatedItFacesUsAndLooksAside() {
+        int[] sit = PixelguyFrames.of(Move.SIT);
+        int hip = PixelguyFrames.HIP_COLUMN;
+        assert sit.length == 4 && sit[0] == sit[2] && sit[1] != sit[3] : "the legs hang, one swings, they hang, the other swings";
+        for (int frame : sit) {
+            int[] eyes = eyes(frame);
+            assert eyes[0] < hip && eyes[0] + eyes[1] == 2 * hip : "an eye on either side in " + PixelguyFrames.NAMES[frame];
+        }
+        int[] body = extent(sit[0]);
+        assert body[0] + body[1] == 2 * hip : "his hip in the middle, so nothing jumps as he turns to either side: " + Arrays.toString(body);
+        int shoulders = body[2] + 25; // below the head, whose hair falls to one side
+        for (int row = shoulders; row < PixelguyFrames.CANVAS_HEIGHT; row++) {
+            for (int column = 0; column <= hip; column++) {
+                assert (PixelguySprite.colorAt(sit[1], column, row) == 0) == (PixelguySprite.colorAt(sit[3], 2 * hip - column, row) == 0)
+                        : "one leg swings as the other does: " + column + ", " + row;
+            }
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            int[] aside = PixelguyFrames.of(side < 0 ? Move.LOOK_LEFT : Move.LOOK_RIGHT), halfway = eyes(aside[0]), profile = eyes(aside[1]);
+            assert aside.length == 2 && side * (halfway[0] + halfway[1] - 2 * hip) > 4 : "halfway, both eyes over to the side: " + Arrays.toString(halfway);
+            assert side * (profile[0] - hip) > 0 && side * (profile[1] - hip) > 0 && profile[1] - profile[0] < 5 : "in profile, one eye: " + Arrays.toString(profile);
+            int changed = 0;
+            for (int row = shoulders; row < PixelguyFrames.CANVAS_HEIGHT; row++) {
+                for (int column = 0; column < PixelguyFrames.CANVAS_WIDTH; column++) {
+                    if (PixelguySprite.colorAt(sit[0], column, row) != PixelguySprite.colorAt(aside[0], column, row)) changed++;
+                }
+            }
+            assert changed < 100 : "his light stays as he turns, whichever way: " + changed + " cells of his body change";
         }
     }
 

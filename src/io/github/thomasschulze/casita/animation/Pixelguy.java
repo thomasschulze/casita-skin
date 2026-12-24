@@ -11,7 +11,8 @@ public final class Pixelguy {
     public enum Move {
         WALK(true), RUN(true), JOG(true), STROLL(true), STAND(false), LOOK_UP(false), WAVE(true), SKID(false),
         CROUCH(false), LAND(false), CARTWHEEL(false), FLICK_FLACK(false), SOMERSAULT(false), SNEAK(true), LEAP(false),
-        HANG(false), PULL_UP(false), CLIMB(true), SIT(true);
+        HANG(false), PULL_UP(false), CLIMB(true), SIT(true),
+        LOOK_RIGHT(false), LOOK_LEFT(false);
 
         private final boolean loops;
 

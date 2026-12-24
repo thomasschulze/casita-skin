@@ -8,10 +8,11 @@ import static io.github.thomasschulze.casita.animation.PixelguyRoute.still;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.stunt;
 
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
+import io.github.thomasschulze.casita.animation.PixelguyRoute.Leg;
 
 /**
- * Pixelguy sneaks up from the right, leaps to the eave, climbs the roof and sits on its tip for a while, then climbs
- * down on the left and jogs off. The house suspects nothing until he grabs it: it starts, follows him up with wide
+ * Pixelguy sneaks up from the right, leaps to the eave, climbs the roof and sits on its tip for a while, facing us
+ * and looking to both sides, then climbs down on the left and jogs off. The house suspects nothing until he grabs it: it starts, follows him up with wide
  * eyes and raised brows, gives under him as he sits down, looks up at him, blinks and smiles, and bends after him.
  */
 final class PixelguyClimbAct implements Choreography {
@@ -28,8 +29,8 @@ final class PixelguyClimbAct implements Choreography {
     private static final float TIP_LIFT = RoofLine.heightAt(0), SEAT_LIFT = TIP_LIFT - SEAT,
             FOOT_LIFT = RoofLine.heightAt(SLOPE_FOOT) - CLIMB_DEPTH, TOP_LIFT = RoofLine.heightAt(SLOPE_TOP) - CLIMB_DEPTH;
 
-    /** How long he drops onto the tip. */
-    private static final long DROP_MS = 200;
+    /** How long his head is halfway on its way aside or back as he sits, and how long he then looks that way. */
+    private static final long TURN_MS = 120, LOOK_MS = 660;
 
     static final PixelguyRoute ROUTE = new PixelguyRoute(
         jog(PixelguyRoute.OFF, 1.3f),
@@ -42,11 +43,15 @@ final class PixelguyClimbAct implements Choreography {
         stunt(Move.PULL_UP, 620, HANG, SLOPE_FOOT, true, 0, 1).onHouse(FOOT_LIFT),
         gait(Move.CLIMB, 1360, SLOPE_FOOT, SLOPE_TOP, true, 200).onHouse(TOP_LIFT),
         stunt(Move.CROUCH, 180, SLOPE_TOP, 0, true, 0, 1).onHouse(TIP_LIFT),
-        // drops onto the tip and sits
-        stunt(Move.SIT, DROP_MS, 0, 0, true, 0, 0).onHouse(SEAT_LIFT).falling(),
-        gait(Move.SIT, 3000, 0, 0, true, 450).onHouse(SEAT_LIFT),
-        still(Move.CROUCH, 220, 0, true).onHouse(TIP_LIFT).braking(),
-        // turns to face the roof and goes down the left side backwards
+        // turns to us as he drops onto the tip, and sits looking to us, to the right, to us, to the left and to us
+        look(Move.LOOK_LEFT, 200, 0).falling(),
+        sit(),
+        look(Move.LOOK_RIGHT, TURN_MS, 0), look(Move.LOOK_RIGHT, LOOK_MS, 1), look(Move.LOOK_RIGHT, TURN_MS, 0),
+        sit(),
+        look(Move.LOOK_LEFT, TURN_MS, 0), look(Move.LOOK_LEFT, LOOK_MS, 1), look(Move.LOOK_LEFT, TURN_MS, 0),
+        sit(),
+        // gets up, turned to face the roof, and goes down the left side backwards
+        still(Move.CROUCH, 220, 0, false).onHouse(TIP_LIFT).braking(),
         still(Move.CROUCH, 180, 0, false).onHouse(TIP_LIFT),
         stunt(Move.CROUCH, 160, 0, -SLOPE_TOP, false, 0, 1).onHouse(TOP_LIFT),
         backwards(Move.CLIMB, 1220, -SLOPE_TOP, -SLOPE_FOOT, false, 179).onHouse(FOOT_LIFT),
@@ -60,7 +65,7 @@ final class PixelguyClimbAct implements Choreography {
 
     static final long GRAB_AT_MS = ROUTE.startOf(Move.HANG);
     /** When he comes down on the tip. */
-    static final long SITS_AT_MS = ROUTE.startOf(Move.SIT) + DROP_MS;
+    static final long SITS_AT_MS = ROUTE.startOf(Move.SIT);
     static final long GETS_UP_AT_MS = ROUTE.endOf(Move.SIT);
     static final long GONE_AT_MS = ROUTE.length();
     static final long DURATION_MS = GONE_AT_MS + 700;
@@ -98,5 +103,13 @@ final class PixelguyClimbAct implements Choreography {
         if (puzzled > 0.3f) pose.mouth(MouthShape.ROUND).mouthOpenness(0.3f + 0.4f * startled);
         pose.eyeOpenness(pose.eyeOpenness() * (1 - Easing.bumps(ms, BLINKS_AT_MS, BLINK_MS)));
         pose.squashOrStretch(0.04f * startled * on + Easing.keyed(GIVES_AT_MS, GIVES, ms - SITS_AT_MS));
+    }
+
+    /** Him seated on the tip facing us for 0.9 s, swinging one leg, then the other. */
+    private static Leg sit() { return gait(Move.SIT, 900, 0, 0, false, 450).onHouse(SEAT_LIFT); }
+
+    /** Him seated on the tip with his head turned aside, halfway with a {@code turn} of 0 and into profile with 1. */
+    private static Leg look(Move aside, long ms, float turn) {
+        return stunt(aside, ms, 0, 0, false, turn, turn).onHouse(SEAT_LIFT);
     }
 }
