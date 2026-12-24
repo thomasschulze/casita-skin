@@ -19,7 +19,8 @@ have to as well.
   gold taken 60 % toward the sheen's pale rose, so a blue does not turn grey. Below half the brightness of white a color
   takes less, by the square of it, so black trousers, shoes and grip stay black. At sunset the white sock goes from
   `#D6D6D6` to `#E6D7BA` toward the sun, the leather from `#393939` to `#413E3B`. A gleam's white goes up to 30 % toward
-  the gold. The accents take it too, as ADR 0026 has them, and the disguise in its tones (ADR 0028). From 15° up, by
+  the gold. The accents take it too, as ADR 0026 has them, the disguise in its tones (ADR 0028), and the sports car and
+  its smoke (ADR 0030). From 15° up, by
   night and without a soft light there is none, and nothing changes.
 - **Black, grey and white clothes take only the light's brightness.** The trousers, their stripe, the socks and the
   shoes' leather keep their hue and shade toward plain black, but for the slight gold (ADR 0029).
@@ -33,7 +34,7 @@ have to as well.
   turn, the leg's for steps of its knee and its reach, stretched along the leg.
 - **What keeps its own color.** The face; the hearts, glints, tear and drop of sweat, which float
   around the house as the props do, but for the slight gold; pixel Casita, which is the house and takes no gold
-  (ADR 0027); Pixelguy, his rope, his parachute and his sports car, whose frames the light only tints (ADR 0030); the contact under the bulb's cap, which takes none; the grey rims of the shoes and trousers, so they show on the night sky, and the
+  (ADR 0027); Pixelguy, at the wheel too, his rope and his parachute, whose frames the light only tints (ADR 0030); the contact under the bulb's cap, which takes none; the grey rims of the shoes and trousers, so they show on the night sky, and the
   shoes' black soles; the bulb's glass, white while cold and warm as it lights, which takes only the light's
   direction, and its filament and halo, a light of their own; and the house's shadow on the deck. The thought bubbles, the "z", the sound waves and the music notes
   are drawn in the house's tinted color, as the body is (ADR 0026).
@@ -44,9 +45,10 @@ have to as well.
   sunset warms them, while the clothes only darken. `SkateboardTest` and `LegsTest` hold that the board and the shoes
   darken by night.
 - `GildingTest` holds how slight the gold is, `PropLightTest` that it comes and goes without a jump and that nothing is
-  gilded by day, by night or without a soft light, `SkateboardTest`, `LegsTest`, `IdeaTest`, `DisguiseTest` and
-  `CasitaRendererTest` each prop and accent under it, the face without it, and `PixelCasitaTest` pixel Casita without it.
-- The gold costs no fill: while it shows, a part's one blend runs through six colors instead of two, a leg's through five.
+  gilded by day, by night or without a soft light, `SkateboardTest`, `LegsTest`, `IdeaTest`, `DisguiseTest`,
+  `SportsCarTest` and `CasitaRendererTest` each prop and accent under it, the face without it, and `PixelCasitaTest` pixel Casita without it.
+- The gold costs no fill: while it shows, a part's one blend runs through six colors instead of two, a leg's through five;
+  of the sports car and its smoke, flat by day, the large rectangles become blends of nine (ADR 0030).
 - A frame with a prop draws several fills for it. On the user's kiosk that runs smoothly.
 - The props have classes of their own: `ThoughtBubbles`, and Ponder's `SteamPlume` and `IdeaBulb`, beside
   `AccentRenderer`; `Shoe` draws the shoes for `LegsRenderer`, and `BoardView` holds the board's outlines for a roll.

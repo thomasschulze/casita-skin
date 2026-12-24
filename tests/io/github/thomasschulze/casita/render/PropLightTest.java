@@ -21,6 +21,7 @@ public final class PropLightTest {
         aLowSunGildsTheSideTowardIt();
         byDayByNightAndWithoutASoftLightNothingIsGilded();
         theGoldComesAndGoesWithoutAJump();
+        aLowSunLightsAPixelSpriteAcross();
         System.out.println("PropLightTest passed");
     }
 
@@ -101,6 +102,24 @@ public final class PropLightTest {
             for (float elevation = 16; elevation > -13; elevation -= 0.05f) {
                 int now = at(SOFT, elevation).gilded(material, 0);
                 assert last == 0 || apart(now, last) <= 4 : Integer.toHexString(material) + " at " + elevation + "°: " + Integer.toHexString(last) + " to " + Integer.toHexString(now);
+                last = now;
+            }
+        }
+    }
+
+    /** Its shading drawn in, it is only tinted by day and by night; a low sun turns it lighter and golden toward itself and dimmer away from it. */
+    static void aLowSunLightsAPixelSpriteAcross() {
+        for (int material : MATERIALS) {
+            for (PropLight light : new PropLight[] {at(SOFT, 15), at(SOFT, -12), at(FLAT, 0)}) {
+                for (float share : new float[] {0, 0.5f, 1}) assert light.across(material, share) == light.lit(material) : "only tinted";
+            }
+            PropLight sunset = PropLight.of(SOFT, LightTintTest.sunset(1));
+            float lit = Colors.luminance(sunset.lit(material));
+            assert Colors.luminance(sunset.across(material, 0)) >= lit && Colors.luminance(sunset.across(material, 1)) <= lit : "lighter toward the sun";
+            int last = at(SOFT, 16).across(material, 0);
+            for (float elevation = 16; elevation > -13; elevation -= 0.05f) {
+                int now = at(SOFT, elevation).across(material, 0);
+                assert apart(now, last) <= 5 : "without a jump at " + elevation + "°";
                 last = now;
             }
         }

@@ -57,7 +57,7 @@ final class PropLight {
      */
     PropLight inBody(Pose pose) { return onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP)); }
 
-    /** Whether a low sun lays its gold on the props and accents ({@link Gilding}). */
+    /** Whether a low sun lays its gold on the props, the accents and the sports car ({@link Gilding}). */
     boolean gilds() { return tints && light.sheen().strength() > 0; }
 
     /**
@@ -68,6 +68,16 @@ final class PropLight {
 
     /** The same for an accent in one color, too small or too thin to have a lit side. */
     int gildedWhole(int color) { return gilded(color, WHOLE_SHARE); }
+
+    /**
+     * The color {@code material} shows {@code share} of the way across a sprite whose shading is drawn in, 0 at the point
+     * nearest the light: only {@link #lit} by day and by night; under a low sun gilded, and as much lighter toward it and dimmer
+     * away from it as the house is, so far as the sheen has come.
+     */
+    int across(int material, float share) {
+        int lit = lit(material);
+        return gilds() ? gilded(Colors.scaled(lit, 1 + light.sheen().strength() * Shading.depth(light) * (1 - 2 * share)), share) : lit;
+    }
 
     /** The white a gleam is mixed toward, a little golden in a low sun. */
     int gleam() { return gilds() ? Colors.mix(0xFFFFFFFF, light.sheen().color(), GLEAM_GOLD * light.sheen().strength()) : 0xFFFFFFFF; }
