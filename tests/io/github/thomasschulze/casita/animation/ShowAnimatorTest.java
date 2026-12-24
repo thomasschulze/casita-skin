@@ -14,6 +14,7 @@ public final class ShowAnimatorTest {
     public static void main(String[] args) {
         theFrameCarriesTheCuesActSunAndClock();
         theFrameCarriesTheMoonInPausesAndActs();
+        theFrameCarriesTheTimeOfYearInPausesAndActs();
         settersRefuseNull();
         theFrameCarriesPixelguy();
         byDayTheFrameShowsTheDaysSky();
@@ -124,10 +125,24 @@ public final class ShowAnimatorTest {
         assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().moon() == MoonPhase.WANING_CRESCENT : "a frame built for a moment too";
     }
 
+    static void theFrameCarriesTheTimeOfYearInPausesAndActs() {
+        ShowAnimator animator = new ShowAnimator(new Random(5));
+        animator.setProgram(new ShowProgram(EnumSet.of(Act.WINK), 5000));
+        assert animator.frameAt(0).timeOfYear() == TimeOfYear.NONE : "no season until the date is told";
+        TimeOfYear autumn = TimeOfYear.at(300);
+        animator.setTimeOfYear(autumn);
+        long at = 16;
+        ShowFrame frame = animator.frameAt(at);
+        assert !frame.act().isPresent() && frame.timeOfYear() == autumn : "from the next frame on, in a pause";
+        while (!(frame = animator.frameAt(at)).act().isPresent()) at += 16;
+        assert frame.timeOfYear() == autumn : "in an act";
+        assert new ShowFrame.Builder().pose(Pose.NEUTRAL).build().timeOfYear() == TimeOfYear.NONE : "a frame built for a moment has none either";
+    }
+
     static void settersRefuseNull() {
         ShowAnimator animator = new ShowAnimator(new Random(1));
         for (Runnable bad : Arrays.<Runnable>asList(() -> animator.setProgram(null), () -> animator.setWeather(null),
-                () -> animator.setSun(null), () -> animator.setMoon(null), () -> animator.setDaylight(null))) {
+                () -> animator.setSun(null), () -> animator.setMoon(null), () -> animator.setTimeOfYear(null), () -> animator.setDaylight(null))) {
             try {
                 bad.run();
                 assert false : "refused";
