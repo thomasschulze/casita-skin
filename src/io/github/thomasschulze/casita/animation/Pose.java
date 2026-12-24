@@ -29,6 +29,7 @@ public final class Pose {
     private final float scaleY;
     private final float size;
     private final float turnWidth;
+    private final float turn;
     private final float sleepiness;
     private final float eyeOpenness;
     private final float eyeSize;
@@ -69,6 +70,7 @@ public final class Pose {
         scaleY = b.scaleY;
         size = b.size;
         turnWidth = b.turnWidth;
+        turn = b.turn;
         sleepiness = b.sleepiness;
         eyeOpenness = b.eyeOpenness;
         eyeSize = b.eyeSize;
@@ -130,11 +132,17 @@ public final class Pose {
     /** How large the house is drawn, wide and high alike, around the bottom center; 1 is its resting size. No squash or stretch. */
     public float size() { return size; }
     /**
-     * How wide the house looks as it turns about its upright axis: 1 facing you, near 0 edge-on, -1 showing its mirror
-     * side. No squash or stretch.
+     * How wide the house looks as it turns flat about its upright axis, as the moonwalk's spin does: 1 facing you, near 0
+     * edge-on, -1 showing its mirror side. No squash or stretch.
      */
     public float turnWidth() { return turnWidth; }
-    /** How wide the house is drawn, as a share of its resting width: squash, size and turn together. Negative when mirrored. */
+    /**
+     * How far the house has turned about its upright axis as a solid thing with walls and a back, in degrees: 0 facing
+     * you, 90 with its front to the right, 180 with its back to you. Its width follows from its depth, so it is no part
+     * of {@link #drawnScaleX()}.
+     */
+    public float turn() { return turn; }
+    /** How wide the house is drawn, as a share of its resting width: squash, size and turn width together. Negative when mirrored. */
     public float drawnScaleX() { return scaleX * size * turnWidth; }
     /** How high the house is drawn, as a share of its resting height: squash and size together. */
     public float drawnScaleY() { return scaleY * size; }
@@ -235,6 +243,7 @@ public final class Pose {
         private float scaleY = 1;
         private float size = 1;
         private float turnWidth = 1;
+        private float turn;
         private float sleepiness;
         private float eyeOpenness = 1;
         private float eyeSize = 1;
@@ -283,6 +292,7 @@ public final class Pose {
             scaleY = p.scaleY;
             size = p.size;
             turnWidth = p.turnWidth;
+            turn = p.turn;
             sleepiness = p.sleepiness;
             eyeOpenness = p.eyeOpenness;
             eyeSize = p.eyeSize;
@@ -326,6 +336,7 @@ public final class Pose {
             scaleY = other.scaleY;
             size = other.size;
             turnWidth = other.turnWidth;
+            turn = other.turn;
             sleepiness = other.sleepiness;
             eyeOpenness = other.eyeOpenness;
             eyeSize = other.eyeSize;
@@ -359,7 +370,7 @@ public final class Pose {
         }
 
         /** Puts the body at rest, as {@link Pose#withoutBodyMotion()} says; the face and the accents stay. */
-        Builder withoutBodyMotion() { return tilt(0).bend(0).counterBend(0).offset(0, 0).scale(1, 1).size(1).turnWidth(1).roofDip(0); }
+        Builder withoutBodyMotion() { return tilt(0).bend(0).counterBend(0).offset(0, 0).scale(1, 1).size(1).turnWidth(1).turn(0).roofDip(0); }
 
         public Builder tilt(float degrees) { tilt = degrees; return this; }
         /** Bends the body, as {@link Pose#bend()} says. */
@@ -370,8 +381,10 @@ public final class Pose {
         public Builder scale(float x, float y) { scaleX = x; scaleY = y; return this; }
         /** Draws the whole house {@code factor} times its resting size, as {@link Pose#size()} says. */
         public Builder size(float factor) { size = factor; return this; }
-        /** Turns the house about its upright axis, as {@link Pose#turnWidth()} says. */
+        /** Turns the house flat about its upright axis, as {@link Pose#turnWidth()} says. */
         public Builder turnWidth(float width) { turnWidth = width; return this; }
+        /** Turns the house about its upright axis as a solid thing, as {@link Pose#turn()} says. */
+        public Builder turn(float degrees) { turn = degrees; return this; }
         /**
          * Squashes or stretches the house like something soft, keeping its area: {@code amount} more height (positive,
          * tall and slim) or less (negative, flat and wide), and the width that keeps height times width as it was. It
@@ -446,6 +459,7 @@ public final class Pose {
         float scaleY() { return scaleY; }
         float size() { return size; }
         float turnWidth() { return turnWidth; }
+        float turn() { return turn; }
         float drawnScaleX() { return scaleX * size * turnWidth; }
         float drawnScaleY() { return scaleY * size; }
         float sleepiness() { return sleepiness; }

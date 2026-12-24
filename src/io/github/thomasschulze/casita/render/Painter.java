@@ -34,6 +34,10 @@ public interface Painter {
     default void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
         fillOutlineGradient(Outline.roundedPolygon(points, cornerCuts), fromX, fromY, fromArgb, toX, toY, toArgb);
     }
+    /** {@link #fillRoundedPolygon} with the blend of {@link #fillOutlineGradient(Outline, float, float, float, float, int[], float[])}. */
+    default void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+        fillOutlineGradient(Outline.roundedPolygon(points, cornerCuts), fromX, fromY, toX, toY, argbs, shares);
+    }
     void fillCircle(float cx, float cy, float radius, int argb);
     void fillOval(float left, float top, float right, float bottom, int argb);
     void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb);

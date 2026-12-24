@@ -14,6 +14,7 @@ public final class CasitaRenderer {
     private final IdeaBulb bulb = new IdeaBulb();
     private final DisguiseRenderer disguise = new DisguiseRenderer();
     private final Shading shading = new Shading();
+    private final SolidHouse solid = new SolidHouse(shading);
     private final PixelCasita pixelCasita = new PixelCasita();
 
     /** Draws the house where {@code fit} places it. If the style has a soft light, it is {@code light}. */
@@ -48,7 +49,8 @@ public final class CasitaRenderer {
         // Its shading is part of its look, so without a soft light it keeps it, lit from the top right as the props are.
         float pixels = PixelCasita.opacity(pose.pixelation());
         if (pixels < 1) {
-            if (style.hasSoftLight()) shading.fill(painter, frame, body, light);
+            if (frame.turned()) solid.draw(painter, frame, body, style.hasSoftLight(), light);
+            else if (style.hasSoftLight()) shading.fill(painter, frame, body, light);
             else painter.fillOutline(frame.shape().outline(), body);
             bulb.lightRoof(painter, pose.bulb(), frame);
             face.draw(painter, pose, style.featureColor(), frame);

@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.animation;
 /**
  * One turn about the house's upright axis, easing in and out, as the house spins: full width facing you, its mirror
  * side halfway round, and a sliver rather than nothing while it is edge-on. Every method takes how far the spin has
- * got, 0 at its start to 1 once round. Shared by the dance party's spin and the moonwalk's.
+ * got, 0 at its start to 1 once round. The moonwalk's spin; the dance party's shows a solid house ({@link Pose#turn()}).
  */
 final class SpinTurn {
     /** How narrow the house gets, as a share of its width, while it is edge-on. */
@@ -18,9 +18,6 @@ final class SpinTurn {
         // Edge-on the house would vanish; a sliver keeps it there.
         return Math.abs(width) < MIN_WIDTH ? (float) Math.copySign(MIN_WIDTH, width) : width;
     }
-
-    /** How far its front has swung sideways {@code progress} into the spin, -1 to 1: to the right first, at a quarter turn. */
-    static float sidewaysAt(float progress) { return (float) Math.sin(angle(progress)); }
 
     /**
      * Which way something pointing the way the house faces points {@code progress} into the spin, as its shoes do: 1

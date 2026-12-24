@@ -176,13 +176,17 @@ public final class PoseTest {
         return fields;
     }
 
-    /** Size changes both ways alike, the turn only the width, and neither is a squash. */
+    /** Size changes both ways alike, the turn width only the width, a solid turn neither, and none is a squash. */
     static void theHouseIsDrawnSquashedSizedAndTurned() {
         Pose.Builder builder = new Pose.Builder().scale(1.25f, 0.8f).size(0.5f).turnWidth(-0.4f);
         Pose pose = builder.build();
         assert Math.abs(pose.drawnScaleX() + 0.25f) < 1e-6f && Math.abs(pose.drawnScaleY() - 0.4f) < 1e-6f
                 : pose.drawnScaleX() + ", " + pose.drawnScaleY();
         assert builder.drawnScaleX() == pose.drawnScaleX() && builder.drawnScaleY() == pose.drawnScaleY() : "the builder agrees";
+        Pose solid = builder.turn(120).build();
+        assert solid.drawnScaleX() == pose.drawnScaleX() && solid.drawnScaleY() == pose.drawnScaleY() && solid.squash() == pose.squash()
+                : "a solid house turns without narrowing: " + solid.drawnScaleX();
+        assert solid.turn() == 120 && solid.withoutBodyMotion().turn() == 0 : "its turn is a motion of the body";
         Pose still = pose.withoutBodyMotion();
         assert still.drawnScaleX() == 1 && still.drawnScaleY() == 1 : "at rest at its own size, facing you";
     }

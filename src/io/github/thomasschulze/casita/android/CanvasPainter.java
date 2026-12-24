@@ -65,34 +65,29 @@ final class CanvasPainter implements Painter {
     @Override public void fillOutline(Outline outline, int argb) { canvas.drawPath(path(outline), fill(argb)); }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
-        fillGradient(path(outline), fromX, fromY, fromArgb, toX, toY, toArgb);
+        fillAlong(path(outline), fromX, fromY, toX, toY, fromArgb, blends.outline(fromArgb, toArgb));
     }
 
     @Override public void fillRoundedPolygon(float[] points, float[] cornerCuts, int argb) { canvas.drawPath(changing(points, cornerCuts), fill(argb)); }
 
     @Override public void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
-        fillGradient(changing(points, cornerCuts), fromX, fromY, fromArgb, toX, toY, toArgb);
-    }
-
-    /** Fills {@code path} with a blend from {@code fromArgb} at the first point to {@code toArgb} at the second. */
-    private void fillGradient(Path path, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
-        if (toX == fromX && toY == fromY) {
-            canvas.drawPath(path, fill(fromArgb));
-            return;
-        }
-        fillAlong(path, fromX, fromY, toX, toY, blends.outline(fromArgb, toArgb));
+        fillAlong(changing(points, cornerCuts), fromX, fromY, toX, toY, fromArgb, blends.outline(fromArgb, toArgb));
     }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
-        if (toX == fromX && toY == fromY) {
-            fillOutline(outline, argbs[0]);
-            return;
-        }
-        fillAlong(path(outline), fromX, fromY, toX, toY, blends.outline(argbs, shares));
+        fillAlong(path(outline), fromX, fromY, toX, toY, argbs[0], blends.outline(argbs, shares));
     }
 
-    /** Fills {@code path} with {@code blend}, the one last asked for, laid from y 0 at the first point to y 1 at the second. */
-    private void fillAlong(Path path, float fromX, float fromY, float toX, float toY, Shader blend) {
+    @Override public void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+        fillAlong(changing(points, cornerCuts), fromX, fromY, toX, toY, argbs[0], blends.outline(argbs, shares));
+    }
+
+    /** Fills {@code path} with {@code blend}, the one last asked for, laid from y 0 at the first point to y 1 at the second; in {@code plain} where the two are one. */
+    private void fillAlong(Path path, float fromX, float fromY, float toX, float toY, int plain, Shader blend) {
+        if (toX == fromX && toY == fromY) {
+            canvas.drawPath(path, fill(plain));
+            return;
+        }
         // Turns y 1 onto the blend's length and direction: the rotation's sine and cosine, scaled by that length.
         outlineEnds.setSinCos(-(toX - fromX), toY - fromY);
         outlineEnds.postTranslate(fromX, fromY);

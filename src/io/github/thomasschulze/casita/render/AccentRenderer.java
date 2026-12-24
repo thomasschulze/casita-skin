@@ -21,7 +21,7 @@ import java.util.Map;
  * the screensaver, which has room around the figure. The glints move with the roof's tip as the roof dips (see
  * {@link HouseShape}) and ride the bend as the points of the roof under them do. What sits on the body,
  * the sound waves at its walls, the tear and the drop of sweat, rides the bend with it (see {@link BodyFrame#enterAt});
- * the rest stays put.
+ * the rest stays put, but for the notes, which make room for a turned house.
  */
 final class AccentRenderer {
     private static final int WAVE_RINGS = 3;
@@ -36,6 +36,8 @@ final class AccentRenderer {
     /** The z's, one for each hundredth of their strokes' width against their half height, which narrows as they grow past their size. */
     private final Map<Integer, Outline> letters = new KeptMap<>(64);
     private static final int NOTES = 3;
+    /** How far aside the notes keep from a house turned sideways where they start, in house widths. */
+    private static final float NOTES_ASIDE = 0.12f;
     /** A note's head is this wide either side of its middle at its starting size, in house widths, and its other parts are measured in it. */
     private static final float NOTE_HEAD = 0.045f;
     /** An eighth note, its head's middle at the origin, drawn as one shape so a fading note shows no darker joins. */
@@ -137,7 +139,7 @@ final class AccentRenderer {
     void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
         if (pose.soundWaves().showing()) drawSoundWaves(painter, pose, color, frame);
         if (pose.snore().showing()) drawSnore(painter, pose.snore(), color);
-        if (pose.notes().showing()) drawNotes(painter, pose.notes(), color);
+        if (pose.notes().showing()) drawNotes(painter, pose.notes(), color, frame);
         if (pose.hearts().showing()) drawHearts(painter, pose.hearts());
         if (pose.tear().showing()) drawTear(painter, pose, frame);
         if (pose.sweat().showing()) drawSweat(painter, pose.sweat(), frame);
@@ -215,12 +217,14 @@ final class AccentRenderer {
 
     /**
      * Eighth notes in the house's color rise and sway on the left of the roof, growing and fading. They come in and go
-     * fast, solid most of their way.
+     * fast, solid most of their way. While the house shows a corner as it turns, which reaches farther out than its walls,
+     * those low beside it keep out of its way.
      */
-    private void drawNotes(Painter painter, Accent notes, int color) {
+    private void drawNotes(Painter painter, Accent notes, int color, BodyFrame frame) {
         for (int i = 0; i < NOTES; i++) {
             float progress = fraction(notes.cycle() + i / (float) NOTES);
             float x = -0.42f - 0.26f * progress + 0.04f * wave(progress * 1.5f + i * 0.3f, 1);
+            x -= NOTES_ASIDE * Math.abs(frame.turnSin()) * (1 - progress);
             float y = -0.194f - 0.3f * progress;
             float size = 1 + 0.4f * progress, seen = clamp01(2 * notes.visibility() * bump(progress));
             stamp(painter, NOTE, x, y, NOTE_HEAD * size / DRAWN, Colors.fade(color, seen));
@@ -237,9 +241,9 @@ final class AccentRenderer {
         float from = CasitaGeometry.EYE_Y + CasitaGeometry.LOOK_Y * pose.lookY() + CasitaGeometry.EYE_RADIUS * pose.eyeSize() * 0.7f + 0.03f;
         float y = from + (0.4f - from) * run * run;
         float half = 0.05f * (0.4f + 0.6f * well);
-        frame.enterAt(painter, x, y);
+        frame.enterOnFront(painter, x, y);
         stamp(painter, TEAR, x, y, half, Colors.fade(CasitaStyle.TEAR_COLOR, pose.tear().visibility() * fade));
-        frame.leaveAt(painter);
+        frame.leaveFront(painter);
     }
 
     /** Fills a shape drawn one unit either side of its middle, with its middle at {@code x}, {@code y} and {@code half} units across. */

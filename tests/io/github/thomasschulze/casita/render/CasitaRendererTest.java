@@ -247,20 +247,21 @@ public final class CasitaRendererTest {
 
     /**
      * In the house's color a note over the body would merge into it, so through every frame of the acts with music notes,
-     * bending, leaning and swaying, a note seen at least half keeps {@link #NOTES_CLEAR_OF_THE_HOUSE} from the house. The
-     * gap is measured in the body's own lengths: a spin narrows the notes with the house, which brings them nearer on the
-     * screen but never over it.
+     * bending, leaning, swaying and turning, a note seen at least half keeps {@link #NOTES_CLEAR_OF_THE_HOUSE} from the
+     * house. The gap is measured in the body's own lengths: the moonwalk's spin narrows the notes with the house, which
+     * brings them nearer on the screen but never over it.
      */
     static void theNotesKeepClearOfTheHouse() {
         int notes = 0;
         for (Act act : new Act[] {Act.DANCE, Act.DANCE_PARTY, Act.MOONWALK}) {
             for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
-                NotesAndBody extent = new NotesAndBody();
+                NotesAndBody extent = new NotesAndBody(frame.pose().turn() != 0);
                 new CasitaRenderer().draw(extent, frame.pose(), CasitaStyle.of(BODY), 0, 0, 1);
                 for (float[] note : extent.notes) {
                     notes++;
                     for (int i = 0; i < note.length; i += 2) {
-                        float gap = gap(extent.body, note[i], note[i + 1]);
+                        float gap = Float.MAX_VALUE;
+                        for (float[] part : extent.body) gap = Math.min(gap, gap(part, note[i], note[i + 1]));
                         assert gap >= NOTES_CLEAR_OF_THE_HOUSE : act + " at " + frame.seconds() + " s: a note " + gap + " from the house";
                     }
                 }
@@ -269,11 +270,14 @@ public final class CasitaRendererTest {
         assert notes > 1000 : "the dances show notes: " + notes;
     }
 
-    /** The body's outline and the music notes seen at least half, each in the body's own lengths. */
+    /** The body's outline, or each part of a turned house, and the music notes seen at least half, in the body's own lengths. */
     private static final class NotesAndBody extends Extent {
         final List<float[]> notes = new ArrayList<>();
-        float[] body;
+        final List<float[]> body = new ArrayList<>();
+        private final boolean turned;
         private java.awt.geom.AffineTransform screenToBody;
+
+        NotesAndBody(boolean turned) { this.turned = turned; }
 
         @Override public void fillOutline(Outline outline, int argb) {
             if (outline == AccentRenderer.NOTE && argb >>> 24 >= 0x80) {
@@ -282,8 +286,8 @@ public final class CasitaRendererTest {
                 noteToBody.concatenate(canvas.toScreen());
                 noteToBody.transform(points, 0, points, 0, points.length / 2);
                 notes.add(points);
-            } else if (argb == BODY && body == null) {
-                body = outline.points(6, Float.MAX_VALUE);
+            } else if (outline != AccentRenderer.NOTE && (turned || argb == BODY && body.isEmpty())) {
+                body.add(outline.points(6, Float.MAX_VALUE));
                 try {
                     screenToBody = canvas.toScreen().createInverse();
                 } catch (java.awt.geom.NoninvertibleTransformException e) {
@@ -901,6 +905,12 @@ public final class CasitaRendererTest {
         /** What {@code pose} draws on a house one wide around 0, 0. */
         static TurnedExtent of(Pose pose) {
             CasitaStyle style = CasitaStyle.of(BODY);
+            if (pose.turn() != 0) {
+                // A turned house shows no outline of its color, so all that is drawn counts, but for the notes beside it.
+                TurnedExtent solid = new TurnedExtent(0);
+                new CasitaRenderer().draw(solid, pose.toBuilder().notes(0, 0).build(), style, 0, 0, 1);
+                return solid;
+            }
             TurnedExtent extent = new TurnedExtent(style.bodyColorAt(pose.sleepiness()));
             // Pixel Casita has no outline to measure; PixelCasitaTest keeps it inside its smooth house.
             new CasitaRenderer().draw(extent, pose.toBuilder().pixelation(0).build(), style, 0, 0, 1);

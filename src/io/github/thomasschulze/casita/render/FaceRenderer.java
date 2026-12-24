@@ -12,7 +12,7 @@ import static io.github.thomasschulze.casita.render.CasitaGeometry.STROKE;
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Pose;
 
-/** Draws the eyes and the mouth in house units, each riding the body where it sits on it (see {@link BodyFrame#enterAt}). */
+/** Draws the eyes and the mouth in house units, each riding the front where it sits on it (see {@link BodyFrame#enterOnFront}). */
 final class FaceRenderer {
     /** Below this openness the eyes are drawn as Casita's closed lines. */
     private static final float CLOSED_BELOW = 0.25f;
@@ -46,13 +46,14 @@ final class FaceRenderer {
     /** The round "O": how far its ring's middle sits below the smile's, and its radius closed and wide open. */
     private static final float ROUND_DROP = 0.075f, ROUND_MIN_RADIUS = 0.04f, ROUND_MAX_RADIUS = 0.085f;
 
-    /** Draws the face of {@code pose} in {@code color} on the body {@code frame}, already entered. */
+    /** Draws the face of {@code pose} in {@code color} on the body {@code frame}, already entered, unless its front is turned away. */
     void draw(Painter painter, Pose pose, int color, BodyFrame frame) {
+        if (!frame.showsFront()) return;
         if (!DisguiseRenderer.hidesTheEyes(pose.disguise())) drawEyes(painter, pose, color, frame);
         if (DisguiseRenderer.hidesTheMouth(pose.disguise())) return;
-        frame.enterAt(painter, 0, MOUTH_Y);
+        frame.enterOnFront(painter, 0, MOUTH_Y);
         drawMouth(painter, pose, color);
-        frame.leaveAt(painter);
+        frame.leaveFront(painter);
     }
 
     private void drawEyes(Painter painter, Pose pose, int color, BodyFrame frame) {
@@ -63,7 +64,7 @@ final class FaceRenderer {
             float x = side * EYE_X + shift;
             // A wink shuts the right eye only.
             float openness = side > 0 ? pose.eyeOpenness() * (1 - Easing.clamp01(pose.wink())) : pose.eyeOpenness();
-            frame.enterAt(painter, x, y);
+            frame.enterOnFront(painter, x, y);
             if (openness < CLOSED_BELOW) {
                 painter.fillRoundRect(x - CLOSED_HALF_WIDTH, y - CLOSED_HALF_HEIGHT, x + CLOSED_HALF_WIDTH, y + CLOSED_HALF_HEIGHT,
                         CLOSED_HALF_HEIGHT, color);
@@ -78,7 +79,7 @@ final class FaceRenderer {
             }
             if (pose.lashes() > LASHES_FROM) drawLashes(painter, side, x, y, radius, openness, pose.lashes(), color);
             if (pose.brows() > BROWS_FROM) drawBrow(painter, side, x, y - radius, radius, pose.brows(), pose.browLift(), color);
-            frame.leaveAt(painter);
+            frame.leaveFront(painter);
         }
     }
 

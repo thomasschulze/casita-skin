@@ -58,20 +58,42 @@ final class Shading {
      * {@link LightTint#lit}) and lit by {@code light}. Squeezed flat, it has no direction to be lit from and is filled
      * plain.
      */
-    void fill(Painter painter, BodyFrame frame, int body, HouseLight light) {
-        HouseShape shape = frame.shape();
+    void fill(Painter painter, BodyFrame frame, int body, HouseLight light) { fill(painter, frame, null, null, body, light); }
+
+    /**
+     * Fills the part of the body {@code frame} within {@code points} with the piece of the blend the whole body has there,
+     * in {@code color}: a part in the body's own color shows what {@link #fill} shows there. So the light stays where it
+     * is while a solid house turns in it. {@code cuts} are its corner cuts.
+     */
+    void fillPart(Painter painter, BodyFrame frame, float[] points, float[] cuts, int color, HouseLight light) {
+        fill(painter, frame, points, cuts, color, light);
+    }
+
+    /** Fills the polygon {@code points}, or the whole outline, which a painter keeps, where that is null. */
+    private void fill(Painter painter, BodyFrame frame, float[] points, float[] cuts, int color, HouseLight light) {
+        Outline whole = frame.shape().outline();
         int degrees = degreesInBody(frame, light);
         if (degrees < 0) {
-            painter.fillOutline(shape.outline(), body);
+            if (points == null) painter.fillOutline(whole, color);
+            else painter.fillRoundedPolygon(points, cuts, color);
             return;
         }
-        float[] ends = ends(shape, degrees, bentEnds);
+        float[] ends = ends(frame.shape(), degrees, bentEnds);
+        if (light.sheen().strength() <= 0) {
+            int near = nearColor(color, light), far = farColor(color, light);
+            if (points == null) painter.fillOutlineGradient(whole, ends[0], ends[1], near, ends[2], ends[3], far);
+            else painter.fillRoundedPolygonGradient(points, cuts, ends[0], ends[1], near, ends[2], ends[3], far);
+            return;
+        }
+        mixSheen(color, light);
+        if (points == null) painter.fillOutlineGradient(whole, ends[0], ends[1], ends[2], ends[3], sheenColors, SHEEN_SHARES);
+        else painter.fillRoundedPolygonGradient(points, cuts, ends[0], ends[1], ends[2], ends[3], sheenColors, SHEEN_SHARES);
+    }
+
+    /** Mixes {@link #sheenColors}: the blend across {@code body} in {@code light} with its sheen over it. */
+    private void mixSheen(int body, HouseLight light) {
         int near = nearColor(body, light), far = farColor(body, light);
         float full = light.sheen().strength(), opacity = SHEEN_OPACITY * sheenShare(body);
-        if (full <= 0) {
-            painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], near, ends[2], ends[3], far);
-            return;
-        }
         // The sheen withdraws toward the light as it fades, so a faint one is a small one and never a grey veil.
         float reach = SHEEN_REACH * Easing.mix(0.45f, 1, full);
         for (int i = 0; i <= SHEEN_PIECES + 1; i++) {
@@ -79,7 +101,6 @@ final class Shading {
             int color = Colors.mix(SHEEN_EDGE, light.sheen().color(), strength * strength);
             sheenColors[i] = Colors.mix(Colors.mix(near, far, share), color, opacity * strength);
         }
-        painter.fillOutlineGradient(shape.outline(), ends[0], ends[1], ends[2], ends[3], sheenColors, SHEEN_SHARES);
     }
 
     /**

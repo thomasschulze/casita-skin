@@ -56,7 +56,7 @@ The tests are red, as they do not compile, until step 4.
 - Shape on top of the incoming pose, adding to what the phase already set: `pose.tilt(pose.tilt() + 5 * on)`,
   `pose.look(Easing.mix(pose.lookX(), 0, on), …)`.
 - Squash and stretch with `pose.squashOrStretch(amount)`: it keeps the area and the phase's breathing, which
-  `scale(x, y)` would wipe out. A smaller or turned house multiplies `size` or `turnWidth` instead (ADR 0016).
+  `scale(x, y)` would wipe out. A smaller house multiplies `size` and a turned one adds to `turn` instead (ADR 0016, ADR 0033).
 - Building blocks and models: `Hop` for hops, `SkateRide` for skateboard acts, `DanceBeat` for dances, `WinkAct` as the
   smallest complete example, `PonderAct` and `WowAct` for accent-heavy acts, `OllieAct` for many beats with a prop.
 
