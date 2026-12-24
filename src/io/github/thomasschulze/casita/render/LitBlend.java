@@ -18,7 +18,7 @@ final class LitBlend {
     /** How much of a full sheen lies over a color that takes all of it, at the point nearest the light. */
     private static final float SHEEN_OPACITY = 0.8f;
     /** The pale rose the sheen's color turns to where it is faint, at its reach and while it comes and goes. */
-    private static final int SHEEN_EDGE = 0xFFFFB4BA;
+    static final int SHEEN_EDGE = 0xFFFFB4BA;
 
     private LitBlend() {}
 

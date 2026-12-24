@@ -35,6 +35,7 @@ such a control: laid over the color on the lit side, while the rest of the house
 - **The tint under it.** Under the sheen a color with little red takes that much less of the light's hue: the default
   blue at sunset takes none, so it stays its own blue (`#15A3D2`, not `#1A989A`) and only the scene's brightness dims it.
   The sheen carries the light's warmth instead.
+- **On the house alone.** What stands on it and floats around it takes a far slighter gold (ADR 0024), and the face none.
 - **In the screensaver.** The sheen faces the sun where it stands, so a setting sun puts it on the lower right, along
   the floor on a portrait screen. While it glows the key light keeps to the sun: the light turns from the sun to the
   moon by the dayness moved toward the sun as far as the sheen is strong, so it turns only as the sheen fades through

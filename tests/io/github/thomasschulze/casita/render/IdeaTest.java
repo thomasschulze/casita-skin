@@ -44,6 +44,7 @@ public final class IdeaTest {
         theCapWaitsForTheBubbleToGiveWay();
         theBubblesAreFlatDiscsInTheHousesColor();
         theSteamIsPaintedAsTheClouds();
+        aLowSunGildsTheSteamAndTheCapButNotTheGlass();
         System.out.println("IdeaTest passed");
     }
 
@@ -378,5 +379,18 @@ public final class IdeaTest {
         }
         PlacedFills.Fill moonlit = steam(cycle, PropLight.of(STYLE.withSoftLight(true), LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE))).only(PlacedFills.Kind.SHADED);
         assert Colors.luminance(moonlit.from) > 0.8f && moonlit.from != byDay : "nearly white by moonlight too, in its tint: " + moonlit;
+    }
+
+    /** The steam and the bulb's cap take a low sun's slight gold; the glass is a light itself. */
+    static void aLowSunGildsTheSteamAndTheCapButNotTheGlass() {
+        PropLight sunset = PropLight.of(STYLE.withSoftLight(true), LightTintTest.sunset(1));
+        PlacedFills.Fill billow = steam(1.2f / Idea.STEAM_PRESSES, sunset).only(PlacedFills.Kind.SHADED);
+        assert SkyGradientTest.red(billow.from) - SkyGradientTest.blue(billow.from) > 15 : "cream steam: " + billow;
+        Pose lit = poseAt(AHA + 500);
+        PlacedFills bulb = new PlacedFills();
+        new IdeaBulb().draw(bulb, lit.bulb(), frame(lit), sunset);
+        int cap = sunset.gilded(sunset.lit(CasitaStyle.BULB_CAP), 0);
+        assert bulb.fills.stream().anyMatch(f -> f.isIn(cap)) && cap != sunset.lit(CasitaStyle.BULB_CAP) : "a gilded cap: " + bulb.fills;
+        assert bulb.fills.stream().anyMatch(f -> f.isIn(CasitaStyle.BULB_WHITE)) && bulb.fills.stream().anyMatch(f -> f.isIn(CasitaStyle.BULB_COLOR)) : "the glass in its own light: " + bulb.fills;
     }
 }
