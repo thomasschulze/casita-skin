@@ -23,6 +23,52 @@ final class PixelGrid implements Painter {
     /** A shape in the canvas's own lengths: whether it covers a point. */
     private interface Cover { boolean covers(float x, float y); }
 
+    /**
+     * The polygon through some points, with its box. Its height is cut into {@link #BANDS}, each knowing the edges that
+     * reach into it, so a point is held against a few edges rather than all; the others cannot cross its row.
+     */
+    private static final class Polygon implements Cover {
+        private static final int BANDS = 32;
+        final float left, top, right, bottom;
+        private final float[] points;
+        /** For each band, the edges that reach into it, each by the point it ends at. */
+        private final int[][] edges = new int[BANDS][];
+
+        Polygon(float[] points) {
+            this.points = points;
+            float l = Float.MAX_VALUE, t = Float.MAX_VALUE, r = -Float.MAX_VALUE, b = -Float.MAX_VALUE;
+            for (int i = 0; i < points.length; i += 2) {
+                l = Math.min(l, points[i]);
+                r = Math.max(r, points[i]);
+                t = Math.min(t, points[i + 1]);
+                b = Math.max(b, points[i + 1]);
+            }
+            left = l;
+            top = t;
+            right = r;
+            bottom = b;
+            int[] reaching = new int[points.length / 2];
+            for (int band = 0; band < BANDS; band++) {
+                int count = 0;
+                for (int i = 0; i < reaching.length; i++) {
+                    int from = band(points[2 * before(i) + 1]), to = band(points[2 * i + 1]);
+                    if (Math.min(from, to) <= band && band <= Math.max(from, to)) reaching[count++] = i;
+                }
+                edges[band] = Arrays.copyOf(reaching, count);
+            }
+        }
+
+        private int before(int i) { return (i == 0 ? points.length / 2 : i) - 1; }
+
+        private int band(float y) { return Math.max(0, Math.min(BANDS - 1, (int) ((y - top) / (bottom - top) * BANDS))); }
+
+        @Override public boolean covers(float x, float y) {
+            boolean in = false;
+            for (int i : edges[band(y)]) if (crosses(points, before(i), i, x, y)) in = !in;
+            return in;
+        }
+    }
+
     private int columns, rows;
     private float left, top, cell;
     private int[] colors = new int[0];
@@ -30,8 +76,8 @@ final class PixelGrid implements Painter {
     private float a, b, c, d, e, f;
     private float[] saved = new float[6 * 4];
     private int depth;
-    /** The points along each outline, kept as a sprite samples the same outlines on every frame. */
-    private final Map<Outline, float[]> flattened = new WeakHashMap<>();
+    /** Each outline as a polygon, kept as a sprite samples the same outlines on every frame. */
+    private final Map<Outline, Polygon> flattened = new WeakHashMap<>();
     /** How far the round shape being drawn moves to land on the nearest corner of a cell, in the canvas's lengths. */
     private float snapX, snapY;
 
@@ -98,20 +144,12 @@ final class PixelGrid implements Painter {
     }
 
     @Override public void fillOutline(Outline outline, int argb) {
-        float[] points = flattened.get(outline);
-        if (points == null) {
-            points = outline.points(8, Float.MAX_VALUE);
-            flattened.put(outline, points);
+        Polygon polygon = flattened.get(outline);
+        if (polygon == null) {
+            polygon = new Polygon(outline.points(8, Float.MAX_VALUE));
+            flattened.put(outline, polygon);
         }
-        float l = Float.MAX_VALUE, t = Float.MAX_VALUE, r = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
-        for (int i = 0; i < points.length; i += 2) {
-            l = Math.min(l, points[i]);
-            r = Math.max(r, points[i]);
-            t = Math.min(t, points[i + 1]);
-            bottom = Math.max(bottom, points[i + 1]);
-        }
-        float[] corners = points;
-        paint(l, t, r, bottom, argb, (x, y) -> inside(corners, x, y));
+        paint(polygon.left, polygon.top, polygon.right, polygon.bottom, argb, polygon);
     }
 
     @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) {
@@ -236,10 +274,15 @@ final class PixelGrid implements Painter {
     static boolean inside(float[] points, float x, float y) {
         boolean in = false;
         for (int i = 0, n = points.length / 2, j = n - 1; i < n; j = i++) {
-            float xi = points[2 * i], yi = points[2 * i + 1], xj = points[2 * j], yj = points[2 * j + 1];
-            if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
+            if (crosses(points, j, i, x, y)) in = !in;
         }
         return in;
+    }
+
+    /** Whether the edge from point {@code j} to point {@code i} crosses the row of {@code x}, {@code y} to the right of it. */
+    private static boolean crosses(float[] points, int j, int i, float x, float y) {
+        float xi = points[2 * i], yi = points[2 * i + 1], xj = points[2 * j], yj = points[2 * j + 1];
+        return (yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi;
     }
 
     /** The color half way along a blend through {@code argbs} at {@code shares}. */

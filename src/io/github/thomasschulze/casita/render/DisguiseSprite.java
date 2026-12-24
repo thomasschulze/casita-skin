@@ -132,6 +132,7 @@ final class DisguiseSprite {
     /** Whether the cell lies on its part's edge: next to the face or to a part in a layer behind it. */
     private boolean isEdge(int row, int column) {
         int layer = LAYER[part[row * COLUMNS + column]];
+        if (layer == 0) return false;
         for (int[] side : PixelGrid.SIDES) if (layerAt(row + side[0], column + side[1]) < layer) return true;
         return false;
     }
