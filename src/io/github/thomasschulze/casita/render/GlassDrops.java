@@ -8,7 +8,7 @@ import java.util.Arrays;
 
 /**
  * Rain on the glass of the screen, before all else: small drops that land, cling and dry, and a few larger ones that run down it
- * by stops and starts ({@link GlassRunner}), joining the beads on their way and leaving a wet trail with smaller ones. A
+ * by stops and starts ({@link GlassRunner}), joining the drops on their way and leaving a wet trail and smaller drops. A
  * drop shows the scene upside down, dark at its top and light at its foot. The house's face stays free of them. Main
  * thread only.
  */
@@ -21,16 +21,17 @@ final class GlassDrops {
     private static final float SMALL = 0.0062f, GLEAMS = 0.007f, GLEAMS_FULLY = 0.0085f;
     /** How long a trail takes to dry, in seconds. */
     private static final float TRAIL_S = 2.4f;
-    /** How far from the middle of the face no drop clings, sideways and up or down, and none runs, in house widths; and how far the face lies below the house's middle. */
-    private static final float FACE_WIDE = 0.35f, FACE_HIGH = 0.27f, FACE_LANE = 0.45f, FACE_DOWN = 0.12f;
+    /** How far from the middle of the face no drop clings, sideways and up or down, and none runs, in house widths. */
+    private static final float FACE_WIDE = 0.35f, FACE_HIGH = 0.27f, FACE_LANE = 0.45f;
     /** All corners cut as far as they go, so the shapes are round. */
     private static final float[] ROUND = all(CORNERS), ROUND_TRAIL = all(2 * TRAIL_POINTS);
     /** The runners' shape, water that gathers low, and those of the clinging drops, no two of a kind alike. */
     private static final float[] RUNNER = shape(1, 0, 0.74f, 1.08f, 0.16f);
-    private static final float[][] BEADS = {shape(1, 0.05f, 1.04f, 0.94f, 0.06f), shape(2, 0.1f, 0.92f, 1.02f, 0.1f), shape(3, 0.12f, 1.1f, 0.86f, 0.04f)};
+    private static final float[][] CLINGING = {shape(1, 0.05f, 1.04f, 0.94f, 0.06f), shape(2, 0.1f, 0.92f, 1.02f, 0.1f), shape(3, 0.12f, 1.1f, 0.86f, 0.04f)};
     private static final float[] SHARES = {0, 0.3f, 0.58f, 0.86f, 1}, TRAIL_SHARES = {0, 0.6f, 1};
 
     private final GlassRunner runner = new GlassRunner();
+    private final Rounds rounds = new Rounds();
     private final float[] points = new float[2 * CORNERS], trail = new float[4 * TRAIL_POINTS];
     private final ShapeBatch gleams = new ShapeBatch();
     private final int[] body = new int[SHARES.length], faded = new int[SHARES.length], trailColors = new int[TRAIL_SHARES.length];
@@ -47,7 +48,7 @@ final class GlassDrops {
         height = screen.height;
         house = fit.houseWidth();
         faceX = fit.centerX();
-        faceY = fit.centerY() + FACE_DOWN * house;
+        faceY = fit.centerY() + FaceClearance.MIDDLE_Y * house;
         body[0] = look.dark(0.36f);
         body[1] = look.dark(0.15f);
         body[2] = look.between(0.8f, 0.14f);
@@ -62,32 +63,32 @@ final class GlassDrops {
 
     private void cling(double seconds, int i, float shown) {
         float period = 15 + 16 * Easing.noise(i, Salt.GLASS_CLING, 0);
-        double at = seconds / period + Easing.noise(i, Salt.GLASS_CLING, 1);
-        int round = (int) Math.floor(at), n = i * 7919 + round;
-        float age = (float) (at - round) * period, left = period - age;
+        rounds.at(seconds, period, Easing.noise(i, Salt.GLASS_CLING, 1));
+        int n = rounds.seed(i);
+        float age = rounds.age(), left = period - age;
         // Spread evenly, so some always lie before the house.
-        float spread = i * 0.618f + 0.4f * Easing.noise(n, Salt.GLASS_CLING, 2), size = Easing.noise(n, Salt.GLASS_CLING, 4);
-        float x = width * (spread - (float) Math.floor(spread)), y = height * Easing.noise(n, Salt.GLASS_CLING, 3), r = side * (0.0032f + 0.0085f * size * size * size);
+        float size = Easing.noise(n, Salt.GLASS_CLING, 4);
+        float x = width * Easing.fraction(i * 0.618f + 0.4f * Easing.noise(n, Salt.GLASS_CLING, 2)), y = height * Easing.noise(n, Salt.GLASS_CLING, 3), r = side * (0.0032f + 0.0085f * size * size * size);
         if (Math.abs(x - faceX) < FACE_WIDE * house && Math.abs(y - faceY) < FACE_HIGH * house) return;
         // It lands at once and dries from its edge in.
         float grown = Easing.mix(0.6f, 1, Easing.smooth(age / 0.16f)) * Easing.mix(0.55f, 1, Easing.smooth(left / 5));
-        drop(x, y, r * grown, 1, BEADS[Math.floorMod(n, BEADS.length)], shown * Easing.smooth(age / 0.1f) * Easing.smooth(left / 2.5f), false);
+        drop(x, y, r * grown, 1, CLINGING[Math.floorMod(n, CLINGING.length)], shown * Easing.smooth(age / 0.1f) * Easing.smooth(left / 2.5f), false);
     }
 
     private void run(double seconds, int i, float shown) {
         float period = GlassRunner.roundSeconds(height / side);
-        double at = seconds / period + 0.618 * i + 0.1 * Easing.noise(i, Salt.GLASS_RUN, 1);
-        int round = (int) Math.floor(at), n = i * 7919 + round;
-        float age = (float) (at - round) * period;
+        rounds.at(seconds, period, 0.618 * i + 0.1 * Easing.noise(i, Salt.GLASS_RUN, 1));
+        int n = rounds.seed(i);
+        float age = rounds.age();
         // Its place, never the same as another's in the same round, lies beside the face, which stays free.
-        float free = FACE_LANE * house, lane = (Math.floorMod(4 * i + 3 * round, LANES) + 0.15f + 0.7f * Easing.noise(n, Salt.GLASS_RUN, 2)) / LANES;
+        float free = FACE_LANE * house, lane = (Math.floorMod(4 * i + 3 * rounds.number(), LANES) + 0.15f + 0.7f * Easing.noise(n, Salt.GLASS_RUN, 2)) / LANES;
         float x0 = 0.03f * width + lane * (0.94f * width - 2 * free), y0 = height * (0.03f + 0.32f * Easing.noise(n, Salt.GLASS_RUN, 4));
         if (x0 > faceX - free) x0 += 2 * free;
         float r = side * (0.0088f + 0.0042f * Easing.noise(n, Salt.GLASS_RUN, 5));
         runner.on(n, height / side);
         runner.at(age);
         float x = x0 + runner.x() * side, y = y0 + runner.y() * side, joined = runner.joined();
-        beadsOnItsWay(n, age, x0, y0, y, r, shown);
+        dropsOnItsWay(n, age, x0, y0, y, r, shown);
         if (y - 3 * r > height + 0.2f * side) return;
         trail(age, x0, y0, x, y, r, shown);
         runner.at(age - 0.06f);
@@ -95,17 +96,17 @@ final class GlassDrops {
         drop(x, y, r * (1 + 0.03f * joined) * Easing.mix(0.55f, 1, Easing.smooth(age / 0.18f)), stretch, RUNNER, shown * Easing.smooth(age / 0.12f), true);
     }
 
-    /** The beads the runner, now at {@code y}, will join where it stops, and the smaller ones it leaves between two stops, which dry. */
-    private void beadsOnItsWay(int n, float age, float x0, float y0, float y, float r, float shown) {
+    /** The drops the runner, now at {@code y}, will join where it stops, and the smaller ones it leaves between two stops, which dry. */
+    private void dropsOnItsWay(int n, float age, float x0, float y0, float y, float r, float shown) {
         for (int k = 0; k < GlassRunner.STOPS - 1; k++) {
-            float x = x0 + runner.aside(k) * side, stop = y0 + runner.leaves(k) * side, bead = r * (0.3f + 0.3f * Easing.noise(n * 31 + k, Salt.GLASS_STOP, 3));
+            float x = x0 + runner.aside(k) * side, stop = y0 + runner.leaves(k) * side, small = r * (0.3f + 0.3f * Easing.noise(n * 31 + k, Salt.GLASS_STOP, 3));
             float between = stop - 0.6f * runner.far(k) * side;
             if (stop > height + r) break;
-            if (y + 0.95f * r < stop - bead) {
-                if (k % 2 == 0) drop(x, stop + 0.3f * r, bead, 1, BEADS[k % BEADS.length], shown * Easing.smooth(age / 0.4f), false);
+            if (y + 0.95f * r < stop - small) {
+                if (k % 2 == 0) drop(x, stop + 0.3f * r, small, 1, CLINGING[k % CLINGING.length], shown * Easing.smooth(age / 0.4f), false);
             } else if (y - 1.6f * r > between) {
                 float past = (y - between) / side;
-                drop(x, between, 0.6f * bead * Easing.mix(1, 0.4f, Easing.clamp01(past * 1.6f)), 1, BEADS[(k + 1) % BEADS.length], shown * (1 - Easing.smooth(past * 1.9f)), false);
+                drop(x, between, 0.6f * small * Easing.mix(1, 0.4f, Easing.clamp01(past * 1.6f)), 1, CLINGING[(k + 1) % CLINGING.length], shown * (1 - Easing.smooth(past * 1.9f)), false);
             }
         }
     }

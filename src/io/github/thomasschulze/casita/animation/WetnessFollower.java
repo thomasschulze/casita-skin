@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * Carries the {@link Wetness} from frame to frame: it comes within {@link #COMES} seconds of rain, dries within {@link
  * #DRIES} after it, and one rain gives way to another as slowly as it comes. While the house hops, shakes or turns, what
@@ -14,26 +17,27 @@ final class WetnessFollower {
     /** How fast the house moves, in house widths a second, when the water starts to notice and when it runs off fastest. */
     private static final float MOVES_FROM = 0.25f, MOVES_FULLY = 1.6f;
 
+    /** The weathers that rain, as {@link Wetness#mix} takes them. */
+    private static final List<Weather> RAINS = Arrays.asList(Weather.SLEET, Weather.RAIN, Weather.POURING, Weather.STORM);
+
     private Wetness wet = Wetness.DRY;
     private float amount;
-    /** The share of each rain in the water there is, together 1: sleet, rain, pouring and storm. */
+    /** The share of each of {@link #RAINS} in the water there is, together 1. */
     private final float[] shares = {0, 1, 0, 0};
-    /** The shares {@link #mixToward} goes to, kept so that no frame allocates them. */
-    private final float[] now = new float[4];
     private Pose last;
 
     /** The wetness {@code step} seconds after the last frame, {@code seconds} into the show, the house in {@code pose}; as the show starts, all that {@code weather} makes of it. */
     Wetness follow(Weather weather, float seconds, float step, Pose pose) {
-        Wetness toward = Wetness.of(weather);
+        boolean rains = RAINS.contains(weather);
         if (last == null || seconds == 0 && step == 0) {
             wet = Wetness.settled(weather, seconds);
             amount = wet.amount();
-            if (wet.showing()) mixToward(toward, 1);
+            if (rains) mixToward(weather, 1);
         } else {
             step = Math.max(0, step);
             // On a dry scene a rain starts as itself.
-            if (toward.showing()) mixToward(toward, amount > 0 ? step / COMES : 1);
-            amount = toward.showing() ? Math.min(1, amount + step / COMES) : Math.max(0, amount - step / DRIES);
+            if (rains) mixToward(weather, amount > 0 ? step / COMES : 1);
+            amount = rains ? Math.min(1, amount + step / COMES) : Math.max(0, amount - step / DRIES);
             Wetness next = new Wetness(amount * shares[0], amount * shares[1], amount * shares[2], amount * shares[3], 0, 0);
             wet = next.at(wet.glassSeconds() + step * next.glassPace(), wet.houseSeconds() + step * next.housePace() * shaken(pose, step));
         }
@@ -41,17 +45,11 @@ final class WetnessFollower {
         return wet;
     }
 
-    /** Takes the shares {@code by}, 0 to 1, toward the one that rains now; they stay 1 together. */
-    private void mixToward(Wetness toward, float by) {
-        now[0] = toward.mix(1, 0, 0, 0);
-        now[1] = toward.mix(0, 1, 0, 0);
-        now[2] = toward.mix(0, 0, 1, 0);
-        now[3] = toward.mix(0, 0, 0, 1);
-        float missing = 0;
-        for (int i = 0; i < shares.length; i++) missing += Math.max(0, now[i] - shares[i]);
-        if (missing <= 0) return;
-        float way = Math.min(1, by / missing);
-        for (int i = 0; i < shares.length; i++) shares[i] += (now[i] - shares[i]) * way;
+    /** Takes the shares {@code by}, 0 to 1, toward all of it being {@code rain}'s; they stay 1 together. */
+    private void mixToward(Weather rain, float by) {
+        int its = RAINS.indexOf(rain);
+        float missing = 1 - shares[its], way = missing > by ? by / missing : 1;
+        for (int i = 0; i < shares.length; i++) shares[i] += ((i == its ? 1 : 0) - shares[i]) * way;
     }
 
     /** How many times as fast the water runs, the house having moved to {@code pose} within {@code step} seconds. */

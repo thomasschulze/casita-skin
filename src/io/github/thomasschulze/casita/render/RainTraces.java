@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Parachute;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.Wetness;
@@ -45,5 +46,5 @@ final class RainTraces implements WeatherTraces {
     }
 
     /** How strongly the {@code i}th of {@code count} things shows, counted from 0: the last one only as far as the count reaches into it. */
-    static float shown(float count, int i) { return Math.max(0, Math.min(1, count - i)); }
+    static float shown(float count, int i) { return Easing.clamp01(count - i); }
 }

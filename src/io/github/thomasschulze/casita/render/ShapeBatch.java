@@ -26,9 +26,6 @@ final class ShapeBatch {
     /** Empties it for the next frame. */
     void start() { count = 0; }
 
-    /** How many shapes it holds. */
-    int count() { return count; }
-
     /** Adds a round with its middle at {@code x}, {@code y}, {@code alongRadius} long to either side along the unit vector {@code alongX}, {@code alongY} and {@code acrossRadius} across it. */
     void round(float x, float y, float alongRadius, float acrossRadius, float alongX, float alongY) {
         if (!(alongRadius > 0) || !(acrossRadius > 0) || count == MOST) return;

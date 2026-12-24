@@ -29,6 +29,9 @@ final class DrawnHouse extends CasitaRendererTest.Recorder {
         filled.add(new Area(canvas.toScreen().createTransformedShape(path)));
     }
 
+    /** Places {@code surface} on the house in {@code pose}. */
+    static void place(HouseSurface surface, Pose pose) { surface.place(pose, FIT, new BodyFrame(pose, FIT.centerX(), FIT.centerY(), FIT.houseWidth())); }
+
     interface Drawn { void check(Pose pose, HouseSurface surface, DrawnHouse house, String at); }
 
     /** Hands over the bare house in poses of every act, turned ones and all, with its surface. */
@@ -52,7 +55,7 @@ final class DrawnHouse extends CasitaRendererTest.Recorder {
         else house.fillOutline(frame.shape().outline(), -1);
         house.restore();
         HouseSurface surface = new HouseSurface(solid);
-        surface.place(pose, FIT);
+        DrawnHouse.place(surface, pose);
         if (surface.cell() == 0) drawn.check(pose, surface, house, at);
     }
 }

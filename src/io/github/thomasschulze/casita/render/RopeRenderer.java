@@ -14,8 +14,11 @@ final class RopeRenderer {
     /** How far the rope reaches to either side of its middle column, its knot too, in cells. */
     private static final int HALF_WIDTH = 2, KNOT_HALF_WIDTH = 3;
     /** How many rows the knot at its end is high, and how many lie between two twists. */
-    private static final int KNOT = 6, TWIST = 8;
+    static final int KNOT = 6, TWIST = 8;
     private static final int EDGE = 0xFF5B3D24, FIBRE = 0xFFC4955A, GLEAM = 0xFFE6C48C, GROOVE = 0xFF8E6236;
+
+    /** How far across the rope a low sun's gold lies on its strip of light; the rest of it takes none. */
+    private static final float GLEAM_SHARE = 0.05f;
 
     /** Draws {@code rope} beside the house that {@code fit} places, in {@code light}. */
     void draw(Painter painter, Rope rope, FigureFit fit, PropLight light) {
@@ -25,7 +28,7 @@ final class RopeRenderer {
         int end = PixelguyGrid.cells(rope.end()), top = (int) Math.ceil(floor / cell);
         if (end >= top) return;
         int middle = PixelguyGrid.column(fit, 0);
-        int edge = light.lit(EDGE), fibre = light.lit(FIBRE), gleam = light.lit(GLEAM), groove = light.lit(GROOVE);
+        int edge = light.lit(EDGE), fibre = light.lit(FIBRE), gleam = light.gilded(light.lit(GLEAM), GLEAM_SHARE), groove = light.lit(GROOVE);
         // From the top down, each stretch that hangs straight in one piece, reaching a little under the next.
         for (int above = top, below; above > end; above = below) {
             int column = middle + swing(rope, above - 1);

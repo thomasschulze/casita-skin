@@ -18,7 +18,7 @@ final class RainOnHouse {
     /** How fast a drop comes down, in house widths a second. */
     static final float FALLS = 2.4f;
     /** How fast what bursts up falls again and how fast a drop falls from the house, in house widths a second squared. */
-    private static final float GRAVITY = 2.6f, DROP_GRAVITY = 3.2f;
+    static final float GRAVITY = 2.6f, DROP_GRAVITY = 3.2f;
     /** How long a bead takes down the slope and how often a drop falls from an eave, in seconds on the house's clock. */
     private static final float BEAD_S = 3.1f, DRIP_S = 2.3f, NOSE_DRIP_S = 4.2f;
     /** Where the drops hang under the eaves. */
@@ -27,6 +27,7 @@ final class RainOnHouse {
     private final WaterShapes water = new WaterShapes();
     private final WallRuns runs = new WallRuns(water);
     private final PixelCasitaRain cells = new PixelCasitaRain(water);
+    private final Rounds rounds = new Rounds();
     private HouseSurface house;
     private float lean;
 
@@ -55,20 +56,13 @@ final class RainOnHouse {
         water.paint(painter, pixels, look);
     }
 
-    /** The time since the start of the {@code round}th of what comes every {@code period} seconds, {@code offset} rounds ahead. */
-    private int round;
-    private float age(double seconds, float period, double offset) {
-        double at = seconds / period + offset;
-        round = (int) Math.floor(at);
-        return (float) (at - round) * period;
-    }
-
     private void splash(double seconds, int i, float shown) {
-        float age = age(seconds, 0.62f + 0.4f * Easing.noise(i, Salt.WET_SPLASH, 0), Easing.noise(i, Salt.WET_SPLASH, 1)) - FALL_S;
+        rounds.at(seconds, 0.62f + 0.4f * Easing.noise(i, Salt.WET_SPLASH, 0), Easing.noise(i, Salt.WET_SPLASH, 1));
+        float age = rounds.age() - FALL_S;
         if (age > SPLASH_S) return;
         // Spread over the roof evenly, whatever the noise.
-        int n = i * 7919 + round;
-        float spread = i * 0.618f + 0.5f * Easing.noise(n, Salt.WET_SPLASH, 2), x = 0.97f * (spread - (float) Math.floor(spread) - 0.5f);
+        int n = rounds.seed(i);
+        float x = 0.97f * (Easing.fraction(i * 0.618f + 0.5f * Easing.noise(n, Salt.WET_SPLASH, 2)) - 0.5f);
         if (house.cell() > 0) cells.addSplash(x, age);
         // Upside down it turns its floor to the rain.
         else if (house.roofAt(x) && house.alongX() > 0) burst(n, age, house.edgeX(), house.edgeY(), house.alongX(), house.alongY(), shown);
@@ -97,9 +91,10 @@ final class RainOnHouse {
 
     /** A bead runs down the slope faster and faster, clinging to the edge a little into the house, with a thin tail behind it. */
     private void bead(double clock, int i, float shown) {
-        float p = age(clock, BEAD_S, 0.618 * i) / BEAD_S, way = p * (0.35f + 0.65f * p * p);
+        rounds.at(clock, BEAD_S, 0.618 * i);
+        float p = rounds.share(), way = p * (0.35f + 0.65f * p * p);
         float reach = house.reachAt(EAVE_Y) / 0.5f;
-        float x = (i % 2 == 0 ? -1 : 1) * Easing.mix(0.05f + 0.28f * Easing.noise(i * 7919 + round, Salt.WET_BEAD, 0), 0.478f, way) * reach;
+        float x = (i % 2 == 0 ? -1 : 1) * Easing.mix(0.05f + 0.28f * Easing.noise(rounds.seed(i), Salt.WET_BEAD, 0), 0.478f, way) * reach;
         if (!house.roofAt(x)) return;
         float grow = shown * Easing.smooth(p / 0.25f) * Easing.smooth((1 - p) / 0.06f), unit = house.unit();
         float ax = house.alongX(), ay = house.alongY(), along = (0.0085f + 0.0045f * way) * grow, high = 0.0048f * grow, tail = 1.5f * along * Math.signum(x);
@@ -111,8 +106,9 @@ final class RainOnHouse {
 
     /** A drop gathers under the eave on {@code side}, lets go and bursts on the ground. */
     private void drip(double clock, int side, float shown) {
-        float t = age(clock, DRIP_S, 0.37 * (side + 1) + 0.1);
-        int n = 7919 * side + round;
+        rounds.at(clock, DRIP_S, 0.37 * (side + 1) + 0.1);
+        float t = rounds.age();
+        int n = rounds.seed(side);
         float hang = 1.35f + 0.3f * Easing.noise(n, Salt.WET_DRIP, 0), r = (0.0078f + 0.0018f * Easing.noise(n, Salt.WET_DRIP, 1)) * shown;
         float reach = house.reachAt(DRIP_Y), eaveX = house.bodyX(0.992f * side * reach, DRIP_Y) + side * 0.6f * r, eaveY = house.bodyY(0.992f * side * reach, DRIP_Y);
         if (t < hang) {
@@ -144,7 +140,8 @@ final class RainOnHouse {
 
     /** Now and then a drop falls from the tip of the disguise's nose, a cell of its pixel art. */
     private void dripFromNose(double clock, float shown) {
-        float t = age(clock, NOSE_DRIP_S, 0.3) - 2.6f, half = DisguiseSprite.CELL / 2 * shown, fall = Math.max(0, t - 0.8f), y = 0.352f + 0.5f * DROP_GRAVITY * fall * fall;
+        rounds.at(clock, NOSE_DRIP_S, 0.3);
+        float t = rounds.age() - 2.6f, half = DisguiseSprite.CELL / 2 * shown, fall = Math.max(0, t - 0.8f), y = 0.352f + 0.5f * DROP_GRAVITY * fall * fall;
         if (t < 0 || y > CasitaGeometry.FLOOR_Y - half) return;
         float x = house.px(house.frontX(0, y)), middle = house.py(house.frontY(0, y)), size = half * Math.min(1, 0.5f + t) * house.unit();
         water.light.box(x - size, middle - size, x + size, middle + size);
@@ -152,9 +149,10 @@ final class RainOnHouse {
 
     /** Beside the house the deck catches a drop now and then. */
     private void splashOnDeck(double seconds, int i) {
-        float age = age(seconds, 1.3f + 0.5f * Easing.noise(i, Salt.WET_DRIP, 2), 0.4 * i) - FALL_S;
+        rounds.at(seconds, 1.3f + 0.5f * Easing.noise(i, Salt.WET_DRIP, 2), 0.4 * i);
+        float age = rounds.age() - FALL_S;
         if (age > SPLASH_S) return;
-        int n = i * 7919 + round + 50021;
+        int n = rounds.seed(i) + 50_021;
         float spread = 2 * Easing.noise(n, Salt.WET_DRIP, 3), side = spread < 1 ? -1 : 1, x = house.pose().skateboard().offsetX() + side * (0.525f + 0.05f * (spread % 1));
         burst(n, age, x, house.ground(x) - 0.023f, 1, 0, 0.8f);
     }

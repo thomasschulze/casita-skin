@@ -19,7 +19,7 @@ final class RainOnSprites {
     /** How long a burst lasts, how long each of its steps shows and how long before it the drop is seen to come down, in seconds. */
     private static final float SPLASH_S = 0.28f, STEP_S = 0.07f, FALL_S = 0.06f;
     /** How fast a drop falls from a sprite, in cells a second squared. */
-    private static final float GRAVITY = 3.2f * Pixelguy.CELLS_PER_HOUSE;
+    private static final float GRAVITY = RainOnHouse.DROP_GRAVITY * Pixelguy.CELLS_PER_HOUSE;
     /** How far down Pixelguy the drops land, as a share of his height: his head and his shoulders take them, his feet none. */
     private static final float SHOULDERS = 0.55f;
     /** How far a drop falls at the most from what holds on to the house, in cells, so that none runs over its face, and how far from the rope. */
@@ -32,9 +32,9 @@ final class RainOnSprites {
     private static final float SLIPS_S = 1.7f, WAITS_S = 0.4f, ROPE_PERIOD_S = 2.6f;
 
     private final ShapeBatch drops = new ShapeBatch();
+    private final Rounds rounds = new Rounds();
     private SpriteSurface sprite;
     private float lean;
-    private int round;
 
     /** Draws the rain on {@code sprite}, from which it drips if it {@code drips}, {@code seconds} into the show, landing on it as long as any {@code rainfall} falls. */
     void draw(Painter painter, SpriteSurface sprite, boolean drips, float seconds, Wetness wet, Rainfall rainfall, WaterLook look) {
@@ -71,10 +71,11 @@ final class RainOnSprites {
         float cell = PixelguyGrid.cell(fit), floor = PixelguyGrid.floor(fit);
         int end = PixelguyGrid.cells(rope.end()), top = (int) Math.ceil(floor / cell), middle = PixelguyGrid.column(fit, 0);
         for (int i = 0; i < Math.round(wet.mix(1, 1, 2, 2)); i++) {
-            float t = age(seconds, ROPE_PERIOD_S, 0.5 * i);
+            rounds.at(seconds, ROPE_PERIOD_S, 0.5 * i);
+            float t = rounds.age();
             int row, high = DROP + 1;
             if (t < SLIPS_S) {
-                row = Math.round(Easing.mix(top, end + 5, t / SLIPS_S)) + high;
+                row = Math.round(Easing.mix(top, end + RopeRenderer.KNOT - 1, t / SLIPS_S)) + high;
             } else {
                 float fall = Math.max(0, t - SLIPS_S - WAITS_S), down = 0.5f * GRAVITY * fall * fall;
                 row = end - Math.round(down);
@@ -89,13 +90,6 @@ final class RainOnSprites {
 
     private void paint(Painter painter, WaterLook look) { drops.paint(painter, false, look.light(0.88f)); }
 
-    /** The time since the start of the {@link #round}th of what comes every {@code period} seconds, {@code offset} rounds ahead. */
-    private float age(double seconds, float period, double offset) {
-        double at = seconds / period + offset;
-        round = (int) Math.floor(at);
-        return (float) (at - round) * period;
-    }
-
     private void add(int column, int row, int size) { sprite.addCells(drops, column, row, size); }
 
     /** A column between the sprite's first and last, {@code share} of the way across, 0 to 1. */
@@ -103,10 +97,10 @@ final class RainOnSprites {
 
     /** The {@code i}th drop bursts on the topmost cell of a column, with the noise of {@code lane}. */
     private void splash(double seconds, int i, int lane) {
-        float age = age(seconds, 0.62f + 0.4f * Easing.noise(lane, Salt.WET_SPRITE, 0), Easing.noise(lane, Salt.WET_SPRITE, 1)) - FALL_S;
+        rounds.at(seconds, 0.62f + 0.4f * Easing.noise(lane, Salt.WET_SPRITE, 0), Easing.noise(lane, Salt.WET_SPRITE, 1));
+        float age = rounds.age() - FALL_S;
         if (age > SPLASH_S) return;
-        float spread = i * 0.618f + 0.5f * Easing.noise(lane * 7919 + round, Salt.WET_SPRITE, 2);
-        int column = columnAt(spread - (float) Math.floor(spread)), row = sprite.topAt(column);
+        int column = columnAt(Easing.fraction(i * 0.618f + 0.5f * Easing.noise(rounds.seed(lane), Salt.WET_SPRITE, 2))), row = sprite.topAt(column);
         float lowest = sprite.kind() == SpriteSurface.Kind.PIXELGUY ? SHOULDERS : 1;
         if (row < 0 || row > sprite.highest() + lowest * (sprite.lowest() - sprite.highest())) return;
         if (age < 0) {
@@ -146,11 +140,12 @@ final class RainOnSprites {
 
     /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose. */
     private void runAlong(double seconds, int i, int lane) {
-        float t = age(seconds, RUN_PERIOD_S, 0.618 * i + 0.2 * Easing.noise(lane, Salt.WET_SPRITE, 5)), p = t / RUNS_S;
+        rounds.at(seconds, RUN_PERIOD_S, 0.618 * i + 0.2 * Easing.noise(lane, Salt.WET_SPRITE, 5));
+        float t = rounds.age(), p = t / RUNS_S;
         int roof = sprite.first(), nose = sprite.last() - 3;
         while (sprite.topAt(roof) != sprite.highest()) roof++;
         if (p < 1) {
-            float from = roof + 0.35f * (sprite.last() - roof) * Easing.noise(lane * 7919 + round, Salt.WET_SPRITE, 6);
+            float from = roof + 0.35f * (sprite.last() - roof) * Easing.noise(rounds.seed(lane), Salt.WET_SPRITE, 6);
             int column = Math.round(Easing.mix(from, nose, p * (0.4f + 0.6f * p)));
             for (int k = 0; k < 3; k++) if (column - k > roof && sprite.topAt(column - k) >= 0) add(column - k, sprite.topAt(column - k), k == 0 ? DROP : 1);
             return;
@@ -162,8 +157,9 @@ final class RainOnSprites {
     /** A drop gathers under a cell that hangs free, such as a hand's, a hem's or the canopy's rim, and falls to the floor. */
     private void drip(double seconds, int i, int lane) {
         boolean canopy = sprite.kind() == SpriteSurface.Kind.PARACHUTE;
-        float t = age(seconds, canopy ? 1.5f : 2.1f, 0.618 * i + Easing.noise(lane, Salt.WET_SPRITE, 3)) - 0.25f;
-        int column = freeColumn(lane * 7919 + round, canopy);
+        rounds.at(seconds, canopy ? 1.5f : 2.1f, 0.618 * i + Easing.noise(lane, Salt.WET_SPRITE, 3));
+        float t = rounds.age() - 0.25f;
+        int column = freeColumn(rounds.seed(lane), canopy);
         if (t < 0 || column < 0) return;
         int from = sprite.underAt(column), ground = sprite.ground();
         if (t < 0.35f) {

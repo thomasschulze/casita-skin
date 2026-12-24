@@ -5,7 +5,7 @@ import java.util.Arrays;
 
 /**
  * Where weather meets a pixel sprite as it was just painted: in each column of its cells the topmost one, and where those
- * under it end. Its renderer gives it the cells it painted, so it needs to know nothing of frames, faces or mirroring; it
+ * under it end. Its renderer gives it the cells it painted, so it needs to know nothing of frames, hair or mirroring; it
  * looks at them only when asked. Main thread only.
  */
 final class SpriteSurface {

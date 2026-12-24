@@ -1,0 +1,41 @@
+# Findings
+
+What a review, a check or the work itself turned up and nobody has fixed yet. An entry goes when it is fixed or becomes an
+issue.
+
+## What Pixelguy's light costs on a tablet is not measured (2026-12-25)
+
+- **Where:** `PixelRuns.fillRun`, drawn by `CanvasPainter.fillRoundedPolygonGradient`.
+- **What:** With the soft light on, at any hour, up to 125 of his some 850 rectangles a frame are blends. Each blend is a
+  path filled with a shader, not a plain rectangle, and allocates four small arrays.
+- **Effect:** His acts might run less smoothly on a slow tablet. The tests hold how many rectangles and blends there are, not
+  how long they take.
+- **Why it was left:** It takes a device to measure. If it shows, reuse the arrays and fill an upright blend as a
+  rectangle with the shader.
+
+## What `Painter.fillShapes` costs on a tablet is not measured (2026-12-25)
+
+- **Where:** `CanvasPainter.fillShapes`, called by `ShapeBatch`.
+- **What:** It puts dozens of drops into one path that changes on every frame. Android 7 may rasterize such a path into a
+  texture as large as its box: the house's, five times a frame while it rains, and once the whole screen's, for the gleams
+  of the drops on the glass. The preview's software renderer takes 0.20 ms for 60 drops as one path and 0.11 ms as 60
+  circles.
+- **Effect:** Rainy weather might run less smoothly on a slow tablet.
+- **Why it was left:** It takes a device to measure. If it shows, split a batch by regions, paint fewer films of
+  `WaterShapes`, or draw each gleam as an oval where the budget of ADR 0012 leaves the calls.
+
+## No test draws with `CanvasPainter` (2026-12-25)
+
+- **Where:** `android/CanvasPainter`.
+- **What:** `fillShapes`, like its other fills, is checked by the compiler and through `Outline.traceShapes`, which it shares
+  with the preview's painter, but never on Android.
+- **Effect:** A mistake in the few lines of its own shows only on a device.
+- **Why it was left:** The tests run without Android.
+
+## Rain on the roof lies over what hangs before it (2026-12-25)
+
+- **Where:** `ShowScene`, `RainOnHouse`.
+- **What:** The water is painted once the whole house is, so a drop that bursts on the roof's tip lies before Ponder's light
+  bulb.
+- **Effect:** Hardly seen: a drop of a few pixels for up to 0.3 seconds.
+- **Why it was left:** The bulb is drawn within the house, and a seam there would be for this alone.

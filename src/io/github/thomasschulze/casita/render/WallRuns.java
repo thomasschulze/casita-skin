@@ -25,6 +25,9 @@ final class WallRuns {
     private static final float NARROW = 0.65f, NARROWEST = 0.35f;
 
     private final WaterShapes water;
+    private final Rounds rounds = new Rounds();
+    /** The corners of the track being added. */
+    private final float[] track = new float[2 * ShapeBatch.CORNERS];
     private HouseSurface house;
     /** The run looked at: its side, where it starts and passes the face, its wiggle, where it starts at the top and its bead now is, how much of it shows and how long its track is. */
     private float side, start, beside, wiggle, top, y, shown, length;
@@ -54,16 +57,16 @@ final class WallRuns {
     private boolean place(HouseSurface house, double clock, int i) {
         this.house = house;
         float period = 7.5f + 2 * Easing.noise(i, Salt.WET_RUN, 0);
-        double at = clock / period + 0.618 * i + 0.3 * Easing.noise(i, Salt.WET_RUN, 1);
-        int round = (int) Math.floor(at), n = i * 7919 + round;
-        float p = (float) (at - round);
-        side = (i + round) % 2 == 0 ? -1 : 1;
+        rounds.at(clock, period, 0.618 * i + 0.3 * Easing.noise(i, Salt.WET_RUN, 1));
+        int n = rounds.seed(i);
+        float p = rounds.share();
+        side = (i + rounds.number()) % 2 == 0 ? -1 : 1;
         boolean disguised = house.pose().disguise().showing();
         start = disguised ? BESIDE_DISGUISE : Easing.mix(STARTS_FROM, MOST, Easing.noise(n, Salt.WET_RUN, 2));
         beside = disguised ? BESIDE_DISGUISE : Easing.mix(BESIDE_FACE, MOST, 0.6f * Easing.noise(n, Salt.WET_RUN, 4));
         wiggle = 6.28f * Easing.noise(n, Salt.WET_RUN, 3);
         findTop();
-        float creeps = Easing.clamp01(p * 1.06f + 0.036f * (float) Math.sin(2 * Math.PI * 4 * p * 1.06f));
+        float creeps = Easing.clamp01(p * 1.06f + 0.036f * Easing.wave(1.06f * p, 0.25f));
         y = Easing.mix(top, ENDS_AT, creeps);
         shown = Easing.smooth(p / 0.06f) * Easing.smooth((ENDS_AT - y) / 0.05f) * Easing.smooth((house.frontWidth(y) - NARROWEST) / (NARROW - NARROWEST));
         length = Math.min(0.12f + 0.08f * Easing.noise(n, Salt.WET_RUN, 5), y - top);
@@ -99,20 +102,17 @@ final class WallRuns {
     /** Adds the wet track over the bead, {@code up} high and {@code half} as wide to either side at its foot, narrower up. */
     private void addTrack(ShapeBatch film, float up, float half) {
         if (up < 0.01f) return;
-        float[] at = track;
         for (int k = 0; k < ALONG; k++) {
             float share = k / (ALONG - 1f), height = y - up * (1 - share), x = laneAt(height), wide = half * (0.35f + 0.65f * share);
             // Down its right side, then up its left.
-            corner(at, k, x + wide, height);
-            corner(at, 2 * ALONG - 1 - k, x - wide, height);
+            corner(k, x + wide, height);
+            corner(2 * ALONG - 1 - k, x - wide, height);
         }
-        film.shape(at);
+        film.shape(track);
     }
 
-    private final float[] track = new float[2 * ShapeBatch.CORNERS];
-
-    private void corner(float[] shape, int k, float x, float y) {
-        shape[2 * k] = house.px(house.frontX(x, y));
-        shape[2 * k + 1] = house.py(house.frontY(x, y));
+    private void corner(int k, float x, float y) {
+        track[2 * k] = house.px(house.frontX(x, y));
+        track[2 * k + 1] = house.py(house.frontY(x, y));
     }
 }
