@@ -67,6 +67,23 @@ public final class Outline {
      */
     public static void traceRoundedPolygon(float[] points, float[] cornerCuts, PathSink sink) { tracePolygon(points, cornerCuts, null, sink); }
 
+    /** Traces the shapes of {@link Painter#fillShapes} into {@code sink}, each closed, and keeps nothing. */
+    public static void traceShapes(float[] points, int corners, int count, boolean soft, PathSink sink) {
+        for (int shape = 0; shape < count; shape++) {
+            int first = 2 * corners * shape;
+            if (soft) sink.moveTo((points[first + 2 * corners - 2] + points[first]) / 2, (points[first + 2 * corners - 1] + points[first + 1]) / 2);
+            else sink.moveTo(points[first], points[first + 1]);
+            for (int k = soft ? 0 : 1; k < corners; k++) {
+                int at = first + 2 * k, next = first + 2 * ((k + 1) % corners);
+                float x = points[at], y = points[at + 1];
+                // Rounded, the curve runs from the middle of one edge to the middle of the next.
+                if (soft) sink.quadTo(x, y, (x + points[next]) / 2, (y + points[next + 1]) / 2);
+                else sink.lineTo(x, y);
+            }
+            sink.close();
+        }
+    }
+
     /** The steps of a rounded polygon, its edges bowed by {@code bows} unless that is null, into {@code sink}, short of closing it. */
     private static void tracePolygon(float[] points, float[] cornerCuts, float[] bows, PathSink sink) {
         int count = points.length / 2;

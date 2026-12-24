@@ -8,6 +8,7 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RectangularShape;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Records where on the screen each thing is drawn, whatever moves and turns of the canvas lead there, with what it costs. */
@@ -137,6 +138,15 @@ final class Marks implements Painter {
             bottom = Math.max(bottom, points[i + 1]);
         }
         mark(kind, left, top, right, bottom, argb);
+    }
+    /** Each of the shapes is a mark. */
+    public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) {
+        cost.fillShapes(points, corners, count, soft, argb);
+        float[] cuts = new float[corners];
+        Arrays.fill(cuts, soft ? Float.MAX_VALUE : 0);
+        for (int shape = 0; shape < count; shape++) {
+            outline("shape", Outline.roundedPolygon(Arrays.copyOfRange(points, 2 * corners * shape, 2 * corners * (shape + 1)), cuts), argb);
+        }
     }
     public void fillCircle(float cx, float cy, float r, int argb) {
         cost.fillCircle(cx, cy, r, argb);

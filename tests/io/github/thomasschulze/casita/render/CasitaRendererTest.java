@@ -46,6 +46,7 @@ public final class CasitaRendererTest {
             }
             calls.add(call.toString());
         }
+        public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) { calls.add("shapes " + count + " " + hex(argb)); }
         public void fillCircle(float cx, float cy, float radius, int argb) { calls.add("circle " + hex(argb)); }
         public void fillOval(float left, float top, float right, float bottom, int argb) { calls.add("oval " + hex(argb)); }
         public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) { calls.add("roundRect " + hex(argb)); }
@@ -485,6 +486,7 @@ public final class CasitaRendererTest {
         public void fillOutline(Outline outline, int argb) { if (argb == house) house(outline); else if (argb >>> 24 > 0) trace(outline); }
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, int fromArgb, float toX, float toY, int toArgb) { trace(outline); }
         public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) { trace(outline); }
+        public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) { for (int i = 0; i < 2 * corners * count; i += 2) point(points[i], points[i + 1]); }
         public void fillCircle(float cx, float cy, float r, int argb) { round(cx - r, cy - r, cx + r, cy + r); }
         public void fillOval(float l, float t, float r, float b, int argb) { round(l, t, r, b); }
         public void fillRoundRect(float l, float t, float r, float b, float radius, int argb) { box(l, t, r, b); }

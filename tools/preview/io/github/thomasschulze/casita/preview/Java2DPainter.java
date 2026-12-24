@@ -87,6 +87,12 @@ final class Java2DPainter implements Painter {
         graphics.setTransform(before);
     }
 
+    @Override public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) {
+        Path2D.Float path = new Path2D.Float();
+        Outline.traceShapes(points, corners, count, soft, into(path));
+        fill(path, argb);
+    }
+
     @Override public void fillCircle(float cx, float cy, float radius, int argb) {
         fill(new Ellipse2D.Float(cx - radius, cy - radius, 2 * radius, 2 * radius), argb);
     }
@@ -143,13 +149,17 @@ final class Java2DPainter implements Painter {
 
     private static Path2D.Float path(Outline outline) {
         Path2D.Float path = new Path2D.Float();
-        outline.trace(new PathSink() {
+        outline.trace(into(path));
+        return path;
+    }
+
+    private static PathSink into(Path2D.Float path) {
+        return new PathSink() {
             @Override public void moveTo(float x, float y) { path.moveTo(x, y); }
             @Override public void lineTo(float x, float y) { path.lineTo(x, y); }
             @Override public void quadTo(float controlX, float controlY, float x, float y) { path.quadTo(controlX, controlY, x, y); }
             @Override public void close() { path.closePath(); }
-        });
-        return path;
+        };
     }
 
     private void fill(Shape shape, int argb) {

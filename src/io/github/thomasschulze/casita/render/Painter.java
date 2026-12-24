@@ -38,6 +38,13 @@ public interface Painter {
     default void fillRoundedPolygonGradient(float[] points, float[] cornerCuts, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
         fillOutlineGradient(Outline.roundedPolygon(points, cornerCuts), fromX, fromY, toX, toY, argbs, shares);
     }
+    /**
+     * Fills the first {@code count} shapes in {@code points}, each of {@code corners} corners as x, y pairs, as one path in
+     * one color: for many small things that change on every frame, such as drops of rain, at the cost of one call. All
+     * must run the same way round, so where two overlap both stay filled. {@code soft} ones are rounded as far as their
+     * edges allow. The painter does not keep the array.
+     */
+    void fillShapes(float[] points, int corners, int count, boolean soft, int argb);
     void fillCircle(float cx, float cy, float radius, int argb);
     void fillOval(float left, float top, float right, float bottom, int argb);
     void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb);

@@ -21,6 +21,7 @@ public final class Java2DPainterTest {
         aGlowLiesOverWhatIsBehindIt();
         aBallIsLitFromWhereTheLightIs();
         aTranslucentBallLetsTheSkyThrough();
+        manyShapesFillAsOne();
         whatIsDrawnNextIsUntouched();
         System.out.println("Java2DPainterTest passed");
     }
@@ -127,6 +128,17 @@ public final class Java2DPainterTest {
         });
         assert green(ball, MIDDLE + 30, MIDDLE) < 5 && red(ball, MIDDLE + 30, MIDDLE) > 250 : "solid where it is lit";
         assert near(green(ball, MIDDLE - 58, MIDDLE), 200) && red(ball, MIDDLE - 58, MIDDLE) < 5 : "clear on its far side";
+    }
+
+    /** Shapes apart from each other, and two that overlap: one coat of the color each time, no line between them and no hole. */
+    static void manyShapesFillAsOne() {
+        float[] points = {20, 20, 60, 20, 60, 60, 20, 60, 40, 40, 80, 40, 80, 80, 40, 80, 140, 140, 180, 140, 180, 180, 140, 180};
+        BufferedImage sharp = draw(p -> p.fillShapes(points, 4, 3, false, 0x80FFFFFF)), soft = draw(p -> p.fillShapes(points, 4, 3, true, 0x80FFFFFF));
+        for (int[] at : new int[][] {{22, 22}, {50, 50}, {78, 78}, {160, 160}}) assert near(red(sharp, at[0], at[1]), 128) : "one coat at " + at[0] + ": " + red(sharp, at[0], at[1]);
+        assert red(sharp, 100, 100) == 0 && red(sharp, 70, 30) == 0 : "nothing between them";
+        assert near(red(soft, 160, 160), 128) && red(soft, 142, 142) == 0 && near(red(soft, 160, 142), 128) : "rounded at the corners only";
+        BufferedImage fewer = draw(p -> p.fillShapes(points, 4, 2, false, 0x80FFFFFF));
+        assert red(fewer, 160, 160) == 0 : "only as many as asked for";
     }
 
     /** The shapes move and fade the canvas for themselves only. */

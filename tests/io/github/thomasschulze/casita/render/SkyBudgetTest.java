@@ -9,6 +9,7 @@ import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.awt.geom.Rectangle2D;
 import java.lang.reflect.Proxy;
+import java.util.Arrays;
 
 /** The screensaver animates all day on slow wall tablets, so what a frame of its sky and weather may cost is capped here. */
 public final class SkyBudgetTest {
@@ -86,6 +87,14 @@ public final class SkyBudgetTest {
                 bottom = Math.max(bottom, points[i + 1]);
             }
             fill(left, top, right, bottom, CasitaRendererTest.area(points), argbs);
+        }
+        /** One call, which covers what its shapes do. */
+        public void fillShapes(float[] points, int corners, int count, boolean soft, int argb) {
+            for (int shape = 0; shape < count; shape++) {
+                float[] one = Arrays.copyOfRange(points, 2 * corners * shape, 2 * corners * (shape + 1));
+                fillOutline(Outline.roundedPolygon(one, new float[corners]), argb);
+            }
+            calls -= count - 1;
         }
         public void fillCircle(float cx, float cy, float r, int argb) { fill(cx - r, cy - r, cx + r, cy + r, Math.PI * r * r, argb); }
         public void fillOval(float l, float t, float r, float bt, int argb) { fill(l, t, r, bt, Math.PI / 4 * (r - l) * (bt - t), argb); }
