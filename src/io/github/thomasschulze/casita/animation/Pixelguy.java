@@ -11,25 +11,41 @@ public final class Pixelguy {
     public enum Move {
         WALK(true, Face.NEUTRAL), RUN(true, Face.JOY), JOG(true, Face.SMILE), STROLL(true, Face.SMILE),
         STAND(false, Face.SMILE), LOOK_UP(false, Face.SMILE), WAVE(true, Face.JOY), SKID(false, Face.EFFORT),
-        CROUCH(false, Face.FOCUS), LAND(false, Face.EFFORT), CARTWHEEL(false, Face.EFFORT), FLICK_FLACK(false, Face.EFFORT),
-        SOMERSAULT(false, Face.EFFORT), SNEAK(true, Face.MISCHIEF), LEAP(false, Face.EFFORT), HANG(false, Face.FRIGHT),
-        PULL_UP(false, Face.EFFORT), CLIMB(true, Face.EFFORT), SIT(true, Face.SMILE), LOOK_RIGHT(false, Face.SMILE),
-        LOOK_LEFT(false, Face.SMILE), ROPE(true, Face.JOY), SLIDE(true, Face.JOY), TOSSED(false, Face.FRIGHT),
-        PUSH(true, Face.SMILE), RIDE(false, Face.SMILE), FAKIE(false, Face.JOY), POP(false, Face.FOCUS),
-        SKATE_TURN(false, Face.EFFORT), HEELFLIP(false, Face.EFFORT), MANUAL(true, Face.FOCUS), PARACHUTE(false, Face.JOY),
-        GATHER(true, Face.EFFORT), SHOULDER(false, Face.EFFORT), CARRY(true, Face.SMILE), CONJURE(false, Face.FOCUS),
-        GIGGLE(true, Face.JOY);
+        CROUCH(false, Face.FOCUS), LAND(false, Face.EFFORT),
+        CARTWHEEL(false, Face.EFFORT, 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330),
+        FLICK_FLACK(false, Face.EFFORT, 0, -30, -60, -90, -120, -150, -180, -210, -240, -270, -300, -330),
+        SOMERSAULT(false, Face.EFFORT, 0, 10, 55, 100, 145, 190, 235, 280, 325, 345), SNEAK(true, Face.MISCHIEF),
+        LEAP(false, Face.EFFORT), HANG(false, Face.FRIGHT), PULL_UP(false, Face.EFFORT), CLIMB(true, Face.EFFORT),
+        SIT(true, Face.SMILE), LOOK_RIGHT(false, Face.SMILE), LOOK_LEFT(false, Face.SMILE), ROPE(true, Face.JOY),
+        SLIDE(true, Face.JOY), TOSSED(false, Face.FRIGHT, 0, 22), PUSH(true, Face.SMILE), RIDE(false, Face.SMILE),
+        FAKIE(false, Face.JOY), POP(false, Face.FOCUS), SKATE_TURN(false, Face.EFFORT), HEELFLIP(false, Face.EFFORT),
+        MANUAL(true, Face.FOCUS), PARACHUTE(false, Face.JOY), GATHER(true, Face.EFFORT), SHOULDER(false, Face.EFFORT),
+        CARRY(true, Face.SMILE), CONJURE(false, Face.FOCUS), GIGGLE(true, Face.JOY);
 
         private final boolean loops;
         private final Face face;
+        /** How far each of its frames is turned, clockwise, in degrees; none if it never turns. */
+        private final float[] turns;
 
-        Move(boolean loops, Face face) {
+        Move(boolean loops, Face face, float... turns) {
             this.loops = loops;
             this.face = face;
+            this.turns = turns;
         }
 
         /** The expression that goes with the move, unless an act has another for the moment. */
         public Face face() { return face; }
+
+        /**
+         * How far he is turned {@code progress} into the move, in degrees clockwise as he faces right: steadily from the
+         * middle of one of its frames to the middle of the next, as he is drawn only every so often. 0 in a move that never turns.
+         */
+        public float turnAt(float progress) {
+            if (turns.length == 0) return 0;
+            float at = Math.max(0, Math.min(turns.length - 1, progress * turns.length - 0.5f));
+            int before = Math.min(turns.length - 2, (int) at);
+            return Easing.mix(turns[before], turns[before + 1], at - before);
+        }
 
         /**
          * Whether the move repeats, so its progress counts cycles from 0: steps for a gait, so the feet follow the
@@ -105,6 +121,9 @@ public final class Pixelguy {
         if (face == null || hair == null) throw new IllegalArgumentException("Pixelguy always has a face and hair: " + face + ", " + hair);
         return new Pixelguy(showing, x, lift, facingLeft, move, progress, grip, face, hair);
     }
+
+    /** Him with his hair in this shape, if there is a Pixelguy. */
+    Pixelguy withHair(Hair hair) { return showing ? looking(face, hair) : this; }
 
     /** Whether there is a Pixelguy to draw. */
     public boolean showing() { return showing; }

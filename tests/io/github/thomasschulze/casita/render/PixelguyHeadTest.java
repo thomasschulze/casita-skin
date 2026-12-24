@@ -22,6 +22,7 @@ public final class PixelguyHeadTest {
     private static final int FRAMES_THEN = 169;
 
     public static void main(String[] args) {
+        hisMovesTurnAsTheyAreDrawn();
         heLooksNeutralWithStillHairUnlessTold();
         withANeutralFaceAndStillHairNoFrameChanges();
         everyLookIsPutTogetherAsTheToolDoes();
@@ -140,5 +141,18 @@ public final class PixelguyHeadTest {
         PixelguyTest.Cells cells = new PixelguyTest.Cells();
         new PixelguyRenderer().draw(cells, guy, Pose.NEUTRAL, FIT, DAY);
         return cells.bottom();
+    }
+
+    /** Each move turns by as much as its frames do, in the middle of each: his hair, which swings after his head, relies on it. */
+    static void hisMovesTurnAsTheyAreDrawn() {
+        for (Move move : Move.values()) {
+            int[] frames = PixelguyFrames.of(move);
+            for (int i = 0; i < frames.length; i++) {
+                int[] head = PixelguyFrames.HEADS[frames[i]];
+                double drawn = 90 * head[4] + Math.toDegrees(2 * Math.atan(-PixelguyFrames.SHEARS[head[5]][0]));
+                double off = move.turnAt((i + 0.5f) / frames.length) - drawn;
+                assert Math.abs(off - 360 * Math.rint(off / 360)) < 0.1 : move + " " + i + " is drawn turned by " + drawn + ", off by " + off;
+            }
+        }
     }
 }

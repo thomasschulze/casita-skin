@@ -65,6 +65,9 @@ public final class SportsCar {
         return new SportsCar(showing, x, flicker, pitch, turnedToUs, shaking, rearSpins, frontSpins, smoke, face, hair);
     }
 
+    /** The car with his hair in this shape, if there is a car. */
+    SportsCar withHair(Hair hair) { return showing ? looking(face, hair) : this; }
+
     /** Whether there is a car to draw. */
     public boolean showing() { return showing; }
     /** Where its middle is, in house widths from the house's resting middle, positive right. */
