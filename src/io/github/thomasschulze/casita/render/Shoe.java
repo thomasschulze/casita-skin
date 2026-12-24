@@ -119,10 +119,10 @@ final class Shoe {
         painter.fillOutline(form.outer, Colors.fade(sole, seen));
         painter.fillOutlineGradient(form.rim, 0, -0.4f * DRAWN, Colors.fade(CasitaStyle.SHOE_RIM, seen), 0, 0, Colors.fade(sole, seen));
         int leather = lit.neutralLit(CasitaStyle.SHOE_LEATHER);
-        CloudLobe.fillPart(painter, form.upper, form.middleX, form.middleY, LIGHT_ALONG * DRAWN, LIGHT_UP * DRAWN, lit.towardX(), lit.towardY(),
+        CloudLobe.fillPart(painter, form.upper, form.middleX, form.middleY, LIGHT_ALONG * DRAWN, LIGHT_UP * DRAWN, lit,
                 Colors.fade(leather, seen), Colors.fade(lit.neutralShade(CasitaStyle.SHOE_COLOR), seen));
         CloudLobe.gleamPart(painter, form.gleamX, form.gleamY, GLEAM * DRAWN, lit.towardX(), lit.towardY(),
-                Colors.fade(Colors.mix(leather, 0xFFFFFFFF, 0.5f), GLEAM_STRENGTH * seen));
+                Colors.fade(Colors.mix(leather, lit.gleam(), 0.5f), GLEAM_STRENGTH * seen));
         painter.restore();
     }
 

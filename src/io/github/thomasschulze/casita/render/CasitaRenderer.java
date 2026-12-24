@@ -59,10 +59,10 @@ public final class CasitaRenderer {
             pixelCasita.draw(painter, frame, pose, body, props, pixels, face, style.featureColor());
         }
         disguise.draw(painter, pose, frame, props);
-        accents.draw(painter, pose, body, frame);
+        accents.draw(painter, pose, body, frame, props);
         painter.restore();
         // The bulb and the thoughts hang in the scene before the house.
         bulb.draw(painter, pose.bulb(), frame, props);
-        thoughts.draw(painter, pose, frame, body);
+        thoughts.draw(painter, pose, frame, body, props);
     }
 }

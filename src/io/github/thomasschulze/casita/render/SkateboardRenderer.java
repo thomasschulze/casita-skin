@@ -120,7 +120,7 @@ final class SkateboardRenderer {
 
     /** Paints {@code part} as a lobe is, from {@code lit} toward the light to {@code shade} away from it. */
     private static void fill(Painter painter, Outline part, float x, float y, float halfX, float halfY, PropLight light, int lit, int shade, float seen) {
-        CloudLobe.fillPart(painter, part, x, y, halfX, halfY, light.towardX(), light.towardY(), Colors.fade(lit, seen), Colors.fade(shade, seen));
+        CloudLobe.fillPart(painter, part, x, y, halfX, halfY, light, Colors.fade(lit, seen), Colors.fade(shade, seen));
     }
 
     /** Paints a truck's {@code part} in {@code material} as a lobe is, where it lies. */
@@ -210,7 +210,7 @@ final class SkateboardRenderer {
             painter.restore();
             drawAxleEnd(painter, view, light, radius, face, seen);
             painter.restore();
-            CloudLobe.gleamPart(painter, 0, 0, radius, light.towardX(), light.towardY(), Colors.fade(Colors.mix(lit, 0xFFFFFFFF, 0.5f), GLEAM * shown * seen));
+            CloudLobe.gleamPart(painter, 0, 0, radius, light.towardX(), light.towardY(), Colors.fade(Colors.mix(lit, light.gleam(), 0.5f), GLEAM * shown * seen));
         }
         painter.restore();
     }

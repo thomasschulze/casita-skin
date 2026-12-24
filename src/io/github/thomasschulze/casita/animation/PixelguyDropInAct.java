@@ -11,6 +11,7 @@ import static io.github.thomasschulze.casita.animation.PixelguyRoute.sit;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.still;
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.stunt;
 
+import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import io.github.thomasschulze.casita.animation.PixelguyRoute.Leg;
 
@@ -46,21 +47,21 @@ final class PixelguyDropInAct implements Choreography {
     static final PixelguyRoute ROUTE = new PixelguyRoute(ABOVE,
         onRope(850, ABOVE, 0),
         onRope(1100, HAND_UNDER_HAND, 0).braking(),
-        onRope(CLIMB_MS, LETS_GO, (HAND_UNDER_HAND - LETS_GO) / GRIP),
+        onRope(CLIMB_MS, LETS_GO, (HAND_UNDER_HAND - LETS_GO) / GRIP).wearing(Face.EFFORT),
         // lets go, turning to us as he drops onto the tip, sits and looks where to go
-        stunt(Move.LOOK_LEFT, 200, ROPE_BEFORE_HIM, 0, false, 0, 0).onHouse(PixelguyRoute.SEAT_LIFT).falling(),
-        sit(900),
-        look(Move.LOOK_LEFT, 120, 0), look(Move.LOOK_LEFT, 480, 1),
+        stunt(Move.LOOK_LEFT, 200, ROPE_BEFORE_HIM, 0, false, 0, 0).onHouse(PixelguyRoute.SEAT_LIFT).falling().wearing(Face.JOY),
+        sit(900).wearing(Face.JOY, 0, 350).blinking(600),
+        look(Move.LOOK_LEFT, 120, 0).wearing(Face.MISCHIEF), look(Move.LOOK_LEFT, 480, 1).wearing(Face.MISCHIEF),
         // pushes off, slides down the left side, brakes too late and tips over the eave, letting go of the house
         slide(160, 0, -SLOPE_TOP).onHouse(slideLift(SLOPE_TOP)).braking(),
         slide(560, -SLOPE_TOP, -BRAKES_AT).onHouse(slideLift(BRAKES_AT)).falling(),
-        slide(200, -BRAKES_AT, -TIPS_AT).aloft(slideLift(TIPS_AT)).braking(),
-        slide(310, -TIPS_AT, BUMP_X).aloft(BUMP_LIFT).falling(),
+        slide(200, -BRAKES_AT, -TIPS_AT).aloft(slideLift(TIPS_AT)).braking().wearing(Face.FRIGHT),
+        slide(310, -TIPS_AT, BUMP_X).aloft(BUMP_LIFT).falling().wearing(Face.FRIGHT),
         FLIGHT.part(Move.TOSSED, 0, TURNS_AFTER_MS, 0, 1),
         FLIGHT.part(Move.SOMERSAULT, TURNS_AFTER_MS, FLIGHT_MS, 0.2f, 1),
         still(Move.LAND, 220, LANDS_AT, true),
-        still(Move.CROUCH, 160, LANDS_AT, true),
-        still(Move.STAND, 260, LANDS_AT, true),
+        still(Move.CROUCH, 160, LANDS_AT, true).wearing(Face.JOY),
+        still(Move.STAND, 260, LANDS_AT, true).wearing(Face.JOY),
         jog(LANDS_AT, -PixelguyRoute.OFF));
 
     /** When the rope's end reaches the roof. */

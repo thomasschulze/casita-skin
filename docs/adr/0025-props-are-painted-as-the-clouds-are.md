@@ -11,8 +11,9 @@ they belong to the scene without matching Casita's flat body, which stays as it 
 the trousers and socks, which are shaded across the limb:
 
 - **One soft outline**, rounded, with no rim, ink or hard highlight on it.
-- **One two-color blend along the light**: fully lit up to 0.65 of the way toward the light from the part's middle,
-  then blending to the shade at the far edge. The colors come from `PropLight` (ADR 0024).
+- **One blend of two colors along the light**: fully lit up to 0.65 of the way toward the light from the part's middle,
+  then blending to the shade at the far edge. The colors come from `PropLight`, and while a low sun lays its slight gold
+  on the lit side the same blend runs through six colors (ADR 0024).
 - **One soft gleam** (`fillGlow`) toward the light, on rounded parts.
 
 What it means for each prop:
@@ -21,7 +22,7 @@ What it means for each prop:
 - **The legs and shoes**: the shoes' leather is painted by the rule, the trousers and socks shaded across; their shapes
   and colors are ADR 0029's.
 - **The light bulb** is soft glass and a cap. Its glass is a pale white, `#F7F8FB`, blending to `#E0E3E9` away from the
-  light; as it lights, a warm glass of yellow into amber is laid over the white. On top, a cap with a small darker
+  light, and takes no gold; as it lights, a warm glass of yellow into amber is laid over the white. On top, a cap with a small darker
   contact under it, lit by the rule. Inside, one filament arc; on the glass, a gleam. It shines gently: one soft halo,
   breathing slowly with the bulb, reaching about 1.8 of the glass's radii. It lights the roof beside it.
 - **The steam**: each burst is a small cloud billow of three puffs, painted as the sky's are, lit nearly white in any

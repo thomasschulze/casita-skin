@@ -11,10 +11,9 @@ import io.github.thomasschulze.casita.animation.Easing;
  * farthest point away from it, so it leans and squashes with the house. How far it lightens and darkens follows the
  * light's strength: fully by the light of a clear day, less by night and under clouds, never more.
  *
- * <p>A low sun lays a golden sheen over the lit side in the same fill ({@link HouseLight#sheen()}): from the far point
- * toward the light it fades along a wide curve that starts flat (see {@link #sheenFade}), from the light's color through a
- * pale rose, so a blue under it passes through lilac rather than green. A red, orange or
- * yellow house glows in the low sun already and takes little of it ({@link #sheenShare}). Main thread only.
+ * <p>A low sun lays a golden sheen over the lit side in the same fill ({@link HouseLight#sheen()}), fading as {@link LitBlend} has
+ * it. A red, orange or yellow house glows in the low sun already and takes little of it ({@link #sheenShare}). Main
+ * thread only.
  */
 final class Shading {
     /** How far the lit side is mixed toward white, and the far side toward a deep shadow, at the most. */
@@ -24,15 +23,6 @@ final class Shading {
     /** What the far side is mixed toward: a deep, slightly blue shadow. */
     static final int SHADOW = 0xFF14161B;
     private static final int LIGHT = 0xFFFFFFFF;
-    /**
-     * How far the sheen reaches across the blend at its full, as a share of the way; a fainter one keeps nearer the light.
-     * Its last stretch is so faint that it shows strongly on about a fifth of the house only (see {@link #sheenFade}).
-     */
-    private static final float SHEEN_REACH = 0.5f;
-    /** How much of a full sheen lies over a cool color at the far point toward the light. */
-    private static final float SHEEN_OPACITY = 0.8f;
-    /** The pale rose the sheen's color turns to where it is faint, at its reach and while it comes and goes. */
-    private static final int SHEEN_EDGE = 0xFFFFB4BA;
     /** How much of the sheen a color without any blue or green takes: a red, an orange, a yellow, a grey. */
     private static final float WARM_SHEEN_SHARE = 0.15f;
     /**
@@ -43,7 +33,7 @@ final class Shading {
     /** Where the blend's colors sit with a sheen, as shares of the way: along the sheen's full reach, then the far end. */
     private static final float[] SHEEN_SHARES = new float[SHEEN_PIECES + 2];
     static {
-        for (int i = 0; i <= SHEEN_PIECES; i++) SHEEN_SHARES[i] = SHEEN_REACH * i / SHEEN_PIECES;
+        for (int i = 0; i <= SHEEN_PIECES; i++) SHEEN_SHARES[i] = LitBlend.SHEEN_REACH * i / SHEEN_PIECES;
         SHEEN_SHARES[SHEEN_PIECES + 1] = 1;
     }
     /** For each whole degree of light direction in the body, where the blend starts and ends: from x, y, to x, y. */
@@ -93,24 +83,8 @@ final class Shading {
     /** Mixes {@link #sheenColors}: the blend across {@code body} in {@code light} with its sheen over it. */
     private void mixSheen(int body, HouseLight light) {
         int near = nearColor(body, light), far = farColor(body, light);
-        float full = light.sheen().strength(), opacity = SHEEN_OPACITY * sheenShare(body);
-        // The sheen withdraws toward the light as it fades, so a faint one is a small one and never a grey veil.
-        float reach = SHEEN_REACH * Easing.mix(0.45f, 1, full);
-        for (int i = 0; i <= SHEEN_PIECES + 1; i++) {
-            float share = SHEEN_SHARES[i], strength = full * sheenFade(Easing.clamp01(share / reach));
-            int color = Colors.mix(SHEEN_EDGE, light.sheen().color(), strength * strength);
-            sheenColors[i] = Colors.mix(Colors.mix(near, far, share), color, opacity * strength);
-        }
-    }
-
-    /**
-     * How strong the sheen is {@code reached} of the way across its reach, from 1 at the far point toward the light to 0
-     * at its end: flat at the far point, then falling along a wide curve that comes in flatter still at its end, without
-     * a bend, so the gold rises out of the house's own color with no line where it starts.
-     */
-    private static float sheenFade(float reached) {
-        float left = 1 - reached;
-        return left * left * left * (1 + 3 * reached);
+        float taken = sheenShare(body);
+        for (int i = 0; i < sheenColors.length; i++) sheenColors[i] = LitBlend.at(near, far, light.sheen(), taken, SHEEN_SHARES[i]);
     }
 
     /**

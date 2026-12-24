@@ -22,7 +22,8 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   house's color mixed 78 % toward a darker indigo. The light keeps its own direction, but the house's lean turns it
   only in steps of 15°, as on the disguise (`PropLight.inBody`, ADR 0028), so the
   tones hold still as the house breathes and sways; the squash is left out for the same reason. The mixes are fixed, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
-  keeps its shading, lit from the top right as the props are.
+  keeps its shading, lit from the top right as the props are. At sunset it takes neither the smooth house's sheen
+  (ADR 0011) nor the props' slight gold (ADR 0024): its warm highlights stand for both.
 - **The face is sampled into a `PixelGrid`**, a `Painter` that keeps its own moves of the canvas and colors each cell
   whose middle a shape covers. `FaceRenderer` draws into it as it draws on the screen, so the eyes look, blink and squint
   in cells. A disc, an oval or a ring lands with its middle on the nearest corner of a cell, so the eyes and the "O"
@@ -33,8 +34,8 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   color over it reaches a quarter cell into the row below where that row goes on in its color, so where cells meet
   the seam shows one of their colors, never the sky.
 - **The round "O"** is a mouth of its own, `MouthShape.ROUND`: a ring, which in cells still reads as an "O", where the open
-  mouth's half disc reads as a "U". The Pixelguy climbs, Pixelguy drops in, Pixelguy runs through, Pixelguy skates and
-  Pixelguy parachutes acts make it too, on the smooth house, and Pixelguy casts a spell on pixel Casita.
+  mouth's half disc reads as a "U". The Pixelguy climbs, Pixelguy drops in, Pixelguy runs through, Pixelguy skates,
+  Pixelguy parachutes and Pixelguy drives in acts make it too, on the smooth house, and Pixelguy casts a spell on pixel Casita.
 
 ## Consequences
 

@@ -78,6 +78,7 @@ public final class CasitaRendererTest {
         theNotesAreFlatInTheHousesColor();
         theNotesKeepClearOfTheHouse();
         theHeartsAreSolidRedMostOfTheirWay();
+        aLowSunGildsEveryAccentButNotTheFace();
         drawsTheWeathersMoods();
         theRoundMouthIsARingThatGrows();
         drawsAmazementStrainAndIdeas();
@@ -254,7 +255,7 @@ public final class CasitaRendererTest {
         int notes = 0;
         for (Act act : new Act[] {Act.DANCE, Act.DANCE_PARTY, Act.MOONWALK}) {
             for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
-                NotesAndBody extent = new NotesAndBody(frame.pose().turn() != 0);
+                NotesAndBody extent = new NotesAndBody(frame.pose().turn() != 0 || frame.pose().twist() != 0);
                 // Its legs stand under it, clear of the notes.
                 new CasitaRenderer().draw(extent, frame.pose().toBuilder().legs(Legs.NONE).build(), CasitaStyle.of(BODY), 0, 0, 1);
                 for (float[] note : extent.notes) {
@@ -323,6 +324,30 @@ public final class CasitaRendererTest {
             }
         }
         assert solid > seen / 2 : "solid red through most of its way: " + solid + " of " + seen;
+    }
+
+    /**
+     * Under a low sun each accent takes its slight gold: the hearts on their side toward it, all others, small or thin, as
+     * a whole. The face keeps its white and the house its own sheen.
+     */
+    static void aLowSunGildsEveryAccentButNotTheFace() {
+        CasitaStyle style = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
+        HouseLight sunset = LightTintTest.sunset(1);
+        PropLight light = PropLight.of(style, sunset);
+        FigureFit fit = FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING);
+        int gold = light.gildedWhole(light.lit(style.bodyColor())), drop = light.gildedWhole(CasitaStyle.TEAR_COLOR), glint = light.gildedWhole(CasitaStyle.SPARKLE_COLOR);
+        assert gold != light.lit(style.bodyColor()) && drop != CasitaStyle.TEAR_COLOR && glint != CasitaStyle.SPARKLE_COLOR;
+        Recorder bare = new Recorder(), all = new Recorder();
+        new CasitaRenderer().draw(bare, Pose.NEUTRAL, style, fit, sunset);
+        new CasitaRenderer().draw(all, Pose.NEUTRAL.toBuilder().notes(1, 0.3f).soundWaves(Accent.of(1, 0.3f), 1).tear(1, 0.6f).sweat(1, 0.55f).sparkles(1, 0.4f).hearts(1, 0.3f).build(), style, fit, sunset);
+        assert inColor(all, "outline", gold) == 3 && inColor(all, "strokeArc", gold) == 6 : "three notes and six waves: " + all.calls;
+        assert inColor(all, "outline", drop) == 2 && inColor(all, "outline", glint) > 0 : "the tear, the sweat and the glints: " + all.calls;
+        String golden = Recorder.hex(light.gilded(CasitaStyle.HEART_COLOR, 0)).substring(2), red = Recorder.hex(CasitaStyle.HEART_COLOR).substring(2);
+        assert !golden.equals(red) && all.calls.stream().filter(c -> c.startsWith("shaded ") && c.startsWith(golden, 9) && c.endsWith(red)).count() == 3 : "three hearts from gold to red: " + all.calls;
+        List<String> house = new ArrayList<>(all.calls);
+        house.retainAll(bare.calls);
+        assert house.equals(bare.calls) : "house and face as without them: " + house + " against " + bare.calls;
+        for (String call : bare.calls) assert call.startsWith("shaded ") || call.endsWith(Recorder.hex(CasitaStyle.FEATURE_COLOR)) : "the face in its white: " + call;
     }
 
     static void drawsTheWeathersMoods() {
@@ -583,12 +608,12 @@ public final class CasitaRendererTest {
     static void bodyFramePlacesPointsWhereItDrawsThem() {
         Pose straight = Pose.NEUTRAL.toBuilder().tilt(12).offset(0.1f, -0.2f).scale(0.7f, 1.1f).build();
         Pose bent = straight.toBuilder().bend(-15).scale(1.3f, 0.6f).build();
-        for (Pose pose : new Pose[] {straight, bent, straight.toBuilder().turn(70).build(), bent.toBuilder().turn(-150).build()}) {
+        for (Pose pose : new Pose[] {straight, bent, straight.toBuilder().turn(70).build(), bent.toBuilder().turn(-150).twist(25).build()}) {
             BodyFrame frame = new BodyFrame(pose, 3, 4, 2);
             BentAxis axis = frame.shape().axis();
             for (float[] point : new float[][] {{-Legs.HIP_X, Legs.HIP_UP}, {Legs.HIP_X, Legs.HIP_UP}, {0.4f, 0.5f}, {0, 0}}) {
                 float bodyX = point[0], aboveFloor = point[1], y = CasitaGeometry.FLOOR_Y - aboveFloor;
-                // The point lies in the middle of the house's depth, so a turn carries it toward the axis and across.
+                // The point lies in the middle of the house's depth, so a turn carries it toward the axis and across; a twist leaves the hips on the floor alone.
                 float across = bodyX * (float) Math.cos(Math.toRadians(pose.turn()));
                 TurnedExtent drawn = new TurnedExtent(), placed = new TurnedExtent(), riding = new TurnedExtent();
                 frame.enter(drawn);
@@ -907,7 +932,7 @@ public final class CasitaRendererTest {
         /** What {@code pose} draws on a house one wide around 0, 0. */
         static TurnedExtent of(Pose pose) {
             CasitaStyle style = CasitaStyle.of(BODY);
-            if (pose.turn() != 0) {
+            if (pose.turn() != 0 || pose.twist() != 0) {
                 // A turned house shows no outline of its color, so all that is drawn counts, but for the notes beside it.
                 TurnedExtent solid = new TurnedExtent(0);
                 new CasitaRenderer().draw(solid, pose.toBuilder().notes(0, 0).build(), style, 0, 0, 1);

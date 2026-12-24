@@ -34,6 +34,7 @@ public final class DisguiseTest {
         itGrowsFromNothing();
         itsTonesHoldStillAsTheHouseSwaysALittle();
         theNightDarkensIt();
+        aLowSunGildsItButNotTheLenses();
         System.out.println("DisguiseTest passed");
     }
 
@@ -294,6 +295,18 @@ public final class DisguiseTest {
         PropLight day = PropLight.of(soft, HouseLight.TOP_RIGHT), night = PropLight.of(soft, LightTintTest.moonlight(HourLight.NIGHT_EXPOSURE));
         float byDay = meanLuminance(cells(wearing(WORN), day)), byNight = meanLuminance(cells(wearing(WORN), night));
         assert byNight < byDay - 0.05f : "darker by night: " + byDay + " to " + byNight;
+    }
+
+    /** A low sun's gold lies in the ramps' upper tones; the landscape in the lenses, their glint and every edge stay as they were. */
+    static void aLowSunGildsItButNotTheLenses() {
+        PropLight sunset = PropLight.of(STYLE.withSoftLight(true), LightTintTest.sunset(1));
+        PixelRamp plain = rampOf(CasitaStyle.DISGUISE_NOSE, sunset), gilded = new PixelRamp().of(sunset.lit(CasitaStyle.DISGUISE_NOSE), sunset);
+        assert gilded.edge() == plain.edge() && gilded.tone(0) == plain.tone(0) : "the dark tones stay";
+        Set<Integer> allowed = new HashSet<>(), seen = new HashSet<>();
+        for (int argb : cells(wearing(WORN), sunset)) seen.add(argb);
+        assert gilded.tone(PixelRamp.TONES - 1) != plain.tone(PixelRamp.TONES - 1) && seen.contains(gilded.tone(PixelRamp.TONES - 1)) : "the nose is golden toward the sun";
+        for (int material : DisguiseSprite.LANDSCAPE) allowed.add(sunset.lit(material));
+        assert seen.containsAll(allowed) : "the landscape in its own colors";
     }
 
     private static float meanLuminance(int[] cells) {

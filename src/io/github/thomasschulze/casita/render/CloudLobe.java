@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Easing;
 import java.util.Arrays;
 
 /**
@@ -15,6 +16,10 @@ final class CloudLobe {
     private static final float CURL = 0.1f;
     /** Where the blend to the shade starts, from the middle, 0, to the far edge toward the light, 1: up to it the side is fully lit. */
     private static final float LIT_FROM = 0.65f;
+    /** The same place as a share of the way from the edge nearest the light to the farthest one. */
+    private static final float LIT_UNTIL = (1 - LIT_FROM) / 2;
+    /** Where the colors of a gilded blend lie, of that way: at the end of the lit part and at the gold's reach among them. */
+    private static final float[] GILDED_SHARES = {0, LIT_UNTIL, 0.35f, 0.55f, Gilding.REACH, 1};
     /** How far toward the light the gleam on the crown sits, in the crown's radii. */
     private static final float GLEAM_ASIDE = 0.2f;
 
@@ -124,6 +129,12 @@ final class CloudLobe {
         fillLit(painter, outline, 0, -tall * DRAWN, reach, dx, dy, lit, shade);
     }
 
+    /** Fills a prop's lobe, lit by {@code light}, a low sun's gold on its lit side. */
+    void fill(Painter painter, PropLight light, int lit, int shade) {
+        float tall = height / 2;
+        fillGilded(painter, outline, 0, -tall * DRAWN, (half * Math.abs(light.towardX()) * 0.6f + tall * Math.abs(light.towardY())) * DRAWN, light, lit, shade);
+    }
+
     /** Fills the lobe from its top, in {@code crown}, down to its base, in {@code foot}. */
     void fillDown(Painter painter, int crown, int foot) { painter.fillOutlineGradient(outline, 0, -height * DRAWN, crown, 0, 0, foot); }
 
@@ -138,6 +149,25 @@ final class CloudLobe {
      */
     static void fillPart(Painter painter, Outline part, float x, float y, float halfX, float halfY, float dx, float dy, int lit, int shade) {
         fillLit(painter, part, x, y, halfX * Math.abs(dx) + halfY * Math.abs(dy), dx, dy, lit, shade);
+    }
+
+    /** Fills a prop's {@code part} as {@link #fillPart(Painter, Outline, float, float, float, float, float, float, int, int)} does, a low sun's gold on its lit side. */
+    static void fillPart(Painter painter, Outline part, float x, float y, float halfX, float halfY, PropLight light, int lit, int shade) {
+        fillGilded(painter, part, x, y, halfX * Math.abs(light.towardX()) + halfY * Math.abs(light.towardY()), light, lit, shade);
+    }
+
+    /** Fills {@code part} round {@code x}, {@code y}, reaching {@code reach} toward {@code light} and away from it, a low sun's gold on its lit side. */
+    static void fillGilded(Painter painter, Outline part, float x, float y, float reach, PropLight light, int lit, int shade) {
+        float dx = light.towardX(), dy = light.towardY();
+        if (!light.gilds()) {
+            fillLit(painter, part, x, y, reach, dx, dy, lit, shade);
+            return;
+        }
+        int[] colors = new int[GILDED_SHARES.length];
+        for (int i = 0; i < colors.length; i++) {
+            colors[i] = light.gilded(Colors.mix(lit, shade, Easing.clamp01((GILDED_SHARES[i] - LIT_UNTIL) / (1 - LIT_UNTIL))), GILDED_SHARES[i]);
+        }
+        painter.fillOutlineGradient(part, x + dx * reach, y + dy * reach, x - dx * reach, y - dy * reach, colors, GILDED_SHARES);
     }
 
     /** Light gathered toward {@code dx}, {@code dy}, a unit vector, on a rounded part {@code radius} round {@code x}, {@code y}, fading out before its edge. */

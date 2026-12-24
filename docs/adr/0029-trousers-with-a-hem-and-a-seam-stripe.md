@@ -51,7 +51,8 @@ down the side, and asked for the legs to follow that look, then for the socks an
   the stripe `#C9C9C9` and the socks `#F7F7F7`. Their shaded sides go toward plain black (`PropLight.neutralShade`),
   not into the sky-tinted shadow the other props take (ADR 0024), which on black and white clothes read as blue. Their
   lit sides take only the brightness of the scene's light, not its hue (`PropLight.neutralLit`), so they stay black,
-  grey and white under the blue moon and the warm sunset too. The rims and the soles take no light at all.
+  grey and white under the blue moon and the warm sunset too. Only a low sun's slight gold (ADR 0024) lies on their side
+  toward it, a cream on the white sock and hardly any on the black. The rims and the soles take no light at all.
 
 ## Consequences
 
@@ -63,10 +64,10 @@ down the side, and asked for the legs to follow that look, then for the socks an
   the Android painter traces them into one path it reuses.
 - `LegsTest` holds the hem's height, its width against the hip's, the sock narrower than the hem, under it and shaded
   across, the stripe's place seen from the side and toe on, the sole black and the instep without a notch however far
-  the heel comes up, and the clothes without color in any light. Its other tests hold the shoe: the toes on the floor as the heel comes up, the ankle and the sock's ends inside the shoe, the gleam on it.
+  the heel comes up, the clothes without color in any light, and the slight gold on the socks while the trousers stay black. Its other tests hold the shoe: the toes on the floor as the heel comes up, the ankle and the sock's ends inside the shoe, the gleam on it.
   `CasitaRendererTest` ties the toe stand's rise to the drawn shoe: on its toes, the legs reach 0.95 to 0.99 of their
   length.
-- The user has tested it on a device.
+- The user has tested it on a device, but for the slight gold.
 
 ## Considered options
 

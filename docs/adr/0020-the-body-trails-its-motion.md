@@ -5,7 +5,7 @@ as wood. In a drawn character the whole body trails, and on the way back its hal
 through an S ([research/bending-body.md](../research/bending-body.md), item 2). `BodyTrail` reads
 the finished pose, measures how fast the roof's tip moves across the body, and pulls two springs back against that: one of
 40 rad/s for the upper half and one of 20 rad/s for the lower half, both damped 0.6. Their sum adds to `Pose.bend`, their
-difference to `Pose.counterBend`. It goes on last, in the voice skin and in the screensaver. The roof's
+difference to `Pose.counterBend`. It goes on after everything but the turn trail (ADR 0033), in the voice skin and in the screensaver. The roof's
 tip has no sideways lag of its own; only its dip on a hard stop, `RoofDip`, goes on with the trail.
 
 ## Consequences
@@ -19,6 +19,7 @@ tip has no sideways lag of its own; only its dip on a hard stop, `RoofDip`, goes
   not wobble toward the panel. That keeps to ADR 0004.
 - A body turning faster than 200° a second tumbles rather than leans: the trail fades and is gone at 300°, so the
   somersault does not curl up.
+- A turn about the upright axis is not felt here. The solid house trails that with a twist of its own (ADR 0033).
 - The springs are solved exactly (`Spring`), so the trail does not depend on the frame rate.
 - In the voice skin, with Gestures off nothing trails, and when they come back it starts at rest. The screensaver has
   no such switch and always trails.

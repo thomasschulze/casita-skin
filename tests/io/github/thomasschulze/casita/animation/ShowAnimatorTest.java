@@ -36,6 +36,7 @@ public final class ShowAnimatorTest {
         moonwalkGlidesBackAndForthOnItsToes();
         dancePartysMoonwalkStepsOnLegs();
         theDancePartySpinsOnceRoundAsASolidHouse();
+        onlyTheSpinsTwistTheHouse();
         theMoonwalkSpinsTheWayItsShoesSwing();
         danceMovesLeaveThePoseAloneAtNoStrength();
         anActTakesNoLeanFromTheIdleGaze();
@@ -65,6 +66,9 @@ public final class ShowAnimatorTest {
         pixelguySneaksUpCastsASpellAndRunsOffToTheRight();
         theSpellTurnsTheHouseIntoPixelsUntilHeIsGone();
         theSpellPlaysWhileHeCastsIt();
+        theSportsCarRacesInStopsBurnsItsTiresAndShootsOff();
+        thePartsOfTheSportsCarFollowItsWay();
+        theHouseGaspsAtTheSportsCarAndHopsForJoyAfterIt();
         pixelguyJogsAndRunsAtOnePace();
         nightRestStartingDuringMiniCasitaDozesOffSmoothly();
         aMoodFlinchesAtLightningToo();
@@ -297,6 +301,7 @@ public final class ShowAnimatorTest {
             assert frames.get(frames.size() - 1).pixelguy() == Pixelguy.NONE : act + " leaves no Pixelguy behind";
             assert frames.get(frames.size() - 1).rope() == Rope.NONE : act + " leaves no rope behind";
             assert frames.get(frames.size() - 1).parachute() == Parachute.NONE : act + " leaves no parachute behind";
+            assert frames.get(frames.size() - 1).sportsCar() == SportsCar.NONE : act + " leaves no sports car behind";
         }
     }
 
@@ -652,12 +657,26 @@ public final class ShowAnimatorTest {
             long from = index * DanceMove.MOVE_MS;
             if (move == DanceMove.SPIN) {
                 assertSpinsOnce(Act.DANCE_PARTY, from, from + 500, from + 1750, 1);
+                for (long ms = from; ms < from + DanceMove.MOVE_MS; ms++) assert shaped(Act.DANCE_PARTY, ms).squash() == 0 : "it leaves the stretch to its turn trail at " + ms;
                 for (long ms = from + 500; ms <= from + 1750; ms++) assert shaped(Act.DANCE_PARTY, ms).eyeOpenness() == 1 : "its eyes stay open at " + ms;
             } else if (move == DanceMove.MOONWALK) {
                 assertSpinsOnce(Act.DANCE_PARTY, from, from + 800, from + 1200, -1);
             } else {
                 for (long ms = from; ms < from + DanceMove.MOVE_MS; ms++) assert shaped(Act.DANCE_PARTY, ms).turn() == 0 : move + " faces you at " + ms;
             }
+        }
+    }
+
+    /** In its show each spin leaves the roof behind on its way; no other act, and no pause, twists the house. */
+    static void onlyTheSpinsTwistTheHouse() {
+        for (Act act : Act.values()) {
+            float left = 0, right = 0;
+            for (ShowFrame frame : new ActStage(act, new Random(6), 16).actFrames()) {
+                left = Math.min(left, frame.pose().twist());
+                right = Math.max(right, frame.pose().twist());
+            }
+            if (act == Act.MOONWALK || act == Act.DANCE_PARTY) assert left < -15 && right > 15 : act + " spins both ways: " + left + ", " + right;
+            else assert left == 0 && right == 0 : act + " twists the house: " + left + ", " + right;
         }
     }
 
@@ -866,7 +885,7 @@ public final class ShowAnimatorTest {
         Pixelguy seated = act.pixelguyAt(PixelguyClimbAct.SITS_AT_MS + 1000);
         assert seated.x() == 0 && seated.grip() == 1 && seated.lift() > 0.8f : "on the middle of the roof: " + seated;
         assert PixelguyClimbAct.GETS_UP_AT_MS - PixelguyClimbAct.SITS_AT_MS == 4500 : "he sits for 4.5 s";
-        assertTraits(Act.PIXELGUY_CLIMB, "actPixelguyClimb", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_CLIMB, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /**
@@ -943,7 +962,7 @@ public final class ShowAnimatorTest {
         assert beats.equals(Arrays.asList(expected)) : "the beats: " + beats;
         assert first.lift() == PixelguyDropInAct.ABOVE && last.x() <= -PixelguyRoute.OFF + 0.02f : "from above to the left: " + first + ", " + last;
         assert highest > act.pixelguyAt(PixelguyDropInAct.BUMP_AT_MS).lift() + 0.3f : "bumped high up: " + highest;
-        assertTraits(Act.PIXELGUY_DROP_IN, "actPixelguyDropIn", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_DROP_IN, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /** It suspects nothing until the rope hits it, looks up with an "o", smiles once he sits, swings its hips and grins after him. */
@@ -1019,7 +1038,7 @@ public final class ShowAnimatorTest {
             Pixelguy guy = act.pixelguyAt(ms);
             assert !guy.facingLeft() && guy.lift() == 0 && guy.grip() == 0 : "on the floor, facing the way he goes: " + guy;
         }
-        assertTraits(Act.PIXELGUY_RUN_THROUGH, "actPixelguyRunThrough", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_RUN_THROUGH, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /**
@@ -1097,7 +1116,7 @@ public final class ShowAnimatorTest {
         assert Math.abs(pivot) < 0.15f : "he turns back in front of it: " + pivot;
         assert act.pixelguyAt(PixelguySkateAct.TURN_AT_MS + 100).progress() < 0.2f && act.pixelguyAt(PixelguySkateAct.PIVOT_AT_MS + 10).progress() > 0.9f
                 : "half a turn in the air, and backwards through it on the floor";
-        assertTraits(Act.PIXELGUY_SKATE, "actPixelguySkate", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_SKATE, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /** From {@code takeOff} he flies on one parabola for {@code airMs}, whatever he does on it, at the gravity of his somersault. */
@@ -1187,7 +1206,7 @@ public final class ShowAnimatorTest {
         assert beats.equals(Arrays.asList(Pixelguy.Move.PARACHUTE, Pixelguy.Move.LAND, Pixelguy.Move.CROUCH, Pixelguy.Move.STAND, Pixelguy.Move.LOOK_UP,
                 Pixelguy.Move.STAND, Pixelguy.Move.CROUCH, Pixelguy.Move.GATHER, Pixelguy.Move.SHOULDER, Pixelguy.Move.CARRY)) : beats.toString();
         assert last.x() <= -PixelguyRoute.OFF + 0.02f : "off to the left: " + last;
-        assertTraits(Act.PIXELGUY_PARACHUTE, "actPixelguyParachute", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_PARACHUTE, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /** The parachute goes where he goes and leans the other way than he swings; then it falls, lies in a heap and is gathered, and is gone once it is packed. */
@@ -1276,7 +1295,7 @@ public final class ShowAnimatorTest {
                 last = guy.progress();
             }
         }
-        assertTraits(Act.PIXELGUY_SPELL, "actPixelguySpell", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assertTraits(Act.PIXELGUY_SPELL, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
     }
 
     /**
@@ -1351,6 +1370,124 @@ public final class ShowAnimatorTest {
         });
         ShowAnimator animator = new ActStage(Act.PIXELGUY_SPELL, new Random(5), 10).animator();
         assert animator.frameAt(0).spell() == Spell.NONE : "none in a pause";
+    }
+
+    /** It races in from the left, brakes to a full stop beside the house, stands, and shoots off to the right, faster and faster. Nothing jumps. */
+    static void theSportsCarRacesInStopsBurnsItsTiresAndShootsOff() {
+        Choreography act = Act.PIXELGUY_DRIVE_IN.choreography();
+        long stops = SportsCarRide.STOPS_AT_MS, launch = SportsCarRide.LAUNCH_AT_MS, gone = SportsCarRide.GONE_AT_MS;
+        SportsCar last = act.sportsCarAt(0);
+        float speed = 0;
+        assert last.x() < -2 : "from beyond the left edge: " + last;
+        for (long ms = 0; ms <= act.durationMillis(); ms++) {
+            SportsCar car = act.sportsCarAt(ms);
+            assert car.showing() == ms < gone : "it shows until it is off, at " + ms;
+            assert act.pixelguyAt(ms) == Pixelguy.NONE : "he is part of its frames";
+            if (!car.showing()) continue;
+            float step = car.x() - last.x();
+            assert step >= 0 && step < 0.005f : "on to the right only, without a jump, at " + ms + ": " + step;
+            assert Math.abs(car.pitch() - last.pitch()) < 0.05f && Math.abs(car.turnedToUs() - last.turnedToUs()) < 0.01f : "it rocks and he turns softly, at " + ms;
+            if (ms >= stops && ms <= launch) assert car.x() == SportsCarRide.STOP_X : "it stands from " + stops + " to " + launch + ": " + car;
+            if (ms > launch + 1) assert step >= speed - 1e-5f : "faster and faster, at " + ms;
+            speed = step;
+            last = car;
+        }
+        assert last.x() > 2 && speed > 0.003f : "beyond the right edge at full speed: " + last + ", " + speed;
+        assert launch - stops > 3500 && launch - stops < 3800 : "it stands for " + (launch - stops) + " ms";
+        assertTraits(Act.PIXELGUY_DRIVE_IN, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+    }
+
+    /**
+     * Its nose dives as it brakes and rises with each rev, in the burnout and as it shoots off; standing, he turns to us and
+     * back before he revs; the engine shakes the body as it revs and burns; only the rear wheels spin in the burnout, and the
+     * smoke begins with it and stays where it was.
+     */
+    static void thePartsOfTheSportsCarFollowItsWay() {
+        Choreography act = Act.PIXELGUY_DRIVE_IN.choreography();
+        long stops = SportsCarRide.STOPS_AT_MS, burnout = SportsCarRide.BURNOUT_AT_MS, launch = SportsCarRide.LAUNCH_AT_MS;
+        SportsCar braking = act.sportsCarAt(stops - 400), standing = act.sportsCarAt(stops + 400), toUs = act.sportsCarAt(SportsCarRide.LOOKS_AT_US_MS + 400);
+        assert act.sportsCarAt(100).frontSpins() && act.sportsCarAt(100).pitch() == 0 : "level as it races in, its wheels a blur";
+        assert braking.pitch() == -SportsCar.MOST_PITCH && standing.pitch() == 0 : "its nose dives, and comes to rest: " + braking + ", " + standing;
+        assert !standing.rearSpins() && !standing.frontSpins() && standing.turnedToUs() == 0 && toUs.turnedToUs() == 1 : "at rest he looks at us";
+        assert act.sportsCarAt(SportsCarRide.REVS_AT_MS[0]).turnedToUs() == 0 : "and to the road again before he revs";
+        for (long revs : SportsCarRide.REVS_AT_MS) {
+            assert act.sportsCarAt(revs + SportsCarRide.REV_MS / 2).pitch() > 1.9f && act.sportsCarAt(revs + SportsCarRide.REV_MS).pitch() < 0.1f : "a rev lifts it: " + revs;
+            assert shakes(act, revs + 80, 100) : "and shakes it";
+        }
+        SportsCar burning = act.sportsCarAt(burnout + 800), off = act.sportsCarAt(launch + 300);
+        assert burning.pitch() == 1 && burning.rearSpins() && !burning.frontSpins() && shakes(act, burnout, launch - burnout) : "on the spot, the rear wheels spinning";
+        assert off.pitch() == 2 && off.rearSpins() && off.frontSpins() && !shakes(act, launch, 500) && !shakes(act, stops, 1000) : "off, its nose up";
+        assert !act.sportsCarAt(SportsCarRide.SMOKES_AT_MS - 1).smoke().showing() && burning.smoke().millis() == 800 - (SportsCarRide.SMOKES_AT_MS - burnout) : "smoking from the start of it";
+        assert off.smoke().showing() && off.smoke().carX() == SportsCarRide.STOP_X : "the smoke stays: " + off;
+        assert !SportsCar.NONE.showing() && !TireSmoke.NONE.showing();
+        for (Runnable bad : Arrays.<Runnable>asList(
+                () -> SportsCar.of(Float.NaN, 0, 0, 0, false, false, false, TireSmoke.NONE), () -> SportsCar.of(0, -1, 0, 0, false, false, false, TireSmoke.NONE),
+                () -> SportsCar.of(0, 0, 2.1f, 0, false, false, false, TireSmoke.NONE), () -> SportsCar.of(0, 0, Float.NaN, 0, false, false, false, TireSmoke.NONE),
+                () -> SportsCar.of(0, 0, 0, 1.1f, false, false, false, TireSmoke.NONE), () -> SportsCar.of(0, 0, 0, 0, false, false, false, null))) {
+            try {
+                bad.run();
+            } catch (IllegalArgumentException expected) {
+                continue;
+            }
+            throw new AssertionError("refused");
+        }
+    }
+
+    /** Whether the engine shakes the car within {@code during} milliseconds from {@code from} on. */
+    private static boolean shakes(Choreography act, long from, long during) {
+        for (long ms = from; ms < from + during; ms += 10) if (act.sportsCarAt(ms).shakenDown()) return true;
+        return false;
+    }
+
+    /**
+     * Its eyes dart to the engine before its body follows; as the car stops it leaps up with huge eyes and an "o", more
+     * startled than by anything he does on foot, then leans in and looks the car over. It starts at each rev, leans away from the burnout
+     * with narrowed eyes, whips round after the car and hops for joy.
+     */
+    static void theHouseGaspsAtTheSportsCarAndHopsForJoyAfterIt() {
+        Act act = Act.PIXELGUY_DRIVE_IN;
+        long gasp = PixelguyDriveInAct.GASP_AT_MS, burnout = SportsCarRide.BURNOUT_AT_MS, passes = PixelguyDriveInAct.PASSES_AT_MS, hops = PixelguyDriveInAct.HOPS_AT_MS;
+        for (long ms = 0; ms <= PixelguyDriveInAct.NOTICES_AT_MS; ms += 10) {
+            Pose pose = shaped(act, ms);
+            assert pose.lookX() == 0 && pose.brows() == 0 && pose.bend() == 0 && pose.mouth() == MouthShape.SMILE : "it suspects nothing at " + ms;
+        }
+        Pose glances = shaped(act, PixelguyDriveInAct.NOTICES_AT_MS + PixelguyWatch.BODY_BEHIND_MS);
+        assert glances.lookX() < -0.95f && glances.bend() == 0 : "the eyes first: " + glances.lookX() + ", " + glances.bend();
+        float leap = 0, tallest = 0, eyes = 0;
+        for (long ms = gasp; ms < gasp + 700; ms += 5) {
+            Pose pose = shaped(act, ms);
+            leap = Math.max(leap, -pose.offsetY());
+            tallest = Math.max(tallest, pose.scaleY());
+            eyes = Math.max(eyes, pose.eyeSize());
+        }
+        assert leap > 0.1f && tallest > 1.15f && eyes > 1.38f : "it leaps " + leap + ", stretches to " + tallest + ", its eyes grow to " + eyes;
+        Pose gasps = shaped(act, SportsCarRide.STOPS_AT_MS);
+        assert gasps.mouth() == MouthShape.ROUND && gasps.mouthOpenness() > 0.85f && gasps.browLift() > 0.95f && gasps.sparkles().showing() : "an o as the car stops";
+        assert gasps.bend() > shaped(act, gasp - 200).bend() + 3 : "thrown back: " + gasps.bend();
+        Pose leansIn = shaped(act, gasp + 700);
+        assert leansIn.bend() < -5.9f && leansIn.mouth() == MouthShape.ROUND && leansIn.lookX() < -0.95f : "then it leans in: " + leansIn.bend();
+        float along = -1;
+        for (long ms = PixelguyDriveInAct.LOOKS_IT_OVER_AT_MS; ms < PixelguyDriveInAct.LOOKS_IT_OVER_AT_MS + PixelguyDriveInAct.LOOKS_IT_OVER_MS; ms += 10) along = Math.max(along, shaped(act, ms).lookX());
+        assert along > -0.2f : "it looks the car over up to its nose: " + along;
+        for (long revs : SportsCarRide.REVS_AT_MS) {
+            Pose starts = shaped(act, revs + 160), before = shaped(act, revs);
+            assert starts.mouth() == MouthShape.ROUND && starts.eyeSize() > before.eyeSize() + 0.1f && starts.scaleY() < before.scaleY() - 0.04f : "it starts at the rev at " + revs;
+        }
+        Pose away = shaped(act, burnout + 800);
+        assert away.bend() > 5 && away.lookX() < -0.95f && away.eyeOpenness() < 0.6f && away.mouth() == MouthShape.OPEN : "away from the smoke: " + away.bend();
+        Pose turned = shaped(act, passes + 250);
+        assert turned.bend() > away.bend() + 1 && turned.lookX() > 0.95f && turned.eyeSize() > 1.05f : "round after it: " + turned.bend() + ", " + turned.lookX();
+        Pose top = shaped(act, hops + 190), end = shaped(act, PixelguyDriveInAct.DURATION_MS);
+        assert top.offsetY() < -0.1f && top.eyeSmile() > 0.8f && top.mouth() == MouthShape.SMILE : "it hops for joy: " + top.offsetY();
+        assert end.brows() == 0 && end.lookX() == 0 && Math.abs(end.bend()) < 0.01f && end.eyeOpenness() == 1 && end.eyeSmile() == 0 && end.eyeSize() == 1 : "at rest by the end";
+
+        Pose last = shaped(act, 0);
+        for (long ms = 1; ms <= PixelguyDriveInAct.DURATION_MS; ms++) {
+            Pose pose = shaped(act, ms);
+            assert Math.abs(pose.bend() - last.bend()) < 0.15f && Math.abs(pose.lookX() - last.lookX()) < 0.02f && Math.abs(pose.offsetY() - last.offsetY()) < 0.004f
+                    && Math.abs(pose.eyeSize() - last.eyeSize()) < 0.01f : "no jump at " + ms;
+            last = pose;
+        }
     }
 
     /** Wherever he jogs or runs, he is as fast and takes as many steps. */
@@ -1925,6 +2062,7 @@ public final class ShowAnimatorTest {
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).moon(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).pixelguy(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).parachute(null).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).sportsCar(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).rope(null).build(),
                 () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Act.class), 0))) {

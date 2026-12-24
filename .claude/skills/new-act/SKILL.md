@@ -16,7 +16,9 @@ milliseconds into the act it is. Work through the steps in order; each names the
 Take it from the request, ask the user for what is missing, and state it in one short list before writing code:
 
 - **Names.** English enum constant and class (`OLLIE`, `OllieAct`), settings key `act<Name>` (`actOllie`), title for the
-  manifest and docs (`Ollie`, `Ponder`, `Wow`).
+  manifest and docs (`Ollie`, `Ponder`, `Wow`). An act with Pixelguy is a `PIXELGUY_<WHAT>` under the key all his acts
+  share, `actPixelguy`, and its title, for the docs alone, begins with his name and holds every word of the constant
+  (`PIXELGUY_DROP_IN`, `Pixelguy drops in`).
 - **Beats.** What happens when, in milliseconds, and the total duration. Most acts run 3 to 11 seconds.
 - **Key pose.** The one moment that tells the act's story, and what changes the house's outline there: a lean or bend of
   at least 5°, a squash or stretch of 8 %, or a shift of 0.05 house widths. Eyes and accents alone do not count.
@@ -62,13 +64,15 @@ The tests are red, as they do not compile, until step 4.
 
 ## 4. Register it – `animation/Act.java`
 
-Append `NAME("act<Name>", new <Name>Act())` as the last constant, with a one-line Javadoc like its neighbours. This is
+Append `NAME("act<Name>", new <Name>Act())`, with Pixelguy `PIXELGUY_<WHAT>("actPixelguy", …)`, as the last constant, with a one-line Javadoc like its neighbours. This is
 the one list of acts (ADR 0023): its order is the order in the settings, the docs and the acts sheet, and the last act is
 the one the preview draws alone.
 
 ## 5. Manifest – `kiosk-satellite-plugin.json`
 
-- Add a setting after the last `act…` entry, copying its shape, with a `description` of one or two sentences in the
+- With Pixelguy, add nothing: the switch `actPixelguy` covers the act. Its description speaks of all his visits; reword
+  it only if the act makes it wrong.
+- Any other act: add a setting after the last `act…` entry, copying its shape, with a `description` of one or two sentences in the
   style of the others.
 - Name the act in the top-level `description` if it is important for someone choosing the plugin.
 - Leave `version` alone: `CLAUDE.md` says when it is raised.
@@ -98,5 +102,5 @@ the act are done.
    there. In a subagent, report its path to the main session instead. Go on once the owner has agreed.
 
 Then run the built-in `simplify` on the changed code and finish as `CLAUDE.md` says under "Workflow", with the commit
-title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by
-default) and what the tests measure.
+title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by default; none
+with Pixelguy) and what the tests measure.

@@ -17,7 +17,8 @@ Your report goes to another Claude session, which decides what to fix.
   `min`/`max`. They are shown to users in Kiosk Satellite.
 
 `tools/test_casita_manifest.py` already checks that the manifest's setting **keys** match the code, and that its act
-switches and the acts table in `screensaver.md` hold exactly the acts of the `Act` enum, in its order.
+switches, one for each act but a single one for all of Pixelguy's, and the acts table in `screensaver.md` hold exactly
+the acts of the `Act` enum, in its order.
 Your job is the rest: whether the words and numbers are true.
 
 ## Where the truth lives
