@@ -270,9 +270,9 @@ anticipation to the speed and weight of the action instead [2]. Casita's wake-up
 ## 9. Implications for Casita
 
 The classes named here live in `src/io/github/thomasschulze/casita/animation/`. Each item gives the principle, the
-change, and a numeric check that fits the project's plain-`main` tests, which must be added to `tools/test.py`. Every
-change here is visible to users, so per `CLAUDE.md` it also needs updated numbers in README.md and the manifest, a
-version bump, and `/preview` to check the new pictures. `/preview compare` is expected to *differ*.
+change, and a numeric check that fits the project's plain-`main` tests, which `tools/test.py` finds by a class name
+ending in `Test`. Every change here is visible to users, so per `CLAUDE.md` it also needs updated numbers in README.md
+and the manifest, and `/preview` to check the new pictures. `/preview compare` is expected to *differ*.
 
 ### Status in the code
 

@@ -339,10 +339,10 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
 ## Implications for Casita
 
 The order is the order of value per risk. Each item names where the code goes, how it stays within the layering rules
-in `CLAUDE.md`, and a numeric test for a plain `main` test class added to `tools/test.py`. Every item is visible to
-users. Per `CLAUDE.md` each needs README and manifest numbers, a version bump, a `Plan` pass for the new classes, and
-`/preview` (and `/preview compare` *differs*). Rest poses must stay pixel-identical: at zero bend the code should
-return `HouseShape.REST` itself.
+in `CLAUDE.md`, and a numeric test for a plain `main` test class, which `tools/test.py` finds by a name ending in
+`Test`. Every item is visible to users. Per `CLAUDE.md` each needs README and manifest numbers, a `Plan` pass for the
+new classes, and `/preview` (and `/preview compare` *differs*). Rest poses must stay pixel-identical: at zero bend the
+code should return `HouseShape.REST` itself.
 
 ### 1. A `bend` channel: the body curves along an arc-length spine, the floor stays planted
 

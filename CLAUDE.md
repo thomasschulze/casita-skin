@@ -75,7 +75,7 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 - **README.md stays short.** Details and numbers go to the page in `docs/` that covers them, and the README links there.
 - **Decisions and research.** A design decision gets an ADR, `docs/adr/NNNN-<decision>.md`: the context, then
   `## Consequences` and `## Considered options`. Research notes go in `docs/research/`, with every claim citing its
-  source.
+  source. When Casita's code, tools or rules change, correct what the notes say about them.
 - **An ADR states its decision as the code holds it now**, and is the one place that says so. When a change revises a
   decision, edit that ADR in place and move the replaced choice into its Considered options; never note the change in
   another ADR. The body and Consequences give today's numbers only, with no "instead of", "before" or "since ADR

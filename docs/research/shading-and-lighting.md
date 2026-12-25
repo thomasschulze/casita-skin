@@ -316,12 +316,12 @@ shadow = enc( lin(tinted) × (1 + f · (S − 1)) )     // S = the sky color nor
 
 The items are ordered by value per risk. Each names where the code goes, keeps to `CLAUDE.md`'s layering (`render/`
 imports only `animation/`; `src/` uses `java.util` alone from the JDK, and `Math` is `java.lang`), and gives a numeric
-test for a plain `main` test class added to `tools/test.py`.
+test for a plain `main` test class, which `tools/test.py` finds by a name ending in `Test`.
 
-Every item is user-visible. Per `CLAUDE.md` each needs README and manifest numbers, a minor version bump, a `Plan`
-pass for new classes, and `/preview` plus `/preview compare` (the voice skin and the screensaver both change). README
-line 45, "The light never tints Casita's own color", has to go. With **Soft light** off, nothing changes: the tint
-belongs to the soft light, as the rim and the shading do.
+Every item is user-visible. Per `CLAUDE.md` each needs README and manifest numbers, a `Plan` pass for new classes, and
+`/preview` plus `/preview compare` (the voice skin and the screensaver both change). README line 45, "The light never
+tints Casita's own color", has to go. With **Soft light** off, nothing changes: the tint belongs to the soft light, as
+the rim and the shading do.
 
 Reference colors for the numbers below: the default blue `#18BCF2`, the sleeping grey `#595959`, and test colors red
 `#E53935`, yellow `#FFD23F`, green `#43A047`, purple `#8E44AD` and off-white `#F2F4F9` (Casita's `FEATURE_COLOR`).

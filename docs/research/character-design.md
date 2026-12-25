@@ -410,7 +410,7 @@ wave frames. Every number is *measured* [27].
 ## What this means for the walking figure
 
 Ranked by how much each change adds to the read for its cost. Each item gives the change, its sources and a check for
-`SailorTest`, a plain `main` test then listed in `tools/test.py`. The numbers are *proposed* unless marked.
+`SailorTest`, a plain `main` test that `tools/test.py` finds by its name. The numbers are *proposed* unless marked.
 "Silhouette cells" are the cells `edgeKind` calls `OUTLINE`, "night" is `MOONLIGHT` at exposure 0.6 and "day" is
 `WARM_WHITE` at exposure 1, as in [the measured table](#the-figure-as-measured).
 
