@@ -23,9 +23,6 @@ final class FogTraces implements WeatherTraces {
 
     @Override public void onHouse(Painter painter, ShowFrame frame, HouseSurface surface) { house.draw(painter, surface, frame.seconds(), frame.mist(), look); }
 
-    /** It dries as he climbs it. */
-    @Override public void onRope(Painter painter, ShowFrame frame, FigureFit fit) {}
-
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) { sprites.draw(painter, sprite, frame.seconds(), frame.mist(), look); }
 
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) { glass.draw(painter, screen, fit, frame.seconds(), frame.mist(), sky, look); }

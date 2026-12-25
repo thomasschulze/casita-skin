@@ -195,6 +195,12 @@ and wipes a way clear that mists over again within 9 seconds. Up to 54 fine bead
 down each slope, takes them along and falls from the eave, and they swell anew. Cells of dew glint on Pixelguy, 6 at the most, and on his sports car and his parachute, 14 at the most each. On
 pixel Casita the dew is cells too. Mist and dew come within 8 seconds of the fog and are gone 12 seconds after it; as the screensaver starts in fog, all is there at once. Under his open parachute Pixelguy stays dry (ADR 0036).
 
+Wind blows things on. About every 9.5 seconds one of those it carries sticks to the left slope of Casita's roof, the one toward the wind, flutters harder and harder for 2.1 to 3.5
+seconds and is torn off up to the right, at once if the house turns over. About every 10.7 seconds one sticks to the glass, for 2.3 to 3.9 seconds, by turns high up and low down, so
+none crosses Casita's face; both come in from beyond the screen's edge and go off beyond it. Every 3.9 seconds a small leaf in Pixelguy's own cells catches in his hair or on his open parachute, for 1.9 seconds; it fades in within 0.2 seconds as it comes and out over 0.4 as it flies off, lets go in the moves that shake off the snow and never lies on his face.
+One that sticks stays what it was when it set out, whatever the season. In winter two thirds of them stay away. Once the wind is over none sets out anew, and the last is gone
+within 6.5 seconds (ADR 0036).
+
 Casita shows its mood only now and then, in one of two acts that come up at random like the others, but only in fitting
 weather:
 

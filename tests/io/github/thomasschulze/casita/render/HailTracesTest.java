@@ -2,7 +2,6 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Act;
-import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
@@ -44,13 +43,7 @@ public final class HailTracesTest {
     /** The traces of the hail in {@code frame}, or null if it leaves none. */
     private static HailTraces traces(ShowFrame frame) {
         HailTraces traces = new HailTraces();
-        return traces.prepare(frame, sky(frame)) ? traces : null;
-    }
-
-    private static SteppedSky sky(ShowFrame frame) {
-        SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(WIDTH, HEIGHT), 0);
-        return sky;
+        return traces.prepare(frame, DrawnSprite.sky(frame)) ? traces : null;
     }
 
     /** Where the stones are in {@code frame} on the house at rest and on the glass. */
@@ -104,7 +97,7 @@ public final class HailTracesTest {
         Marks before = new Marks(WIDTH, HEIGHT);
         for (int i = 0; i < 24_000; i++) {
             ShowFrame frame = frame(Weather.HAIL, 0.005f * i).build();
-            if (i == 0) TRACES.prepare(frame, sky(frame));
+            if (i == 0) TRACES.prepare(frame, DrawnSprite.sky(frame));
             Marks now = new Marks(WIDTH, HEIGHT);
             TRACES.onHouse(now, frame, house);
             for (Marks.Mark stone : before.all) {
@@ -122,7 +115,7 @@ public final class HailTracesTest {
         HailTraces traces = new HailTraces();
         for (int i = 0; i < 160; i++) {
             ShowFrame frame = frame(Weather.HAIL, 0.02f * i).build();
-            if (i == 0) traces.prepare(frame, sky(frame));
+            if (i == 0) traces.prepare(frame, DrawnSprite.sky(frame));
             Marks marks = new Marks(WIDTH, HEIGHT);
             traces.onHouse(marks, frame, i < 135 ? over : upright);
             if (i < 135) assert i < 100 || marks.all.isEmpty() : "at " + frame.seconds() + ": " + marks.all;
@@ -186,46 +179,9 @@ public final class HailTracesTest {
         assert seen > 1000 : "looked at " + seen;
     }
 
-    /** What the hail leaves on one sprite in a frame that shows it. */
-    private interface OnSprite { void check(ShowFrame frame, SpriteSurface sprite, Marks marks, String at); }
-
-    /** Lets it hail through every act, on whatever sprite of {@code kind} that shows, a frame every 20 ms. */
-    private static void inEveryAct(SpriteSurface.Kind kind, OnSprite check) {
-        for (Act act : Act.values()) {
-            PixelguyRenderer guy = new PixelguyRenderer();
-            SportsCarRenderer car = new SportsCarRenderer();
-            ParachuteRenderer parachute = new ParachuteRenderer();
-            HailTraces traces = new HailTraces();
-            for (ShowFrame shown : new ActStage(act, new Random(3), 20).actFrames()) {
-                ShowFrame frame = frame(Weather.HAIL, shown.seconds()).pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute()).sportsCar(shown.sportsCar()).build();
-                CasitaRendererTest.Recorder off = new CasitaRendererTest.Recorder();
-                PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
-                SpriteSurface sprite;
-                if (kind == SpriteSurface.Kind.PIXELGUY) {
-                    if (!frame.pixelguy().showing() || frame.parachute().sheltering()) continue;
-                    guy.draw(off, frame.pixelguy(), frame.pose(), FIT, light);
-                    sprite = guy.surface();
-                } else if (kind == SpriteSurface.Kind.SPORTS_CAR) {
-                    if (!frame.sportsCar().showing()) continue;
-                    car.draw(off, frame.sportsCar(), FIT, light);
-                    sprite = car.surface();
-                } else {
-                    if (!frame.parachute().showing()) continue;
-                    parachute.draw(off, frame.parachute(), FIT, light);
-                    sprite = parachute.surface();
-                }
-                if (!sprite.showing() || !traces.prepare(frame, sky(frame))) continue;
-                Marks marks = new Marks(WIDTH, HEIGHT);
-                traces.onSprite(marks, frame, sprite);
-                assert marks.cost.calls <= 2 : marks.cost.calls + " calls";
-                check.check(frame, sprite, marks, act + " at " + frame.seconds());
-            }
-        }
-    }
-
     static void nonePassesHisFace() {
         int[] seen = {0};
-        inEveryAct(SpriteSurface.Kind.PIXELGUY, (frame, him, marks, at) -> {
+        DrawnSprite.inEveryAct(Weather.HAIL, SpriteSurface.Kind.PIXELGUY, 20, HailTraces::new, (frame, him, marks, at) -> {
             seen[0] += marks.all.size();
             for (Marks.Mark stone : marks.all) {
                 int column = him.columnAt(stone.x), row = him.rowAt(stone.y);
@@ -239,7 +195,7 @@ public final class HailTracesTest {
     static void noneFallsBeforeHisThings() {
         int[] seen = {0};
         for (SpriteSurface.Kind kind : new SpriteSurface.Kind[] {SpriteSurface.Kind.SPORTS_CAR, SpriteSurface.Kind.PARACHUTE}) {
-            inEveryAct(kind, (frame, thing, marks, at) -> {
+            DrawnSprite.inEveryAct(Weather.HAIL, kind, 20, HailTraces::new, (frame, thing, marks, at) -> {
                 for (Marks.Mark stone : marks.all) {
                     int column = thing.columnAt(stone.x), top = thing.topAt(column);
                     seen[0]++;
@@ -258,7 +214,7 @@ public final class HailTracesTest {
             float[] last = {-1};
             Marks[] before = {null};
             List<Marks.Mark> fresh = new ArrayList<>();
-            inEveryAct(kind, (frame, sprite, marks, at) -> {
+            DrawnSprite.inEveryAct(Weather.HAIL, kind, 20, HailTraces::new, (frame, sprite, marks, at) -> {
                 boolean next = before[0] != null && Math.abs(frame.seconds() - last[0] - 0.02f) < 0.005f;
                 float cell = sprite.cell();
                 for (Marks.Mark stone : fresh) {

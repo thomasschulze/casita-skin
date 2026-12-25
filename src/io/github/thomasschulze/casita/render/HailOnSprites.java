@@ -4,7 +4,6 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Bouts;
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
-import java.util.Arrays;
 
 /**
  * Hailstones that hop off Pixelguy, his car and his parachute, in their cells. Off him they hop away from the side he looks
@@ -17,7 +16,7 @@ final class HailOnSprites {
     /** How long a stone shows before it hits and at most after it, in seconds. */
     private static final float FALL_S = 0.1f, GONE_S = 0.85f;
     /** How fast it comes, how fast it hops up again and what pulls it down, in cells and seconds. */
-    private static final float SPEED = 450, HOPS = 58, GRAVITY = 540, LEAN = 0.07f;
+    private static final float SPEED = 450, HOPS = 58, GRAVITY = 540;
     /** How far down a thing it still hits, as a share of its height, and how far below its floor it is gone, in cells. */
     private static final float DOWN = 0.45f, BELOW = 60;
 
@@ -29,12 +28,10 @@ final class HailOnSprites {
     private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
     /** To which side each hops, -1 or 1. */
     private final float[] ways = new float[LANES * SpriteSurface.Kind.values().length];
-    /** The last round of each whose stone has none to hit or has ended. */
-    private final int[] ended = new int[LANES * SpriteSurface.Kind.values().length];
+    /** Those that have nothing to hit or are gone. */
+    private final SpentRounds ended = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     private SpriteSurface sprite;
     private boolean hit;
-
-    HailOnSprites() { Arrays.fill(ended, Integer.MIN_VALUE); }
 
     /** Draws the stones on {@code sprite}, {@code seconds} into the show, that were thrown during {@code hail}; unless it can be {@code hit}, only those that have hit it before. */
     void draw(Painter painter, SpriteSurface sprite, boolean hit, float seconds, Bouts hail, HailLook look) {
@@ -52,15 +49,15 @@ final class HailOnSprites {
         int lane = i + LANES * sprite.kind().ordinal();
         rounds.at(seconds, 0.95f + 0.5f * Easing.noise(lane, Salt.HAIL_SPRITE), Easing.noise(lane, Salt.HAIL_SPRITE, 1));
         float t = rounds.age() - FALL_S;
-        if (t > GONE_S || ended[lane] == rounds.number() || !hail.during(seconds - rounds.age())) return;
+        if (t > GONE_S || ended.isSpent(lane, rounds.number()) || !rounds.beganIn(hail, seconds)) return;
         if (t < 0 ? !aim(seconds, i, lane, him) : !loose.falls(lane, rounds.number(), seconds, sprite)) {
             // Nor does it come later in its round.
-            ended[lane] = rounds.number();
+            ended.spend(lane, rounds.number());
             return;
         }
         int column = sprite.columnAt(loose.x(lane)), row = sprite.rowAt(loose.y(lane));
         if (t < 0) {
-            add(column - Math.round(LEAN * SPEED * t), row + Math.round(SPEED * t));
+            add(column - Math.round(Hail.LEAN * SPEED * t), row + Math.round(SPEED * t));
             return;
         }
         float down = -HOPS * t + 0.5f * GRAVITY * t * t;
@@ -68,14 +65,14 @@ final class HailOnSprites {
         row += Math.round(down);
         // Once it is lower than where it hit, or deep before what has moved under it, it falls behind what is there, and all the more behind his face. Holding on to the house, he has its front below him, where none falls.
         boolean behind = sprite.before(column - 2, row - 2, 4) && (down > 0 || sprite.before(column - 2, row - 2 - DEEP, 4) || sprite.beforeFace(column - 2, row) || sprite.beforeFace(column + 1, row));
-        if (behind || sprite.held() && down > 14 || row > sprite.ground() + BELOW) ended[lane] = rounds.number();
+        if (behind || sprite.held() && down > 14 || row > sprite.ground() + BELOW) ended.spend(lane, rounds.number());
         else add(column, row);
     }
 
     /** Takes the {@code i}th stone, on its way, to where it will hit the sprite as it is now, if anything is there for it. */
     private boolean aim(float seconds, int i, int lane, boolean him) {
         int n = rounds.seed(lane), column = sprite.first() + 2 + (int) (Easing.fraction(i * 0.618f + 0.5f * Easing.noise(n, Salt.HAIL_SPRITE, 2)) * (sprite.last() - sprite.first() - 4)), top = sprite.topAt(column);
-        if (!hit || top < 0 || top > sprite.highest() + DOWN * (sprite.lowest() - sprite.highest()) || him && (sprite.skinAtTop(column) || sprite.beforeFace(column, top))) return false;
+        if (!hit || !sprite.topWithin(column, DOWN) || sprite.skinAtTop(column) || sprite.beforeFace(column, top)) return false;
         loose.hang(lane, rounds.number(), seconds, sprite, column, top - 3);
         ways[lane] = him ? -sprite.faceSide() : Easing.noise(n, Salt.HAIL_SPRITE, 3) < 0.5f ? -1 : 1;
         return true;

@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
-import io.github.thomasschulze.casita.animation.Act;
-import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
-import java.util.Random;
 
 public final class FogTracesTest {
     private static final FigureFit FIT = DrawnHouse.FIT;
@@ -32,9 +29,7 @@ public final class FogTracesTest {
     private static ShowFrame.Builder frame(Weather weather, float seconds) { return new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(SunPosition.TYPICAL_DAY).seconds(seconds); }
 
     private static boolean prepare(FogTraces traces, ShowFrame frame) {
-        SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(1280, 800), 0);
-        return traces.prepare(frame, sky);
+        return traces.prepare(frame, DrawnSprite.sky(frame));
     }
 
     private static Marks onHouse(FogTraces traces, ShowFrame frame, HouseSurface house) {
@@ -143,7 +138,7 @@ public final class FogTracesTest {
             Marks now = onGlass(traces, frame(Weather.FOG, 0.02f * i).mist(i / 400f).build(), SCREENS[0]);
             if (i > 1) {
                 assert Math.abs(strongest(now, "glow") - strongest(before, "glow")) < 0.012 : "at " + i;
-                assert Math.abs(strongest(now, "shaded") - strongest(before, "shaded")) < 0.07 : "at " + i;
+                assert Math.abs(strongest(now, "gradient") - strongest(before, "gradient")) < 0.07 : "at " + i;
             }
             before = now;
         }
@@ -196,29 +191,16 @@ public final class FogTracesTest {
     }
 
     static void noneGlintsOnHisFace() {
-        int seen = 0;
-        for (Act act : Act.values()) {
-            for (ShowFrame shown : new ActStage(act, new Random(3), 90).actFrames()) {
-                if (!shown.pixelguy().showing()) continue;
-                ShowFrame frame = frame(Weather.FOG, shown.seconds()).pose(shown.pose()).pixelguy(shown.pixelguy()).build();
-                PixelguyRenderer guy = new PixelguyRenderer();
-                guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
-                SpriteSurface him = guy.surface();
-                if (!him.showing()) continue;
-                FogTraces traces = new FogTraces();
-                prepare(traces, frame);
-                Marks marks = new Marks(1280, 800);
-                traces.onSprite(marks, frame, him);
-                assert marks.cost.calls <= 1;
-                for (Marks.Mark glint : marks.all) {
-                    seen++;
-                    int column = (int) Math.floor((glint.x - him.x(0)) / him.cell()), row = (int) Math.floor((glint.y - him.y(0)) / him.cell());
-                    assert !him.beforeFace(column, row) : act + ": on his face";
-                    assert row >= him.topAt(column) && row < him.underAt(column) : act + ": in the air";
-                }
+        int[] seen = {0};
+        DrawnSprite.inEveryAct(Weather.FOG, SpriteSurface.Kind.PIXELGUY, 90, FogTraces::new, (frame, him, marks, at) -> {
+            for (Marks.Mark glint : marks.all) {
+                seen[0]++;
+                int column = (int) Math.floor((glint.x - him.x(0)) / him.cell()), row = (int) Math.floor((glint.y - him.y(0)) / him.cell());
+                assert !him.beforeFace(column, row) : at + ": on his face";
+                assert row >= him.topAt(column) && row < him.underAt(column) : at + ": in the air";
             }
-        }
-        assert seen > 500 : "looked at " + seen;
+        });
+        assert seen[0] > 500 : "looked at " + seen[0];
     }
 
     static void aFewCallsAreEnough() {
@@ -228,6 +210,6 @@ public final class FogTracesTest {
             assert onHouse(traces, frame(Weather.FOG, seconds).build(), DrawnHouse.surface(Pose.NEUTRAL)).cost.calls <= 2;
             most = Math.max(most, onGlass(traces, frame(Weather.FOG, seconds).build(), SCREENS[0]).cost.calls);
         }
-        assert most <= 40 : most + " on the glass";
+        assert most <= 48 : most + " on the glass";
     }
 }

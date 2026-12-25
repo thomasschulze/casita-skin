@@ -20,15 +20,19 @@ weathers in which nothing falls leave nothing.
 - **Hail bounces off and leaves nothing,** so all of it is read off the clock: seven stones on the roof in turn, three on
   the glass, two on Pixelguy and six on each of his things. A stone that has left the roof or a sprite is on its own, as a lump is. The drawing
   remembers which have found nothing to hit, so that none starts in midair, and off a sprite they fall behind it, so that none passes a face.
-- **What comes in rounds asks whether its round began in its weather.** `Bouts` holds when it hailed, the last time and the
-  one before. A stone thrown while it hailed ends its fall after that, and none shows that would have been thrown before. So
-  the hail needs no fading in or out.
+- **What comes in rounds asks whether its round began in its weather.** `Bouts` holds when it hailed and when it was windy, the last
+  time and the one before. A stone thrown while it hailed ends its fall after that, and none shows that would have been thrown before. So
+  neither the hail nor the leaves need any fading in or out.
 - **Fog settles where things are cold:** on the edges of the glass and under the edge of the roof. `MistFollower` carries how much, 0 to
   1, within 8 seconds of fog and for 12 after it, and all of it grows and thins by that. The mist leaves the middle of the glass clear, so
   Casita stays as sharp as in any weather. What moves in it is one drop at a time that wipes a way, in the mist as in the dew.
+- **The wind blows on what it carries,** the season's own things (ADR 0037): one at a time on the slope toward it, on the glass, in Pixelguy's
+  hair and on his parachute. `StuckLeaf` remembers what one was as it set out, so a passing season changes none that sticks, and
+  where it was torn off, so the house does not drag it along. On the glass they stick only high up or low down, as their way in and off
+  runs across the screen.
 - **No weather reaches Pixelguy under his open parachute.** `AllTraces` holds this for all of them.
 - **All of it keeps to the frame budget** of ADR 0012. Snow takes at most 5 fills on the house, 2 on a sprite and 8 calls on
-  the glass, hail 3, 2 and 2, fog 2, 1 and 40.
+  the glass, hail 3, 2 and 2, fog 2, 1 and 48, wind 7, 2 and 7.
 
 ## Consequences
 
@@ -39,6 +43,8 @@ weathers in which nothing falls leave nothing.
   one by one with the weather; `BoutsTest` holds when it hailed.
 - `FogTracesTest` holds the dew on the drawn house in every act and every turn, the mist and its drops off the face on three screens
   and the ways they wipe within the mist; `MistFollowerTest` holds how it comes and goes.
+- `WindTracesTest` holds what sticks to the drawn roof in every act and every turn, on the glass off the face on three screens, and
+  that none jumps, switches with the weather or changes with the year.
 - A dance leaves the roof bare within its first hops, so a full cap is seen mostly in pauses and calm acts.
 - A snowy frame makes three small objects more, the snow cover and its two slopes; the traces themselves make none.
 - The user has not tested it on a device.
@@ -51,6 +57,7 @@ weathers in which nothing falls leave nothing.
   is no floor to pile on.
 - **Hail that fades in and out.** Not taken: a stone that grows pale in the air is no stone.
 - **Hailstones that stay lying.** Not taken: they would need a pile that grows and melts, on a roof they have just rolled off.
+- **Leaves that pile up on the roof.** Not taken: a wind that carries them on would not let them lie.
 - **Mist over all of the glass.** Not taken: it would lie before Casita's face and take its color.
 - **A gleam on the glass in sunny weather, frost on a clear night.** Not taken: `sunny`, `partlycloudy`, `cloudy` and
   `clear-night` leave no trace, as the user chose. A gleam would be a second highlight beside the light of ADR 0009, and on a

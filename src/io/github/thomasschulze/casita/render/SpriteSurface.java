@@ -120,6 +120,8 @@ final class SpriteSurface {
     int lowest() { return lowest; }
     /** The row of a column's topmost cell, or -1 if it has none. */
     int topAt(int column) { return column < 0 || column >= columns ? -1 : topAt[column]; }
+    /** Whether a column has a topmost cell and it lies in the upper {@code share} of the sprite. */
+    boolean topWithin(int column, float share) { return topAt(column) >= 0 && topAt(column) <= highest + share * (lowest - highest); }
     /** Whether a column's topmost cell is Pixelguy's hair, or his skin; false for any other sprite. */
     boolean hairAtTop(int column) { return PixelguyFigure.isHair(hisAtTop(column)); }
     boolean skinAtTop(int column) { return PixelguyFigure.isSkin(hisAtTop(column)); }

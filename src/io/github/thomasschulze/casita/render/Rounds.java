@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.Bouts;
 import io.github.thomasschulze.casita.animation.Easing;
 
 /**
@@ -25,6 +26,8 @@ final class Rounds {
     /** How far into it, 0 to 1, and how many seconds. */
     float share() { return share; }
     float age() { return share * period; }
+    /** Whether it began, {@code seconds} being now, in one of {@code bouts}. */
+    boolean beganIn(Bouts bouts, float seconds) { return bouts.during(seconds - age()); }
     /** The noise's number for the {@code i}th thing of a kind in this round. */
     int seed(int i) { return i * 7919 + number; }
 

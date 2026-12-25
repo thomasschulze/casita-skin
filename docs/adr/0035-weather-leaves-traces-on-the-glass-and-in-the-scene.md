@@ -38,7 +38,7 @@ leave is in ADR 0036.
 - `RainTracesTest` holds the runs to the house in every act, turned and twisted too, and off the face, the glass and
   Pixelguy clear of theirs, him dry under his open parachute, and that nothing lands on the house after the rain. `WetnessTest`
   holds that no change of weather jumps and no clock runs back, `HouseSurfaceTest` and `SpriteSurfaceTest` that the
-  surfaces lie where the drawing ends. `SkyBudgetTest` looks at each rain, at snow, at hail and at fog giving way to each weather, as what
+  surfaces lie where the drawing ends. `SkyBudgetTest` looks at each rain, at snow, at hail, at fog and at wind giving way to each weather, as what
   the first left is still there.
 - A weather to come adds a value of its own beside `Wetness`, with its follower, an implementation of `WeatherTraces`
   and a line in `AllTraces`.

@@ -28,6 +28,7 @@ public final class ShowFrame {
     private final SnowCover snowCover;
     private final Bouts hailing;
     private final float mist;
+    private final Bouts blowing;
     private final SunPosition sun;
     private final MoonPhase moon;
     private final TimeOfYear timeOfYear;
@@ -51,6 +52,7 @@ public final class ShowFrame {
         snowCover = b.snowCover != null ? b.snowCover : SnowCover.settled(b.weather);
         hailing = b.hailing != null ? b.hailing : Bouts.settled(b.weather == Weather.HAIL);
         mist = b.mist >= 0 ? b.mist : MistFollower.settled(b.weather);
+        blowing = b.blowing != null ? b.blowing : Bouts.settled(b.weather == Weather.WINDY);
         sun = b.sun;
         moon = b.moon;
         timeOfYear = b.timeOfYear;
@@ -91,6 +93,8 @@ public final class ShowFrame {
     public Bouts hailing() { return hailing; }
     /** How much mist lies on the glass and dew on the scene, 0 to 1: they come with the fog and go after it. */
     public float mist() { return mist; }
+    /** When it was windy: a leaf that was on its way then sticks, and is torn off again. */
+    public Bouts blowing() { return blowing; }
     /** Where the sun stands: the sky's colors, the sun's height and the stars follow it. */
     public SunPosition sun() { return sun; }
     /** The moon's phase, which the moon shows at night; the light it gives stays the same. */
@@ -126,6 +130,7 @@ public final class ShowFrame {
         private SnowCover snowCover;
         private Bouts hailing;
         private float mist = -1;
+        private Bouts blowing;
         private SunPosition sun = SunPosition.TYPICAL_NIGHT;
         private MoonPhase moon = MoonPhase.WANING_CRESCENT;
         private TimeOfYear timeOfYear = TimeOfYear.NONE;
@@ -162,6 +167,8 @@ public final class ShowFrame {
         public Builder hailing(Bouts hailing) { this.hailing = hailing; return this; }
         /** Left out, it is what the weather leaves in the end. */
         public Builder mist(float mist) { this.mist = mist; return this; }
+        /** Left out, it has been windy for ever or never. */
+        public Builder blowing(Bouts blowing) { this.blowing = blowing; return this; }
         /** Where the sun stands. */
         public Builder sun(SunPosition sun) { this.sun = sun; return this; }
         /** The moon's phase. */

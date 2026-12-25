@@ -80,3 +80,17 @@ issue.
 - **Effect:** Where Pixelguy or his car stands at the very edge of the screen in `fog`, most likely on a portrait one, a narrow stripe
   of sky color lies over it for a few seconds.
 - **Why it was left:** The way would have to be cut out of three layers of mist, each with its own blend.
+
+## The dew measures the roof for each of its beads (2026-12-25)
+
+- **Where:** `DewOnHouse.bead`, `HouseSurface.overRoof`.
+- **What:** Each of the 54 beads looks through the whole outline of the house for its place on the roof, in every frame of `fog`.
+- **Effect:** Most of the dew's cost, about 0.01 ms a frame on a desktop.
+- **Why it was left:** Small, and the same as for the snow cap: the places could be kept as long as the house's shape stays the same, for both at once.
+
+## The small leaf off Pixelguy's hair flies across Casita's face (2026-12-25)
+
+- **Where:** `LeavesOnSprites`.
+- **What:** Torn off, it flies up to 0.74 house widths to the right and fades out there. Where he stands on Casita's left, that is before its face.
+- **Effect:** In `windy` weather a leaf of 7 by 5 cells crosses an eye or the mouth for less than a second. The larger leaves on the glass keep off the face.
+- **Why it was left:** To go around the face it would have to know where the house is, or fly off almost straight up.

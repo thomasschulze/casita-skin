@@ -52,7 +52,9 @@ public enum Salt {
     /** The hailstones that hop off the roof, off the glass and off pixel sprites. */
     HAIL_ROOF(531, 5), HAIL_GLASS(541, 5), HAIL_SPRITE(551, 5),
     /** The fog: its dew on the house and on pixel sprites, and the drops on the misted glass. */
-    DEW(561, 6), MIST(571, 5);
+    DEW(561, 6), MIST(571, 5),
+    /** The leaves that stick to the house and the glass, and those on pixel sprites. */
+    STUCK_LEAF(581, 5);
 
     /** How far apart the rows of one constant are. */
     private static final int ROW = 100;

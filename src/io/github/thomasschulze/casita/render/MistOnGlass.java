@@ -11,12 +11,10 @@ import io.github.thomasschulze.casita.animation.Easing;
 final class MistOnGlass {
     /** How deep it reaches in from the sides and from below, as shares of the shorter side. */
     static final float WIDE = 0.21f, HIGH = 0.15f;
-    /** How it thins out from the side in, how it thickens downward, and the corners it lies thicker in: where, as shares of the screen, and how far. */
-    private static final float[] INWARD = {0, 0.4f, 1}, DOWNWARD = {0, 0.6f, 1}, CORNERS = {0, 0, 0.3f, 1, 0, 0.26f, 0, 1, 0.42f, 1, 1, 0.42f};
-    private static final float[] SHARP = new float[4];
+    /** How it thins out from the left side in, how it thickens toward the right and the lower one, and the corners it lies thicker in: where, as shares of the screen, and how far. */
+    private static final float[] THINNING = {0, 0.4f, 1}, THICKENING = {0, 0.6f, 1}, CORNERS = {0, 0, 0.3f, 1, 0, 0.26f, 0, 1, 0.42f, 1, 1, 0.42f};
 
     private final GlassDrops drops = new GlassDrops();
-    private final float[] box = new float[8];
     private final int[] thins = new int[3];
 
     /** Draws it on {@code screen}, {@code seconds} into the show, {@code mist} of all there can be, clear of the face of the house that {@code fit} places. */
@@ -24,12 +22,17 @@ final class MistOnGlass {
         CloudLight clouds = sky.cloudLight();
         float lies = Easing.smooth(mist);
         int color = Colors.mix(clouds.fog(1), 0xFFFFFFFF, 0.35f * clouds.daylight());
-        side(painter, screen, 0, WIDE * screen.side * (1 + 0.08f * Easing.wave(seconds, 17)), color, 0.5f * lies);
-        side(painter, screen, screen.width, -WIDE * screen.side * (1 + 0.08f * Easing.wave(seconds, 21)), color, 0.5f * lies);
-        thins[0] = Colors.fade(color, 0);
-        thins[1] = Colors.fade(color, 0.18f * lies);
-        thins[2] = Colors.fade(color, 0.45f * lies);
-        painter.fillVerticalGradient(0, screen.height - HIGH * screen.side, screen.width, screen.height, thins, DOWNWARD);
+        // Both sides lie as boxes on a screen turned on its side, which costs less than two outlines.
+        painter.save();
+        painter.translate(0, screen.height);
+        painter.rotate(-90);
+        thins(color, 0.5f * lies, 0.225f * lies, 0);
+        painter.fillVerticalGradient(0, 0, screen.height, WIDE * screen.side * (1 + 0.08f * Easing.wave(seconds, 17)), thins, THINNING);
+        thins(color, 0, 0.225f * lies, 0.5f * lies);
+        painter.fillVerticalGradient(0, screen.width - WIDE * screen.side * (1 + 0.08f * Easing.wave(seconds, 21)), screen.height, screen.width, thins, THICKENING);
+        painter.restore();
+        thins(color, 0, 0.18f * lies, 0.45f * lies);
+        painter.fillVerticalGradient(0, screen.height - HIGH * screen.side, screen.width, screen.height, thins, THICKENING);
         for (int k = 0; k < CORNERS.length; k += 3) {
             float breath = 1 + 0.07f * Easing.wave(seconds + 7 * k, 13 + k);
             painter.fillGlow(CORNERS[k] * screen.width, CORNERS[k + 1] * screen.height, CORNERS[k + 2] * screen.side * breath, Colors.fade(color, 0.5f * lies));
@@ -37,14 +40,10 @@ final class MistOnGlass {
         drops.drawInMist(painter, screen, fit, seconds, lies, look, Colors.mix(sky.sky().colorAt(0.6f), 0xFF3C5878, 0.25f * clouds.daylight() + 0.1f));
     }
 
-    /** A strip along the side at {@code edge}, reaching {@code deep} into the screen. */
-    private void side(Painter painter, Screen screen, float edge, float deep, int color, float strength) {
-        box[0] = box[6] = edge;
-        box[2] = box[4] = edge + deep;
-        box[5] = box[7] = screen.height;
-        thins[0] = Colors.fade(color, strength);
-        thins[1] = Colors.fade(color, 0.45f * strength);
-        thins[2] = Colors.fade(color, 0);
-        painter.fillRoundedPolygonGradient(box, SHARP, edge, 0, edge + deep, 0, thins, INWARD);
+    /** Takes that much of {@code color} for the three stops of the next strip. */
+    private void thins(int color, float first, float middle, float last) {
+        thins[0] = Colors.fade(color, first);
+        thins[1] = Colors.fade(color, middle);
+        thins[2] = Colors.fade(color, last);
     }
 }

@@ -34,7 +34,7 @@ public final class Pixelguy {
         }
 
         /** Whether he throws himself about so that nothing the weather leaves stays on him. */
-        boolean shakesOff() {
+        public boolean shakesOff() {
             switch (this) {
                 case CARTWHEEL: case FLICK_FLACK: case SOMERSAULT: case TOSSED: case LEAP: case LAND: case SKID: case HEELFLIP: return true;
                 default: return false;
