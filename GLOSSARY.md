@@ -64,7 +64,7 @@ The veil over the foot of the sky in autumn. Fog is a weather.
 _Avoid_: Fog, mist
 
 **Lone leaf**:
-The single petal, leaf or dandelion seed that goes by behind the house now and then on a calm, dry day.
+The single petal, leaf or dandelion seed that goes by behind the house now and then on a calm, dry day or night.
 
 ## What the weather leaves
 

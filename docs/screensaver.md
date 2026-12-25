@@ -86,8 +86,8 @@ minute on average), and only the quiet acts **Yawn** and **Shooting star** (the 
 them it wakes up drowsily, plays them and falls asleep again. All other acts wait for the morning, and Casita sleeps
 through [music](#music) too. When night rest begins, Casita slowly dozes off; in the morning it wakes up with a hop. An
 act in progress still plays to the end: in the evening it starts to doze off over the act's last 1.2 seconds, in the morning it hops only
-once the act is over. The weather stays in the sky as always, but Casita sleeps the same in all of it; only at lightning
-does it twitch briefly.
+once the act is over. The weather stays in the sky as always, the lone leaf of the [season](sky.md#seasons) included, but Casita sleeps
+the same in all of it; only at lightning does it twitch briefly.
 
 Night rest follows the device's clock and time zone: by default from 22:00 to 7:00, spanning midnight. If start and end
 are the same or **Night rest** is off, Casita is awake around the clock.

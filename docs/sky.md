@@ -101,10 +101,10 @@ season comes over four weeks while the last one goes, so nothing jumps from one 
 In a leap year these dates come up to a day earlier. In the middle of a passing about half of what flies is still the last season's.
 
 - **Wind.** In `windy` weather nine things fly, seven behind the house and two before it, below its face; in autumn four more
-  join them behind it. By night they are dim.
-- **Lone leaf.** On a calm, dry day (`sunny`, `partlycloudy`, `cloudy`, or no weather) one of the season's things goes by
-  behind the house every 40 seconds: a petal or a leaf takes 13 seconds to rock down, a dandelion seed 20 to float across.
-  It fades with the daylight, from 6° above the horizon to 12° below it, so none comes at night, nor in `clear-night`.
+  join them behind it. By night they are lit to about 69 % of their brightness by day and keep their colors, as does the lone leaf.
+- **Lone leaf.** In calm, dry weather (`sunny`, `clear-night`, `partlycloudy`, `cloudy`, or no weather) one of the season's
+  things goes by behind the house every 40 seconds, by day and at night, also while Casita sleeps: a petal or a leaf takes
+  13 seconds to rock down, a dandelion seed 20 to float across.
 - **Tone.** The open sky leans toward the season's colors, by 85 % on a day with the sun above 12° (from 30° to 50° the upper half of the sky deepens toward noon as it does without a season), by 60 % with a sun
   between 4° and −6° and by 80 % on a night below −14°. The light on Casita, the clouds and the far cloud bank are worked out from that sky, so
   they follow. Clouds close the sky and take the tone with it: with a dense overcast 35 % of it is left. Every night stays
@@ -157,8 +157,8 @@ the overcast one by as much. Behind dense clouds the sun loses its rays and its 
 core in a wide glow, which melts into a warm patch the thicker they are. The moon behind them, as in twilight, fades its dark part
 first and its lit part last, a full moon's the least (it keeps 83 % where a crescent keeps 59 %), so it stays cream in
 every phase. Through twilight the weather's colors turn gradually from the day's to the
-night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens; far hail and
-sleet fade into the night, to a quarter of their day strength.
+night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens. Far hail and
+sleet fade to half of their day strength at night, at which they still stand out from the dark sky more than by day.
 
 Rain also reaches the glass of the screen, Casita and Pixelguy with what he brings. On the glass 10 (sleet and storm) to 18 small
 drops cling for 15 to 31 seconds, in heavy rain as briefly as 10, and dry, and 1 (sleet), 3 (`rainy`, storm) or 5 larger ones (`pouring`) run down it: each
