@@ -47,6 +47,9 @@ final class Leaves {
     /** Whether the {@code k}th thing on its side is in the air on this {@code flight}: the last ones only in autumn, and only a few in winter. */
     private static boolean flies(int k, int flight, TimeOfYear year) {
         float number = Easing.noise(flight, Salt.LEAF_FLIES);
-        return k >= BEHIND ? number < year.share(Season.AUTUMN) : number >= year.share(Season.WINTER) * (1 - LEFT_IN_WINTER);
+        return k >= BEHIND ? number < year.share(Season.AUTUMN) : anyFlies(number, year);
     }
+
+    /** Whether there is a thing to fly at all in {@code year} for a {@code number} from 0 to 1: always but in winter, when there is only now and then. */
+    static boolean anyFlies(float number, TimeOfYear year) { return number >= year.share(Season.WINTER) * (1 - LEFT_IN_WINTER); }
 }

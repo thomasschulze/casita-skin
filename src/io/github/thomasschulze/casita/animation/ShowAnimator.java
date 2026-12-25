@@ -28,7 +28,7 @@ public final class ShowAnimator {
     private final Pose.Builder pose = new Pose.Builder();
     private final WetnessFollower wetness = new WetnessFollower();
     private final SnowFollower snow = new SnowFollower();
-    private Bouts hailing = Bouts.settled(false);
+    private Bouts hailing = Bouts.settled(false), blowing = Bouts.settled(false);
     private final MistFollower mist = new MistFollower();
     private Weather weather = Weather.UNKNOWN;
     private MoonPhase moon = MoonPhase.WANING_CRESCENT;
@@ -153,7 +153,8 @@ public final class ShowAnimator {
     private ShowFrame.Builder weathered(ShowFrame.Builder frame, ShowSchedule.Cue cue, Pose shown, Pixelguy guy, boolean sheltered) {
         float seconds = cue.seconds(), step = cue.stepSeconds();
         hailing = hailing.then(weather == Weather.HAIL, seconds, step);
-        return frame.pose(shown).hailing(hailing).mist(mist.follow(weather, seconds, step)).wetness(wetness.follow(weather, seconds, step, shown)).snowCover(snow.follow(weather, seconds, step, shown, guy, sheltered));
+        blowing = blowing.then(weather == Weather.WINDY, seconds, step);
+        return frame.pose(shown).hailing(hailing).blowing(blowing).mist(mist.follow(weather, seconds, step)).wetness(wetness.follow(weather, seconds, step, shown)).snowCover(snow.follow(weather, seconds, step, shown, guy, sheltered));
     }
 
     /** Whether the house sleeps or dozes in {@code phase}, when it only stirs at lightning and does not bop. */

@@ -49,11 +49,13 @@ public final class BoutsTest {
         animator.setWeather(Weather.HAIL);
         assert animator.frameAt(0).hailing().during(-1) : "a show starts in the midst of it";
         for (int ms = 20; ms <= 5000; ms += 20) animator.frameAt(ms);
-        animator.setWeather(Weather.CLOUDY);
+        animator.setWeather(Weather.WINDY);
         ShowFrame frame = animator.frameAt(5020);
+        assert !frame.blowing().during(5) && frame.blowing().during(5.1f);
         assert frame.hailing().during(4) && !frame.hailing().during(5.1f);
         for (Weather weather : Weather.values()) {
-            assert new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).build().hailing().during(0) == (weather == Weather.HAIL) : weather + ": a frame built alone";
+            ShowFrame alone = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).build();
+            assert alone.hailing().during(0) == (weather == Weather.HAIL) && alone.blowing().during(0) == (weather == Weather.WINDY) : weather + ": a frame built alone";
         }
     }
 }

@@ -123,12 +123,16 @@ _Avoid_: Fog, which is the weather; steam
 The fine beads that fog leaves under the edge of Casita's roof and on pixel sprites.
 _Avoid_: Drizzle, sweat
 
+**Stuck leaf**:
+One of the things the wind carries, a leaf, a petal or a seed, while it clings to the roof, the **glass** or a pixel sprite.
+_Avoid_: Sticker
+
 **Hailstone**:
 A ball of ice that hops off what it hits. The bits it throws up are chips.
 _Avoid_: Pellet for one that hits something
 
 **Bout**:
-A stretch of the show in which one weather held, by which a hailstone tells whether it was thrown.
+A stretch of the show in which one weather held, by which a hailstone or a leaf tells whether it set out.
 _Avoid_: Spell, which is Pixelguy's
 
 **Snow cover**:
