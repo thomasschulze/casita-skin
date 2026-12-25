@@ -44,10 +44,9 @@ Done when every beat has a time and all seven points are stated.
 - Hand-written lists that name acts: a dance joins the one in `dancePartyDancesEveryMoveOfItsRoutine`; an act for the
   night rest joins the ones in `ShowScheduleTest.java`; an act with a mood joins `moodActsPlayOnlyInTheirWeather` there and
   the weather check in `theStagePlaysAnyActOnItsOwn`.
-- List the act in `OffTheFloor.java`, as one that jumps or leaves the floor or as one that does not, and if it does, its
-  jumps in `JumpTest`. A new board trick's beats go into `BoardTrick.java`, Pixelguy's expressions into
-  `PixelguyFacesTest`. Each fails until the act is there. The other tests of music notes, the skateboard, Pixelguy and moods
-  find the act by themselves.
+- List the act in `JumpTest`: in `JUMPS` with its jumps, or none, if it jumps or leaves the floor, else in `STAYS`. A new
+  board trick's beats go into `BoardTrick.java`, Pixelguy's expressions into `PixelguyFacesTest`. Each fails until the act
+  is there. The other tests of music notes, the skateboard, Pixelguy and moods find the act by themselves.
 
 The tests are red, as they do not compile, until step 4.
 

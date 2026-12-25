@@ -6,10 +6,10 @@ import io.github.thomasschulze.casita.animation.ActsShowing;
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.CasitaAnimator;
 import io.github.thomasschulze.casita.animation.Foot;
+import io.github.thomasschulze.casita.animation.JumpTest;
 import io.github.thomasschulze.casita.animation.Legs;
 import io.github.thomasschulze.casita.animation.MouthDrive;
 import io.github.thomasschulze.casita.animation.MouthShape;
-import io.github.thomasschulze.casita.animation.OffTheFloor;
 import io.github.thomasschulze.casita.animation.Phase;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.PoseTest;
@@ -87,7 +87,7 @@ public final class CasitaRendererTest {
         drawsAmazementStrainAndIdeas();
         everyAccentStaysInsideTheFigure();
         actsThatLeaveTheFloorStayInsideTheFigure();
-        theTakeOffIsNotCutOffOnAnyScreen();
+        theRisingRoofIsNotCutOffOnAnyScreen();
         bendingActsStayWhereTheyFit();
         gesturesBendOnlyWhereTheyFit();
         drawsTheLegs();
@@ -1007,7 +1007,7 @@ public final class CasitaRendererTest {
      * from one to the next.
      */
     static void actsThatLeaveTheFloorStayInsideTheFigure() {
-        for (Act act : OffTheFloor.acts()) staysInsideTheFigure(act);
+        for (Act act : JumpTest.actsOffTheFloor()) staysInsideTheFigure(act);
         // It stays on the floor, but swings its hips far aside.
         staysInsideTheFigure(Act.PIXELGUY_DROP_IN);
     }
@@ -1020,14 +1020,18 @@ public final class CasitaRendererTest {
         }
     }
 
-    /** As high as the roof may rise, it lies on the screensaver's screen, lying or upright. */
-    static void theTakeOffIsNotCutOffOnAnyScreen() {
+    /** As high as the roof may rise, it lies on the screensaver's screen, lying or upright, those of long phones included. */
+    static void theRisingRoofIsNotCutOffOnAnyScreen() {
+        for (float[] screen : SkyBudgetTest.USUAL_SCREENS) theRisingRoofLiesOn(screen[0], screen[1]);
+        for (int[] screen : PixelguyTest.SCREENS) theRisingRoofLiesOn(screen[0], screen[1]);
+    }
+
+    /** With 0.02 house widths to spare. */
+    private static void theRisingRoofLiesOn(float width, float height) {
+        FigureFit fit = ShowLayout.of(width, height).houseAt(0);
         float top = -CasitaGeometry.FIGURE_DROP - CasitaGeometry.FIGURE_HEIGHT / 2 - MOST_ABOVE_THE_FIGURE;
-        for (float[] screen : SkyBudgetTest.USUAL_SCREENS) {
-            FigureFit fit = ShowLayout.of(screen[0], screen[1]).houseAt(0);
-            float roof = fit.centerY() + top * fit.houseWidth();
-            assert roof > 0 : "the roof is cut off on " + screen[0] + " by " + screen[1] + ": " + roof;
-        }
+        float room = fit.centerY() / fit.houseWidth() + top;
+        assert room > 0.02f : "the roof leaves " + width + " by " + height + ": " + room;
     }
 
     /** Wherever an act keeps the house in the figure's room standing straight, it keeps it there bent too. */

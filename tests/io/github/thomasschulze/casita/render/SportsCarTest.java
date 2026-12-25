@@ -48,7 +48,6 @@ public final class SportsCarTest {
         standingItFitsEveryScreen();
         itCoversNoEyeAndTheMouthOnlyAsItDrivesOff();
         theSmokeRisesAtTheRearTireAndIsGoneAtTheEnd();
-        theGaspingHouseIsNotCutOffOnAnyScreen();
         itIsBeforeTheHouse();
         theNightDarkensIt();
         byDayAndByNightEachColorIsOnlyTinted();
@@ -251,17 +250,6 @@ public final class SportsCarTest {
         int most = smoke.stream().mapToInt(cells -> cells.grid(cell, floor).size()).max().getAsInt(), left = last.grid(cell, floor).size();
         assert most > 4000 && left < 0.05f * most : "dense, and its last puff is small: " + left + " cells after " + most;
         for (ShowFrame frame : SHOW.subList(SHOW.size() - 1000 / STEP_MS, SHOW.size())) assert !frame.sportsCar().showing() : "nothing left behind";
-    }
-
-    /** As it leaps up and stretches with the gasp its roof stays on every usual screen. */
-    static void theGaspingHouseIsNotCutOffOnAnyScreen() {
-        float top = 0;
-        for (int seed = 0; seed < 8; seed++) for (ShowFrame frame : show(seed)) top = Math.min(top, CasitaRendererTest.TurnedExtent.of(frame.pose()).top);
-        for (int[] screen : PixelguyTest.SCREENS) {
-            FigureFit fit = ShowLayout.of(screen[0], screen[1]).houseAt(0);
-            float room = fit.centerY() / fit.houseWidth() + top;
-            assert room > 0.02f : "its roof leaves " + screen[0] + "x" + screen[1] + ": " + room;
-        }
     }
 
     /** The scene draws it after the house, so it is in front, and nothing for no car. */
