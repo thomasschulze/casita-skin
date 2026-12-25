@@ -41,7 +41,8 @@ made.
   as GitHub shows line breaks.
 - **To be fixed**: leave it open, with a label from `triage-labels.md`.
 - **Known and accepted**: label it `wontfix` and close it as under **Close** above, with the reason as the comment. It can
-  then be found without standing among the open work.
+  then be found without standing among the open work. If it is fixed later after all, the pull request that fixes it names
+  the issue, and its `wontfix` comes off as under **Apply / remove labels**, so that it no longer counts as known.
 - **Before a simplify, a review or a docs check**, read the known findings, which are the open issues and the closed ones
   with `wontfix`:
   `for q in 'state=open' 'state=closed&labels=wontfix'; do gh api "$R/issues?$q&per_page=100&page=1" --jq '.[] | select(.pull_request | not) | "#\(.number) \(.state) \(.title)"'; done`.
