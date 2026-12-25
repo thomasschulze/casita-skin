@@ -21,9 +21,7 @@ contradicts one.
 
 The scripts find the Android SDK under `ANDROID_HOME`, else `~/android-sdk`.
 
-`tools/test.py` always runs every class. To iterate on one, compile as it does (`javac --release 8` with the Android
-platform jar on the classpath) and run `java -ea -cp <out>:<platform jar> <fully qualified class>`; finish with the
-full suite.
+To iterate on one test class, name it, as in `python3 tools/test.py render.RainTest`; finish with the full suite.
 
 **In a cloud session** there is no SDK yet: before the first `test.py` or `build.py`, install it with the commands in
 `docs/cloud-setup.md`.
@@ -34,9 +32,6 @@ what Android Studio installed:
 ```bash
 export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android/Android Studio/jbr"
 ```
-
-To run one test class there, call `"$JAVA_HOME/bin/javac"` and `"$JAVA_HOME/bin/java"`, as neither is on the PATH, and
-join the classpath with `;` in quotes, using `C:/...` paths.
 
 ## Code
 

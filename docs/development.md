@@ -9,6 +9,9 @@ python3 tools/test.py
 python3 tools/build.py --android-platform 35
 ```
 
+`python3 tools/test.py render.RainTest` runs only the Java test classes named; the package may be shortened or left
+out.
+
 The tests of the preview tools need Pillow and are skipped without it. To run every test, install the version that the
 `Check` action uses, which needs Python 3.11 or newer:
 
