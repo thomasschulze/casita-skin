@@ -51,6 +51,7 @@ Some sections are decided in places the map does not suggest:
    plugin code contradicts it.
 4. Count something as a mismatch only when you can point at the code line. If the code is ambiguous, list it under
    "Unsure".
+5. Leave out what is on the list of known issues you were given. If there is none, say so in the report.
 
 ## Report
 

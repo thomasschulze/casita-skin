@@ -6,7 +6,8 @@ drawn entirely in code. The user-facing spec is `docs/voice-skin.md`, `docs/scre
 
 Before changing how Casita moves, bends, squashes or is lit, or how the sky is painted, and before designing an act,
 read `docs/animation.md`, which maps each animation principle to its code and the test that holds it, and every ADR in
-`docs/adr/` whose title touches the change. The ADRs record what was already tried and rejected.
+`docs/adr/` whose title touches the change. The ADRs record what was already tried and rejected. Say so when a change
+contradicts one.
 
 ## Build and test
 
@@ -73,7 +74,7 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   weathers. Update them with every behaviour change, and with them its row in `docs/animation.md`, its entry in
   `GLOSSARY.md`, its package's row in the Structure table of `docs/development.md` and every ADR that states it. Then
   have the `docs-sync-reviewer` agent check them; it reads only README.md, the spec pages, `docs/development.md` and
-  the manifest.
+  the manifest. Give it the list of known issues (see Issues), which it cannot read itself.
 - **The `Act` enum is the one list of acts.** The manifest's switches and the acts table in `docs/screensaver.md` follow it,
   which `tools/test_casita_manifest.py` checks, and no other text lists them all (ADR 0023).
 - **README.md stays short.** Details and numbers go to the page in `docs/` that covers them, and the README links there.
@@ -96,22 +97,18 @@ join the classpath with `;` in quotes, using `C:/...` paths.
 - **Commit title**: short summary, e.g. `Screensaver: Ollie on a skateboard`, with the new version in parentheses only
   on the commit that raises it. The body explains the behaviour in prose.
 
-## Agent skills
+## Issues
 
-### Issue tracker
-
-GitHub Issues on `thomasschulze/casita-skin`, driven through `gh api` (REST) only. See `docs/agents/issue-tracker.md`.
-A finding left open is filed there without asking first, never in a file in the repo: read that doc's section "Findings"
-before filing one and before a simplify, a review or a docs check.
-
-### Triage labels
-
-The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See
-`docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+- What stays open is a GitHub issue of this repo, never a file in it. File a finding (a real error, risk or limit
+  somebody would notice) at once, without asking, unless an open or closed issue covers it: where, what, the effect,
+  why it was left.
+- Known already are the open issues and the closed ones labelled `wontfix`, which are accepted. Read both before a
+  simplify, a review or a docs check.
+- Labels: `bug`, `enhancement`, `documentation`, `question` for what the user has to decide or try, `wontfix`.
+- The repo is public: a security hole that can be exploited, private paths or names, and anything about a private repo
+  go to the user instead.
+- Cloud sessions refuse `gh issue` and `gh pr`: use `gh api repos/thomasschulze/casita-skin/issues` there. It lists
+  pull requests too.
 
 ## Versions and releases
 
