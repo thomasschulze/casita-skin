@@ -37,7 +37,7 @@ Some sections are decided in places the map does not suggest:
 | `sky.md`, "Weather" | `screensaver/WeatherConditions.java` (Home Assistant states), `animation/Weather.java` (moods, and which weather reveals day or night), `animation/HappyAct.java` and `animation/SadAct.java` (the acts that show the moods), `animation/WeatherOverlay.java` (the flinch) |
 | `settings.md` | the manifest, and `animation/ShowSchedule.java` (how far a pause varies) |
 | `privacy.md` | `CasitaPlugin.java`, `skin/VoiceSkinSession.java`, `screensaver/Surroundings.java`, `screensaver/EntityFeed.java`: what is read, logged or sent |
-| `development.md`, "Build and test" | `tools/render_preview.py` and `RenderPreview.java` under `tools/preview/` (files written, act in each GIF) |
+| `development.md`, "Build and test" | `tools/render_preview.py` and `RenderPreview.java` under `tools/preview/` (files written, act in each animation) |
 | `development.md`, "Structure" | the packages: every class named exists and does what the row says, and no important class is missing |
 
 ## How to check
