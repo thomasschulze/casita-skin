@@ -21,23 +21,23 @@ public final class JumpTest {
         float heightAt(float share);
     }
 
-    /** The jumps of each act that leaves the floor, none for one that does so without a jump. A new act belongs in here or in {@link #STAYS}. */
+    /** The acts that jump or leave the floor, each with its jumps. A new act belongs in here or in {@link #STAYS}. */
     private static final Map<Act, List<Flight>> JUMPS = new EnumMap<>(Act.class);
     static {
-        jumps(Act.CHAT); // none: the house's own hop as it perks up, which "the hop" covers
+        noJump(Act.CHAT, "the house's own hop as it wakes, which \"the hop\" covers");
         hops(Act.NAP, NapAct.DOZE_UNTIL_MS);
-        jumps(Act.DANCE); // none: a bounce on the beat
+        noJump(Act.DANCE, "a bounce on the beat");
         jumps(Act.FLIP, JumpTest::somersault);
-        jumps(Act.HICCUP); // none: a jolt
+        noJump(Act.HICCUP, "a jolt");
         hops(Act.WOW, WowAct.GASP_AT_MS);
         hops(Act.PONDER, PonderAct.AHA_AT_MS + 100);
         onTheBoard(Act.KICKFLIP);
         onTheBoard(Act.OLLIE);
         // Its two hops before are a Hop as well, but cut to whole milliseconds of the beat, which is too rough to measure.
         jumps(Act.DANCE_PARTY, JumpTest::finale);
-        jumps(Act.MOONWALK); // none: it stands on its legs
+        noJump(Act.MOONWALK, "it stands on its legs");
         hops(Act.HAPPY, HappyAct.FIRST_HOP_AT_MS, HappyAct.SECOND_HOP_AT_MS);
-        jumps(Act.ZAK_CASITA); // none: a small lift, eased
+        noJump(Act.ZAK_CASITA, "a small lift, eased");
         hops(Act.PIXELGUY_SKATE, PixelguySkateAct.FIRST_HOP_AT_MS, PixelguySkateAct.SECOND_HOP_AT_MS);
         hops(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.HOP_AT_MS);
         hops(Act.PIXELGUY_DRIVE_IN, PixelguyDriveInAct.GASP_AT_MS, PixelguyDriveInAct.HOPS_AT_MS);
@@ -49,8 +49,8 @@ public final class JumpTest {
 
     public static void main(String[] args) {
         theArcLeavesFasterAndHangsLongerThanAHalfSine();
-        everyJumpFallsAtOneRate();
         theListTellsWhichActsLeaveTheFloor();
+        everyJumpFallsAtOneRate();
         everyJumpKeepsItsHeight();
         System.out.println("JumpTest passed");
     }
@@ -64,31 +64,23 @@ public final class JumpTest {
         }
     }
 
-    /** The acts that jump or leave the floor. Fails for an act that is in neither list, or in both. */
-    public static Set<Act> actsOffTheFloor() {
-        for (Act act : Act.values()) {
-            assert JUMPS.containsKey(act) != STAYS.contains(act)
-                    : "list " + act + " in JumpTest, in JUMPS with its jumps, or none, if it jumps or leaves the floor, else in STAYS";
-        }
-        return Collections.unmodifiableSet(JUMPS.keySet());
-    }
-
     static void everyJumpFallsAtOneRate() {
         fallsAtOneRate("the hop", JumpTest::hop);
         fallsAtOneRate("Pixelguy bumped off", share -> bumped(share).lift());
-        for (Act act : actsOffTheFloor()) {
-            List<Flight> jumps = JUMPS.get(act);
+        JUMPS.forEach((act, jumps) -> {
             for (int i = 0; i < jumps.size(); i++) fallsAtOneRate(act + "'s jump " + (i + 1), jumps.get(i));
-        }
+        });
     }
 
-    /** Each act is in the list it belongs in, by how high the house rises in it, in house widths. */
+    /** Each act is in one list, and in the one it belongs in by how high the house rises in it, in house widths. */
     static void theListTellsWhichActsLeaveTheFloor() {
-        Set<Act> leave = actsOffTheFloor();
         for (Act act : Act.values()) {
+            boolean leaves = JUMPS.containsKey(act);
+            assert leaves != STAYS.contains(act)
+                    : "list " + act + " in JumpTest, in JUMPS with its jumps, or with noJump and why, if it jumps or leaves the floor, else in STAYS";
             float rise = 0;
             for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) rise = Math.max(rise, -frame.pose().offsetY());
-            if (leave.contains(act)) assert rise > 0.02f : act + " rises only " + rise + ": it belongs in STAYS";
+            if (leaves) assert rise > 0.02f : act + " rises only " + rise + ": it belongs in STAYS";
             else assert rise < 0.005f : act + " rises " + rise + ": it belongs in JUMPS";
         }
     }
@@ -109,7 +101,16 @@ public final class JumpTest {
         return guy;
     }
 
-    private static void jumps(Act act, Flight... flights) { JUMPS.put(act, Arrays.asList(flights)); }
+    private static void jumps(Act act, Flight... flights) {
+        assert flights.length > 0 : "give the jumps of " + act + ", or why it has none, with noJump";
+        JUMPS.put(act, Arrays.asList(flights));
+    }
+
+    /** {@code act} leaves the floor without a jump of its own to measure, and {@code why}. */
+    private static void noJump(Act act, String why) {
+        assert !why.isEmpty() : "say why " + act + " has no jump";
+        JUMPS.put(act, Collections.emptyList());
+    }
 
     /** A {@link Hop} at each of {@code hopsAtMs}. */
     private static void hops(Act act, long... hopsAtMs) {

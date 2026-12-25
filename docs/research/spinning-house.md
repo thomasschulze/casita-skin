@@ -259,7 +259,7 @@ class should reuse its arrays. What three changing paths cost on a tablet was no
 - **The face stays on the front**: while c > 0 both eyes lie inside the front's edges, and while c ≤ 0 no fill in the
   feature color is made.
 - **Direction**: just after the start both eyes have moved to the right, and the wall shows on the left.
-- **Room**: `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` and `theNotesKeepClearOfTheHouse` still pass;
+- **Room**: `CasitaRendererTest.everyActStaysInsideTheFigure` and `theNotesKeepClearOfTheHouse` still pass;
   the house reaches 0.55 to either side, and the figure has 0.85.
 - **Changed on purpose**: `ShowAnimatorTest` asks for a width below 0 and below 0.2 in the spins, `ActAreaTest`,
   `PoseTest`, `HouseShapeTest`, `WallBulgeTest`, `ShadingTest`, `PropLightTest` and `BodyTrailTest` set or read

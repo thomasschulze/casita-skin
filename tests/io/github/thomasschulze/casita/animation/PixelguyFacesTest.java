@@ -142,14 +142,14 @@ public final class PixelguyFacesTest {
         }
     }
 
-    /** He blinks only while he stands or sits, and at least once wherever he does so for {@link #LONG_REST_MS} on end. */
+    /** On foot, he blinks only while he stands or sits, and at least once wherever he does so for {@link #LONG_REST_MS} on end. */
     static void heBlinksAsHeStandsOrSits() {
         for (Act act : HIS_ACTS) {
             long restsFrom = -1;
             boolean blinked = false;
             for (long ms = 0; ms <= act.choreography().durationMillis(); ms += STEP_MS) {
                 Pixelguy guy = act.choreography().pixelguyAt(ms);
-                boolean rests = guy.showing() && RESTS.contains(guy.move()), blinks = faceAt(act, ms) == BLINK;
+                boolean rests = guy.showing() && RESTS.contains(guy.move()), blinks = guy.face() == BLINK;
                 assert rests || !blinks : act + " blinks at " + ms + " in a " + guy;
                 if (rests) {
                     if (restsFrom < 0) restsFrom = ms;

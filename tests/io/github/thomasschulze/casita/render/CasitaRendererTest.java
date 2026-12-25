@@ -6,7 +6,6 @@ import io.github.thomasschulze.casita.animation.ActsShowing;
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.CasitaAnimator;
 import io.github.thomasschulze.casita.animation.Foot;
-import io.github.thomasschulze.casita.animation.JumpTest;
 import io.github.thomasschulze.casita.animation.Legs;
 import io.github.thomasschulze.casita.animation.MouthDrive;
 import io.github.thomasschulze.casita.animation.MouthShape;
@@ -86,7 +85,7 @@ public final class CasitaRendererTest {
         theRoundMouthIsARingThatGrows();
         drawsAmazementStrainAndIdeas();
         everyAccentStaysInsideTheFigure();
-        actsThatLeaveTheFloorStayInsideTheFigure();
+        everyActStaysInsideTheFigure();
         theRisingRoofIsNotCutOffOnAnyScreen();
         bendingActsStayWhereTheyFit();
         gesturesBendOnlyWhereTheyFit();
@@ -1002,20 +1001,15 @@ public final class CasitaRendererTest {
     }
 
     /**
-     * Jumping, somersaulting, riding the board or moonwalking on its legs, the house and its props stay in the figure's room
-     * in every frame, but for the roof as {@link #roomAbove} has it, in every show, as the breath the act plays over differs
-     * from one to the next.
+     * In every act, on the floor or off it, the house and its props stay in the figure's room in every frame, but for the
+     * roof as {@link #roomAbove} has it, and in every show, as the breath the act plays over differs from one to the next.
      */
-    static void actsThatLeaveTheFloorStayInsideTheFigure() {
-        for (Act act : JumpTest.actsOffTheFloor()) staysInsideTheFigure(act);
-        // It stays on the floor, but swings its hips far aside.
-        staysInsideTheFigure(Act.PIXELGUY_DROP_IN);
-    }
-
-    private static void staysInsideTheFigure(Act act) {
-        for (int seed = 0; seed < 8; seed++) {
-            for (ShowFrame frame : new ActStage(act, new Random(seed), 16).actFrames()) {
-                TurnedExtent.of(frame.pose()).assertInsideTheFigure(act + ", show " + seed, roomAbove(act, frame.pose()));
+    static void everyActStaysInsideTheFigure() {
+        for (Act act : Act.values()) {
+            for (int seed = 0; seed < 8; seed++) {
+                for (ShowFrame frame : new ActStage(act, new Random(seed), 16).actFrames()) {
+                    TurnedExtent.of(frame.pose()).assertInsideTheFigure(act + ", show " + seed, roomAbove(act, frame.pose()));
+                }
             }
         }
     }
