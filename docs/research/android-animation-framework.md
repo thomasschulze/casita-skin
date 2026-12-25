@@ -87,8 +87,8 @@ here), so size is no problem today.
 **Rules beyond the code.** The guide says external dependencies "need their own build integration and license review"
 [4]. A listing needs public source with a licence, a release built by GitHub Actions, a `minAppVersion` that names a
 published release and an ID that stays; a maintainer reads the code [4]. None of it forbids or asks for an animation
-technique. CLAUDE.md's claims that matter here hold: no Android resources, 1000 and 400 characters for the descriptions,
-no files attached by hand.
+technique. The claims that matter here hold: in CLAUDE.md no Android resources and 1000 and 400 characters for the
+descriptions, in `docs/releasing.md` no files attached by hand.
 
 ## 2. How KS hosts the view
 

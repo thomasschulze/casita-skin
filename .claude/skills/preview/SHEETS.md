@@ -17,4 +17,4 @@
 | `screensaver.png`, `skin.png` | 640×400 stills: the wink under the stars; the full-screen look while it answers, which becomes `assets/skin.webp`. |
 | `new-acts-frames/` → `new-acts.webp` | Every 40 ms of the newest act, the last in the `Act` enum. |
 | `screensaver-frames/` → `screensaver.webp`, `frames/` → `casita.webp` | Several acts with short pauses; a whole voice turn, the house centred, for the README as `docs/casita.webp`. |
-| `readme-acts/<animation name>/` | At 320×200, each for the README and the screensaver page as `docs/<animation name>.webp`: the kickflip in snow by day, Pixelguy at sunset, the dance party in a night storm with lightning, the shooting star on a clear night. |
+| `readme-acts/<animation name>/` | At 320×200, each for the README and the screensaver page as `docs/<animation name>.webp`: `kickflip-in-snow` by day, `pixelguy-at-sunset`, `dance-party-in-storm` at night with lightning, `shooting-star` on a clear night. |

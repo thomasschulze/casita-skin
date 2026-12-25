@@ -49,9 +49,9 @@ import javax.imageio.ImageIO;
 
 /**
  * Renders the skin off the kiosk: contact sheets, stills, the frames of the animations, the skin picker thumbnail and the
- * plugin icon. What each picture shows stands in {@code .claude/skills/preview/SHEETS.md}; change it there with the code.
- * Only the sheet of the seasons has a date, each column its own; the others are in no season, so they are the same whenever
- * they are drawn. Not part of the plugin package.
+ * plugin icon. What each picture in the preview folder shows stands in {@code .claude/skills/preview/SHEETS.md}; change it
+ * there with the code. Only the sheet of the seasons has a date, each column its own; the others are in no season, so they
+ * are the same whenever they are drawn. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}, or for the frames of a single act alone, at 1280 by 800,
  * {@code RenderPreview --act <name> <frames dir> [--weather <name>] [--night] [--date <mm-dd>] [--at <ms>...]}: by day, in the
