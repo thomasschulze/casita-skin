@@ -1,5 +1,6 @@
 """Check that the preview skill's compare script says rightly how two pictures differ."""
 import importlib.util
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,6 +44,41 @@ class PreviewCompareTests(unittest.TestCase):
 
     def test_the_same_pixels_in_other_bytes_are_named(self):
         self.assertEqual(self.describe(self.sky(), self.sky().convert('RGB')), ('the same pixels', True))
+
+
+@unittest.skipUnless(importlib.util.find_spec('PIL'), 'needs Pillow, as the preview does')
+class DefaultBaseTests(unittest.TestCase):
+    """A small repository with a branch of one commit; never the project's own, of which CI has the last commit only."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve()
+        self.git('init', '--quiet')
+        self.branch_point = self.commit('Where the branch left')
+        self.commit('On the branch')
+
+    def git(self, *arguments):
+        return subprocess.run(['git', '-c', 'user.name=Casita', '-c', 'user.email=casita@example.org', '-c', 'commit.gpgsign=false', *arguments],
+                              cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, title):
+        self.git('commit', '--quiet', '--allow-empty', '-m', title)
+        return self.git('rev-parse', 'HEAD')
+
+    def test_what_others_merged_since_does_not_move_the_base(self):
+        branch = self.git('rev-parse', 'HEAD')
+        self.git('checkout', '--quiet', '--detach', self.branch_point)
+        merged = self.commit('Merged by others')
+        self.git('checkout', '--quiet', '--detach', branch)
+        self.git('update-ref', 'refs/remotes/origin/main', merged)
+        self.assertEqual(compare_module().merge_base(self.root), self.branch_point)
+
+    def test_without_a_common_commit_it_says_what_to_do(self):
+        with self.assertRaises(SystemExit) as stopped:
+            compare_module().merge_base(self.root)
+        self.assertIn('BASE_REF', str(stopped.exception))
+        self.assertIn('git fetch --unshallow origin', str(stopped.exception))
 
 
 if __name__ == '__main__':

@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Render the previews of a base ref and of the working tree, and say which pictures differ.
 
-Usage: python3 .claude/skills/preview/scripts/compare.py [BASE_REF]   (default: origin/main)
-
-Run `git fetch origin main` first: a local `main` branch is often stale in cloud sessions.
+Usage: python3 .claude/skills/preview/scripts/compare.py [BASE_REF]   (default: where the branch left origin/main)
 
 The base is rendered in a temporary git worktree, the working tree into dist/preview/ as usual. Every PNG is
 compared byte for byte (rendering is deterministic, so equal code gives equal bytes). For each differing sheet, a
 side-by-side image (before | after | differences in red) goes to dist/preview-diff/. Needs a JDK and Pillow.
 """
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 import functools
 from pathlib import Path
@@ -20,6 +19,15 @@ import tempfile
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[4]
+
+
+def merge_base(root):
+    """The commit where {root}'s branch left origin/main, so what others merged since is no difference."""
+    result = subprocess.run(['git', 'merge-base', 'origin/main', 'HEAD'], cwd=root, capture_output=True, text=True)
+    if result.returncode:
+        sys.exit(f'No common commit of origin/main and HEAD is known here. Name a BASE_REF, or fetch the history with '
+                 f'`git fetch --unshallow origin`.\n{result.stderr}'.rstrip())
+    return result.stdout.strip()
 
 
 def render(root, out):
@@ -56,10 +64,12 @@ def side_by_side(before, after, target):
 
 
 def main():
-    base_ref = sys.argv[1] if len(sys.argv) > 1 else 'origin/main'
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('base_ref', nargs='?', metavar='BASE_REF', help='the commit to compare with')
+    base_ref = parser.parse_args().base_ref or merge_base(ROOT)
     base_commit = subprocess.run(['git', 'log', '-1', '--format=%h %s', base_ref, '--'], cwd=ROOT, check=True,
                                  capture_output=True, text=True).stdout.strip()
-    print(f'Base {base_ref}: {base_commit}')
+    print(f'Base: {base_commit}')
     with tempfile.TemporaryDirectory(prefix='casita-compare-') as scratch:
         worktree, base_out, new_out = Path(scratch) / 'base', Path(scratch) / 'base-out', ROOT / 'dist/preview'
         subprocess.run(['git', 'worktree', 'add', '--quiet', '--detach', str(worktree), base_ref], cwd=ROOT, check=True)
@@ -73,7 +83,7 @@ def main():
         before, after = pngs(base_out), pngs(new_out)
         differing = sorted(p for p in before.keys() & after.keys() if before[p].read_bytes() != after[p].read_bytes())
         only_base, only_new = sorted(before.keys() - after.keys()), sorted(after.keys() - before.keys())
-        print(f'Compared {len(before.keys() & after.keys())} PNGs against {base_ref}: {len(differing)} differ.')
+        print(f'Compared {len(before.keys() & after.keys())} PNGs against the base: {len(differing)} differ.')
 
         diff_dir = ROOT / 'dist/preview-diff'
         shutil.rmtree(diff_dir, ignore_errors=True)
@@ -90,7 +100,7 @@ def main():
                 frames.setdefault(path.parts[0], []).append(path.name)
         for folder, names in sorted(frames.items()):
             print(f'Differing frames in {folder}/: {len(names)}, from {names[0]} to {names[-1]}')
-        for label, paths in ((f'Only in {base_ref}', only_base), ('Only in the working tree', only_new)):
+        for label, paths in (('Only in the base', only_base), ('Only in the working tree', only_new)):
             by_folder = {}
             for path in paths:
                 by_folder.setdefault(str(path.parent), []).append(path.name)

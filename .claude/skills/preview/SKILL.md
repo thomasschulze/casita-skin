@@ -93,13 +93,13 @@ python3 .claude/skills/preview/scripts/show.py dist/preview/act-pixelguy-drop-in
 ## Compare
 
 ```bash
-git fetch origin main
-python3 .claude/skills/preview/scripts/compare.py            # against origin/main
+python3 .claude/skills/preview/scripts/compare.py            # against where the branch left origin/main
 python3 .claude/skills/preview/scripts/compare.py HEAD~1     # or any ref
 ```
 
-The default base is `origin/main` because the local `main` is often far behind in cloud sessions. The script renders the
-base in a temporary git worktree and the working tree into `dist/preview/`, and prints:
+The default base is where the branch left `origin/main` (`git merge-base origin/main HEAD`), so what others merged since
+shows no differences. The script renders the base in a temporary git worktree and the working tree into `dist/preview/`,
+and prints:
 
 - `0 differ`: the drawing is unchanged. Say so, with the base commit it names.
 - Each differing sheet with the changed area in sheet pixels, and a side-by-side image in `dist/preview-diff/`
