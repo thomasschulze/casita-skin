@@ -1,10 +1,10 @@
 # The seasons come from the date
 
 The screensaver's sky follows the sun, the moon and the weather, but a day in July looked like one in January. The user asked
-whether the screensaver respects the time of year, chose this look from a preview of the four seasons, and wanted no
-holidays and no effect at night beyond the sky's own colors.
+whether the screensaver respects the time of year, chose this look from a preview of the four seasons, wanted no
+holidays, and wanted the seasons to show at night as they do by day.
 
-Each season shows in what the wind carries, in a single leaf on a calm, dry day, and in the tone of the open sky:
+Each season shows in what the wind carries, in a single leaf on a calm, dry day or night, and in the tone of the open sky:
 
 - **By the date alone.** `YearClock` reads the date and the time of day in the device's time zone, once an hour and at once
   when the clock was set. A `TimeOfYear`, how much of each `Season` there is, travels in every `ShowFrame`, as the moon's
@@ -16,6 +16,13 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day,
 - **`SeasonLeaf` is the one list of what flies.** It holds an outline, two colors and a size for each kind, picks a kind by
   the time of year and a number, and draws it. `Leaves` and `LoneLeaf` use it, and so can anything on which one of the
   wind's leaves comes to rest.
+- **At night the leaves keep their colors.** One light falls on all of it, on what the wind carries as on the lone leaf:
+  white by day, `#B2AFB4` at night, a blend of both through twilight. It leaves them 69 % of their brightness,
+  about what the moonlight leaves Casita (72 % at least, ADR 0008), and is nearly without color, so petals stay pink,
+  leaves green and maples red.
+- **The lone leaf flies by day and at night alike**, every 40 seconds in `sunny`, `clear-night`, `partlycloudy`, `cloudy` and
+  without a weather, always in full, and during the night rest too. So one in the air flies on as Home Assistant turns
+  `sunny` into `clear-night`. In winter and without a date there is none.
 - **The tone belongs to the open sky.** `SeasonTone` holds five colors by day, with a low sun and at night for each season,
   and `SkyGradient` leans toward them before the clouds are mixed over it: by 85, 60 and 80 %. The clouds, the far bank
   and the light on Casita are worked out from that sky, so they follow without a line about seasons. In a passing the two tones are mixed first and leaned toward once.
@@ -33,6 +40,9 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day,
   moves by more than 0.25 percentage points an hour over the year, 0.45 where summer time starts. `SeasonToneTest` holds every
   channel of the sky to 2 of 255 an hour, the night to the 0.12 mean luminance of ADR 0012 and to blue, and every low sun to
   colors that are never muddy.
+- `WindTest.eachSeasonKeepsItsColorsAtNight` holds each leaf's saturation at night to 0.05 of the day's and, but for what is
+  nearly white, its hue to 6°, and `WindTest.leavesStandOutFromTheNightSky` its distance from the sky behind it. `LoneLeafTest` holds the lone leaf's way
+  through twilight, from `sunny` into `clear-night` and in the night rest, and the 0.12 with it in the sky.
 - Autumn costs the most: four more leaves in the wind and the haze. The worst frame of all makes 413 of the 420 painter
   calls of ADR 0012. Winter costs less than no season.
 - Reading the date makes a few small objects an hour. The other frames make none for it.
@@ -48,8 +58,13 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day,
   and the device's date gives the same.
 - **The hemisphere from the home's coordinates.** Not taken, as for the moon (ADR 0013).
 - **Seasons that fade toward the equator.** Not taken: that needs the latitude, and the user did not want it.
-- **Frost in winter and fireflies in summer.** Not taken: they live at night, and the user wants `clear-night` and the other
-  weathers in which nothing falls to stay without effects. Frost would need the temperature too.
+- **Nothing at night but the sky's own colors.** Rejected: only a slight shift of color low in the sky told a night in October from
+  one in April.
+- **A blue light on the leaves at night, at half the day's strength (`#6F7FAE`).** Moonlight is blue, but it turned petals
+  violet, dandelion seeds blue and red leaves nearly black, so no season could be told.
+- **A light at 88 % (`#E2DFE2`).** Not taken: it lights the leaves better than the house they pass.
+- **Frost in winter and fireflies in summer.** Not taken: the user wants the seasons to show at night by what there is by day,
+  and nothing new. Frost would need the temperature too.
 - **Holidays.** Not taken: they differ by country and belief.
 - **Leaves on the ground, bare trees.** Not taken: Casita floats, there is no ground.
 - **A tone on the overcast sky as well.** Not taken: the palettes of the overcast and the storm are balanced against olive

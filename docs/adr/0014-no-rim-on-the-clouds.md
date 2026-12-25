@@ -21,7 +21,8 @@ Both are blends, which move on smoothly.
 ## Consequences
 
 - By night 96 pixels a frame jump by 40 levels or more, 74 by day, and the worst by about 83 of 255. In software none
-  jump that far by night.
+  jump that far by night. The night's counts were taken with light clouds of `#3B4870`, 6 to 8 of 255 darker than
+  `WeatherPalette` has them.
 - What is left is the clouds' own edge against the sky, which still moves in whole pixels on such a renderer. It is one
   edge with less contrast, not a strip.
 - By moonlight the crowns stand out less sharply. They stay well lighter than the night sky.

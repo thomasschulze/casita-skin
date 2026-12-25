@@ -8,8 +8,11 @@ import io.github.thomasschulze.casita.animation.Easing;
 final class IceLight {
     /** Where the light on flakes comes from, as seen from a flake's middle: the high sun's and the moon's corner. */
     static final float FLAKES_X = 0.45f, FLAKES_Y = -0.6f;
-    /** How much of its day strength fine ice far off, hail's pellets and sleet's specks, shows by night, when the dark hides it. */
-    private static final float BY_NIGHT = 0.25f;
+    /**
+     * How much of its day strength fine ice far off, hail's pellets and sleet's specks, shows by night. Pale ice stands out
+     * more from a dark sky, so with half of it it shows better than by day and still stays far behind the larger ice.
+     */
+    private static final float BY_NIGHT = 0.5f;
 
     private IceLight() {}
 

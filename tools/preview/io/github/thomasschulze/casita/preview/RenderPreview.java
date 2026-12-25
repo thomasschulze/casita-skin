@@ -371,13 +371,13 @@ public final class RenderPreview {
     /**
      * The year, the house in a pause, a column for each of {@link #SEASON_DAYS}: 25 April, 1 June, 19 July, 21 September,
      * 27 October, 1 December, 20 January and 15 March, in the north. Rows: a calm, clear day as the lone leaf goes by, a
-     * windy day, a windy sunset (1 degree) and a clear night at 240 by 150, then the windy day at 150 by 240, in the left
-     * part of its 240 px column.
+     * windy day, a windy sunset (1 degree), a clear night with the lone leaf and a windy night at 240 by 150, then the windy
+     * day at 150 by 240, in the left part of its 240 px column.
      */
     private static void writeSeasonsSheet(File file) throws IOException {
-        Weather[] weathers = {Weather.SUNNY, Weather.WINDY, Weather.WINDY, Weather.CLEAR_NIGHT, Weather.WINDY};
-        SunPosition[] suns = {SunPosition.TYPICAL_DAY, SunPosition.TYPICAL_DAY, SunPosition.setting(1), SunPosition.TYPICAL_NIGHT, SunPosition.TYPICAL_DAY};
-        BufferedImage sheet = new BufferedImage(240 * SEASON_DAYS.length, 4 * 150 + 240, BufferedImage.TYPE_INT_ARGB);
+        Weather[] weathers = {Weather.SUNNY, Weather.WINDY, Weather.WINDY, Weather.CLEAR_NIGHT, Weather.WINDY, Weather.WINDY};
+        SunPosition[] suns = {SunPosition.TYPICAL_DAY, SunPosition.TYPICAL_DAY, SunPosition.setting(1), SunPosition.TYPICAL_NIGHT, SunPosition.TYPICAL_NIGHT, SunPosition.TYPICAL_DAY};
+        BufferedImage sheet = new BufferedImage(240 * SEASON_DAYS.length, (weathers.length - 1) * 150 + 240, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < weathers.length; row++) {
             boolean portrait = row == weathers.length - 1;

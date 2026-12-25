@@ -5,8 +5,8 @@ import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
 
 /**
- * Sleet's wet snow: heavy, clotted flakes over many small ones far off, faint by night, that drop in the rain rather than
- * drift, leaning with it.
+ * Sleet's wet snow: heavy, clotted flakes over many small ones far off, those at half strength by night,
+ * that drop in the rain rather than drift, leaning with it.
  * Worked out from the clock alone. Main thread only.
  */
 final class WetFlakes {

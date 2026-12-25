@@ -67,3 +67,21 @@ issue.
 - **Effect:** None known that can be seen.
 - **Why it was left:** The way down is to thin one weather's trace while another's fades, which is not worth it for an effect
   nobody has seen.
+
+## The clouds' lit side takes one larger step as the sun passes −12° (2026-12-25)
+
+- **Where:** `CloudLight`, the `Math.sqrt(day)` in `lit`.
+- **What:** The root is steepest where the daylight begins, so the first step of the sun above −12° turns a cloud's lit side by up to 6 of
+  255: 6 in `windy`, 5 in `partlycloudy`, 3 in `cloudy`, `rainy`, `hail` and `snowy-rainy`. The far bank's crowns turn with it.
+  Every other step through twilight turns the lit side by at most 3, and none turns a color of the weather's tint by more than 2.
+- **Effect:** Hardly seen: one small step in the clouds' brightness, once at dawn and once at dusk.
+- **Why it was left:** It is older than the weather's colors at night, and another curve would change the clouds through all of twilight.
+
+## No test holds the night sky to its 0.12 in every weather and season (2026-12-25)
+
+- **Where:** `SkyGradientTest.theNightIsDimAndBlue`, `SeasonToneTest.theNightStaysDimAndBlue`.
+- **What:** They hold the mean luminance of 0.12 for the clear sky in each season and for an overcast one without a season, but not
+  for a storm's, nor for an overcast one in a season. Measured over the year these stay below it, but only just: 0.1199 in a storm and
+  in `pouring`.
+- **Effect:** None now. A slightly lighter `SkyPalette.STORM_NIGHT` or season's tone could pass the 0.12 of `docs/sky.md` unnoticed.
+- **Why it was left:** It turned up in a check of the docs, which changed no test.

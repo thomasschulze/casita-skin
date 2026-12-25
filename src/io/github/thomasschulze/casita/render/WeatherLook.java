@@ -26,11 +26,11 @@ final class WeatherLook {
     private static final Map<Weather, Builder> RECIPES;
     static {
         Map<Weather, Builder> looks = new EnumMap<>(Weather.class);
-        looks.put(Weather.UNKNOWN, sky().loneLeaf());
+        looks.put(Weather.UNKNOWN, sky());
         looks.put(Weather.CLEAR_NIGHT, sky());
-        looks.put(Weather.SUNNY, sky().loneLeaf());
-        looks.put(Weather.PARTLY_CLOUDY, sky().skyLight(0.8f).clouds(Clouds.FAIR_MAX, 1, CloudTone.LIGHT).loneLeaf());
-        looks.put(Weather.CLOUDY, sky().skyLight(0.35f).clouds(Clouds.COVER_CALM, 1, CloudTone.HEAVY).ceiling(0.18f).loneLeaf());
+        looks.put(Weather.SUNNY, sky());
+        looks.put(Weather.PARTLY_CLOUDY, sky().skyLight(0.8f).clouds(Clouds.FAIR_MAX, 1, CloudTone.LIGHT));
+        looks.put(Weather.CLOUDY, sky().skyLight(0.35f).clouds(Clouds.COVER_CALM, 1, CloudTone.HEAVY).ceiling(0.18f));
         looks.put(Weather.FOG, sky().skyLight(0.35f).fog());
         looks.put(Weather.WINDY, sky().clouds(4, 4, CloudTone.LIGHT).wind());
         looks.put(Weather.RAIN, sky().skyLight(0.35f).clouds(Clouds.COVER_CALM, 1, CloudTone.RAIN).rain(Rainfall.LIGHT).ceiling(0.19f));
@@ -63,8 +63,6 @@ final class WeatherLook {
     final boolean hail;
     final boolean fog;
     final boolean wind;
-    /** Whether the {@link LoneLeaf} goes by: on a calm, dry day. */
-    final boolean loneLeaf;
     /** Whether the sky behind the clouds is a storm's rather than an overcast one. */
     final boolean storm;
 
@@ -81,12 +79,14 @@ final class WeatherLook {
         hail = b.hail;
         fog = b.fog;
         wind = b.wind;
-        loneLeaf = b.loneLeaf;
         storm = b.cloudTone == CloudTone.STORM;
     }
 
     /** Whether wet flakes of snow fall in the rain: sleet is the only weather with its thin rain. */
     boolean sleet() { return rainfall == Rainfall.THIN; }
+
+    /** Whether it is calm and dry, so that the {@link LoneLeaf} goes by, by day and at night. */
+    boolean calmAndDry() { return rainfall == Rainfall.NONE && !snow && !hail && !fog && !wind; }
 
     /**
      * How {@code weather} looks with the sun at {@code sun}: in the day's colors from {@link
@@ -118,7 +118,6 @@ final class WeatherLook {
         private boolean hail;
         private boolean fog;
         private boolean wind;
-        private boolean loneLeaf;
 
         Builder skyLight(float amount) { skyLight = amount; return this; }
         Builder clouds(int count, float pace, CloudTone tone) { clouds = count; cloudPace = pace; cloudTone = tone; return this; }
@@ -129,6 +128,5 @@ final class WeatherLook {
         Builder hail() { hail = true; return this; }
         Builder fog() { fog = true; return this; }
         Builder wind() { wind = true; return this; }
-        Builder loneLeaf() { loneLeaf = true; return this; }
     }
 }

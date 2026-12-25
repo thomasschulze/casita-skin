@@ -84,5 +84,5 @@ final class StuckLeaf {
     /** How broad it shows then. */
     private float broad(float stuck) { return 1 - Easing.smooth(8 * stuck) * (0.07f + 0.3f * loose(stuck)) * (0.5f + 0.5f * (float) Math.sin(17 * stuck)); }
 
-    private void paint(Painter painter, float x, float y, float size, float turn, float broad, int light) { kind.draw(painter, x, y, size, lies + turn, broad, light, 1); }
+    private void paint(Painter painter, float x, float y, float size, float turn, float broad, int light) { kind.draw(painter, x, y, size, lies + turn, broad, light); }
 }

@@ -7,8 +7,8 @@ import io.github.thomasschulze.casita.animation.Salt;
 /**
  * Hail: little round balls of ice, hard and heavy, that drop fast and nearly straight. Each is a pale, glassy body,
  * cooler and darker away from the sun or the moon, with a bright spot on the side toward it that wanders a little as the stone
- * tumbles; it stretches only a little along its path, and trails nothing. Far off many small pale pellets, faint by
- * night, then stones of many sizes, and a few large, crisp ones before the house. Worked out from the clock alone. Main
+ * tumbles; it stretches only a little along its path, and trails nothing. Far off many small pale pellets, at half
+ * strength by night, then stones of many sizes, and a few large, crisp ones before the house. Worked out from the clock alone. Main
  * thread only.
  */
 final class Hail {

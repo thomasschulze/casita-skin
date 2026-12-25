@@ -16,23 +16,30 @@ final class WeatherPalette {
     static final int DAY_FOG = 0xFFF4F6F9;
     static final int DAY_WIND = 0xFFFFFFFF;
     /** Night clouds, lit faintly: thin ones lighter, heavy ones darker. */
-    static final int LIGHT_CLOUD = 0xFF3B4870;
-    static final int SNOW_CLOUD = 0xFF333F68;
-    static final int HEAVY_CLOUD = 0xFF283350;
-    static final int RAIN_CLOUD = 0xFF222C47;
-    static final int COLD_CLOUD = 0xFF22335C;
-    static final int STORM_CLOUD = 0xFF1B2A40;
-    static final int FOG = 0xFF47546F;
-    static final int RAIN = 0xCCA9C8F0;
-    static final int SNOW = 0xF2F4F7FF;
-    /** What the rain turns to toward the horizon, where the day's sky is too light for it. */
-    static final int RAIN_LOW = 0xFF7796C2;
+    static final int LIGHT_CLOUD = 0xFF414F78;
+    static final int SNOW_CLOUD = 0xFF38456F;
+    static final int HEAVY_CLOUD = 0xFF2C3858;
+    static final int RAIN_CLOUD = 0xFF26314E;
+    static final int COLD_CLOUD = 0xFF263864;
+    static final int STORM_CLOUD = 0xFF1E2F47;
+    static final int FOG = 0xFF4B5873;
+    static final int RAIN = 0xE0B6D1F4;
+    static final int SNOW = 0xFFF6F9FF;
+    /** What the rain turns to toward the horizon, as strong as the rain itself: by day, where the sky is too light for it, and at night. */
+    static final int DAY_RAIN_LOW = 0xF27796C2;
+    static final int RAIN_LOW = 0xE08FADD6;
+    /** The sheets of heavy rain at night: dimmer than the drops, as they cover much of the screen. */
+    static final int RAIN_SHEET = 0xCCA9C8F0;
     /** A snowflake's halo, and its side away from the light, by day and at night. */
     static final int SNOW_SHADE = 0xFF7F9CCB;
-    static final int HAIL = 0xFFA9B8D6;
-    static final int WIND = 0xFFC9D5EE;
-    /** The light at night on what the wind carries. */
-    static final int NIGHT_LEAF_LIGHT = 0xFF6F7FAE;
+    static final int HAIL = 0xFFBECBE4;
+    static final int WIND = 0xFFD6E0F4;
+    /**
+     * The light at night on what the wind carries and on the {@link LoneLeaf}: about as dim as the moonlight on the house,
+     * but nearly without color, as a blue one would turn petals violet, seeds blue and red leaves nearly black, so that no
+     * season could be told.
+     */
+    static final int NIGHT_LEAF_LIGHT = 0xFFB2AFB4;
     static final int LIGHTNING_SKY = 0xFFC8D4FF;
     /** A bolt's hot core and the cold glow around it. */
     static final int BOLT = 0xFFFFFDF2;

@@ -2,7 +2,6 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
-import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +14,8 @@ public final class HailTest {
         hailstonesAreBallsWithoutATail();
         eachStoneCatchesTheLightOnItsLitSideAndTumbles();
         theyTakeTheLightOfTheirSky();
-        theFarPelletsFadeIntoTheNight();
-        sleetsFarSpecksFadeIntoTheNightToo();
+        theFarPelletsShowAtNightAndStayBehindTheStones();
+        sleetsFarSpecksShowAtNightAndStayBehindTheFlakes();
         wetFlakesFallFasterThanSnowAndSlowerThanHail();
         wetFlakesSpreadEvenlyWithoutClumps();
         nothingJumps();
@@ -87,36 +86,37 @@ public final class HailTest {
         assert sunset[1] > day[1] + 0.015f : "warmer at sunset: red over blue " + sunset[1] + " against " + day[1] + " by day";
     }
 
-    /** Far off in the dark the fine hail fades, so in a still its pellets never read as stars: they stand out less from the sky by night than by day. */
-    static void theFarPelletsFadeIntoTheNight() {
-        float day = pelletContrast(SunPosition.TYPICAL_DAY), night = pelletContrast(SunPosition.TYPICAL_NIGHT);
-        assert day > 0.05f : "a fine hail far off by day: " + day;
-        assert night < 0.8f * day : "fainter against the night sky: " + night + " against " + day + " by day";
+    /**
+     * Fine hail far off shows at night at least as well as by day, and yet so much fainter than the stones before it that in a
+     * still its pellets read as ice far off rather than as stars.
+     */
+    static void theFarPelletsShowAtNightAndStayBehindTheStones() {
+        assertShowsAtNightAndStaysBehind("pellets", hail(Layer.BEHIND_HOUSE, 5, SunPosition.TYPICAL_DAY), hail(Layer.BEHIND_HOUSE, 5, SunPosition.TYPICAL_NIGHT), Weather.HAIL);
     }
 
-    /** How much brighter than the sky half way down the far pellets show. */
-    private static float pelletContrast(SunPosition sun) { return contrast(hail(Layer.BEHIND_HOUSE, 5, sun), WeatherLook.of(Weather.HAIL, sun), sun); }
-
-    /** How much brighter than the sky of {@code look} half way down the fine ice far off among {@code marks} shows. */
-    private static float contrast(Marks marks, WeatherLook look, SunPosition sun) {
-        List<Marks.Mark> fine = marks.of("outline");
-        assert !fine.isEmpty() : "fine ice far off";
-        int argb = fine.get(0).argb;
-        return (argb >>> 24) / 255f * (Colors.luminance(argb) - Colors.luminance(SkyGradient.at(sun, look.skyLight, look.storm, TimeOfYear.NONE).colorAt(0.5f)));
+    /** Sleet's fine specks far off keep the same rule against its flakes. */
+    static void sleetsFarSpecksShowAtNightAndStayBehindTheFlakes() {
+        assertShowsAtNightAndStaysBehind("specks", sleet(SunPosition.TYPICAL_DAY), sleet(SunPosition.TYPICAL_NIGHT), Weather.SLEET);
     }
 
-    /** Sleet's fine specks far off fade in the dark as hail's pellets do, so in a still they never read as stars either. */
-    static void sleetsFarSpecksFadeIntoTheNightToo() {
-        float day = speckContrast(SunPosition.TYPICAL_DAY), night = speckContrast(SunPosition.TYPICAL_NIGHT);
-        assert day > 0.05f : "fine sleet far off by day: " + day;
-        assert night < 0.8f * day : "fainter against the night sky: " + night + " against " + day + " by day";
+    private static void assertShowsAtNightAndStaysBehind(String fineIce, Marks byDay, Marks atNight, Weather weather) {
+        float day = contrast(byDay, "outline", weather, SunPosition.TYPICAL_DAY), night = contrast(atNight, "outline", weather, SunPosition.TYPICAL_NIGHT);
+        float larger = contrast(atNight, "ball", weather, SunPosition.TYPICAL_NIGHT);
+        assert day > 0.05f : fineIce + " far off by day: " + day;
+        assert night > day : fineIce + " as clear against the night sky: " + night + " against " + day + " by day";
+        assert night <= 0.4f * larger : fineIce + " far behind the larger ice: " + night + " against " + larger;
     }
 
-    /** How much brighter than the sky half way down sleet's far specks show. */
-    private static float speckContrast(SunPosition sun) {
+    /** Sleet's wet flakes behind the house in the colors of the sun at {@code sun}. */
+    private static Marks sleet(SunPosition sun) {
         WeatherLook look = WeatherLook.of(Weather.SLEET, sun);
         float daylight = CloudsTest.light(Weather.SLEET, sun, 0, 1280, 800).daylight();
-        return contrast(Marks.of((painter, s) -> new WetFlakes().draw(painter, Screen.of(1280, 800), s, look.rainfall, Layer.BEHIND_HOUSE, look.tint.snow, daylight), 5, 1280, 800), look, sun);
+        return Marks.of((painter, s) -> new WetFlakes().draw(painter, Screen.of(1280, 800), s, look.rainfall, Layer.BEHIND_HOUSE, look.tint.snow, daylight), 5, 1280, 800);
+    }
+
+    /** How much brighter than the sky of {@code weather} half way down the first of {@code marks} of {@code kind} shows: {@code outline} is the fine ice far off, {@code ball} a larger piece's lit side. */
+    private static float contrast(Marks marks, String kind, Weather weather, SunPosition sun) {
+        return WeatherTintTest.brighter(marks.of(kind).get(0).argb, weather, sun, 0.5f);
     }
 
     /** The stones' mean brightness, and how much redder than blue they are, as their lit sides show. */
