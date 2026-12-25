@@ -2,19 +2,20 @@
 
 Research notes, December 2026. The question: how do Walt Disney Animation Studios (and its hand-drawn tradition) and
 Pixar shade and light their characters, and in particular, how does the light's color tint a character's own color
-(its albedo, or base color)? Today Casita's soft light uses its color only for the rim. README says "The light never
-tints Casita's own color", and the owner now wants it to. The last section, [Implications for
-Casita](#implications-for-casita), ranks concrete changes to `render/` with formulas, default strengths and numeric
-tests.
+(its albedo, or base color)? In 3.5.1 Casita's soft light used its color only for a rim and never tinted Casita's own
+color, and the owner wanted it to. The last section, [Implications for Casita](#implications-for-casita), ranks concrete
+changes to `render/` with formulas, default strengths and numeric tests.
 
 This note builds on [animation-principles.md](animation-principles.md) [E] and [bending-body.md](bending-body.md)
 [B]. Neither covers color or light.
 
 **Status.** The tint is built: ADR 0008 holds the decision, and [As built](#the-draft-in-the-working-tree) says what was
-taken of this note. The rest of the note stays as written, a record of the research. While it was written, the
-working tree held an uncommitted draft of the tint (`LightTint`, `HouseLight.exposure()` and `fill()`, new `Colors` helpers). [The draft in
-the working tree](#the-draft-in-the-working-tree) compares it with what the sources say. No file but this note was
-changed.
+taken of this note. The face keeps its full white rather than item 4's half tint, and the rim that item 6 leaves alone
+is gone (ADR 0009). The proposals start from version 3.5.1 and name its classes and constants, of which `SoftLight`,
+`RimLight`, `HouseLight.rimColor`, `LEG_SHADOW` and `DAY_SKY` are gone since. While the note was written, the working
+tree held an uncommitted draft of the tint (`LightTint`, `HouseLight.exposure()` and `fill()`, new `Colors` helpers).
+[The draft in the working tree](#the-draft-in-the-working-tree) compares it with what the sources say. No file but this
+note was changed.
 
 ## How this was researched, and how far to trust it
 
@@ -85,7 +86,7 @@ changed.
    tradition than bands would be.
 7. **Rims separate the character from the background.** "Characters need to pop from the background" [8]. The rim
    light "avoids our character getting lost in the frame", and a kicker also shapes part of the front [9]. Casita's
-   rim already does this, in the light's color.
+   rim did this in 3.5.1, in the light's color.
 8. **Multiply in linear light, or know the error.** Gamma-encoded RGB is not additive; decoding it gives linear values
    that are [36]. With a luminance-normalized tint, multiplying in sRGB differs from linear by at most 4 code values on
    Casita's colors and lights (computed here). Scaling brightness in sRGB is about 2.2 times steeper than it looks: a
@@ -280,9 +281,9 @@ direction: warm low sun, near-neutral overcast, blue moon.
   [9]).
 - **Color and width.** The sources reached give no studio rule for rim width. In the *Only a Dream* breakdown the rim
   is a bright light behind the character, separate from the warm key (primary (excerpts) [9]). The Toy Story 5 talk
-  pairs a directional rim with flat ambient light [20]. Casita's rim takes the light's own color, at most 2 % of the
-  house's width (`RimLight.WIDTH`), and fades in from `LIT_FROM` = 0.15. Nothing in the sources argues for changing
-  that.
+  pairs a directional rim with flat ambient light [20]. In 3.5.1 Casita's rim took the light's own color, at most 2 % of
+  the house's width (`RimLight.WIDTH`), and faded in from `LIT_FROM` = 0.15. Nothing in the sources argues for changing
+  that; ADR 0009 has since left the rim out by choice.
 
 ## 5. Practical formulas for a small 2D renderer
 
@@ -316,12 +317,11 @@ shadow = enc( lin(tinted) × (1 + f · (S − 1)) )     // S = the sky color nor
 
 The items are ordered by value per risk. Each names where the code goes, keeps to `CLAUDE.md`'s layering (`render/`
 imports only `animation/`; `src/` uses `java.util` alone from the JDK, and `Math` is `java.lang`), and gives a numeric
-test for a plain `main` test class added to `tools/test.py`.
+test for a plain `main` test class, which `tools/test.py` finds by a name ending in `Test`.
 
-Every item is user-visible. Per `CLAUDE.md` each needs README and manifest numbers, a minor version bump, a `Plan`
-pass for new classes, and `/preview` plus `/preview compare` (the voice skin and the screensaver both change). README
-line 45, "The light never tints Casita's own color", has to go. With **Soft light** off, nothing changes: the tint
-belongs to the soft light, as the rim and the shading do.
+Every item is user-visible. Per `CLAUDE.md` each needs its numbers in the page in `docs/` that covers it and in the
+manifest, and `/preview` plus `/preview compare` (the voice skin and the screensaver both change). With **Soft light**
+off, nothing changes: the tint belongs to the soft light, as the shading does.
 
 Reference colors for the numbers below: the default blue `#18BCF2`, the sleeping grey `#595959`, and test colors red
 `#E53935`, yellow `#FFD23F`, green `#43A047`, purple `#8E44AD` and off-white `#F2F4F9` (Casita's `FEATURE_COLOR`).
@@ -380,19 +380,19 @@ Reference colors for the numbers below: the default blue `#18BCF2`, the sleeping
   - **Continuity.** Sweeping sleepiness from 0 to 1 in steps of 0.01 under the sunset light, no channel of the tinted
     color jumps more than 3 between steps. Sweeping the sun from −18° to 30° in steps of 0.1° through `SkyLight.at`,
     no channel jumps more than 2.
-  - `CasitaRendererTest`: with soft light off, the fills are identical to today's, pixel for pixel.
+  - `CasitaRendererTest`: with soft light off, the fills are identical to those before the tint, pixel for pixel.
 
 ### 2. The far side takes the sky's color: warm key, cool fill (`Shading`)
 
 - **Why.** In the studio model the shadow side is `albedo × sky` (§1.1, §1.3). Pixar's uberlight and RenderMan's toon
-  filter both give artists a shadow color in place of black [7][12]. Today `Shading` mixes the far end 8 % toward the
+  filter both give artists a shadow color in place of black [7][12]. In 3.5.1 `Shading` mixed the far end 8 % toward the
   neutral near-black `LEG_SHADOW` (`#14161B`), which darkens without a hue.
 - **Where.** `HouseLight` gains a `fill` color. In the screensaver it is `SkyGradient.top()`, mixed toward white with
   the flash, as the light is. In the voice skin it is a fixed day sky, `WeatherPalette.DAY_SKY` `#6FBFEC`, so the
   voice skin's fill matches the screensaver's clear day. `Shading.fill`'s far end becomes
   `Colors.mix(LightTint.of(tinted, light.fill(), FILL_SHARE), LEG_SHADOW, depth)`. The fill tint first, under the
-  same cap as item 1, then today's 8 % darkening. The lit end stays `Colors.mix(tinted, LIGHT, depth)`.
-- **Default `FILL_SHARE = 0.15`** (computed here; far end today → new):
+  same cap as item 1, then 3.5.1's 8 % darkening. The lit end stays `Colors.mix(tinted, LIGHT, depth)`.
+- **Default `FILL_SHARE = 0.15`** (computed here; far end in 3.5.1 → new):
 
 | Fill | default blue | sleeping grey | red | yellow |
 | --- | --- | --- | --- | --- |
@@ -403,11 +403,11 @@ Reference colors for the numbers below: the default blue `#18BCF2`, the sleeping
 
   The shift is deliberately small. Gooch's b = 0.4 [34] would turn a yellow house green on its far side. At 0.15 the
   greys gain a visible cool cast, and saturated colors lean only by 1° to 6°. A flash makes the fill white, so the far
-  end returns to today's.
+  end returns to 3.5.1's.
 - **Tests (`ShadingTest`).**
   - Under the day fill, for each reference color with saturation ≥ 0.2, the far end's blue/red ratio ≥ the lit end's.
   - The far end's luminance ≤ the lit end's, always.
-  - Under a white fill, the far end equals today's `Colors.mix(tinted, LEG_SHADOW, depth)` exactly.
+  - Under a white fill, the far end equals 3.5.1's `Colors.mix(tinted, LEG_SHADOW, depth)` exactly.
   - The sleeping grey's far end under the night sky has blue − red ≥ 8 (expected `#51545D`: 93 − 81 = 12).
 
 ### 3. Do the color arithmetic in linear light, and keep brightness separate from hue
@@ -470,7 +470,7 @@ here, by replicating its Java):
   ask for "low overall brightnesses" [29], so the direction is right. Whether a kiosk at night wants half the luminance
   is item 5's question, and it is better answered as a deliberate value in stops.
 - **Fill.** `shadow = mix(lit, lit × normalized(sky top), 0.35)` darkens the far side by 21 % of luminance on a clear
-  day for the default blue, against today's 15 %. This agrees with §1.3 in direction. At 0.35 of a max-normalized sky
+  day for the default blue, against 3.5.1's 15 %. This agrees with §1.3 in direction. At 0.35 of a max-normalized sky
   it is a stronger cool shift than item 2's 0.15 of a luminance-normalized one.
 - **Kept white face, tinted legs and accents.** This matches items 1 and 4.
 

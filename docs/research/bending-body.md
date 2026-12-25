@@ -10,8 +10,9 @@ section, [Implications for Casita](#implications-for-casita), ranks a concrete d
 rather than 30°, the gestures' and acts' leans split into tilt and bend, walls that bow on a squash, and an idle bend
 sway (ADRs 0006 and 0007). What hangs on the roof rides the bend at its own place. Item 2 is built as `BodyTrail`, and
 the curvature profile of item 1 as an angle of its own, `Pose.counterBend` (ADR 0020). Item 7 is built too (ADR 0021).
-Item 5, the smears, was dropped.
-The rest of the note stays as written, a record of the research.
+Item 5, the smears, was dropped. The proposals start from the code just after version 3.5.1, whose house did not bend yet
+but which already had the first changes of [E], such as the held landing squash (ADRs 0001 to 0005). They name its
+classes: `RoofDrag` has since become `BodyTrail` and `RoofDip` (ADR 0020), and `RimLight` is gone (ADR 0009).
 
 This note builds on [animation-principles.md](animation-principles.md), cited here as [E]. [E] covers timing,
 anticipation, overshoot, springs, blinks and gaze for a house that only tilts, slides and scales. This note does not
@@ -51,7 +52,7 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
 1. **Bending is what makes a drawn body read as alive and soft.** Animators pose a character along one *line of
    action*, a C curve, an S curve or (for stability) a straight line [25][16]. The squash side curves and the stretch
    side runs straight [25]. Rubber-hose animation made whole limbs into flowing curves with no joints [22]. Casita
-   today can only *tip*: `BodyFrame.enter` rotates the whole house about the middle of its floor, so the floor tilts
+   3.5.1 could only *tip*: `BodyFrame.enter` rotated the whole house about the middle of its floor, so the floor tilted
    with the roof. A hand-drawn house would keep its floor planted and curve its body.
 2. **The cheapest bend that keeps the volume is a closed-form map along an arc-length spine.** A point that sits
    `x` across and `h` up goes to `spine(h) + x · normal(h)`. This is the formula behind Inkscape's Bend Path [11] and
@@ -108,10 +109,10 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
   *The Illusion of Life* treats it [24] (secondary; the book was not read). Casita is closer to a flour sack than to
   a figure with limbs, so the sack is the right model: a body that slumps, arches and curls is most of what it can
   "say".
-- **What Casita does today.** `BodyFrame.enter` translates to the floor's middle, rotates by `tilt`, scales by
-  `scaleX`, `scaleY` and draws the fixed outline. The only change to the outline is `RoofDrag`, which moves the roof's
+- **What Casita did in 3.5.1.** `BodyFrame.enter` translated to the floor's middle, rotated by `tilt`, scaled by
+  `scaleX`, `scaleY` and drew the fixed outline. The only change to the outline was `RoofDrag`, which moved the roof's
   tip up to 0.03 house widths (`Pose.MAX_ROOF_DRAG`). [E] noted that Lasseter's Luxo Jr. carries anticipation,
-  squash and follow-through through rigid rotations alone. That is Casita's present style. A bend is the step beyond
+  squash and follow-through through rigid rotations alone. That was Casita's style too. A bend is the step beyond
   Luxo, where the body itself carries the line of action.
 
 ## 2. Deformation techniques for a small 2D vector character
@@ -255,9 +256,9 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
   different degrees of freedom [21] (abstract excerpt). For a bending body this means the base moves first and each
   part higher up follows a little later, so that during a change the body passes through an S before settling into
   its C.
-- **Casita's existing spring.** `RoofDrag` is an underdamped spring (ω = 40 rad/s, ζ = 0.6) driven by the finished
-  pose. It steps in sub-steps of at most 1/240 s, caps softly with tanh and snaps back to exactly 0 at rest. [E]
-  already counts it as Casita's follow-through layer.
+- **Casita's own spring in 3.5.1.** `RoofDrag` was an underdamped spring (ω = 40 rad/s, ζ = 0.6) driven by the finished
+  pose. It stepped in sub-steps of at most 1/240 s, capped softly with tanh and snapped back to exactly 0 at rest.
+  `BodyTrail` and `RoofDip`, which took its place, are what [E] counts as Casita's follow-through layer.
 
 ## 3. How runtimes keep this cheap, and what it costs on Android
 
@@ -275,10 +276,10 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
   (excerpt). AOSP's renderer page lists the path cache (4 MB by default) among the properties for Android 8.0 and
   lower. Current HWUI chooses between Skia GL and Skia Vulkan backends [26] (excerpts). How costly a changing path
   is under the Skia pipelines was **not verified** here, so measure it on the kiosk.
-- **What Casita relies on today.** Three caches assume that the outlines are few and repeat:
-  - `CanvasPainter` keeps a `WeakHashMap<Outline, Path>`.
-  - `HouseShape` keeps at most 25 × 25 roof-drag shapes, in steps of 0.0025 house widths, for ever.
-  - `RimLight` keeps every resting crescent and the last 1024 dragged ones.
+- **What Casita relied on in 3.5.1.** Three caches assumed that the outlines are few and repeat:
+  - `CanvasPainter` kept a `WeakHashMap<Outline, Path>`.
+  - `HouseShape` kept at most 25 × 25 roof-drag shapes, in steps of 0.0025 house widths, for ever.
+  - `RimLight` kept every resting crescent and the last 1024 dragged ones.
 
   A continuous bend breaks that assumption. Either the bend is quantized into these caches, or the bent outline is
   rebuilt into one reused `Path` each frame, as lottie-android does [10].
@@ -286,7 +287,7 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
   straight edges. Under a constant-curvature bend, one quadratic per wall approximates the bent wall within 0.03, 0.18
   and 0.33 thousandths of a house width at 10°, 30° and 45°. Each quadratic passes through the mapped ends and the
   mapped middle. Two per wall bring 45° down to 0.04 thousandths. At a 600 px house, 0.18 thousandths is 0.1 px, so
-  a bent house needs about ten quadratic segments, the same count as today.
+  a bent house needs about ten segments, all quadratic, and the resting outline has ten too.
 
 ## 4. Keeping volume and readability while bending
 
@@ -322,9 +323,10 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
 
   The periods share the odd `.5345` fraction, so the layers drift in and out of phase rather than looping together.
   The body is the slowest and smallest layer.
-- **Follow-through on every part.** Spine applies physics on top of every animated bone, not only on chosen moves
-  [2]. Wiggly splines propagate one oscillation along the body by phase shifts [21]. Casita's `RoofDrag` already
-  reacts to *every* motion of the finished pose, which is the right pattern for a bend spring too.
+- **Follow-through on every part.** Spine applies physics on top of every animated bone, not only on chosen moves [2].
+  Wiggly splines propagate one oscillation along the body by phase shifts [21]. In 3.5.1 Casita's `RoofDrag` reacted to
+  *every* motion of the finished pose, which is the right pattern for a bend spring too. `BodyTrail` reads the finished
+  pose as well, but feels only what moves the tip faster than 0.5 house widths a second.
 - **Stiffness reads as weight.** Spine's default constraint rings at about 1.6 Hz (computed here, [2]). Casita's roof
   tip rings at 6.4 Hz (ω = 40 rad/s). A whole body is bigger and should be slower than its tip. That follows [E]'s
   timing-defines-weight point, but the right number is a tuning call. *Improv* makes the same choice for an arm: the
@@ -333,16 +335,16 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
   from these did not look natural" [28, "Continuous Signal Generation"].
 - **Where "more" becomes noise.** No reachable source gives a threshold. The safeguards from the sources are these:
   keep the idle layers small and the body slower than the face [7], let secondary motion settle to exact rest [2][7]
-  (and as `RoofDrag` does), and keep one clear line of action per pose [25][16]. Amplitudes should be tuned on
-  `/preview` pictures and on a device.
+  (and as `BodyTrail` and `RoofDip` do), and keep one clear line of action per pose [25][16]. Amplitudes should be tuned
+  on `/preview` pictures and on a device.
 
 ## Implications for Casita
 
 The order is the order of value per risk. Each item names where the code goes, how it stays within the layering rules
-in `CLAUDE.md`, and a numeric test for a plain `main` test class added to `tools/test.py`. Every item is visible to
-users. Per `CLAUDE.md` each needs README and manifest numbers, a version bump, a `Plan` pass for the new classes, and
-`/preview` (and `/preview compare` *differs*). Rest poses must stay pixel-identical: at zero bend the code should
-return `HouseShape.REST` itself.
+in `CLAUDE.md`, and a numeric test for a plain `main` test class, which `tools/test.py` finds by a name ending in
+`Test`. Every item is visible to users. Per `CLAUDE.md` each needs its numbers in the page in `docs/` that covers it
+and in the manifest, and `/preview` (and `/preview compare` *differs*). Rest poses must stay pixel-identical: at zero
+bend the code should return `HouseShape.REST` itself.
 
 ### 1. A `bend` channel: the body curves along an arc-length spine, the floor stays planted
 
@@ -390,19 +392,19 @@ return `HouseShape.REST` itself.
 
 ### 2. Whole-body follow-through: generalize `RoofDrag` into a bend spring
 
-- **Change.** `RoofDrag` already measures how fast the tip moves across the body from tilt, slide and squash, and
-  pulls a spring against it. Let that spring drive the *bend* instead of only the tip: the body's top trails its
+- **Change.** `RoofDrag` measured how fast the tip moves across the body from tilt, slide and squash, and
+  pulled a spring against it. Let that spring drive the *bend* instead of only the tip: the body's top trails its
   motion and swings past rest once.
   - Split it into two springs, lower and upper, the upper one softer and later, and sum their curvature profiles.
     During a change the body then passes through an S and settles into a C. That is the wiggly-spline phase shift [21]
     in two segments.
-  - Keep the vertical dip as now (`roofDragY`).
-  - Start from the present constants for the upper spring (ω = 40 rad/s, ζ = 0.6). Use a slower lower spring (try
+  - Keep the vertical dip as it is (`roofDragY` in 3.5.1, now `roofDip`).
+  - Start from `RoofDrag`'s constants for the upper spring (ω = 40 rad/s, ζ = 0.6). Use a slower lower spring (try
     ω ≈ 18–25 rad/s) so the body reads heavier than its tip (§5).
 - **Frame-rate independence.** Move from variable sub-steps to Spine's and Live2D's fixed step with a carried
   remainder [2][7]. Interpolating the output between the last two steps [7] makes 30, 60 and 120 fps agree at shared
   instants.
-- **ADRs.** This is secondary motion, as `RoofDrag` is, so ADR 0004's rule is kept: no overshoot in the smoother or in
+- **ADRs.** This is secondary motion, as `RoofDrag` was, so ADR 0004's rule is kept: no overshoot in the smoother or in
   the glide aside. But a body that bends toward the result panel while stepping aside must be capped. Give the bend a
   smaller cap while `StepAside` moves, and record the choice in a new ADR, "The body bends on a spring after the
   pose".
@@ -412,7 +414,7 @@ return `HouseShape.REST` itself.
   - At 30, 60 and 120 fps the bend agrees within 0.1° at shared instants.
   - A frame gap over `FRESH_START_AFTER_MS` restarts at rest.
   - During a step aside, |bend| ≤ the step-aside cap.
-  - The same moment twice gives the same bend, as `RoofDragTest` checks today.
+  - The same moment twice gives the same bend, as `RoofDragTest` checked for the drag.
 
 ### 3. Leans become curves: gestures split their lean into tilt and bend
 
@@ -465,7 +467,7 @@ return `HouseShape.REST` itself.
 
 - **Change.** Add a slow bend sway to `IdleGesture` and `DozingGesture`, about ±2–3° on a period near 15 s. That is
   slower and smaller than the breath, after Live2D's 15.5 s, 4-peak body layer [7]. Give it an odd period so that it
-  drifts against the 3.2 s breath and the glance. This builds on [E]'s open item, smooth noise on the idle loops, and
+  drifts against the 3.2 s breath and the glance. This builds on [E]'s item 6, smooth noise on the idle loops, and
   gives that noise a new channel to drive.
 - **Tests.** Over 10 minutes, |bend| ≤ 3° in idle, the bend's period differs from the breath's by a non-integer
   ratio, the frame-to-frame change stays small (bounded by the period and amplitude), and the same moment gives the
@@ -481,16 +483,16 @@ floor on the board or the shoes and the top swinging the other way. They need it
 
 - **Path cost on Android.** On the old renderer every new or changed path made a new mask, "which can be expensive"
   [26]. Under the Skia pipelines this was not verified. Quantize and cache first (item 1), and measure frame times on
-  the kiosk before going uncached. The bent outline has no more segments than today's (§3). Avoid allocating a new
-  `Outline`, points array and crescent each frame on a kiosk that runs for weeks.
+  the kiosk before going uncached. The bent outline has no more segments than the resting one (§3). Avoid allocating a
+  new `Outline`, points array and crescent each frame on a kiosk that runs for weeks.
 - **Face legibility.** Rigid local frames keep the features round, but a large bend turns the eye line (8.9° at 20°,
   computed here). Cap `bend` so the face never reads as tipped over, and keep the smear off the face.
 - **The figure's room.** A 30° bend moves the roof's tip 0.24 house widths, and the thought bubbles and steam ride
   the tip. `FIGURE_WIDTH` leaves 0.35 house widths each side of the house, which the sound waves and bubbles already
   use. Extend `actsThatLeaveTheFloorStayInsideTheFigure` to all acts and to the gestures' extremes, and check
   `PanelClearance` while stepping aside.
-- **Caches and the rim.** `HouseShape.COUNT` and `RimLight`'s keys assume roof drag only. A third dimension multiplies
-  the shapes, so an LRU bound is required, not optional.
+- **Caches and the rim.** `HouseShape.COUNT` and `RimLight`'s keys assumed roof drag only in 3.5.1. A third dimension
+  multiplies the shapes, so an LRU bound is required, not optional.
 - **Two leans at once.** Tilt and bend can now stack. Keep their sum bounded (for example |tilt| + |bend| / 2 ≤ 20°)
   so the somersault's turn stays a tilt and does not curl.
 - **Readability over quantity.** Every new channel adds motion. Keep the line of action to one C, S or straight per

@@ -5,13 +5,13 @@ library AndroidX `dynamicanimation`), and what could Casita take from it? The la
 Casita](#implications-for-casita), ranks concrete, testable changes for
 `src/io/github/thomasschulze/casita/animation/` and says what to leave as it is.
 
-**Status.** The code builds item 4 of the implications: a landing's wobble starts at the touchdown. It keeps the existing
-`Easing.settle` rather than adding the `Easing.ring` proposed there, as the preview showed the landing squash still
-reading as an impact, and `LandingWobbleTest` holds it. Items 1 and 2 are built too: `Spring` is the one exact spring,
-which `PoseSmoother`, the body's trail (`BodyTrail`, ADR 0020) and what is left of `RoofDrag`, now `RoofDip`, share, and
-`SpringTest` holds it. Items 3 and 5 were dropped by the owner, as they would hardly ever be
-seen. The system's animation scale, open below, is decided in ADR 0032. The rest of the note stays as written, a record
-of the research.
+**Status.** The code builds item 4 of the implications: a landing's wobble starts at the touchdown. It keeps the
+existing `Easing.settle` rather than adding the `Easing.ring` proposed there, as the preview showed the landing squash
+still reading as an impact, and `LandingWobbleTest` holds it. Items 1 and 2 are built too: `Spring` is the one exact
+spring, which `PoseSmoother`, the body's trail (`BodyTrail`, ADR 0020) and what is left of `RoofDrag`, now `RoofDip`,
+share, and `SpringTest` holds it. The body's slower spring got 20 rad/s, not the 22 item 2 suggests. Items 3 and 5 were
+dropped by the owner, as they would hardly ever be seen. The system's animation scale is decided in ADR 0032. The
+proposals start from version 3.6.1, in which the roof's spring was `RoofDrag`.
 
 This note builds on [animation-principles.md](animation-principles.md) [E] (springs in §6) and
 [bending-body.md](bending-body.md) [B] (the follow-through spring, its item 2) and does not repeat them.
@@ -38,10 +38,11 @@ This note builds on [animation-principles.md](animation-principles.md) [E] (spri
 1. **The point of physics-based animation is the change of mind.** A new target changes the force, not the speed, so the
    motion carries on smoothly [1]. Casita's lean, bend and slide already do this. `PoseSmoother`'s spring and the
    library's critically damped branch agree to 0.000002° over 90 frames and three changes of target (computed here).
-2. **Android's stiffness is ω².** Casita's `LEAN_STIFFNESS = 20` is ω in rad/s, so it is 400 in Android's units, exactly
-   Compose's `StiffnessMediumLow` [8]. `RoofDrag`'s 40 rad/s at damping 0.6 is 1600.
-3. **The library solves the underdamped spring exactly too**; `RoofDrag` approximates it in sub-steps and loses a fifth
-   of its overshoot. The closed form is the thing to take, above all for the bend spring that is not built yet.
+2. **Android's stiffness is ω².** Casita's `LEAN_FREQUENCY = 20` is ω in rad/s, so it is 400 in Android's units, exactly
+   Compose's `StiffnessMediumLow` [8]. The 40 rad/s at damping 0.6 of `RoofDip` and `BodyTrail`'s upper spring is 1600.
+3. **The library solves the underdamped spring exactly too**; `RoofDrag` approximated it in sub-steps in 3.6.1 and lost
+   a fifth of its overshoot. The closed form was the thing to take, above all for the bend's springs, and `Spring` has
+   it.
 4. **The library itself is not usable here.** It needs a `Looper` and the `Choreographer`, keeps its own time and hides
    the solver. It is also in maintenance mode [4].
 5. **One place does what Google warns about:** `StepAside` turns its speed round in one frame when its target changes
@@ -137,7 +138,7 @@ The speed is the derivative of each. The state after one step is the start of th
 | Material standard, default spatial [10][11] | 700 | 26.5 | 0.9 | 129 ms | 0.2 % | 178 ms |
 | Material expressive, default spatial [11] | 380 | 19.5 | 0.8 | 153 ms | 1.5 % | 193 ms |
 | Material expressive, fast spatial [11] | 800 | 28.3 | 0.6 | 83 ms | 9.5 % | 210 ms |
-| **Casita: roof drag** (as designed) | **1600** | **40** | **0.6** | **59 ms** | **9.5 %** | **149 ms** |
+| **Casita: roof dip, upper body trail** | **1600** | **40** | **0.6** | **59 ms** | **9.5 %** | **149 ms** |
 | Library default [5] | 1500 | 38.7 | 0.5 | 55 ms | 16.3 % | 209 ms |
 
 Casita sits where Google's own springs sit: the body between Material's slow and default, the roof tip with the bounce of
@@ -164,26 +165,27 @@ No, for five independent reasons:
 The other limits would have been met: 1.1.0 needs API 21 and 1.2.0-rc01 needs API 24 [6], and both compiled here under
 `--release 8`. Whether Kiosk Satellite already carries these classes was not checked; the plugin SDK does not offer them.
 
-The closed forms above are a few lines of `java.lang.Math`. Casita has one of them already.
+The closed forms above are a few lines of `java.lang.Math`. Casita's `Spring` has the two it needs.
 
 ## Implications for Casita
 
-In order of value per risk. A change that shows needs README and manifest numbers and a look through `/preview`.
+In order of value per risk. A change that shows needs its numbers in the page in `docs/` that covers it and in the
+manifest, and a look through `/preview`.
 
 ### 1. One exact spring, shared, for the roof drag and the bend to come
 
 - **Change.** Move `PoseSmoother.Spring` into a small class of its own in `animation/`, with a frequency and a damping
-  ratio, and add the underdamped branch from §2. `PoseSmoother` keeps ω = 20, ζ = 1. `RoofDrag` uses ω = 40, ζ = 0.6 in
+  ratio, and add the underdamped branch from §2. `PoseSmoother` keeps ω = 20, ζ = 1. `RoofDrag` gets ω = 40, ζ = 0.6 in
   place of its loop of 1/240 s sub-steps. Its caps, the landing impulse, the 100 ms limit and the snap to rest stay.
-- **Why.** The sub-steps damp more than the constants say: the tip swings 7.5 % past instead of 9.5 %, and is up to 6.6 %
-  of a step away from the exact solution (computed here). For a pull as large as the cap that is 0.002 house widths,
-  under one drawn step of 0.0025, so this alone will hardly show. Its worth is in item 2.
+- **Why.** The sub-steps damped more than the constants said: the tip swung 7.5 % past instead of 9.5 %, and was up to
+  6.6 % of a step away from the exact solution (computed here). For a pull as large as the cap that was 0.002 house
+  widths, under one drawn step of 0.0025, so this alone will hardly show. Its worth is in item 2.
 - **It replaces advice in [B].** Item 2 there proposes a fixed step with a carried remainder and interpolation, as Spine
   and Live2D do. With the exact solution none of that is needed: the spring is the same at every frame rate. What still
-  differs a little is the pull, as `RoofDrag` measures speeds from frame to frame.
+  differs a little is the pull, as `BodyTrail` measures speeds from frame to frame.
 - **Test.** A new `SpringTest`: one step of 96 ms equals six of 16 ms within 1e-5, for ζ = 1 and 0.6; the peak from rest
   is 1.095 ± 0.002 at ζ = 0.6 and never above 1 at ζ = 1; a new target changes the speed by nothing at that instant.
-  `RoofDragTest` and `PoseSmootherTest` stay green.
+  `RoofDragTest`, now `RoofDipTest`, and `PoseSmootherTest` stay green.
 - **ADRs.** None against it. ADR 0002 bars an underdamped spring from the smoother, and the smoother keeps ζ = 1.
 
 ### 2. The bend's follow-through spring: start from these values
@@ -201,15 +203,15 @@ spring (computed here):
 - **Suggestion.** ω = 22 and ζ = 0.6. A 4° swing then passes rest by 0.38°, just more than one 0.25° step of the drawn
   bend. At ζ = 0.8 it would pass by 0.06° and never show.
 - **Do not copy the library's end rule.** With 0.25° as the visible change it would stop that swing after about 138 ms,
-  on its first pass through rest, before the overshoot (computed here). `RoofDrag`'s much tighter rule is the one to
-  follow.
+  on its first pass through rest, before the overshoot (computed here). The much tighter rule of `RoofDrag`, now
+  `RoofDip`'s, is the one to follow.
 
 ### 3. `StepAside` keeps its speed when it changes its mind
 
 - **Now.** The glide eases a linear progress, so a new target halfway turns the speed from +3.3 to −3.3 glides a second
-  in one frame: Google's "abrupt stop … and a disjointed movement afterwards" [1]. The roof shows it. In a 1280 × 800
-  landscape the house moves 0.47 of its width, and the tip is thrown across by 0.025 house widths in one frame, nearly
-  its whole cap of 0.03 (computed here).
+  in one frame: Google's "abrupt stop … and a disjointed movement afterwards" [1]. In 3.6.1 the roof showed it: in a
+  1280 × 800 landscape the house moves 0.47 of its width, and the tip was thrown across by 0.025 house widths in one
+  frame, nearly its whole cap of 0.03 (computed here).
 - **Change.** On a new target, start a cubic from the present place *and speed* to rest at the target, over the same
   450 ms: p(u) = p₀(2u³ − 3u² + 1) + 450 ms · v₀(u³ − 2u² + u) + p₁(3u² − 2u³). From rest this is `Easing.smooth`
   itself, so an ordinary glide draws as before. Turned halfway, it runs on to 0.64 of the way, then comes back; the tip
@@ -227,17 +229,18 @@ spring (computed here):
 
 ### 4. A landing's wobble starts at the landing
 
-- **Now.** `FlipAct` lands upright at 1520 ms, and at 1900 ms its tilt speed jumps from 0 to 75° a second with
-  nothing to push it (computed here). `SkateRide` does the same 220 ms after its landing. In physics-based motion only a
+- **In 3.6.1.** `FlipAct` landed upright at 1520 ms, and at 1900 ms its tilt speed jumped from 0 to 75° a second with
+  nothing to push it (computed here). `SkateRide` did the same 220 ms after its landing. In physics-based motion only a
   force changes the speed, and the force is the impact. That conclusion is this note's, not Google's.
-- **Change.** Add `Easing.ring`, the underdamped spring struck at time 0, as a pure function of the time:
-  A e^(−ζωt) sin ω_d t. Start it at the touchdown. With A = 3°, the present period of 0.25 s and ζ = 0.2 (Android's "high
-  bouncy", stiffness 658) it swings 2.2°, −1.2°, 0.6°, −0.3° and is under 0.1° after 663 ms. Today it swings 2.9°, −2.4°,
-  1.6°, −0.8°. Fade the last of it out, so it ends at exactly 0. The sneeze's and the yawn's shakes are the house's own
-  doing, so they keep `Easing.settle`.
-- **Test.** `FlipActTest`: except at take-off and touchdown, the tilt speed changes by under 30° a second between samples
-  5 ms apart. The somersault's own turn needs up to 22, today's wobble breaks it with 75. Check in `/preview` that a
-  swing during the 40 ms hold does not weaken the impact; if it does, start at the release, 100 ms after touchdown.
+- **Change.** Add `Easing.ring`, the underdamped spring struck at time 0, as a pure function of the time: A e^(−ζωt) sin
+  ω_d t. Start it at the touchdown. With A = 3°, 3.6.1's period of 0.25 s and ζ = 0.2 (Android's "high bouncy",
+  stiffness 658) it swings 2.2°, −1.2°, 0.6°, −0.3° and is under 0.1° after 663 ms. In 3.6.1 it swung 2.9°, −2.4°, 1.6°,
+  −0.8°. Fade the last of it out, so it ends at exactly 0. The sneeze's and the yawn's shakes are the house's own doing,
+  so they keep `Easing.settle`.
+- **Test.** `FlipActTest`: except at take-off and touchdown, the tilt speed changes by under 30° a second between
+  samples 5 ms apart. The somersault's own turn needs up to 22, 3.6.1's wobble broke it with 75. Check in `/preview`
+  that a swing during the 40 ms hold does not weaken the impact; if it does, start at the release, 100 ms after
+  touchdown.
 - **ADRs.** In line with 0001 and 0004, as it lives in the act.
 
 ### 5. `SunGlide` gathers speed
@@ -258,7 +261,7 @@ spring (computed here):
   while it arrives in 86 ms instead of 193 ms and bounces 1.9 times as high (computed here). So the lag alone does not rule
   out every spring. It does not justify reopening the ADR either: the body would then move faster than the face (0.13 s),
   and nothing found here shows that these two start with a visible jolt.
-- **`RoofDrag`'s constants and its rest rule.** The bounce matches Material's fast expressive spring, and the rule is
+- **`RoofDip`'s constants and its rest rule.** The bounce matches Material's fast expressive spring, and the rule is
   about 19 times stricter than the library's would be (0.0001 against 0.0019 house widths, for a visible step of 0.0025).
   It costs about 120 ms more of motion and cannot cut off a swing (computed here).
 - **`Easing.backOut` on the wow's pop.** It goes 10 % past after 128 ms; a spring with the same peak would be ω = 30.5,
@@ -266,11 +269,11 @@ spring (computed here):
   needs.
 - **Flings.** Nothing in Casita is thrown by a hand, and `Easing.approach` is the same curve.
 
-### Open
+### Decided since
 
-- **The system's animation scale.** The library follows it from Android 13 on [5]; Casita does not read it. Whether a
-  kiosk set to "remove animations" should calm the house is the user's decision. The *body motion* setting is close to it
-  today.
+- **The system's animation scale.** The library follows it from Android 13 on [5]; Casita does not read it. ADR 0032
+  decides that a kiosk set to "remove animations" does not calm the house. The *Gestures* setting comes close to it, in
+  the voice skin only.
 
 ## Sources
 
