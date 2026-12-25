@@ -103,6 +103,8 @@ join the classpath with `;` in quotes, using `C:/...` paths.
 ### Issue tracker
 
 GitHub Issues on `thomasschulze/casita-skin`, driven through `gh api` (REST) only. See `docs/agents/issue-tracker.md`.
+A finding left open is filed there without asking first, never in a file in the repo: read that doc's section "Findings"
+before filing one and before a simplify, a review or a docs check.
 
 ### Triage labels
 
