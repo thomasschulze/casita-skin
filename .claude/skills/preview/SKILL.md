@@ -29,9 +29,8 @@ Both end with "Afterwards" and "Report"; Look has "Show the owner" before them.
 python3 tools/render_preview.py
 ```
 
-Then read every picture the change touches, and only those. [SHEETS.md](SHEETS.md) names the sheet for each subject (acts,
-weathers, sun, moon, seasons, the voice skin's light) and says what its rows and columns show: read it before you pick or
-crop a sheet. For `--act` you do not need it.
+Then read every picture the change touches, and only those. Before you pick or crop a sheet, read
+[SHEETS.md](SHEETS.md): it says which sheet shows what, and in which rows and columns. `--act` does not need it.
 
 For one act alone, large and in motion:
 

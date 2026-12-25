@@ -1,8 +1,6 @@
 # The pictures of a full render
 
-`python3 tools/render_preview.py` writes them to `dist/preview/`. This is the one place that says what each shows: change its
-row together with `RenderPreview.java` or `render_preview.py`. `tools/test_render_preview.py` checks that every file has a
-row, not what the row says.
+`python3 tools/render_preview.py` writes them to `dist/preview/`.
 
 | File | What it shows |
 | --- | --- |

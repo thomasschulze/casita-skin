@@ -10,8 +10,7 @@ is `Release: <what stands out> (<version>)`. It reaches `main` through a pull re
 
 ## Publish
 
-A release is a GitHub release on tag `v<version>` from `main`, matching the manifest version. Once the user has agreed to
-the notes and the raise is merged:
+Once the user has agreed to the notes and the raise is merged:
 
 ```bash
 git fetch origin

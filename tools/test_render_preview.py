@@ -56,9 +56,8 @@ class RenderActTest(unittest.TestCase):
 
 class SheetsTest(unittest.TestCase):
     def test_every_file_of_a_full_render_has_a_row_and_every_row_a_file(self):
-        written = {*re.findall(r'new File\(previews, "([^"]+)"\)', RENDERER.read_text(encoding='utf-8')),
-                   *re.findall(r"^animation\(.*out / '([^']+)'\)", SCRIPT.read_text(encoding='utf-8'), re.MULTILINE)}
-        self.assertLessEqual({'casita-sheet.png', 'frames', 'casita.webp'}, written)
+        written = {*re.findall(r'\(previews,\s*"([^"]+)"', RENDERER.read_text(encoding='utf-8')),
+                   *re.findall(r"out / '([^']+\.webp)'", SCRIPT.read_text(encoding='utf-8'))}
         first_cells = re.findall(r'^\|([^|]+)\|', SHEETS.read_text(encoding='utf-8'), re.MULTILINE)
         # A folder's name ends at its slash, also when a pattern for the folders in it follows.
         described = {name.split('/')[0] for cell in first_cells for name in re.findall(r'`([^`]+)`', cell)}

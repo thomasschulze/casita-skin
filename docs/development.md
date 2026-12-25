@@ -33,8 +33,7 @@ animations are lossy animated WebP at 25 fps (ADR 0031); those in `docs/` do not
 the package.
 
 `tools/render_preview.py --act <NAME>` draws a single act instead, `dist/preview/act-<name>.webp`, and leaves every other
-picture alone. `--weather`, `--night` and `--date` change what it plays in, and `--at` takes single frames of it; the
-[preview skill](../.claude/skills/preview/SKILL.md#look) says how.
+picture alone. The [preview skill](../.claude/skills/preview/SKILL.md#look) explains its options.
 
 `tools/pixelguy/author.py` draws Pixelguy's frames from shapes on a skeleton and the hand-pixeled stamps beside it, and
 writes them into `src/.../render/PixelguyFrames.java`, without the heads, whose stamps go into `PixelguyHeads.java`, and
