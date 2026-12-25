@@ -90,9 +90,8 @@ join the classpath with `;` in quotes, using `C:/...` paths.
 
 - **Changes reach `main` only through a pull request.** Start a branch before the first commit. The `Check` action runs
   the lint, the tests and the build on each pull request.
-- **Build a feature in this order**: design it with the `Plan` agent when it adds or reshapes a class, write each test
-  before its code, run the built-in `simplify` on the changed code, run `tools/lint.py` and `tools/test.py` until both
-  are green, commit, run the built-in `code-review` on the session's commits, and commit any fixes on top.
+- **Commit a feature before its code review**, once `tools/lint.py` and `tools/test.py` are both green, and commit any
+  fixes from the review on top.
 - **Commit title**: short summary, e.g. `Screensaver: Ollie on a skateboard`, with the new version in parentheses only
   on the commit that raises it. The body explains the behaviour in prose.
 
