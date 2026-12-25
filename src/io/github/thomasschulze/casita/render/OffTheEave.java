@@ -15,7 +15,7 @@ final class OffTheEave {
     private static final float EAVE = 0.485f;
 
     private final int[] round;
-    private final float[] x, y, way, seen;
+    private final float[] x, y, way, outX, outY, seen;
     private int last;
 
     /** Room for things of the numbers from 0 to under {@code count}. */
@@ -24,6 +24,8 @@ final class OffTheEave {
         x = new float[count];
         y = new float[count];
         way = new float[count];
+        outX = new float[count];
+        outY = new float[count];
         seen = new float[count];
         Arrays.fill(seen, Float.POSITIVE_INFINITY);
     }
@@ -40,10 +42,15 @@ final class OffTheEave {
         y[i] = house.edgeY();
         // Upside down its right eave is on the left.
         way[i] = house.catches() ? side : -side;
+        outX[i] = house.alongY();
+        outY[i] = -house.alongX();
     }
 
     /** Where it left the house, and which way is out from there, -1 or 1. */
     float x() { return x[last]; }
     float y() { return y[last]; }
     float way() { return way[last]; }
+    /** The unit vector straight out of the roof there. */
+    float outX() { return outX[last]; }
+    float outY() { return outY[last]; }
 }

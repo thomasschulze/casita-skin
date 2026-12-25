@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 
 /** The {@link WeatherTraces} of every kind of weather that leaves some, drawn in this order. Main thread only. */
 final class AllTraces implements WeatherTraces {
-    private final WeatherTraces[] all = {new RainTraces(), new SnowTraces()};
+    private final WeatherTraces[] all = {new RainTraces(), new SnowTraces(), new HailTraces()};
     /** Those that leave something in this frame, from the first on. */
     private final WeatherTraces[] showing = new WeatherTraces[all.length];
     private int count;
