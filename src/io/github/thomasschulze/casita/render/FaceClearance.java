@@ -29,6 +29,9 @@ final class FaceClearance {
         return Math.abs(x - fit.centerX()) < GLASS_WIDE * house && Math.abs(y - fit.centerY() - MIDDLE_Y * house) < GLASS_HIGH * house;
     }
 
+    /** Whether a thing that hits the glass at {@code x}, {@code y} and drops from there would come before that face. */
+    static boolean nearOrAbove(FigureFit fit, float x, float y) { return near(fit, x, Math.max(y, fit.centerY() + MIDDLE_Y * fit.houseWidth())); }
+
     /** Whether this is the clearance on {@code screen}. */
     boolean isFor(Screen screen) { return screen == this.screen; }
 

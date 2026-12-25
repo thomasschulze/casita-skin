@@ -26,6 +26,7 @@ public final class ShowFrame {
     private final Weather weather;
     private final Wetness wetness;
     private final SnowCover snowCover;
+    private final Bouts hailing;
     private final SunPosition sun;
     private final MoonPhase moon;
     private final float lightningFlash;
@@ -46,6 +47,7 @@ public final class ShowFrame {
         weather = b.weather;
         wetness = b.wetness != null ? b.wetness : Wetness.settled(b.weather, b.seconds);
         snowCover = b.snowCover != null ? b.snowCover : SnowCover.settled(b.weather);
+        hailing = b.hailing != null ? b.hailing : Bouts.settled(b.weather == Weather.HAIL);
         sun = b.sun;
         moon = b.moon;
         lightningFlash = b.lightningFlash;
@@ -81,6 +83,8 @@ public final class ShowFrame {
     public Wetness wetness() { return wetness; }
     /** The snow that lies on the scene, also for a while after it has stopped falling. */
     public SnowCover snowCover() { return snowCover; }
+    /** When it hailed: a stone that was thrown then ends its fall. */
+    public Bouts hailing() { return hailing; }
     /** Where the sun stands: the sky's colors, the sun's height and the stars follow it. */
     public SunPosition sun() { return sun; }
     /** The moon's phase, which the moon shows at night; the light it gives stays the same. */
@@ -112,6 +116,7 @@ public final class ShowFrame {
         private Weather weather = Weather.UNKNOWN;
         private Wetness wetness;
         private SnowCover snowCover;
+        private Bouts hailing;
         private SunPosition sun = SunPosition.TYPICAL_NIGHT;
         private MoonPhase moon = MoonPhase.WANING_CRESCENT;
         private float lightningFlash;
@@ -143,6 +148,8 @@ public final class ShowFrame {
         public Builder wetness(Wetness wetness) { this.wetness = wetness; return this; }
         /** The snow that lies; unless told, what the weather leaves in the end. */
         public Builder snowCover(SnowCover snowCover) { this.snowCover = snowCover; return this; }
+        /** Left out, it has hailed for ever or never. */
+        public Builder hailing(Bouts hailing) { this.hailing = hailing; return this; }
         /** Where the sun stands. */
         public Builder sun(SunPosition sun) { this.sun = sun; return this; }
         /** The moon's phase. */

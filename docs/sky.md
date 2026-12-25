@@ -153,6 +153,12 @@ beside what the rain in it leaves: half as thick, a little greyer, it creeps off
 on the glass lie for 0.7 seconds and melt within 1.4. Snow comes within 8 seconds of the weather, and what lies melts within 10
 after it; when the screensaver starts in snow, the roof is covered at once, to 80 % (ADR 0036).
 
+Hail bounces. Seven stones hit Casita's roof in turn, each every 1.9 to 2.6 seconds: one throws up three tiny chips, hops up to three times, the first time up
+to 8 % of the house's width high, runs down the slope meanwhile and falls over the eave. Two in turn hop off Pixelguy, away from the side he looks to, and six each off his sports car
+and his open parachute, each every 0.95 to 1.45 seconds. Three in turn, each every 2.3 to 3.2 seconds, tick against the glass, throw chips around and drop off, never before
+Casita's face or above it. On pixel Casita a stone is one cell. None stays lying. No stone is thrown once the hail is over, and those in the air finish their
+fall, within 2.6 seconds (ADR 0036).
+
 Casita shows its mood only now and then, in one of two acts that come up at random like the others, but only in fitting
 weather:
 
