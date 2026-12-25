@@ -1,7 +1,7 @@
 ---
 name: preview
 description: Render Casita without a device and look at it, or prove a change left every picture identical. Use after a change under animation/ or render/, for a refactor that must leave pixels alone, or when asked how the voice skin or screensaver looks.
-argument-hint: "[compare [BASE_REF]]"
+argument-hint: "[compare [--acts] [BASE_REF]]"
 ---
 
 # Preview Casita
@@ -10,6 +10,10 @@ Request: $ARGUMENTS
 
 Rendering is **deterministic**: the same code gives the same bytes. So an unchanged picture means unchanged drawing, and
 a checked-in image that changes means the look really changed.
+
+That holds for one thread per process: `HouseShape` keeps its last shape in a static field, so threads that draw at once
+hand each other the wrong house and report false differences. A program of your own draws on one thread; to be faster,
+start several processes. To compare every act, use `compare.py --acts`.
 
 ## Pick the mode
 
@@ -52,11 +56,15 @@ python3 tools/render_preview.py --act PIXELGUY_DROP_IN
 
 This writes only `dist/preview/act-pixelguy-drop-in.webp`: the act and 0.6 s of the pause after it at 1280×800, 25 fps,
 by day (at night if it needs the night sky), in half a minute for an act of 11 s. The name is the act's constant in the
-`Act` enum, in any case; a wrong one lists them all. Read single frames of it, 40 ms apart:
+`Act` enum, in any case; a wrong one lists them all. Read frames of it by their time in ms, one every 40 ms:
 
 ```bash
-python3 -c "from PIL import Image; act = Image.open('dist/preview/act-pixelguy-drop-in.webp'); act.seek(140); act.save('<scratchpad>/frame.png')"
+python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <scratchpad>/frames.png            # 12 moments
+python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <scratchpad>/frame.png 5600        # one, full size
 ```
+
+Without times it shows 12 moments, evenly from the first frame to the last, four in a row; with several, the frame at each
+in the order given. It prints the times of each row.
 
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 
@@ -93,13 +101,15 @@ python3 .claude/skills/preview/scripts/show.py dist/preview/act-pixelguy-drop-in
 ## Compare
 
 ```bash
-git fetch origin main
-python3 .claude/skills/preview/scripts/compare.py            # against origin/main
+python3 .claude/skills/preview/scripts/compare.py            # against where the branch left origin/main
 python3 .claude/skills/preview/scripts/compare.py HEAD~1     # or any ref
 ```
 
-The default base is `origin/main` because the local `main` is often far behind in cloud sessions. The script renders the
-base in a temporary git worktree and the working tree into `dist/preview/`, and prints:
+The default base is where the branch left `origin/main` (`git merge-base origin/main HEAD`), so what others merged since
+shows no differences. Once the branch is merged and fetched, that is `HEAD` itself: the script says that it compares only
+uncommitted changes, and a `0 differ` then says nothing about the commits. Name a ref instead.
+
+The script renders the base in a temporary git worktree and the working tree into `dist/preview/`, and prints:
 
 - `0 differ`: the drawing is unchanged. Say so, with the base commit it names.
 - Each differing sheet with the changed area in sheet pixels, and a side-by-side image in `dist/preview-diff/`
@@ -108,6 +118,27 @@ base in a temporary git worktree and the working tree into `dist/preview/`, and 
   one channel counts. Instead of an area it may say `size changed from WxH to WxH`, or `the same pixels` when only
   the file's bytes differ.
 - Differing frame ranges per folder, and frames only in one side (an act got longer or shorter).
+
+The sheets show eight moments of each act. For a change that should leave the acts alone, compare every frame of them as
+well:
+
+```bash
+python3 .claude/skills/preview/scripts/compare.py --acts            # or --acts HEAD~1, or any ref
+```
+
+It renders each act of both sides as `--act` does, 1280×800 every 40 ms, and touches neither `dist/preview/` nor the
+checked-in images, nor the images of a comparison of the sheets, so both can run at once. It takes 2 minutes with 16
+processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Bash stops a command after 2 minutes by
+default, so run it in the background or with a timeout of 10 minutes. It prints:
+
+- `Compared 28 acts, … 0 differ`: no act changed.
+- Each differing act with the number of its differing frames, the time of the first and the last in ms, and one image in
+  `dist/preview-diff-acts/`, as above, of the middle one, with its time and the changed area. An act of another length
+  counts as differing, with the number of frames on both sides; if the frames that both have are equal, it gets no times
+  and no image.
+- Acts on one side only: a renamed act is in both lists.
+
+It needs a base that knows `--act`, so 3.22.0 or later, and says so if the base is older.
 
 Done when every difference is explained by the change, or fixed.
 
