@@ -12,7 +12,7 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
   sun's elevation, from `SkyPalette`'s colors at −18, −12, −6, 0, 6, 9, 12, 30 and 50 degrees. The overcast and storm
   palettes are mixed in by how much light the weather leaves (`WeatherLook.skyLight`: 80 % with a few clouds, 35 %
   overcast, a fifth when pouring or in a storm). A clear night stays dim, at most 0.12 mean
-  luminance. A storm's low sky is rose-grey rather than olive.
+  luminance. The season gives the open sky its tone (ADR 0037). A storm's low sky is rose-grey rather than olive.
 - **One key light.** `CloudLight` lights every cloud, the far bank, the overcast deck and the hail from where the sun or
   the moon stands; the hail as seen from the middle of the screen, so all stones share one light. Faces toward it are
   warm, faces away take the sky's color, and nothing is grey.
@@ -40,7 +40,7 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
 
 - Each rule has a test (`docs/animation.md`, *The sky behind it*). `SkyBudgetTest` holds the 420 calls
   over many moments on twelve screens, and just after each rain, snow, hail and fog gave way to another weather, as the worst frame, one of pouring rain at dusk with a shooting star, depends
-  on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. The worst frame, with a full moon and its maria, makes 412 calls, and the one that covers most, in fog, covers 4 screens; the test allows 5. Two things
+  on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. The worst frame, with a full moon and its maria, makes 413 calls, and the one that covers most, in fog, covers 4.3 screens; the test allows 5. Two things
   keep it there: patches of fine rain, snow and hail that lie wholly off the screen are not drawn, and a cloud saves the
   canvas once for all its billows.
 - `OvercastTest.noEmptyBandAboveTheRoof` measures cloud cover in the band between the ceiling and the roof on 800x1280,
@@ -51,7 +51,7 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
   (between 45° and 170°) unless they are near grey or pale.
 - The sky's colors follow the sun in steps of a twentieth of a degree, as the voice skin's light does (ADR 0010).
   `SteppedSky` keeps the `WeatherLook`, the `SkyGradient` and the `CloudLight` while the step, the sun's course and
-  noon, the weather, the layout and the flash's step stay, so they are made about every 12 seconds rather than every
+  noon, the weather, the time of year, the layout and the flash's step stay, so they are made about every 12 seconds rather than every
   frame. The sun's disc and its glow on the horizon follow the exact sun, since a disc moving in steps would jump
   about 2 px near the horizon.
 - On a portrait screen the deck's path is stretched up to about twice as tall. The hardware renderer of Android 7

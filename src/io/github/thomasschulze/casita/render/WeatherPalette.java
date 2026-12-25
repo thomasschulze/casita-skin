@@ -31,11 +31,7 @@ final class WeatherPalette {
     static final int SNOW_SHADE = 0xFF7F9CCB;
     static final int HAIL = 0xFFA9B8D6;
     static final int WIND = 0xFFC9D5EE;
-    /** The leaves and the petal the wind carries, lit and in the shade, by daylight, and the light on them at night. */
-    static final int[] LEAVES = {0xFFF2A93B, 0xFFA9C25B, 0xFFE0703F, 0xFFF7B7C5};
-    static final int[] LEAF_SHADES = {0xFFC9702B, 0xFF6C9146, 0xFFB0463A, 0xFFDB7F9D};
-    /** The petal among them. */
-    static final int PETAL = 3;
+    /** The light at night on what the wind carries. */
     static final int NIGHT_LEAF_LIGHT = 0xFF6F7FAE;
     static final int LIGHTNING_SKY = 0xFFC8D4FF;
     /** A bolt's hot core and the cold glow around it. */

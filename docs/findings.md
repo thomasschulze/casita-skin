@@ -55,3 +55,20 @@ issue.
   over its place. They then fall past the front, eyes and all.
 - **Effect:** A few crumbs before the face for half a second, once in a flip in `snowy`.
 - **Why it was left:** To let them fall behind the house, its drawn outline would have to be cut out of them.
+
+## The seasons have not been seen on a device (2026-12-25)
+
+- **Where:** `SeasonTone`, `AutumnHaze`, `Leaves`, `LoneLeaf`.
+- **What:** Colors, haze and leaves were looked at in the preview alone. In autumn a windy frame draws up to 13 leaves, each
+  an outline filled with a blend, and the haze is one more blend over 30 % of the screen.
+- **Effect:** A panel that shows few shades may band the haze or the dim nights, and a slow tablet may drop frames in a windy
+  autumn.
+- **Why it was left:** It takes a device. The painter calls and the cover are within the budget of ADR 0012.
+
+## A leaf in the air may change its kind as the hour turns (2026-12-25)
+
+- **Where:** `SeasonLeaf.of`, `Leaves`, `YearClock`.
+- **What:** During a passing the shares of the seasons move once an hour, by less than 0.25 percentage points. A leaf whose
+  number lies in that gap turns into another season's, or comes or goes, in mid flight.
+- **Effect:** Seldom seen: with nine things in the air in `windy` weather, once in some 35 to 75 hours of a passing.
+- **Why it was left:** To keep each leaf as it set out, the show would have to remember them.

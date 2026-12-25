@@ -33,7 +33,7 @@ public final class FogTracesTest {
 
     private static boolean prepare(FogTraces traces, ShowFrame frame) {
         SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), ShowLayout.of(1280, 800), 0);
+        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(1280, 800), 0);
         return traces.prepare(frame, sky);
     }
 

@@ -5,6 +5,7 @@ import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
 
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 
 /** The props stand in the scene's light, as the house does. */
@@ -129,7 +130,7 @@ public final class PropLightTest {
     private static PropLight at(CasitaStyle style, float elevation) {
         SteppedSky colors = new SteppedSky();
         ShowLayout layout = ShowLayout.of(1280, 800);
-        colors.update(SunPosition.setting(elevation), Weather.UNKNOWN, layout, 0);
+        colors.update(SunPosition.setting(elevation), Weather.UNKNOWN, TimeOfYear.NONE, layout, 0);
         return PropLight.of(style, SkyLight.at(colors.sun(), layout, layout.houseAt(0), colors.sky(), colors.look().skyLight, 0));
     }
 }

@@ -4,7 +4,8 @@ How the sun, the moon, the stars and the weather look in the [screensaver](scree
 
 ## Day and night
 
-The screensaver's sky follows the sun's **elevation**, its height above the horizon in degrees, in any weather:
+The screensaver's sky follows the sun's **elevation**, its height above the horizon in degrees, in any weather. These are its
+colors without a season; the open sky leans from them toward the tone of the time of year (see [Seasons](#seasons)):
 
 | Elevation | Sky | Sun, moon and stars |
 | --- | --- | --- |
@@ -18,7 +19,7 @@ The screensaver's sky follows the sun's **elevation**, its height above the hori
 
 Each sky blends five colors from the top down to the horizon, set at 0, 34, 62, 84 and 100 % of the way, so the hue
 turns on the way down and the richest color lies in a band above the horizon; where blue meets the glow it passes
-through violet and rose, by day through turquoise and cream, never through grey. Mornings are cooler and pinker than
+through violet and rose, by day through pale blue or turquoise and cream, never through grey. Mornings are cooler and pinker than
 evenings. Between the steps the colors blend smoothly, so the sky lightens through the morning and darkens through the
 evening. A low sun spreads its light along the horizon from 14° down, strongest from 4° to −2°; once it has set, a
 belt of rose or ember light stays until −14°. A far bank of clouds always lies low on the horizon behind the house, in
@@ -85,6 +86,35 @@ to 19:00, again with the plain day sky or the deep night. When the sun jumps, as
 arrives, it glides to its new place within a few seconds (two thirds of the way in one second); when the screensaver
 starts, it stands there at once. The same sun lights Casita in the voice skin.
 
+## Seasons
+
+The time of year follows from the date on the device alone; with **Southern Hemisphere** on, it is half a year on. Each
+season comes over four weeks while the last one goes, so nothing jumps from one day to the next:
+
+| Season | Comes from (north) | In full (north) | Comes from (south) | Carried by the wind | Lone leaf | Tone of the open sky |
+| --- | --- | --- | --- | --- | --- | --- |
+| Spring | 1 March | 29 March to 17 May | 30 August | three kinds of pink petals, and a young leaf in one of four | a petal or a young leaf, rocking down | mild blue, a breath of blossom low down; a violet night |
+| Summer | 18 May | 15 June to 6 September | 16 November | three kinds of green leaves, and a dandelion seed in one of four | a dandelion seed, floating across | deep blue over a creamy horizon; a night with teal low down |
+| Autumn | 7 September | 5 October to 16 November | 8 March | maple leaves in three of five, others in amber and rust, up to 13 at once | a colored leaf, rocking down | paler, golden low down with a haze; a plum night |
+| Winter | 17 November | 15 December to 28 February | 18 May | few, dry, curled brown leaves, 35 % as many | none | clear and cool, ice and lavender low down; a blue night |
+
+In a leap year these dates come up to a day earlier. In the middle of a passing about half of what flies is still the last season's.
+
+- **Wind.** In `windy` weather nine things fly, seven behind the house and two before it, below its face; in autumn four more
+  join them behind it. By night they are dim.
+- **Lone leaf.** On a calm, dry day (`sunny`, `partlycloudy`, `cloudy`, or no weather) one of the season's things goes by
+  behind the house every 40 seconds: a petal or a leaf takes 13 seconds to rock down, a dandelion seed 20 to float across.
+  It fades with the daylight, from 6° above the horizon to 12° below it, so none comes at night, nor in `clear-night`.
+- **Tone.** The open sky leans toward the season's colors, by 85 % on a day with the sun above 12° (from 30° to 50° the upper half of the sky deepens toward noon as it does without a season), by 60 % with a sun
+  between 4° and −6° and by 80 % on a night below −14°. The light on Casita, the clouds and the far cloud bank are worked out from that sky, so
+  they follow. Clouds close the sky and take the tone with it: with a dense overcast 35 % of it is left. Every night stays
+  dim enough to sleep by, with a mean luminance of at most 0.12.
+- **Haze.** In autumn a haze in the low sky's color lies over the lowest 30 % of the screen, 50 % dense at its bottom edge
+  under a clear sky and thinner as clouds close it, and melts the far cloud bank into the sky.
+
+A device whose clock is wrong shows the season of its date, and the right one as soon as the clock is set. There are no
+holidays, and nothing changes with the distance from the equator. The voice skin has no season.
+
 ## Weather
 
 If you pick a Home Assistant **Weather entity** in the settings (say `weather.forecast_home`), the current weather
@@ -103,7 +133,7 @@ weather appears in both the day and the night sky:
 | `partlycloudy` | a few rounded clouds drifting at three depths, lit by the sun or the moon | as always |
 | `cloudy` | an overcast sky, calm and soft: a layered ceiling high up, with larger, lower clouds drifting before it | as always |
 | `fog` | deep, soft banks of fog rolling across the lower sky, thickening toward the bottom; the sun or moon glows in them | as always |
-| `windy`, `windy-variant` | ribbons of air blow in from the left, some curling over on the way, leaves and petals tumble across, clouds drift four times as fast | as always |
+| `windy`, `windy-variant` | ribbons of air blow in from the left, some curling over on the way, what the [season](#seasons) lets fly tumbles across, clouds drift four times as fast | as always |
 | `clear-night` | clear sky: stars and moon by night | as always |
 
 The overcast sky is a ceiling of cloud hanging from the top edge, 17 % (snow) to 20 % (`pouring`, storm) of the

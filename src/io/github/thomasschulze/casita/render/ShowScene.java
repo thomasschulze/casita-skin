@@ -42,7 +42,7 @@ public final class ShowScene {
         Screen screen = layout.screen();
         SunPosition sunPosition = frame.sun();
         float flash = frame.lightningFlash();
-        colors.update(sunPosition, frame.weather(), layout, flash);
+        colors.update(sunPosition, frame.weather(), frame.timeOfYear(), layout, flash);
         WeatherLook look = colors.look();
         SkyGradient sky = colors.sky();
         sky.draw(painter, width, height);

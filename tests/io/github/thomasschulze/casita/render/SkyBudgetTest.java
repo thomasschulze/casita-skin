@@ -9,6 +9,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.ShowProgram;
 import io.github.thomasschulze.casita.animation.SkyBodyMotion;
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.awt.geom.Rectangle2D;
 import java.lang.reflect.Proxy;
@@ -23,7 +24,7 @@ public final class SkyBudgetTest {
     /** How many times over a frame's translucent fills together may cover the screen. */
     static final float MOST_COVER = 5;
 
-    /** What the clear sky alone, its sun, moon, stars and a shooting star without the far cloud bank, may take of that, so the weather has the rest. */
+    /** What the clear sky alone, its sun, moon, stars and a shooting star without the far cloud bank and the lone leaf, may take of that, so the weather has the rest. */
     static final int MOST_CLEAR_CALLS = 150;
     static final float MOST_CLEAR_COVER = 2;
 
@@ -32,6 +33,8 @@ public final class SkyBudgetTest {
         SunPosition.rising(-9), SunPosition.TYPICAL_NIGHT};
     /** A full moon shows all its maria, so it costs the most. */
     private static final MoonPhase MOON = MoonPhase.at(180);
+    /** Autumn costs the most: more leaves fly in the wind and a haze lies over the horizon. */
+    private static final TimeOfYear AUTUMN = WindTest.AUTUMN;
     private static final float[] MOMENTS = {0, 7.3f, 61, 1234.5f, 40_000};
 
     public static void main(String[] args) {
@@ -177,20 +180,23 @@ public final class SkyBudgetTest {
             ShowScene scene = new ShowScene();
             for (Weather weather : Weather.values()) {
                 for (SunPosition sun : SUNS) {
-                    for (float seconds : MOMENTS) {
-                        ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).seconds(seconds)
+                    for (int i = 0; i < MOMENTS.length; i++) {
+                        float seconds = MOMENTS[i];
+                        TimeOfYear year = WindTest.YEAR[i];
+                        ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).timeOfYear(year).seconds(seconds)
                                 .skyBodyMotion(SkyBodyMotion.of(1, 1)).shootingStar(0.5f).lightning(weather == Weather.STORM ? 1 : 0, 3).build();
                         Meter all = new Meter(width, height), house = new Meter(width, height);
                         scene.draw(all, frame, ShowSceneTest.STYLE, width, height);
                         new CasitaRenderer().draw(house, frame.pose(), ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(frame.sway()), HouseLight.TOP_RIGHT);
                         int calls = all.calls - house.calls;
                         double cover = all.cover() - house.cover();
-                        String where = weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height;
+                        String where = weather + " with the sun at " + sun.elevation() + " after " + seconds + " s in " + year + " on " + width + "x" + height;
                         assert calls <= MOST_CALLS : where + ": " + calls + " calls";
                         if (weather == Weather.UNKNOWN) {
-                            Meter bank = new Meter(width, height);
-                            new CloudBank().draw(bank, Screen.of(width, height), seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
-                            assert calls - bank.calls <= MOST_CLEAR_CALLS && cover - bank.cover() <= MOST_CLEAR_COVER : where + ": " + (calls - bank.calls) + " calls, " + (cover - bank.cover()) + " screens";
+                            Meter others = new Meter(width, height);
+                            new CloudBank().draw(others, Screen.of(width, height), seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
+                            new LoneLeaf().draw(others, Screen.of(width, height), seconds, year, sun.dayness(), 0xFFFFFFFF);
+                            assert calls - others.calls <= MOST_CLEAR_CALLS && cover - others.cover() <= MOST_CLEAR_COVER : where + ": " + (calls - others.calls) + " calls, " + (cover - others.cover()) + " screens";
                         }
                         assert cover <= MOST_COVER : where + ": the translucent fills cover the screen " + cover + " times";
                         mostCover = Math.max(mostCover, cover);
@@ -244,6 +250,7 @@ public final class SkyBudgetTest {
             animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 60_000));
             animator.setSun(sun);
             animator.setMoon(MOON);
+            animator.setTimeOfYear(AUTUMN);
             animator.setWeather(from);
             Counter counter = new Counter();
             ShowScene scene = new ShowScene();
@@ -281,7 +288,7 @@ public final class SkyBudgetTest {
         for (int i = 0; i < moments; i++) {
             float seconds = 5.31f * i;
             counter.calls = -house;
-            scene.draw(counter.painter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
+            scene.draw(counter.painter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).timeOfYear(AUTUMN).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
                     .shootingStar(0.55f).lightning(weather == Weather.STORM ? 1 : 0, i).build(), ShowSceneTest.STYLE, width, height);
             assert counter.calls <= MOST_CALLS : weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height + ": " + counter.calls + " calls";
             most = Math.max(most, counter.calls);

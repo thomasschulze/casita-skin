@@ -40,6 +40,32 @@ The stretch of the **screensaver** in which no **act** plays. Casita stands calm
 **night rest**, sleeps.
 _Avoid_: Rest
 
+## The year
+
+**Season**:
+Spring, summer, autumn or winter as the **screensaver** shows it, by the date on the device and the chosen hemisphere: what the
+wind carries and the **tone** of the open sky.
+_Avoid_: Theme, holiday
+
+**Time of year**:
+How much of each **season** there is on a day. Most of the year it is one season in full.
+_Avoid_: Date, for what is drawn from it
+
+**Passing**:
+The four weeks in which one **season** comes and the last one goes.
+_Avoid_: Transition, change of season
+
+**Tone**:
+The colors a **season** makes the open sky lean toward, by day, with a low sun and at night.
+_Avoid_: Tint, which is the light's on Casita; palette, theme
+
+**Haze**:
+The veil over the foot of the sky in autumn. Fog is a weather.
+_Avoid_: Fog, mist
+
+**Lone leaf**:
+The single petal, leaf or dandelion seed that goes by behind the house now and then on a calm, dry day.
+
 ## What the weather leaves
 
 **Trace**:

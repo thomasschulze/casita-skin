@@ -32,6 +32,7 @@ public final class ShowAnimator {
     private final MistFollower mist = new MistFollower();
     private Weather weather = Weather.UNKNOWN;
     private MoonPhase moon = MoonPhase.WANING_CRESCENT;
+    private TimeOfYear timeOfYear = TimeOfYear.NONE;
 
     public ShowAnimator(Random random) {
         casita = new CasitaAnimator(random);
@@ -74,6 +75,15 @@ public final class ShowAnimator {
         this.moon = moon;
     }
 
+    /**
+     * Where the year stands, from the next frame on. The seasons pass so slowly that nothing glides: a date far from the
+     * last one, as after the device's clock was set, shows at once. {@link TimeOfYear#NONE} at first.
+     */
+    public void setTimeOfYear(TimeOfYear timeOfYear) {
+        if (timeOfYear == null) throw new IllegalArgumentException("timeOfYear is required");
+        this.timeOfYear = timeOfYear;
+    }
+
     /** Shorthand for {@link #setSun} with the {@link SunPosition#typical typical sun} of a day or a night. */
     public void setDaylight(Daylight daylight) {
         if (daylight == null) throw new IllegalArgumentException("daylight is required");
@@ -110,7 +120,7 @@ public final class ShowAnimator {
         weatherOverlay.follow(weather, cue.stepSeconds());
         bop.follow(cue.dancesToMusic(), cue.stepSeconds());
         ShowFrame.Builder frame = new ShowFrame.Builder().seconds(seconds).sway(sway(seconds)).weather(weather)
-                .sun(cue.sun()).moon(moon).skyBodyMotion(SkyBodyMotion.at(seconds));
+                .sun(cue.sun()).moon(moon).timeOfYear(timeOfYear).skyBodyMotion(SkyBodyMotion.at(seconds));
         if (weather.hasLightning()) frame.lightning(Lightning.flashAt(seconds), Lightning.strikeAt(seconds));
         Phase phase = cue.phase();
         boolean asleep = asleep(phase);

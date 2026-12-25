@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 
 /** The sky's colors through the day, as the color script wants them: never flat, never black, never muddy. */
 public final class SkyGradientTest {
@@ -42,9 +43,11 @@ public final class SkyGradientTest {
     /** The clear skies of a whole day, by morning and by evening. */
     private interface Look { void at(SunPosition sun, SkyGradient sky); }
 
-    private static void everyClearSky(Look look) {
+    private static void everyClearSky(Look look) { everyClearSky(TimeOfYear.NONE, look); }
+
+    private static void everyClearSky(TimeOfYear year, Look look) {
         for (float e = -30; e <= 60; e += 0.5f) {
-            for (SunPosition sun : new SunPosition[] {SunPosition.rising(e), SunPosition.setting(e)}) look.at(sun, SkyGradient.at(sun, 1));
+            for (SunPosition sun : new SunPosition[] {SunPosition.rising(e), SunPosition.setting(e)}) look.at(sun, SkyGradient.at(sun, 1, false, year));
         }
     }
 
@@ -61,16 +64,20 @@ public final class SkyGradientTest {
     static void theNightIsDimAndBlue() {
         for (float skyLight : new float[] {1, 0.35f, 0.2f}) {
             SkyGradient night = SkyGradient.at(SunPosition.TYPICAL_NIGHT, skyLight);
-            float sum = 0;
-            for (int i = 0; i <= 100; i++) {
-                int argb = night.colorAt(i / 100f);
-                sum += Colors.luminance(argb);
-                assert blue(argb) > red(argb) + 8 && blue(argb) > green(argb) + 8 : "a deep blue, not black: " + Integer.toHexString(argb);
-            }
-            assert sum / 101 <= NIGHT_MEAN : "dim enough to sleep by: " + sum / 101;
-            assert Colors.luminance(night.bottom()) <= NIGHT_HORIZON : "its horizon too: " + Colors.luminance(night.bottom());
+            assertDimAndBlue(night, "with a sky light of " + skyLight);
             assert Colors.luminance(night.bottom()) > Colors.luminance(night.top()) + 0.05f : "lighter toward the horizon";
         }
+    }
+
+    static void assertDimAndBlue(SkyGradient night, String when) {
+        float sum = 0;
+        for (int i = 0; i <= 100; i++) {
+            int argb = night.colorAt(i / 100f);
+            sum += Colors.luminance(argb);
+            assert blue(argb) > red(argb) + 8 && blue(argb) > green(argb) + 8 : "a deep blue, not black, " + i + " % down " + when + ": " + Integer.toHexString(argb);
+        }
+        assert sum / 101 <= NIGHT_MEAN : "dim enough to sleep by " + when + ": " + sum / 101;
+        assert Colors.luminance(night.bottom()) <= NIGHT_HORIZON : "its horizon too " + when + ": " + Colors.luminance(night.bottom());
     }
 
     static void theColorsAreTrueToWhatIsDrawn() {
@@ -101,11 +108,14 @@ public final class SkyGradientTest {
     }
 
     /** Anything close to a grey is either as light as cream or not there: no dull middle between the blue and the glow. */
-    static void blueNeverMeetsOrangeInAMuddyGrey() {
-        everyClearSky((sun, sky) -> {
+    static void blueNeverMeetsOrangeInAMuddyGrey() { assertNeverMuddy(TimeOfYear.NONE, 0.75f); }
+
+    /** No color of {@code year}'s clear skies is close to a grey unless it is lighter than {@code light}. */
+    static void assertNeverMuddy(TimeOfYear year, float light) {
+        everyClearSky(year, (sun, sky) -> {
             for (float share = 0; share <= 1; share += 0.02f) {
                 int argb = sky.colorAt(share);
-                assert saturation(argb) >= 0.12f || Colors.luminance(argb) > 0.75f : "muddy at " + sun + ", " + share + " down: " + Integer.toHexString(argb);
+                assert saturation(argb) >= 0.12f || Colors.luminance(argb) > light : "muddy at " + sun + ", " + share + " down, " + year + ": " + Integer.toHexString(argb);
             }
         });
     }
@@ -120,7 +130,7 @@ public final class SkyGradientTest {
     }
 
     static void overcastAndStormHaveHuesOfTheirOwn() {
-        SkyGradient overcast = SkyGradient.at(SunPosition.TYPICAL_DAY, 0.2f), storm = SkyGradient.at(SunPosition.TYPICAL_DAY, 0.2f, true);
+        SkyGradient overcast = SkyGradient.at(SunPosition.TYPICAL_DAY, 0.2f), storm = SkyGradient.at(SunPosition.TYPICAL_DAY, 0.2f, true, TimeOfYear.NONE);
         assert warmth(overcast.bottom()) > warmth(overcast.top()) + 30 : "a little warmth low down under an overcast sky";
         assert warmth(overcast.top()) < -20 : "blue-grey above, never dead grey";
         for (float share = 0; share <= 1; share += 0.1f) {
@@ -131,7 +141,7 @@ public final class SkyGradientTest {
         for (boolean stormy : new boolean[] {false, true}) {
             float last = 1;
             for (float e = 6; e >= -12; e -= 1) {
-                float light = Colors.luminance(SkyGradient.at(SunPosition.setting(e), 0, stormy).colorAt(0.5f));
+                float light = Colors.luminance(SkyGradient.at(SunPosition.setting(e), 0, stormy, TimeOfYear.NONE).colorAt(0.5f));
                 assert light < last : "darker as the sun sinks, at " + e;
                 last = light;
             }
