@@ -56,8 +56,9 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   `tests/` whose name ends in `Test`, or a `tools/test_*.py` script. Under any other name a test silently never runs.
 - **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.webp`) come from `render_preview.py`; regenerate them
   there. `assets/` ships in the package, `docs/` stays out.
-- **Pixelguy's frames** (`render/PixelguyFrames.java`) come from `tools/pixelguy/author.py`; change the poses or stamps
-  there and run it again, never the Java source.
+- **Generated frames** (`render/*Frames.java` and `render/PixelguyHeads.java`): the header of each names its tool in
+  `tools/pixelguy/`; change that and run it again, never the Java source. `PixelFrames.java` is the exception, their
+  handwritten reader.
 - Classes are small, single-purpose and named for what they are (`StepAside`, `SunReading`, `WeatherTint`).
 
 ## Texts
