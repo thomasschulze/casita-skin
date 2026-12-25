@@ -138,8 +138,6 @@ default, so run it in the background or with a timeout of 10 minutes. It prints:
   and no image.
 - Acts on one side only: a renamed act is in both lists.
 
-It needs a base that knows `--act`, so 3.22.0 or later, and says so if the base is older.
-
 Done when every difference is explained by the change, or fixed.
 
 ## Afterwards

@@ -45,6 +45,10 @@ Done when every beat has a time and all seven points are stated.
   night rest joins the ones in `ShowScheduleTest.java`; an act with a mood joins `moodActsPlayOnlyInTheirWeather` there and
   the weather check in `theStagePlaysAnyActOnItsOwn`; an act with a prop or legs joins the one in
   `actsThatLeaveTheFloorStayInsideTheFigure` (`tests/.../render/CasitaRendererTest.java`).
+- Nothing fails when that last list or one of these misses an act: a jump of its own joins `JumpTest`; music notes,
+  `theNotesKeepClearOfTheHouse` in `CasitaRendererTest`; a skateboard under the house, `PropSquashTest` and
+  `SCurveTest`; Pixelguy, `HIS_ACTS` in `HairSwingTest` and, unless he drives, `hisActsStartAndEndOffEveryScreen` in
+  `PixelguyTest`.
 
 The tests are red, as they do not compile, until step 4.
 
@@ -96,10 +100,10 @@ the act are done.
    `act-<name>.webp`, then, after a full render, its row of `screensaver-acts.png` (the second to last; the last is the
    night rest). Fix and render again until it passes that skill's "What to check".
 3. Run `/preview compare`. Expected to differ: `screensaver-acts.png` (one row taller, reported as "size changed"),
-   `new-acts-frames/` (the new act) and `screensaver-frames/` (the random choice now includes it, unless it has a mood: that show has no weather). Find the cause of any
+   `new-acts-frames/` (the new act) and `screensaver-frames/` (the random choice now includes it, unless it has a mood or needs music: that show has neither weather nor music). Find the cause of any
    other difference before committing.
 4. Show the owner the finished act, `act-<name>.webp`, as the `preview` skill's "Show the owner" says: the turn ends
-   there. In a subagent, report its path to the main session instead. Go on once the owner has agreed.
+   there. Go on once the owner has agreed.
 
 Then run the built-in `simplify` on the changed code and finish as `CLAUDE.md` says under "Workflow", with the commit
 title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by default; none
