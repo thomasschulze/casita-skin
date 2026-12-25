@@ -2,12 +2,19 @@
 import contextlib
 import importlib.util
 import io
+import os
+import re
+import shutil
+import signal
 import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / '.claude/skills/preview/scripts/compare.py'
+GIT = ('git', '-c', 'user.name=Casita', '-c', 'user.email=casita@example.org', '-c', 'commit.gpgsign=false')
 
 
 def compare_module():
@@ -61,8 +68,7 @@ class DefaultBaseTests(unittest.TestCase):
         self.commit('On the branch')
 
     def git(self, *arguments):
-        return subprocess.run(['git', '-c', 'user.name=Casita', '-c', 'user.email=casita@example.org', '-c', 'commit.gpgsign=false', *arguments],
-                              cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
+        return subprocess.run([*GIT, *arguments], cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
 
     def commit(self, title):
         self.git('commit', '--quiet', '--allow-empty', '-m', title)
@@ -76,11 +82,122 @@ class DefaultBaseTests(unittest.TestCase):
         self.git('update-ref', 'refs/remotes/origin/main', merged)
         self.assertEqual(compare_module().merge_base(self.root), self.branch_point)
 
-    def test_without_a_common_commit_it_says_what_to_do(self):
+    def hint(self, root):
+        """What the script says when it finds no base in {root}."""
         with self.assertRaises(SystemExit) as stopped:
-            compare_module().merge_base(self.root)
+            compare_module().merge_base(root)
         self.assertIn('BASE_REF', str(stopped.exception))
-        self.assertIn('git fetch --unshallow origin', str(stopped.exception))
+        return str(stopped.exception)
+
+    def test_the_command_it_names_brings_the_missing_base(self):
+        self.git('branch', 'main', self.branch_point)
+        self.git('branch', 'topic', 'HEAD')
+        shallow = ['--depth', '1']
+        clones = {'shallow, of the branch alone': [*shallow, '--single-branch'], 'shallow, of all branches': [*shallow, '--no-single-branch'],
+                  'whole, of the branch alone': ['--single-branch']}
+        for name, options in clones.items():
+            with self.subTest(name):
+                clone = self.root / name
+                self.git('clone', '--quiet', *options, '--branch', 'topic', self.root.as_uri(), str(clone))
+                command = re.search('`git (.+)`', self.hint(clone)).group(1)
+                subprocess.run(['git', *command.split()], cwd=clone, check=True, capture_output=True)
+                self.assertEqual(compare_module().merge_base(clone), self.branch_point)
+
+    def test_without_a_common_commit_in_the_whole_history_no_fetch_is_named(self):
+        self.git('checkout', '--quiet', '--orphan', 'other')
+        self.git('update-ref', 'refs/remotes/origin/main', self.commit('Of another history'))
+        self.git('checkout', '--quiet', '--detach', self.branch_point)
+        self.assertNotIn('git fetch', self.hint(self.root))
+
+
+@unittest.skipUnless(importlib.util.find_spec('PIL'), 'needs Pillow, as the preview does')
+class WholeRunTests(unittest.TestCase):
+    """The script run in a small repository, whose previews are one picture in the color that its only act names."""
+
+    ACT = 'src/io/github/thomasschulze/casita/animation/Act.java'
+    FILES = {
+        ACT: 'package io.github.thomasschulze.casita.animation;\npublic enum Act {\n    WINK("actWink", 0xff0000);\n'
+             '    public final int color;\n    Act(String key, int color) { this.color = color; }\n}\n',
+        'tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java':
+            'package io.github.thomasschulze.casita.preview;\nimport io.github.thomasschulze.casita.animation.Act;\n'
+            'class RenderPreview {\n    public static void main(String[] args) throws Exception {  // "--act" name folder\n'
+            '        java.io.File folder = new java.io.File(args[2]);\n        folder.mkdirs();\n'
+            '        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(4, 3, 1);\n'
+            '        image.setRGB(1, 1, Act.valueOf(args[1]).color);\n'
+            '        javax.imageio.ImageIO.write(image, "png", new java.io.File(folder, "f0000.png"));\n    }\n}\n',
+        'tools/render_preview.py':
+            'import os, re, sys, time\nfrom pathlib import Path\nfrom PIL import Image\n'
+            f'color = re.search("0x(\\\\w+)", Path({ACT!r}).read_text()).group(1)\n'
+            'out = Path(sys.argv[2])\nout.mkdir(parents=True, exist_ok=True)\n'
+            'Image.new("RGB", (4, 3), "#" + color).save(out / "sheet.png")\n'
+            'time.sleep(float(os.environ.get("RENDER_SECONDS", 0)))\n',
+    }
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root, self.temp = (Path(directory.name).resolve() / name for name in ('repo', 'temp'))
+        self.temp.mkdir()
+        for name, text in self.FILES.items():
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text(text, encoding='utf-8')
+        for source in (SCRIPT, *(SCRIPT.parents[4] / 'tools' / name for name in ('android_sdk.py', 'javac.py'))):
+            target = self.root / source.relative_to(SCRIPT.parents[4])
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(source, target)
+        self.git('init', '--quiet')
+        self.git('add', '.')
+        self.git('commit', '--quiet', '-m', 'Red')
+        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+
+    def git(self, *arguments):
+        return subprocess.run([*GIT, *arguments], cwd=self.root, check=True, capture_output=True, text=True).stdout
+
+    def paint_blue(self):
+        act = self.root / self.ACT
+        act.write_text(act.read_text(encoding='utf-8').replace('ff0000', '0000ff'), encoding='utf-8')
+
+    def start(self, *arguments, **env):
+        """The script on its way, with its temporary files in {self.temp}."""
+        folders = dict.fromkeys(('TMPDIR', 'TEMP', 'TMP'), str(self.temp))
+        return subprocess.Popen([sys.executable, str(self.root / SCRIPT.relative_to(SCRIPT.parents[4])), *arguments], cwd=self.root,
+                                env={**os.environ, **folders, **env}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    def compare(self, *arguments):
+        run = self.start(*arguments)
+        said = run.communicate()[0]
+        self.assertEqual(run.returncode, 0, said)
+        return said
+
+    def test_neither_mode_deletes_the_pictures_of_the_other(self):
+        self.paint_blue()
+        named = []
+        for mode in (['--acts'], [], ['--acts']):
+            said = self.compare(*mode)
+            self.assertIn(' 1 differ', said)
+            named += re.findall(r'\S+\.png', said)
+            for picture in named:
+                self.assertTrue(Path(picture).is_file(), f'{picture} is gone after {mode}')
+        self.assertEqual(len(set(named)), 2)
+
+    def test_a_default_base_that_is_head_is_said(self):
+        self.assertIn('only uncommitted changes', self.compare())
+        self.assertNotIn('only uncommitted changes', self.compare('HEAD'))
+        self.paint_blue()
+        self.git('commit', '--quiet', '--all', '-m', 'Blue')
+        self.assertNotIn('only uncommitted changes', self.compare())
+
+    @unittest.skipIf(os.name == 'nt', 'Windows ends a process without a signal')
+    def test_ended_by_sigterm_it_leaves_nothing_behind(self):
+        run = self.start(RENDER_SECONDS='1')
+        deadline = time.monotonic() + 30
+        while not (self.root / 'dist/preview/sheet.png').exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        run.send_signal(signal.SIGTERM)
+        said = run.communicate(timeout=30)[0]
+        self.assertEqual(run.returncode, 143, said)
+        self.assertEqual(list(self.temp.iterdir()), [])
+        self.assertEqual(len(self.git('worktree', 'list').splitlines()), 1)
 
 
 @unittest.skipUnless(importlib.util.find_spec('PIL'), 'needs Pillow, as the preview does')

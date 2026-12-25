@@ -7,7 +7,8 @@
 # On Windows python3 can be the Microsoft Store stub, which only fails; python is the real one there.
 python=python3
 "$python" -c '' </dev/null >/dev/null 2>&1 || python=python
-file=$("$python" -c 'import json, sys; print(json.load(sys.stdin.buffer).get("tool_input", {}).get("file_path", "").replace("\\", "/"), end="")')
+# The path goes out as UTF-8 bytes: print would write Windows' code page, and a path with an umlaut would name no folder.
+file=$("$python" -c 'import json, sys; sys.stdout.buffer.write(json.load(sys.stdin.buffer).get("tool_input", {}).get("file_path", "").replace("\\", "/").encode())')
 code=src/io/github/thomasschulze/casita
 case "$file" in
   */$code/animation/*.java|*/$code/render/*.java) ;;
@@ -27,7 +28,10 @@ trap 'rm -rf "$out"' EXIT
 # javac reads the sources from a file, one quoted path a line: on the command line a deep checkout passes Windows'
 # limit. The paths are relative to $base, so a Windows javac reads them without Git Bash converting them. The file is
 # UTF-8, which javac's JVM takes by default only from JDK 18 on.
-cd "$base" || exit 0
+if ! cd "$base" 2>/dev/null; then
+  echo "compile-pure-java.sh could not enter $base, so nothing was compiled. Check the edited file's path." >&2
+  exit 2
+fi
 find animation render -name '*.java' | sed 's/.*/"&"/' >"$out/sources"
 if ! errors=$("$javac" -J-Dfile.encoding=UTF-8 -Xlint:-options -encoding UTF-8 --release 8 -d "$out" "@$out/sources" 2>&1); then
   printf 'Java 8 compile of animation/ and render/ failed:\n%s\n' "$errors" >&2

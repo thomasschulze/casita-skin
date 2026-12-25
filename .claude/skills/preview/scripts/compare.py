@@ -10,7 +10,8 @@ compared byte for byte (rendering is deterministic, so equal code gives equal by
 side-by-side image (before | after | differences in red) goes to dist/preview-diff/. Needs a JDK and Pillow.
 
 With --acts it compares every frame of every act instead, as render_preview.py --act draws them, and leaves
-dist/preview/, assets/ and docs/ alone. For each differing act, one such image goes to dist/preview-diff/acts/.
+dist/preview/, assets/ and docs/ alone. For each differing act, one such image goes to dist/preview-diff-acts/. Neither
+mode deletes the images of the other.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -20,6 +21,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -39,10 +41,16 @@ FRAME_MS = 40
 def merge_base(root):
     """The commit where {root}'s branch left origin/main, so what others merged since is no difference."""
     result = subprocess.run(['git', 'merge-base', 'origin/main', 'HEAD'], cwd=root, capture_output=True, text=True)
-    if result.returncode:
-        sys.exit(f'No common commit of origin/main and HEAD is known here. Name a BASE_REF, or fetch the history with '
-                 f'`git fetch --unshallow origin`.\n{result.stderr}'.rstrip())
-    return result.stdout.strip()
+    if result.returncode == 0:
+        return result.stdout.strip()
+
+    def git(*arguments):
+        return subprocess.run(['git', *arguments], cwd=root, capture_output=True, text=True).stdout.strip()
+    # A clone of one branch has no origin/main, a shallow one no older commits, and `clone --depth 1` has neither.
+    unshallow = ' --unshallow' if git('rev-parse', '--is-shallow-repository') == 'true' else ''
+    main_too = '' if git('rev-parse', '--verify', '--quiet', 'origin/main') else ' main:refs/remotes/origin/main'
+    fetch = f', or fetch what is missing with `git fetch{unshallow} origin{main_too}`' if unshallow or main_too else ''
+    sys.exit(f'No common commit of origin/main and HEAD is known here. Name a BASE_REF{fetch}.\n{result.stderr}'.rstrip())
 
 
 @contextlib.contextmanager
@@ -175,7 +183,7 @@ def compare_every_act(base_ref, scratch):
         if result.returncode:
             sys.exit(f'Rendering {act} of the {"base" if side == "base" else "working tree"} failed:\n{result.stdout}{result.stderr}')
 
-    compare_acts(before, after, render_act, scratch, ROOT / 'dist/preview-diff/acts')
+    compare_acts(before, after, render_act, scratch, ROOT / 'dist/preview-diff-acts')
 
 
 def main():
@@ -183,8 +191,12 @@ def main():
     parser.add_argument('base_ref', nargs='?', metavar='BASE_REF', help='the commit to compare with')
     parser.add_argument('--acts', action='store_true', help='compare every frame of every act instead of the sheets')
     args = parser.parse_args()
+    # A time limit ends the script by SIGTERM. As an exception it still clears the worktree and the frames away.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     base_ref = args.base_ref or merge_base(ROOT)
     subprocess.run(['git', '--no-pager', 'log', '-1', '--format=Base: %h %s', base_ref, '--'], cwd=ROOT, check=True)
+    if not args.base_ref and base_ref == subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip():
+        print('The base is HEAD itself, so only uncommitted changes are compared. Name a BASE_REF for more.', flush=True)
     with tempfile.TemporaryDirectory(prefix='casita-compare-') as scratch:
         if args.acts:
             compare_every_act(base_ref, Path(scratch))

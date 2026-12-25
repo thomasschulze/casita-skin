@@ -106,8 +106,10 @@ python3 .claude/skills/preview/scripts/compare.py HEAD~1     # or any ref
 ```
 
 The default base is where the branch left `origin/main` (`git merge-base origin/main HEAD`), so what others merged since
-shows no differences. The script renders the base in a temporary git worktree and the working tree into `dist/preview/`,
-and prints:
+shows no differences. Once the branch is merged and fetched, that is `HEAD` itself: the script says that it compares only
+uncommitted changes, and a `0 differ` then says nothing about the commits. Name a ref instead.
+
+The script renders the base in a temporary git worktree and the working tree into `dist/preview/`, and prints:
 
 - `0 differ`: the drawing is unchanged. Say so, with the base commit it names.
 - Each differing sheet with the changed area in sheet pixels, and a side-by-side image in `dist/preview-diff/`
@@ -125,13 +127,13 @@ python3 .claude/skills/preview/scripts/compare.py --acts            # or --acts 
 ```
 
 It renders each act of both sides as `--act` does, 1280×800 every 40 ms, and touches neither `dist/preview/` nor the
-checked-in images. It takes 2 minutes with 16 processor threads and longer with fewer, and up to 0.7 GB in the temp
-folder. Bash stops a command after 2 minutes by default, so run it in the background or with a timeout of 10 minutes. It
-prints:
+checked-in images, nor the images of a comparison of the sheets, so both can run at once. It takes 2 minutes with 16
+processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Bash stops a command after 2 minutes by
+default, so run it in the background or with a timeout of 10 minutes. It prints:
 
 - `Compared 28 acts, … 0 differ`: no act changed.
 - Each differing act with the number of its differing frames, the time of the first and the last in ms, and one image in
-  `dist/preview-diff/acts/`, as above, of the middle one, with its time and the changed area. An act of another length
+  `dist/preview-diff-acts/`, as above, of the middle one, with its time and the changed area. An act of another length
   counts as differing, with the frames of both sides.
 - Acts on one side only: a renamed act is in both lists.
 
