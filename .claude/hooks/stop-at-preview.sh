@@ -2,7 +2,7 @@
 # PostToolUse: once the preview skill's show.py has shown a picture, end Claude's turn, so the owner can look at it and
 # answer. A shown picture is a command that runs show.py and a line "Preview: <path>" in its output; a command that only
 # mentions the script lacks one of them, and so does a failed run. In a subagent, ending the turn would only lose its
-# report, so there Claude is told to hand the paths on.
+# report, so there Claude is told to hand that on with the paths.
 # It runs after every Bash call, so all others leave before Python starts.
 input=$(cat)
 case "$input" in *show.py*) ;; *) exit 0 ;; esac
@@ -23,8 +23,8 @@ paths = [path.strip() for path in re.findall(r"^Preview: (.+)$", output, re.MULT
 if not paths:
     sys.exit()
 if "agent_id" in call:
-    answer = {"decision": "block", "reason": "A subagent does not show previews. Report the paths to the main session, which shows them and waits for the owner."}
+    answer = {"decision": "block", "reason": "A subagent does not show previews. Give the main session your report with the paths: it shows both and waits for the owner."}
 else:
-    answer = {"continue": False, "stopReason": "Preview ready: " + ", ".join(paths) + ". Tell Claude what to change, or to go on."}
+    answer = {"continue": False, "stopReason": "Preview ready: " + ", ".join(paths) + ". Answer any questions above, and tell Claude what to change or to go on."}
 print(json.dumps(answer))
 '
