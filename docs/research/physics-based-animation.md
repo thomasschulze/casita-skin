@@ -5,12 +5,12 @@ library AndroidX `dynamicanimation`), and what could Casita take from it? The la
 Casita](#implications-for-casita), ranks concrete, testable changes for
 `src/io/github/thomasschulze/casita/animation/` and says what to leave as it is.
 
-**Status.** The code builds item 4 of the implications: a landing's wobble starts at the touchdown. It keeps the existing
-`Easing.settle` rather than adding the `Easing.ring` proposed there, as the preview showed the landing squash still
-reading as an impact, and `LandingWobbleTest` holds it. Items 1 and 2 are built too: `Spring` is the one exact spring,
-which `PoseSmoother`, the body's trail (`BodyTrail`, ADR 0020) and what is left of `RoofDrag`, now `RoofDip`, share, and
-`SpringTest` holds it. The body's slower spring got 20 rad/s, not the 22 item 2 suggests. Items 3 and 5 were dropped by
-the owner, as they would hardly ever be seen. The system's animation scale, open below, is decided in ADR 0032. The
+**Status.** The code builds item 4 of the implications: a landing's wobble starts at the touchdown. It keeps the
+existing `Easing.settle` rather than adding the `Easing.ring` proposed there, as the preview showed the landing squash
+still reading as an impact, and `LandingWobbleTest` holds it. Items 1 and 2 are built too: `Spring` is the one exact
+spring, which `PoseSmoother`, the body's trail (`BodyTrail`, ADR 0020) and what is left of `RoofDrag`, now `RoofDip`,
+share, and `SpringTest` holds it. The body's slower spring got 20 rad/s, not the 22 item 2 suggests. Items 3 and 5 were
+dropped by the owner, as they would hardly ever be seen. The system's animation scale is decided in ADR 0032. The
 proposals start from version 3.6.1, in which the roof's spring was `RoofDrag`.
 
 This note builds on [animation-principles.md](animation-principles.md) [E] (springs in §6) and
@@ -269,11 +269,11 @@ spring (computed here):
   needs.
 - **Flings.** Nothing in Casita is thrown by a hand, and `Easing.approach` is the same curve.
 
-### Open
+### Decided since
 
-- **The system's animation scale.** The library follows it from Android 13 on [5]; Casita does not read it. Whether a
-  kiosk set to "remove animations" should calm the house is the user's decision. The *Gestures* setting is close to it
-  today.
+- **The system's animation scale.** The library follows it from Android 13 on [5]; Casita does not read it. ADR 0032
+  decides that a kiosk set to "remove animations" does not calm the house. The *Gestures* setting comes close to it, in
+  the voice skin only.
 
 ## Sources
 

@@ -10,8 +10,9 @@ section, [Implications for Casita](#implications-for-casita), ranks a concrete d
 rather than 30°, the gestures' and acts' leans split into tilt and bend, walls that bow on a squash, and an idle bend
 sway (ADRs 0006 and 0007). What hangs on the roof rides the bend at its own place. Item 2 is built as `BodyTrail`, and
 the curvature profile of item 1 as an angle of its own, `Pose.counterBend` (ADR 0020). Item 7 is built too (ADR 0021).
-Item 5, the smears, was dropped. The proposals start from version 3.5.1, whose house did not bend, and name its classes:
-`RoofDrag` has since become `BodyTrail` and `RoofDip` (ADR 0020), and `RimLight` is gone (ADR 0009).
+Item 5, the smears, was dropped. The proposals start from the code just after version 3.5.1, whose house did not bend yet
+but which already had the first changes of [E], such as the held landing squash (ADRs 0001 to 0005). They name its
+classes: `RoofDrag` has since become `BodyTrail` and `RoofDip` (ADR 0020), and `RimLight` is gone (ADR 0009).
 
 This note builds on [animation-principles.md](animation-principles.md), cited here as [E]. [E] covers timing,
 anticipation, overshoot, springs, blinks and gaze for a house that only tilts, slides and scales. This note does not
@@ -286,7 +287,7 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
   straight edges. Under a constant-curvature bend, one quadratic per wall approximates the bent wall within 0.03, 0.18
   and 0.33 thousandths of a house width at 10°, 30° and 45°. Each quadratic passes through the mapped ends and the
   mapped middle. Two per wall bring 45° down to 0.04 thousandths. At a 600 px house, 0.18 thousandths is 0.1 px, so
-  a bent house needs about ten quadratic segments, as many as the resting outline has.
+  a bent house needs about ten segments, all quadratic, and the resting outline has ten too.
 
 ## 4. Keeping volume and readability while bending
 
@@ -322,10 +323,10 @@ repeat that. It covers what [E] left out: the outline itself changing shape.
 
   The periods share the odd `.5345` fraction, so the layers drift in and out of phase rather than looping together.
   The body is the slowest and smallest layer.
-- **Follow-through on every part.** Spine applies physics on top of every animated bone, not only on chosen moves
-  [2]. Wiggly splines propagate one oscillation along the body by phase shifts [21]. In 3.5.1 Casita's
-  `RoofDrag` reacted to *every* motion of the finished pose, which is the right pattern for a bend spring too.
-  `BodyTrail` reads the finished pose as well, but feels only what moves the tip faster than 0.5 house widths a second.
+- **Follow-through on every part.** Spine applies physics on top of every animated bone, not only on chosen moves [2].
+  Wiggly splines propagate one oscillation along the body by phase shifts [21]. In 3.5.1 Casita's `RoofDrag` reacted to
+  *every* motion of the finished pose, which is the right pattern for a bend spring too. `BodyTrail` reads the finished
+  pose as well, but feels only what moves the tip faster than 0.5 house widths a second.
 - **Stiffness reads as weight.** Spine's default constraint rings at about 1.6 Hz (computed here, [2]). Casita's roof
   tip rings at 6.4 Hz (ω = 40 rad/s). A whole body is bigger and should be slower than its tip. That follows [E]'s
   timing-defines-weight point, but the right number is a tuning call. *Improv* makes the same choice for an arm: the

@@ -51,8 +51,8 @@ of option e).
 | Animator scale 0 | ends at once | ends at once | not tested | [P] for springs | no effect | no effect |
 | Moves in KS's texture | yes | yes | from API 25 probably frozen (inferred) | as the library draws | yes | yes |
 | Teardown needed | cancel each animator | cancel | stop | library's own | remove one callback | none |
-| Preview, 44 tests, images | lost for what moves over | lost | lost | lost | kept | kept |
-| Bend, bow, roof drag, voice | a setter for each; state as today | not possible | not possible | redraw by hand | kept | kept |
+| Preview, 44 tests (in 3.6.1), images | lost for what moves over | lost | lost | lost | kept | kept |
+| Bend, bow, roof dip, voice | a setter for each; state as today | not possible | not possible | redraw by hand | kept | kept |
 | Verdict | no | no | no | no | **yes, the clock only** | **yes** |
 
 ## 1. How KS loads a plugin
@@ -159,14 +159,14 @@ do not, so Casita would still need its own check.
 
 **What drawing costs.** A hardware-accelerated view records its drawing in a display list. Changing `alpha`, `rotation`
 or `translationX` reuses that list, and a hardware layer reuses the pixels. `invalidate()` records again [13]. Casita
-cannot use the cheap path for the house: bend, wall bow, roof drag, mouth and eyes change the drawing itself. What could
+cannot use the cheap path for the house: bend, wall bow, roof dip, mouth and eyes change the drawing itself. What could
 be cheap is the whole figure's lean, slide and squash, which are canvas calls already.
 
 ## 4. Where Casita stands
 
-- `animation/` is 72 files and about 4,500 lines without Android. `render/` draws through `Painter`. `android/` is 7
-  files and 452 lines (computed here). Both views read `SystemClock.uptimeMillis()` in `onDraw`, ask the frame source
-  for that moment, draw, and ask for the next frame.
+- In 3.6.1 `animation/` was 72 files and about 4,500 lines without Android, and `android/` 7 files and 452 lines
+  (computed here). `render/` draws through `Painter`. Both views read `SystemClock.uptimeMillis()` in `onDraw`, ask the
+  frame source for that moment, draw, and ask for the next frame.
 - **ADR 0001** makes each gesture and act a function of the clock. That gives exact pictures, the preview's comparison
   and tests that can sample any moment. An `Animator` is the opposite: a start event, hidden progress, and a value that
   exists only while frames arrive.
@@ -239,7 +239,7 @@ Nothing in `animation/` or `render/` changes. Ranked, all in `android/` and the 
      Android path" [5]. Casita's backdrop is opaque by default. For KS's built-in skins the same step took an Echo Show 8
      from one late frame in six to none, with the overlay's CPU cost down by two thirds [8]. KS did not measure the gain
      for plugins [5].
-   - **Change.** Take `OverlaySpec.java` from KS 2026.12.27 into `sdk/`; today's copy matches KS up to 2026.12.26
+   - **Change.** Take `OverlaySpec.java` from KS 2026.12.27 into `sdk/`; the copy in 3.6.1 matched KS up to 2026.12.26
      (computed here). In `CasitaOverlayLooks.spec`, set it for the full look when `backdropOpacity()` is 1, and catch
      `LinkageError` for older hosts, so `minAppVersion` can stay. When `voice.appearance` crosses that line during a turn,
      show the overlay again with `enter(NONE)`, as the guide asks [5].
@@ -264,7 +264,8 @@ Nothing in `animation/` or `render/` changes. Ranked, all in `android/` and the 
 
 **Risks seen in the Android layer of 3.6.1.** None is a certain bug.
 
-- **The dashboard stays in the frame** under the opaque full look: item 1. This is the one with a measured precedent.
+- **The dashboard stays in the frame** under the opaque full look, which item 1 has ended since. This was the one
+  with a measured precedent.
 - **The freeze on slow GPUs** [6][8] fits Casita's pattern, a full-screen view redrawn without a pause, better than the
   overlay that first showed it. For the voice skin, `render.hybrid_plugin_overlays` helps. For the screensaver nothing
   does, and KS would have to add it. No report names Casita; this is a reading of the source.
@@ -272,8 +273,9 @@ Nothing in `animation/` or `render/` changes. Ranked, all in `android/` and the 
   probably harmless: Android draws no hidden window, so `onDraw` does not run and the loop rests (inferred). Item 2 makes
   the two alike.
 
-**Still open, for a device:** the gain of items 1 and 2 in late frames; whether an `AnimatedVectorDrawable` stands still
-in KS's texture; whether a full-screen Casita can trigger the freeze on an Android 10 device with a weak GPU.
+**Still open, for a device:** the gain of item 1 in late frames, and of item 2 if it is ever built; whether an
+`AnimatedVectorDrawable` stands still in KS's texture; whether a full-screen Casita can trigger the freeze on an Android
+10 device with a weak GPU.
 
 ## Sources
 

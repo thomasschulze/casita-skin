@@ -2,7 +2,7 @@
 
 Research notes, December 2026. The question: how do Disney, Pixar and other leading studios make characters feel
 powerful, alive and appealing, and which of their practices can be applied to a small character animated
-procedurally in code? The last section, [Implications for Casita](#implications-for-casita), ranks concrete, testable
+procedurally in code? The last section, [Implications for Casita](#9-implications-for-casita), ranks concrete, testable
 changes for the classes under `src/io/github/thomasschulze/casita/animation/`.
 
 ## How this was researched, and how far to trust it
@@ -87,7 +87,7 @@ except where Lasseter's paper [2], which carried the principles into computer an
 | **Secondary action** | A smaller action that supports the main one without competing with it [36]. | Thought bubbles, sparkles, steam and notes. The roof carries what hangs on it. |
 | **Timing** | The number of drawings, and so the time, an action takes. It defines weight, size and meaning: "Two objects, identical in size and shape, can appear to be two vastly different weights by manipulating timing alone" and "A giant ... moves more slowly" [2]. | Durations are constants in every act. `Hop` and `FlipAct` hold the landing squash about 40 ms (3.6.0). |
 | **Exaggeration** | Push the essence of an idea further so that it reads [36]. | Eye growth in `WowAct` (+50 %) and `PerkUp` (+15 %). |
-| **Solid drawing** | Form, weight and volume in three dimensions [36]. | Mostly not applicable to a flat house. `SoftLight` shading gives some form. |
+| **Solid drawing** | Form, weight and volume in three dimensions [36]. | Mostly not applicable to a flat house. `Shading`'s blend gives some form, and a spin shows a solid house (`SolidHouse`, ADR 0033). |
 | **Appeal** | Every character needs appeal, the heroic, the evil, the comic and the cute alike. Appeal is not cuteness [36]. | Round eyes, a smile and soft motion. |
 
 Lasseter adds that "Personality in character animation is not a principle unto itself, but the intelligent
@@ -105,10 +105,10 @@ application of all of the principles" [2].
   inbetweens; that part of the table was not verified. The second pass could not open the full text (ACM's bot
   check), so even these two rows are as course copies reproduce them. At 24 frames a second, no inbetween means the
   change happens between two frames, 42 ms apart, and one inbetween means about 83 ms (computed here).
-- **Anticipation in proportion.** The size and length of the anticipation set up the speed of the action that
-  follows, and a heavy lift calls for a deep one [2]. Lasseter's Luxo Jr. lamp has no deforming body. Its arm
-  rotations "define the anticipation, squash and stretch, and follow through" [2]. That fits Casita, a rigid
-  house that bends only through scale and lean.
+- **Anticipation in proportion.** The size and length of the anticipation set up the speed of the action that follows,
+  and a heavy lift calls for a deep one [2]. Lasseter's Luxo Jr. lamp has no deforming body. Its arm rotations "define
+  the anticipation, squash and stretch, and follow through" [2]. That fitted Casita in 3.5.1, a rigid house with only
+  scale and lean; since then its body bends too (ADR 0006).
 - **Ones for fast action.** Williams' rule of thumb is to use twos for normal action and ones for very fast action,
   with runs always on ones. Twos hold each drawing for two frames, 12 drawings a second at 24 fps [5, read via
   excerpts]. A code-driven character renders every frame anyway, so this rule matters only as a reminder that fast

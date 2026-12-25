@@ -106,8 +106,8 @@ The same in both versions, except where noted:
 - **Its lit side is fixed** at 156°, to the lower left toward the house (`LIT_DEGREES`). `MoonTest` holds that.
 - **The maria** sit on the lit crescent, on its right before the turn. A fuller moon needs them placed for the whole
   disc, and hidden on the dark part.
-- **Texts:** README, manifest (if a setting is added) and the previews show or describe a crescent. The glossary has no
-  term for the phase, and `animation/Phase` is already the voice turn's.
+- **Texts:** `docs/sky.md`, the manifest (if a setting is added) and the previews show or describe a crescent. The
+  glossary has no term for the phase, and `animation/Phase` is already the voice turn's.
 
 **Does not depend on the shape:** `SkyLight`, `HourLight`, `CloudLight`, `MoonOnCeiling`, `StarField` and
 `SkyBodyPlace` use only the moon's place, size and color. They light a night the same under any phase.
@@ -181,7 +181,7 @@ moon up:
 - The exact tilt turns through the night and needs latitude, longitude and the moon's position. Left or right needs only
   the hemisphere.
 - Three sources for the hemisphere: a switch in the settings; `zone.home`, which is precise but reads the home's
-  coordinates, so the README's Privacy section would change; or north assumed.
+  coordinates, so `docs/privacy.md` would change; or north assumed.
 - The `sun` entity could tell it too: outside the tropics the noon sun stands at an azimuth near 180° in the north and
   near 0° in the south (inferred, not tested).
 

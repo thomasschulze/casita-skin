@@ -10,10 +10,12 @@ This note builds on [animation-principles.md](animation-principles.md) [E] and [
 [B]. Neither covers color or light.
 
 **Status.** The tint is built: ADR 0008 holds the decision, and [As built](#the-draft-in-the-working-tree) says what was
-taken of this note. The face keeps its white (item 4), and the rim that item 6 leaves alone is gone (ADR 0009). The
-proposals start from version 3.5.1. While the note was written, the working tree held an uncommitted draft of the tint
-(`LightTint`, `HouseLight.exposure()` and `fill()`, new `Colors` helpers). [The draft in the working
-tree](#the-draft-in-the-working-tree) compares it with what the sources say. No file but this note was changed.
+taken of this note. The face keeps its full white rather than item 4's half tint, and the rim that item 6 leaves alone
+is gone (ADR 0009). The proposals start from version 3.5.1 and name its classes and constants, of which `SoftLight`,
+`RimLight`, `HouseLight.rimColor`, `LEG_SHADOW` and `DAY_SKY` are gone since. While the note was written, the working
+tree held an uncommitted draft of the tint (`LightTint`, `HouseLight.exposure()` and `fill()`, new `Colors` helpers).
+[The draft in the working tree](#the-draft-in-the-working-tree) compares it with what the sources say. No file but this
+note was changed.
 
 ## How this was researched, and how far to trust it
 
@@ -280,8 +282,8 @@ direction: warm low sun, near-neutral overcast, blue moon.
 - **Color and width.** The sources reached give no studio rule for rim width. In the *Only a Dream* breakdown the rim
   is a bright light behind the character, separate from the warm key (primary (excerpts) [9]). The Toy Story 5 talk
   pairs a directional rim with flat ambient light [20]. In 3.5.1 Casita's rim took the light's own color, at most 2 % of
-  the house's width (`RimLight.WIDTH`), and faded in from `LIT_FROM` = 0.15. Nothing in the sources argues against it;
-  ADR 0009 has since left it out by choice.
+  the house's width (`RimLight.WIDTH`), and faded in from `LIT_FROM` = 0.15. Nothing in the sources argues for changing
+  that; ADR 0009 has since left the rim out by choice.
 
 ## 5. Practical formulas for a small 2D renderer
 
@@ -378,7 +380,7 @@ Reference colors for the numbers below: the default blue `#18BCF2`, the sleeping
   - **Continuity.** Sweeping sleepiness from 0 to 1 in steps of 0.01 under the sunset light, no channel of the tinted
     color jumps more than 3 between steps. Sweeping the sun from −18° to 30° in steps of 0.1° through `SkyLight.at`,
     no channel jumps more than 2.
-  - `CasitaRendererTest`: with soft light off, the fills are identical to 3.5.1's, pixel for pixel.
+  - `CasitaRendererTest`: with soft light off, the fills are identical to those before the tint, pixel for pixel.
 
 ### 2. The far side takes the sky's color: warm key, cool fill (`Shading`)
 

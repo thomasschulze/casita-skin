@@ -13,9 +13,9 @@ the inked-accents ADR.
 
 **Status.** The owner tried this note's comic look at three strengths and turned it down; only the proportions of the
 mild one were kept. ADRs 0024 to 0026 hold what was decided instead, so the open questions below are settled. What the
-note says is drawn "today" was seen in 3.13.0, before the props were redrawn. The inked-accents ADR it cites, which drew the "z",
-the thought bubbles and the steam white and inked in black, has since been withdrawn and its file removed: the accents
-are now drawn as on the ESP32-S3-Box (ADR 0026).
+note says is drawn "today" was seen in 3.13.0, before the props were redrawn. The inked-accents ADR it cites, which drew
+the "z", the thought bubbles and the steam white and inked in black, has since been withdrawn and its file removed: the
+accents are now drawn as on the ESP32-S3-Box (ADR 0026).
 
 ## How this was researched, and how far to trust it
 
