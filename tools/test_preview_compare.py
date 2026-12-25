@@ -325,6 +325,14 @@ class ActListTests(unittest.TestCase):
         compare_module().check_renders_single_acts(self.checkout(name, 'if (args[0].equals("--act")) {}\n'))
         compare_module().check_renders_single_acts(SCRIPT.parents[4])
 
+    def test_every_option_passed_on_is_checked_but_not_its_value(self):
+        root = self.checkout('tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java',
+                             'options.contains("--weather")\n')
+        compare_module().check_knows(root, ['--weather', 'RAIN'])
+        with self.assertRaises(SystemExit) as stopped:
+            compare_module().check_knows(root, ['--weather', 'RAIN', '--added-later'])
+        self.assertIn('older than --added-later', str(stopped.exception))
+
 
 @unittest.skipUnless(importlib.util.find_spec('PIL'), 'needs Pillow, as the preview does')
 class CompareActsTests(unittest.TestCase):

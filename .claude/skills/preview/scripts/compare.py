@@ -183,8 +183,8 @@ def check_renders_single_acts(root):
 
 def check_knows(root, options):
     """Stops if the preview of the checkout {root} does not know one of {options}: it would draw every act without it and say nothing."""
-    for option in ('--weather', '--night', '--date'):
-        if option in options and not preview_knows(root, option):
+    for option in options:
+        if option.startswith('--') and not preview_knows(root, option):
             sys.exit(f'The base is older than {option}; compare without it, or name a later BASE_REF.')
 
 
