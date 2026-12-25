@@ -107,7 +107,7 @@ public final class SeasonToneTest {
     static void theNightStaysDimAndBlue() {
         for (TimeOfYear year : SEASONS) SkyGradientTest.assertDimHorizon(sky(SunPosition.TYPICAL_NIGHT, year), "in " + year);
         for (int hour = 0; hour < TimeOfYear.DAYS * 24; hour++) {
-            SkyGradientTest.assertDimAndBlueInEveryWeather(TimeOfYear.at(hour / 24.0), hour / 24 + " days and " + hour % 24 + " hours into the year");
+            SkyGradientTest.assertDimAndBlueInEveryWeather(TimeOfYear.at(hour / 24.0), "and hour " + hour + " of the year");
         }
     }
 

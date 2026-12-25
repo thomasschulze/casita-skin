@@ -7,8 +7,10 @@ import io.github.thomasschulze.casita.animation.Weather;
 
 /** The sky's colors through the day, as the color script wants them: never flat, never black, never muddy. */
 public final class SkyGradientTest {
-    /** How dim the night stays, as it lights a bedroom for hours: on average in every weather, and at the horizon of a clear or an overcast one. */
-    private static final float NIGHT_MEAN = 0.12f, NIGHT_HORIZON = 0.22f;
+    /** How bright the deep night may be on average, in every weather all year, as it lights a bedroom for hours. */
+    private static final float NIGHT_MEAN = 0.12f;
+    /** How bright its horizon may be, without a season or with one in full. A storm's and that of some days between two seasons are a little brighter. */
+    private static final float NIGHT_HORIZON = 0.22f;
 
     public static void main(String[] args) {
         everySkyBlendsThroughAtLeastFourColors();
@@ -71,12 +73,12 @@ public final class SkyGradientTest {
         }
     }
 
-    /** Holds the sky of every weather at {@code year}'s time to a dim, deep blue, from where the night is full on down. */
+    /** Holds the sky of every weather at {@code year}'s time to a dim, deep blue, where the deep night starts and far into it. */
     static void assertDimAndBlueInEveryWeather(TimeOfYear year, String when) {
         for (SunPosition sun : new SunPosition[] {SunPosition.setting(-18), SunPosition.TYPICAL_NIGHT}) {
             for (Weather weather : Weather.values()) {
                 WeatherLook look = WeatherLook.of(weather, sun);
-                assertDimAndBlue(SkyGradient.at(sun, look.skyLight, look.storm, year), "in " + weather + " " + when);
+                assertDimAndBlue(SkyGradient.at(sun, look.skyLight, look.storm, year), "in " + weather + " at " + sun + " " + when);
             }
         }
     }
