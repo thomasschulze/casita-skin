@@ -33,7 +33,8 @@ File issues only into this repo. Never file into `mattpocock/skills` (the repo t
 ## Findings
 
 Issues are the only place for a **finding** left open; the `change-workflow` skill says what counts as one. For this repo
-this section replaces what that skill says about `docs/findings.md` and about asking before an issue is made.
+this section replaces what that skill and `docs-check` say about `docs/findings.md`, and about asking before an issue is
+made.
 
 - **File it right away, without asking**: the user has agreed to that for this repo. First look for an issue that covers
   it, open or closed. The body says **Where**, **What**, **Effect** and **Why it was left**, each paragraph on one line,
@@ -41,7 +42,8 @@ this section replaces what that skill says about `docs/findings.md` and about as
 - **To be fixed**: leave it open, with a label from `triage-labels.md`.
 - **Known and accepted**: label it `wontfix` and close it as under **Close** above, with the reason as the comment. It can
   then be found without standing among the open work.
-- **Before a simplify or a review**, read the known findings, which are the open issues and the closed ones with `wontfix`:
+- **Before a simplify, a review or a docs check**, read the known findings, which are the open issues and the closed ones
+  with `wontfix`:
   `for q in 'state=open' 'state=closed&labels=wontfix'; do gh api "$R/issues?$q&per_page=100&page=1" --jq '.[] | select(.pull_request | not) | "#\(.number) \(.state) \(.title)"'; done`.
   Page as in **List issues**.
 - **The repo is public.** A security hole that can be exploited, private paths or names, and anything about a private repo
