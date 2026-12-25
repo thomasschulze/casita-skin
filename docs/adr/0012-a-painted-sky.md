@@ -52,7 +52,7 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
 - `WeatherTintTest` holds the weather's contrast at night to at least the day's, clouds, fog and the rain low down as they are
   painted, and every color of the weather's tint (`WeatherTint`) through twilight to 2 of 255 a step. The light `CloudLight`
   works out from the tint has no such bound: a cloud's lit side turns by up to 6 of 255 in the step at −12°
-  (`docs/findings.md`). `HailTest` holds the fine ice between the two bounds. No test bounds how bright the clouds and the fog
+  (issue #173). `HailTest` holds the fine ice between the two bounds. No test bounds how bright the clouds and the fog
   are at night.
 - `OvercastTest.noEmptyBandAboveTheRoof` measures cloud cover in the band between the ceiling and the roof on 800x1280,
   1080x1920 and 600x1024 over 20 minutes. It must average at least 30 %, which is what a landscape cloudy sky has there,
