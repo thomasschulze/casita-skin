@@ -3,35 +3,6 @@
 What a review, a check or the work itself turned up and nobody has fixed yet. An entry goes when it is fixed or becomes an
 issue.
 
-## What Pixelguy's light costs on a tablet is not measured (2026-12-25)
-
-- **Where:** `PixelRuns.fillRun`, drawn by `CanvasPainter.fillRoundedPolygonGradient`.
-- **What:** With the soft light on, at any hour, up to 125 of his some 850 rectangles a frame are blends. Each blend is a
-  path filled with a shader, not a plain rectangle, and allocates four small arrays.
-- **Effect:** His acts might run less smoothly on a slow tablet. The tests hold how many rectangles and blends there are, not
-  how long they take.
-- **Why it was left:** It takes a device to measure. If it shows, reuse the arrays and fill an upright blend as a
-  rectangle with the shader.
-
-## What `Painter.fillShapes` costs on a tablet is not measured (2026-12-25)
-
-- **Where:** `CanvasPainter.fillShapes`, called by `ShapeBatch`.
-- **What:** It puts dozens of drops into one path that changes on every frame. Android 7 may rasterize such a path into a
-  texture as large as its box: the house's, five times a frame while it rains, and once the whole screen's, for the gleams
-  of the drops on the glass. The preview's software renderer takes 0.20 ms for 60 drops as one path and 0.11 ms as 60
-  circles.
-- **Effect:** Rainy weather might run less smoothly on a slow tablet.
-- **Why it was left:** It takes a device to measure. If it shows, split a batch by regions, paint fewer films of
-  `WaterShapes`, or draw each gleam as an oval where the budget of ADR 0012 leaves the calls.
-
-## No test draws with `CanvasPainter` (2026-12-25)
-
-- **Where:** `android/CanvasPainter`.
-- **What:** `fillShapes`, like its other fills, is checked by the compiler and through `Outline.traceShapes`, which it shares
-  with the preview's painter, but never on Android.
-- **Effect:** A mistake in the few lines of its own shows only on a device.
-- **Why it was left:** The tests run without Android.
-
 ## Rain on the roof lies over what hangs before it (2026-12-25)
 
 - **Where:** `ShowScene`, `RainOnHouse`.
@@ -55,15 +26,6 @@ issue.
   over its place. They then fall past the front, eyes and all.
 - **Effect:** A few crumbs before the face for half a second, once in a flip in `snowy`.
 - **Why it was left:** To let them fall behind the house, its drawn outline would have to be cut out of them.
-
-## The seasons have not been seen on a device (2026-12-25)
-
-- **Where:** `SeasonTone`, `AutumnHaze`, `Leaves`, `LoneLeaf`.
-- **What:** Colors, haze and leaves were looked at in the preview alone. In autumn a windy frame draws up to 13 leaves, each
-  an outline filled with a blend, and the haze is one more blend over 30 % of the screen.
-- **Effect:** A panel that shows few shades may band the haze or the dim nights, and a slow tablet may drop frames in a windy
-  autumn.
-- **Why it was left:** It takes a device. The painter calls and the cover are within the budget of ADR 0012.
 
 ## A leaf in the air may change its kind as the hour turns (2026-12-25)
 
@@ -94,15 +56,6 @@ issue.
 - **What:** Torn off, it flies up to 0.74 house widths to the right and fades out there. Where he stands on Casita's left, that is before its face.
 - **Effect:** In `windy` weather a leaf of 7 by 5 cells crosses an eye or the mouth for less than a second. The larger leaves on the glass keep off the face.
 - **Why it was left:** To go around the face it would have to know where the house is, or fly off almost straight up.
-
-## Android 7 may build blends anew on every frame (2026-12-25)
-
-- **Where:** `KeptBlends.KEPT`, used by `CanvasPainter`.
-- **What:** `KeptBlends` keeps 128 shaders, but Android 7 keeps the textures behind them in a cache of its own, of 512 KB by
-  default (`GradientCache.cpp` in HWUI, AOSP 7.0). Rain at noon needs 911 KB a frame on average, 352 KB in 3.21.0, and fog
-  1989 KB, 1264 KB in 3.21.0. What does not fit is built again.
-- **Effect:** The screensaver might stutter on a tablet with Android 7. Many weathers were already over 512 KB in 3.21.0.
-- **Why it was left:** The numbers are worked out for GLES 3, not measured. It takes a device to see whether it shows.
 
 ## The budget of 420 painter calls is passed in rare moments (2026-12-25)
 
