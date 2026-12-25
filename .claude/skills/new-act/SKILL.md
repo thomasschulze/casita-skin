@@ -39,12 +39,13 @@ Done when every beat has a time and all seven points are stated.
   play it through the animator with `play(Act.<NAME>)` and inspect the `ShowFrame`s (see `ponderStrains…`).
 - Assert every beat of the design, with messages that say what should happen, and finish with the settings key, the
   music role and the night flags.
-- `everyActStartsAndEndsAtRest` covers the new act by itself.
-- Add the key pose's moment to `KEY_MOMENTS` in `SilhouetteTest.java`; it fails for an act that is not listed.
+- `everyActStartsAndEndsAtRest` covers the new act by itself, but for one with lashes: name it there.
+- Add the key pose's moment to `KEY_MOMENTS` in `SilhouetteTest.java`.
 - Hand-written lists that name acts: a dance joins the one in `dancePartyDancesEveryMoveOfItsRoutine`; an act for the
   night rest joins the ones in `ShowScheduleTest.java`; an act with a mood joins `moodActsPlayOnlyInTheirWeather` there and
   the weather check in `theStagePlaysAnyActOnItsOwn`; an act in which Pixelguy winks joins `heWinksAtUs`, one in which his
-  hair is never still `HairSwingTest.theShowHasIt`.
+  hair is never still `HairSwingTest.theShowHasIt`; an act that spins joins `onlyTheSpinsTwistTheHouse`; one whose
+  stretching roof leaves the figure's room, as off a board, `roomAbove` in `CasitaRendererTest`, as its Javadoc says.
 - List the act in `JumpTest`: in `JUMPS` with its jumps, or why it has none, if it jumps or leaves the floor, else in
   `STAYS`. A new board trick's beats go into `BoardTrick.java`, Pixelguy's expressions into `PixelguyFacesTest`. Each fails
   until the act is there. The other tests of music notes, the skateboard, Pixelguy and moods find the act by themselves.

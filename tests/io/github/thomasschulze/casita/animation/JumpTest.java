@@ -21,7 +21,7 @@ public final class JumpTest {
         float heightAt(float share);
     }
 
-    /** The acts that jump or leave the floor, each with its jumps. A new act belongs in here or in {@link #STAYS}. */
+    /** The acts that jump or leave the floor, each with its jumps, or with none and why. A new act belongs in here or in {@link #STAYS}. */
     private static final Map<Act, List<Flight>> JUMPS = new EnumMap<>(Act.class);
     static {
         noJump(Act.CHAT, "the house's own hop as it wakes, which \"the hop\" covers");

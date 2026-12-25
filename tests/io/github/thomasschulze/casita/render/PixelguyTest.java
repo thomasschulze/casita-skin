@@ -515,7 +515,7 @@ public final class PixelguyTest {
         throw new AssertionError("he waves in his act");
     }
 
-    /** Each of his acts brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way. */
+    /** Each of his acts on foot brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way. */
     static void hisActsStartAndEndOffEveryScreen() {
         for (Act act : ActsShowing.pixelguyOnFoot()) startsAndEndsOffEveryScreen(act);
     }

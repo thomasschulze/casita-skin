@@ -988,6 +988,10 @@ public final class CasitaRendererTest {
      * How far the roof may rise above the figure's room in {@code pose} of {@code act}, in house widths: only in these acts,
      * and only while the house stretches. It rises up to 0.020 in the Kickflip, 0.025 in the Ollie, 0.027 in the Wow, 0.003
      * in the Dance party's finale and 0.034 as Pixelguy drives in.
+     *
+     * <p>A new act whose stretching roof rises past the room joins with the least that covers it, at most
+     * {@link #MOST_ABOVE_THE_FIGURE}, and its rise goes into ADR 0026 and the row "Staging and silhouette" of
+     * {@code docs/animation.md}. A higher rise needs a look at the padding before that limit is touched.
      */
     private static float roomAbove(Act act, Pose pose) {
         if (pose.squash() <= 0.02f) return 0;
@@ -1008,7 +1012,7 @@ public final class CasitaRendererTest {
         for (Act act : Act.values()) {
             for (int seed = 0; seed < 8; seed++) {
                 for (ShowFrame frame : new ActStage(act, new Random(seed), 16).actFrames()) {
-                    TurnedExtent.of(frame.pose()).assertInsideTheFigure(act + ", show " + seed, roomAbove(act, frame.pose()));
+                    TurnedExtent.of(frame.pose()).assertInsideTheFigure(act + ", show " + seed + " (if its roof stretches, see roomAbove)", roomAbove(act, frame.pose()));
                 }
             }
         }
