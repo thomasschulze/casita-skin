@@ -32,9 +32,8 @@ File issues only into this repo. Never file into `mattpocock/skills` (the repo t
 
 ## Findings
 
-Issues are the only place for a **finding** left open; the `change-workflow` skill says what counts as one. For this repo
-this section replaces what that skill and `docs-check` say about `docs/findings.md`, and about asking before an issue is
-made.
+Issues are the only place for a **finding** left open: a real error, risk or limit with an effect somebody would notice,
+not a matter of taste.
 
 - **File it right away, without asking**: the user has agreed to that for this repo. First look for an issue that covers
   it, open or closed. The body says **Where**, **What**, **Effect** and **Why it was left**, each paragraph on one line,

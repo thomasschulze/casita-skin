@@ -2,8 +2,7 @@
 
 A voice skin and screensaver for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) (KS): an animated house
 drawn entirely in code. The user-facing spec is `docs/voice-skin.md`, `docs/screensaver.md`, `docs/sky.md`,
-`docs/settings.md` and `docs/privacy.md`; read the relevant section before changing behaviour. README.md is a short
-introduction that links to them.
+`docs/settings.md` and `docs/privacy.md`; read the relevant section before changing behaviour.
 
 Before changing how Casita moves, bends, squashes or is lit, or how the sky is painted, and before designing an act,
 read `docs/animation.md`, which maps each animation principle to its code and the test that holds it, and every ADR in
@@ -50,8 +49,7 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   `src/` uses `java.util` alone. The lint enforces all this, for imports only.
 - **`sdk/` is vendored**, byte for byte from KS (`tools/check-sdk.py`); a hook blocks edits to it. SDK changes go
   upstream, and a newer SDK is taken over only once Casita needs something from it. Another hook compiles
-  `animation/` and `render/` for Java 8 after each edit and reports errors at once. Both hooks work on the checkout
-  the edited file is in, a worktree included.
+  `animation/` and `render/` for Java 8 after each edit and reports errors at once.
 - **Tests are plain `main` methods with `assert`**, no JUnit. `tools/test.py` finds them by name: a Java class under
   `tests/` whose name ends in `Test`, or a `tools/test_*.py` script. Under any other name a test silently never runs.
 - **Generated images** (`assets/*.webp`, `assets/icon.png`, `docs/*.webp`) come from `render_preview.py`; regenerate them
@@ -73,7 +71,7 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   avoid the words it lists under _Avoid_.
 - **Docs describe behaviour in numbers.** The spec pages and the manifest state durations, defaults and the list of
   weathers. Update them with every behaviour change, and with them its row in `docs/animation.md`, its entry in
-  `GLOSSARY.md`, the class's row in the Structure table of `docs/development.md` and every ADR that states it. Then
+  `GLOSSARY.md`, its package's row in the Structure table of `docs/development.md` and every ADR that states it. Then
   have the `docs-sync-reviewer` agent check them; it reads only README.md, the spec pages, `docs/development.md` and
   the manifest.
 - **The `Act` enum is the one list of acts.** The manifest's switches and the acts table in `docs/screensaver.md` follow it,
