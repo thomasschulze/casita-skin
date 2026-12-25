@@ -15,6 +15,7 @@ The moon shows its real phase:
   beyond. Four layers soften the edge and together are lit as much as the phase says, to within 0.6 percentage points.
 - **North unless switched.** A waxing moon is lit on the lower right, a waning one on the lower left, 24° below level. The
   switch **Southern Hemisphere** (`southernHemisphere`, off by default) mirrors that and turns the maria upside down.
+  It also sets the seasons half a year on (ADR 0037).
 - **A thin crescent stays at new moon,** never less than 4 % of the disc, as the night's light on Casita and the clouds
   comes from the moon. Within 30° of new moon, about two and a half days either side, the light turns through straight
   down, so it changes sides without a jump.
@@ -41,7 +42,7 @@ The light is as ADR 0010 and 0012 have it: the same color, strength and directio
 - `MoonTest` holds the lit share, the side and the maria over all 1440 steps of a month, and that nothing jumps from one
   step to the next, at every step around new and full moon and at each 16th in between. `MoonFrameTest` holds the drawn
   pixels around new and full moon. A full moon with its five maria is in the worst frame of
-  `SkyBudgetTest`, 412 painter calls of 420.
+  `SkyBudgetTest`, 413 painter calls of 420.
 - A nearly full moon in fog or at dusk looks a little like an egg, as its dark part has sunk into the sky.
 - The user has tested it on a device.
 

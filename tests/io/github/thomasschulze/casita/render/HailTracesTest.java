@@ -49,7 +49,7 @@ public final class HailTracesTest {
 
     private static SteppedSky sky(ShowFrame frame) {
         SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), ShowLayout.of(WIDTH, HEIGHT), 0);
+        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(WIDTH, HEIGHT), 0);
         return sky;
     }
 

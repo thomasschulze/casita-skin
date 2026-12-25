@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.ArrayList;
 import java.util.List;
@@ -101,7 +102,7 @@ public final class HailTest {
         List<Marks.Mark> fine = marks.of("outline");
         assert !fine.isEmpty() : "fine ice far off";
         int argb = fine.get(0).argb;
-        return (argb >>> 24) / 255f * (Colors.luminance(argb) - Colors.luminance(SkyGradient.at(sun, look.skyLight, look.storm).colorAt(0.5f)));
+        return (argb >>> 24) / 255f * (Colors.luminance(argb) - Colors.luminance(SkyGradient.at(sun, look.skyLight, look.storm, TimeOfYear.NONE).colorAt(0.5f)));
     }
 
     /** Sleet's fine specks far off fade in the dark as hail's pellets do, so in a still they never read as stars either. */

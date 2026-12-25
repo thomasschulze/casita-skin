@@ -32,6 +32,10 @@ public enum Salt {
     RIBBON_PLACE(81), RIBBON_HEIGHT(82), RIBBON_SHAPE(83),
     /** The leaves in the wind. */
     LEAF_START(91), LEAF_LANE(92), LEAF_SIZE(93), LEAF_TUMBLE(94),
+    /** Which season each of them is of, which of that season's kinds it is, and which of them fly at all in autumn and in winter. */
+    LEAF_SEASON(601), LEAF_KIND(602), LEAF_FLIES(603),
+    /** The season of the single leaf on a calm day, and where it falls. */
+    LONE_LEAF(605, 2),
     /** Where the eyes wander while Casita is idle, and their blinks. */
     IDLE_GLANCE(0x1D1E, 5),
     /** How the breaths and the sways of a house at rest come unevenly, each {@link Loop} its own way. */

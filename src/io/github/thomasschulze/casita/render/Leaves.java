@@ -3,15 +3,20 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
-import java.util.Arrays;
+import io.github.thomasschulze.casita.animation.Season;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 
 /**
- * Leaves and petals the wind carries across to the right: each rises and dips along arcs, racing down and lingering at the
+ * What the wind carries across to the right, as {@link SeasonLeaf} has it for the time of year: each thing rises and dips along arcs, racing down and lingering at the
  * top, and tumbles as it goes, now showing its broad side and now its edge. Most fly behind the house, one or two larger
- * ones before it, below its face. Worked out from the clock alone. Immutable.
+ * ones before it, below its face. In autumn more fly, in winter hardly any. Worked out from the clock and the time of year
+ * alone. Immutable.
  */
 final class Leaves {
     private static final int BEHIND = 7, BEFORE = 2;
+    /** How many more fly behind the house in autumn, and the share of them all that still does in winter. */
+    private static final int MORE_IN_AUTUMN = 4;
+    private static final float LEFT_IN_WINTER = 0.35f;
     /** How long a leaf takes across, in seconds, for each of the screen's shorter sides. */
     private static final float SECONDS = 6.5f;
     /** A leaf's length, as a share of the screen's shorter side. */
@@ -20,40 +25,28 @@ final class Leaves {
     private static final float HIGHEST = 0.14f, LOWEST = 0.86f, NEAR_HIGHEST = 0.88f, NEAR_LOWEST = 0.93f;
     /** How high the arcs are, as a share of the screen's shorter side. */
     private static final float ARC = 0.07f, NEAR_ARC = 0.018f;
-    /** The outlines' units in a leaf's length, about a tablet's pixels. */
-    private static final float UNITS = 30;
-    /** A pointed leaf with a short stem, and a petal, notched at its tip; lying along x around 0, 0. */
-    private static final Outline LEAF = shape(new float[] {-0.5f, -0.03f, -0.36f, -0.04f, -0.16f, -0.25f, 0.16f, -0.2f, 0.5f, 0, 0.16f, 0.2f, -0.16f, 0.25f, -0.36f, 0.04f, -0.5f, 0.03f});
-    private static final Outline PETAL = shape(new float[] {-0.45f, 0, -0.1f, -0.3f, 0.3f, -0.3f, 0.44f, -0.1f, 0.34f, 0, 0.44f, 0.1f, 0.3f, 0.3f, -0.1f, 0.3f});
-
-    /** The leaves on {@code layer}'s side of the house; {@code light} falls on them, white by day and dim at night. */
-    void draw(Painter painter, Screen screen, float seconds, Layer layer, int light) {
+    /** What flies on {@code layer}'s side of the house in {@code year}; {@code light} falls on it, white by day and dim at night. */
+    void draw(Painter painter, Screen screen, float seconds, Layer layer, int light, TimeOfYear year) {
         boolean near = layer == Layer.IN_FRONT;
         float width = screen.width, height = screen.height, side = screen.side;
-        for (int k = 0; k < (near ? BEFORE : BEHIND); k++) {
+        for (int k = 0; k < (near ? BEFORE : BEHIND + MORE_IN_AUTUMN); k++) {
             int i = layer.numbered(k);
             float size = side * (near ? NEAR : Easing.mix(SMALLEST, LARGEST, Easing.noise(i, Salt.LEAF_SIZE))), run = width + 4 * size;
             // The larger, so the nearer, the faster.
             double trips = Easing.noise(i, Salt.LEAF_START) + k / (double) (near ? BEFORE : BEHIND) + seconds * size / (0.04 * SECONDS * run);
-            int trip = (int) Math.floor(trips);
-            float along = (float) (trips - trip), lane = Easing.noise(7919 * i + trip, Salt.LEAF_LANE);
+            int trip = (int) Math.floor(trips), flight = 7919 * i + trip;
+            if (!flies(k, flight, year)) continue;
+            float along = (float) (trips - trip), lane = Easing.noise(flight, Salt.LEAF_LANE);
             float swing = 6.28f * (along * run / (0.42f * side) + Easing.noise(i, Salt.LEAF_TUMBLE)), arc = side * (near ? NEAR_ARC : ARC);
             float x = along * run - 2 * size + 0.45f * ARC * side * (float) Math.sin(swing), y = height * (near ? Easing.mix(NEAR_HIGHEST, NEAR_LOWEST, lane) : Easing.mix(HIGHEST, LOWEST, lane));
-            float tumble = (float) Math.cos(0.5f * swing + 1.7f * seconds), broad = 0.22f + 0.78f * Math.abs(tumble);
-            int kind = Math.floorMod(i, WeatherPalette.LEAVES.length);
-            int lit = Colors.multiply(WeatherPalette.LEAVES[kind], light), shade = Colors.multiply(WeatherPalette.LEAF_SHADES[kind], light);
-            painter.save();
-            painter.translate(x, y + arc * (float) Math.cos(swing));
-            painter.rotate(-34 * (float) Math.sin(swing) + 25 * (float) Math.sin(0.5f * swing));
-            painter.scale(size / UNITS, broad * size / UNITS);
-            painter.fillOutlineGradient(kind == WeatherPalette.PETAL ? PETAL : LEAF, 0, -0.25f * UNITS, tumble > 0 ? lit : shade, 0, 0.25f * UNITS, tumble > 0 ? shade : lit);
-            painter.restore();
+            float turn = -34 * (float) Math.sin(swing) + 25 * (float) Math.sin(0.5f * swing), tumble = (float) Math.cos(0.5f * swing + 1.7f * seconds);
+            SeasonLeaf.of(year, flight).draw(painter, x, y + arc * (float) Math.cos(swing), size, turn, tumble, light, 1);
         }
     }
 
-    private static Outline shape(float[] corners) {
-        float[] cuts = new float[corners.length / 2];
-        Arrays.fill(cuts, 0.16f);
-        return Outline.scaled(corners, cuts, UNITS);
+    /** Whether the {@code k}th thing on its side is in the air on this {@code flight}: the last ones only in autumn, and only a few in winter. */
+    private static boolean flies(int k, int flight, TimeOfYear year) {
+        float number = Easing.noise(flight, Salt.LEAF_FLIES);
+        return k >= BEHIND ? number < year.share(Season.AUTUMN) : number >= year.share(Season.WINTER) * (1 - LEFT_IN_WINTER);
     }
 }

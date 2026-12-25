@@ -8,8 +8,8 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
- * Feeds the screensaver's settings, the weather, where the sun stands, the moon's phase, whether music plays and whether
- * it is the night rest into its animator and hands out the frame to draw, so changes apply at once. It outlives the
+ * Feeds the screensaver's settings, the weather, where the sun stands, the moon's phase, the time of year, whether music
+ * plays and whether it is the night rest into its animator and hands out the frame to draw, so changes apply at once. It outlives the
  * views, which KS builds anew each time the screensaver shows, so the show goes on where it was. Main thread only.
  */
 public final class ShowFrameSource {
@@ -20,7 +20,7 @@ public final class ShowFrameSource {
 
     /**
      * @param settings the screensaver's settings, read every frame, so a change applies at once
-     * @param surroundings the weather to show, where the sun stands, the moon's phase and whether music plays, read every frame
+     * @param surroundings the weather to show, where the sun stands, the moon's phase, the time of year and whether music plays, read every frame
      * @param minuteOfDay the time of day for the night rest, in minutes since local midnight, such as a {@link DeviceClock}
      * @param animator the show's animation, which outlives the views and keeps the show going where it was
      */
@@ -39,6 +39,7 @@ public final class ShowFrameSource {
         animator.setSun(surroundings.sun());
         MoonPhase moon = surroundings.moon();
         animator.setMoon(now.southernHemisphere() ? moon.fromSouth() : moon);
+        animator.setTimeOfYear(surroundings.timeOfYear(now.southernHemisphere()));
         animator.setMusicPlaying(surroundings.musicPlaying());
         animator.setNightRest(now.nightRest().contains(minuteOfDay.getAsInt()));
         return animator.frameAt(uptimeMillis);

@@ -10,5 +10,5 @@ sends nothing and needs no network. For the screensaver it asks for `screensaver
 chosen sun entity (such as `below_horizon` with its elevation and the times of sunrise and sunset), for the
 screensaver's sky and for the light on Casita in the voice skin, and, if chosen, the state of the weather entity (such
 as `rainy`) and of the music player (such as `playing`), each with the time of its last update, and nothing else from
-Home Assistant; it calls no services and writes nothing it reads from them to the log. The moon's phase comes from the
-device's clock alone, and the hemisphere from a switch, so no location is read.
+Home Assistant; it calls no services and writes nothing it reads from them to the log. The moon's phase and the time of
+year come from the device's clock alone, and the hemisphere from a switch, so no location is read.

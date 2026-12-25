@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.ArrayList;
 import java.util.List;
@@ -120,16 +121,18 @@ public final class CloudBankTest {
      * peach or violet, never through a muddy olive: no yellow-green hue unless it is so faint it reads as grey, or as light as the day's turquoise and cream.
      */
     static void neverOlive() {
-        for (Weather weather : Weather.values()) {
-            for (float e : new float[] {25, 6, 1, -3, -6}) {
-                SunPosition sun = SunPosition.setting(e);
-                WeatherLook look = WeatherLook.of(weather, sun);
-                SkyGradient sky = SkyGradient.at(sun, look.skyLight, look.storm);
-                CloudLight light = CloudsTest.light(weather, sun, 0, 1280, 800);
-                int[] low = {sky.colorAt(0.84f), sky.colorAt(0.92f), sky.bottom(), light.farCrown(0.42f), light.farCrown(0.8f), light.farFoot(0.28f)};
-                for (int argb : low) {
-                    float hue = SkyGradientTest.hue(argb);
-                    assert hue <= 45 || hue >= 170 || SkyGradientTest.saturation(argb) < 0.04f || Colors.luminance(argb) > 0.75f : weather + " at " + e + " degrees: olive " + Integer.toHexString(argb);
+        for (TimeOfYear year : WindTest.YEAR) {
+            for (Weather weather : Weather.values()) {
+                for (float e : new float[] {25, 6, 1, -3, -6}) {
+                    SunPosition sun = SunPosition.setting(e);
+                    WeatherLook look = WeatherLook.of(weather, sun);
+                    SkyGradient sky = SkyGradient.at(sun, look.skyLight, look.storm, year);
+                    CloudLight light = CloudsTest.light(weather, sun, year, 0, 1280, 800);
+                    int[] low = {sky.colorAt(0.84f), sky.colorAt(0.92f), sky.bottom(), light.farCrown(0.42f), light.farCrown(0.8f), light.farFoot(0.28f)};
+                    for (int argb : low) {
+                        float hue = SkyGradientTest.hue(argb);
+                        assert hue <= 45 || hue >= 170 || SkyGradientTest.saturation(argb) < 0.04f || Colors.luminance(argb) > 0.75f : weather + " at " + e + " degrees in " + year + ": olive " + Integer.toHexString(argb);
+                    }
                 }
             }
         }

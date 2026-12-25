@@ -4,6 +4,7 @@ package io.github.thomasschulze.casita.screensaver;
 import io.github.thomasschulze.casita.animation.Daylight;
 import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.Arrays;
 import java.util.List;
@@ -15,13 +16,13 @@ import me.jxl.kiosk.plugins.PluginHost;
 
 /**
  * What is around the house in the screensaver: the weather, where the sun stands, which also lights the house in the
- * voice skin, the moon's phase and whether music plays. It follows the weather entity, the sun entity and the media
+ * voice skin, the moon's phase, the time of year and whether music plays. It follows the weather entity, the sun entity and the media
  * player the user chose through Kiosk Satellite's entity events and reads those three entities and nothing else; the
- * phase comes from the clock. An entity a host refuses leaves the others followed; the plugin's log notes it once.
+ * phase and the time of year come from the clock. An entity a host refuses leaves the others followed; the plugin's log notes it once.
  *
  * <p>{@link #start}, {@link #configure}, {@link #onEvent} and {@link #stop} come on the plugin's worker. {@link
- * #weather()} and {@link #musicPlaying()} may be read from any thread, {@link #sun()} and {@link #moon()} only from
- * the thread of the clocks it was given.
+ * #weather()} and {@link #musicPlaying()} may be read from any thread, {@link #sun()}, {@link #moon()}
+ * and {@link #timeOfYear} only from the thread of the clocks it was given.
  */
 public final class Surroundings {
     /** The setting that names the weather entity, such as weather.home; empty for none. */
@@ -50,6 +51,7 @@ public final class Surroundings {
     private final List<EntityFeed<?>> feeds = Arrays.asList(weather, sun, music);
     private final IntSupplier minuteOfDay;
     private final LongSupplier wallMillis;
+    private final YearClock yearClock;
 
     /**
      * @param minuteOfDay the time of day, in minutes since local midnight, such as a {@link DeviceClock}
@@ -58,6 +60,7 @@ public final class Surroundings {
     public Surroundings(IntSupplier minuteOfDay, LongSupplier wallMillis) {
         this.minuteOfDay = minuteOfDay;
         this.wallMillis = wallMillis;
+        yearClock = new YearClock(wallMillis);
     }
 
     /** Starts following the chosen entities on {@code host}. Call it once the plugin starts, after {@link #configure}. */
@@ -102,6 +105,9 @@ public final class Surroundings {
 
     /** The moon's phase now, as the north sees it: by the wall clock alone, whatever the entities say. */
     public MoonPhase moon() { return LunarCurve.phaseAt(wallMillis.getAsLong()); }
+
+    /** The time of year by the device's date, as the north has it or, {@code inSouth}, the south. */
+    public TimeOfYear timeOfYear(boolean inSouth) { return yearClock.timeOfYear(inSouth); }
 
     /** Whether the media player plays now; false with no entity, before its first state or when it has none. */
     public boolean musicPlaying() { return music.current(); }

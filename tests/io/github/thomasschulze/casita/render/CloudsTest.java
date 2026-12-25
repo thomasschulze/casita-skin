@@ -5,6 +5,7 @@ import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
 import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.List;
 
@@ -31,10 +32,12 @@ public final class CloudsTest {
         System.out.println("CloudsTest passed");
     }
 
-    static CloudLight light(Weather weather, SunPosition sun, float flash, float width, float height) {
+    static CloudLight light(Weather weather, SunPosition sun, float flash, float width, float height) { return light(weather, sun, TimeOfYear.NONE, flash, width, height); }
+
+    static CloudLight light(Weather weather, SunPosition sun, TimeOfYear year, float flash, float width, float height) {
         WeatherLook look = WeatherLook.of(weather, sun);
         ShowLayout layout = ShowLayout.of(width, height);
-        return new CloudLight(sun, layout, SkyGradient.at(sun, look.skyLight, look.storm), look, flash);
+        return new CloudLight(sun, layout, SkyGradient.at(sun, look.skyLight, look.storm, year), look, flash);
     }
 
     /** The clouds' billows, in the order they are drawn: the same at any time. */

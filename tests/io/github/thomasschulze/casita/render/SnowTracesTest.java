@@ -43,7 +43,7 @@ public final class SnowTracesTest {
     /** The traces of the snow in {@code frame}, or null if it leaves none. */
     private static SnowTraces traces(ShowFrame frame) {
         SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), ShowLayout.of(WIDTH, HEIGHT), 0);
+        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(WIDTH, HEIGHT), 0);
         SnowTraces traces = new SnowTraces();
         return traces.prepare(frame, sky) ? traces : null;
     }
@@ -164,7 +164,7 @@ public final class SnowTracesTest {
             SnowCover snow = shown.snowCover();
             if (snow.since(0) > 2) continue;
             ShowFrame here = frame(Weather.SNOW, shown.seconds()).snowCover(snow).build(), there = frame(Weather.SNOW, shown.seconds()).snowCover(snow).pose(snow.since(0) > 0.62f ? away : Pose.NEUTRAL).build();
-            sky.update(here.sun(), here.weather(), ShowLayout.of(WIDTH, HEIGHT), 0);
+            sky.update(here.sun(), here.weather(), here.timeOfYear(), ShowLayout.of(WIDTH, HEIGHT), 0);
             still.prepare(here, sky);
             moved.prepare(there, sky);
             Marks a = new Marks(WIDTH, HEIGHT), b = new Marks(WIDTH, HEIGHT);
