@@ -17,8 +17,9 @@ McCloud's amplification through simplification and Pixar's "grammar of simpler a
 written: the brief describes a 42×54-cell figure with its hood up over a beanie and a backpack, while the working tree
 measured here (`SailorSprite.java`, SHA-1 `d86f76c7`) holds a 56×72-cell grid with short black hair, the hood down
 with a maroon lining as a collar, and no bag. The rules below are therefore stated as ratios, cell counts and contrast
-ratios that hold for either drawing, and each names today's value from that snapshot. Pixelguy's frames have since
-replaced that sprite and its classes (ADR 0030); the values below describe the figure that came before him.
+ratios that hold for either drawing, and each names the value of that snapshot, which is what "today" means below.
+Pixelguy's frames have since replaced that sprite and its classes (ADR 0030); the values below describe the figure that
+came before him.
 
 ## How this was researched, and how far to trust it
 
@@ -116,7 +117,7 @@ replaced that sprite and its classes (ADR 0030); the values below describe the f
 From the working tree's snapshot (SHA-1 `d86f76c7`), 12 frames: 8 walk frames, the stand, the look up and the two
 wave frames. Every number is *measured* [27].
 
-| What | Today |
+| What | In the snapshot |
 | --- | --- |
 | Grid and size | 56×72 cells, 256 cells to a house width (`SailorRenderer.CELLS_PER_HOUSE`). The figure covers rows 8–71, 62–64 rows, 0.25 house widths. A 1280×800 screen draws the house 551 px wide [P], so a cell is 2.15 px and the figure about 138 px tall. The brief's 42×54 grid at 192 cells to the house made a cell 2.87 px. |
 | Head, crown of the hair to the chin | 16–18 rows, 0.25–0.28 of the figure's height. |
@@ -409,15 +410,15 @@ wave frames. Every number is *measured* [27].
 
 ## What this means for the walking figure
 
-Ranked by how much each change adds to the read for its cost. Each item gives the change, its sources and a check for
-`SailorTest`, a plain `main` test that `tools/test.py` finds by its name. The numbers are *proposed* unless marked.
+Ranked by how much each change adds to the read for its cost. Each item gives the change, its sources and a check for a
+plain `main` test, which `tools/test.py` finds by a name ending in `Test`. The numbers are *proposed* unless marked.
 "Silhouette cells" are the cells `edgeKind` calls `OUTLINE`, "night" is `MOONLIGHT` at exposure 0.6 and "day" is
 `WARM_WHITE` at exposure 1, as in [the measured table](#the-figure-as-measured).
 
 1. **Choose the silhouette's edge against what lies behind it.** Sources: [14][17], [L] §4, §7 above. Today 0 of 152–196
    silhouette cells reach 3:1 against the night sky.
-   - **Change.** `SailorRenderer` already knows where the house stands. It passes the sprite the color behind each row:
-     the sky's color at that height from the scene's `SkyGradient`, or the house's lit wall where the house's body
+   - **Change.** The figure's renderer already knows where the house stands. It passes the sprite the color behind each
+     row: the sky's color at that height from the scene's `SkyGradient`, or the house's lit wall where the house's body
      lies behind. Each silhouette cell then takes whichever of the ramp's edge and its tone 3 contrasts more with that
      color. In practice that gives a light edge on the night sky, a dark one on the house's wall and a dark one by day.
    - **Check.** By night against `#1E255C`, at least 60 % of the silhouette cells of every frame reach 3:1, and every

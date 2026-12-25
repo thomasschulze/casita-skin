@@ -264,23 +264,25 @@ anticipation to the speed and weight of the action instead [2]. Casita's wake-up
 | Underdamped spring | follow-through and settle, secondary motion | [15][18][20][21]; Casita's `BodyTrail` and `RoofDip` |
 | Coherent noise on parameters | breathing, sway and gaze that never repeat exactly | Perlin [8][9] |
 | Event-driven decaying shake | impact, flinch | Eiserloh's trauma model [25]; Casita's `Easing.settle` |
-| Additive layers | idle + gesture + act + blink + hop + roof drag, each laid over the last | Improv [9], iCat [28], Disney's robot [30]; Casita's `CasitaAnimator.poseInto` |
+| Additive layers | idle + gesture + act + blink + hop + the body's trail and the roof's dip, each laid over the last | Improv [9], iCat [28], Disney's robot [30]; Casita's `CasitaAnimator.poseInto` |
 | Anticipation/follow-through filter | automatic wind-up and overshoot around any curve | Cartoon Animation Filter [16] |
 
 ## 9. Implications for Casita
 
 The classes named here live in `src/io/github/thomasschulze/casita/animation/`. Each item gives the principle, the
 change, and a numeric check that fits the project's plain-`main` tests, which `tools/test.py` finds by a class name
-ending in `Test`. Every change here is visible to users, so per `CLAUDE.md` it also needs updated numbers in README.md
-and the manifest, and `/preview` to check the new pictures. `/preview compare` is expected to *differ*.
+ending in `Test`. Every change here is visible to users, so per `CLAUDE.md` it also needs updated numbers in the page in
+`docs/` that covers it and in the manifest, and `/preview` to check the new pictures. `/preview compare` is expected to
+*differ*.
 
 ### Status in the code
 
-This note was written against the code of version 3.5.1, and the observations of the code in the ranked items
-below describe it as it was then. The table says what has been built since, where it lives and which test holds it, as
-the code stands now; [../animation.md](../animation.md) maps every principle onto the code, and [../adr/](../adr/) records
-the decisions (ADRs 0001 to 0007 and 0016 to 0021). The same work also gave the house a bend along its spine and walls that bow on a
-squash, which this ranking did not cover; [bending-body.md](bending-body.md) has that research.
+The ranked items below propose changes to version 3.5.1: what they say of the code was seen in that version, and they
+name its classes, of which `MoodOverlay` is now `WeatherOverlay` and `Trick` is `Act`. The table says what has been
+built since, where it lives and which test holds it, as the code stands now; [../animation.md](../animation.md) maps
+every principle onto the code, and [../adr/](../adr/) records the decisions (ADRs 0001 to 0007 and 0016 to 0021). The
+same work also gave the house a bend along its spine and walls that bow on a squash, which this ranking did not cover;
+[bending-body.md](bending-body.md) has that research.
 
 | # | Practice | Status | Where, and the test that holds it |
 | --- | --- | --- | --- |
@@ -304,8 +306,9 @@ smoother (ADR 0017), and `Pose` has a size and a turn apart from the squash, so 
 
 - **Overlapping action.** `PoseSmoother` moves the eyes first (90 % of the way in about 0.09 s), then the face
   (0.13 s), the body (0.19 s) and the grey (0.36 s); figures computed from its per-frame rates [1 via 36].
-- **Follow-through.** `RoofDrag` is an underdamped spring (ω = 40 rad/s, ζ = 0.6), driven by the finished pose and
-  capped softly with tanh. This is the secondary-motion layer of [15][18].
+- **Follow-through.** `BodyTrail` bends the body on two underdamped springs (ω = 40 and 20 rad/s, ζ = 0.6) and `RoofDip`
+  dips the roof's tip on a third (ω = 40 rad/s, ζ = 0.6), all driven by the finished pose and capped softly with tanh.
+  This is the secondary-motion layer of [15][18].
 - **Asymmetric blink.** `Blinker` closes in 55 ms and opens in 105 ms, at a natural rate [10][33].
 - **Saccade-and-fixate gaze.** `Glance` rests and darts on stateless noise [11][9].
 - **Squash and stretch that keeps the area.** `Hop`, `PerkUp` and `HiccupAct` use `squashOrStretch`, and `HopTest`
@@ -318,7 +321,7 @@ smoother (ADR 0017), and `Pose` has a size and a turn apart from the squash, so 
 **1. Make the somersault's crouch load into a stretch.** Principles: anticipation, squash and stretch [2]. Classes:
 `FlipAct`, and the take-offs in `SkateRide`, `KickflipAct` and `OllieAct`.
 
-- **Seen in the code.** The crouch is `Easing.bump(ms / 600)`. It is deepest at 300 ms (scaleY 0.870) and has
+- **Seen in 3.5.1.** The crouch is `Easing.bump(ms / 600)`. It is deepest at 300 ms (scaleY 0.870) and has
   mostly let go by take-off at 520 ms (scaleY 0.947). Through the air scaleY never exceeds 1 (sampled here).
   `Hop` does this right: it is crouched at take-off (−0.12) and springs straight into a +0.08 stretch.
 - **Change.** Hold the crouch, or deepen it slowly, until take-off, perhaps with a small tremble as in `SneezeAct`.
@@ -330,7 +333,7 @@ smoother (ADR 0017), and `Pose` has a size and a turn apart from the squash, so 
 **2. Ease out of a pose as well as into it: second-order smoothing for the body.** Principles: slow in and slow out
 [7][36]; springs [20][21][22]. Class: `PoseSmoother`.
 
-- **Seen in the code.** `Easing.approach` is a first-order exponential, so a new target starts at full speed. A 0°
+- **Seen in 3.5.1.** `Easing.approach` is a first-order exponential, so a new target starts at full speed. A 0°
   to 10° tilt change moves 1.8° in the first frame at 60 fps, then 1.48°, 1.21°, 0.99° (sampled here). The motion
   has no slow out of the old pose.
 - **Change.** Give tilt, offset and scale a critically damped spring (position plus velocity, with an exact update
@@ -344,7 +347,7 @@ smoother (ADR 0017), and `Pose` has a size and a turn apart from the squash, so 
 `Easing` (a new `backOut(t, s)`), and the arrivals in `ListeningGesture`'s lean, `PerkUp`'s flick and `WowAct`'s
 jerk.
 
-- **Seen in the code.** Nothing overshoots. `Easing.smooth` and `bump` stay within 0 to 1, and `Easing.settle` only
+- **Seen in 3.5.1.** Nothing overshoots. `Easing.smooth` and `bump` stay within 0 to 1, and `Easing.settle` only
   adds a wobble after an event.
 - **Change.** Let a big lean or squash pass its pose by 5–10 % and come back. Use `backOut` or an underdamped spring
   with ζ ≈ 0.5–0.7. Keep overshoot off the `StepAside` offset, where it would push the house toward the result panel.
@@ -354,7 +357,7 @@ jerk.
 **4. A short hold at the moment of impact.** Principles: timing contrast for power [2]; hitstop [26], secondary.
 Classes: `Hop` (landing), `FlipAct`, and the landings in `SkateRide`.
 
-- **Seen in the code.** The landing squash is a key (`Hop`) or a `bump` (`FlipAct`) that turns straight back.
+- **Seen in 3.5.1.** The landing squash is a key (`Hop`) or a `bump` (`FlipAct`) that turns straight back.
 - **Change.** Hold the deepest squash for 2–3 frames (33–50 ms), then release into the settle. Keep the wake-up hop
   at 450 ms or below, because it answers the wake word.
 - **Test.** After touch-down the squash stays within 10 % of its extreme for at least 33 ms. `Hop.DURATION_MS` is
@@ -364,7 +367,7 @@ Classes: `Hop` (landing), `FlipAct`, and the landings in `SkateRide`.
 `YawnAct`, `ShootingStarAct`, `PonderAct`, `DanceMove` and `MoodOverlay`, which use `Pose.Builder.stretch` with
 independent x and y.
 
-- **Seen in the code** (sampled every 5 ms). `SneezeAct`'s area ranges from 0.942 (at the snap) to 1.049. `WowAct`
+- **Seen in 3.5.1** (sampled every 5 ms). `SneezeAct`'s area ranges from 0.942 (at the snap) to 1.049. `WowAct`
   reaches 1.037, `YawnAct` 1.052, `ShootingStarAct` 1.030 and `PonderAct` 0.972. Growth while drawing breath is
   defensible, but the sneeze's 6 % loss and the wow's 4 % gain are not.
 - **Exclude** the deliberate uniform scales: the air shrink in `FlipAct` and `SkateRide`, and the spin to a sliver
@@ -386,7 +389,7 @@ independent x and y.
 **7. Saccades that scale with distance, and blinks that go with big shifts.** Principle: eyes and gaze [10][12][13].
 Classes: `Glance` and `Blinker` (or the code that combines them in `CasitaAnimator`).
 
-- **Seen in the code.** `Glance.DART_SECONDS` is a fixed 0.06 s, and `Blinker` runs on its own clock.
+- **Seen in 3.5.1.** `Glance.DART_SECONDS` is a fixed 0.06 s, and `Blinker` runs on its own clock.
 - **Change.** Make a dart last about 30 ms plus a share of its distance, so a dart across the full reach takes
   70–80 ms. This keeps the linear main sequence [13] at cartoon speed. Start a blink with about half the darts larger
   than 60 % of the reach [12].

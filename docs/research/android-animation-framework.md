@@ -8,7 +8,8 @@ ranks what is worth taking.
 **Status.** The code builds item 1 of the implications: the full look is marked opaque if its backdrop is when it
 comes up, and shown again only when the backdrop turns see-through, not when it turns opaque again. Item 3 is written
 down in ADR 0032. Item 2, drawing at the frame's time, was dropped by the owner: Casita runs smoothly on their kiosk, so
-nobody would see the gain. It is the first thing to try if Casita ever judders on another device. The rest of the note stays as written, a record of the research.
+nobody would see the gain. It is the first thing to try if Casita ever judders on another device. What the note says of
+Casita's own code was read on 3.6.1, before item 1 was built.
 
 Springs and flings, and AndroidX `dynamicanimation` as a source of them, are in
 [physics-based-animation.md](physics-based-animation.md) [P]. This note adds only how that library would load inside KS.
@@ -41,7 +42,7 @@ of option e).
 4. **There is no speed to win.** Casita redraws its shape in every frame. Property and layer animation save work only
    when the drawing stays the same [13].
 5. **The real gain is elsewhere:** KS 2026.12.27 lets an opaque voice skin take the dashboard out of the frame [5].
-   Casita does not use it yet.
+   Casita does so since item 1 was built.
 
 | | (a) Property animators | (b) View properties, layers | (c) Animated vectors | (d) AndroidX, Compose, Lottie | (e) Hybrid: Android gives the frame time | (f) As it is |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -261,7 +262,7 @@ Nothing in `animation/` or `render/` changes. Ranked, all in `android/` and the 
    Otherwise the next reader sees a missing accessibility feature. If users ask for it, add a setting, off by default.
 4. **Leave alone:** hardware layers, animators for single parts, `AnimatedVectorDrawable`, any bundled runtime.
 
-**Risks seen in the present Android layer.** None is a certain bug.
+**Risks seen in the Android layer of 3.6.1.** None is a certain bug.
 
 - **The dashboard stays in the frame** under the opaque full look: item 1. This is the one with a measured precedent.
 - **The freeze on slow GPUs** [6][8] fits Casita's pattern, a full-screen view redrawn without a pause, better than the
