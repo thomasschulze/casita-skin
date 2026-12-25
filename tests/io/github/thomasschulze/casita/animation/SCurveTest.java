@@ -14,10 +14,10 @@ public final class SCurveTest {
 
     /** From where it starts to roll until it crouches for the trick, the house stands flat on the level board and leans into the roll in an S. */
     static void rollingTheFloorStaysFlatOnTheDeck() {
-        for (Act act : new Act[] {Act.KICKFLIP, Act.OLLIE}) {
-            long until = act == Act.KICKFLIP ? KickflipAct.CROUCH_AT_MS : OllieAct.CROUCH_AT_MS;
+        for (BoardTrick trick : BoardTrick.all()) {
+            Act act = trick.act;
             float mostRight = 0, mostLeft = 0, lastX = ShowAnimatorTest.shaped(act, SkateRide.RIDE_AT_MS).offsetX();
-            for (long ms = SkateRide.RIDE_AT_MS + 16; ms <= until; ms += 16) {
+            for (long ms = SkateRide.RIDE_AT_MS + 16; ms <= trick.crouchAtMs; ms += 16) {
                 Pose pose = ShowAnimatorTest.shaped(act, ms);
                 assert pose.tilt() == 0 : act + " tips by " + pose.tilt() + " at " + ms;
                 float lean = turnAt(pose, 0.5f), rolled = pose.offsetX() - lastX;

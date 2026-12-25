@@ -39,16 +39,16 @@ Done when every beat has a time and all seven points are stated.
   play it through the animator with `play(Act.<NAME>)` and inspect the `ShowFrame`s (see `ponderStrains…`).
 - Assert every beat of the design, with messages that say what should happen, and finish with the settings key, the
   music role and the night flags.
-- `everyActStartsAndEndsAtRest` covers the new act by itself.
-- Add the key pose's moment to `KEY_MOMENTS` in `SilhouetteTest.java`; it fails for an act that is not listed.
+- `everyActStartsAndEndsAtRest` covers the new act by itself, but for one with lashes: name it there.
+- Add the key pose's moment to `KEY_MOMENTS` in `SilhouetteTest.java`.
 - Hand-written lists that name acts: a dance joins the one in `dancePartyDancesEveryMoveOfItsRoutine`; an act for the
   night rest joins the ones in `ShowScheduleTest.java`; an act with a mood joins `moodActsPlayOnlyInTheirWeather` there and
-  the weather check in `theStagePlaysAnyActOnItsOwn`; an act with a prop or legs joins the one in
-  `actsThatLeaveTheFloorStayInsideTheFigure` (`tests/.../render/CasitaRendererTest.java`).
-- Nothing fails when that last list or one of these misses an act: a jump of its own joins `JumpTest`; music notes,
-  `theNotesKeepClearOfTheHouse` in `CasitaRendererTest`; a skateboard under the house, `PropSquashTest` and
-  `SCurveTest`; Pixelguy, `HIS_ACTS` in `HairSwingTest` and, unless he drives, `hisActsStartAndEndOffEveryScreen` in
-  `PixelguyTest`.
+  the weather check in `theStagePlaysAnyActOnItsOwn`; an act in which Pixelguy winks joins `heWinksAtUs`, one in which his
+  hair is never still `HairSwingTest.theShowHasIt`; an act that spins joins `onlyTheSpinsTwistTheHouse`; one whose
+  stretching roof leaves the figure's room, as off a board, `roomAbove` in `CasitaRendererTest`, as its Javadoc says.
+- List the act in `JumpTest`: in `JUMPS` with its jumps, or why it has none, if it jumps or leaves the floor, else in
+  `STAYS`. A new board trick's beats go into `BoardTrick.java`, Pixelguy's expressions into `PixelguyFacesTest`. Each fails
+  until the act is there. The other tests of music notes, the skateboard, Pixelguy and moods find the act by themselves.
 
 The tests are red, as they do not compile, until step 4.
 

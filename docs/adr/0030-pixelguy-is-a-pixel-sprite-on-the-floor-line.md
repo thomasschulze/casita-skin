@@ -211,10 +211,12 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - `SportsCarTest` holds the car to at most 1,300 rectangles, him in it, and the smoke to 375, his head at the window to the one he has on foot,
   the wheels to the floor line, the car
   to whole cells, off every usual screen at both ends and on it while it stands, both eyes clear all through and the
-  mouth but for less than 0.45 seconds as it shoots off, in eight shows, the smoke to the rear tire, the leaping house's
-  roof to every usual screen, the night and the scene's order. Under a low sun it holds both to the rectangles they take
-  by day, at most 120 of them blends, the gold on the car to steps of at most 12 levels, the three channels added up, where
-  two rectangles of one color meet side by side, and his skin to one golden tone a color.
+  mouth but for less than 0.45 seconds as it shoots off, in eight shows, the smoke to the rear tire, the night
+  and the scene's order. Under a low sun it holds both to the rectangles they take by day, at most 120 of them blends, the
+  gold on the car to steps of at most 12 levels, the three channels added up, where two rectangles of one color meet side by
+  side, and his skin to one golden tone a color.
+- `CasitaRendererTest.everyActStaysInsideTheFigure` holds how far the leaping house's roof rises past the figure's room, and
+  `theRisingRoofIsNotCutOffOnAnyScreen` that so high a roof still lies on every usual screen.
 - `PixelguyLightTest` holds his bands to three tones, lighter toward the light whichever way he faces, his hair and trousers to
   dark ones, a color in the same place to the same tone in any look, and while the house sways, and him to the rectangles he
   takes unlit, at most 130 of them blends. `PixelguyParachuteTest` holds the parachute to its rectangles and, by day and by night,

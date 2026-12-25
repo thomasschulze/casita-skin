@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.ActsShowing;
 import io.github.thomasschulze.casita.animation.Disguise;
 import io.github.thomasschulze.casita.animation.Parachute;
 import io.github.thomasschulze.casita.animation.Pose;
@@ -275,7 +276,7 @@ public final class RainTracesTest {
     /** Whatever he does meanwhile, a drop that has let go, drawn two high, goes on down where it fell. */
     static void aLooseDropFallsStraightFromHim() {
         int seen = 0;
-        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_CLIMB}) {
+        for (Act act : ActsShowing.pixelguyOnFoot()) {
             List<Marks.Mark> before = null;
             for (List<Marks.Mark> now : drips(act, SpriteSurface.Kind.PIXELGUY, WIDTH, HEIGHT)) {
                 if (before != null && now != null && before.size() == 2 && now.size() == 2 && before.get(0).x == before.get(1).x && now.get(0).x == now.get(1).x) {

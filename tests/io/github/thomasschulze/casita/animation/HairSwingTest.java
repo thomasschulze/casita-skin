@@ -15,8 +15,7 @@ public final class HairSwingTest {
     private static final int TICK_MS = 10;
     /** How long a shape shows at least. */
     private static final int HOLD_MS = 100;
-    private static final Set<Act> HIS_ACTS = EnumSet.of(Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_SKATE,
-        Act.PIXELGUY_PARACHUTE, Act.PIXELGUY_SPELL, Act.PIXELGUY_DRIVE_IN);
+    private static final Set<Act> HIS_ACTS = ActsShowing.pixelguy();
 
     public static void main(String[] args) {
         itIsTheSameAtAnyFrameRate();

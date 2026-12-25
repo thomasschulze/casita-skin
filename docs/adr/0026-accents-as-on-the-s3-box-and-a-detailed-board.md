@@ -85,9 +85,10 @@ bubbles go from `#15A3D2` to `#4FAAC9` toward the sun, its notes to `#3BA8CC`, t
   (`theNotesAreFlatInTheHousesColor`, `theNotesKeepClearOfTheHouse`);
   `SkateboardTest` the thin deck, its seven plies, the trucks' parts, the bolts, the wheels' faces, nuts and bearings,
   and the change from near to far without a jump.
-- `BoardTakeOffTest` holds the stretch, `CasitaRendererTest.actsThatLeaveTheFloorStayInsideTheFigure` that the roof rises
-  at most 0.03 house widths past the room, in the board tricks alone and only while the house stretches, and
-  `theTakeOffIsNotCutOffOnAnyScreen` that so high a roof still lies on every usual screen.
+- `BoardTakeOffTest` holds the stretch, `CasitaRendererTest.everyActStaysInsideTheFigure` that the roof rises
+  past the room only while the house stretches, and in five acts alone: at most 0.03 house widths in the two board tricks
+  and the Wow, 0.005 in the Dance party and 0.035 as Pixelguy drives in. `theRisingRoofIsNotCutOffOnAnyScreen` holds that so
+  high a roof still lies on every usual screen.
 - The user has tested it on a device, but for the slight gold.
 
 ## Considered options

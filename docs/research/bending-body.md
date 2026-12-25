@@ -385,8 +385,8 @@ bend the code should return `HouseShape.REST` itself.
   - **Floor planted.** Every floor point maps to itself within 1e-6.
   - **Rest.** At bend 0, `HouseShape.of` returns `HouseShape.REST`.
   - **Features inside.** At ±MAX, each eye center lies inside the bent outline by at least `EYE_RADIUS + STROKE`.
-  - **Room.** `CasitaRendererTest.TurnedExtent` already traces whatever outline `fillOutline` gets, so extend
-    `actsThatLeaveTheFloorStayInsideTheFigure` to every act and gesture once they bend.
+  - **Room.** `CasitaRendererTest.TurnedExtent` already traces whatever outline `fillOutline` gets.
+    `everyActStaysInsideTheFigure` measures every act with it, `gesturesBendOnlyWhereTheyFit` the gestures.
   - **Not too far.** A `BentAxisTest` checks the closed form against the numeric integral and checks |x|·κ < 0.5 at
     `MAX_BEND`.
 
@@ -489,8 +489,8 @@ floor on the board or the shoes and the top swinging the other way. They need it
   computed here). Cap `bend` so the face never reads as tipped over, and keep the smear off the face.
 - **The figure's room.** A 30° bend moves the roof's tip 0.24 house widths, and the thought bubbles and steam ride
   the tip. `FIGURE_WIDTH` leaves 0.35 house widths each side of the house, which the sound waves and bubbles already
-  use. Extend `actsThatLeaveTheFloorStayInsideTheFigure` to all acts and to the gestures' extremes, and check
-  `PanelClearance` while stepping aside.
+  use. `CasitaRendererTest.everyActStaysInsideTheFigure` measures all acts and `gesturesBendOnlyWhereTheyFit` the
+  gestures; check `PanelClearance` while stepping aside.
 - **Caches and the rim.** `HouseShape.COUNT` and `RimLight`'s keys assumed roof drag only in 3.5.1. A third dimension
   multiplies the shapes, so an LRU bound is required, not optional.
 - **Two leans at once.** Tilt and bend can now stack. Keep their sum bounded (for example |tilt| + |bend| / 2 ≤ 20°)
