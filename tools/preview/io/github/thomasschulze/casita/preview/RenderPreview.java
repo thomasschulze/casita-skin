@@ -48,13 +48,10 @@ import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 
 /**
- * Renders the skin off the kiosk: a contact sheet of every phase, a sheet of its light by the hour, an animation's frames, the skin picker thumbnail
- * and the plugin icon, and for the screensaver a still, a sheet of every act, a sheet of every weather, a sheet of every
- * weather at sunset, at dusk and on a portrait screen, a sheet of the sun and the moon moving, a sheet of the moon's phases, a sheet of the seasons, a sheet of the sky through the sun's states from night to noon and back, the frames of a
- * whole day in a few seconds, the frames of several acts, the frames of the newest act, the last {@link Act},
- * alone, and for the README four acts, each in its own weather and light, in a folder each. Only the sheet of the seasons
- * has a date, each column its own; the others are in no season, so they are the same whenever they are drawn. Not part of
- * the plugin package.
+ * Renders the skin off the kiosk: contact sheets, stills, the frames of the animations, the skin picker thumbnail and the
+ * plugin icon. What each picture in the preview folder shows stands in {@code .claude/skills/preview/SHEETS.md}; change it
+ * there with the code. Only the sheet of the seasons has a date, each column its own; the others are in no season, so they
+ * are the same whenever they are drawn. Not part of the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}, or for the frames of a single act alone, at 1280 by 800,
  * {@code RenderPreview --act <name> <frames dir> [--weather <name>] [--night] [--date <mm-dd>] [--at <ms>...]}: by day, in the

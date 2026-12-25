@@ -1,0 +1,40 @@
+# Raise the version and publish a release
+
+## Raise the version
+
+Ask the user when to raise it, e.g. before a release or a package for their device, and propose the step: minor if the
+unreleased changes add a feature or act, patch if they only fix. One raise covers everything since the last release.
+
+After the yes, change `version` in `kiosk-satellite-plugin.json` on a branch `release-<version>`, and nothing else. The commit
+is `Release: <what stands out> (<version>)`. It reaches `main` through a pull request like any other change.
+
+## Publish
+
+Once the user has agreed to the notes and the raise is merged, look at what was merged since the commit the notes were
+written for:
+
+```bash
+git fetch origin
+git log --first-parent --oneline <commit>..origin/main
+```
+
+If it lists more than the raise, add that to the notes and ask the user again. Then:
+
+```bash
+gh release create v<version> --target "$(git rev-parse origin/main)" --title "Casita <version>" --notes-file <notes>
+```
+
+Publishing it makes the `Release` action (`.github/workflows/build.yml`) test, build and attach the package. Never attach
+files by hand: KS installs only what GitHub Actions attached.
+
+The action takes up to 3 minutes. Wait for it in the background; the first command prints nothing until the run has started:
+
+```bash
+gh run list --workflow build.yml --branch v<version> --limit 1 --json databaseId --jq '.[].databaseId'
+gh run watch <id> --exit-status
+```
+
+If it fails, tell the user at once, as the release is already public without its package. `gh run rerun <id> --failed` helps
+only when the cause was not in the code.
+
+Done when `gh release view v<version> --json assets` lists the ZIP, its `.sha256` and `kiosk-satellite-plugin.json`.

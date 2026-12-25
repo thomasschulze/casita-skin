@@ -26,32 +26,14 @@ python3 -m pip install -r requirements-lint.txt
 python3 tools/lint.py
 ```
 
-`tools/render_preview.py` draws Casita without a device using Java2D: a contact sheet of all states, one of the voice
-skin's light through the day (`dist/preview/voice-light.png`) and an animation of a whole voice turn to `dist/preview/`, plus the thumbnail `assets/skin.webp` and the icon `assets/icon.png`. For
-the screensaver it adds a contact sheet of all acts with a last row for night rest (`dist/preview/screensaver-acts.png`),
-a still of the screensaver (`dist/preview/screensaver.png`), one of all weathers, the house in a pause and at the weather's best
-moment: a hop of the happy act, the tear of the sad one, a flinch at lightning or else a dance (`dist/preview/screensaver-weather.png`), one of all weathers at sunset, at dusk and on a portrait screen
-(`dist/preview/screensaver-weather-hours.png`), one of the sun and moon in motion in
-landscape and portrait (`dist/preview/screensaver-sky.png`), one of the moon's phases from the north, from the south, in
-fog and at dusk (`dist/preview/screensaver-moon.png`), one of the seasons, each in full and half way to the next, the only one with a
-date (`dist/preview/screensaver-seasons.png`), one of the sky through the sun's states from night to noon
-and back (`dist/preview/screensaver-sun.png`), an animation of a whole day in ten seconds (`dist/preview/sun-day.webp`), one of several acts with shortened pauses
-(`dist/preview/screensaver.webp`), one of the newest act alone, the last in the `Act` enum (`dist/preview/new-acts.webp`) and the animations in the [README](../README.md): the voice turn
-with the house in the middle of the frame (`docs/casita.webp`), and at 320×200 the kickflip in snow by day
-(`docs/kickflip-in-snow.webp`), Pixelguy at sunset (`docs/pixelguy-at-sunset.webp`), the dance party in a thunderstorm at
-night (`docs/dance-party-in-storm.webp`) and the shooting star on a clear night (`docs/shooting-star.webp`), which the
-screensaver page shows too. All animations are lossy animated WebP at 25 fps (ADR 0031); the README's do not live under `assets/` so
-that they stay out of the package (needs Pillow).
+`tools/render_preview.py` draws Casita without a device using Java2D and needs Pillow. It writes contact sheets, stills and
+animations to `dist/preview/`, which [SHEETS.md](../.claude/skills/preview/SHEETS.md) describes one by one, the thumbnail
+`assets/skin.webp`, the icon `assets/icon.png` and the animations of the README and the screensaver page, `docs/*.webp`. All
+animations are lossy animated WebP at 25 fps (ADR 0031); those in `docs/` do not live under `assets/` so that they stay out of
+the package.
 
-`tools/render_preview.py --act <NAME>` draws a single act instead, named by its constant in the `Act` enum in any case,
-and leaves every other picture alone: `dist/preview/act-<name>.webp`, the act and 0.6 s of the pause after it at 1280×800
-and 25 fps, by day, or at night if the act needs the night sky. `--weather <NAME>` puts it in a weather, a constant of the
-`Weather` enum in any case, and `--night` under a night sky, the sun at −30°; `CLEAR_NIGHT` is shown at night by itself.
-Without `--weather` there is none, but sun for `HAPPY` and rain for `SAD`, the acts that need weather of their mood.
-`--date <MM-DD>` shows it in the season of that day in the north; without it there is no season. `--at <MS> …` writes only
-the frames shown at these times, in ms from the start of the animation, as PNGs. The file names say what they show, a frame
-by when it starts, one every 40 ms: `act-<name>-rain-night.webp`, `act-<name>-rain-night-10-27.webp`,
-`act-<name>-rain-night-1200ms.png`.
+`tools/render_preview.py --act <NAME>` draws a single act instead, `dist/preview/act-<name>.webp`, and leaves every other
+picture alone. The [preview skill](../.claude/skills/preview/SKILL.md#look) explains its options.
 
 `tools/pixelguy/author.py` draws Pixelguy's frames from shapes on a skeleton and the hand-pixeled stamps beside it, and
 writes them into `src/.../render/PixelguyFrames.java`, without the heads, whose stamps go into `PixelguyHeads.java`, and

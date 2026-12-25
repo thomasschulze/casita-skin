@@ -12,6 +12,8 @@ Your report goes to another Claude session, which decides what to fix.
 - `docs/voice-skin.md`, `docs/screensaver.md`, `docs/sky.md`, `docs/settings.md`, `docs/privacy.md` and
   `docs/development.md`. They describe behaviour in detail, with numbers: durations, intervals, hours, defaults, and
   tables of acts, weathers, moods and settings.
+- `.claude/skills/preview/SHEETS.md`: what each picture of a full render shows, and "Look" in `SKILL.md` beside it: what `--act`
+  and its options draw.
 - `README.md`, a short introduction that links to them. Its claims must hold too, and its links must lead somewhere.
 - `kiosk-satellite-plugin.json`: the top-level `description` and each setting's `title`, `description`, `default`,
   `min`/`max`. They are shown to users in Kiosk Satellite.
@@ -37,7 +39,7 @@ Some sections are decided in places the map does not suggest:
 | `sky.md`, "Weather" | `screensaver/WeatherConditions.java` (Home Assistant states), `animation/Weather.java` (moods, and which weather reveals day or night), `animation/HappyAct.java` and `animation/SadAct.java` (the acts that show the moods), `animation/WeatherOverlay.java` (the flinch) |
 | `settings.md` | the manifest, and `animation/ShowSchedule.java` (how far a pause varies) |
 | `privacy.md` | `CasitaPlugin.java`, `skin/VoiceSkinSession.java`, `screensaver/Surroundings.java`, `screensaver/EntityFeed.java`: what is read, logged or sent |
-| `development.md`, "Build and test" | `tools/render_preview.py` and `RenderPreview.java` under `tools/preview/` (files written, act in each animation) |
+| `development.md`, "Build and test", `SHEETS.md`, and "Look" in the preview skill | `tools/render_preview.py` and `RenderPreview.java` under `tools/preview/` (files written; size, rows and columns of each sheet; act in each animation; what `--act` draws without options, for which see `animation/ActStage.java` too) |
 | `development.md`, "Structure" | the packages: every class named exists and does what the row says, and no important class is missing |
 
 ## How to check

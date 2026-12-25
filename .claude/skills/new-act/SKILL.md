@@ -79,7 +79,7 @@ the one the preview draws alone.
 - Any other act: add a setting after the last `act…` entry, copying its shape, with a `description` of one or two sentences in the
   style of the others.
 - Name the act in the top-level `description` if it is important for someone choosing the plugin.
-- Leave `version` alone: `CLAUDE.md` says when it is raised.
+- Leave `version` alone.
 
 ## 6. Docs – `docs/`
 
