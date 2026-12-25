@@ -31,6 +31,7 @@ class StopAtPreviewTest(unittest.TestCase):
                 answer = self.hook(command)
                 self.assertIs(answer['continue'], False)
                 self.assertIn('/casita/dist/preview/act-wink.webp', answer['stopReason'])
+                self.assertIn('questions', answer['stopReason'])
 
     def test_commands_that_only_mention_the_script_go_on(self):
         for command in (f'cat {SHOW}', f'grep -n Preview {SHOW}', f'git add {SHOW} && git commit -m "Add show.py"',
@@ -50,6 +51,7 @@ class StopAtPreviewTest(unittest.TestCase):
         self.assertNotIn('continue', answer)
         self.assertEqual(answer['decision'], 'block')
         self.assertIn('main session', answer['reason'])
+        self.assertIn('your report with the paths', answer['reason'])
 
 
 if __name__ == '__main__':

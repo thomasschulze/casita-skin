@@ -21,8 +21,7 @@ start several processes. To compare every act, use `compare.py --acts`.
 - **Compare** (`compare` in the arguments, work that should leave the picture alone, or to see exactly what a visual
   change did): render the base and the working tree and diff every PNG.
 
-Both end with "Afterwards" and "Report"; the call that shows the owner a new or changed picture ("Show the owner") comes
-after both.
+Both end with "Afterwards", "Report" and, if a picture is new or changed, "Show the owner", in this order.
 
 ## Look
 
@@ -83,25 +82,6 @@ What to check, in every picture you read:
 - colours are readable on both day and night skies.
 
 Done when every picture the change touches passes all five.
-
-## Show the owner
-
-Once you have looked at a new or changed picture yourself and fixed what you saw, open it on the owner's screen:
-
-```bash
-python3 .claude/skills/preview/scripts/show.py dist/preview/act-pixelguy-drop-in.webp
-```
-
-- Pass everything the owner should judge in one call, and make it the last call of the turn: a hook
-  (`.claude/hooks/stop-at-preview.sh`) ends the turn right after it. So do "Afterwards" first, and write the "Report" as
-  text to the owner in the same message as the call.
-- Go on only with the owner's answer. A yes to the picture is a yes to that picture only: a further suggestion or question
-  stays open until the owner answers it.
-- For an act, show the `--act` animation. For new sprites or drawings, show them before anything is built on them.
-- Without a display (a cloud session, SSH) it only names the files, and the turn ends all the same.
-- **A subagent never runs `show.py`.** It gives its "Report" and the absolute paths to the main session, which shows the
-  pictures and writes the report out, as the owner sees neither a subagent's report nor your thinking.
-- A compare run that proves nothing changed needs no stop.
 
 ## Compare
 
@@ -171,3 +151,21 @@ Check `git status`:
 If something looks wrong, fix it and render again first. Then say what you looked at and what you saw, in a sentence or
 two per sheet, and name any problem left with its row and column. If the owner has something to decide, add your
 recommendation with its reasons, and ask each open question and each further suggestion as a question of its own.
+
+## Show the owner
+
+Once you have looked at a new or changed picture yourself and fixed what you saw, open it on the owner's screen:
+
+```bash
+python3 .claude/skills/preview/scripts/show.py dist/preview/act-pixelguy-drop-in.webp
+```
+
+- Pass everything the owner should judge in one call, and end the turn with it. Write the "Report" as text to the owner in
+  the same message, before the call: a hook (`.claude/hooks/stop-at-preview.sh`) ends the turn right after it, so nothing
+  later reaches them.
+- Go on only with the owner's answer. A yes that does not name a further suggestion or question is a yes to the picture
+  only: go on with that, ask the rest again, and do none of it before it is answered.
+- For an act, show the `--act` animation. For new sprites or drawings, show them before anything is built on them.
+- Without a display (a cloud session, SSH) it only names the files, and the turn ends all the same.
+- **A subagent never runs `show.py`.** It gives its "Report" and the absolute paths to the main session, which shows the
+  pictures and writes the report out, as the owner sees neither a subagent's report nor your thinking.
