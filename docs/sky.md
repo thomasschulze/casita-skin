@@ -152,7 +152,7 @@ away from it a bluer, violet shade, and the sky's own color lies over the far on
 takes its warm light and never cuts it into a crescent.
 
 Light clouds (`partlycloudy`) leave 80 % of the light of the sun, the stars and the moon; dense clouds, fog, rain,
-hail, sleet and snow about a third (35 %), and `pouring` and storms a fifth; wind none of it. The day sky turns toward
+hail, sleet and snow about a third (35 %), and `pouring` and storms a fifth; wind leaves all of it. The day sky turns toward
 the overcast one by as much. Behind dense clouds the sun loses its rays and its edge and keeps its warmth: a bright, soft
 core in a wide glow, which melts into a warm patch the thicker they are. The moon behind them, as in twilight, fades its dark part
 first and its lit part last, a full moon's the least (it keeps 83 % where a crescent keeps 59 %), so it stays cream in
