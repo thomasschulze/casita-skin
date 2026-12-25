@@ -5,6 +5,7 @@ import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SunPosition;
+import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,6 +23,10 @@ public final class RenderPreviewTest {
         everyActPlaysAtNightInEveryWeatherItSuits();
         aClearNightIsShownAtNight();
         anActWithAMoodNamesItsWeathers();
+        aDateGivesTheTimeOfYearAsItsDayStarts();
+        theLeapDayIsTheLastOfFebruary();
+        aWrongDateIsRefused();
+        everyFrameOfAnActHasItsDate();
         aTimeGivesTheFrameThatIsShownThen();
         System.out.println("RenderPreviewTest passed");
     }
@@ -54,7 +59,7 @@ public final class RenderPreviewTest {
 
     static void everyActPlaysByDayAtItsOwnPace() {
         for (Act act : Act.values()) {
-            ActStage stage = RenderPreview.stageFor(act, null, false);
+            ActStage stage = RenderPreview.stageFor(act, null, false, TimeOfYear.NONE);
             List<ShowFrame> frames = RenderPreview.animationFrames(stage);
             for (ShowFrame frame : frames) assert frame.daylight().isDay() != act.needsNightSky() : act + " is shown in the wrong light";
             long shown = frames.size() * 40L, meant = act.durationMillis() + 600;
@@ -66,7 +71,7 @@ public final class RenderPreviewTest {
         for (Act act : Act.values()) {
             for (Weather weather : Weather.values()) {
                 if (!act.suits(weather)) continue;
-                for (ShowFrame frame : RenderPreview.animationFrames(RenderPreview.stageFor(act, weather, true))) {
+                for (ShowFrame frame : RenderPreview.animationFrames(RenderPreview.stageFor(act, weather, true, TimeOfYear.NONE))) {
                     assert frame.weather() == weather : act + " in " + weather + " is shown in " + frame.weather();
                     assert frame.sun().equals(SunPosition.TYPICAL_NIGHT) : act + " in " + weather + " is shown under " + frame.sun();
                 }
@@ -83,12 +88,39 @@ public final class RenderPreviewTest {
 
     /** The sun over an act that plays by day and at night, in {@code weather} and without a word about the night. */
     private static SunPosition sunOver(Weather weather) {
-        return RenderPreview.animationFrames(RenderPreview.stageFor(Act.WINK, weather, false)).get(0).sun();
+        return RenderPreview.animationFrames(RenderPreview.stageFor(Act.WINK, weather, false, TimeOfYear.NONE)).get(0).sun();
     }
 
     static void anActWithAMoodNamesItsWeathers() {
         String message = RenderPreview.notPlayingIn(Act.HAPPY, Weather.RAIN);
         assert message.equals("HAPPY does not play in RAIN. It plays in SUNNY, SNOW.") : message;
+    }
+
+    static void aDateGivesTheTimeOfYearAsItsDayStarts() {
+        String[] dates = {"01-01", "04-25", "09-21", "12-31"};
+        int[] days = {0, 114, 263, 364};
+        for (int i = 0; i < dates.length; i++) {
+            assert RenderPreview.timeOfYearOn(dates[i]).equals(TimeOfYear.at(days[i])) : dates[i] + " is " + RenderPreview.timeOfYearOn(dates[i]);
+        }
+    }
+
+    static void theLeapDayIsTheLastOfFebruary() {
+        assert RenderPreview.timeOfYearOn("02-29").equals(RenderPreview.timeOfYearOn("02-28")) : RenderPreview.timeOfYearOn("02-29");
+    }
+
+    static void aWrongDateIsRefused() {
+        for (String date : new String[] {"02-30", "13-01", "1-5", "27-10", "2026-10-27", ""}) {
+            String message = refusal(() -> RenderPreview.timeOfYearOn(date));
+            assert message.equals("There is no date " + date + ". A date is MM-DD, from 01-01 to 12-31.") : message;
+        }
+    }
+
+    static void everyFrameOfAnActHasItsDate() {
+        for (TimeOfYear year : new TimeOfYear[] {RenderPreview.timeOfYearOn("10-27"), TimeOfYear.NONE}) {
+            for (ShowFrame frame : RenderPreview.animationFrames(RenderPreview.stageFor(Act.WINK, null, false, year))) {
+                assert frame.timeOfYear().equals(year) : "Shown in " + frame.timeOfYear() + " instead of " + year;
+            }
+        }
     }
 
     static void aTimeGivesTheFrameThatIsShownThen() {

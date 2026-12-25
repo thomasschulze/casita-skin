@@ -48,8 +48,9 @@ and leaves every other picture alone: `dist/preview/act-<name>.webp`, the act an
 and 25 fps, by day, or at night if the act needs the night sky. `--weather <NAME>` puts it in a weather, a constant of the
 `Weather` enum in any case, and `--night` under a night sky, the sun at −30°; `CLEAR_NIGHT` is shown at night by itself.
 Without `--weather` there is none, but sun for `HAPPY` and rain for `SAD`, the acts that need weather of their mood.
-`--at <MS> …` writes only the frames shown at these times, in ms from the start of the animation, as PNGs. The file names
-say what they show, a frame by when it starts, one every 40 ms: `act-<name>-rain-night.webp`,
+`--date <MM-DD>` shows it in the season of that day in the north; without it there is no season. `--at <MS> …` writes only
+the frames shown at these times, in ms from the start of the animation, as PNGs. The file names say what they show, a frame
+by when it starts, one every 40 ms: `act-<name>-rain-night.webp`, `act-<name>-rain-night-10-27.webp`,
 `act-<name>-rain-night-1200ms.png`.
 
 `tools/pixelguy/author.py` draws Pixelguy's frames from shapes on a skeleton and the hand-pixeled stamps beside it, and

@@ -2,7 +2,7 @@
 """Render the skin off the kiosk: contact sheet, animations, the skin picker thumbnail, the plugin icon and the screensaver.
 
 With --act NAME it renders that act alone, into act-<name>.webp, and leaves assets/, docs/ and the other pictures as they are.
---weather and --night change what it plays in, and --at takes single frames of it as PNGs; the names of the files say so.
+--weather, --night and --date change what it plays in, and --at takes single frames of it as PNGs; the names of the files say so.
 """
 import argparse
 from pathlib import Path
@@ -20,10 +20,11 @@ parser.add_argument('--out', default=str(ROOT / 'dist/preview'), help='Folder fo
 parser.add_argument('--act', metavar='NAME', help='Render only this act, a constant of the Act enum in any case, at 1280x800')
 parser.add_argument('--weather', metavar='NAME', help='The weather of the act, a constant of the Weather enum in any case; none by default, or for an act that shows a mood the first that brings it')
 parser.add_argument('--night', action='store_true', help='Render the act at night; by default only one that needs the night sky, or any in CLEAR_NIGHT')
+parser.add_argument('--date', metavar='MM-DD', help='Render the act in the season of this day in the north; in no season by default')
 parser.add_argument('--at', metavar='MS', nargs='+', type=int, action='extend', help='Write only the frames shown at these times, in ms from the start of the animation')
 args = parser.parse_args()
-if not args.act and (args.weather is not None or args.night or args.at):
-    parser.error('--weather, --night and --at need --act')
+if not args.act and (args.weather is not None or args.night or args.date is not None or args.at):
+    parser.error('--weather, --night, --date and --at need --act')
 out = Path(args.out).resolve()
 out.mkdir(parents=True, exist_ok=True)
 
@@ -49,6 +50,9 @@ with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
         if args.night:
             command.append('--night')
             name += '-night'
+        if args.date is not None:
+            command += ['--date', args.date]
+            name += f'-{args.date}'
         if args.at:
             command += ['--at', *map(str, args.at)]
         if subprocess.run(command).returncode:

@@ -29,6 +29,9 @@ import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.time.DateTimeException;
+import java.time.MonthDay;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -54,9 +57,9 @@ import javax.imageio.ImageIO;
  * the plugin package.
  *
  * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}, or for the frames of a single act alone, at 1280 by 800,
- * {@code RenderPreview --act <name> <frames dir> [--weather <name>] [--night] [--at <ms>...]}: by day and in the
- * {@link ActStage}'s own weather unless asked otherwise (see {@link #stageFor}), and with {@code --at}, which comes last, only
- * the frames shown at those times.
+ * {@code RenderPreview --act <name> <frames dir> [--weather <name>] [--night] [--date <mm-dd>] [--at <ms>...]}: by day, in the
+ * {@link ActStage}'s own weather and in no season unless asked otherwise (see {@link #stageFor}), and with {@code --at}, which
+ * comes last, only the frames shown at those times.
  */
 public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
@@ -116,11 +119,12 @@ public final class RenderPreview {
     private static void writeSingleAct(String name, File dir, List<String> options) throws IOException {
         Act act = orExit(() -> actNamed(name));
         Weather weather = options.contains("--weather") ? orExit(() -> weatherNamed(options.get(options.indexOf("--weather") + 1))) : null;
+        TimeOfYear year = options.contains("--date") ? orExit(() -> timeOfYearOn(options.get(options.indexOf("--date") + 1))) : TimeOfYear.NONE;
         if (weather != null && !act.suits(weather)) {
             System.err.println(notPlayingIn(act, weather));
             System.exit(DOES_NOT_PLAY);
         }
-        List<ShowFrame> frames = animationFrames(stageFor(act, weather, options.contains("--night")));
+        List<ShowFrame> frames = animationFrames(stageFor(act, weather, options.contains("--night"), year));
         if (!options.contains("--at")) {
             writeActFrames(dir, frames, 1280, 800);
             return;
@@ -176,6 +180,16 @@ public final class RenderPreview {
         return constantNamed(name, "weather", Weather.values());
     }
 
+    /** The time of year in the north as the day {@code date}, a month and a day such as 10-27, starts; 02-29 is 02-28. */
+    static TimeOfYear timeOfYearOn(String date) {
+        try {
+            // 2001 is a common year, as TimeOfYear counts.
+            return TimeOfYear.at(MonthDay.parse(date, DateTimeFormatter.ofPattern("MM-dd")).atYear(2001).getDayOfYear() - 1);
+        } catch (DateTimeException error) {
+            throw new IllegalArgumentException("There is no date " + date + ". A date is MM-DD, from 01-01 to 12-31.");
+        }
+    }
+
     /** The one of {@code constants}, each of them a {@code kind}, that is called {@code name}, in any case. */
     private static <E extends Enum<E>> E constantNamed(String name, String kind, E[] constants) {
         for (E constant : constants) if (constant.name().equalsIgnoreCase(name)) return constant;
@@ -187,14 +201,15 @@ public final class RenderPreview {
     }
 
     /**
-     * {@code act} alone on a stage in {@code weather}, or in the stage's own if that is null: by day, but at night if
-     * {@code night} says so, the act needs the night sky or the weather itself tells the night.
+     * {@code act} alone on a stage at the time of year {@code year}, in {@code weather} or, if that is null, in the stage's
+     * own: by day, but at night if {@code night} says so, the act needs the night sky or the weather itself tells the night.
      */
-    static ActStage stageFor(Act act, Weather weather, boolean night) {
+    static ActStage stageFor(Act act, Weather weather, boolean night, TimeOfYear year) {
         ActStage stage = stage(act, 3);
         if (weather != null) stage.animator().setWeather(weather);
         Daylight told = weather == null ? Daylight.DAY : weather.daylight().orElse(Daylight.DAY);
         stage.animator().setDaylight(night || act.needsNightSky() ? Daylight.NIGHT : told);
+        stage.animator().setTimeOfYear(year);
         return stage;
     }
 
