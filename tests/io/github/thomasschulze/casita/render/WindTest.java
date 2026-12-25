@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Season;
+import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.TimeOfYear;
 import java.util.Arrays;
 import java.util.List;
@@ -20,8 +21,10 @@ public final class WindTest {
         gustsComeInClustersWithRests();
         leavesTumbleAcrossToTheRight();
         leavesInFrontPassBelowTheFace();
-        leavesAreDimAtNight();
+        leavesAreDimmerAtNight();
         eachSeasonLetsItsOwnFly();
+        eachSeasonKeepsItsColorsAtNight();
+        leavesStandOutFromTheNightSky();
         moreFlyInAutumnAndFewInWinter();
         aPassingMixesBothSeasons();
         nothingJumpsInAnySeason();
@@ -92,10 +95,10 @@ public final class WindTest {
         }
     }
 
-    static void leavesAreDimAtNight() {
+    static void leavesAreDimmerAtNight() {
         List<Marks.Mark> day = leaves(Layer.BEHIND_HOUSE, 20, 1280, 800, WeatherTint.DAY.leafLight).of("shaded"), night = leaves(Layer.BEHIND_HOUSE, 20, 1280, 800, WeatherTint.NIGHT.leafLight).of("shaded");
         for (int i = 0; i < day.size(); i++) {
-            assert Colors.luminance(night.get(i).argb) < 0.52f * Colors.luminance(day.get(i).argb) : "by day " + day.get(i) + ", at night " + night.get(i);
+            assert Colors.luminance(night.get(i).argb) < 0.75f * Colors.luminance(day.get(i).argb) : "by day " + day.get(i) + ", at night " + night.get(i);
         }
     }
 
@@ -120,6 +123,42 @@ public final class WindTest {
         assert seeds[1] > 200 && seeds[1] < 300 && seeds[0] + seeds[2] + seeds[3] == 0 : "some dandelion seeds in summer alone: " + Arrays.toString(seeds);
         assert maples[2] > 500 && maples[2] < 700 && maples[0] + maples[1] + maples[3] == 0 : "mostly maple leaves in autumn alone: " + Arrays.toString(maples);
         assert dry[3] == 1000 && dry[0] + dry[1] + dry[2] == 0 : "only dry leaves in winter alone: " + Arrays.toString(dry);
+    }
+
+    /** Lit by the night, each keeps the hue and the richness it has by day, so the seasons can still be told apart by them. */
+    static void eachSeasonKeepsItsColorsAtNight() {
+        for (Season season : Season.values()) {
+            for (int n = 0; n < 200; n++) {
+                SeasonLeaf leaf = SeasonLeaf.of(season, n);
+                for (int day : new int[] {leaf.lit, leaf.shade}) {
+                    int night = Colors.multiply(day, WeatherTint.NIGHT.leafLight);
+                    String which = Integer.toHexString(day) + " by day, " + Integer.toHexString(night) + " at night in " + season;
+                    float richness = SkyGradientTest.saturation(day);
+                    assert Math.abs(SkyGradientTest.saturation(night) - richness) < 0.05f : "as rich: " + which;
+                    // Nearly white has no hue to keep.
+                    if (richness <= 0.15f) continue;
+                    float turned = Math.abs(SkyGradientTest.hue(night) - SkyGradientTest.hue(day));
+                    assert Math.min(turned, 360 - turned) < 6 : "of the same hue: " + which;
+                }
+            }
+        }
+    }
+
+    /** In any calm or windy sky of its season, wherever it flies, what the wind carries is far from the color behind it. */
+    static void leavesStandOutFromTheNightSky() {
+        for (Season season : Season.values()) {
+            for (float skyLight : new float[] {1, 0.8f, 0.35f}) {
+                SkyGradient sky = SkyGradient.at(SunPosition.TYPICAL_NIGHT, skyLight, false, SEASONS[season.ordinal()]);
+                for (int n = 0; n < 200; n++) {
+                    SeasonLeaf leaf = SeasonLeaf.of(season, n);
+                    int middle = Colors.multiply(Colors.mix(leaf.lit, leaf.shade, 0.5f), WeatherTint.NIGHT.leafLight);
+                    for (float height = 0.14f; height <= 0.86f; height += 0.02f) {
+                        int apart = SkyGradientTest.apart(middle, sky.colorAt(height));
+                        assert apart >= 95 : Integer.toHexString(middle) + " before " + Integer.toHexString(sky.colorAt(height)) + " in " + season + ", sky light " + skyLight + ": " + apart;
+                    }
+                }
+            }
+        }
     }
 
     static void moreFlyInAutumnAndFewInWinter() {

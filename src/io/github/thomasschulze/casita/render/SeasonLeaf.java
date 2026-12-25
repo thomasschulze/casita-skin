@@ -72,18 +72,17 @@ final class SeasonLeaf {
 
     /**
      * Draws it around {@code x}, {@code y}, turned by {@code degrees}: {@code length} long, times its own size, and as broad
-     * as {@code tumble} shows of it, from -1, its one side, over its edge at 0 to 1, its other side. {@code light} falls on it,
-     * and it shows by {@code opacity}, 0 to 1.
+     * as {@code tumble} shows of it, from -1, its one side, over its edge at 0 to 1, its other side. {@code light} falls on it.
      */
-    void draw(Painter painter, float x, float y, float length, float degrees, float tumble, int light, float opacity) {
+    void draw(Painter painter, float x, float y, float length, float degrees, float tumble, int light) {
         float scale = size * length / UNITS, broad = edge + (1 - edge) * Math.abs(tumble);
-        int bright = Colors.fade(Colors.multiply(lit, light), opacity), dark = Colors.fade(Colors.multiply(shade, light), opacity);
+        int bright = Colors.multiply(lit, light), dark = Colors.multiply(shade, light);
         boolean upright = tumble > 0;
         painter.save();
         painter.translate(x, y);
         painter.rotate(degrees);
         painter.scale(scale, broad * scale);
-        if (glow > 0) painter.fillGlow(0.2f * UNITS, 0, 0.55f * UNITS, Colors.fade(Colors.multiply(WeatherPalette.SNOW_SHADE, light), glow * opacity));
+        if (glow > 0) painter.fillGlow(0.2f * UNITS, 0, 0.55f * UNITS, Colors.fade(Colors.multiply(WeatherPalette.SNOW_SHADE, light), glow));
         painter.fillOutlineGradient(outline, 0, -0.25f * UNITS, upright ? bright : dark, 0, 0.25f * UNITS, upright ? dark : bright);
         painter.restore();
     }

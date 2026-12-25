@@ -70,14 +70,22 @@ public final class SkyGradientTest {
     }
 
     static void assertDimAndBlue(SkyGradient night, String when) {
-        float sum = 0;
         for (int i = 0; i <= 100; i++) {
             int argb = night.colorAt(i / 100f);
-            sum += Colors.luminance(argb);
             assert blue(argb) > red(argb) + 8 && blue(argb) > green(argb) + 8 : "a deep blue, not black, " + i + " % down " + when + ": " + Integer.toHexString(argb);
         }
-        assert sum / 101 <= NIGHT_MEAN : "dim enough to sleep by " + when + ": " + sum / 101;
+        assertDim(meanLuminance(night), when);
         assert Colors.luminance(night.bottom()) <= NIGHT_HORIZON : "its horizon too " + when + ": " + Colors.luminance(night.bottom());
+    }
+
+    /** Holds a clear night's {@code mean} luminance to what one can sleep by. */
+    static void assertDim(float mean, String when) { assert mean <= NIGHT_MEAN : "dim enough to sleep by " + when + ": " + mean; }
+
+    /** How bright {@code sky} is on average. */
+    static float meanLuminance(SkyGradient sky) {
+        float sum = 0;
+        for (int i = 0; i <= 100; i++) sum += Colors.luminance(sky.colorAt(i / 100f));
+        return sum / 101;
     }
 
     static void theColorsAreTrueToWhatIsDrawn() {

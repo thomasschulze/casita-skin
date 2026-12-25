@@ -27,7 +27,7 @@ final class WeatherLook {
     static {
         Map<Weather, Builder> looks = new EnumMap<>(Weather.class);
         looks.put(Weather.UNKNOWN, sky().loneLeaf());
-        looks.put(Weather.CLEAR_NIGHT, sky());
+        looks.put(Weather.CLEAR_NIGHT, sky().loneLeaf());
         looks.put(Weather.SUNNY, sky().loneLeaf());
         looks.put(Weather.PARTLY_CLOUDY, sky().skyLight(0.8f).clouds(Clouds.FAIR_MAX, 1, CloudTone.LIGHT).loneLeaf());
         looks.put(Weather.CLOUDY, sky().skyLight(0.35f).clouds(Clouds.COVER_CALM, 1, CloudTone.HEAVY).ceiling(0.18f).loneLeaf());
@@ -63,7 +63,7 @@ final class WeatherLook {
     final boolean hail;
     final boolean fog;
     final boolean wind;
-    /** Whether the {@link LoneLeaf} goes by: on a calm, dry day. */
+    /** Whether the {@link LoneLeaf} goes by: in calm, dry weather, by day and at night. */
     final boolean loneLeaf;
     /** Whether the sky behind the clouds is a storm's rather than an overcast one. */
     final boolean storm;

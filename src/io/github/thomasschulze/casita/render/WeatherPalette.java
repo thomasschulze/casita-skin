@@ -31,8 +31,12 @@ final class WeatherPalette {
     static final int SNOW_SHADE = 0xFF7F9CCB;
     static final int HAIL = 0xFFA9B8D6;
     static final int WIND = 0xFFC9D5EE;
-    /** The light at night on what the wind carries. */
-    static final int NIGHT_LEAF_LIGHT = 0xFF6F7FAE;
+    /**
+     * The light at night on what the wind carries and on the {@link LoneLeaf}: about as dim as the moonlight on the house,
+     * but nearly without color, as a blue one would turn petals violet, seeds blue and red leaves nearly black, so that no
+     * season could be told.
+     */
+    static final int NIGHT_LEAF_LIGHT = 0xFFB2AFB4;
     static final int LIGHTNING_SKY = 0xFFC8D4FF;
     /** A bolt's hot core and the cold glow around it. */
     static final int BOLT = 0xFFFFFDF2;

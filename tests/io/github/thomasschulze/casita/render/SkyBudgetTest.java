@@ -42,6 +42,7 @@ public final class SkyBudgetTest {
         theCloudsAndTheFogKeepToTheirShare();
         double mostCover = everySkyStaysWithinItsBudget();
         int mostCalls = noMomentOfAnySkyTakesMoreCalls();
+        mostCalls = Math.max(mostCalls, theLoneLeafAtNightFitsIn());
         mostCalls = Math.max(mostCalls, noChangeOfWeatherTakesMoreCalls());
         System.out.println("SkyBudgetTest passed: at most " + mostCalls + " calls and " + Math.round(100 * mostCover) / 100.0 + " screens of translucent fills");
     }
@@ -195,7 +196,7 @@ public final class SkyBudgetTest {
                         if (weather == Weather.UNKNOWN) {
                             Meter others = new Meter(width, height);
                             new CloudBank().draw(others, Screen.of(width, height), seconds, WeatherLook.of(weather, sun), CloudsTest.light(weather, sun, 0, width, height));
-                            new LoneLeaf().draw(others, Screen.of(width, height), seconds, year, sun.dayness(), 0xFFFFFFFF);
+                            new LoneLeaf().draw(others, Screen.of(width, height), seconds, year, 0xFFFFFFFF);
                             assert calls - others.calls <= MOST_CLEAR_CALLS && cover - others.cover() <= MOST_CLEAR_COVER : where + ": " + (calls - others.calls) + " calls, " + (cover - others.cover()) + " screens";
                         }
                         assert cover <= MOST_COVER : where + ": the translucent fills cover the screen " + cover + " times";
@@ -220,7 +221,20 @@ public final class SkyBudgetTest {
             for (Weather weather : Weather.values()) {
                 for (float elevation : new float[] {8, -3, -7, -20}) {
                     int moments = weather == Weather.STORM && elevation < -3 ? 1500 : 60;
-                    most = Math.max(most, mostCalls(weather, SunPosition.setting(elevation), moments, screen[0], screen[1]));
+                    most = Math.max(most, mostCalls(weather, SunPosition.setting(elevation), AUTUMN, 0, 5.31f, moments, screen[0], screen[1]));
+                }
+            }
+        }
+        return most;
+    }
+
+    /** With the stars out, each time the lone leaf is on its way in the weathers it flies in: a dandelion seed, which takes the most calls, and autumn's. Returns the most it found. */
+    static int theLoneLeafAtNightFitsIn() {
+        int most = 0;
+        for (float[] screen : USUAL_SCREENS) {
+            for (Weather weather : LoneLeafTest.CALM_AND_DRY) {
+                for (TimeOfYear year : new TimeOfYear[] {WindTest.SUMMER, AUTUMN}) {
+                    for (float elevation : new float[] {-7, -20}) most = Math.max(most, mostCalls(weather, SunPosition.setting(elevation), year, 5, 40, 60, screen[0], screen[1]));
                 }
             }
         }
@@ -280,15 +294,16 @@ public final class SkyBudgetTest {
         });
     }
 
-    private static int mostCalls(Weather weather, SunPosition sun, int moments, float width, float height) {
+    /** The most calls {@code weather} takes at {@code moments} moments in {@code year}, {@code every} so many seconds {@code from} one on. */
+    private static int mostCalls(Weather weather, SunPosition sun, TimeOfYear year, float from, float every, int moments, float width, float height) {
         Counter counter = new Counter();
         new CasitaRenderer().draw(counter.painter, Pose.NEUTRAL, ShowSceneTest.STYLE, ShowLayout.of(width, height).houseAt(0), HouseLight.TOP_RIGHT);
         int house = counter.calls, most = 0;
         ShowScene scene = new ShowScene();
         for (int i = 0; i < moments; i++) {
-            float seconds = 5.31f * i;
+            float seconds = from + every * i;
             counter.calls = -house;
-            scene.draw(counter.painter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).timeOfYear(AUTUMN).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
+            scene.draw(counter.painter, new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(sun).moon(MOON).timeOfYear(year).seconds(seconds).skyBodyMotion(SkyBodyMotion.of(1, 1))
                     .shootingStar(0.55f).lightning(weather == Weather.STORM ? 1 : 0, i).build(), ShowSceneTest.STYLE, width, height);
             assert counter.calls <= MOST_CALLS : weather + " with the sun at " + sun.elevation() + " after " + seconds + " s on " + width + "x" + height + ": " + counter.calls + " calls";
             most = Math.max(most, counter.calls);

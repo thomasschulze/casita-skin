@@ -25,7 +25,7 @@ final class Leaves {
     private static final float HIGHEST = 0.14f, LOWEST = 0.86f, NEAR_HIGHEST = 0.88f, NEAR_LOWEST = 0.93f;
     /** How high the arcs are, as a share of the screen's shorter side. */
     private static final float ARC = 0.07f, NEAR_ARC = 0.018f;
-    /** What flies on {@code layer}'s side of the house in {@code year}; {@code light} falls on it, white by day and dim at night. */
+    /** What flies on {@code layer}'s side of the house in {@code year}; {@code light} falls on it, white by day and dimmer at night. */
     void draw(Painter painter, Screen screen, float seconds, Layer layer, int light, TimeOfYear year) {
         boolean near = layer == Layer.IN_FRONT;
         float width = screen.width, height = screen.height, side = screen.side;
@@ -40,7 +40,7 @@ final class Leaves {
             float swing = 6.28f * (along * run / (0.42f * side) + Easing.noise(i, Salt.LEAF_TUMBLE)), arc = side * (near ? NEAR_ARC : ARC);
             float x = along * run - 2 * size + 0.45f * ARC * side * (float) Math.sin(swing), y = height * (near ? Easing.mix(NEAR_HIGHEST, NEAR_LOWEST, lane) : Easing.mix(HIGHEST, LOWEST, lane));
             float turn = -34 * (float) Math.sin(swing) + 25 * (float) Math.sin(0.5f * swing), tumble = (float) Math.cos(0.5f * swing + 1.7f * seconds);
-            SeasonLeaf.of(year, flight).draw(painter, x, y + arc * (float) Math.cos(swing), size, turn, tumble, light, 1);
+            SeasonLeaf.of(year, flight).draw(painter, x, y + arc * (float) Math.cos(swing), size, turn, tumble, light);
         }
     }
 

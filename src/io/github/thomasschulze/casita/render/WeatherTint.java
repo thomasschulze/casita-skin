@@ -19,7 +19,7 @@ final class WeatherTint {
     /** The clouds' colors, by {@link CloudTone}. Nobody writes to it. */
     private final int[] clouds;
     final int rain, snow, hail, fog, wind;
-    /** The light on the leaves the wind carries. */
+    /** The light on what the wind carries and on the {@link LoneLeaf}. */
     final int leafLight;
 
     private WeatherTint(int[] clouds, int rain, int snow, int hail, int fog, int wind,
