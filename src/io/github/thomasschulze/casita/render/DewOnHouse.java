@@ -23,8 +23,8 @@ final class DewOnHouse {
     private final HouseCells cells = new HouseCells();
     private final OffTheEave loose = new OffTheEave(2);
     private final Rounds rounds = new Rounds();
-    /** The last round of each side whose drop found no eave to hang from. */
-    private final int[] missed = {Integer.MIN_VALUE, Integer.MIN_VALUE};
+    /** The sides whose drop found no eave to hang from. */
+    private final SpentRounds missed = new SpentRounds(2);
     private HouseSurface house;
 
     /** Draws the dew on {@code house}, {@code seconds} into the show, with {@code mist} of all there can be. */
@@ -35,7 +35,10 @@ final class DewOnHouse {
         light.start();
         shade.start();
         for (int side = 0; side < 2; side++) drop(seconds, side, mist);
-        for (int i = 0; i < BEADS; i++) bead(seconds, i, mist);
+        for (int side = 0; side < 2; side++) {
+            float t = timeOn(seconds, side), ran = t > RUNS_S ? ranTo(t) : 0;
+            for (int i = side; i < BEADS; i += 2) if (!pixels || i % CELLS == 0) bead(i, t, ran, mist);
+        }
         shade.paint(painter, true, look.dark(0.3f));
         light.paint(painter, !pixels, look.light(0.66f));
     }
@@ -51,14 +54,15 @@ final class DewOnHouse {
         return rounds.age();
     }
 
-    private void bead(float seconds, int i, float mist) {
+    /** The {@code i}th bead, {@code t} seconds into the round of its side, whose drop has {@code ran} that far. */
+    private void bead(int i, float t, float ran, float mist) {
         int side = i % 2;
-        float t = timeOn(seconds, side), lane = (i / 2 + 0.7f * Easing.noise(i, Salt.DEW)) / (BEADS / 2f), out = FROM + 0.005f + 0.41f * lane;
+        float lane = (i / 2 + 0.7f * Easing.noise(i, Salt.DEW)) / (BEADS / 2f), out = FROM + 0.005f + 0.41f * lane;
         // The drop takes it along; after that it starts anew, in its own time.
-        float wiped = RUNS_S + (HANGS_S - RUNS_S) * lane, age = t > RUNS_S && ranTo(t) > out ? t - wiped : t + ROUND_S - wiped;
+        float wiped = RUNS_S + (HANGS_S - RUNS_S) * lane, age = ran > out ? t - wiped : t + ROUND_S - wiped;
         float grown = Easing.smooth((age - 2.5f * Easing.noise(i, Salt.DEW, 2)) / 6) * Easing.smooth(mist * 1.4f - 0.4f * Easing.noise(i, Salt.DEW, 1));
         if (house.cell() > 0) {
-            if (i % CELLS == 0 && grown > 0.5f) cell(side == 0 ? -out : out, i / CELLS % 2);
+            if (grown > 0.5f) cell(side == 0 ? -out : out, i / CELLS % 2);
             return;
         }
         float big = Easing.noise(i, Salt.DEW, 3), deep = Easing.noise(i, Salt.DEW, 1), r = (0.0015f + 0.0026f * big * big) * grown;
@@ -74,15 +78,14 @@ final class DewOnHouse {
             run(way * ranTo(t), way, r, t > RUNS_S);
             return;
         }
+        if (t < FALLS_S && (!house.upright() || !house.overRoof(way * TO))) missed.spend(side, rounds.number());
+        if (missed.isSpent(side, rounds.number())) return;
         // It hangs beside the eave, then falls from where it left it.
         float sinks = Easing.smooth((t - HANGS_S) / 0.4f), aside = way * sinks * (ASIDE + 0.6f * r), under = 0.02f * sinks;
         if (t < FALLS_S) {
-            if (!house.upright() || !house.overRoof(way * TO)) missed[side] = rounds.number();
-            if (missed[side] == rounds.number()) return;
             fall(house.edgeX() + aside, house.edgeY() + under, r, sinks);
             return;
         }
-        if (missed[side] == rounds.number()) return;
         loose.left(side, rounds.number(), seconds, house, (int) way);
         float fall = t - FALLS_S, y = loose.y() + under + 0.5f * GRAVITY * fall * fall;
         fall(loose.x() + loose.way() * (ASIDE + 0.6f * r), y, r * (1 - Easing.smooth((y - 0.3f) / 0.4f)), 1);

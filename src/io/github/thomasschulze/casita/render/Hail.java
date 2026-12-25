@@ -15,7 +15,9 @@ final class Hail {
     /** The stones behind the house, and a few large ones before it, which fall fastest and so show the longest. */
     private static final Swarm STONES = new Swarm(28, 1.1f, 0.0052f, 0.0105f, 1.06f), NEAR_STONES = new Swarm(5, 1.5f, 0.0125f, 0.0175f, 1.14f);
     /** How fast the pellets far off fall, in screen heights a second, and how far all of it leans and the gusts pull at it. */
-    private static final float PELLET_PACE = 0.75f, LEAN = 0.07f, GUST = 0.05f;
+    private static final float PELLET_PACE = 0.75f, GUST = 0.05f;
+    /** How far it leans as it falls. */
+    static final float LEAN = 0.07f;
     /** Where the bright spot sits, in radii from the middle toward the light, and how large it is. */
     private static final float SPOT_OUT = 0.46f, SPOT = 0.24f;
     /** How far the spot wanders either way as a stone tumbles, in radians, and from how few to how many times a second. */

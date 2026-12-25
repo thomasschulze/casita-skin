@@ -2,7 +2,6 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Easing;
-import io.github.thomasschulze.casita.animation.Salt;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 
 /**
@@ -38,12 +37,12 @@ final class LeavesOnSprites {
         if (sprite.kind() == SpriteSurface.Kind.SPORTS_CAR) return;
         rounds.at(frame.seconds(), EVERY_S, 0.45 * sprite.kind().ordinal());
         float t = rounds.age();
-        if (!frame.blowing().during(frame.seconds() - t)) return;
+        if (!rounds.beganIn(frame.blowing(), frame.seconds())) return;
         Stuck leaf = stuck[sprite.kind().ordinal()];
         int n = 5 * rounds.number() + 3 + sprite.kind().ordinal();
         if (leaf.number != n) {
             leaf.number = n;
-            leaf.kind = Leaves.anyFlies(Easing.noise(n, Salt.STUCK_LEAF, 4), frame.timeOfYear()) ? SeasonLeaf.of(frame.timeOfYear(), n) : null;
+            leaf.kind = StuckLeaf.kindOf(n, frame.timeOfYear());
             leaf.torn = TORN_S;
             leaf.placed = false;
         }
@@ -67,7 +66,7 @@ final class LeavesOnSprites {
         if (t < COMES_S) {
             float far = 1 - t / COMES_S;
             right = -85 * far;
-            up = 22 * (float) Math.sin(Math.PI * far) + 6 * far;
+            up = 22 * Easing.bump(far) + 6 * far;
             view = (int) (t / 0.09f) % VIEWS.length;
         } else if (gone < 0) {
             view = gone < -0.9f ? (int) (t / 0.35f) % 4 == 3 ? 1 : 0 : (int) (t / 0.1f) % 2;
@@ -89,10 +88,8 @@ final class LeavesOnSprites {
         return -1;
     }
 
-    private static boolean clearOfFace(SpriteSurface sprite, int left, int top) {
-        for (int column = left; column < left + WIDE; column++) for (int row = top; row < top + HIGH; row++) if (sprite.beforeFace(column, row)) return false;
-        return true;
-    }
+    /** The face lies on one side from some column on, so the leaf's ends tell for all of it. */
+    private static boolean clearOfFace(SpriteSurface sprite, int left, int top) { return !sprite.beforeFace(left, top) && !sprite.beforeFace(left + WIDE - 1, top); }
 
     /** On its way in or off, it goes behind his face. */
     private static boolean behindFace(SpriteSurface sprite, int column, int row) { return sprite.topAt(column) >= 0 && row > sprite.topAt(column) + 2 && sprite.beforeFace(column, row); }

@@ -44,8 +44,8 @@ final class SnowFollower {
             }
         } else {
             step = Math.max(0, step);
-            snow = toward(snow, settled.snow(), step / COMES);
-            slush = toward(slush, settled.slush(), step / COMES);
+            snow = Easing.toward(snow, settled.snow(), step / COMES);
+            slush = Easing.toward(slush, settled.slush(), step / COMES);
             float speed = HouseMotion.speed(last, pose, step), lean = pose.tilt() + BEND * pose.bend();
             for (int side = 0; side < 2; side++) follow(side, step, speed > SHAKEN || (side == 0 ? -lean : lean) > LEANS);
             // Under it he is as bare as he is dry.
@@ -75,6 +75,4 @@ final class SnowFollower {
         if (slope.load > thickest) slope.load = Math.max(thickest, slope.load - step / MELTS);
         else if (!shaken && slope.since > BARE_S) slope.load += (thickest - slope.load) * Math.min(1, step / GROWS);
     }
-
-    private static float toward(float from, float to, float by) { return from < to ? Math.min(to, from + by) : Math.max(to, from - by); }
 }

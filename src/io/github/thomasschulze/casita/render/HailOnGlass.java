@@ -22,7 +22,7 @@ final class HailOnGlass {
         shade.start();
         for (int i = 0; i < STONES; i++) {
             rounds.at(seconds, 2.3f + 0.9f * Easing.noise(i, Salt.HAIL_GLASS), 0.37 * i);
-            if (rounds.age() < NEARS_S + GONE_S && hail.during(seconds - rounds.age())) stone(screen, fit, rounds.seed(i), i + rounds.number(), rounds.age() - NEARS_S);
+            if (rounds.age() < NEARS_S + GONE_S && rounds.beganIn(hail, seconds)) stone(screen, fit, rounds.seed(i), i + rounds.number(), rounds.age() - NEARS_S);
         }
         shade.paint(painter, true, look.shade());
         light.paint(painter, true, look.lit());

@@ -2,7 +2,6 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Act;
-import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
@@ -41,9 +40,7 @@ public final class WindTracesTest {
     private static ShowFrame windy(int step) { return frame(Weather.WINDY, STEP * step).build(); }
 
     private static boolean prepare(WindTraces traces, ShowFrame frame) {
-        SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(1280, 800), 0);
-        return traces.prepare(frame, sky);
+        return traces.prepare(frame, DrawnSprite.sky(frame));
     }
 
     private static Marks onHouse(WindTraces traces, ShowFrame frame, HouseSurface house) {
@@ -202,29 +199,9 @@ public final class WindTracesTest {
         assert leaves[1] > 190 && leaves[0] > 40 && leaves[0] < 110 : leaves[0] + " in winter, " + leaves[1] + " in autumn";
     }
 
-    private interface OnHim { void check(ShowFrame frame, SpriteSurface him, Marks leaf, String at); }
-
-    private static void inEveryAct(OnHim check) {
-        for (Act act : Act.values()) {
-            PixelguyRenderer guy = new PixelguyRenderer();
-            WindTraces traces = new WindTraces();
-            for (ShowFrame shown : new ActStage(act, new Random(3), 20).actFrames()) {
-                if (!shown.pixelguy().showing() || shown.parachute().sheltering()) continue;
-                ShowFrame frame = frame(Weather.WINDY, shown.seconds()).pose(shown.pose()).pixelguy(shown.pixelguy()).build();
-                guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
-                if (!guy.surface().showing()) continue;
-                Marks marks = new Marks(1280, 800);
-                prepare(traces, frame);
-                traces.onSprite(marks, frame, guy.surface());
-                assert marks.cost.calls <= 2;
-                check.check(frame, guy.surface(), marks, act + " at " + frame.seconds());
-            }
-        }
-    }
-
     static void noneLiesOnHisFace() {
         int[] seen = {0};
-        inEveryAct((frame, him, leaf, at) -> {
+        DrawnSprite.inEveryAct(Weather.WINDY, SpriteSurface.Kind.PIXELGUY, 20, WindTraces::new, (frame, him, leaf, at) -> {
             for (Marks.Mark cell : leaf.all) {
                 seen[0]++;
                 int column = (int) Math.floor((cell.x - him.x(0)) / him.cell()), row = (int) Math.floor((cell.y - him.y(0)) / him.cell());
@@ -238,7 +215,7 @@ public final class WindTracesTest {
     static void heShakesItOff() {
         int[] seen = {0};
         float[] tumbles = {0}, stuckAt = {Float.NaN};
-        inEveryAct((frame, him, leaf, at) -> {
+        DrawnSprite.inEveryAct(Weather.WINDY, SpriteSurface.Kind.PIXELGUY, 20, WindTraces::new, (frame, him, leaf, at) -> {
             float x = leaf.all.isEmpty() ? Float.NaN : leaf.all.get(0).x;
             if (!frame.pixelguy().move().shakesOff()) {
                 double age = (frame.seconds() / 3.9 + 0.45 * SpriteSurface.Kind.PIXELGUY.ordinal()) % 1 * 3.9;

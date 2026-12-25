@@ -32,7 +32,7 @@ weathers in which nothing falls leave nothing.
   runs across the screen.
 - **No weather reaches Pixelguy under his open parachute.** `AllTraces` holds this for all of them.
 - **All of it keeps to the frame budget** of ADR 0012. Snow takes at most 5 fills on the house, 2 on a sprite and 8 calls on
-  the glass, hail 3, 2 and 2, fog 2, 1 and 40, wind 7, 2 and 7.
+  the glass, hail 3, 2 and 2, fog 2, 1 and 48, wind 7, 2 and 7.
 
 ## Consequences
 

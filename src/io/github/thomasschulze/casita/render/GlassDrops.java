@@ -21,11 +21,23 @@ final class GlassDrops {
     private static final int FADES = 16;
     /** Below this size, as a share of the shorter side, a drop is a plain ball; a clinging one gleams more and more between the others. */
     private static final float SMALL = 0.0062f, GLEAMS = 0.007f, GLEAMS_FULLY = 0.0085f;
-    /** How long a trail takes to dry, in seconds. */
-    private static final float TRAIL_S = 2.4f;
-    /** In the mist: how many beads swell, how fast a drop runs, how long the way it has wiped stays clear, and how long before the end of its round the last of it goes, in seconds on its clock. */
+    /** How the way behind a runner looks. */
+    private static final class Way {
+        /** How long it takes to dry or to mist over, in seconds; half its width at its end and how much more at its foot, in the runner's radii; and how strong it is half way down and at its foot. */
+        final float lasts, narrow, widens, half, foot;
+
+        Way(float lasts, float narrow, float widens, float half, float foot) {
+            this.lasts = lasts;
+            this.narrow = narrow;
+            this.widens = widens;
+            this.half = half;
+            this.foot = foot;
+        }
+    }
+    private static final Way WET = new Way(2.4f, 0.1f, 0.4f, 0.14f, 0.26f), WIPED = new Way(5.6f, 0.55f, 0.2f, 0.34f, 0.54f);
+    /** In the mist: how many beads swell, how fast a drop runs, and how long before the end of its round the last of the way it has wiped goes, in seconds on its clock. */
     private static final int MIST_BEADS = 12;
-    private static final float MIST_PACE = 0.62f, MIST_TRAIL_S = 5.6f, MISTS_OVER_S = 1.5f;
+    private static final float MIST_PACE = 0.62f, MISTS_OVER_S = 1.5f;
     /** How far beside the middle of the face no drop runs, in house widths. */
     private static final float FACE_LANE = 0.45f;
     /** All corners cut as far as they go, so the shapes are round. */
@@ -64,9 +76,13 @@ final class GlassDrops {
     void drawInMist(Painter painter, Screen screen, FigureFit fit, float seconds, float shown, WaterLook look, int clear) {
         start(painter, screen, fit, look);
         this.clear = clear;
-        for (int i = 0; i < 2; i++) wipe(MIST_PACE * (double) seconds, i, shown);
-        for (int i = 0; i < MIST_BEADS; i++) swell(seconds, i, shown);
-        gleams.paint(painter, true, look.light(0.9f));
+        // The gleams of each side in a fill of their own, as one across the whole screen costs more.
+        for (int at = 0; at < 2; at++) {
+            gleams.start();
+            wipe(MIST_PACE * (double) seconds, at, shown);
+            for (int i = at; i < MIST_BEADS; i += 2) swell(seconds, i, shown);
+            gleams.paint(painter, true, look.light(0.9f));
+        }
     }
 
     private void start(Painter painter, Screen screen, FigureFit fit, WaterLook look) {
@@ -173,15 +189,15 @@ final class GlassDrops {
 
     /** The wet way behind the runner at {@code x}, {@code y}, as far as it has come while a trail dries: narrow and clear at its end. */
     private void trail(float age, float x0, float y0, float x, float y, float r, float shown) {
-        float dries = clear == 0 ? TRAIL_S : MIST_TRAIL_S;
-        runner.at(age - dries);
+        Way way = clear == 0 ? WET : WIPED;
+        runner.at(age - way.lasts);
         float topX = x0 + runner.x() * side, topY = y0 + runner.y() * side, bottom = y - 0.95f * r;
         if (bottom - topY < 0.8f * r) return;
         int last = 2 * TRAIL_POINTS - 1;
         for (int k = 0; k < TRAIL_POINTS; k++) {
-            float share = k / (TRAIL_POINTS - 1f), half = clear == 0 ? r * (0.1f + 0.4f * share) : r * (0.55f + 0.2f * share);
+            float share = k / (TRAIL_POINTS - 1f), half = r * (way.narrow + way.widens * share);
             boolean foot = k == TRAIL_POINTS - 1;
-            runner.at(age - dries * (1 - share));
+            if (k > 0 && !foot) runner.at(age - way.lasts * (1 - share));
             float middle = foot ? x : x0 + runner.x() * side, at = foot ? bottom : Math.max(topY + 0.05f * k * r, Math.min(bottom, y0 + runner.y() * side));
             trail[2 * k] = middle + half;
             trail[2 * k + 1] = at;
@@ -191,11 +207,13 @@ final class GlassDrops {
         float strength = shown * Easing.smooth((bottom - topY) / (5 * r));
         // Its next round begins on misted glass.
         if (clear != 0) strength *= Easing.smooth((GlassRunner.roundSeconds(height / side) - age) / MISTS_OVER_S);
-        trailColors[0] = clear == 0 ? look.light(0) : Colors.fade(clear, 0);
-        trailColors[1] = clear == 0 ? look.light(0.14f * strength) : Colors.fade(clear, 0.34f * strength);
-        trailColors[2] = clear == 0 ? look.light(0.26f * strength) : Colors.fade(clear, 0.54f * strength);
+        trailColors[0] = trailColor(0);
+        trailColors[1] = trailColor(way.half * strength);
+        trailColors[2] = trailColor(way.foot * strength);
         painter.fillRoundedPolygonGradient(trail, ROUND_TRAIL, topX, topY, topX, bottom, trailColors, TRAIL_SHARES);
     }
+
+    private int trailColor(float opacity) { return clear == 0 ? look.light(opacity) : Colors.fade(clear, opacity); }
 
     /** One drop with its middle at {@code x}, {@code y} and {@code r} large, {@code stretch} as long and as much narrower, {@code shown} strong; one that {@code runs} darkens what is behind it. */
     private void drop(float x, float y, float r, float stretch, float[] shape, float shown, boolean runs) {

@@ -4,7 +4,6 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Bouts;
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
-import java.util.Arrays;
 
 /**
  * Hailstones on Casita's roof: each hits it where it is drawn, throws up a few chips, hops up to three times, lower each time,
@@ -13,8 +12,13 @@ import java.util.Arrays;
  */
 final class HailOnHouse {
     private static final int STONES = 7;
-    /** How long a stone shows before it hits, in seconds, how fast it comes, in house widths a second, and how far it leans, as the hail in the air does. */
-    private static final float FALL_S = 0.16f, SPEED = 1.9f, LEAN = 0.07f;
+    /** How often one is thrown at least, how much later at the most, and so the longest one takes to its end, in seconds. */
+    private static final float EVERY_S = 1.9f, LATER_S = 0.7f;
+    static final float LASTS_S = EVERY_S + LATER_S;
+    /** How far below the house's middle one is off any screen, in house widths. */
+    private static final float OFF_SCREEN = 2;
+    /** How long a stone shows before it hits, in seconds, how fast it comes, in house widths a second, leaning as the hail in the air does. */
+    private static final float FALL_S = 0.16f, SPEED = 1.9f;
     /** How long each hop lasts, in seconds, and how high it goes, in house widths, for a stone of middling spring. */
     private static final float[] HOP_S = {0.32f, 0.19f, 0.1f}, HOP = {0.066f, 0.022f, 0.007f};
     /** How fast the hit kicks a stone down the slope, how it then gathers speed there and how it falls, in house widths and seconds. */
@@ -27,12 +31,10 @@ final class HailOnHouse {
     private final HouseCells cells = new HouseCells();
     private final Rounds rounds = new Rounds();
     private final OffTheEave loose = new OffTheEave(STONES);
-    /** The last round of each whose stone the roof did not catch. */
-    private final int[] missed = new int[STONES];
+    /** Those the roof did not catch. */
+    private final SpentRounds missed = new SpentRounds(STONES);
     private HouseSurface house;
     private HailLook look;
-
-    HailOnHouse() { Arrays.fill(missed, Integer.MIN_VALUE); }
 
     /** Draws the stones on {@code house}, {@code seconds} into the show, that were thrown during {@code hail}. */
     void draw(Painter painter, HouseSurface house, float seconds, Bouts hail, HailLook look) {
@@ -50,16 +52,16 @@ final class HailOnHouse {
     }
 
     private void stone(float seconds, int i, Bouts hail) {
-        float period = 1.9f + 0.7f * Easing.noise(i, Salt.HAIL_ROOF);
+        float period = EVERY_S + LATER_S * Easing.noise(i, Salt.HAIL_ROOF);
         rounds.at(seconds, period, Easing.noise(i, Salt.HAIL_ROOF, 1));
-        if (missed[i] == rounds.number() || !hail.during(seconds - rounds.age())) return;
+        if (missed.isSpent(i, rounds.number()) || !rounds.beganIn(hail, seconds)) return;
         int n = rounds.seed(i);
         // Spread over the roof evenly, but none on the very tip.
         float t = rounds.age() - FALL_S, from = 0.94f * (Easing.fraction(i * 0.618f + 0.45f * Easing.noise(n, Salt.HAIL_ROOF, 2)) - 0.5f), way = from < 0 ? -1 : 1;
         from = way * Math.max(0.02f, Math.abs(from));
         float size = 0.0088f + 0.0046f * Easing.noise(n, Salt.HAIL_ROOF, 3), spring = 0.75f + 0.5f * Easing.noise(n, Salt.HAIL_ROOF, 4);
         if (t < 0) {
-            if (roofCatches(i, from)) ball(house.edgeX() + house.alongY() * size - LEAN * SPEED * t, house.edgeY() - house.alongX() * size + SPEED * t, size);
+            if (roofCatches(i, from)) ball(house.edgeX() + house.alongY() * size - Hail.LEAN * SPEED * t, house.edgeY() - house.alongX() * size + SPEED * t, size);
             return;
         }
         float kick = KICK * spring, leaves = ((float) Math.sqrt(kick * kick + 2 * ROLLS * (REACH - Math.abs(from))) - kick) / ROLLS;
@@ -80,13 +82,13 @@ final class HailOnHouse {
         // One that was in the midst of a hop goes on with it.
         float fall = t - leaves, speed = 0.7f * (kick + ROLLS * leaves), high = hop(leaves, spring), rises = (high - hop(leaves - 0.01f, spring)) / 0.01f;
         float x = loose.x() + loose.outX() * (size + 0.6f * high) + loose.way() * speed * fall, y = loose.y() + loose.outY() * (size + high) + (speed + loose.outY() * rises) * fall + 0.5f * GRAVITY * fall * fall;
-        ball(x, y, size * Easing.smooth((period - rounds.age()) / 0.15f));
+        if (y < OFF_SCREEN) ball(x, y, size * Easing.smooth((period - rounds.age()) / 0.15f));
     }
 
     /** Finds the roof {@code out} from its tip for the {@code i}th stone. Where it catches none, as upside down, the stone is gone for the rest of its round. */
     private boolean roofCatches(int i, float out) {
         if (house.overRoof(out) && house.catches()) return true;
-        missed[i] = rounds.number();
+        missed.spend(i, rounds.number());
         return false;
     }
 
@@ -94,7 +96,7 @@ final class HailOnHouse {
     private static float hop(float t, float spring) {
         for (int k = 0; k < HOP_S.length; k++) {
             float lasts = HOP_S[k] * (float) Math.sqrt(spring), p = t / lasts;
-            if (p < 1) return 4 * p * (1 - p) * HOP[k] * spring;
+            if (p < 1) return Easing.arc(p) * HOP[k] * spring;
             t -= lasts;
         }
         return 0;

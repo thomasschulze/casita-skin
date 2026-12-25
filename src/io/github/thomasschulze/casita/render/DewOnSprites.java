@@ -23,7 +23,7 @@ final class DewOnSprites {
             if (rounds.share() > SHOWS) continue;
             int n = rounds.seed(i) + 40 * sprite.kind().ordinal();
             int column = sprite.first() + 2 + (int) (Easing.fraction(0.618f * i + 0.3f * Easing.noise(n, Salt.DEW, 5)) * (sprite.last() - sprite.first() - 4)), top = sprite.topAt(column), row = top + 1 + (n & 1);
-            if (top < 0 || top > sprite.highest() + DOWN * (sprite.lowest() - sprite.highest()) || row >= sprite.underAt(column) || him && (sprite.skinAtTop(column) || sprite.beforeFace(column, row))) continue;
+            if (!sprite.topWithin(column, DOWN) || row >= sprite.underAt(column) || sprite.skinAtTop(column) || sprite.beforeFace(column, row)) continue;
             sprite.addCells(drops, column, row, 1);
         }
         drops.paint(painter, false, look.light(0.88f));

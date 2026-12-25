@@ -107,7 +107,7 @@ final class RainOnSprites {
         if (age > SPLASH_S) return;
         int column = columnAt(Easing.fraction(i * 0.618f + 0.5f * Easing.noise(rounds.seed(lane), Salt.WET_SPRITE, 2))), row = sprite.topAt(column);
         float lowest = sprite.kind() == SpriteSurface.Kind.PIXELGUY ? SHOULDERS : 1;
-        if (row < 0 || row > sprite.highest() + lowest * (sprite.lowest() - sprite.highest())) return;
+        if (!sprite.topWithin(column, lowest)) return;
         if (age < 0) {
             int up = 1 + (int) (-age * RainOnHouse.FALLS * Pixelguy.CELLS_PER_HOUSE);
             for (int k = 0; k < 3; k++) addClear(column + Math.round(lean * (up + 2 * k)), row - up - 2 * k - DROP, DROP);

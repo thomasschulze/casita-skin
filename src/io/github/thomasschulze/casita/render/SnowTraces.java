@@ -27,9 +27,6 @@ final class SnowTraces implements WeatherTraces {
 
     @Override public void onHouse(Painter painter, ShowFrame frame, HouseSurface surface) { house.draw(painter, surface, frame.seconds(), frame.snowCover(), falling, look); }
 
-    /** None stays on a rope that swings. */
-    @Override public void onRope(Painter painter, ShowFrame frame, FigureFit fit) {}
-
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {
         // As a parachute falls in, it sheds what lay on it.
         if (sprite.kind() == SpriteSurface.Kind.PARACHUTE && !frame.parachute().sheltering()) return;

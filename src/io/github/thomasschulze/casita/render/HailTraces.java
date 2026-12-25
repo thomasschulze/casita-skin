@@ -8,8 +8,8 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
  * ({@link ShowFrame#hailing}) and ends its fall also after that. None stays lying. Main thread only.
  */
 final class HailTraces implements WeatherTraces {
-    /** The longest a stone takes from its throw to its end, in seconds. */
-    static final float LASTS_S = 2.6f;
+    /** The longest a stone takes from its throw to its end, in seconds: one on the roof. */
+    static final float LASTS_S = HailOnHouse.LASTS_S;
 
     private final HailLook look = new HailLook();
     private final HailOnHouse house = new HailOnHouse();
@@ -26,9 +26,6 @@ final class HailTraces implements WeatherTraces {
         look.update(sky, surface.px(0), surface.py(0));
         house.draw(painter, surface, frame.seconds(), frame.hailing(), look);
     }
-
-    /** It swings out of their way. */
-    @Override public void onRope(Painter painter, ShowFrame frame, FigureFit fit) {}
 
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {
         // One that falls in gives way under them.

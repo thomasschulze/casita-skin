@@ -27,10 +27,13 @@ final class StuckLeaf {
     void sets(int n, TimeOfYear year, float stays) {
         if (n == number) return;
         number = n;
-        kind = Leaves.anyFlies(Easing.noise(n, Salt.STUCK_LEAF, 4), year) ? SeasonLeaf.of(year, n) : null;
+        kind = kindOf(n, year);
         this.stays = until = stays;
         placed = false;
     }
+
+    /** What the thing numbered {@code n} is that sets out in {@code year}, or null if none does. */
+    static SeasonLeaf kindOf(int n, TimeOfYear year) { return Leaves.anyFlies(Easing.noise(n, Salt.STUCK_LEAF, 4), year) ? SeasonLeaf.of(year, n) : null; }
 
     /** Whether {@code t} seconds after it set out it is still on its way to its place or sticks there, so that it goes where that goes. */
     boolean holds(float t) { return t < COMES_S + until; }
@@ -55,7 +58,7 @@ final class StuckLeaf {
         if (kind == null || !placed || gone > GOES_S) return;
         if (stuck < 0) {
             float away = -stuck / COMES_S, far = away * (0.55f + 0.45f * away);
-            float down = side * (-0.13f * (float) Math.sin(Math.PI * far) + 0.05f * far);
+            float down = side * (-0.13f * Easing.bump(far) + 0.05f * far);
             paint(painter, x - 0.75f * side * far, y + rises * down, size, -260 * far * far - 40 * far, 1 - 0.75f * Math.abs((float) Math.sin(7 * far)) * Easing.smooth(5 * far), light);
         } else if (gone < 0) {
             paint(painter, x, y, size, flutter(stuck), broad(stuck), light);

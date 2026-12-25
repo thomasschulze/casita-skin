@@ -11,8 +11,10 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
  * ShowFrame#blowing}) and flies on also after that. Main thread only.
  */
 final class WindTraces implements WeatherTraces {
-    /** The longest a leaf takes from when it sets out until it is gone, in seconds. */
-    static final float LASTS_S = 6.5f;
+    /** How long one sticks to the roof and to the glass at least and how much longer at the most, in seconds. */
+    private static final float ON_ROOF_S = 2.1f, ON_ROOF_LONGER_S = 1.4f, ON_GLASS_S = 2.3f, ON_GLASS_LONGER_S = 1.6f;
+    /** The longest one takes from when it sets out until it is gone, in seconds: one on the glass. */
+    static final float LASTS_S = StuckLeaf.COMES_S + ON_GLASS_S + ON_GLASS_LONGER_S + StuckLeaf.GOES_S;
     /** How long from one to the next on the roof and on the glass, in seconds, and how long each is, in screens' shorter sides. */
     private static final float ROOF_EVERY_S = 9.5f, GLASS_EVERY_S = 10.7f, ON_ROOF = 0.052f, ON_GLASS = 0.075f;
     /** The shorter side of a screen, in house widths, for the leaf at the house, which knows no screen. */
@@ -31,9 +33,9 @@ final class WindTraces implements WeatherTraces {
     @Override public void onHouse(Painter painter, ShowFrame frame, HouseSurface house) {
         rounds.at(frame.seconds(), ROOF_EVERY_S, 0.55);
         float t = rounds.age();
-        if (!frame.blowing().during(frame.seconds() - t)) return;
+        if (!rounds.beganIn(frame.blowing(), frame.seconds())) return;
         int n = 2 * rounds.number();
-        roof.sets(n, frame.timeOfYear(), 2.1f + 1.4f * Easing.noise(n, Salt.STUCK_LEAF));
+        roof.sets(n, frame.timeOfYear(), ON_ROOF_S + ON_ROOF_LONGER_S * Easing.noise(n, Salt.STUCK_LEAF));
         float side = SIDE * house.unit(), size = ON_ROOF * side;
         if (roof.holds(t)) {
             if (house.upright() && house.overRoof(-0.4f + 0.26f * Easing.noise(n, Salt.STUCK_LEAF, 1)) && house.catches()) {
@@ -47,17 +49,14 @@ final class WindTraces implements WeatherTraces {
         roof.draw(painter, t, size, side, 1, light);
     }
 
-    /** It swings too much for any to stick. */
-    @Override public void onRope(Painter painter, ShowFrame frame, FigureFit fit) {}
-
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) { sprites.draw(painter, sprite, frame, light); }
 
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) {
         rounds.at(frame.seconds(), GLASS_EVERY_S, 0.1);
         float t = rounds.age();
-        if (!frame.blowing().during(frame.seconds() - t)) return;
+        if (!rounds.beganIn(frame.blowing(), frame.seconds())) return;
         int n = 2 * rounds.number() + 1;
-        glass.sets(n, frame.timeOfYear(), 2.3f + 1.6f * Easing.noise(n, Salt.STUCK_LEAF));
+        glass.sets(n, frame.timeOfYear(), ON_GLASS_S + ON_GLASS_LONGER_S * Easing.noise(n, Salt.STUCK_LEAF));
         // High up or low down in turn, so that it neither comes nor goes across the face.
         boolean low = Math.floorMod(rounds.number(), 2) == 1;
         float high = Easing.noise(n, Salt.STUCK_LEAF, 2), y = low ? 0.9f + 0.03f * high : 0.09f + 0.13f * high;
