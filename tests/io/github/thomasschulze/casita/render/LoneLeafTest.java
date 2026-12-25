@@ -147,7 +147,7 @@ public final class LoneLeafTest {
         assert animator.frameAt(80_000).pose().sleepiness() > 0 : "it is asleep";
     }
 
-    /** With it a clear night's sky stays within the light one can sleep by, even if it filled the box around it. */
+    /** With it a clear night's sky stays within the light one can sleep by, even if it filled the box around it. That bounds its size: how bright it is, {@code WindTest.leavesAreDimmerAtNight} holds. */
     static void theNightStaysDimWithIt() {
         for (TimeOfYear year : CARRYING) {
             float sky = SkyGradientTest.meanLuminance(SkyGradient.at(SunPosition.TYPICAL_NIGHT, 1, false, year));

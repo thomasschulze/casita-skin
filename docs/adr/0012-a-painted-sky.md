@@ -48,8 +48,10 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
   on how many drops, clouds and stars happen to show, and the clouds' share and the cover at five moments on four. The worst frame, with a full moon and its maria, makes 413 calls, and the one that covers most, in fog, covers 4.3 screens; the test allows 5. Two things
   keep it there: patches of fine rain, snow and hail that lie wholly off the screen are not drawn, and a cloud saves the
   canvas once for all its billows.
-- `WeatherTintTest` holds the weather's contrast at night to at least the day's, clouds and fog as they are painted, and every
-  color through twilight to 2 of 255 a step. `HailTest` holds the fine ice between the two bounds.
+- `WeatherTintTest` holds the weather's contrast at night to at least the day's, clouds, fog and the rain low down as they are
+  painted, and every color of the weather's tint (`WeatherTint`) through twilight to 2 of 255 a step. The light `CloudLight`
+  works out from the tint has no such bound: a cloud's lit side turns by up to 6 of 255 in the step at −12°
+  (`docs/findings.md`). `HailTest` holds the fine ice between the two bounds.
 - `OvercastTest.noEmptyBandAboveTheRoof` measures cloud cover in the band between the ceiling and the roof on 800x1280,
   1080x1920 and 600x1024 over 20 minutes. It must average at least 30 %, which is what a landscape cloudy sky has there,
   and reach at least 20 % in every row. The result is 35 to 56 %. A landscape screen draws no extra

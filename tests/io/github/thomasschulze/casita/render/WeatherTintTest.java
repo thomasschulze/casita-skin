@@ -4,6 +4,7 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
@@ -12,12 +13,13 @@ import java.util.function.ToDoubleFunction;
 public final class WeatherTintTest {
     public static void main(String[] args) {
         whatFallsAndBlowsStandsOutAtNightAsByDay();
+        theRainIsAsStrongLowDownAsHighUp();
         noColorJumpsThroughTwilight();
         theSheetsStayDimmerThanTheDropsAtNight();
         System.out.println("WeatherTintTest passed");
     }
 
-    /** Each against the sky of its own weather: what falls and blows half way down, the clouds and the fog where they are and in the light they are painted in, which the tint's color alone does not tell. */
+    /** Each against the sky of its own weather: what falls and blows half way down, the rain also low down, where it is bluer, the clouds and the fog where they are and in the light they are painted in, which the tint's color alone does not tell. */
     static void whatFallsAndBlowsStandsOutAtNightAsByDay() {
         assertStandsOutAtNight("rain", sun -> contrast(tint(Weather.RAIN, sun).rain, Weather.RAIN, sun, 0.5f));
         assertStandsOutAtNight("snow", sun -> contrast(tint(Weather.SNOW, sun).snow, Weather.SNOW, sun, 0.5f));
@@ -26,6 +28,7 @@ public final class WeatherTintTest {
         assertStandsOutAtNight("a drop on the glass", sun -> contrast(water(sun), Weather.RAIN, sun, 0.5f));
         assertStandsOutAtNight("fog", WeatherTintTest::fog);
         for (Weather weather : Weather.values()) {
+            if (WeatherLook.of(weather, SunPosition.TYPICAL_DAY).rainfall != Rainfall.NONE) assertStandsOutAtNight("rain low down in " + weather, sun -> lowDrops(weather, sun));
             if (WeatherLook.of(weather, SunPosition.TYPICAL_DAY).clouds > 0) assertStandsOutAtNight("clouds in " + weather, sun -> clouds(weather, sun));
         }
     }
@@ -48,6 +51,17 @@ public final class WeatherTintTest {
 
     private static WeatherTint tint(Weather weather, SunPosition sun) { return WeatherLook.of(weather, sun).tint; }
 
+    /** The drops behind the house on average, over a minute, while their foot is in the lowest tenth of the screen. */
+    private static double lowDrops(Weather weather, SunPosition sun) {
+        WeatherLook look = WeatherLook.of(weather, sun);
+        List<Marks.Mark> low = new ArrayList<>();
+        for (int seconds = 0; seconds < 60; seconds++) {
+            Marks rain = Marks.of((painter, s) -> new Rain().draw(painter, Screen.of(1280, 800), s, look.rainfall, Layer.BEHIND_HOUSE, look.tint), seconds, 1280, 800);
+            for (Marks.Mark drop : rain.of("oval")) if (drop.bottom > 720 && drop.bottom <= 800) low.add(drop);
+        }
+        return low.stream().mapToDouble(drop -> contrast(drop.argb, weather, sun, drop.y / 800)).average().orElse(0);
+    }
+
     /** The clouds' billows on average, each half way between its lit and its shaded side. */
     private static double clouds(Weather weather, SunPosition sun) {
         return CloudsTest.billows(weather, sun, 61).stream().mapToDouble(billow -> contrast(Colors.mix(billow.from, billow.to, 0.5f), weather, sun, billow.y() / 800)).average().orElse(0);
@@ -69,6 +83,14 @@ public final class WeatherTintTest {
         return look.light(1);
     }
 
+    /** Toward the horizon the rain changes its color alone: its strength is the same all the way down, by day and at night. */
+    static void theRainIsAsStrongLowDownAsHighUp() {
+        for (WeatherTint tint : new WeatherTint[] {WeatherTint.DAY, WeatherTint.NIGHT}) {
+            assert tint.rain >>> 24 == tint.rainLow >>> 24 : Integer.toHexString(tint.rain) + " high up, " + Integer.toHexString(tint.rainLow) + " low down";
+        }
+    }
+
+    /** The tint's own colors: the light on the clouds, which {@link CloudLight} works out from them, takes larger steps. */
     static void noColorJumpsThroughTwilight() {
         int[] last = null;
         for (int step = 0; step <= 400; step++) {
