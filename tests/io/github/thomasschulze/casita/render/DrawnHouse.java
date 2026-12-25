@@ -30,12 +30,17 @@ final class DrawnHouse extends CasitaRendererTest.Recorder {
     }
 
     /** Places {@code surface} on the house in {@code pose}. */
-    static void place(HouseSurface surface, Pose pose) { surface.place(pose, FIT, new BodyFrame(pose, FIT.centerX(), FIT.centerY(), FIT.houseWidth())); }
+    static void place(HouseSurface surface, Pose pose) { place(surface, pose, FIT); }
+
+    private static void place(HouseSurface surface, Pose pose, FigureFit fit) { surface.place(pose, fit, new BodyFrame(pose, fit.centerX(), fit.centerY(), fit.houseWidth())); }
 
     /** The surface of the house in {@code pose}. */
-    static HouseSurface surface(Pose pose) {
+    static HouseSurface surface(Pose pose) { return surface(pose, FIT); }
+
+    /** The same where {@code fit} puts it. */
+    static HouseSurface surface(Pose pose, FigureFit fit) {
         HouseSurface surface = new HouseSurface(new SolidHouse(new Shading()));
-        place(surface, pose);
+        place(surface, pose, fit);
         return surface;
     }
 

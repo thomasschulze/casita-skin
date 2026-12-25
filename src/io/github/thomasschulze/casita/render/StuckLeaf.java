@@ -20,7 +20,8 @@ final class StuckLeaf {
     private int number = Integer.MIN_VALUE;
     /** How long it would stick, and how long it does, in seconds. */
     private float stays, until;
-    private boolean placed;
+    /** Whether it has had a place, and whether that has let it go. */
+    private boolean placed, off;
     private float x, y, lies;
 
     /** Looks at the thing numbered {@code n}, which sticks for {@code stays} seconds: what it is it owes to the {@code year} in which it is first looked at. */
@@ -29,14 +30,14 @@ final class StuckLeaf {
         number = n;
         kind = kindOf(n, year);
         this.stays = until = stays;
-        placed = false;
+        placed = off = false;
     }
 
     /** What the thing numbered {@code n} is that sets out in {@code year}, or null if none does. */
     static SeasonLeaf kindOf(int n, TimeOfYear year) { return Leaves.anyFlies(Easing.noise(n, Salt.STUCK_LEAF, 4), year) ? SeasonLeaf.of(year, n) : null; }
 
-    /** Whether {@code t} seconds after it set out it is still on its way to its place or sticks there, so that it goes where that goes. */
-    boolean holds(float t) { return t < COMES_S + until; }
+    /** Whether {@code t} seconds after it set out it is still on its way to its place or sticks there, so that it goes where that goes. Once let go, it never does again. */
+    boolean holds(float t) { return !off && t < COMES_S + until; }
 
     /** Its place is at {@code x}, {@code y} on the screen, where it lies turned by {@code lies} degrees. */
     void at(float x, float y, float lies) {
@@ -49,17 +50,18 @@ final class StuckLeaf {
     /** Its place has gone: it is torn off now, or flies on as it arrives. Without having had one it does not show at all. */
     void letGo(float t) {
         if (!placed) kind = null;
+        off = true;
         until = Math.max(0, Math.min(until, t - COMES_S));
     }
 
-    /** Draws it {@code t} seconds after it set out, {@code size} long, on a screen {@code side} on its shorter side; {@code rises} is how much of the way up or down it takes, 1 for all of it. */
-    void draw(Painter painter, float t, float size, float side, float rises, int light) {
+    /** Draws it {@code t} seconds after it set out, {@code size} long, on a screen {@code side} on its shorter side; it sets out {@code from} to the left of its place, and {@code rises} is how much of the way up or down it takes, 1 for all of it. */
+    void draw(Painter painter, float t, float size, float side, float from, float rises, int light) {
         float stuck = t - COMES_S, gone = stuck - until;
         if (kind == null || !placed || gone > GOES_S) return;
         if (stuck < 0) {
             float away = -stuck / COMES_S, far = away * (0.55f + 0.45f * away);
             float down = side * (-0.13f * Easing.bump(far) + 0.05f * far);
-            paint(painter, x - 0.75f * side * far, y + rises * down, size, -260 * far * far - 40 * far, 1 - 0.75f * Math.abs((float) Math.sin(7 * far)) * Easing.smooth(5 * far), light);
+            paint(painter, x - from * far, y + rises * down, size, -260 * far * far - 40 * far, 1 - 0.75f * Math.abs((float) Math.sin(7 * far)) * Easing.smooth(5 * far), light);
         } else if (gone < 0) {
             paint(painter, x, y, size, flutter(stuck), broad(stuck), light);
         } else {

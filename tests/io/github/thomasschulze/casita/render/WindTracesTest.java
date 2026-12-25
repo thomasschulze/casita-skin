@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.Parachute;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
@@ -9,6 +10,7 @@ import io.github.thomasschulze.casita.animation.ShowProgram;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Random;
@@ -22,6 +24,7 @@ public final class WindTracesTest {
     public static void main(String[] args) {
         onlyWindLeavesThem();
         noneJumps();
+        theyComeFromOffTheScreenAndGoOffIt();
         theyKeepOffTheFace();
         oneSticksToTheRoofWhereItIs();
         oneTornOffLeavesTheHouseAlone();
@@ -31,6 +34,9 @@ public final class WindTracesTest {
         winterHasFew();
         noneLiesOnHisFace();
         heShakesItOff();
+        thoseOnSpritesComeAndGoGently();
+        oneShakenOffStaysOff();
+        oneTheRoofLetGoStaysOff();
         aFewCallsAreEnough();
         System.out.println("WindTracesTest passed");
     }
@@ -91,6 +97,30 @@ public final class WindTracesTest {
         // One is gone, the next sets out on the far side.
         if (a.x - b.x > 300) return;
         assert Math.hypot(a.x - b.x, a.y - b.y) < 55 && Math.abs(a.wide() - b.wide()) < 32 && Math.abs(a.tall() - b.tall()) < 32 : "at step " + step + " from " + a + " to " + b;
+    }
+
+    /** Where one first shows and where it last does, it is beyond the screen's edge. */
+    static void theyComeFromOffTheScreenAndGoOffIt() {
+        for (float[] screen : SCREENS) {
+            HouseSurface house = DrawnHouse.surface(Pose.NEUTRAL, ShowLayout.of(screen[0], screen[1]).houseAt(0));
+            for (boolean roof : new boolean[] {true, false}) {
+                WindTraces traces = new WindTraces();
+                Marks.Mark last = null;
+                int came = 0;
+                for (int i = 0; i < 20_000; i++) {
+                    Marks.Mark leaf = leaf(roof ? onHouse(traces, windy(i), house) : onGlass(traces, windy(i), screen));
+                    boolean sets = leaf != null && (last == null || last.x - leaf.x > 300);
+                    String at = screen[0] + " wide, " + (roof ? "roof" : "glass") + ", at step " + i + ": ";
+                    if (sets && i > 0) {
+                        came++;
+                        assert leaf.right < 0.06f * screen[0] : at + "it pops up at " + leaf;
+                    }
+                    if (last != null && (leaf == null || sets)) assert last.left > screen[0] : at + "it vanishes at " + last;
+                    last = leaf;
+                }
+                assert came > 30 : screen[0] + " wide: " + came;
+            }
+        }
     }
 
     static void theyKeepOffTheFace() {
@@ -229,6 +259,85 @@ public final class WindTracesTest {
             assert x > stuckAt[0] + 15 * him.cell() : at + ": still on him after " + tumbles[0] + " s of tumbling";
         });
         assert seen[0] >= 3 : "looked at " + seen[0];
+    }
+
+    /** How strongly a leaf on a sprite shows, 0 for none. */
+    private static float strength(Marks leaf) { return leaf.all.isEmpty() ? 0 : leaf.all.get(0).alpha(); }
+
+    /** In the middle of the scene one neither pops up nor vanishes: it fades in as it comes and out as it flies off. */
+    static void thoseOnSpritesComeAndGoGently() {
+        for (SpriteSurface.Kind kind : new SpriteSurface.Kind[] {SpriteSurface.Kind.PIXELGUY, SpriteSurface.Kind.PARACHUTE}) {
+            float[] last = {0, Float.NaN};
+            Marks.Mark[] cells = {null};
+            int[] seen = {0};
+            DrawnSprite.inEveryAct(Weather.WINDY, kind, 20, WindTraces::new, (frame, sprite, leaf, at) -> {
+                float now = strength(leaf);
+                // After a gap, as when an act begins or his parachute has closed, there is none yet.
+                float before = Math.abs(frame.seconds() - last[1] - STEP) < 0.005f ? last[0] : 0;
+                Marks.Mark cell = leaf.all.isEmpty() ? cells[0] : leaf.all.get(0);
+                assert Math.abs(now - before) < 0.2f || cell != null && passesBehindHisFace(sprite, cell) : at + ": from " + before + " to " + now;
+                if (now == 1) seen[0]++;
+                cells[0] = cell;
+                last[0] = now;
+                last[1] = frame.seconds();
+            });
+            assert seen[0] > 40 : kind + " looked at " + seen[0];
+        }
+    }
+
+    /** Whether a leaf with a cell there is hidden by his face, in part at least. */
+    private static boolean passesBehindHisFace(SpriteSurface him, Marks.Mark cell) {
+        int column = him.columnAt(cell.x), row = him.rowAt(cell.y);
+        for (int near = column - 7; near <= column + 7; near++) if (him.topAt(near) >= 0 && row > him.topAt(near) + 2 && him.beforeFace(near, row)) return true;
+        return false;
+    }
+
+    /** One that he let go on its way in does not go back to his hair when he stands still again before it is there. */
+    static void oneShakenOffStaysOff() {
+        LeavesOnSprites leaves = new LeavesOnSprites();
+        SpriteSurface canopy = new SpriteSurface(SpriteSurface.Kind.PARACHUTE);
+        int[] cells = new int[40 * 20];
+        Arrays.fill(cells, 1);
+        float begins = 3.9f * (10 - 0.45f * SpriteSurface.Kind.PARACHUTE.ordinal());
+        float lastX = Float.NaN;
+        int seen = 0;
+        for (float t = 0.02f; t < 1.4f; t += STEP) {
+            // It cannot hold one for a moment, and is 60 cells further on when it could again.
+            boolean open = t < 0.1f || t > 0.3f;
+            canopy.place(cells, 40, 20, t > 0.3f ? 520 : 400, 300, 2);
+            ShowFrame frame = frame(Weather.WINDY, begins + t).timeOfYear(WindTest.AUTUMN).parachute(Parachute.of(0, 0.5f, open ? Parachute.State.OPEN : Parachute.State.FALLING, 0.5f)).build();
+            Marks marks = new Marks(1280, 800);
+            if (canopy.showing()) leaves.draw(marks, canopy, frame, 0xFFFFFFFF);
+            if (marks.all.isEmpty()) continue;
+            float x = marks.all.get(0).x;
+            if (!Float.isNaN(lastX)) {
+                seen++;
+                assert Math.abs(x - lastX) < 40 : t + " s in it jumps from " + lastX + " to " + x;
+            }
+            lastX = x;
+        }
+        assert seen > 40 : seen;
+    }
+
+    /** As the house turns over for a moment while one is on its way, that one flies on and never lands. */
+    static void oneTheRoofLetGoStaysOff() {
+        WindTraces traces = new WindTraces();
+        HouseSurface rest = DrawnHouse.surface(Pose.NEUTRAL), over = DrawnHouse.surface(Pose.NEUTRAL.toBuilder().tilt(180).build());
+        HouseSurface away = DrawnHouse.surface(Pose.NEUTRAL.toBuilder().offset(0.3f, 0).build());
+        Marks.Mark last = null;
+        int seen = 0;
+        for (int i = 0; i < 140; i++) {
+            float into = STEP * i;
+            ShowFrame frame = frame(Weather.WINDY, 9.5f * 4.45f + into + 0.01f).build();
+            Marks.Mark leaf = leaf(onHouse(traces, frame, into < 0.2f ? rest : into < 0.5f ? over : away));
+            if (leaf != null && last != null) {
+                seen++;
+                assert Math.hypot(leaf.x - last.x, leaf.y - last.y) < 55 : into + " s in it jumps from " + last + " to " + leaf;
+            }
+            if (into > 1.8f && leaf != null) assert leaf.x > rest.px(0) : into + " s in it still sticks: " + leaf;
+            last = leaf;
+        }
+        assert seen > 60 : seen;
     }
 
     static void aFewCallsAreEnough() {

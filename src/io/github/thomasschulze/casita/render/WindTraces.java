@@ -19,6 +19,8 @@ final class WindTraces implements WeatherTraces {
     private static final float ROOF_EVERY_S = 9.5f, GLASS_EVERY_S = 10.7f, ON_ROOF = 0.052f, ON_GLASS = 0.075f;
     /** The shorter side of a screen, in house widths, for the leaf at the house, which knows no screen. */
     private static final float SIDE = 1.45f;
+    /** How far to the left of its place one sets out at least, in screens' shorter sides: from the roof that is off the screen. */
+    private static final float FROM = 0.75f;
 
     private final Rounds rounds = new Rounds();
     private final StuckLeaf roof = new StuckLeaf(), glass = new StuckLeaf();
@@ -46,7 +48,7 @@ final class WindTraces implements WeatherTraces {
                 roof.letGo(t);
             }
         }
-        roof.draw(painter, t, size, side, 1, light);
+        roof.draw(painter, t, size, side, FROM * side, 1, light);
     }
 
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) { sprites.draw(painter, sprite, frame, light); }
@@ -60,7 +62,8 @@ final class WindTraces implements WeatherTraces {
         // High up or low down in turn, so that it neither comes nor goes across the face.
         boolean low = Math.floorMod(rounds.number(), 2) == 1;
         float high = Easing.noise(n, Salt.STUCK_LEAF, 2), y = low ? 0.9f + 0.03f * high : 0.09f + 0.13f * high;
-        glass.at(screen.width * (0.08f + 0.78f * Easing.noise(n, Salt.STUCK_LEAF, 1)), screen.height * y, -50 + 100 * Easing.noise(n, Salt.STUCK_LEAF, 3));
-        glass.draw(painter, t, ON_GLASS * screen.side, screen.side, low ? 0.35f : 1, light);
+        float x = screen.width * (0.08f + 0.78f * Easing.noise(n, Salt.STUCK_LEAF, 1)), size = ON_GLASS * screen.side;
+        glass.at(x, screen.height * y, -50 + 100 * Easing.noise(n, Salt.STUCK_LEAF, 3));
+        glass.draw(painter, t, size, screen.side, Math.max(FROM * screen.side, x + size), low ? 0.35f : 1, light);
     }
 }
