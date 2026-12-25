@@ -65,9 +65,10 @@ wrong one lists them all.
   and rain for `SAD`, which play only in weather of their mood; in any other the script names those they play in.
 - `--night` puts the sun at −30°, as in the night columns of the weather sheet. It is not the night rest, which only
   `screensaver-acts.png` shows. Without it, it is day, but night for an act that needs the night sky and in `CLEAR_NIGHT`.
-- `--date` takes a day as MM-DD and shows its season in the north, 02-29 as 02-28; without it there is none. It moves
-  neither the sun nor the moon. It shows most under an open sky (no weather, `SUNNY`, `CLEAR_NIGHT`, `PARTLY_CLOUDY`) and in
-  `WINDY`; a closed sky leaves little of it.
+- `--date` takes a day as MM-DD and shows its season in the north, 02-29 as 02-28. Without it there is
+  none: no lone leaf, and in `WINDY` petals and leaves of all four seasons at once. It moves neither the sun nor the moon.
+  It shows most under an open sky (no weather, `SUNNY`, `CLEAR_NIGHT`, `PARTLY_CLOUDY`) and in `WINDY`; a closed sky leaves
+  little of its tone, and only `CLOUDY` the lone leaf.
 - `--at` writes the frames shown at these times in ms as lossless PNGs instead of the animation. A file is named by when
   its frame starts, one every 40 ms: 1210 gives `…-1200ms.png`. The times are those that `frames.py` takes and
   `compare.py --acts` prints.
@@ -162,8 +163,8 @@ python3 .claude/skills/preview/scripts/compare.py --acts --date 10-27
 ```
 
 In rain or snow it takes 3 minutes instead of 2, and up to 1.3 GB in the temp folder. `Played on neither side: HAPPY`
-names the acts that do not play in this weather, which are not counted. The base must know the options too; the script
-names the one it does not.
+names the acts that do not play in this weather, which are not counted. The script refuses a base that does not
+know an option, and names that option.
 
 Done when every difference is explained by the change, or fixed.
 
