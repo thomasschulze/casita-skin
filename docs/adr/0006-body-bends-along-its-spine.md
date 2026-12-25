@@ -37,8 +37,9 @@ off the roof at rest still hangs just off it at any bend.
 - The bend has a spring of its own in `PoseSmoother`, with the lean's constants, so the two arrive together (ADR 0002).
 - The shading's ends come from the bent outline whenever the house bends, measured once a frame. The light's direction
   in the body ignores the bend: the bend turns the top of the house, not the bulk of it.
-- `CasitaRendererTest.bendingActsStayWhereTheyFit` and `gesturesBendOnlyWhereTheyFit` check that a bent frame stays in
-  the figure's room wherever the same frame does standing straight.
+- `CasitaRendererTest.everyActStaysInsideTheFigure` checks that the house stays in the figure's room through every act,
+  bent or straight, but for the roof as it stretches (ADR 0026), and `gesturesBendOnlyWhereTheyFit` that a gesture's bent
+  frame stays there wherever the same frame does standing straight.
 
 ## Considered options
 
