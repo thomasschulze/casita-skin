@@ -177,6 +177,12 @@ public final class SkyGradientTest {
 
     /** How far two colors are apart, their channels' differences added up. */
     static int apart(int a, int b) { return Math.abs(red(a) - red(b)) + Math.abs(green(a) - green(b)) + Math.abs(blue(a) - blue(b)); }
+    /** The widest step of any channel, alpha included, from one color to the other. */
+    static int step(int a, int b) {
+        int most = 0;
+        for (int shift = 0; shift <= 24; shift += 8) most = Math.max(most, Math.abs(((a >>> shift) & 0xFF) - ((b >>> shift) & 0xFF)));
+        return most;
+    }
     /** Red minus blue: how warm a color is. */
     private static int warmth(int argb) { return red(argb) - blue(argb); }
     /** A color's hue in degrees: 0 red, 60 yellow, 120 green, 240 blue. */

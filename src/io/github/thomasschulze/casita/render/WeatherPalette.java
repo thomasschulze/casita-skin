@@ -25,9 +25,9 @@ final class WeatherPalette {
     static final int FOG = 0xFF4B5873;
     static final int RAIN = 0xE0B6D1F4;
     static final int SNOW = 0xFFF6F9FF;
-    /** What the rain turns to toward the horizon, by day, where the sky is too light for it, and at night. */
-    static final int DAY_RAIN_LOW = 0xFF7796C2;
-    static final int RAIN_LOW = 0xFF8FADD6;
+    /** What the rain turns to toward the horizon, as strong as the rain itself: by day, where the sky is too light for it, and at night. */
+    static final int DAY_RAIN_LOW = 0xF27796C2;
+    static final int RAIN_LOW = 0xE08FADD6;
     /** The sheets of heavy rain at night: dimmer than the drops, as they cover much of the screen. */
     static final int RAIN_SHEET = 0xCCA9C8F0;
     /** A snowflake's halo, and its side away from the light, by day and at night. */

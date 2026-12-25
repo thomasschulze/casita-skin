@@ -31,10 +31,7 @@ public final class SeasonToneTest {
     /** The widest step of any channel between two skies. */
     private static int step(SkyGradient a, SkyGradient b) {
         int most = 0;
-        for (int i = 0; i <= 12; i++) {
-            int from = a.colorAt(i / 12f), to = b.colorAt(i / 12f);
-            for (int shift = 0; shift <= 16; shift += 8) most = Math.max(most, Math.abs(((from >> shift) & 0xFF) - ((to >> shift) & 0xFF)));
-        }
+        for (int i = 0; i <= 12; i++) most = Math.max(most, SkyGradientTest.step(a.colorAt(i / 12f), b.colorAt(i / 12f)));
         return most;
     }
 

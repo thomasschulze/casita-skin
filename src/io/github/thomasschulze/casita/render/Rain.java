@@ -56,7 +56,7 @@ final class Rain {
     private static float scale(float size, Rainfall rainfall, float side) { return (0.75f + 0.5f * size) * rainfall.weight * side; }
 
     /** The color of the drop last placed: the rain's high up, toward the horizon ever more the bluer one it has low down. */
-    private int colorAt(WeatherTint tint) { return Colors.mix(tint.rain, tint.rain & 0xFF000000 | tint.rainLow & 0xFFFFFF, 0.75f * Easing.smooth(1.6f * falls.down() - 0.6f)); }
+    private int colorAt(WeatherTint tint) { return Colors.mix(tint.rain, tint.rainLow, 0.75f * Easing.smooth(1.6f * falls.down() - 0.6f)); }
 
     /** How strong the drop last placed shows, the larger the stronger, and stronger in a sheet of rain. */
     private float strengthAt(float size, double seconds, Rainfall rainfall) {

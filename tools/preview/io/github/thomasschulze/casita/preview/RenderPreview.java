@@ -377,7 +377,7 @@ public final class RenderPreview {
     private static void writeSeasonsSheet(File file) throws IOException {
         Weather[] weathers = {Weather.SUNNY, Weather.WINDY, Weather.WINDY, Weather.CLEAR_NIGHT, Weather.WINDY, Weather.WINDY};
         SunPosition[] suns = {SunPosition.TYPICAL_DAY, SunPosition.TYPICAL_DAY, SunPosition.setting(1), SunPosition.TYPICAL_NIGHT, SunPosition.TYPICAL_NIGHT, SunPosition.TYPICAL_DAY};
-        BufferedImage sheet = new BufferedImage(240 * SEASON_DAYS.length, 5 * 150 + 240, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage sheet = new BufferedImage(240 * SEASON_DAYS.length, (weathers.length - 1) * 150 + 240, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = sheet.createGraphics();
         for (int row = 0; row < weathers.length; row++) {
             boolean portrait = row == weathers.length - 1;

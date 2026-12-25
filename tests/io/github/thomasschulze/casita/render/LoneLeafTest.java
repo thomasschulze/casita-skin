@@ -88,6 +88,8 @@ public final class LoneLeafTest {
                     seen |= weather != Weather.WINDY && shaded(weather, sun, s, Layer.BEHIND_HOUSE, WindTest.SPRING) > shaded(weather, sun, s, Layer.BEHIND_HOUSE, TimeOfYear.NONE);
                 }
                 assert seen == CALM_AND_DRY.contains(weather) : weather + " with the sun at " + sun;
+                // In windy weather what the wind carries hides a lone leaf among its own, so the look is asked as well.
+                assert WeatherLook.of(weather, sun).calmAndDry() == CALM_AND_DRY.contains(weather) : "calm and dry in " + weather;
             }
         }
     }
@@ -101,8 +103,7 @@ public final class LoneLeafTest {
     }
 
     private static Marks around(ShowFrame frame, Layer layer) {
-        SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(1280, 800), 0);
+        SteppedSky sky = DrawnSprite.sky(frame);
         return Marks.of((painter, s) -> new WeatherLayers().drawAround(painter, Screen.of(1280, 800), frame, sky, layer), frame.seconds(), 1280, 800);
     }
 
@@ -115,10 +116,8 @@ public final class LoneLeafTest {
                 List<Marks.Mark> leaves = around(Weather.CLEAR_NIGHT, SunPosition.setting(elevation), 125, Layer.BEHIND_HOUSE, year).of("shaded");
                 assert leaves.size() == 1 && leaves.get(0).alpha() == 1 : "in full with the sun at " + elevation + " in " + year + ": " + leaves;
                 int argb = leaves.get(0).argb;
-                for (int shift = 0; step > 0 && shift <= 16; shift += 8) {
-                    int turned = Math.abs(((argb >> shift) & 0xFF) - ((last >> shift) & 0xFF));
-                    assert turned <= 2 : turned + " of 255 at " + elevation + " in " + year;
-                }
+                int turned = step == 0 ? 0 : SkyGradientTest.step(last, argb);
+                assert turned <= 2 : turned + " of 255 at " + elevation + " in " + year;
                 last = argb;
             }
         }

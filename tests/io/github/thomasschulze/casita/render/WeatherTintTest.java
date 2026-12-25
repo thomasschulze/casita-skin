@@ -4,7 +4,9 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /** The weather's colors at night against those by day: as easy to see, without a jump between the two, and dim where they cover much of the screen. */
 public final class WeatherTintTest {
@@ -28,38 +30,34 @@ public final class WeatherTintTest {
         }
     }
 
-    /** How much something stands out from what lies behind it with the sun at {@code sun}. */
-    private interface Contrast { float at(SunPosition sun); }
-
-    private static void assertStandsOutAtNight(String what, Contrast contrast) {
-        float day = contrast.at(SunPosition.TYPICAL_DAY), night = contrast.at(SunPosition.TYPICAL_NIGHT);
+    /** Holds {@code contrast}, how much something stands out from what lies behind it by where the sun stands, at night to the day's. */
+    private static void assertStandsOutAtNight(String what, ToDoubleFunction<SunPosition> contrast) {
+        double day = contrast.applyAsDouble(SunPosition.TYPICAL_DAY), night = contrast.applyAsDouble(SunPosition.TYPICAL_NIGHT);
         assert day > 0 && night >= day : what + ": " + night + " at night, " + day + " by day";
     }
 
     /** How far the brightness of {@code argb}, as strong as it is, lies from the sky's of {@code weather}, {@code height} of the way down. */
-    private static float contrast(int argb, Weather weather, SunPosition sun, float height) {
+    private static float contrast(int argb, Weather weather, SunPosition sun, float height) { return Math.abs(brighter(argb, weather, sun, height)); }
+
+    /** How much brighter than the sky of {@code weather}, {@code height} of the way down, {@code argb} shows, as strong as it is; below 0 if darker. */
+    static float brighter(int argb, Weather weather, SunPosition sun, float height) {
         WeatherLook look = WeatherLook.of(weather, sun);
         int sky = SkyGradient.at(sun, look.skyLight, look.storm, TimeOfYear.NONE).colorAt(Math.max(0, Math.min(1, height)));
-        return (argb >>> 24) / 255f * Math.abs(Colors.luminance(argb) - Colors.luminance(sky));
+        return (argb >>> 24) / 255f * (Colors.luminance(argb) - Colors.luminance(sky));
     }
 
     private static WeatherTint tint(Weather weather, SunPosition sun) { return WeatherLook.of(weather, sun).tint; }
 
     /** The clouds' billows on average, each half way between its lit and its shaded side. */
-    private static float clouds(Weather weather, SunPosition sun) {
-        List<PlacedFills.Fill> billows = CloudsTest.billows(weather, sun, 0, 61, 1280, 800);
-        float sum = 0;
-        for (PlacedFills.Fill billow : billows) sum += contrast(Colors.mix(billow.from, billow.to, 0.5f), weather, sun, billow.y() / 800);
-        return sum / billows.size();
+    private static double clouds(Weather weather, SunPosition sun) {
+        return CloudsTest.billows(weather, sun, 61).stream().mapToDouble(billow -> contrast(Colors.mix(billow.from, billow.to, 0.5f), weather, sun, billow.y() / 800)).average().orElse(0);
     }
 
     /** The fog's banks on average, without the glow of the sun or the moon in them, which comes last. */
-    private static float fog(SunPosition sun) {
+    private static double fog(SunPosition sun) {
         CloudLight light = CloudsTest.light(Weather.FOG, sun, 0, 1280, 800);
         List<Marks.Mark> glows = Marks.of((painter, s) -> new FogBands().draw(painter, Screen.of(1280, 800), s, light), 5, 1280, 800).of("glow"), banks = glows.subList(0, glows.size() - 1);
-        float sum = 0;
-        for (Marks.Mark bank : banks) sum += contrast(bank.argb, Weather.FOG, sun, bank.y / 800);
-        return sum / banks.size();
+        return banks.stream().mapToDouble(bank -> contrast(bank.argb, Weather.FOG, sun, bank.y / 800)).average().orElse(0);
     }
 
     /** The light side of the water {@code rainy} weather leaves. */
@@ -77,10 +75,8 @@ public final class WeatherTintTest {
             float elevation = 7 - 0.05f * step;
             int[] now = colors(WeatherTint.blended(SunPosition.setting(elevation).dayness()));
             for (int i = 0; last != null && i < now.length; i++) {
-                for (int shift = 0; shift <= 24; shift += 8) {
-                    int turned = Math.abs(((now[i] >>> shift) & 0xFF) - ((last[i] >>> shift) & 0xFF));
-                    assert turned <= 2 : turned + " of 255 at " + elevation + " degrees in color " + i;
-                }
+                int turned = SkyGradientTest.step(last[i], now[i]);
+                assert turned <= 2 : turned + " of 255 at " + elevation + " degrees in color " + i;
             }
             last = now;
         }
@@ -88,10 +84,9 @@ public final class WeatherTintTest {
 
     /** All of a tint's colors. */
     private static int[] colors(WeatherTint tint) {
-        int[] colors = new int[8 + CloudTone.values().length];
-        int[] others = {tint.rain, tint.rainLow, tint.rainSheet, tint.snow, tint.hail, tint.fog, tint.wind, tint.leafLight};
-        System.arraycopy(others, 0, colors, 0, others.length);
-        for (CloudTone tone : CloudTone.values()) colors[others.length + tone.ordinal()] = tint.cloud(tone);
+        int[] single = {tint.rain, tint.rainLow, tint.rainSheet, tint.snow, tint.hail, tint.fog, tint.wind, tint.leafLight};
+        int[] colors = Arrays.copyOf(single, single.length + CloudTone.values().length);
+        for (CloudTone tone : CloudTone.values()) colors[single.length + tone.ordinal()] = tint.cloud(tone);
         return colors;
     }
 

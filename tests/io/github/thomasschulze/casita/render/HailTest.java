@@ -2,7 +2,6 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
-import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.ArrayList;
 import java.util.List;
@@ -117,9 +116,7 @@ public final class HailTest {
 
     /** How much brighter than the sky of {@code weather} half way down the first of {@code marks} of {@code kind} shows: {@code outline} is the fine ice far off, {@code ball} a larger piece's lit side. */
     private static float contrast(Marks marks, String kind, Weather weather, SunPosition sun) {
-        WeatherLook look = WeatherLook.of(weather, sun);
-        int argb = marks.of(kind).get(0).argb;
-        return (argb >>> 24) / 255f * (Colors.luminance(argb) - Colors.luminance(SkyGradient.at(sun, look.skyLight, look.storm, TimeOfYear.NONE).colorAt(0.5f)));
+        return WeatherTintTest.brighter(marks.of(kind).get(0).argb, weather, sun, 0.5f);
     }
 
     /** The stones' mean brightness, and how much redder than blue they are, as their lit sides show. */

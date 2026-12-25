@@ -47,7 +47,7 @@ final class WeatherLayers {
         if (look.sleet()) wetFlakes.draw(painter, screen, seconds, look.rainfall, layer, tint.snow, light.daylight());
         if (look.hail) hail.draw(painter, screen, seconds, layer, tint.hail, light);
         if (look.wind) leaves.draw(painter, screen, seconds, layer, tint.leafLight, frame.timeOfYear());
-        if (look.loneLeaf && layer == Layer.BEHIND_HOUSE) loneLeaf.draw(painter, screen, seconds, frame.timeOfYear(), tint.leafLight);
+        if (look.calmAndDry() && layer == Layer.BEHIND_HOUSE) loneLeaf.draw(painter, screen, seconds, frame.timeOfYear(), tint.leafLight);
         if (look.fog && layer == Layer.BEHIND_HOUSE) fog.draw(painter, screen, seconds, light);
         if (layer == Layer.IN_FRONT) lightning.drawFront(painter, screen, frame.lightningFlash(), frame.lightningStrike());
     }
