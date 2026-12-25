@@ -44,7 +44,7 @@ _Avoid_: Rest
 
 **Season**:
 Spring, summer, autumn or winter as the **screensaver** shows it, by the date on the device and the chosen hemisphere: what the
-wind carries and the **tone** of the open sky.
+wind carries, the **lone leaf** and the **tone** of the open sky.
 _Avoid_: Theme, holiday
 
 **Time of year**:

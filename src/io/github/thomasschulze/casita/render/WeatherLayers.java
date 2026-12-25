@@ -5,8 +5,8 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 
 /**
  * Draws a {@link WeatherLook} around the house in three layers: in the sky (lightning and clouds, then the far cloud
- * bank on the horizon and wind), behind the house (rain, snow, hail and fog, or in calm, dry weather the {@link LoneLeaf})
- * and a little in front of it (all but the fog). Everything is worked out from the clock and allocates nothing per frame. Main thread only.
+ * bank on the horizon and wind), behind the house (rain, snow, hail, what the wind carries and fog, or in calm, dry weather
+ * the {@link LoneLeaf}) and a little in front of it (all but the fog and the lone leaf). Everything is worked out from the clock and allocates nothing per frame. Main thread only.
  */
 final class WeatherLayers {
     private final Clouds clouds = new Clouds();

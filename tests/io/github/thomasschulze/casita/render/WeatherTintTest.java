@@ -19,7 +19,7 @@ public final class WeatherTintTest {
         System.out.println("WeatherTintTest passed");
     }
 
-    /** Each against the sky of its own weather: what falls and blows half way down, the rain also low down, where it is bluer, the clouds and the fog where they are and in the light they are painted in, which the tint's color alone does not tell. */
+    /** Each against the sky of its own weather: what falls and the wind's ribbons half way down, the rain also low down, where it is bluer, the clouds and the fog where they are and in the light they are painted in, which the tint's color alone does not tell. */
     static void whatFallsAndBlowsStandsOutAtNightAsByDay() {
         assertStandsOutAtNight("rain", sun -> contrast(tint(Weather.RAIN, sun).rain, Weather.RAIN, sun, 0.5f));
         assertStandsOutAtNight("snow", sun -> contrast(tint(Weather.SNOW, sun).snow, Weather.SNOW, sun, 0.5f));

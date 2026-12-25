@@ -13,11 +13,12 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
   palettes are mixed in by how much light the weather leaves (`WeatherLook.skyLight`: 80 % with a few clouds, 35 %
   overcast, a fifth when pouring or in a storm). A clear night stays dim, at most 0.12 mean
   luminance. The season gives the open sky its tone (ADR 0037). A storm's low sky is rose-grey rather than olive.
-- **Weather shows at night as by day.** What falls and blows, the clouds, the fog and the water it leaves stand out from the
-  night sky at least as much as from the day's, and the large areas stay dark: clouds and fog are only a little lighter than
-  the sky, and the sheets of heavy rain dimmer than its drops. Fine hail and sleet far off show at half their day strength
-  (`IceLight`): pale ice on a dark sky stands out more, so that is still more than by day, but at most 40 % of
-  what the larger stones and flakes show, so that in a still it does not read as stars.
+- **Weather shows at night as by day.** What falls, the wind's ribbons, the clouds, the fog and the water it leaves stand out from
+  the night sky at least as much as from the day's. The clouds have a mean luminance of about 0.13 to 0.26 at night, and the sheets
+  of heavy rain, which cover much of the screen, are dimmer than its drops. Fine hail and sleet far off show at half their
+  day strength (`IceLight`): pale ice on a dark sky stands out more, so that is still more than by day, but at most 40 % of
+  what the larger stones and flakes show, so that in a still it does not read as stars. What the wind carries has a rule
+  of its own (ADR 0037): autumn's and winter's leaves stand out less than by day.
 - **One key light.** `CloudLight` lights every cloud, the far bank, the overcast deck and the hail from where the sun or
   the moon stands; the hail as seen from the middle of the screen, so all stones share one light. Faces toward it are
   warm, faces away take the sky's color, and nothing is grey.
@@ -51,7 +52,8 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
 - `WeatherTintTest` holds the weather's contrast at night to at least the day's, clouds, fog and the rain low down as they are
   painted, and every color of the weather's tint (`WeatherTint`) through twilight to 2 of 255 a step. The light `CloudLight`
   works out from the tint has no such bound: a cloud's lit side turns by up to 6 of 255 in the step at −12°
-  (`docs/findings.md`). `HailTest` holds the fine ice between the two bounds.
+  (`docs/findings.md`). `HailTest` holds the fine ice between the two bounds. No test bounds how bright the clouds and the fog
+  are at night.
 - `OvercastTest.noEmptyBandAboveTheRoof` measures cloud cover in the band between the ceiling and the roof on 800x1280,
   1080x1920 and 600x1024 over 20 minutes. It must average at least 30 %, which is what a landscape cloudy sky has there,
   and reach at least 20 % in every row. The result is 35 to 56 %. A landscape screen draws no extra

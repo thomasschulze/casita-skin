@@ -22,7 +22,7 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day 
   leaves green and maples red.
 - **The lone leaf flies by day and at night alike**, every 40 seconds in `sunny`, `clear-night`, `partlycloudy`, `cloudy` and
   without a weather, always in full, and during the night rest too. So one in the air flies on as Home Assistant turns
-  `sunny` into `clear-night`.
+  `sunny` into `clear-night`. In winter and without a date there is none.
 - **The tone belongs to the open sky.** `SeasonTone` holds five colors by day, with a low sun and at night for each season,
   and `SkyGradient` leans toward them before the clouds are mixed over it: by 85, 60 and 80 %. The clouds, the far bank
   and the light on Casita are worked out from that sky, so they follow without a line about seasons. In a passing the two tones are mixed first and leaned toward once.
@@ -40,8 +40,8 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day 
   moves by more than 0.25 percentage points an hour over the year, 0.45 where summer time starts. `SeasonToneTest` holds every
   channel of the sky to 2 of 255 an hour, the night to the 0.12 mean luminance of ADR 0012 and to blue, and every low sun to
   colors that are never muddy.
-- `WindTest.eachSeasonKeepsItsColorsAtNight` holds each leaf's hue at night to 6° of the day's and
-  `WindTest.leavesStandOutFromTheNightSky` its distance from the sky behind it. `LoneLeafTest` holds the lone leaf's way
+- `WindTest.eachSeasonKeepsItsColorsAtNight` holds each leaf's saturation at night to 0.05 of the day's and, but for what is
+  nearly white, its hue to 6°, and `WindTest.leavesStandOutFromTheNightSky` its distance from the sky behind it. `LoneLeafTest` holds the lone leaf's way
   through twilight, from `sunny` into `clear-night` and in the night rest, and the 0.12 with it in the sky.
 - Autumn costs the most: four more leaves in the wind and the haze. The worst frame of all makes 413 of the 420 painter
   calls of ADR 0012. Winter costs less than no season.
@@ -58,7 +58,8 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day 
   and the device's date gives the same.
 - **The hemisphere from the home's coordinates.** Not taken, as for the moon (ADR 0013).
 - **Seasons that fade toward the equator.** Not taken: that needs the latitude, and the user did not want it.
-- **Nothing at night but the sky's own colors.** Rejected: a night in October looked like one in April.
+- **Nothing at night but the sky's own colors.** Rejected: only a slight shift of color low in the sky told a night in October from
+  one in April.
 - **A blue light on the leaves at night, at half the day's strength (`#6F7FAE`).** Moonlight is blue, but it turned petals
   violet, dandelion seeds blue and red leaves nearly black, so no season could be told.
 - **A light at 88 % (`#E2DFE2`).** Not taken: it lights the leaves better than the house they pass.

@@ -76,3 +76,12 @@ issue.
   Every other step through twilight turns the lit side by at most 3, and none turns a color of the weather's tint by more than 2.
 - **Effect:** Hardly seen: one small step in the clouds' brightness, once at dawn and once at dusk.
 - **Why it was left:** It is older than the weather's colors at night, and another curve would change the clouds through all of twilight.
+
+## No test holds the night sky to its 0.12 in every weather and season (2026-12-25)
+
+- **Where:** `SkyGradientTest.theNightIsDimAndBlue`, `SeasonToneTest.theNightStaysDimAndBlue`.
+- **What:** They hold the mean luminance of 0.12 for the clear sky in each season and for an overcast one without a season, but not
+  for a storm's, nor for an overcast one in a season. Measured over the year these stay below it, but only just: 0.1199 in a storm and
+  in `pouring`.
+- **Effect:** None now. A slightly lighter `SkyPalette.STORM_NIGHT` or season's tone could pass the 0.12 of `docs/sky.md` unnoticed.
+- **Why it was left:** It turned up in a check of the docs, which changed no test.
