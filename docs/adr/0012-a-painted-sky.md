@@ -94,3 +94,5 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
   instead of a puff cost 151 calls.
 - **A storm's olive low sky (`#76949A` into `#C2BC9C`).** Read as sickly next to the rose of a setting sun. It is now
   `#7889A8` into `#C9B2A8`.
+- **A deep night's horizon of at most 0.22, with a storm's and three seasons' lowest color slightly darker.** Tried and not
+  taken: nobody could see the difference, at most 4 of 255, and the mean of 0.12 already keeps the night dim enough to sleep by.
