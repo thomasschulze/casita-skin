@@ -22,6 +22,8 @@ public final class FogTracesTest {
         theMistLeavesTheFaceClear();
         theWayIsWipedInTheMist();
         nothingJumpsAsItComes();
+        aWipedWayMistsOver();
+        noDropFallsThatDidNotHang();
         noneGlintsOnHisFace();
         aFewCallsAreEnough();
         System.out.println("FogTracesTest passed");
@@ -153,6 +155,46 @@ public final class FogTracesTest {
         return most;
     }
 
+    /** How strong the lowest end of each wiped way is that shows, on the left and on the right. */
+    private static final class Ways extends CasitaRendererTest.Recorder {
+        final float[] strong = new float[2];
+        @Override public void fillOutlineGradient(Outline outline, float fromX, float fromY, float toX, float toY, int[] argbs, float[] shares) {
+            // The ways run down, thin out upward and are of three colors; the drops have more, the mist runs across.
+            if (argbs.length != 3 || fromY == toY || fromY > 800) return;
+            float at = (Math.min(toY, 800) - fromY) / (toY - fromY), middle = (argbs[1] >>> 24) / 255f, end = (argbs[2] >>> 24) / 255f;
+            strong[toX < 640 ? 0 : 1] = at < shares[1] ? middle * at / shares[1] : middle + (end - middle) * (at - shares[1]) / (1 - shares[1]);
+        }
+    }
+
+    static void aWipedWayMistsOver() {
+        FogTraces traces = new FogTraces();
+        float[] before = new float[2];
+        float most = 0;
+        for (int i = 0; i < 5000; i++) {
+            ShowFrame frame = frame(Weather.FOG, 0.02f * i).build();
+            Ways ways = new Ways();
+            prepare(traces, frame);
+            traces.onGlass(ways, frame, Screen.of(1280, 800), FIT);
+            for (int side = 0; side < 2; side++) {
+                assert i == 0 || Math.abs(before[side] - ways.strong[side]) < 0.06f : "a way jumps at " + frame.seconds() + ": from " + before[side] + " to " + ways.strong[side];
+                most = Math.max(most, ways.strong[side]);
+            }
+            before = ways.strong;
+        }
+        assert most > 0.35f : "the ways are clear: " + most;
+    }
+
+    /** Both hang from 10.4 to 11.3 seconds in their rounds, with the house on its roof. */
+    static void noDropFallsThatDidNotHang() {
+        HouseSurface over = DrawnHouse.surface(Pose.NEUTRAL.toBuilder().tilt(180).build()), upright = DrawnHouse.surface(Pose.NEUTRAL);
+        FogTraces traces = new FogTraces();
+        for (float seconds = 10.2f; seconds < 13; seconds += 0.02f) {
+            for (Marks.Mark mark : onHouse(traces, frame(Weather.FOG, seconds).build(), seconds < 11.2f ? over : upright).all) {
+                assert seconds < 11.2f || (mark.y - FIT.centerY()) / HOUSE < CasitaGeometry.EAVE_Y + 0.06f : "at " + seconds + " one falls: " + mark;
+            }
+        }
+    }
+
     static void noneGlintsOnHisFace() {
         int seen = 0;
         for (Act act : Act.values()) {
@@ -170,7 +212,9 @@ public final class FogTracesTest {
                 assert marks.cost.calls <= 1;
                 for (Marks.Mark glint : marks.all) {
                     seen++;
-                    assert !him.beforeFace((int) Math.floor((glint.x - him.x(0)) / him.cell()), (int) Math.floor((glint.y - him.y(0)) / him.cell())) : act + ": on his face";
+                    int column = (int) Math.floor((glint.x - him.x(0)) / him.cell()), row = (int) Math.floor((glint.y - him.y(0)) / him.cell());
+                    assert !him.beforeFace(column, row) : act + ": on his face";
+                    assert row >= him.topAt(column) && row < him.underAt(column) : act + ": in the air";
                 }
             }
         }

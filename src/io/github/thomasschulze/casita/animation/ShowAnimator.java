@@ -8,7 +8,7 @@ import java.util.Random;
  * Animates the screensaver: in its pauses the house breathes, blinks and looks about as it does in the voice skin,
  * and now and then it plays one of the program's acts. The whole house sways slowly from side to side, the sun or the moon
  * moves now and then (see {@link SkyBodyMotion}), and the house feels the weather: in the rain it now and then plays a sad
- * act, in sunshine and snow a happy one, and it flinches at lightning (see {@link WeatherOverlay}); the rain makes it wet (see {@link WetnessFollower}) and snow gathers on it (see {@link SnowFollower}). During the night rest it mostly sleeps (see {@link #setNightRest}): it sleeps
+ * act, in sunshine and snow a happy one, and it flinches at lightning (see {@link WeatherOverlay}); the rain makes it wet (see {@link WetnessFollower}) and snow gathers on it (see {@link SnowFollower}), and fog leaves mist (see {@link MistFollower}). During the night rest it mostly sleeps (see {@link #setNightRest}): it sleeps
  * through its pauses, peeks around now and then, and wakes gently only for the quiet acts (see {@link
  * Act#playsDuringNightRest()}). While music plays and a dance is on it dances (see {@link #setMusicPlaying}): it
  * plays only the dances, with short pauses, and bops along between them (see {@link MusicBop}); the acts that {@link

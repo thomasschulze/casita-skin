@@ -23,6 +23,8 @@ final class DewOnHouse {
     private final HouseCells cells = new HouseCells();
     private final OffTheEave loose = new OffTheEave(2);
     private final Rounds rounds = new Rounds();
+    /** The last round of each side whose drop found no eave to hang from. */
+    private final int[] missed = {Integer.MIN_VALUE, Integer.MIN_VALUE};
     private HouseSurface house;
 
     /** Draws the dew on {@code house}, {@code seconds} into the show, with {@code mist} of all there can be. */
@@ -51,7 +53,7 @@ final class DewOnHouse {
 
     private void bead(float seconds, int i, float mist) {
         int side = i % 2;
-        float t = timeOn(seconds, side), lane = (i / 2 + 0.7f * Easing.noise(i, Salt.DEW)) / (BEADS / 2f), out = 0.025f + 0.45f * lane;
+        float t = timeOn(seconds, side), lane = (i / 2 + 0.7f * Easing.noise(i, Salt.DEW)) / (BEADS / 2f), out = FROM + 0.005f + 0.41f * lane;
         // The drop takes it along; after that it starts anew, in its own time.
         float wiped = RUNS_S + (HANGS_S - RUNS_S) * lane, age = t > RUNS_S && ranTo(t) > out ? t - wiped : t + ROUND_S - wiped;
         float grown = Easing.smooth((age - 2.5f * Easing.noise(i, Salt.DEW, 2)) / 6) * Easing.smooth(mist * 1.4f - 0.4f * Easing.noise(i, Salt.DEW, 1));
@@ -75,10 +77,12 @@ final class DewOnHouse {
         // It hangs beside the eave, then falls from where it left it.
         float sinks = Easing.smooth((t - HANGS_S) / 0.4f), aside = way * sinks * (ASIDE + 0.6f * r), under = 0.02f * sinks;
         if (t < FALLS_S) {
-            if (!house.upright() || !house.overRoof(way * TO)) return;
+            if (!house.upright() || !house.overRoof(way * TO)) missed[side] = rounds.number();
+            if (missed[side] == rounds.number()) return;
             fall(house.edgeX() + aside, house.edgeY() + under, r, sinks);
             return;
         }
+        if (missed[side] == rounds.number()) return;
         loose.left(side, rounds.number(), seconds, house, (int) way);
         float fall = t - FALLS_S, y = loose.y() + under + 0.5f * GRAVITY * fall * fall;
         fall(loose.x() + loose.way() * (ASIDE + 0.6f * r), y, r * (1 - Easing.smooth((y - 0.3f) / 0.4f)), 1);

@@ -7,10 +7,10 @@ import io.github.thomasschulze.casita.animation.Wetness;
 import java.util.Arrays;
 
 /**
- * Rain on the glass of the screen, before all else: small drops that land, cling and dry, and a few larger ones that run down it
+ * Water on the glass of the screen, before all else, that rain has left there or mist. Of rain, small drops that land, cling and dry, and a few larger ones that run down it
  * by stops and starts ({@link GlassRunner}), joining the drops on their way and leaving a wet trail and smaller drops. A
- * drop shows the scene upside down, dark at its top and light at its foot. The house's face stays free of them. Main
- * thread only.
+ * drop shows the scene upside down, dark at its top and light at its foot. The house's face stays free of them. In
+ * mist, beads swell and two drops wipe a way clear. Main thread only.
  */
 final class GlassDrops {
     /** The corners of a drop, and of each side of a trail. */
@@ -23,9 +23,9 @@ final class GlassDrops {
     private static final float SMALL = 0.0062f, GLEAMS = 0.007f, GLEAMS_FULLY = 0.0085f;
     /** How long a trail takes to dry, in seconds. */
     private static final float TRAIL_S = 2.4f;
-    /** In the mist: how many beads swell, how fast a drop runs, and how long the way it has wiped stays clear, in seconds on its clock. */
+    /** In the mist: how many beads swell, how fast a drop runs, how long the way it has wiped stays clear, and how long before the end of its round the last of it goes, in seconds on its clock. */
     private static final int MIST_BEADS = 12;
-    private static final float MIST_PACE = 0.62f, MIST_TRAIL_S = 5.6f;
+    private static final float MIST_PACE = 0.62f, MIST_TRAIL_S = 5.6f, MISTS_OVER_S = 1.5f;
     /** How far beside the middle of the face no drop runs, in house widths. */
     private static final float FACE_LANE = 0.45f;
     /** All corners cut as far as they go, so the shapes are round. */
@@ -126,7 +126,7 @@ final class GlassDrops {
     private void wipe(double seconds, int i, float shown) {
         rounds.at(seconds, GlassRunner.roundSeconds(height / side), ahead(i));
         int n = rounds.seed(i);
-        float in = side * (0.03f + 0.15f * Easing.noise(n, Salt.GLASS_RUN, 2));
+        float in = side * (0.03f + 0.11f * Easing.noise(n, Salt.GLASS_RUN, 2));
         runDown(n, rounds.age(), i == 0 ? in : width - in, 0.3f * height, shown);
     }
 
@@ -136,7 +136,7 @@ final class GlassDrops {
         rounds.at(seconds, period, 0.618 * i);
         int n = rounds.seed(i);
         float age = rounds.age(), in = 0.012f + 0.15f * Easing.noise(n, Salt.MIST, 1) * Easing.noise(n, Salt.MIST, 2);
-        float x = width * (i % 2 == 0 ? in : 1 - in), y = height * (0.25f + 0.72f * Easing.noise(n, Salt.MIST, 3));
+        float x = i % 2 == 0 ? side * in : width - side * in, y = height * (0.25f + 0.72f * Easing.noise(n, Salt.MIST, 3));
         if (FaceClearance.near(fit, x, y)) return;
         float r = side * (0.0028f + 0.0042f * Easing.noise(n, Salt.MIST, 4)) * Easing.smooth(age / 9);
         drop(x, y, r, 1, CLINGING[Math.floorMod(n, CLINGING.length)], shown * Easing.smooth(age / 3) * Easing.smooth((period - age) / 3), false);
@@ -149,7 +149,7 @@ final class GlassDrops {
         runner.at(age);
         float x = x0 + runner.x() * side, y = y0 + runner.y() * side, joined = runner.joined();
         dropsOnItsWay(n, age, x0, y0, y, r, shown);
-        if (y - 3 * r > height + 0.2f * side) return;
+        if (clear == 0 && y - 3 * r > height + 0.2f * side) return;
         trail(age, x0, y0, x, y, r, shown);
         runner.at(age - 0.06f);
         float speed = (y - y0 - runner.y() * side) / 0.06f / side, stretch = 1 + Math.min(0.34f, 0.7f * Math.max(0, speed));
@@ -189,9 +189,11 @@ final class GlassDrops {
             trail[2 * (last - k) + 1] = at;
         }
         float strength = shown * Easing.smooth((bottom - topY) / (5 * r));
+        // Its next round begins on misted glass.
+        if (clear != 0) strength *= Easing.smooth((GlassRunner.roundSeconds(height / side) - age) / MISTS_OVER_S);
         trailColors[0] = clear == 0 ? look.light(0) : Colors.fade(clear, 0);
-        trailColors[1] = clear == 0 ? look.light(0.14f * strength) : Colors.fade(clear, 0.4f * strength);
-        trailColors[2] = clear == 0 ? look.light(0.26f * strength) : Colors.fade(clear, 0.62f * strength);
+        trailColors[1] = clear == 0 ? look.light(0.14f * strength) : Colors.fade(clear, 0.34f * strength);
+        trailColors[2] = clear == 0 ? look.light(0.26f * strength) : Colors.fade(clear, 0.54f * strength);
         painter.fillRoundedPolygonGradient(trail, ROUND_TRAIL, topX, topY, topX, bottom, trailColors, TRAIL_SHARES);
     }
 
