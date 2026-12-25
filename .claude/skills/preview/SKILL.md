@@ -56,11 +56,15 @@ python3 tools/render_preview.py --act PIXELGUY_DROP_IN
 
 This writes only `dist/preview/act-pixelguy-drop-in.webp`: the act and 0.6 s of the pause after it at 1280×800, 25 fps,
 by day (at night if it needs the night sky), in half a minute for an act of 11 s. The name is the act's constant in the
-`Act` enum, in any case; a wrong one lists them all. Read single frames of it, 40 ms apart:
+`Act` enum, in any case; a wrong one lists them all. Read frames of it by their time in ms, one every 40 ms:
 
 ```bash
-python3 -c "from PIL import Image; act = Image.open('dist/preview/act-pixelguy-drop-in.webp'); act.seek(140); act.save('<scratchpad>/frame.png')"
+python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <scratchpad>/frames.png            # 12 moments
+python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <scratchpad>/frame.png 5600        # one, full size
 ```
+
+Without times it shows 12 moments, evenly from the first frame to the last, four in a row; with several, the frame at each
+in the order given. It prints the times of each row.
 
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 
