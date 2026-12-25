@@ -32,7 +32,8 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day 
 - **The haze is autumn's own.** `AutumnHaze` is one fill over the lowest 30 % of the screen after the cloud bank, in the
   sky's color at 95 % of the way down, 50 % dense at the bottom edge.
 - **No season without a date.** `TimeOfYear.NONE` gives the sky every tone leans from. The voice skin draws in it, and so do
-  all pictures of the preview but the sheet of the seasons, so they are the same whenever they are drawn.
+  all pictures of the preview but the sheet of the seasons and an act for which `--date` names a day, so they are the same
+  whenever they are drawn.
 
 ## Consequences
 

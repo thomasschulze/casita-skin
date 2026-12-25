@@ -195,17 +195,26 @@ class WholeRunTests(unittest.TestCase):
         self.assertIn('Only in the working tree: 1 in ./, from act-wink.png to act-wink.png', said)
         self.assertIn('Only in the working tree: 1 in frames/', said)
 
-    def learn_weather_and_night(self):
-        """Commits a preview that knows both options: they move the act's dot, and in the SUNNY weather it does not play."""
+    def learn(self, title, *changes):
+        """Commits a preview with {changes}, each an old text and the new one."""
         preview = self.root / self.PREVIEW
         text = preview.read_text(encoding='utf-8')
-        for old, new in (('        java.io.File folder', '        java.util.List<String> options = java.util.Arrays.asList(args);\n'
-                          '        if (options.contains("SUNNY")) System.exit(2);\n        java.io.File folder'),
-                         ('setRGB(1, 1,', 'setRGB(options.indexOf("--weather") == 3 && options.contains("RAIN") ? 2 : 1, options.contains("--night") ? 2 : 1,')):
+        for old, new in changes:
             self.assertIn(old, text)
             text = text.replace(old, new)
         preview.write_text(text, encoding='utf-8')
-        self.git('commit', '--quiet', '--all', '-m', 'Weather and night')
+        self.git('commit', '--quiet', '--all', '-m', title)
+
+    def learn_weather_and_night(self):
+        """Commits a preview that knows both options: they move the act's dot, and in the SUNNY weather it does not play."""
+        self.learn('Weather and night',
+                   ('        java.io.File folder', '        java.util.List<String> options = java.util.Arrays.asList(args);\n'
+                    '        if (options.contains("SUNNY")) System.exit(2);\n        java.io.File folder'),
+                   ('setRGB(1, 1,', 'setRGB(options.indexOf("--weather") == 3 && options.contains("RAIN") ? 2 : 1, options.contains("--night") ? 2 : 1,'))
+
+    def learn_date(self):
+        """Commits a preview that knows the date too: 10-27 moves the act's dot to the top."""
+        self.learn('Date', ('options.contains("--night") ?', 'options.indexOf("10-27") == options.indexOf("--date") + 1 ? 0 : options.contains("--night") ?'))
 
     def test_weather_and_night_reach_both_sides(self):
         self.learn_weather_and_night()
@@ -217,6 +226,15 @@ class WholeRunTests(unittest.TestCase):
                 said = self.compare('--acts', *options, 'HEAD')
                 self.assertIn(dot, said)
                 self.assertIn(' 1 differ', said)
+
+    def test_the_date_reaches_both_sides(self):
+        self.learn_weather_and_night()
+        self.learn_date()
+        self.assertIn(' 0 differ', self.compare('--acts', '--date', '10-27', 'HEAD'))
+        self.paint_blue()
+        said = self.compare('--acts', '--weather', 'RAIN', '--date', '10-27', 'HEAD')
+        self.assertIn('x 2-3, y 0-1', said)
+        self.assertIn(' 1 differ', said)
 
     def test_an_act_that_does_not_play_in_the_weather_is_named(self):
         self.learn_weather_and_night()
@@ -231,18 +249,24 @@ class WholeRunTests(unittest.TestCase):
         self.assertEqual(list(self.temp.iterdir()), [])
         return said, run.returncode
 
-    def test_a_base_that_does_not_know_the_weather_is_refused(self):
-        for options in (['--weather', 'RAIN'], ['--night']):
+    def test_a_base_that_does_not_know_an_option_is_refused(self):
+        for options in (['--weather', 'RAIN'], ['--night'], ['--date', '10-27']):
             with self.subTest(options):
                 said, code = self.refusal('--acts', *options, 'HEAD')
-                self.assertIn('The base is older than --weather and --night; compare without them, or name a later BASE_REF.', said)
+                self.assertIn(f'The base is older than {options[0]}; compare without it, or name a later BASE_REF.', said)
                 self.assertEqual(code, 1)
 
-    def test_weather_and_night_need_acts(self):
-        for options in (['--weather', 'RAIN'], ['--night']):
+    def test_a_base_that_knows_the_weather_but_not_the_date_is_refused(self):
+        self.learn_weather_and_night()
+        said, code = self.refusal('--acts', '--weather', 'RAIN', '--date', '10-27', 'HEAD')
+        self.assertIn('The base is older than --date; compare without it, or name a later BASE_REF.', said)
+        self.assertEqual(code, 1)
+
+    def test_weather_night_and_date_need_acts(self):
+        for options in (['--weather', 'RAIN'], ['--night'], ['--date', '10-27']):
             with self.subTest(options):
                 said, code = self.refusal(*options)
-                self.assertIn('--weather and --night need --acts', said)
+                self.assertIn('--weather, --night and --date need --acts', said)
                 self.assertEqual(code, 2)
 
     def test_a_default_base_that_is_head_is_said(self):

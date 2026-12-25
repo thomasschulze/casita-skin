@@ -1,7 +1,7 @@
 ---
 name: preview
 description: Render Casita without a device and look at it, or prove a change left every picture identical. Use after a change under animation/ or render/, for a refactor that must leave pixels alone, or when asked how the voice skin or screensaver looks.
-argument-hint: "[compare [--acts [--weather NAME] [--night]] [BASE_REF]]"
+argument-hint: "[compare [--acts [--weather NAME] [--night] [--date MM-DD]] [BASE_REF]]"
 ---
 
 # Preview Casita
@@ -54,6 +54,7 @@ For one act alone, large and in motion:
 python3 tools/render_preview.py --act PIXELGUY_DROP_IN                          # act-pixelguy-drop-in.webp
 python3 tools/render_preview.py --act PIXELGUY_DROP_IN --weather rain --night   # act-pixelguy-drop-in-rain-night.webp
 python3 tools/render_preview.py --act PIXELGUY_DROP_IN --night --at 1200 5600   # act-pixelguy-drop-in-night-1200ms.png, …-5600ms.png
+python3 tools/render_preview.py --act PIXELGUY_DROP_IN --date 10-27             # act-pixelguy-drop-in-10-27.webp
 ```
 
 Each writes only the files named, in `dist/preview/`. The animation is the act and 0.6 s of the pause after it at
@@ -64,6 +65,9 @@ wrong one lists them all.
   and rain for `SAD`, which play only in weather of their mood; in any other the script names those they play in.
 - `--night` puts the sun at −30°, as in the night columns of the weather sheet. It is not the night rest, which only
   `screensaver-acts.png` shows. Without it, it is day, but night for an act that needs the night sky and in `CLEAR_NIGHT`.
+- `--date` takes a day as MM-DD and shows its season in the north, 02-29 as 02-28; without it there is none. It moves
+  neither the sun nor the moon. It shows most under an open sky (no weather, `SUNNY`, `CLEAR_NIGHT`, `PARTLY_CLOUDY`) and in
+  `WINDY`; a closed sky leaves little of it.
 - `--at` writes the frames shown at these times in ms as lossless PNGs instead of the animation. A file is named by when
   its frame starts, one every 40 ms: 1210 gives `…-1200ms.png`. The times are those that `frames.py` takes and
   `compare.py --acts` prints.
@@ -150,15 +154,16 @@ default, so run it in the background or with a timeout of 10 minutes. It prints:
   and no image.
 - Acts on one side only: a renamed act is in both lists.
 
-For a change that shows only in some weather or at night, name it; the options are those of `render_preview.py`:
+For a change that shows only in some weather, at night or in a season, name it; the options are those of `render_preview.py`:
 
 ```bash
 python3 .claude/skills/preview/scripts/compare.py --acts --weather snow --night     # and a BASE_REF, if any
+python3 .claude/skills/preview/scripts/compare.py --acts --date 10-27
 ```
 
 In rain or snow it takes 3 minutes instead of 2, and up to 1.3 GB in the temp folder. `Played on neither side: HAPPY`
-names the acts that do not play in this weather, which are not counted. The base must know the two options too; the
-script refuses an older one.
+names the acts that do not play in this weather, which are not counted. The base must know the options too; the script
+names the one it does not.
 
 Done when every difference is explained by the change, or fixed.
 

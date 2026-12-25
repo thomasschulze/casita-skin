@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the previews of a base ref and of the working tree, and say which pictures differ.
 
-Usage: python3 .claude/skills/preview/scripts/compare.py [--acts [--weather NAME] [--night]] [BASE_REF]
+Usage: python3 .claude/skills/preview/scripts/compare.py [--acts [--weather NAME] [--night] [--date MM-DD]] [BASE_REF]
 
 The default base is where the branch left origin/main.
 
@@ -12,7 +12,7 @@ side-by-side image (before | after | differences in red) goes to dist/preview-di
 With --acts it compares every frame of every act instead, as render_preview.py --act draws them, and leaves
 dist/preview/, assets/ and docs/ alone. For each act with differing frames, one such image goes to
 dist/preview-diff-acts/; an act that only got longer or shorter has none. Neither mode deletes the images of the other.
---weather and --night are passed on to both sides, so the base must know them. An act that does not play in the weather
+--weather, --night and --date are passed on to both sides, so the base must know them. An act that does not play in the weather
 is named and not counted.
 """
 import argparse
@@ -181,10 +181,11 @@ def check_renders_single_acts(root):
         sys.exit('The base is older than --act (1848ed6); compare the sheets instead, without --acts.')
 
 
-def check_knows_weather(root):
-    """Stops if the preview of the checkout {root} knows no --weather and --night: it would draw every act by day, without a word."""
-    if not preview_knows(root, '--weather'):
-        sys.exit('The base is older than --weather and --night; compare without them, or name a later BASE_REF.')
+def check_knows(root, options):
+    """Stops if the preview of the checkout {root} does not know one of {options}: it would draw every act without it and say nothing."""
+    for option in ('--weather', '--night', '--date'):
+        if option in options and not preview_knows(root, option):
+            sys.exit(f'The base is older than {option}; compare without it, or name a later BASE_REF.')
 
 
 def compile_preview(root, classes):
@@ -196,13 +197,12 @@ def compile_preview(root, classes):
 def compare_every_act(base_ref, scratch, options):
     """Compares the acts of {base_ref} with those of the working tree, frame by frame, in the folder {scratch}.
 
-    {options} go to the preview of both sides: --weather with its name, --night, both or none.
+    {options} go to the preview of both sides: any of --weather with its name, --night and --date with its day.
     """
     classes = {'base': scratch / 'base-classes', 'new': scratch / 'new-classes'}
     with worktree_of(base_ref, scratch / 'base') as worktree:
         check_renders_single_acts(worktree)
-        if options:
-            check_knows_weather(worktree)
+        check_knows(worktree, options)
         before, after = acts(worktree), acts(ROOT)
         compile_preview(worktree, classes['base'])
         compile_preview(ROOT, classes['new'])
@@ -224,10 +224,12 @@ def main():
     parser.add_argument('--acts', action='store_true', help='compare every frame of every act instead of the sheets')
     parser.add_argument('--weather', metavar='NAME', help='with --acts: the weather of the acts, a constant of the Weather enum in any case')
     parser.add_argument('--night', action='store_true', help='with --acts: compare the acts at night')
+    parser.add_argument('--date', metavar='MM-DD', help='with --acts: compare the acts in the season of this day in the north')
     args = parser.parse_args()
-    options = [*(('--weather', args.weather) if args.weather is not None else ()), *(('--night',) if args.night else ())]
+    options = [*(('--weather', args.weather) if args.weather is not None else ()), *(('--night',) if args.night else ()),
+               *(('--date', args.date) if args.date is not None else ())]
     if options and not args.acts:
-        parser.error('--weather and --night need --acts')
+        parser.error('--weather, --night and --date need --acts')
     # A time limit ends the script by SIGTERM. As an exception it still clears the worktree and the frames away.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     base_ref = args.base_ref or merge_base(ROOT)

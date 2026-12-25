@@ -1,4 +1,4 @@
-"""Check what render_preview.py makes of the name of an act, its weather and its times, without drawing one."""
+"""Check what render_preview.py makes of the name of an act, its weather, its date and its times, without drawing one."""
 import subprocess
 import sys
 import tempfile
@@ -32,6 +32,9 @@ class RenderActTest(unittest.TestCase):
     def test_an_act_that_does_not_play_in_the_weather_says_where_it_does(self):
         self.assertIn('HAPPY does not play in RAIN. It plays in SUNNY, SNOW.', self.refusal('--act', 'happy', '--weather', 'rain'))
 
+    def test_a_wrong_date_is_refused(self):
+        self.assertIn('There is no date 02-30. A date is MM-DD, from 01-01 to 12-31.', self.refusal('--act', 'wink', '--date', '02-30'))
+
     def test_a_time_after_the_end_is_refused(self):
         self.assertIn('There is no frame at 90000 ms: WINK', self.refusal('--act', 'wink', '--night', '--at', '40', '90000'))
 
@@ -41,10 +44,10 @@ class RenderActTest(unittest.TestCase):
     def test_a_second_at_adds_to_the_first(self):
         self.assertIn('There is no frame at 90000 ms: WINK', self.refusal('--act', 'wink', '--at', '90000', '--at', '40'))
 
-    def test_weather_night_and_times_need_an_act(self):
-        for option in (['--weather', 'rain'], ['--night'], ['--at', '40']):
+    def test_weather_night_date_and_times_need_an_act(self):
+        for option in (['--weather', 'rain'], ['--night'], ['--date', '10-27'], ['--at', '40']):
             with self.subTest(option):
-                self.assertIn('--weather, --night and --at need --act', self.refusal(*option))
+                self.assertIn('--weather, --night, --date and --at need --act', self.refusal(*option))
 
 
 if __name__ == '__main__':
