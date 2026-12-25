@@ -23,9 +23,12 @@ weathers in which nothing falls leave nothing.
 - **What comes in rounds asks whether its round began in its weather.** `Bouts` holds when it hailed, the last time and the
   one before. A stone thrown while it hailed ends its fall after that, and none shows that would have been thrown before. So
   the hail needs no fading in or out.
+- **Fog settles where things are cold:** on the edges of the glass and under the edge of the roof. `MistFollower` carries how much, 0 to
+  1, within 8 seconds of fog and for 12 after it, and all of it grows and thins by that. The mist leaves the middle of the glass clear, so
+  Casita stays as sharp as in any weather. What moves in it is one drop at a time that wipes a way, in the mist as in the dew.
 - **No weather reaches Pixelguy under his open parachute.** `AllTraces` holds this for all of them.
 - **All of it keeps to the frame budget** of ADR 0012. Snow takes at most 5 fills on the house, 2 on a sprite and 8 calls on
-  the glass, hail 3, 2 and 2.
+  the glass, hail 3, 2 and 2, fog 2, 1 and 40.
 
 ## Consequences
 
@@ -34,6 +37,8 @@ weathers in which nothing falls leave nothing.
   slope lets go and that no change of weather jumps.
 - `HailTracesTest` holds the stones out of the house in every act and every turn and off the faces, and that they come and go
   one by one with the weather; `BoutsTest` holds when it hailed.
+- `FogTracesTest` holds the dew on the drawn house in every act and every turn, the mist and its drops off the face on three screens
+  and the ways they wipe within the mist; `MistFollowerTest` holds how it comes and goes.
 - A dance leaves the roof bare within its first hops, so a full cap is seen mostly in pauses and calm acts.
 - A snowy frame makes three small objects more, the snow cover and its two slopes; the traces themselves make none.
 - The user has not tested it on a device.
@@ -46,6 +51,7 @@ weathers in which nothing falls leave nothing.
   is no floor to pile on.
 - **Hail that fades in and out.** Not taken: a stone that grows pale in the air is no stone.
 - **Hailstones that stay lying.** Not taken: they would need a pile that grows and melts, on a roof they have just rolled off.
+- **Mist over all of the glass.** Not taken: it would lie before Casita's face and take its color.
 - **A gleam on the glass in sunny weather, frost on a clear night.** Not taken: `sunny`, `partlycloudy`, `cloudy` and
   `clear-night` leave no trace, as the user chose. A gleam would be a second highlight beside the light of ADR 0009, and on a
   wall it reads as a reflection of the room; frost needs a temperature, which Casita does not read, and would be wrong in

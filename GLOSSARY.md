@@ -89,6 +89,14 @@ _Avoid_: Avalanche
 **Slush**:
 What sleet leaves lying: snow that is thinner, greyer and wetter, and creeps rather than slides.
 
+**Mist**:
+What fog leaves along the edges of the **glass**. A drop wipes a way through it.
+_Avoid_: Fog, which is the weather; steam
+
+**Dew**:
+The fine beads that fog leaves under the edge of Casita's roof and on pixel sprites.
+_Avoid_: Drizzle, sweat
+
 **Hailstone**:
 A ball of ice that hops off what it hits. The bits it throws up are chips.
 _Avoid_: Pellet for one that hits something

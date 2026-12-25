@@ -46,7 +46,9 @@ public enum Salt {
     /** When the snow slips off the roof, how it falls apart, and the flakes on the roof, on the glass and on pixel sprites. */
     SNOW_SLIPS(501), SNOW_LUMP(502, 7), SNOW_ROOF(509, 2), SNOW_GLASS(511, 6), SNOW_SPRITE(521, 2),
     /** The hailstones that hop off the roof, off the glass and off pixel sprites. */
-    HAIL_ROOF(531, 5), HAIL_GLASS(541, 5), HAIL_SPRITE(551, 5);
+    HAIL_ROOF(531, 5), HAIL_GLASS(541, 5), HAIL_SPRITE(551, 5),
+    /** The fog: its dew on the house and on pixel sprites, and the drops on the misted glass. */
+    DEW(561, 6), MIST(571, 5);
 
     /** How far apart the rows of one constant are. */
     private static final int ROW = 100;
