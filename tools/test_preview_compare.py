@@ -116,10 +116,11 @@ class WholeRunTests(unittest.TestCase):
     """The script run in a small repository, whose previews are one picture in the color that its only act names."""
 
     ACT = 'src/io/github/thomasschulze/casita/animation/Act.java'
+    PREVIEW = 'tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java'
     FILES = {
         ACT: 'package io.github.thomasschulze.casita.animation;\npublic enum Act {\n    WINK("actWink", 0xff0000);\n'
              '    public final int color;\n    Act(String key, int color) { this.color = color; }\n}\n',
-        'tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java':
+        PREVIEW:
             'package io.github.thomasschulze.casita.preview;\nimport io.github.thomasschulze.casita.animation.Act;\n'
             'class RenderPreview {\n    public static void main(String[] args) throws Exception {  // "--act" name folder\n'
             '        java.io.File folder = new java.io.File(args[2]);\n        folder.mkdirs();\n'
@@ -180,6 +181,56 @@ class WholeRunTests(unittest.TestCase):
             for picture in named:
                 self.assertTrue(Path(picture).is_file(), f'{picture} is gone after {mode}')
         self.assertEqual(len(set(named)), 2)
+
+    def learn_weather_and_night(self):
+        """Commits a preview that knows both options: they move the act's dot, and in the SUNNY weather it does not play."""
+        preview = self.root / self.PREVIEW
+        text = preview.read_text(encoding='utf-8')
+        for old, new in (('        java.io.File folder', '        java.util.List<String> options = java.util.Arrays.asList(args);\n'
+                          '        if (options.contains("SUNNY")) System.exit(2);\n        java.io.File folder'),
+                         ('setRGB(1, 1,', 'setRGB(options.indexOf("--weather") == 3 && options.contains("RAIN") ? 2 : 1, options.contains("--night") ? 2 : 1,')):
+            self.assertIn(old, text)
+            text = text.replace(old, new)
+        preview.write_text(text, encoding='utf-8')
+        self.git('commit', '--quiet', '--all', '-m', 'Weather and night')
+
+    def test_weather_and_night_reach_both_sides(self):
+        self.learn_weather_and_night()
+        self.assertIn(' 0 differ', self.compare('--acts', '--weather', 'RAIN', '--night', 'HEAD'))
+        self.paint_blue()
+        for options, dot in (([], 'x 1-2, y 1-2'), (['--weather', 'RAIN'], 'x 2-3, y 1-2'), (['--night'], 'x 1-2, y 2-3'),
+                             (['--weather', 'RAIN', '--night'], 'x 2-3, y 2-3')):
+            with self.subTest(options):
+                said = self.compare('--acts', *options, 'HEAD')
+                self.assertIn(dot, said)
+                self.assertIn(' 1 differ', said)
+
+    def test_an_act_that_does_not_play_in_the_weather_is_named(self):
+        self.learn_weather_and_night()
+        said = self.compare('--acts', '--weather', 'SUNNY', 'HEAD')
+        self.assertIn('Played on neither side: WINK\nCompared 0 acts', said)
+
+    def refusal(self, *arguments):
+        """What the script says when it refuses {arguments}, and its exit code."""
+        run = self.start(*arguments)
+        said = run.communicate()[0]
+        self.assertNotIn('Traceback', said)
+        self.assertEqual(list(self.temp.iterdir()), [])
+        return said, run.returncode
+
+    def test_a_base_that_does_not_know_the_weather_is_refused(self):
+        for options in (['--weather', 'RAIN'], ['--night']):
+            with self.subTest(options):
+                said, code = self.refusal('--acts', *options, 'HEAD')
+                self.assertIn('The base is older than --weather and --night; compare without them, or name a later BASE_REF.', said)
+                self.assertEqual(code, 1)
+
+    def test_weather_and_night_need_acts(self):
+        for options in (['--weather', 'RAIN'], ['--night']):
+            with self.subTest(options):
+                said, code = self.refusal(*options)
+                self.assertIn('--weather and --night need --acts', said)
+                self.assertEqual(code, 2)
 
     def test_a_default_base_that_is_head_is_said(self):
         self.assertIn('only uncommitted changes', self.compare())
@@ -292,6 +343,19 @@ class CompareActsTests(unittest.TestCase):
             f'{self.diffs / "moonwalk.png"} shows 40 ms (x 0-40, y 0-30)',
             'Compared 2 acts, every 40 ms, against the base: 2 differ.'])
         self.assertEqual([path.name for path in self.diffs.iterdir()], ['moonwalk.png'])
+
+    def test_an_act_that_plays_on_neither_side_is_named_and_not_counted(self):
+        acts = {'HAPPY': [], 'WINK': ['red'], 'SHY': []}
+        self.assertEqual(self.compare(acts, acts), [
+            'Played on neither side: HAPPY, SHY',
+            'Compared 1 acts, every 40 ms, against the base: 0 differ.'])
+
+    def test_an_act_that_plays_on_one_side_only_differs(self):
+        self.assertEqual(self.compare({'HAPPY': [], 'SAD': ['red'] * 3}, {'HAPPY': ['red'] * 2, 'SAD': []}), [
+            'HAPPY: 0 frames before, 2 now; 0 of the shared 0 differ',
+            'SAD: 3 frames before, 0 now; 0 of the shared 0 differ',
+            'Compared 2 acts, every 40 ms, against the base: 2 differ.'])
+        self.assertFalse(self.diffs.exists())
 
     def test_an_act_on_one_side_only_is_named_and_not_rendered(self):
         self.assertEqual(self.compare({'OLD_ACT': [], 'WINK': ['red']}, {'WINK': ['red'], 'NEW_ACT': [], 'NEWER_ACT': []}), [

@@ -1,7 +1,7 @@
 ---
 name: preview
 description: Render Casita without a device and look at it, or prove a change left every picture identical. Use after a change under animation/ or render/, for a refactor that must leave pixels alone, or when asked how the voice skin or screensaver looks.
-argument-hint: "[compare [--acts] [BASE_REF]]"
+argument-hint: "[compare [--acts [--weather NAME] [--night]] [BASE_REF]]"
 ---
 
 # Preview Casita
@@ -51,12 +51,23 @@ Then read every picture the change touches, and only those. All under `dist/prev
 For one act alone, large and in motion:
 
 ```bash
-python3 tools/render_preview.py --act PIXELGUY_DROP_IN
+python3 tools/render_preview.py --act PIXELGUY_DROP_IN                          # act-pixelguy-drop-in.webp
+python3 tools/render_preview.py --act PIXELGUY_DROP_IN --weather rain --night   # act-pixelguy-drop-in-rain-night.webp
+python3 tools/render_preview.py --act PIXELGUY_DROP_IN --night --at 1200 5600   # act-pixelguy-drop-in-night-1200ms.png, …-5600ms.png
 ```
 
-This writes only `dist/preview/act-pixelguy-drop-in.webp`: the act and 0.6 s of the pause after it at 1280×800, 25 fps,
-by day (at night if it needs the night sky), in half a minute for an act of 11 s. The name is the act's constant in the
-`Act` enum, in any case; a wrong one lists them all. Read frames of it by their time in ms, one every 40 ms:
+Each writes only the files named, in `dist/preview/`. The animation is the act and 0.6 s of the pause after it at
+1280×800, 25 fps, in half a minute for an act of 11 s. The name is the act's constant in the `Act` enum, in any case; a
+wrong one lists them all.
+
+- `--weather` takes a constant of the `Weather` enum in the same way. Without it there is no weather, but sun for `HAPPY`
+  and rain for `SAD`, which play only in weather of their mood; in any other the script names those they play in.
+- `--night` puts the sun at −30°, as in the night columns of the weather sheet. It is not the night rest, which only
+  `screensaver-acts.png` shows. Without it, it is day, but night for an act that needs the night sky and in `CLEAR_NIGHT`.
+- `--at` writes the frames at these times in ms as lossless PNGs instead of the animation. The times are those that
+  `frames.py` takes and `compare.py --acts` prints.
+
+Read frames of the animation by their time in ms, one every 40 ms:
 
 ```bash
 python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <scratchpad>/frames.png            # 12 moments
@@ -137,6 +148,15 @@ default, so run it in the background or with a timeout of 10 minutes. It prints:
   counts as differing, with the number of frames on both sides; if the frames that both have are equal, it gets no times
   and no image.
 - Acts on one side only: a renamed act is in both lists.
+
+For a change that shows only in some weather or at night, name it; the options are those of `render_preview.py`:
+
+```bash
+python3 .claude/skills/preview/scripts/compare.py --acts --weather snow --night     # and a BASE_REF, if any
+```
+
+In rain or snow it takes 3 minutes instead of 2. `Played on neither side: HAPPY` names the acts that do not play in this
+weather, which are not counted. The base must know the two options too; the script refuses an older one.
 
 Done when every difference is explained by the change, or fixed.
 

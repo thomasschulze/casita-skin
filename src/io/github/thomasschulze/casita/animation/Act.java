@@ -91,7 +91,7 @@ public enum Act {
     public MusicRole musicRole() { return choreography.musicRole(); }
 
     /** Whether the act may play in {@code weather}: one that shows a mood only where the weather brings it, any other always. */
-    boolean suits(Weather weather) { return choreography.mood() == Mood.NEUTRAL || choreography.mood() == weather.mood(); }
+    public boolean suits(Weather weather) { return choreography.mood() == Mood.NEUTRAL || choreography.mood() == weather.mood(); }
 
     /** How long the act takes. */
     public long durationMillis() { return choreography.durationMillis(); }

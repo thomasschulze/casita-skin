@@ -45,7 +45,11 @@ that they stay out of the package (needs Pillow).
 
 `tools/render_preview.py --act <NAME>` draws a single act instead, named by its constant in the `Act` enum in any case,
 and leaves every other picture alone: `dist/preview/act-<name>.webp`, the act and 0.6 s of the pause after it at 1280×800
-and 25 fps, by day, or at night if the act needs the night sky.
+and 25 fps, by day, or at night if the act needs the night sky. `--weather <NAME>` puts it in a weather, a constant of the
+`Weather` enum in any case, and `--night` under a night sky, the sun at −30°; `CLEAR_NIGHT` is shown at night by itself.
+Without `--weather` there is none, but sun for `HAPPY` and rain for `SAD`, the acts that need weather of their mood.
+`--at <MS> …` writes only the frames at these times, in ms from the start of the animation, as PNGs. The file names say
+what was asked for: `act-<name>-rain-night.webp`, `act-<name>-rain-night-1200ms.png`.
 
 `tools/pixelguy/author.py` draws Pixelguy's frames from shapes on a skeleton and the hand-pixeled stamps beside it, and
 writes them into `src/.../render/PixelguyFrames.java`, without the heads, whose stamps go into `PixelguyHeads.java`, and

@@ -35,9 +35,14 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 
 /**
@@ -49,8 +54,10 @@ import javax.imageio.ImageIO;
  * has a date, each column its own; the others are in no season, so they are the same whenever they are drawn. Not part of
  * the plugin package.
  *
- * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}, or for the frames of a single act alone, by day at 1280 by
- * 800, {@code RenderPreview --act <name> <frames dir>}
+ * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}, or for the frames of a single act alone, at 1280 by 800,
+ * {@code RenderPreview --act <name> <frames dir> [--weather <name>] [--night] [--at <ms>...]}: by day and in the
+ * {@link ActStage}'s own weather unless asked otherwise (see {@link #stageFor}), and with {@code --at}, which comes last, only
+ * the frames shown at those times.
  */
 public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
@@ -65,19 +72,14 @@ public final class RenderPreview {
     private static final long SHOW_STEP_MS = 20;
     private static final long SHOW_PAUSE_MS = 5000;
     private static final int ANIMATION_ACTS = 6;
+    /** The time between two frames of an animation. */
+    private static final long ANIMATION_STEP_MS = 40;
     /** How much of each pause the animation keeps. */
     private static final long ANIMATION_PAUSE_MS = 600;
 
     public static void main(String[] args) throws IOException {
         if (args[0].equals("--act")) {
-            Act act = null;
-            try {
-                act = actNamed(args[1]);
-            } catch (IllegalArgumentException error) {
-                System.err.println(error.getMessage());
-                System.exit(1);
-            }
-            writeActFrames(new File(args[2]), stageByDay(act), 1280, 800);
+            writeSingleAct(args[1], new File(args[2]), Arrays.asList(args).subList(3, args.length));
             return;
         }
         File previews = new File(args[0]);
@@ -105,16 +107,86 @@ public final class RenderPreview {
         writeReadmeActFrames(new File(previews, "readme-acts"));
     }
 
-    /** The act whose constant is {@code name}, in any case. */
-    static Act actNamed(String name) {
-        for (Act act : Act.values()) if (act.name().equalsIgnoreCase(name)) return act;
-        throw new IllegalArgumentException("There is no act " + name + ". The acts are " + Arrays.stream(Act.values()).map(Act::name).collect(Collectors.joining(", ")) + ".");
+    /** The exit code for an act that does not play in the weather asked for, which the preview skill's {@code compare.py} reads. */
+    private static final int DOES_NOT_PLAY = 2;
+
+    /**
+     * The frames of the act called {@code name} at 1280 by 800 into {@code dir}, as {@code options}, the arguments after
+     * these two, ask for it. What cannot be drawn ends the program before {@code dir} is made.
+     */
+    private static void writeSingleAct(String name, File dir, List<String> options) throws IOException {
+        Act act = orExit(() -> actNamed(name));
+        Weather weather = options.contains("--weather") ? orExit(() -> weatherNamed(options.get(options.indexOf("--weather") + 1))) : null;
+        if (weather != null && !act.suits(weather)) {
+            System.err.println(notPlayingIn(act, weather));
+            System.exit(DOES_NOT_PLAY);
+        }
+        List<ShowFrame> frames = animationFrames(stageFor(act, weather, options.contains("--night")));
+        if (!options.contains("--at")) {
+            writeActFrames(dir, frames, 1280, 800);
+            return;
+        }
+        List<Long> times = options.subList(options.indexOf("--at") + 1, options.size()).stream().map(Long::valueOf).collect(Collectors.toList());
+        writeActFramesAt(orExit(() -> frameIndices(times, frames.size(), act)), dir, frames, 1280, 800);
     }
 
-    /** {@code act} alone on a stage by day, or at night if it needs the night sky. */
-    static ActStage stageByDay(Act act) {
+    /** What {@code argument} gives, or the end of the program with the reason why it is refused. */
+    private static <T> T orExit(Supplier<T> argument) {
+        try {
+            return argument.get();
+        } catch (IllegalArgumentException error) {
+            System.err.println(error.getMessage());
+            System.exit(1);
+            throw error;
+        }
+    }
+
+    /** What to say of {@code act}, which does not play in {@code weather}: where it does. */
+    static String notPlayingIn(Act act, Weather weather) {
+        return act + " does not play in " + weather + ". It plays in " + namesOf(Arrays.stream(Weather.values()).filter(act::suits)) + ".";
+    }
+
+    /** Which of the {@code count} {@link #animationFrames} of {@code act} are shown at {@code times}, in ms from the first. */
+    static SortedSet<Integer> frameIndices(List<Long> times, int count, Act act) {
+        SortedSet<Integer> indices = new TreeSet<>();
+        for (long time : times) {
+            if (time < 0 || time >= count * ANIMATION_STEP_MS) {
+                throw new IllegalArgumentException("There is no frame at " + time + " ms: " + act + " with its pause is " + count * ANIMATION_STEP_MS + " ms long.");
+            }
+            indices.add((int) (time / ANIMATION_STEP_MS));
+        }
+        return indices;
+    }
+
+    /** The act whose constant is {@code name}, in any case. */
+    static Act actNamed(String name) {
+        return constantNamed(name, "act", Act.values());
+    }
+
+    /** The weather whose constant is {@code name}, in any case. */
+    static Weather weatherNamed(String name) {
+        return constantNamed(name, "weather", Weather.values());
+    }
+
+    /** The one of {@code constants}, each of them a {@code kind}, that is called {@code name}, in any case. */
+    private static <E extends Enum<E>> E constantNamed(String name, String kind, E[] constants) {
+        for (E constant : constants) if (constant.name().equalsIgnoreCase(name)) return constant;
+        throw new IllegalArgumentException("There is no " + kind + " " + name + ". The " + kind + "s are " + namesOf(Arrays.stream(constants)) + ".");
+    }
+
+    private static String namesOf(Stream<? extends Enum<?>> constants) {
+        return constants.map(Enum::name).collect(Collectors.joining(", "));
+    }
+
+    /**
+     * {@code act} alone on a stage in {@code weather}, or in the stage's own if that is null: by day, but at night if
+     * {@code night} says so, the act needs the night sky or the weather itself tells the night.
+     */
+    static ActStage stageFor(Act act, Weather weather, boolean night) {
         ActStage stage = stage(act, 3);
-        if (!act.needsNightSky()) stage.animator().setSun(SunPosition.TYPICAL_DAY);
+        if (weather != null) stage.animator().setWeather(weather);
+        boolean tellsNight = weather != null && weather.daylight().equals(Optional.of(Daylight.NIGHT));
+        if (!night && !act.needsNightSky() && !tellsNight) stage.animator().setSun(SunPosition.TYPICAL_DAY);
         return stage;
     }
 
@@ -132,16 +204,33 @@ public final class RenderPreview {
 
     /** The {@link #animationFrames} of {@code stage} at {@code width} by {@code height}. */
     private static void writeActFrames(File dir, ActStage stage, int width, int height) throws IOException {
+        writeActFrames(dir, animationFrames(stage), width, height);
+    }
+
+    private static void writeActFrames(File dir, List<ShowFrame> frames, int width, int height) throws IOException {
         dir.mkdirs();
         int index = 0;
-        for (ShowFrame frame : animationFrames(stage)) {
+        for (ShowFrame frame : frames) {
             ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
         }
     }
 
-    /** Whether the frame at {@code ms} on the show's clock goes into an animation, which keeps every 40 ms. */
+    /**
+     * Those of {@code frames} whose index is {@code wanted}, each as {@link #writeActFrames} writes it. The frames before
+     * them are drawn too, since a drop that falls from a sprite keeps the place where it let go: alone, a wet frame can
+     * look different.
+     */
+    private static void writeActFramesAt(SortedSet<Integer> wanted, File dir, List<ShowFrame> frames, int width, int height) throws IOException {
+        dir.mkdirs();
+        for (int index = 0; index <= wanted.last(); index++) {
+            BufferedImage image = show(width, height, frames.get(index));
+            if (wanted.contains(index)) ImageIO.write(image, "png", new File(dir, String.format("f%04d.png", index)));
+        }
+    }
+
+    /** Whether the frame at {@code ms} on the show's clock goes into an animation. */
     private static boolean onAnimationBeat(long ms) {
-        return ms % 40 == 0;
+        return ms % ANIMATION_STEP_MS == 0;
     }
 
     /** Those of {@code frames}, one step apart from {@code startMs} on the show's clock, that go into an animation. */
