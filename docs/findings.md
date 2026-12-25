@@ -72,3 +72,11 @@ issue.
   number lies in that gap turns into another season's, or comes or goes, in mid flight.
 - **Effect:** Seldom seen: with nine things in the air in `windy` weather, once in some 35 to 75 hours of a passing.
 - **Why it was left:** To keep each leaf as it set out, the show would have to remember them.
+
+## The way a drop wipes through the mist covers what stands behind it (2026-12-25)
+
+- **Where:** `GlassDrops.trail`, `MistOnGlass`.
+- **What:** The clear way is painted in the sky's color, up to 54 % strong, as a painter cannot take the mist away again.
+- **Effect:** Where Pixelguy or his car stands at the very edge of the screen in `fog`, most likely on a portrait one, a narrow stripe
+  of sky color lies over it for a few seconds.
+- **Why it was left:** The way would have to be cut out of three layers of mist, each with its own blend.

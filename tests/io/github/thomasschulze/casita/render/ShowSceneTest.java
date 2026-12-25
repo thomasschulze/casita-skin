@@ -472,10 +472,12 @@ public final class ShowSceneTest {
     }
 
     static void fogHailAndWindShow() {
-        Recorder fog = draw(weather(Weather.FOG, 0, 30));
+        // Without the mist on the glass: that lies before the house, see FogTracesTest.
+        Recorder fog = draw(new ShowFrame.Builder().pose(Pose.NEUTRAL).seconds(30).weather(Weather.FOG).daylight(Daylight.NIGHT).mist(0).build());
         int house = fog.calls.indexOf("outline FF112233");
         long behind = fog.calls.subList(0, house).stream().filter(c -> c.startsWith("glow ")).count(), before = fog.count("glow ") - behind;
         assert behind > 0 && before == 0 : "soft banks of fog, all behind the house: " + behind + ", " + before;
+        assert draw(weather(Weather.FOG, 0, 30)).count("glow ") > behind : "and mist on the glass before it";
         assert stones(Daylight.NIGHT, 30) > 20 : "hailstones";
         Recorder wind = draw(weather(Weather.WINDY, 0, 36));
         assert CasitaRendererTest.inColor(wind, "outline", WeatherPalette.WIND) > 0 && wind.count("shaded") > 2 : "ribbons of wind, and leaves in it";

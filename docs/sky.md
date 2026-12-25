@@ -189,6 +189,12 @@ and his open parachute, each every 0.95 to 1.45 seconds. Three in turn, each eve
 Casita's face or above it. On pixel Casita a stone is one cell. None stays lying. No stone is thrown once the hail is over, and those in the air finish their
 fall, within 2.6 seconds (ADR 0036).
 
+Fog settles. The glass mists over along its left and right edge, about 21 % of the screen's shorter side deep, along the lower one, 15 %, and thicker in the
+corners; the middle stays clear. 12 small beads swell in the mist, and one drop at either side runs down it about every 31 seconds, less often on a portrait screen, slower than in rain,
+and wipes a way clear that mists over again within 9 seconds. Up to 54 fine beads of dew lie on Casita just under the edge of the roof. Every 13 seconds a drop runs
+down each slope, takes them along and falls from the eave, and they swell anew. Cells of dew glint on Pixelguy, 6 at the most, and on his sports car and his parachute, 14 at the most each. On
+pixel Casita the dew is cells too. Mist and dew come within 8 seconds of the fog and are gone 12 seconds after it; as the screensaver starts in fog, all is there at once. Under his open parachute Pixelguy stays dry (ADR 0036).
+
 Casita shows its mood only now and then, in one of two acts that come up at random like the others, but only in fitting
 weather:
 

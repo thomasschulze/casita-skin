@@ -234,7 +234,7 @@ public final class SkyBudgetTest {
     static int noChangeOfWeatherTakesMoreCalls() {
         int most = 0;
         for (float[] screen : new float[][] {{1280, 800}, {800, 1280}, {1920, 1080}, {1080, 1920}}) {
-            for (Weather from : new Weather[] {Weather.SLEET, Weather.RAIN, Weather.POURING, Weather.STORM, Weather.SNOW, Weather.HAIL}) {
+            for (Weather from : new Weather[] {Weather.SLEET, Weather.RAIN, Weather.POURING, Weather.STORM, Weather.SNOW, Weather.HAIL, Weather.FOG}) {
                 for (Weather to : Weather.values()) {
                     for (float elevation : new float[] {8, -7, -20}) most = Math.max(most, mostCallsAfter(from, to, SunPosition.setting(elevation), screen[0], screen[1]));
                 }
