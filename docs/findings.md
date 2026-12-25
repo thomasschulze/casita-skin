@@ -94,3 +94,23 @@ issue.
 - **What:** Torn off, it flies up to 0.74 house widths to the right and fades out there. Where he stands on Casita's left, that is before its face.
 - **Effect:** In `windy` weather a leaf of 7 by 5 cells crosses an eye or the mouth for less than a second. The larger leaves on the glass keep off the face.
 - **Why it was left:** To go around the face it would have to know where the house is, or fly off almost straight up.
+
+## Android 7 may build blends anew on every frame (2026-12-25)
+
+- **Where:** `KeptBlends.KEPT`, used by `CanvasPainter`.
+- **What:** `KeptBlends` keeps 128 shaders, but Android 7 keeps the textures behind them in a cache of its own, of 512 KB by
+  default (`GradientCache.cpp` in HWUI, AOSP 7.0). Rain at noon needs 911 KB a frame on average, 352 KB in 3.21.0, and fog
+  1989 KB, 1264 KB in 3.21.0. What does not fit is built again.
+- **Effect:** The screensaver might stutter on a tablet with Android 7. Many weathers were already over 512 KB in 3.21.0.
+- **Why it was left:** The numbers are worked out for GLES 3, not measured. It takes a device to see whether it shows.
+
+## The budget of 420 painter calls is passed in rare moments (2026-12-25)
+
+- **Where:** `SkyBudgetTest.noChangeOfWeatherTakesMoreCalls`, the row *Economy* in `docs/animation.md`.
+- **What:** The test looks at a change of weather from 6 start times, at 3 heights of the sun and on 4 screens, so "at any
+  moment" in `docs/animation.md` is not quite true. In a simulation one change of weather reached 423 calls at most (`POURING`
+  to `HAIL` and `FOG` to `POURING`, at 2560x1080), in 2 of 3,000 runs, for under 0.4 seconds each. Changes about every 12
+  seconds reached 437 at most, in 545 of 35 million frames.
+- **Effect:** None known that can be seen.
+- **Why it was left:** The way down is to thin one weather's trace while another's fades, which is not worth it for an effect
+  nobody has seen.
