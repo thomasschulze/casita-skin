@@ -39,6 +39,8 @@ from preview_webp import FRAME_MS  # noqa: E402
 CODE = 'src/io/github/thomasschulze/casita'
 # RenderPreview's exit code for an act that does not play in the weather asked for.
 DOES_NOT_PLAY = 2
+# A single frame that render_preview.py --act --at leaves beside the sheets, of which none is named like this.
+SINGLE_FRAME = re.compile(r'act-.+-\d+ms\.png')
 
 
 def merge_base(root):
@@ -75,7 +77,9 @@ def render(root, out):
 
 
 def pngs(folder):
-    return {path.relative_to(folder): path for path in folder.rglob('*.png')}
+    """The pictures of a full render in {folder}, by their path in it."""
+    return {path.relative_to(folder): path for path in folder.rglob('*.png')
+            if path.parent != folder or not SINGLE_FRAME.fullmatch(path.name)}
 
 
 def side_by_side(before, after, target):

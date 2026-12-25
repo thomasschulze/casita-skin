@@ -64,8 +64,9 @@ wrong one lists them all.
   and rain for `SAD`, which play only in weather of their mood; in any other the script names those they play in.
 - `--night` puts the sun at −30°, as in the night columns of the weather sheet. It is not the night rest, which only
   `screensaver-acts.png` shows. Without it, it is day, but night for an act that needs the night sky and in `CLEAR_NIGHT`.
-- `--at` writes the frames at these times in ms as lossless PNGs instead of the animation. The times are those that
-  `frames.py` takes and `compare.py --acts` prints.
+- `--at` writes the frames shown at these times in ms as lossless PNGs instead of the animation. A file is named by when
+  its frame starts, one every 40 ms: 1210 gives `…-1200ms.png`. The times are those that `frames.py` takes and
+  `compare.py --acts` prints.
 
 Read frames of the animation by their time in ms, one every 40 ms:
 
@@ -155,8 +156,9 @@ For a change that shows only in some weather or at night, name it; the options a
 python3 .claude/skills/preview/scripts/compare.py --acts --weather snow --night     # and a BASE_REF, if any
 ```
 
-In rain or snow it takes 3 minutes instead of 2. `Played on neither side: HAPPY` names the acts that do not play in this
-weather, which are not counted. The base must know the two options too; the script refuses an older one.
+In rain or snow it takes 3 minutes instead of 2, and up to 1.3 GB in the temp folder. `Played on neither side: HAPPY`
+names the acts that do not play in this weather, which are not counted. The base must know the two options too; the
+script refuses an older one.
 
 Done when every difference is explained by the change, or fixed.
 

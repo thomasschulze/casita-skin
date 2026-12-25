@@ -182,6 +182,19 @@ class WholeRunTests(unittest.TestCase):
                 self.assertTrue(Path(picture).is_file(), f'{picture} is gone after {mode}')
         self.assertEqual(len(set(named)), 2)
 
+    def test_frames_left_by_at_are_no_difference(self):
+        left = self.root / 'dist/preview'
+        (left / 'frames').mkdir(parents=True)
+        for name in ('act-wink-1200ms.png', 'act-wink-rain-night-0ms.png'):
+            (left / name).touch()
+        self.assertNotIn('Only in', self.compare())
+        # Any other picture is still named, however close its name.
+        for name in ('act-wink.png', 'frames/act-wink-1200ms.png'):
+            (left / name).touch()
+        said = self.compare()
+        self.assertIn('Only in the working tree: 1 in ./, from act-wink.png to act-wink.png', said)
+        self.assertIn('Only in the working tree: 1 in frames/', said)
+
     def learn_weather_and_night(self):
         """Commits a preview that knows both options: they move the act's dot, and in the SUNNY weather it does not play."""
         preview = self.root / self.PREVIEW
