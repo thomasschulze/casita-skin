@@ -12,8 +12,8 @@ The sky is painted by the house's own rules, in `render/`, through the `Painter`
   sun's elevation, from `SkyPalette`'s colors at −18, −12, −6, 0, 6, 9, 12, 30 and 50 degrees. The overcast and storm
   palettes are mixed in by how much light the weather leaves (`WeatherLook.skyLight`: 80 % with a few clouds, 35 %
   overcast, a fifth when pouring or in a storm). The deep night stays dim in every weather:
-  the sky's own colors have at most 0.12 mean luminance. The season gives the open sky its tone (ADR 0037). A storm's low
-  sky is rose-grey rather than olive.
+  the sky's own colors have at most 0.12 mean luminance, and at most 0.23 at the horizon, the bottom edge. The season
+  gives the open sky its tone (ADR 0037). A storm's low sky is rose-grey rather than olive.
 - **Weather shows at night as by day.** What falls, the wind's ribbons, the clouds, the fog and the water it leaves stand out from
   the night sky at least as much as from the day's. The clouds have a mean luminance of about 0.13 to 0.26 at night, and the sheets
   of heavy rain, which cover much of the screen, are dimmer than its drops. Fine hail and sleet far off show at half their
