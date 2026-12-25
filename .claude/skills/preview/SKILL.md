@@ -134,7 +134,8 @@ default, so run it in the background or with a timeout of 10 minutes. It prints:
 - `Compared 28 acts, … 0 differ`: no act changed.
 - Each differing act with the number of its differing frames, the time of the first and the last in ms, and one image in
   `dist/preview-diff-acts/`, as above, of the middle one, with its time and the changed area. An act of another length
-  counts as differing, with the frames of both sides.
+  counts as differing, with the number of frames on both sides; if the frames that both have are equal, it gets no times
+  and no image.
 - Acts on one side only: a renamed act is in both lists.
 
 It needs a base that knows `--act`, so 3.22.0 or later, and says so if the base is older.

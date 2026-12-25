@@ -58,7 +58,7 @@ join the classpath with `;` in quotes, using `C:/...` paths.
   there. `assets/` ships in the package, `docs/` stays out.
 - **Generated frames** (`render/*Frames.java`, `render/PixelguyHeads.java` and their check sums in the tests,
   `render/PixelguyLooks.java`): the header of each names its tool in `tools/pixelguy/`; change that and run it again,
-  never the Java source. `PixelFrames.java` is the exception, their handwritten reader.
+  never the Java source. `PixelFrames.java` is the exception: it is written by hand and reads some of them.
 - Classes are small, single-purpose and named for what they are (`StepAside`, `SunReading`, `WeatherTint`).
 
 ## Texts

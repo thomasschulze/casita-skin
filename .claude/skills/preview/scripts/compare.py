@@ -10,8 +10,8 @@ compared byte for byte (rendering is deterministic, so equal code gives equal by
 side-by-side image (before | after | differences in red) goes to dist/preview-diff/. Needs a JDK and Pillow.
 
 With --acts it compares every frame of every act instead, as render_preview.py --act draws them, and leaves
-dist/preview/, assets/ and docs/ alone. For each differing act, one such image goes to dist/preview-diff-acts/. Neither
-mode deletes the images of the other.
+dist/preview/, assets/ and docs/ alone. For each act with differing frames, one such image goes to
+dist/preview-diff-acts/; an act that only got longer or shorter has none. Neither mode deletes the images of the other.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor

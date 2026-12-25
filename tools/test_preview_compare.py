@@ -1,4 +1,5 @@
-"""Check that the preview skill's compare script says rightly how two pictures differ."""
+"""Check that the preview skill's compare script takes the right base, says rightly how pictures and acts differ, and
+clears up after itself."""
 import contextlib
 import importlib.util
 import io
