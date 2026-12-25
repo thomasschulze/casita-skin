@@ -3,10 +3,11 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.TimeOfYear;
+import io.github.thomasschulze.casita.animation.Weather;
 
 /** The sky's colors through the day, as the color script wants them: never flat, never black, never muddy. */
 public final class SkyGradientTest {
-    /** How dim a clear night stays, as it lights a bedroom for hours: on average, and at its horizon. */
+    /** How dim the night stays, as it lights a bedroom for hours: on average in every weather, and at the horizon of a clear or an overcast one. */
     private static final float NIGHT_MEAN = 0.12f, NIGHT_HORIZON = 0.22f;
 
     public static void main(String[] args) {
@@ -62,23 +63,37 @@ public final class SkyGradientTest {
     }
 
     static void theNightIsDimAndBlue() {
+        assertDimAndBlueInEveryWeather(TimeOfYear.NONE, "without a season");
         for (float skyLight : new float[] {1, 0.35f, 0.2f}) {
             SkyGradient night = SkyGradient.at(SunPosition.TYPICAL_NIGHT, skyLight);
-            assertDimAndBlue(night, "with a sky light of " + skyLight);
+            assertDimHorizon(night, "with a sky light of " + skyLight);
             assert Colors.luminance(night.bottom()) > Colors.luminance(night.top()) + 0.05f : "lighter toward the horizon";
         }
     }
 
-    static void assertDimAndBlue(SkyGradient night, String when) {
+    /** Holds the sky of every weather at {@code year}'s time to a dim, deep blue, from where the night is full on down. */
+    static void assertDimAndBlueInEveryWeather(TimeOfYear year, String when) {
+        for (SunPosition sun : new SunPosition[] {SunPosition.setting(-18), SunPosition.TYPICAL_NIGHT}) {
+            for (Weather weather : Weather.values()) {
+                WeatherLook look = WeatherLook.of(weather, sun);
+                assertDimAndBlue(SkyGradient.at(sun, look.skyLight, look.storm, year), "in " + weather + " " + when);
+            }
+        }
+    }
+
+    private static void assertDimAndBlue(SkyGradient night, String when) {
         for (int i = 0; i <= 100; i++) {
             int argb = night.colorAt(i / 100f);
             assert blue(argb) > red(argb) + 8 && blue(argb) > green(argb) + 8 : "a deep blue, not black, " + i + " % down " + when + ": " + Integer.toHexString(argb);
         }
         assertDim(meanLuminance(night), when);
-        assert Colors.luminance(night.bottom()) <= NIGHT_HORIZON : "its horizon too " + when + ": " + Colors.luminance(night.bottom());
     }
 
-    /** Holds a clear night's {@code mean} luminance to what one can sleep by. */
+    static void assertDimHorizon(SkyGradient night, String when) {
+        assert Colors.luminance(night.bottom()) <= NIGHT_HORIZON : "a dim horizon too " + when + ": " + Colors.luminance(night.bottom());
+    }
+
+    /** Holds a night's {@code mean} luminance to what one can sleep by. */
     static void assertDim(float mean, String when) { assert mean <= NIGHT_MEAN : "dim enough to sleep by " + when + ": " + mean; }
 
     /** How bright {@code sky} is on average. */

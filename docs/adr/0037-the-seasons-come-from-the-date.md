@@ -38,8 +38,8 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day 
 
 - `TimeOfYearTest` and `YearClockTest` hold the dates, the south, leap years, a clock that starts in 1970, and that no share
   moves by more than 0.25 percentage points an hour over the year, 0.45 where summer time starts. `SeasonToneTest` holds every
-  channel of the sky to 2 of 255 an hour, the night to the 0.12 mean luminance of ADR 0012 and to blue, and every low sun to
-  colors that are never muddy.
+  channel of the sky to 2 of 255 an hour, the night to the 0.12 mean luminance of ADR 0012 and to blue in every weather,
+  and every low sun to colors that are never muddy.
 - `WindTest.eachSeasonKeepsItsColorsAtNight` holds each leaf's saturation at night to 0.05 of the day's and, but for what is
   nearly white, its hue to 6°, and `WindTest.leavesStandOutFromTheNightSky` its distance from the sky behind it. `LoneLeafTest` holds the lone leaf's way
   through twilight, from `sunny` into `clear-night` and in the night rest, and the 0.12 with it in the sky.
