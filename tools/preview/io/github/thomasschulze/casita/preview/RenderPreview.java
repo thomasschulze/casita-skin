@@ -125,7 +125,7 @@ public final class RenderPreview {
             writeActFrames(dir, frames, 1280, 800);
             return;
         }
-        List<Long> times = options.subList(options.indexOf("--at") + 1, options.size()).stream().map(Long::valueOf).collect(Collectors.toList());
+        List<Long> times = orExit(() -> options.subList(options.indexOf("--at") + 1, options.size()).stream().map(RenderPreview::timeNamed).collect(Collectors.toList()));
         writeActFramesAt(orExit(() -> frameIndices(times, frames.size(), act)), dir, frames, 1280, 800);
     }
 
@@ -143,6 +143,15 @@ public final class RenderPreview {
     /** What to say of {@code act}, which does not play in {@code weather}: where it does. */
     static String notPlayingIn(Act act, Weather weather) {
         return act + " does not play in " + weather + ". It plays in " + namesOf(Arrays.stream(Weather.values()).filter(act::suits)) + ".";
+    }
+
+    /** The time {@code ms} says; one too large for a {@code long} is refused like any other without a frame. */
+    private static long timeNamed(String ms) {
+        try {
+            return Long.parseLong(ms);
+        } catch (NumberFormatException error) {
+            throw new IllegalArgumentException("There is no frame at " + ms + " ms.");
+        }
     }
 
     /** Which of the {@code count} {@link #animationFrames} of {@code act} are shown at {@code times}, in ms from the first. */

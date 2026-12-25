@@ -35,6 +35,12 @@ class RenderActTest(unittest.TestCase):
     def test_a_time_after_the_end_is_refused(self):
         self.assertIn('There is no frame at 90000 ms: WINK', self.refusal('--act', 'wink', '--night', '--at', '40', '90000'))
 
+    def test_a_time_too_large_for_java_is_refused_like_any_other(self):
+        self.assertIn('There is no frame at 9223372036854775808 ms.', self.refusal('--act', 'wink', '--at', '9223372036854775808'))
+
+    def test_a_second_at_adds_to_the_first(self):
+        self.assertIn('There is no frame at 90000 ms: WINK', self.refusal('--act', 'wink', '--at', '90000', '--at', '40'))
+
     def test_weather_night_and_times_need_an_act(self):
         for option in (['--weather', 'rain'], ['--night'], ['--at', '40']):
             with self.subTest(option):
