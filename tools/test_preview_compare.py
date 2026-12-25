@@ -1,5 +1,7 @@
 """Check that the preview skill's compare script says rightly how two pictures differ."""
+import contextlib
 import importlib.util
+import io
 import subprocess
 import tempfile
 import unittest
@@ -79,6 +81,111 @@ class DefaultBaseTests(unittest.TestCase):
             compare_module().merge_base(self.root)
         self.assertIn('BASE_REF', str(stopped.exception))
         self.assertIn('git fetch --unshallow origin', str(stopped.exception))
+
+
+@unittest.skipUnless(importlib.util.find_spec('PIL'), 'needs Pillow, as the preview does')
+class ActListTests(unittest.TestCase):
+    """What the script reads from a checkout before it renders the acts."""
+
+    def checkout(self, name, text):
+        """A folder that holds only the source file {name}."""
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / name
+        path.parent.mkdir(parents=True)
+        path.write_text(text, encoding='utf-8')
+        return Path(directory.name)
+
+    def test_the_acts_come_in_the_order_of_the_enum(self):
+        root = self.checkout('src/io/github/thomasschulze/casita/animation/Act.java',
+                             'public enum Act {\n    /** Winks. */\n    WINK("actWink", new WinkAct()),\n    NAP_2("actNap", new NapAct());\n\n'
+                             '    Act(String settingsKey, Choreography choreography) {}\n}\n')
+        self.assertEqual(compare_module().acts(root), ['WINK', 'NAP_2'])
+        self.assertIn('WINK', compare_module().acts(SCRIPT.parents[4]))
+
+    def test_no_acts_found_is_an_error(self):
+        root = self.checkout('src/io/github/thomasschulze/casita/animation/Act.java', 'public enum Act {}\n')
+        with self.assertRaises(SystemExit) as stopped:
+            compare_module().acts(root)
+        self.assertIn('Act.java', str(stopped.exception))
+
+    def test_a_base_that_cannot_render_one_act_is_refused(self):
+        name = 'tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java'
+        old = self.checkout(name, 'class RenderPreview { /* new File(args[0]) */ }\n')
+        for root in (old, old / 'without a preview'):
+            with self.subTest(root.name), self.assertRaises(SystemExit) as stopped:
+                compare_module().check_renders_single_acts(root)
+            self.assertIn('older than --act', str(stopped.exception))
+        compare_module().check_renders_single_acts(self.checkout(name, 'if (args[0].equals("--act")) {}\n'))
+        compare_module().check_renders_single_acts(SCRIPT.parents[4])
+
+
+@unittest.skipUnless(importlib.util.find_spec('PIL'), 'needs Pillow, as the preview does')
+class CompareActsTests(unittest.TestCase):
+    """compare_acts with a renderer that writes one small picture of one color for each frame."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.scratch, self.diffs = Path(directory.name) / 'scratch', Path(directory.name) / 'dist/acts'
+        self.scratch.mkdir()
+        self.rendered = []
+
+    def compare(self, before, after):
+        """The lines printed for two sides, each a dict of its acts and the color of each of their frames."""
+        from PIL import Image
+
+        def render(side, act, folder):
+            self.rendered.append((side, act))
+            folder.mkdir(parents=True)
+            for index, color in enumerate({'base': before, 'new': after}[side][act]):
+                Image.new('RGB', (40, 30), color).save(folder / f'f{index:04d}.png')
+
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            compare_module().compare_acts(list(before), list(after), render, self.scratch, self.diffs)
+        self.assertEqual(list(self.scratch.iterdir()), [], 'the frames are deleted')
+        return said.getvalue().splitlines()
+
+    def test_equal_acts_are_only_counted(self):
+        acts = {'WINK': ['red', 'blue'], 'NAP': ['green']}
+        self.assertEqual(self.compare(acts, acts), ['Compared 2 acts, every 40 ms, against the base: 0 differ.'])
+        self.assertFalse(self.diffs.exists())
+
+    def test_a_changed_act_is_named_with_its_frames_times_and_picture(self):
+        from PIL import Image
+        same = {'WINK': ['red'] * 2, 'PIXELGUY_SPELL': ['red'] * 8, 'NAP': ['red'] * 2}
+        changed = {**same, 'PIXELGUY_SPELL': ['red', 'red', 'blue', 'red', 'green', 'gray', 'red', 'red']}
+        picture = self.diffs / 'pixelguy-spell.png'
+        self.assertEqual(self.compare(same, changed), [
+            f'PIXELGUY_SPELL: 3 of 8 frames differ, from 80 to 200 ms; {picture} shows 160 ms (x 0-40, y 0-30)',
+            'Compared 3 acts, every 40 ms, against the base: 1 differ.'])
+        with Image.open(picture) as image:
+            self.assertEqual(image.size, (120, 30))
+            self.assertEqual([image.getpixel((x, 15)) for x in (20, 60, 100)], [(255, 0, 0), (0, 128, 0), (255, 0, 0)])
+        self.assertEqual(list(self.diffs.iterdir()), [picture])
+
+    def test_an_act_of_another_length_differs(self):
+        before = {'OLLIE': ['red'] * 3, 'MOONWALK': ['red'] * 3}
+        after = {'OLLIE': ['red'] * 5, 'MOONWALK': ['red', 'blue']}
+        self.assertEqual(self.compare(before, after), [
+            'OLLIE: 3 frames before, 5 now; 0 of the shared 3 differ',
+            f'MOONWALK: 3 frames before, 2 now; 1 of the shared 2 differ, from 40 to 40 ms; '
+            f'{self.diffs / "moonwalk.png"} shows 40 ms (x 0-40, y 0-30)',
+            'Compared 2 acts, every 40 ms, against the base: 2 differ.'])
+        self.assertEqual([path.name for path in self.diffs.iterdir()], ['moonwalk.png'])
+
+    def test_an_act_on_one_side_only_is_named_and_not_rendered(self):
+        self.assertEqual(self.compare({'OLD_ACT': [], 'WINK': ['red']}, {'WINK': ['red'], 'NEW_ACT': [], 'NEWER_ACT': []}), [
+            'Only in the base: OLD_ACT',
+            'Only in the working tree: NEW_ACT, NEWER_ACT',
+            'Compared 1 acts, every 40 ms, against the base: 0 differ.'])
+        self.assertEqual(self.rendered, [('base', 'WINK'), ('new', 'WINK')])
+
+    def test_pictures_of_an_earlier_run_go_away(self):
+        self.compare({'WINK': ['red'], 'NAP': ['red']}, {'WINK': ['blue'], 'NAP': ['red']})
+        self.compare({'WINK': ['red'], 'NAP': ['red']}, {'WINK': ['red'], 'NAP': ['blue']})
+        self.assertEqual([path.name for path in self.diffs.iterdir()], ['nap.png'])
 
 
 if __name__ == '__main__':

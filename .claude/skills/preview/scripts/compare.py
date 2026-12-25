@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
 """Render the previews of a base ref and of the working tree, and say which pictures differ.
 
-Usage: python3 .claude/skills/preview/scripts/compare.py [BASE_REF]   (default: where the branch left origin/main)
+Usage: python3 .claude/skills/preview/scripts/compare.py [--acts] [BASE_REF]
+
+The default base is where the branch left origin/main.
 
 The base is rendered in a temporary git worktree, the working tree into dist/preview/ as usual. Every PNG is
 compared byte for byte (rendering is deterministic, so equal code gives equal bytes). For each differing sheet, a
 side-by-side image (before | after | differences in red) goes to dist/preview-diff/. Needs a JDK and Pillow.
+
+With --acts it compares every frame of every act instead, as render_preview.py --act draws them, and leaves
+dist/preview/, assets/ and docs/ alone. For each differing act, one such image goes to dist/preview-diff/acts/.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import contextlib
 import functools
+import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +27,13 @@ import tempfile
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[4]
+sys.path.append(str(ROOT / 'tools'))
+from android_sdk import java_tool  # noqa: E402  They lie in tools/.
+from javac import compile_java  # noqa: E402
+
+CODE = 'src/io/github/thomasschulze/casita'
+# One frame of the act animations, as RenderPreview writes them.
+FRAME_MS = 40
 
 
 def merge_base(root):
@@ -28,6 +43,16 @@ def merge_base(root):
         sys.exit(f'No common commit of origin/main and HEAD is known here. Name a BASE_REF, or fetch the history with '
                  f'`git fetch --unshallow origin`.\n{result.stderr}'.rstrip())
     return result.stdout.strip()
+
+
+@contextlib.contextmanager
+def worktree_of(ref, folder):
+    """A temporary git worktree of {ref} at {folder}."""
+    subprocess.run(['git', 'worktree', 'add', '--quiet', '--detach', str(folder), ref], cwd=ROOT, check=True)
+    try:
+        yield folder
+    finally:
+        subprocess.run(['git', 'worktree', 'remove', '--force', str(folder)], cwd=ROOT, check=True)
 
 
 def render(root, out):
@@ -44,7 +69,8 @@ def pngs(folder):
 
 def side_by_side(before, after, target):
     """Writes before | after | changes in red to {target}; returns where they differ, in words."""
-    a, b = Image.open(before).convert('RGBA'), Image.open(after).convert('RGBA')
+    with Image.open(before) as old, Image.open(after) as new:
+        a, b = old.convert('RGBA'), new.convert('RGBA')
     if a.size != b.size:
         canvas = Image.new('RGB', (a.width + b.width, max(a.height, b.height)), 'white')
         canvas.paste(a.convert('RGB'), (0, 0))
@@ -63,22 +89,109 @@ def side_by_side(before, after, target):
     return f'x {box[0]}-{box[2]}, y {box[1]}-{box[3]}' if box else 'the same pixels'
 
 
+def acts(root):
+    """The acts of the checkout {root}, in the order of its Act enum."""
+    source = root / CODE / 'animation/Act.java'
+    found = re.findall(r'^    ([A-Z][A-Z0-9_]*)\("\w+",', source.read_text(encoding='utf-8'), re.M)
+    if not found:
+        sys.exit(f'No acts found in {source}')
+    return found
+
+
+def compare_act(act, render, scratch, diff_dir):
+    """Renders {act} of both sides and says how they differ, or None if they do not. Its frames are gone afterwards."""
+    folders = [scratch / f'{act}-{side}' for side in ('base', 'new')]
+    for side, folder in zip(('base', 'new'), folders, strict=True):
+        render(side, act, folder)
+    before, after = (sorted(folder.glob('f*.png')) for folder in folders)
+    shared = min(len(before), len(after))
+    differing = [i for i in range(shared) if before[i].read_bytes() != after[i].read_bytes()]
+    said = f'{act}: {len(differing)} of {shared} frames differ'
+    if len(before) != len(after):
+        said = f'{act}: {len(before)} frames before, {len(after)} now; {len(differing)} of the shared {shared} differ'
+    if differing:
+        middle = differing[len(differing) // 2]
+        picture = diff_dir / f'{act.lower().replace("_", "-")}.png'
+        diff_dir.mkdir(parents=True, exist_ok=True)
+        where = side_by_side(before[middle], after[middle], picture)
+        said += (f', from {differing[0] * FRAME_MS} to {differing[-1] * FRAME_MS} ms; '
+                 f'{picture} shows {middle * FRAME_MS} ms ({where})')
+    for folder in folders:  # All frames of all acts would be some gigabytes.
+        shutil.rmtree(folder)
+    return said if differing or len(before) != len(after) else None
+
+
+def compare_acts(before, after, render, scratch, diff_dir):
+    """Prints how the acts that both {before} and {after} name differ, in {after}'s order.
+
+    {render} takes a side, 'base' or 'new', an act and a folder, and writes the act's frames there. It is called from
+    several threads at once.
+    """
+    shutil.rmtree(diff_dir, ignore_errors=True)
+    shared = [act for act in after if act in before]
+    differing = 0
+    with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
+        for said in pool.map(lambda act: compare_act(act, render, scratch, diff_dir), shared):
+            if said:
+                differing += 1
+                print(said, flush=True)
+    for label, one, other in (('Only in the base', before, after), ('Only in the working tree', after, before)):
+        only = [act for act in one if act not in other]
+        if only:
+            print(f'{label}: {", ".join(only)}')
+    print(f'Compared {len(shared)} acts, every {FRAME_MS} ms, against the base: {differing} differ.')
+
+
+def check_renders_single_acts(root):
+    """Stops if the preview of the checkout {root} cannot render one act: it would take --act for a folder and render everything."""
+    source = root / 'tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java'
+    if not source.is_file() or '"--act"' not in source.read_text(encoding='utf-8'):
+        sys.exit('The base is older than --act (1848ed6); compare the sheets instead, without --acts.')
+
+
+def compile_preview(root, classes):
+    """Compiles the preview of the checkout {root} and all it draws into the folder {classes}."""
+    folders = (root / CODE / 'animation', root / CODE / 'render', root / 'tools/preview')
+    compile_java([path for folder in folders for path in sorted(folder.rglob('*.java'))], classes)
+
+
+def compare_every_act(base_ref, scratch):
+    """Compares the acts of {base_ref} with those of the working tree, frame by frame, in the folder {scratch}."""
+    classes = {'base': scratch / 'base-classes', 'new': scratch / 'new-classes'}
+    with worktree_of(base_ref, scratch / 'base') as worktree:
+        check_renders_single_acts(worktree)
+        before, after = acts(worktree), acts(ROOT)
+        compile_preview(worktree, classes['base'])
+        compile_preview(ROOT, classes['new'])
+
+    def render_act(side, act, folder):
+        """Each act has a JVM of its own, as HouseShape keeps its last shape in a static field."""
+        result = subprocess.run([java_tool('java'), '-Xmx512m', '-Djava.awt.headless=true', '-cp', str(classes[side]),
+                                 'io.github.thomasschulze.casita.preview.RenderPreview', '--act', act, str(folder)],
+                                capture_output=True, text=True, errors='replace')
+        if result.returncode:
+            sys.exit(f'Rendering {act} of the {"base" if side == "base" else "working tree"} failed:\n{result.stdout}{result.stderr}')
+
+    compare_acts(before, after, render_act, scratch, ROOT / 'dist/preview-diff/acts')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('base_ref', nargs='?', metavar='BASE_REF', help='the commit to compare with')
-    base_ref = parser.parse_args().base_ref or merge_base(ROOT)
+    parser.add_argument('--acts', action='store_true', help='compare every frame of every act instead of the sheets')
+    args = parser.parse_args()
+    base_ref = args.base_ref or merge_base(ROOT)
     base_commit = subprocess.run(['git', 'log', '-1', '--format=%h %s', base_ref, '--'], cwd=ROOT, check=True,
                                  capture_output=True, text=True).stdout.strip()
-    print(f'Base: {base_commit}')
+    print(f'Base: {base_commit}', flush=True)
     with tempfile.TemporaryDirectory(prefix='casita-compare-') as scratch:
-        worktree, base_out, new_out = Path(scratch) / 'base', Path(scratch) / 'base-out', ROOT / 'dist/preview'
-        subprocess.run(['git', 'worktree', 'add', '--quiet', '--detach', str(worktree), base_ref], cwd=ROOT, check=True)
-        try:
-            # Each render has its own sources and its own folder, so both run at once.
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                list(pool.map(render, (worktree, ROOT), (base_out, new_out)))
-        finally:
-            subprocess.run(['git', 'worktree', 'remove', '--force', str(worktree)], cwd=ROOT, check=True)
+        if args.acts:
+            compare_every_act(base_ref, Path(scratch))
+            return
+        base_out, new_out = Path(scratch) / 'base-out', ROOT / 'dist/preview'
+        # Each render has its own sources and its own folder, so both run at once.
+        with worktree_of(base_ref, Path(scratch) / 'base') as worktree, ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(render, (worktree, ROOT), (base_out, new_out)))
 
         before, after = pngs(base_out), pngs(new_out)
         differing = sorted(p for p in before.keys() & after.keys() if before[p].read_bytes() != after[p].read_bytes())
