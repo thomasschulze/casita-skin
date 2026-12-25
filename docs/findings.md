@@ -65,15 +65,6 @@ issue.
   autumn.
 - **Why it was left:** It takes a device. The painter calls and the cover are within the budget of ADR 0012.
 
-## A high noon hardly deepens the blue (2026-12-25)
-
-- **Where:** `SeasonTone.lean`, `SkyPalette.NOON`.
-- **What:** The open sky leans 85 % toward one tone from 12° up, so the step from the day's blue to the noon's at 50° shrinks
-  from 37 of 255 in red at the top of the sky to about 5.
-- **Effect:** On a summer day the sky at noon looks nearly as in the afternoon.
-- **Why it was left:** The look of each season was chosen with the sun at 30°. A tone of its own for a high noon would bring the
-  step back.
-
 ## A leaf in the air may change its kind as the hour turns (2026-12-25)
 
 - **Where:** `SeasonLeaf.of`, `Leaves`, `YearClock`.

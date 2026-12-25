@@ -24,6 +24,9 @@ final class SkyGradient {
         for (int i = 0; i <= PIECES; i++) SHARES[i] = i / (float) PIECES;
     }
 
+    /** Up to which elevation the day keeps its blue, and from which on a high noon has all of its deeper one. */
+    static final float DAY_UNTIL_DEGREES = 30, NOON_DEGREES = 50;
+
     /** One step of the sky: the elevation in degrees and the colors there by morning and by evening, at the {@link #SHARES}. */
     private static final class Step {
         final float degrees;
@@ -47,8 +50,8 @@ final class SkyGradient {
         new Step(6, SkyPalette.EARLY_DAY, SkyPalette.GOLDEN_HOUR),
         new Step(9, SkyPalette.MORNING, SkyPalette.AFTERNOON),
         new Step(12, SkyPalette.DAY, SkyPalette.DAY),
-        new Step(30, SkyPalette.DAY, SkyPalette.DAY),
-        new Step(50, SkyPalette.NOON, SkyPalette.NOON),
+        new Step(DAY_UNTIL_DEGREES, SkyPalette.DAY, SkyPalette.DAY),
+        new Step(NOON_DEGREES, SkyPalette.NOON, SkyPalette.NOON),
     };
 
     private static final int[] OVERCAST_NIGHT = spread(SkyPalette.OVERCAST_NIGHT), OVERCAST_DAY = spread(SkyPalette.OVERCAST_DAY);

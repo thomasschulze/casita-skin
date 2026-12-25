@@ -7,7 +7,8 @@ import io.github.thomasschulze.casita.animation.TimeOfYear;
 
 /**
  * The tone one season gives the open sky: the colors it leans toward by day, with a low sun and at night, each as five
- * colors from the top down, as in the {@link SkyPalette}. At night they keep the sky dim enough to sleep
+ * colors from the top down, as in the {@link SkyPalette}. A high noon deepens the day's upper half as far as it deepens the sky
+ * without a season. At night they keep the sky dim enough to sleep
  * by. Immutable.
  */
 final class SeasonTone {
@@ -30,18 +31,37 @@ final class SeasonTone {
                 new int[] {0xFF050A23, 0xFF071437, 0xFF0D214E, 0xFF163162, 0xFF1E3C6E})};
 
     /** The colors as {@link SkyGradient#spread} has them, each eased straight into the next. */
-    private final int[] day, low, night;
+    private final int[] day, noon, low, night;
 
     private SeasonTone(int[] day, int[] low, int[] night) {
         this.day = SkyGradient.spread(day, 0);
+        noon = deepened(this.day);
         this.low = SkyGradient.spread(low, 0);
         this.night = SkyGradient.spread(night, 0);
+    }
+
+    /**
+     * {@code day}'s colors, each moved as far as the {@link SkyPalette}'s day moves to its noon: in full in the upper half of the
+     * sky and ever less down to the horizon, whose warm tone would turn olive.
+     */
+    private static int[] deepened(int[] day) {
+        int[] from = SkyGradient.spread(SkyPalette.DAY, 1), to = SkyGradient.spread(SkyPalette.NOON, 1), noon = new int[day.length];
+        for (int i = 0; i < noon.length; i++) {
+            float moved = 1 - Easing.smooth(2 * i / (noon.length - 1f) - 1);
+            noon[i] = 0xFF000000;
+            for (int shift = 0; shift <= 16; shift += 8) {
+                int channel = ((day[i] >> shift) & 0xFF) + Math.round(moved * (((to[i] >> shift) & 0xFF) - ((from[i] >> shift) & 0xFF)));
+                noon[i] |= Math.max(0, Math.min(255, channel)) << shift;
+            }
+        }
+        return noon;
     }
 
     /** Leans the open sky's {@code colors}, as {@link SkyGradient#spread} has them with the sun at {@code elevation}, toward the tones of {@code year}'s seasons. */
     static void lean(int[] colors, float elevation, TimeOfYear year) {
         if (year.equals(TimeOfYear.NONE)) return;
         float day = Easing.smooth((elevation - 4) / 8), night = 1 - Easing.smooth((elevation + 14) / 8), low = 1 - day - night;
+        float highNoon = Easing.clamp01((elevation - SkyGradient.DAY_UNTIL_DEGREES) / (SkyGradient.NOON_DEGREES - SkyGradient.DAY_UNTIL_DEGREES));
         for (int i = 0; i < colors.length; i++) {
             // In a passing the tones of the two seasons are mixed first, or the sky would come back half way to where it leans from.
             int byDay = 0, withLowSun = 0, atNight = 0;
@@ -51,7 +71,7 @@ final class SeasonTone {
                 if (share == 0) continue;
                 mixed += share;
                 SeasonTone tone = TONES[season.ordinal()];
-                byDay = Colors.mix(byDay, tone.day[i], share / mixed);
+                byDay = Colors.mix(byDay, Colors.mix(tone.day[i], tone.noon[i], highNoon), share / mixed);
                 withLowSun = Colors.mix(withLowSun, tone.low[i], share / mixed);
                 atNight = Colors.mix(atNight, tone.night[i], share / mixed);
             }

@@ -15,7 +15,7 @@ colors without a season; the open sky leans from them toward the tone of the tim
 | 0° | sunrise in coral and gold; sunset in violet, magenta, ember and gold | the orange sun half above the bottom edge |
 | 6° | golden hour: nearly the day's blue, a fresh peach low down by morning, honey by evening | the sun turning yellow, yellow from 10° |
 | 12° to 30° | day: a clean cerulean into a pale turquoise and cream | the sun climbing to its spot top right, which it reaches at 30°, or at noon on a day whose noon is lower |
-| 50° and above | high noon: a touch deeper and crisper | the sun at its spot |
+| 50° and above | high noon: a deeper, crisper blue | the sun at its spot |
 
 Each sky blends five colors from the top down to the horizon, set at 0, 34, 62, 84 and 100 % of the way, so the hue
 turns on the way down and the richest color lies in a band above the horizon; where blue meets the glow it passes
@@ -105,7 +105,7 @@ In a leap year these dates come up to a day earlier. In the middle of a passing 
 - **Lone leaf.** On a calm, dry day (`sunny`, `partlycloudy`, `cloudy`, or no weather) one of the season's things goes by
   behind the house every 40 seconds: a petal or a leaf takes 13 seconds to rock down, a dandelion seed 20 to float across.
   It fades with the daylight, from 6° above the horizon to 12° below it, so none comes at night, nor in `clear-night`.
-- **Tone.** The open sky leans toward the season's colors, by 85 % on a day with the sun above 12°, by 60 % with a sun
+- **Tone.** The open sky leans toward the season's colors, by 85 % on a day with the sun above 12° (from 30° to 50° the upper half of the sky deepens toward noon as it does without a season), by 60 % with a sun
   between 4° and −6° and by 80 % on a night below −14°. The light on Casita, the clouds and the far cloud bank are worked out from that sky, so
   they follow. Clouds close the sky and take the tone with it: with a dense overcast 35 % of it is left. Every night stays
   dim enough to sleep by, with a mean luminance of at most 0.12.

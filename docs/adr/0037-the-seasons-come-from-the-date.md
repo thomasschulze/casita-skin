@@ -19,6 +19,9 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day,
 - **The tone belongs to the open sky.** `SeasonTone` holds five colors by day, with a low sun and at night for each season,
   and `SkyGradient` leans toward them before the clouds are mixed over it: by 85, 60 and 80 %. The clouds, the far bank
   and the light on Casita are worked out from that sky, so they follow without a line about seasons. In a passing the two tones are mixed first and leaned toward once.
+  From 30° to 50° the day's tone moves in the upper half of the sky as far as `SkyPalette`'s day does to its noon, by 37 of
+  255 in the red at the top, so a high noon has its deeper blue in every season. Below, it moves less and less, as a golden
+  horizon would turn olive.
 - **The haze is autumn's own.** `AutumnHaze` is one fill over the lowest 30 % of the screen after the cloud bank, in the
   sky's color at 95 % of the way down, 50 % dense at the bottom edge.
 - **No season without a date.** `TimeOfYear.NONE` gives the sky every tone leans from. The voice skin draws in it, and so do
@@ -34,8 +37,6 @@ Each season shows in what the wind carries, in a single leaf on a calm, dry day,
   calls of ADR 0012. Winter costs less than no season.
 - Reading the date makes a few small objects an hour. The other frames make none for it.
 - A leaf in the air may change its kind as the hour turns during a passing, about once in 35 to 75 hours of wind.
-- One tone serves the whole day, so only 15 % of the deeper blue of a noon sun above 30° is left: at the top of the sky
-  about 5 of 255 in red.
 - A device whose clock starts in 1970 shows winter in the north until the clock is set.
 - At the equator the seasons are those of the chosen hemisphere.
 - The pictures in the README show the sky without a season, which no device draws.
