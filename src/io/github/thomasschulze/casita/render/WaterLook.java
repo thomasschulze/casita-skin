@@ -14,9 +14,9 @@ final class WaterLook {
         float day = clouds.daylight(), lit = Math.max(day, CloudLight.stepped(flash));
         int rain = sky.look().tint.rain | 0xFF000000;
         int glow = Colors.mix(sky.sky().colorAt(0.95f), clouds.brightest(2, 0.2f), 0.4f);
-        light = Colors.mix(Colors.mix(glow, rain, Easing.mix(0.85f, 0.35f, day)), 0xFFFFFFFF, Easing.mix(0.12f, 0.6f, lit));
+        light = Colors.mix(Colors.mix(glow, rain, Easing.mix(0.85f, 0.35f, day)), 0xFFFFFFFF, Easing.mix(0.25f, 0.6f, lit));
         dark = Colors.mix(Colors.scaled(sky.sky().top(), 0.5f), 0xFF1E3566, 0.45f) | 0xFF000000;
-        strength = Easing.mix(0.72f, 1, lit);
+        strength = Easing.mix(0.85f, 1, lit);
     }
 
     /** The light color, {@code opacity} strong by day and in a flash, less at night. */

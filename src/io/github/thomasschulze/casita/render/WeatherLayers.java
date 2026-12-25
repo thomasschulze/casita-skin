@@ -42,7 +42,7 @@ final class WeatherLayers {
         WeatherTint tint = look.tint;
         CloudLight light = sky.cloudLight();
         float seconds = frame.seconds();
-        if (look.rainfall != Rainfall.NONE) rain.draw(painter, screen, seconds, look.rainfall, layer, tint.rain);
+        if (look.rainfall != Rainfall.NONE) rain.draw(painter, screen, seconds, look.rainfall, layer, tint);
         if (look.snow) snow.draw(painter, screen, seconds, layer, tint.snow);
         if (look.sleet()) wetFlakes.draw(painter, screen, seconds, look.rainfall, layer, tint.snow, light.daylight());
         if (look.hail) hail.draw(painter, screen, seconds, layer, tint.hail, light);
