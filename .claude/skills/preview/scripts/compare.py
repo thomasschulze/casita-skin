@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the previews of a base ref and of the working tree, and say which pictures differ.
 
-Usage: python3 .claude/skills/preview/scripts/compare.py [--acts] [BASE_REF]
+Usage: python3 .claude/skills/preview/scripts/compare.py [--acts [--weather NAME] [--night]] [BASE_REF]
 
 The default base is where the branch left origin/main.
 
@@ -12,6 +12,8 @@ side-by-side image (before | after | differences in red) goes to dist/preview-di
 With --acts it compares every frame of every act instead, as render_preview.py --act draws them, and leaves
 dist/preview/, assets/ and docs/ alone. For each act with differing frames, one such image goes to
 dist/preview-diff-acts/; an act that only got longer or shorter has none. Neither mode deletes the images of the other.
+--weather and --night are passed on to both sides, so the base must know them. An act that does not play in the weather
+is named and not counted.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -32,10 +34,13 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.append(str(ROOT / 'tools'))
 from android_sdk import java_tool  # noqa: E402  They lie in tools/.
 from javac import compile_java  # noqa: E402
+from preview_webp import FRAME_MS  # noqa: E402
 
 CODE = 'src/io/github/thomasschulze/casita'
-# One frame of the act animations, as RenderPreview writes them.
-FRAME_MS = 40
+# RenderPreview's exit code for an act that does not play in the weather asked for.
+DOES_NOT_PLAY = 2
+# A single frame that render_preview.py --act --at leaves beside the sheets, of which none is named like this.
+SINGLE_FRAME = re.compile(r'act-.+-\d+ms\.png')
 
 
 def merge_base(root):
@@ -72,7 +77,9 @@ def render(root, out):
 
 
 def pngs(folder):
-    return {path.relative_to(folder): path for path in folder.rglob('*.png')}
+    """The pictures of a full render in {folder}, by their path in it."""
+    return {path.relative_to(folder): path for path in folder.rglob('*.png')
+            if path.parent != folder or not SINGLE_FRAME.fullmatch(path.name)}
 
 
 def side_by_side(before, after, target):
@@ -107,13 +114,18 @@ def acts(root):
 
 
 def compare_act(act, render, scratch, diff_dir):
-    """Renders {act} of both sides and says how they differ, or None if they do not. Its frames are gone afterwards."""
+    """Renders {act} of both sides; returns whether it plays on either, and how they differ in words, or None if they do not.
+
+    Its frames are gone afterwards.
+    """
     # All frames of all acts would be some gigabytes, so each act's go once it is compared.
     with tempfile.TemporaryDirectory(dir=scratch) as folder:
         folders = [Path(folder) / side for side in ('base', 'new')]
         for frames in folders:
             render(frames.name, act, frames)
         before, after = (sorted(frames.glob('f*.png')) for frames in folders)
+        if not before and not after:
+            return False, None
         shared = min(len(before), len(after))
         differing = [i for i in range(shared) if before[i].read_bytes() != after[i].read_bytes()]
         if len(before) != len(after):
@@ -121,7 +133,7 @@ def compare_act(act, render, scratch, diff_dir):
         elif differing:
             said = f'{act}: {len(differing)} of {shared} frames differ'
         else:
-            return None
+            return True, None
         if differing:
             middle = differing[len(differing) // 2]
             picture = diff_dir / f'{act.lower().replace("_", "-")}.png'
@@ -129,20 +141,22 @@ def compare_act(act, render, scratch, diff_dir):
             where = side_by_side(before[middle], after[middle], picture)
             said += (f', from {differing[0] * FRAME_MS} to {differing[-1] * FRAME_MS} ms; '
                      f'{picture} shows {middle * FRAME_MS} ms ({where})')
-        return said
+        return True, said
 
 
 def compare_acts(before, after, render, scratch, diff_dir):
     """Prints how the acts that both {before} and {after} name differ, in {after}'s order.
 
-    {render} takes a side, 'base' or 'new', an act and a folder, and writes the act's frames there. It is called from
-    several threads at once.
+    {render} takes a side, 'base' or 'new', an act and a folder, and writes the act's frames there, or none if
+    it does not play. It is called from several threads at once.
     """
     shutil.rmtree(diff_dir, ignore_errors=True)
     shared = [act for act in after if act in before]
-    differing = 0
+    differing, unplayed = 0, []
     with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
-        for said in pool.map(lambda act: compare_act(act, render, scratch, diff_dir), shared):
+        for act, (plays, said) in zip(shared, pool.map(lambda act: compare_act(act, render, scratch, diff_dir), shared), strict=True):
+            if not plays:
+                unplayed.append(act)
             if said:
                 differing += 1
                 print(said, flush=True)
@@ -150,14 +164,27 @@ def compare_acts(before, after, render, scratch, diff_dir):
         only = [act for act in one if act not in other]
         if only:
             print(f'{label}: {", ".join(only)}')
-    print(f'Compared {len(shared)} acts, every {FRAME_MS} ms, against the base: {differing} differ.')
+    if unplayed:
+        print(f'Played on neither side: {", ".join(unplayed)}')
+    print(f'Compared {len(shared) - len(unplayed)} acts, every {FRAME_MS} ms, against the base: {differing} differ.')
+
+
+def preview_knows(root, option):
+    """Whether the preview of the checkout {root} knows {option}."""
+    source = root / 'tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java'
+    return source.is_file() and f'"{option}"' in source.read_text(encoding='utf-8')
 
 
 def check_renders_single_acts(root):
     """Stops if the preview of the checkout {root} cannot render one act: it would take --act for a folder and render everything."""
-    source = root / 'tools/preview/io/github/thomasschulze/casita/preview/RenderPreview.java'
-    if not source.is_file() or '"--act"' not in source.read_text(encoding='utf-8'):
+    if not preview_knows(root, '--act'):
         sys.exit('The base is older than --act (1848ed6); compare the sheets instead, without --acts.')
+
+
+def check_knows_weather(root):
+    """Stops if the preview of the checkout {root} knows no --weather and --night: it would draw every act by day, without a word."""
+    if not preview_knows(root, '--weather'):
+        sys.exit('The base is older than --weather and --night; compare without them, or name a later BASE_REF.')
 
 
 def compile_preview(root, classes):
@@ -166,11 +193,16 @@ def compile_preview(root, classes):
     compile_java([path for folder in folders for path in sorted(folder.rglob('*.java'))], classes)
 
 
-def compare_every_act(base_ref, scratch):
-    """Compares the acts of {base_ref} with those of the working tree, frame by frame, in the folder {scratch}."""
+def compare_every_act(base_ref, scratch, options):
+    """Compares the acts of {base_ref} with those of the working tree, frame by frame, in the folder {scratch}.
+
+    {options} go to the preview of both sides: --weather with its name, --night, both or none.
+    """
     classes = {'base': scratch / 'base-classes', 'new': scratch / 'new-classes'}
     with worktree_of(base_ref, scratch / 'base') as worktree:
         check_renders_single_acts(worktree)
+        if options:
+            check_knows_weather(worktree)
         before, after = acts(worktree), acts(ROOT)
         compile_preview(worktree, classes['base'])
         compile_preview(ROOT, classes['new'])
@@ -178,9 +210,9 @@ def compare_every_act(base_ref, scratch):
     def render_act(side, act, folder):
         """Each act has a JVM of its own, as HouseShape keeps its last shape in a static field."""
         result = subprocess.run([java_tool('java'), '-Xmx512m', '-Djava.awt.headless=true', '-cp', str(classes[side]),
-                                 'io.github.thomasschulze.casita.preview.RenderPreview', '--act', act, str(folder)],
+                                 'io.github.thomasschulze.casita.preview.RenderPreview', '--act', act, str(folder), *options],
                                 capture_output=True, text=True, errors='replace')
-        if result.returncode:
+        if result.returncode not in (0, DOES_NOT_PLAY):
             sys.exit(f'Rendering {act} of the {"base" if side == "base" else "working tree"} failed:\n{result.stdout}{result.stderr}')
 
     compare_acts(before, after, render_act, scratch, ROOT / 'dist/preview-diff-acts')
@@ -190,7 +222,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('base_ref', nargs='?', metavar='BASE_REF', help='the commit to compare with')
     parser.add_argument('--acts', action='store_true', help='compare every frame of every act instead of the sheets')
+    parser.add_argument('--weather', metavar='NAME', help='with --acts: the weather of the acts, a constant of the Weather enum in any case')
+    parser.add_argument('--night', action='store_true', help='with --acts: compare the acts at night')
     args = parser.parse_args()
+    options = [*(('--weather', args.weather) if args.weather is not None else ()), *(('--night',) if args.night else ())]
+    if options and not args.acts:
+        parser.error('--weather and --night need --acts')
     # A time limit ends the script by SIGTERM. As an exception it still clears the worktree and the frames away.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     base_ref = args.base_ref or merge_base(ROOT)
@@ -199,7 +236,7 @@ def main():
         print('The base is HEAD itself, so only uncommitted changes are compared. Name a BASE_REF for more.', flush=True)
     with tempfile.TemporaryDirectory(prefix='casita-compare-') as scratch:
         if args.acts:
-            compare_every_act(base_ref, Path(scratch))
+            compare_every_act(base_ref, Path(scratch), options)
             return
         base_out, new_out = Path(scratch) / 'base-out', ROOT / 'dist/preview'
         # Each render has its own sources and its own folder, so both run at once.

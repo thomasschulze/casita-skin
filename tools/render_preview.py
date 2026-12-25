@@ -2,6 +2,7 @@
 """Render the skin off the kiosk: contact sheet, animations, the skin picker thumbnail, the plugin icon and the screensaver.
 
 With --act NAME it renders that act alone, into act-<name>.webp, and leaves assets/, docs/ and the other pictures as they are.
+--weather and --night change what it plays in, and --at takes single frames of it as PNGs; the names of the files say so.
 """
 import argparse
 from pathlib import Path
@@ -11,13 +12,18 @@ import tempfile
 
 from android_sdk import java_tool as tool
 from javac import compile_java
-from preview_webp import write_webp
+from preview_webp import FRAME_MS, write_webp
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--out', default=str(ROOT / 'dist/preview'), help='Folder for the sheets, frames and animations')
-parser.add_argument('--act', metavar='NAME', help='Render only this act, a constant of the Act enum in any case, by day at 1280x800')
+parser.add_argument('--act', metavar='NAME', help='Render only this act, a constant of the Act enum in any case, at 1280x800')
+parser.add_argument('--weather', metavar='NAME', help='The weather of the act, a constant of the Weather enum in any case; none by default, or for an act that shows a mood the first that brings it')
+parser.add_argument('--night', action='store_true', help='Render the act at night; by default only one that needs the night sky, or any in CLEAR_NIGHT')
+parser.add_argument('--at', metavar='MS', nargs='+', type=int, action='extend', help='Write only the frames shown at these times, in ms from the start of the animation')
 args = parser.parse_args()
+if not args.act and (args.weather is not None or args.night or args.at):
+    parser.error('--weather, --night and --at need --act')
 out = Path(args.out).resolve()
 out.mkdir(parents=True, exist_ok=True)
 
@@ -36,9 +42,25 @@ with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
     java = [tool('java'), '-Djava.awt.headless=true', '-cp', classes, 'io.github.thomasschulze.casita.preview.RenderPreview']
     if args.act:
         act_frames = Path(classes) / 'act-frames'
-        if subprocess.run([*java, '--act', args.act, str(act_frames)]).returncode:
+        command, name = [*java, '--act', args.act, str(act_frames)], f'act-{args.act}'
+        if args.weather is not None:
+            command += ['--weather', args.weather]
+            name += f'-{args.weather}'
+        if args.night:
+            command.append('--night')
+            name += '-night'
+        if args.at:
+            command += ['--at', *map(str, args.at)]
+        if subprocess.run(command).returncode:
             raise SystemExit(1)
-        target = out / f'act-{args.act.lower().replace("_", "-")}.webp'
+        name = name.lower().replace('_', '-')
+        if args.at:
+            for frame in sorted(act_frames.glob('f*.png')):
+                target = out / f'{name}-{int(frame.stem[1:]) * FRAME_MS}ms.png'
+                shutil.copyfile(frame, target)
+                print(f'Act frame: {target}')
+            raise SystemExit
+        target = out / f'{name}.webp'
         animation(act_frames, target)
         print(f'Act animation: {target}')
         raise SystemExit
