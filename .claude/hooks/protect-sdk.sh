@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
 # PreToolUse: sdk/ is a byte-for-byte copy of Kiosk Satellite's plugin SDK
 # (checked by tools/check-sdk.py). Block edits; exit 2 tells Claude why.
+# It covers the sdk/ of every checkout, a worktree included: a folder sdk beside a tools/check-sdk.py.
 # The path is resolved first, so ./sdk/..., ../ detours and symlinks into sdk/ are caught as well.
-# Fails closed: if the path cannot be worked out, the edit is blocked too.
+# Fails closed: if the path is missing or cannot be worked out, the edit is blocked too.
 # On Windows python3 can be the Microsoft Store stub, which only fails; python is the real one there.
 python=python3
 "$python" -c '' </dev/null >/dev/null 2>&1 || python=python
-root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-inside=$(ROOT="$root" "$python" -c '
+inside=$(PROJECT="${CLAUDE_PROJECT_DIR:-$(pwd)}" "$python" -c '
 import json, os, re, sys
-tool_input = json.load(sys.stdin.buffer).get("tool_input", {})
-path = tool_input.get("file_path") or tool_input.get("notebook_path") or ""
-root = os.environ["ROOT"]
+from pathlib import Path
+call = json.load(sys.stdin.buffer)
+path = call["tool_input"].get("file_path") or call["tool_input"]["notebook_path"]
+start = call.get("cwd") or os.environ["PROJECT"]  # where a relative path begins
 if os.name == "nt":  # Git Bash spells C:/ as /c/
-    root, path = (re.sub(r"^/([A-Za-z])(?=/|$)", r"\1:", p) for p in (root, path))
-sdk = os.path.normcase(os.path.realpath(os.path.join(root, "sdk")))
-target = os.path.normcase(os.path.realpath(os.path.join(root, path))) if path else ""
-print("yes" if target == sdk or target.startswith(sdk + os.sep) else "no", end="")
+    start, path = (re.sub(r"^/([A-Za-z])(?=/|$)", r"\1:", p) for p in (start, path))
+target = Path(os.path.realpath(os.path.join(start, path)))
+vendored = any(os.path.normcase(folder.name) == "sdk" and (folder.parent / "tools/check-sdk.py").is_file()
+               for folder in (target, *target.parents))
+print("yes" if vendored else "no", end="")
 ' 2>/dev/null)
 case "$inside" in
   no) exit 0 ;;
