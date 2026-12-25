@@ -1,4 +1,6 @@
-"""Check what render_preview.py makes of the name of an act, its weather, its date and its times, without drawing one."""
+"""Check what render_preview.py makes of the name of an act, its weather, its date and its times, without drawing one, and that
+SHEETS.md of the preview skill has a row for every picture of a full render."""
+import re
 import subprocess
 import sys
 import tempfile
@@ -6,6 +8,8 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / 'render_preview.py'
+RENDERER = SCRIPT.parent / 'preview/io/github/thomasschulze/casita/preview/RenderPreview.java'
+SHEETS = SCRIPT.parents[1] / '.claude/skills/preview/SHEETS.md'
 
 
 class RenderActTest(unittest.TestCase):
@@ -48,6 +52,17 @@ class RenderActTest(unittest.TestCase):
         for option in (['--weather', 'rain'], ['--night'], ['--date', '10-27'], ['--at', '40']):
             with self.subTest(option):
                 self.assertIn('--weather, --night, --date and --at need --act', self.refusal(*option))
+
+
+class SheetsTest(unittest.TestCase):
+    def test_every_file_of_a_full_render_has_a_row_and_every_row_a_file(self):
+        written = {*re.findall(r'new File\(previews, "([^"]+)"\)', RENDERER.read_text(encoding='utf-8')),
+                   *re.findall(r"^animation\(.*out / '([^']+)'\)", SCRIPT.read_text(encoding='utf-8'), re.MULTILINE)}
+        self.assertLessEqual({'casita-sheet.png', 'frames', 'casita.webp'}, written)
+        first_cells = re.findall(r'^\|([^|]+)\|', SHEETS.read_text(encoding='utf-8'), re.MULTILINE)
+        # A folder's name ends at its slash, also when a pattern for the folders in it follows.
+        described = {name.split('/')[0] for cell in first_cells for name in re.findall(r'`([^`]+)`', cell)}
+        self.assertEqual(described, written)
 
 
 if __name__ == '__main__':

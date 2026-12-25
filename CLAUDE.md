@@ -26,12 +26,7 @@ To iterate on one test class, name it, as in `python3 tools/test.py render.RainT
 **In a cloud session** there is no SDK yet: before the first `test.py` or `build.py`, install it with the commands in
 `docs/cloud-setup.md`.
 
-**On Windows** run the scripts with `python` (`python3` is the Microsoft Store stub) and, from Git Bash, point them at
-what Android Studio installed:
-
-```bash
-export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android/Android Studio/jbr"
-```
+**On Windows**, read `docs/windows.md` before you run the first script.
 
 ## Code
 
@@ -68,8 +63,8 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 - **Docs describe behaviour in numbers.** The spec pages and the manifest state durations, defaults and the list of
   weathers. Update them with every behaviour change, and with them its row in `docs/animation.md`, its entry in
   `GLOSSARY.md`, its package's row in the Structure table of `docs/development.md` and every ADR that states it. Then
-  have the `docs-sync-reviewer` agent check them; it reads only README.md, the spec pages, `docs/development.md` and
-  the manifest. Give it the list of known issues (see Issues), which it cannot read itself.
+  have the `docs-sync-reviewer` agent check them; it reads only README.md, the spec pages, `docs/development.md`, the
+  preview skill's `SHEETS.md` and the manifest. Give it the list of known issues (see Issues), which it cannot read itself.
 - **The `Act` enum is the one list of acts.** The manifest's switches and the acts table in `docs/screensaver.md` follow it,
   which `tools/test_casita_manifest.py` checks, and no other text lists them all (ADR 0023).
 - **README.md stays short.** Details and numbers go to the page in `docs/` that covers them, and the README links there.
@@ -107,11 +102,8 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" JAVA_HOME="$PROGRAMFILES/Android
 
 ## Versions and releases
 
-- The version lives only in `kiosk-satellite-plugin.json`. **Never raise it on your own**, not per feature, act or
-  fix. Ask the user when to raise it, e.g. before a release or a package for their device, and propose the step: minor
-  if the unreleased changes add a feature or act, patch if they only fix. One raise covers everything since the last
-  release. Docs name a version only once it is raised.
+- The version lives only in `kiosk-satellite-plugin.json`. **Never raise it on your own**, not per feature, act or fix: ask
+  the user. Docs name a version only once it is raised.
 - **Whenever something is merged into `main`, ask the user whether to publish a release**, and show the draft release
   notes (English) with the question. Publish only after a yes to that question.
-- A release is a GitHub release on tag `v<version>` from `main`, matching the manifest version. Publishing it makes
-  Actions build and attach the package; KS rejects hand-attached files.
+- Before you propose, raise or publish a version, read `docs/releasing.md`.

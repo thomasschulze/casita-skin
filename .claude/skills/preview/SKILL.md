@@ -29,24 +29,9 @@ Both end with "Afterwards" and "Report"; Look has "Show the owner" before them.
 python3 tools/render_preview.py
 ```
 
-Then read every picture the change touches, and only those. All under `dist/preview/`:
-
-| File | What it shows |
-| --- | --- |
-| `casita-sheet.png` (1600×1000) | Voice skin. Rows: IDLE, LISTENING, THINKING, SPEAKING, SLEEPING, on light and dark backdrops in turn; 8 moments 150 ms apart. 200 px cells. |
-| `voice-light.png` (2400×1350) | The voice skin's light through the day, the house at rest. Columns: the sun's states as in `screensaver-sun.png`. Rows: the default blue on the dark backdrop, on the light one, and docked (dark card left, light card right); the same three for a red (from y = 450) and a yellow (from y = 900). 240×150 px cells. |
-| `screensaver-acts.png` (1920 × 150·(acts + 1)) | One row per act in the order of the `Act` enum, then a last row for the night rest; 8 moments spread over each act. 240×150 px cells, so row *n* (from 0) is y = 150·n to 150·n+150. |
-| `screensaver-weather.png` (960×1800) | Rows: SUNNY, SNOW, RAIN, STORM, CLOUDY, FOG, PARTLY_CLOUDY, POURING, HAIL, SLEET, WINDY, CLEAR_NIGHT. Columns: day in a pause, day at its best moment, night in a pause, night at its best. 240×150 px cells. |
-| `screensaver-weather-hours.png` (1200×2880) | The same rows, the house in a pause, through the hours and the portrait screen the weather sheet leaves out. Columns: sunset (1°, setting) and dusk (−5°) at 240×150, then day, sunset and night at 150×240 (portrait, left part of each 240 px column). Rows 240 px high, so row *n* (from 0) is y = 240·n. |
-| `screensaver-sky.png` (1920×780) | Sun and moon through one of their random moments, 8 frames 0.5 s apart. Rows: day and night at 240×150, then day and night at 150×240 (portrait, left part of each 240 px column). |
-| `screensaver-moon.png` (1920×960) | The moon through a month, 240 px around it at the size a 1280×800 screen shows it. Columns: 0° (new, a thin crescent), 45°, 90° (first quarter), 135°, 180° (full), 225°, 270° (last quarter), 315°. Rows, 240 px each: from the north, from the south, then from the north in fog and at dusk (−4°), when it is faint. Every other sheet has a waning crescent, a third lit. |
-| `screensaver-sun.png` (2400×540) | The sky through the sun's states, the house in a pause. Columns: −20° rising (night), −9° (nautical dawn), −4° (civil dawn), 0° (sunrise), 6°, 20°, 55° (noon), 1° setting (sunset), −4° (dusk), −14° (night). Rows: clear at 240×150, clear at 150×240 (portrait, left part of each 240 px column), partly cloudy at 240×150. |
-| `screensaver-seasons.png` (1920×990) | The year in the north, the only sheet with a date. Columns: 25 April, 1 June, 19 July, 21 September, 27 October, 1 December, 20 January, 15 March, so each season in full is followed by the middle of the passing to the next. Rows: a calm, clear day with the lone leaf, a windy day, a windy sunset, a clear night with the lone leaf and a windy night at 240×150, then the windy day at 150×240 (portrait, left part of each 240 px column). |
-| `sun-day-frames/` → `sun-day.webp` | A whole day in 10 s, 250 frames at 320×200: midnight, sunrise, noon at 55°, sunset, midnight at −25°. |
-| `screensaver.png`, `skin.png` | 640×400 stills: the wink under the stars; the full-screen look while it answers. |
-| `new-acts-frames/` | Every 40 ms of the newest act, the last in the `Act` enum. |
-| `screensaver-frames/`, `frames/` | Several acts with short pauses; a whole voice turn, the house centred, for the README. |
-| `readme-acts/<animation name>/` | For the README, at 320×200: the kickflip in snow by day, Pixelguy at sunset, the dance party in a night storm with lightning, the shooting star. |
+Then read every picture the change touches, and only those. [SHEETS.md](SHEETS.md) names the sheet for each subject (acts,
+weathers, sun, moon, seasons, the voice skin's light) and says what its rows and columns show: read it before you pick or
+crop a sheet. For `--act` you do not need it.
 
 For one act alone, large and in motion:
 
@@ -131,8 +116,8 @@ The script renders the base in a temporary git worktree and the working tree int
 - `0 differ`: the drawing is unchanged. Say so, with the base commit it names.
 - Each differing sheet with the changed area in sheet pixels, and a side-by-side image in `dist/preview-diff/`
   (before | after | changes in red). Crop to that area (on the diff image, add the sheet width to x for the "after"
-  third, twice for the red third) and read it. Map the y range to a row with the table above. A step of one level in
-  one channel counts. Instead of an area it may say `size changed from WxH to WxH`, or `the same pixels` when only
+  third, twice for the red third) and read it. Map the y range to a row with [SHEETS.md](SHEETS.md). A step of one level
+  in one channel counts. Instead of an area it may say `size changed from WxH to WxH`, or `the same pixels` when only
   the file's bytes differ.
 - Differing frame ranges per folder, and frames only in one side (an act got longer or shorter).
 
@@ -148,7 +133,7 @@ checked-in images, nor the images of a comparison of the sheets, so both can run
 processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Bash stops a command after 2 minutes by
 default, so run it in the background or with a timeout of 10 minutes. It prints:
 
-- `Compared 28 acts, … 0 differ`: no act changed.
+- `Compared N acts, … 0 differ`: no act changed.
 - Each differing act with the number of its differing frames, the time of the first and the last in ms, and one image in
   `dist/preview-diff-acts/`, as above, of the middle one, with its time and the changed area. An act of another length
   counts as differing, with the number of frames on both sides; if the frames that both have are equal, it gets no times
