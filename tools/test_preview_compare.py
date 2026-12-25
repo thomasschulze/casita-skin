@@ -143,7 +143,7 @@ class WholeRunTests(unittest.TestCase):
         for name, text in self.FILES.items():
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_text(text, encoding='utf-8')
-        for source in (SCRIPT, *(SCRIPT.parents[4] / 'tools' / name for name in ('android_sdk.py', 'javac.py'))):
+        for source in (SCRIPT, *(SCRIPT.parents[4] / 'tools' / name for name in ('android_sdk.py', 'javac.py', 'preview_webp.py'))):
             target = self.root / source.relative_to(SCRIPT.parents[4])
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(source, target)

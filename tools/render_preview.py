@@ -12,11 +12,9 @@ import tempfile
 
 from android_sdk import java_tool as tool
 from javac import compile_java
-from preview_webp import write_webp
+from preview_webp import FRAME_MS, write_webp
 
 ROOT = Path(__file__).resolve().parents[1]
-# One frame of the act animations, as RenderPreview writes them.
-FRAME_MS = 40
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--out', default=str(ROOT / 'dist/preview'), help='Folder for the sheets, frames and animations')
 parser.add_argument('--act', metavar='NAME', help='Render only this act, a constant of the Act enum in any case, at 1280x800')

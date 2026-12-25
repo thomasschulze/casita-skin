@@ -34,10 +34,9 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.append(str(ROOT / 'tools'))
 from android_sdk import java_tool  # noqa: E402  They lie in tools/.
 from javac import compile_java  # noqa: E402
+from preview_webp import FRAME_MS  # noqa: E402
 
 CODE = 'src/io/github/thomasschulze/casita'
-# One frame of the act animations, as RenderPreview writes them.
-FRAME_MS = 40
 # RenderPreview's exit code for an act that does not play in the weather asked for.
 DOES_NOT_PLAY = 2
 

@@ -35,7 +35,6 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Random;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -185,8 +184,8 @@ public final class RenderPreview {
     static ActStage stageFor(Act act, Weather weather, boolean night) {
         ActStage stage = stage(act, 3);
         if (weather != null) stage.animator().setWeather(weather);
-        boolean tellsNight = weather != null && weather.daylight().equals(Optional.of(Daylight.NIGHT));
-        if (!night && !act.needsNightSky() && !tellsNight) stage.animator().setSun(SunPosition.TYPICAL_DAY);
+        Daylight told = weather == null ? Daylight.DAY : weather.daylight().orElse(Daylight.DAY);
+        stage.animator().setDaylight(night || act.needsNightSky() ? Daylight.NIGHT : told);
         return stage;
     }
 
