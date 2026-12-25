@@ -1778,11 +1778,17 @@ public final class ShowAnimatorTest {
 
     /** The moods turn only a smile, so a house dozing off as its night begins keeps its sleepy mouth. */
     static void moodActsKeepAnotherMouth() {
-        for (Act act : new Act[] {Act.HAPPY, Act.SAD}) {
-            Pose.Builder dozing = new Pose.Builder().mouth(MouthShape.SOFT_SMILE);
-            act.choreography().shape(3000, dozing);
-            assert dozing.mouth() == MouthShape.SOFT_SMILE && dozing.mouthOpenness() == 0 : act + " keeps it: " + dozing.mouth();
+        int moods = 0;
+        for (Act act : Act.values()) {
+            if (act.choreography().mood() == Mood.NEUTRAL) continue;
+            moods++;
+            for (long ms = 0; ms <= act.durationMillis(); ms += 16) {
+                Pose.Builder dozing = new Pose.Builder().mouth(MouthShape.SOFT_SMILE);
+                act.choreography().shape(ms, dozing);
+                assert dozing.mouth() == MouthShape.SOFT_SMILE && dozing.mouthOpenness() == 0 : act + " keeps it at " + ms + ": " + dozing.mouth();
+            }
         }
+        assert moods > 0 : "some acts show a mood";
     }
 
     static void aMoodFlinchesAtLightningToo() {

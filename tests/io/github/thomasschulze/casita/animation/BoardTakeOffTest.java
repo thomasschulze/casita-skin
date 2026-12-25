@@ -9,10 +9,10 @@ public final class BoardTakeOffTest {
     private static final long STEP_MS = 5;
 
     public static void main(String[] args) {
-        takesOffTallAndIsItselfAgainAtTheTop(Act.KICKFLIP, KickflipAct.POP_AT_MS, KickflipAct.AIR_MS);
-        takesOffTallAndIsItselfAgainAtTheTop(Act.OLLIE, OllieAct.POP_AT_MS, OllieAct.AIR_MS);
-        stretchesOnlyInTheTrick(Act.KICKFLIP, KickflipAct.POP_AT_MS, KickflipAct.AIR_MS);
-        stretchesOnlyInTheTrick(Act.OLLIE, OllieAct.POP_AT_MS, OllieAct.AIR_MS);
+        for (BoardTrick trick : BoardTrick.all()) {
+            takesOffTallAndIsItselfAgainAtTheTop(trick.act, trick.popAtMs, trick.airMs);
+            stretchesOnlyInTheTrick(trick.act, trick.popAtMs, trick.airMs);
+        }
         System.out.println("BoardTakeOffTest passed");
     }
 

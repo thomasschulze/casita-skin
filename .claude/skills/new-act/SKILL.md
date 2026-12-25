@@ -43,12 +43,11 @@ Done when every beat has a time and all seven points are stated.
 - Add the key pose's moment to `KEY_MOMENTS` in `SilhouetteTest.java`; it fails for an act that is not listed.
 - Hand-written lists that name acts: a dance joins the one in `dancePartyDancesEveryMoveOfItsRoutine`; an act for the
   night rest joins the ones in `ShowScheduleTest.java`; an act with a mood joins `moodActsPlayOnlyInTheirWeather` there and
-  the weather check in `theStagePlaysAnyActOnItsOwn`; an act with a prop or legs joins the one in
-  `actsThatLeaveTheFloorStayInsideTheFigure` (`tests/.../render/CasitaRendererTest.java`).
-- Nothing fails when that last list or one of these misses an act: a jump of its own joins `JumpTest`; music notes,
-  `theNotesKeepClearOfTheHouse` in `CasitaRendererTest`; a skateboard under the house, `PropSquashTest` and
-  `SCurveTest`; Pixelguy, `HIS_ACTS` in `HairSwingTest` and, unless he drives, `hisActsStartAndEndOffEveryScreen` in
-  `PixelguyTest`.
+  the weather check in `theStagePlaysAnyActOnItsOwn`.
+- List the act in `OffTheFloor.java`, as one that jumps or leaves the floor or as one that does not, and if it does, its
+  jumps in `JumpTest`. A new board trick's beats go into `BoardTrick.java`, Pixelguy's expressions into
+  `PixelguyFacesTest`. Each fails until the act is there. The other tests of music notes, the skateboard, Pixelguy and moods
+  find the act by themselves.
 
 The tests are red, as they do not compile, until step 4.
 

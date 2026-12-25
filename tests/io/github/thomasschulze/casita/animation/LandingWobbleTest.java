@@ -12,8 +12,7 @@ public final class LandingWobbleTest {
 
     public static void main(String[] args) {
         wobblesFromTheTouchdown(Act.FLIP, FlipAct.TAKE_OFF_MS + FlipAct.AIR_MS);
-        wobblesFromTheTouchdown(Act.KICKFLIP, KickflipAct.LANDED_AT_MS);
-        wobblesFromTheTouchdown(Act.OLLIE, OllieAct.LANDED_AT_MS);
+        for (BoardTrick trick : BoardTrick.all()) wobblesFromTheTouchdown(trick.act, trick.landedAtMs);
         System.out.println("LandingWobbleTest passed");
     }
 

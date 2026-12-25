@@ -25,7 +25,8 @@ acts, and with each new one the settings would grow by another switch for the sa
 - A switch that is gone from the manifest is no longer read. Values stored for `actPixelguyClimb` and
   `actPixelguyDropIn`, which 3.21.0 had, change nothing: `actPixelguy` alone decides.
 - With Pixelguy on, a single act of his cannot be left out.
-- `SilhouetteTest.KEY_MOMENTS` names every act, as it holds a moment for each. It fails for one that is missing.
+- Two lists in the tests name every act, and fail for one that is missing: `SilhouetteTest.KEY_MOMENTS`, as it holds a
+  moment for each, and `OffTheFloor`, as it tells the acts that jump or leave the floor from those that do not.
 - Texts that name some acts for a reason, such as the dances that play to music or the quiet acts of the night rest, are
   not checked. The `docs-sync-reviewer` agent reads them.
 

@@ -17,7 +17,7 @@ public final class PropSquashTest {
      * little, on the floor, with the house standing on its lowered deck.
      */
     static void theBoardGivesWhereTheHouseLandsOnIt() {
-        for (Act act : new Act[] {Act.KICKFLIP, Act.OLLIE}) {
+        for (Act act : ActsShowing.skateboard()) {
             Choreography trick = act.choreography();
             float deepest = 0;
             int gives = 0;

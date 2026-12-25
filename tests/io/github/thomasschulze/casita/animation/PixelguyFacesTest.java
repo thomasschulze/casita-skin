@@ -14,8 +14,10 @@ import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.LongFunction;
 
@@ -24,8 +26,21 @@ public final class PixelguyFacesTest {
     private static final int STEP_MS = 5;
     /** How long an expression lasts at least, how long a blink does and how long a wink may. */
     private static final int READABLE_MS = 200, BLINK_MS = 120, SHORTEST_WINK_MS = 350, LONGEST_WINK_MS = 700;
-    private static final Set<Act> HIS_ACTS = EnumSet.of(Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_SKATE,
-        Act.PIXELGUY_PARACHUTE, Act.PIXELGUY_SPELL, Act.PIXELGUY_DRIVE_IN);
+    /** How long he may stand or sit without a blink. */
+    private static final int LONG_REST_MS = 800;
+    private static final Set<Act> HIS_ACTS = ActsShowing.pixelguy();
+    /** What he shows in each of his acts, one after the other, without the blinks. A new act of his belongs in here. */
+    private static final Map<Act, List<Face>> EXPRESSIONS = new EnumMap<>(Act.class);
+    static {
+        expect(Act.PIXELGUY, JOY, EFFORT, FOCUS, EFFORT, JOY, EFFORT, JOY, FOCUS, EFFORT, JOY, SMILE, JOY, SMILE);
+        expect(Act.PIXELGUY_CLIMB, SMILE, MISCHIEF, FOCUS, EFFORT, FRIGHT, EFFORT, JOY, SMILE, WINK, JOY, FOCUS, FRIGHT, EFFORT, JOY, SMILE);
+        expect(Act.PIXELGUY_DROP_IN, JOY, EFFORT, JOY, SMILE, MISCHIEF, JOY, FRIGHT, EFFORT, JOY, SMILE);
+        expect(Act.PIXELGUY_RUN_THROUGH, JOY);
+        expect(Act.PIXELGUY_SKATE, SMILE, FOCUS, EFFORT, JOY, SMILE, FOCUS, EFFORT, JOY, FOCUS, MISCHIEF);
+        expect(Act.PIXELGUY_SPELL, SMILE, MISCHIEF, FOCUS, EFFORT, JOY);
+        expect(Act.PIXELGUY_PARACHUTE, FRIGHT, JOY, FOCUS, EFFORT, JOY, SMILE, FOCUS, EFFORT, SMILE);
+        expect(Act.PIXELGUY_DRIVE_IN, JOY, EFFORT, SMILE, WINK, JOY, MISCHIEF, JOY);
+    }
     /** What he does as he may blink: he stands or sits, facing the house or us. */
     private static final Set<Move> RESTS = EnumSet.of(Move.STAND, Move.LOOK_UP, Move.SIT, Move.LOOK_LEFT, Move.LOOK_RIGHT);
 
@@ -38,6 +53,8 @@ public final class PixelguyFacesTest {
         aLegWearsItsFaces();
         System.out.println("PixelguyFacesTest passed");
     }
+
+    private static void expect(Act act, Face... expressions) { EXPRESSIONS.put(act, Arrays.asList(expressions)); }
 
     /** His expression {@code ms} into {@code act}, on foot or at the wheel, or null while he is not there. */
     private static Face faceAt(Act act, long ms) {
@@ -59,19 +76,10 @@ public final class PixelguyFacesTest {
     }
 
     static void eachActHasItsExpressions() {
-        shows(Act.PIXELGUY, JOY, EFFORT, FOCUS, EFFORT, JOY, EFFORT, JOY, FOCUS, EFFORT, JOY, SMILE, JOY, SMILE);
-        shows(Act.PIXELGUY_CLIMB, SMILE, MISCHIEF, FOCUS, EFFORT, FRIGHT, EFFORT, JOY, SMILE, WINK, JOY, FOCUS, FRIGHT, EFFORT, JOY, SMILE);
-        shows(Act.PIXELGUY_DROP_IN, JOY, EFFORT, JOY, SMILE, MISCHIEF, JOY, FRIGHT, EFFORT, JOY, SMILE);
-        shows(Act.PIXELGUY_RUN_THROUGH, JOY);
-        shows(Act.PIXELGUY_SKATE, SMILE, FOCUS, EFFORT, JOY, SMILE, FOCUS, EFFORT, JOY, FOCUS, MISCHIEF);
-        shows(Act.PIXELGUY_SPELL, SMILE, MISCHIEF, FOCUS, EFFORT, JOY);
-        shows(Act.PIXELGUY_PARACHUTE, FRIGHT, JOY, FOCUS, EFFORT, JOY, SMILE, FOCUS, EFFORT, SMILE);
-        shows(Act.PIXELGUY_DRIVE_IN, JOY, EFFORT, SMILE, WINK, JOY, MISCHIEF, JOY);
-        for (Act act : Act.values()) assert HIS_ACTS.contains(act) != expressions(act).isEmpty() : act + " is one of his, or he is not in it";
-    }
-
-    private static void shows(Act act, Face... expected) {
-        assert expressions(act).equals(Arrays.asList(expected)) : act + " shows " + expressions(act) + ", not " + Arrays.toString(expected);
+        for (Act act : HIS_ACTS) assert EXPRESSIONS.containsKey(act) : "add what he shows in " + act + " to EXPRESSIONS";
+        EXPRESSIONS.forEach((act, expected) -> {
+            assert expressions(act).equals(expected) : act + " shows " + expressions(act) + ", not " + expected;
+        });
     }
 
     /** The moves and moments that carry the story show the face that goes with them. */
@@ -134,16 +142,24 @@ public final class PixelguyFacesTest {
         }
     }
 
-    /** He blinks now and then, but only while he stands or sits. */
+    /** He blinks only while he stands or sits, and at least once wherever he does so for {@link #LONG_REST_MS} on end. */
     static void heBlinksAsHeStandsOrSits() {
-        for (Act act : EnumSet.of(Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_PARACHUTE)) {
-            int blinking = 0;
-            for (long ms = 0; ms < act.choreography().durationMillis(); ms += STEP_MS) {
-                if (faceAt(act, ms) != BLINK) continue;
-                assert RESTS.contains(act.choreography().pixelguyAt(ms).move()) : act + " blinks in a " + act.choreography().pixelguyAt(ms);
-                blinking += STEP_MS;
+        for (Act act : HIS_ACTS) {
+            long restsFrom = -1;
+            boolean blinked = false;
+            for (long ms = 0; ms <= act.choreography().durationMillis(); ms += STEP_MS) {
+                Pixelguy guy = act.choreography().pixelguyAt(ms);
+                boolean rests = guy.showing() && RESTS.contains(guy.move()), blinks = faceAt(act, ms) == BLINK;
+                assert rests || !blinks : act + " blinks at " + ms + " in a " + guy;
+                if (rests) {
+                    if (restsFrom < 0) restsFrom = ms;
+                    blinked |= blinks;
+                    continue;
+                }
+                assert restsFrom < 0 || blinked || ms - restsFrom < LONG_REST_MS : act + " rests from " + restsFrom + " to " + ms + " without a blink";
+                restsFrom = -1;
+                blinked = false;
             }
-            assert blinking >= BLINK_MS : act + " has a blink";
         }
     }
 

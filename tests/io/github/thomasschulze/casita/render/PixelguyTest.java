@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.ActsShowing;
 import io.github.thomasschulze.casita.animation.Pixelguy;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import io.github.thomasschulze.casita.animation.Pose;
@@ -516,18 +517,18 @@ public final class PixelguyTest {
 
     /** Each of his acts brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way. */
     static void hisActsStartAndEndOffEveryScreen() {
-        for (Act act : new Act[] {Act.PIXELGUY, Act.PIXELGUY_CLIMB, Act.PIXELGUY_DROP_IN, Act.PIXELGUY_RUN_THROUGH, Act.PIXELGUY_SKATE, Act.PIXELGUY_PARACHUTE, Act.PIXELGUY_SPELL}) startsAndEndsOffEveryScreen(new ActStage(act, new Random(5), 20).actFrames());
+        for (Act act : ActsShowing.pixelguyOnFoot()) startsAndEndsOffEveryScreen(act);
     }
 
-    private static void startsAndEndsOffEveryScreen(List<ShowFrame> frames) {
+    private static void startsAndEndsOffEveryScreen(Act act) {
         List<Pixelguy> showing = new ArrayList<>();
-        for (ShowFrame frame : frames) if (frame.pixelguy().showing()) showing.add(frame.pixelguy());
-        assert showing.size() > 100 : "he shows: " + showing.size();
+        for (ShowFrame frame : new ActStage(act, new Random(5), 20).actFrames()) if (frame.pixelguy().showing()) showing.add(frame.pixelguy());
+        assert showing.size() > 100 : "he shows in " + act + ": " + showing.size();
         for (Pixelguy guy : new Pixelguy[] {showing.get(0), showing.get(showing.size() - 1)}) {
             for (int[] screen : SCREENS) {
                 for (float sway : new float[] {-1, 0, 1}) {
                     Cells cells = draw(guy, ShowLayout.of(screen[0], screen[1]).houseAt(sway), DAY);
-                    assert cells.right() <= 0 || cells.left() >= screen[0] || cells.bottom() <= 0 : guy + " off " + screen[0] + "x" + screen[1] + ", swayed " + sway;
+                    assert cells.right() <= 0 || cells.left() >= screen[0] || cells.bottom() <= 0 : act + ": " + guy + " off " + screen[0] + "x" + screen[1] + ", swayed " + sway;
                 }
             }
         }

@@ -84,7 +84,8 @@ public final class TurnTrailTest {
 
     static void aHouseThatDoesNotTurnIsLeftExactlyAsItIs() {
         TurnTrail trail = new TurnTrail();
-        for (Act act : new Act[] {Act.FLIP, Act.SNEEZE, Act.KICKFLIP}) {
+        for (Act act : Act.values()) {
+            if (turns(act)) continue;
             trail.reset();
             for (long ms = 0; ms <= act.durationMillis(); ms += FRAME_MS) {
                 Pose own = ShowAnimatorTest.shaped(act, ms);
@@ -93,6 +94,11 @@ public final class TurnTrailTest {
                 assert pose.twist() == 0 && pose.scaleX() == own.scaleX() && pose.scaleY() == own.scaleY() : act + " at " + ms;
             }
         }
+    }
+
+    private static boolean turns(Act act) {
+        for (long ms = 0; ms <= act.durationMillis(); ms += FRAME_MS) if (ShowAnimatorTest.shaped(act, ms).turn() != 0) return true;
+        return false;
     }
 
     static void theFrameRateMakesNoDifference() {

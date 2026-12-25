@@ -2,12 +2,14 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.ActsShowing;
 import io.github.thomasschulze.casita.animation.Accent;
 import io.github.thomasschulze.casita.animation.CasitaAnimator;
 import io.github.thomasschulze.casita.animation.Foot;
 import io.github.thomasschulze.casita.animation.Legs;
 import io.github.thomasschulze.casita.animation.MouthDrive;
 import io.github.thomasschulze.casita.animation.MouthShape;
+import io.github.thomasschulze.casita.animation.OffTheFloor;
 import io.github.thomasschulze.casita.animation.Phase;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.PoseTest;
@@ -254,7 +256,7 @@ public final class CasitaRendererTest {
      */
     static void theNotesKeepClearOfTheHouse() {
         int notes = 0;
-        for (Act act : new Act[] {Act.DANCE, Act.DANCE_PARTY, Act.MOONWALK}) {
+        for (Act act : ActsShowing.notes()) {
             for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) {
                 NotesAndBody extent = new NotesAndBody(frame.pose().turn() != 0 || frame.pose().twist() != 0);
                 // Its legs stand under it, clear of the notes.
@@ -979,34 +981,48 @@ public final class CasitaRendererTest {
     }
 
     /**
-     * How far the roof may rise above the figure's room as the house stretches off the board, in house widths: about a
-     * quarter of the padding around it, {@link #GLOW_ROOM}. It rises up to 0.020 in the Kickflip and 0.025 in the Ollie.
+     * How far the roof may rise above the figure's room at the most, in house widths: less than a third of the padding
+     * around it, {@link #GLOW_ROOM}.
      */
-    static final float TAKE_OFF_ABOVE_THE_FIGURE = 0.03f;
+    static final float MOST_ABOVE_THE_FIGURE = 0.035f;
 
-    /** How far {@code act} may rise above the figure's room in {@code pose}: only a board trick may, while the house stretches. */
+    /**
+     * How far the roof may rise above the figure's room in {@code pose} of {@code act}, in house widths: only in these acts,
+     * and only while the house stretches. It rises up to 0.020 in the Kickflip, 0.025 in the Ollie, 0.027 in the Wow, 0.003
+     * in the Dance party's finale and 0.034 as Pixelguy drives in.
+     */
     private static float roomAbove(Act act, Pose pose) {
-        return (act == Act.KICKFLIP || act == Act.OLLIE) && pose.squash() > 0.02f ? TAKE_OFF_ABOVE_THE_FIGURE : 0;
+        if (pose.squash() <= 0.02f) return 0;
+        switch (act) {
+            case KICKFLIP: case OLLIE: case WOW: return 0.03f;
+            case DANCE_PARTY: return 0.005f;
+            case PIXELGUY_DRIVE_IN: return MOST_ABOVE_THE_FIGURE;
+            default: return 0;
+        }
     }
 
     /**
-     * Somersaulting, riding, flipping or tipped nose up in the ollie, moonwalking on its legs or swinging its hips, the house and its props
-     * stay in the figure's room in every frame, but for the roof as the house takes off from the board, in every show, as
-     * the breath the act plays over differs from one to the next.
+     * Jumping, somersaulting, riding the board or moonwalking on its legs, the house and its props stay in the figure's room
+     * in every frame, but for the roof as {@link #roomAbove} has it, in every show, as the breath the act plays over differs
+     * from one to the next.
      */
     static void actsThatLeaveTheFloorStayInsideTheFigure() {
-        for (Act act : new Act[] {Act.FLIP, Act.KICKFLIP, Act.OLLIE, Act.MOONWALK, Act.ZAK_CASITA, Act.PIXELGUY_DROP_IN}) {
-            for (int seed = 0; seed < 8; seed++) {
-                for (ShowFrame frame : new ActStage(act, new Random(seed), 16).actFrames()) {
-                    TurnedExtent.of(frame.pose()).assertInsideTheFigure(act + ", show " + seed, roomAbove(act, frame.pose()));
-                }
+        for (Act act : OffTheFloor.acts()) staysInsideTheFigure(act);
+        // It stays on the floor, but swings its hips far aside.
+        staysInsideTheFigure(Act.PIXELGUY_DROP_IN);
+    }
+
+    private static void staysInsideTheFigure(Act act) {
+        for (int seed = 0; seed < 8; seed++) {
+            for (ShowFrame frame : new ActStage(act, new Random(seed), 16).actFrames()) {
+                TurnedExtent.of(frame.pose()).assertInsideTheFigure(act + ", show " + seed, roomAbove(act, frame.pose()));
             }
         }
     }
 
-    /** As high as the roof may rise off the board, it lies on the screensaver's screen, lying or upright. */
+    /** As high as the roof may rise, it lies on the screensaver's screen, lying or upright. */
     static void theTakeOffIsNotCutOffOnAnyScreen() {
-        float top = -CasitaGeometry.FIGURE_DROP - CasitaGeometry.FIGURE_HEIGHT / 2 - TAKE_OFF_ABOVE_THE_FIGURE;
+        float top = -CasitaGeometry.FIGURE_DROP - CasitaGeometry.FIGURE_HEIGHT / 2 - MOST_ABOVE_THE_FIGURE;
         for (float[] screen : SkyBudgetTest.USUAL_SCREENS) {
             FigureFit fit = ShowLayout.of(screen[0], screen[1]).houseAt(0);
             float roof = fit.centerY() + top * fit.houseWidth();

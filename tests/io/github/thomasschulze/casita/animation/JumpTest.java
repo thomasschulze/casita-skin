@@ -1,18 +1,51 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.animation;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
 /** Every jump flies as gravity has it: up and down on a parabola, slowest at the top. A hiccup is a jolt, not a jump. */
 public final class JumpTest {
     private static final int STEPS = 10;
+    /** A hop flies from 90 to 292.5 ms; the last 2.5 are left out, so that the steps fall on whole milliseconds. */
+    private static final long HOP_TAKES_OFF_MS = (long) (Hop.TAKE_OFF * Hop.DURATION_MS), HOP_AIR_MS = 200;
 
     /** How high a house is, in house widths, at {@code share} (0 to 1) of its flight. */
     private interface Flight {
         float heightAt(float share);
     }
 
+    /** The jumps of each act that leaves the floor, none for one that does so without a jump. A new one belongs in here. */
+    private static final Map<Act, List<Flight>> JUMPS = new EnumMap<>(Act.class);
+    static {
+        noJump(Act.CHAT); // the house's own hop as it perks up, which "the hop" covers
+        hops(Act.NAP, NapAct.DOZE_UNTIL_MS);
+        noJump(Act.DANCE); // a bounce on the beat
+        JUMPS.put(Act.FLIP, Collections.singletonList(JumpTest::somersault));
+        noJump(Act.HICCUP); // a jolt
+        hops(Act.WOW, WowAct.GASP_AT_MS);
+        hops(Act.PONDER, PonderAct.AHA_AT_MS + 100);
+        onTheBoard(Act.KICKFLIP);
+        onTheBoard(Act.OLLIE);
+        // Its two hops before are a Hop as well, but cut to whole milliseconds of the beat, which is too rough to measure.
+        JUMPS.put(Act.DANCE_PARTY, Collections.singletonList(JumpTest::finale));
+        noJump(Act.MOONWALK); // it stands on its legs
+        hops(Act.HAPPY, HappyAct.FIRST_HOP_AT_MS, HappyAct.SECOND_HOP_AT_MS);
+        noJump(Act.ZAK_CASITA); // a small lift, eased
+        hops(Act.PIXELGUY_SKATE, PixelguySkateAct.FIRST_HOP_AT_MS, PixelguySkateAct.SECOND_HOP_AT_MS);
+        hops(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.HOP_AT_MS);
+        hops(Act.PIXELGUY_DRIVE_IN, PixelguyDriveInAct.GASP_AT_MS, PixelguyDriveInAct.HOPS_AT_MS);
+    }
+
     public static void main(String[] args) {
         theArcLeavesFasterAndHangsLongerThanAHalfSine();
         everyJumpFallsAtOneRate();
+        theListTellsWhichActsLeaveTheFloor();
         everyJumpKeepsItsHeight();
         System.out.println("JumpTest passed");
     }
@@ -28,11 +61,22 @@ public final class JumpTest {
 
     static void everyJumpFallsAtOneRate() {
         fallsAtOneRate("the hop", JumpTest::hop);
-        fallsAtOneRate("the somersault", JumpTest::somersault);
-        boardTrickFallsAtOneRate(Act.KICKFLIP, KickflipAct.POP_AT_MS, KickflipAct.AIR_MS, KickflipAct.HOP_OFF_AT_MS);
-        boardTrickFallsAtOneRate(Act.OLLIE, OllieAct.POP_AT_MS, OllieAct.AIR_MS, OllieAct.HOP_OFF_AT_MS);
-        fallsAtOneRate("the finale", JumpTest::finale);
         fallsAtOneRate("Pixelguy bumped off", share -> bumped(share).lift());
+        for (Act act : OffTheFloor.acts()) {
+            List<Flight> jumps = JUMPS.get(act);
+            assert jumps != null : "add the jumps of " + act + " to JUMPS in JumpTest, or that it has none";
+            for (int i = 0; i < jumps.size(); i++) fallsAtOneRate(act + "'s jump " + (i + 1), jumps.get(i));
+        }
+    }
+
+    /** {@link OffTheFloor} has each act where it belongs, by how high the house rises in it, in house widths. */
+    static void theListTellsWhichActsLeaveTheFloor() {
+        for (Act act : Act.values()) {
+            float rise = 0;
+            for (ShowFrame frame : new ActStage(act, new Random(4), 16).actFrames()) rise = Math.max(rise, -frame.pose().offsetY());
+            if (OffTheFloor.acts().contains(act)) assert rise > 0.02f : act + " rises only " + rise + ": it belongs in STAYS in OffTheFloor";
+            else assert rise < 0.005f : act + " rises " + rise + ": it belongs in LEAVES in OffTheFloor";
+        }
     }
 
     static void everyJumpKeepsItsHeight() {
@@ -51,11 +95,22 @@ public final class JumpTest {
         return guy;
     }
 
+    private static void noJump(Act act) { JUMPS.put(act, Collections.emptyList()); }
+
+    /** A {@link Hop} at each of {@code hopsAtMs}. */
+    private static void hops(Act act, long... hopsAtMs) {
+        List<Flight> hops = new ArrayList<>();
+        for (long at : hopsAtMs) hops.add(share -> height(act, at + HOP_TAKES_OFF_MS, HOP_AIR_MS, share));
+        JUMPS.put(act, hops);
+    }
+
     /** Onto the board, in the trick itself and off the board again. */
-    private static void boardTrickFallsAtOneRate(Act act, long popAtMs, long airMs, long hopOffAtMs) {
-        fallsAtOneRate(act + " hopping on", share -> height(act, SkateRide.HOP_ON_AT_MS, SkateRide.HOP_ON_MS, share));
-        fallsAtOneRate(act + " in the air", share -> height(act, popAtMs, airMs, share));
-        fallsAtOneRate(act + " hopping off", share -> height(act, hopOffAtMs, SkateRide.HOP_OFF_MS, share));
+    private static void onTheBoard(Act act) {
+        BoardTrick trick = BoardTrick.of(act);
+        JUMPS.put(act, Arrays.asList(
+                share -> height(act, SkateRide.HOP_ON_AT_MS, SkateRide.HOP_ON_MS, share),
+                share -> height(act, trick.popAtMs, trick.airMs, share),
+                share -> height(act, trick.hopOffAtMs, SkateRide.HOP_OFF_MS, share)));
     }
 
     /** The speed changes by the same amount from step to step, within 5 %, all through the flight. */
@@ -71,8 +126,7 @@ public final class JumpTest {
 
     private static float hop(float share) {
         Pose.Builder pose = new Pose.Builder();
-        // It flies from 90 to 292.5 ms; the last 2.5 are left out, so that the steps fall on whole milliseconds.
-        Hop.shape((long) (Hop.TAKE_OFF * Hop.DURATION_MS) + Math.round(share * 200), pose);
+        Hop.shape(HOP_TAKES_OFF_MS + Math.round(share * HOP_AIR_MS), pose);
         return -pose.offsetY();
     }
 
