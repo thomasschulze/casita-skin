@@ -32,12 +32,11 @@ def sheet_of(animation, frames):
     width = min(animation.width, SHEET_WIDTH // columns)
     height = round(animation.height * width / animation.width)
     sheet = Image.new('RGB', (width * columns, height * -(-len(frames) // columns)))
-    for frame in sorted(set(frames)):  # Ascending, as going back would decode from the start again.
+    # In ascending order, as going back would decode from the start again.
+    for frame, place in sorted((frame, place) for place, frame in enumerate(frames)):
         animation.seek(frame)
         cell = animation.convert('RGB').resize((width, height), Image.Resampling.LANCZOS)
-        for place, wanted in enumerate(frames):
-            if wanted == frame:
-                sheet.paste(cell, (place % columns * width, place // columns * height))
+        sheet.paste(cell, (place % columns * width, place // columns * height))
     return sheet
 
 

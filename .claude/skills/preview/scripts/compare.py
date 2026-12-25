@@ -100,25 +100,28 @@ def acts(root):
 
 def compare_act(act, render, scratch, diff_dir):
     """Renders {act} of both sides and says how they differ, or None if they do not. Its frames are gone afterwards."""
-    folders = [scratch / f'{act}-{side}' for side in ('base', 'new')]
-    for side, folder in zip(('base', 'new'), folders, strict=True):
-        render(side, act, folder)
-    before, after = (sorted(folder.glob('f*.png')) for folder in folders)
-    shared = min(len(before), len(after))
-    differing = [i for i in range(shared) if before[i].read_bytes() != after[i].read_bytes()]
-    said = f'{act}: {len(differing)} of {shared} frames differ'
-    if len(before) != len(after):
-        said = f'{act}: {len(before)} frames before, {len(after)} now; {len(differing)} of the shared {shared} differ'
-    if differing:
-        middle = differing[len(differing) // 2]
-        picture = diff_dir / f'{act.lower().replace("_", "-")}.png'
-        diff_dir.mkdir(parents=True, exist_ok=True)
-        where = side_by_side(before[middle], after[middle], picture)
-        said += (f', from {differing[0] * FRAME_MS} to {differing[-1] * FRAME_MS} ms; '
-                 f'{picture} shows {middle * FRAME_MS} ms ({where})')
-    for folder in folders:  # All frames of all acts would be some gigabytes.
-        shutil.rmtree(folder)
-    return said if differing or len(before) != len(after) else None
+    # All frames of all acts would be some gigabytes, so each act's go once it is compared.
+    with tempfile.TemporaryDirectory(dir=scratch) as folder:
+        folders = [Path(folder) / side for side in ('base', 'new')]
+        for frames in folders:
+            render(frames.name, act, frames)
+        before, after = (sorted(frames.glob('f*.png')) for frames in folders)
+        shared = min(len(before), len(after))
+        differing = [i for i in range(shared) if before[i].read_bytes() != after[i].read_bytes()]
+        if len(before) != len(after):
+            said = f'{act}: {len(before)} frames before, {len(after)} now; {len(differing)} of the shared {shared} differ'
+        elif differing:
+            said = f'{act}: {len(differing)} of {shared} frames differ'
+        else:
+            return None
+        if differing:
+            middle = differing[len(differing) // 2]
+            picture = diff_dir / f'{act.lower().replace("_", "-")}.png'
+            diff_dir.mkdir(parents=True, exist_ok=True)
+            where = side_by_side(before[middle], after[middle], picture)
+            said += (f', from {differing[0] * FRAME_MS} to {differing[-1] * FRAME_MS} ms; '
+                     f'{picture} shows {middle * FRAME_MS} ms ({where})')
+        return said
 
 
 def compare_acts(before, after, render, scratch, diff_dir):
@@ -181,9 +184,7 @@ def main():
     parser.add_argument('--acts', action='store_true', help='compare every frame of every act instead of the sheets')
     args = parser.parse_args()
     base_ref = args.base_ref or merge_base(ROOT)
-    base_commit = subprocess.run(['git', 'log', '-1', '--format=%h %s', base_ref, '--'], cwd=ROOT, check=True,
-                                 capture_output=True, text=True).stdout.strip()
-    print(f'Base: {base_commit}', flush=True)
+    subprocess.run(['git', '--no-pager', 'log', '-1', '--format=Base: %h %s', base_ref, '--'], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory(prefix='casita-compare-') as scratch:
         if args.acts:
             compare_every_act(base_ref, Path(scratch))

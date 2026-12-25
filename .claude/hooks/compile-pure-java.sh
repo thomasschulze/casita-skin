@@ -8,11 +8,12 @@
 python=python3
 "$python" -c '' </dev/null >/dev/null 2>&1 || python=python
 file=$("$python" -c 'import json, sys; print(json.load(sys.stdin.buffer).get("tool_input", {}).get("file_path", "").replace("\\", "/"), end="")')
+code=src/io/github/thomasschulze/casita
 case "$file" in
-  */src/io/github/thomasschulze/casita/animation/*.java|*/src/io/github/thomasschulze/casita/render/*.java) ;;
+  */$code/animation/*.java|*/$code/render/*.java) ;;
   *) exit 0 ;;
 esac
-base="${file%/src/io/github/thomasschulze/casita/*}/src/io/github/thomasschulze/casita"
+base="${file%/$code/*}/$code"
 # JAVA_HOME first, then the PATH, then the JDK that Android Studio brings on Windows.
 javac=javac
 studio="${PROGRAMFILES:-}/Android/Android Studio/jbr"

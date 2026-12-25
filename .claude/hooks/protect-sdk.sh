@@ -15,7 +15,7 @@ path = call["tool_input"].get("file_path") or call["tool_input"]["notebook_path"
 start = call.get("cwd") or os.environ["PROJECT"]  # where a relative path begins
 if os.name == "nt":  # Git Bash spells C:/ as /c/
     start, path = (re.sub(r"^/([A-Za-z])(?=/|$)", r"\1:", p) for p in (start, path))
-target = Path(os.path.realpath(os.path.join(start, path)))
+target = Path(start, path).resolve()
 vendored = any(os.path.normcase(folder.name) == "sdk" and (folder.parent / "tools/check-sdk.py").is_file()
                for folder in (target, *target.parents))
 print("yes" if vendored else "no", end="")
