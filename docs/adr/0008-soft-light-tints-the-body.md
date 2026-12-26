@@ -8,7 +8,7 @@ light that fills it, in daylight the blue of the sky (see `docs/research/shading
 `LightTint` does that, from the `HouseLight` that shades the body:
 
 - **Lit color.** Each channel of the body's color is multiplied by 80 % of the light's color divided by its luminance,
-  and 20 % white (less under a low sun's golden sheen for a color with little red, ADR 0011), but by no less
+  and 20 % white (less under a low sun for a color with little red, ADR 0011), but by no less
   than 0.6, and then by the scene's brightness (`HouseLight.exposure`). If that leaves
   the house below 72 % of its own color's luminance, it is scaled back up to that.
 - **Shadow side.** The far end of `Shading`'s gradient is the lit color moved 35 % toward itself multiplied by the fill

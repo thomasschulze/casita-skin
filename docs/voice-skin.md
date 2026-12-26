@@ -45,7 +45,8 @@ no rim over them. The shading leans, bends and squashes with the house, so the l
 place. Casita's color takes 80 % of the light's hue, taken relative to the light's own brightness, so the light's
 color moves the hue and leaves the brightness; no color channel drops below 60 % of what it was for it, so a warm or
 cool light leans the color and never replaces it. The sound waves, the "z", the thought bubbles and the music notes,
-drawn in Casita's color, take the same tint, and are flat and not shaded, but for a low sun's slight gold (below). Then the color grows lighter toward the light and darker away
+drawn in Casita's color, take the same tint, and are flat and not shaded, but for a low sun's slight gold in the
+screensaver (see [Day and night](sky.md#day-and-night)). Then the color grows lighter toward the light and darker away
 from it: about 7 % toward white at the top right, and at the bottom left 35 % toward the color the cool light filling
 the shade gives it, the blue `#9DB4E0` in the voice skin by day, then about 7 % toward a deep shadow, `#14161B`, so it works for
 any color, the sleeping grey and a blue in a blue sky too. The off-white face keeps
@@ -65,42 +66,22 @@ sky (see [Day and night](sky.md#day-and-night)), while the backdrop and the card
 | Sun's elevation | Light on Casita |
 | --- | --- |
 | 15° and above | the plain warm white of the day, at full brightness; the default blue keeps its brightness within 3 % and only warms a little |
-| 15° to 0° | warmer and warmer toward sunset or sunrise; from 6° down also dimmer; a golden sheen grows on the top right, nearly full by 3° |
-| 0° to −6° | at its warmest at the horizon, then cooling slowly: from orange to ember in the evening, from peach to rose in the morning; the sheen full down to −2°, then fading |
-| −6° to −12° | the glow and the sheen fade into the night |
+| 15° to 0° | warmer and warmer toward sunset or sunrise; from 6° down also dimmer |
+| 0° to −6° | at its warmest at the horizon, then cooling slowly: from orange to ember in the evening, from peach to rose in the morning |
+| −6° to −12° | the glow fades into the night |
 | −12° and below | a pale, cool moonlight, two thirds as strong, that shades about 5 % each way instead of 7 %; Casita at 72 % of its own color's brightness |
 
 With no sky around to show the sunset, the light takes more of the low sky's color than in the screensaver: at the
 horizon and down to −6° it goes half of the rest of the way to it. The low sky's color is taken just above the
 horizon, 92 % of the way down the sky, where its gold meets the ember, rose or orange band over it. A red or yellow
-Casita glows in it. A blue one, with hardly any red to light up, would only turn teal, so the low sun lays a soft
-golden sheen on the side facing the light instead: strongest at the top right of the roof and fading along a wide
-curve, flat at the top and flatter still where it starts, so it shows strongly on about a fifth of the house and
-rises out of the blue with no line, gone by the middle. Its color is the low sky's lifted halfway to a light
-honey, `#FFE08A`, then three tenths of the way to a warm white, `#FFF8F0`, a pale gold, through a pale rose, so the blue
-under it turns lilac on the way rather than green. While the sun is below the horizon, at dusk and at dawn, the gold is
-lifted ever less toward the white, not at all by −6°, so the afterglow lays a warmer gold and the blue under it stays
-warm. Where the gold and the blue cancel, the top right passes through a pale, greyish light: by evening at about 5° to
-6° and at about −7°, by morning, under the softer sheen, from about 5° down to −6°. A fainter sheen,
-as it comes and goes, keeps closer to the top right. It grows from 15° down, is nearly full by 3°, full down to −2°
-and gone by −12°; a rising sun's is at most 85 % as strong and its color peach rather than honey. It lies at most 80 %
-over the color, in the same fill as the shading, under the face, and it leans, bends and squashes with the house.
-A color takes as much of it as it has little red: the default blue all of it, a navy nine tenths, a green 70 to 90 %, a violet
-about half (a blue violet such as `#7A4FD0`; a pink violet, whose red is its brightest channel, as little as a red), and a
-red, orange, yellow or the sleeping grey 15 %, only a touch brighter at the top. Under the sheen such a
-color also takes that much less of the light's hue, so the default blue stays blue under the gold rather than turning
-teal (`#15A3D2` at sunset instead of `#1A989A`).
-
-While the sheen shows, what is drawn around Casita takes a slight gold of the same color, seen only on a second look:
-the thought bubbles, and in the screensaver the hearts, the skateboard, the legs, the bulb's cap, the steam, the
-disguise, Pixelguy with his skateboard, his parachute, his sports car and its smoke, on their side toward the light, gone
-three quarters of the way across, on Pixelguy a little sooner; of his rope only the strip of light on it takes any. The car
-and its smoke also turn about 7 % lighter toward the sun and as much dimmer away from it, the parachute
-about 6 % lighter and 5 % dimmer. The sound waves and the "z", and in the
-screensaver the music notes, the tear, the drop of sweat and the sparkles, are too small for sides and take about two
-thirds of it all over. At its fullest it mixes a color 17 % toward the gold, a blue about a quarter toward a rosier one;
-the darker a thing, the less it takes, so black trousers stay black. The face, the bulb's glass, the landscape in the
-disguise's lenses and pixel Casita take none.
+Casita glows in it. A blue one, with hardly any red to light up, would only turn teal, so a color with little red
+takes less of the light's hue: the default blue none of it at sunset, so it stays blue and only dims (`#15A3D2`, not
+`#1A989A`). A navy is spared nearly all of it, a green 70 to 90 %, a blue violet such as `#7A4FD0` about half, so it
+still leans toward plum (`#75429D`), and a red, orange, yellow or the sleeping grey none. The sparing begins at 15°,
+is nearly full by 3° and down to −2° and ends at −12°; under a rising sun it goes at most 85 % as far. By −6° such a
+blue is nearly as dark as by night (`#1288B0` against `#1185BA`) and changes from there mainly in its shade. The
+golden sheen that a low sun lays on Casita in the screensaver, and the slight gold on what surrounds it (see [Day and
+night](sky.md#day-and-night)), stay out of the voice skin, which shows no sun they could come from.
 
 The color of the clear sky's top gradually replaces the cool blue in
 the shade from 6° down. Clouds and lightning do not count here; the weather only tells day from night where the sun

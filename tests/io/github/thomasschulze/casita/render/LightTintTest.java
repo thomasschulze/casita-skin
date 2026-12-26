@@ -18,6 +18,7 @@ public final class LightTintTest {
         theLightsColorSetsTheHueNotTheBrightness();
         theShadowSideTakesTheFillsCoolColor();
         underTheSheenACoolColorKeepsItsOwnHue();
+        aLightCanSpareACoolColorWithoutASheen();
         System.out.println("LightTintTest passed");
     }
 
@@ -102,6 +103,19 @@ public final class LightTintTest {
         HouseLight half = sunset(0.5f);
         int between = LightTint.lit(blue, half), teal = LightTint.lit(blue, plain);
         assert apart(between, teal) > 10 && apart(between, lit) > 10 : "half way with half a sheen";
+    }
+
+    /** The voice skin's light lays no sheen, yet spares a blue the orange as far as one would; a sheen brings its own sparing. */
+    static void aLightCanSpareACoolColorWithoutASheen() {
+        int blue = CasitaStyle.DEFAULT_BODY_COLOR;
+        HouseLight spared = sunset(0).sparingCool(1);
+        assert spared.sheen().strength() == 0 && LightTint.lit(blue, spared) == LightTint.lit(blue, sunset(1)) : "the same blue: " + Integer.toHexString(LightTint.lit(blue, spared));
+        assert LightTint.lit(blue, sunset(1).sparingCool(0)) == LightTint.lit(blue, sunset(0)) : "teal when it spares nothing, sheen or not";
+        for (float sheen : new float[] {0, 0.5f, 1}) assert sunset(sheen).coolSpared() == sheen : "as far as the sheen is strong: " + sheen;
+        assert sunset(0).sparingCool(2).coolSpared() == 1 && sunset(0).sparingCool(-1).coolSpared() == 0 : "between nothing and all of it";
+        HouseLight from = sunset(0.5f), same = from.sparingCool(1);
+        assert same.towardX() == from.towardX() && same.towardY() == from.towardY() && same.color() == from.color() && same.strength() == from.strength()
+                && same.exposure() == from.exposure() && same.fill() == from.fill() && same.sheen() == from.sheen() : "else the same light";
     }
 
     /** A setting sun's light from the top right, its sheen {@code sheen} strong. */

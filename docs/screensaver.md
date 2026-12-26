@@ -2,7 +2,7 @@
 
 Every act, the night rest and the dancing to music. The sky behind Casita, day, night and weather, is in [sky.md](sky.md).
 
-The **Casita** screensaver shows the house at the same size and in the same way as the voice skin in full screen, floating in
+The **Casita** screensaver shows the house at the same size and in the same way as the voice skin in full screen, but for its light, floating in
 its color as it does there, in front of a sky that follows the sun (see [Day and night](sky.md#day-and-night)): by day blue
 with the sun, by night a deep blue with twinkling stars and a cream moon in its real phase, and in between the colors of dawn,
 sunrise, sunset and dusk. The whole sky is drawn in code as if painted by the same hand as Casita: soft, rounded shapes

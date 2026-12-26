@@ -10,10 +10,10 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * low sun sinks toward the horizon, more steeply on a portrait screen. Its color, strength and the scene's brightness
  * follow the hour (see {@link HourLight}); clouds, fog and rain make it softer, fainter and greyer and the scene dimmer;
  * a flash of lightning makes both bright for the length of the flash. The top of the sky fills the house's side away
- * from it. A low sun lays the same golden sheen as in the voice skin ({@link HourLight#sheen}), from where it stands:
- * while the sheen glows the light keeps to the sun, and turns to the moon only as it fades. Clouds take the sheen away
- * by the sky light they leave, from {@link #SHEEN_GONE_AT_SKY_LIGHT} down none, and a flash is white, not gold. Pure:
- * the same sky gives the same light.
+ * from it. A low sun lays a golden sheen ({@link HourLight#sheen}), which the voice skin does not have, from where it
+ * stands: while the sheen glows the light keeps to the sun, and turns to the moon only as it fades. Clouds take the
+ * sheen away by the sky light they leave, from {@link #SHEEN_GONE_AT_SKY_LIGHT} down none, and a flash is white, not
+ * gold. Pure: the same sky gives the same light.
  */
 final class SkyLight {
     /** The soft, neutral light of an overcast sky. */

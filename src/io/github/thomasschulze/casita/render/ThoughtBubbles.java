@@ -8,7 +8,7 @@ import io.github.thomasschulze.casita.animation.Pose;
 
 /**
  * The thought bubbles that rise from the roof up and to the right, three flat round discs in the house's color, small to
- * large, as on the ESP32-S3-Box casita, a low sun's soft gold on their side toward it. They pop in one after another, bob gently and hang off the roof as it bends and
+ * large, as on the ESP32-S3-Box casita, in the screensaver with a low sun's soft gold on their side toward it. They pop in one after another, bob gently and hang off the roof as it bends and
  * dips. When an idea comes they gather: the small ones drift into the large one, which swells to the size of the bulb's
  * round glass and fades as the glass shows, leaving the bend of the house for the place in the scene where the bulb
  * hangs. Stateless.

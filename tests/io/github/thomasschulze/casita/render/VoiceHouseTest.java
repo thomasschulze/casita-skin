@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import io.github.thomasschulze.casita.animation.CasitaAnimator;
+import io.github.thomasschulze.casita.animation.MouthDrive;
+import io.github.thomasschulze.casita.animation.Phase;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public final class VoiceHouseTest {
     private static final CasitaStyle FLAT = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), LIT = FLAT.withSoftLight(true);
@@ -14,6 +18,7 @@ public final class VoiceHouseTest {
         byDayItLooksAsBeforeTheLightFollowedTheSun();
         theLightFollowsTheSunFromFrameToFrame();
         withoutASoftLightTheSunChangesNothing();
+        noAccentIsGildedAtSunset();
         System.out.println("VoiceHouseTest passed");
     }
 
@@ -39,9 +44,32 @@ public final class VoiceHouseTest {
         assert Collections.frequency(night, "oval FFF2F4F9") == 2 : "with its white eyes: " + night;
     }
 
-    private static List<String> draw(VoiceHouse house, CasitaStyle style, SunPosition sun) {
+    /** The sun on the horizon, the thought bubbles, the sound waves and the "z" take the body's own color, with no gold in it. */
+    static void noAccentIsGildedAtSunset() {
+        SunPosition sunset = SunPosition.setting(0);
+        for (Object[] accent : new Object[][] {{Phase.THINKING, "circle "}, {Phase.LISTENING, "strokeArc "}, {Phase.SLEEPING, "outline "}}) {
+            Phase phase = (Phase) accent[0];
+            Pose pose = poseIn(phase);
+            String color = CasitaRendererTest.Recorder.hex(LightTint.lit(LIT.bodyColorAt(pose.sleepiness()), VoiceLight.at(sunset))).substring(2);
+            List<String> calls = draw(new VoiceHouse(), LIT, pose, sunset);
+            long drawn = calls.stream().filter(call -> call.startsWith((String) accent[1]) && call.endsWith(color)).count();
+            assert drawn >= 2 : phase + ": " + accent[1] + "in " + color + ", not in " + calls;
+        }
+    }
+
+    /** The voice skin's pose 2.6 seconds into {@code phase}. */
+    private static Pose poseIn(Phase phase) {
+        CasitaAnimator animator = new CasitaAnimator(new Random(3));
+        Pose pose = Pose.NEUTRAL;
+        for (long ms = 0; ms <= 2600; ms += 10) pose = animator.poseAt(ms, phase, phase == Phase.LISTENING ? 0.9f : 0, MouthDrive.VOICE_LEVEL);
+        return pose;
+    }
+
+    private static List<String> draw(VoiceHouse house, CasitaStyle style, SunPosition sun) { return draw(house, style, Pose.NEUTRAL, sun); }
+
+    private static List<String> draw(VoiceHouse house, CasitaStyle style, Pose pose, SunPosition sun) {
         CasitaRendererTest.Recorder recorder = new CasitaRendererTest.Recorder();
-        house.draw(recorder, Pose.NEUTRAL, style, FIT, sun);
+        house.draw(recorder, pose, style, FIT, sun);
         return recorder.calls;
     }
 }

@@ -57,7 +57,10 @@ final class PropLight {
      */
     PropLight inBody(Pose pose) { return onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP)); }
 
-    /** Whether a low sun lays its gold on the props, the accents and Pixelguy with what he brings ({@link Gilding}). */
+    /**
+     * Whether a low sun lays its gold on the props, the accents and Pixelguy with what he brings ({@link Gilding}): only
+     * in the screensaver, as the voice skin's light has no sheen.
+     */
     boolean gilds() { return tints && light.sheen().strength() > 0; }
 
     /**
