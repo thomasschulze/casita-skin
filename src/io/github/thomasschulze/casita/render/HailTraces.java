@@ -33,6 +33,8 @@ final class HailTraces implements WeatherTraces {
         sprites.draw(painter, sprite, hit, frame.seconds(), frame.hailing(), look);
     }
 
+    @Override public void offSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) { sprites.draw(painter, sprite, false, frame.seconds(), frame.hailing(), look); }
+
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) {
         look.update(sky, screen.width / 2, screen.height / 2);
         glass.draw(painter, screen, fit, frame.seconds(), frame.hailing(), look);

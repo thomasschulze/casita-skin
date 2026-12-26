@@ -205,8 +205,8 @@ It follows the roof through every hop, bend and turn. When Casita hops, shakes o
 than 7.5° to a side, a bend counting for 70 %, the one on that side does, and each by itself after 50 to 90 seconds. The snow slides over the
 eave in under a second and breaks into lumps that crumble as they fall; then the slope gathers snow anew. On pixel Casita the cap and the lumps
 are whole cells. Patches of snow lie on Pixelguy's hair, his shoulders and his hood, on the sports cars and on his open parachute, under which he
-stays bare; he shakes it off in a cartwheel, a flick-flack, a somersault, a heelflip, a leap, a landing or a skid, as Casita bumps him off and, as the crash test dummy, as he flies out of his car
-and falls, and it is back within a few seconds. No snow, water, hail or dew stays on a car while it flies through the air. Up to 6 flakes at a time land on the glass as small stars, one place every 12 to 17 seconds; each lies for about
+stays bare, as he does in his car; he shakes it off in a cartwheel, a flick-flack, a somersault, a heelflip, a leap, a landing or a skid, as Casita bumps him off and, as the crash test dummy, as he falls,
+and it is back within a few seconds. No snow, water, hail or dew stays on a car while it flies through the air; drops and stones that have let go of it before fall on. Up to 6 flakes at a time land on the glass as small stars, one place every 12 to 17 seconds; each lies for about
 2 seconds, melts into a drop within 3 more, which slips a little way and dries. No snow lies on Casita's face or Pixelguy's, nor on the dummy's face and hands. In sleet it is slush,
 beside what the rain in it leaves: half as thick, a little greyer, it creeps off the roof in 1.4 seconds after 7 to 14 of lying, and up to 4 flakes
 on the glass lie for 0.7 seconds and melt within 1.4. Snow comes within 8 seconds of the weather, and what lies melts within 10

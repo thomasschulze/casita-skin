@@ -29,7 +29,7 @@ public final class PixelguyCrashTestTest {
         theDummyFliesOutOfTheCarAndOverTheRoof();
         theOrangeNoseGoesUnderTheWreckAndTheWreckComesDownOnTheDummy();
         theDummyIsOnEveryScreen();
-        theYellowCarsWindowIsOnEveryScreen();
+        theYellowCarsWindowIsWholeAsTheDummyFliesOutAndTurnsUp();
         bothCarsComeFromAndGoBeyondEveryScreen();
         theFaceIsClearButForMoments();
         aFrameTakesFewRectangles();
@@ -133,26 +133,36 @@ public final class PixelguyCrashTestTest {
     /** Once he is out of the car, all of him is on every usual screen, swayed either way, over the roof and to where he is buried. */
     static void theDummyIsOnEveryScreen() { PixelguyClimbTest.fitsEveryScreen(SHOWS.get(0), frame -> frame.pixelguy().showing() && frame.pixelguy().x() > -0.7f); }
 
-    /** On narrow screens the yellow car is not all in the picture, but where the dummy turns up its whole window is, and its front half as it rests at the left wall. */
-    static void theYellowCarsWindowIsOnEveryScreen() {
-        float tail = 0, nose = 0;
+    /** On narrow screens the yellow car is not all in the picture, but its whole window is as the dummy flies out of it and from when he turns up there again until he drives off. */
+    static void theYellowCarsWindowIsWholeAsTheDummyFliesOutAndTurnsUp() {
+        List<ShowFrame> show = SHOWS.get(0), windows = new ArrayList<>();
+        boolean flew = false;
+        float standsAt = Float.NaN;
+        for (ShowFrame frame : show) {
+            SportsCar car = frame.sportsCar();
+            if (frame.pixelguy().showing() && !flew) windows.add(frame);
+            flew |= frame.pixelguy().showing();
+            if (!flew || !car.showing() || car.crash().driver() != Driver.DUMMY) continue;
+            if (Float.isNaN(standsAt)) standsAt = car.x();
+            if (car.x() == standsAt) windows.add(frame);
+        }
+        assert windows.size() > 900 / STEP_MS : "he flies out in one frame and is at the window in " + (windows.size() - 1);
+        int first = Integer.MAX_VALUE, end = 0;
+        int[] window = SportsCarFrames.WINDOWS[SportsCarFrames.LEVEL];
+        for (int i = 1; i < window.length; i += 2) {
+            first = Math.min(first, window[i]);
+            end = Math.max(end, window[i + 1]);
+        }
         for (int[] screen : PixelguyTest.SCREENS) {
             for (float sway : new float[] {-1, 1}) {
                 FigureFit fit = ShowLayout.of(screen[0], screen[1]).houseAt(sway);
-                SportsCar last = SportsCar.NONE;
-                for (ShowFrame frame : SHOWS.get(0)) {
-                    SportsCar car = frame.sportsCar();
-                    if (car.showing() && last.showing() && car.x() == last.x() && car.crash().driver() == Driver.NOBODY && !car.crash().isInTheAir()) {
-                        PixelguyTest.Cells cells = draw(car, fit);
-                        tail = Math.min(tail, cells.left() / PixelguyGrid.cell(fit));
-                        nose = Math.max(nose, (cells.right() - screen[0]) / PixelguyGrid.cell(fit));
-                    }
-                    last = car;
+                for (ShowFrame frame : windows) {
+                    int car = PixelguyGrid.column(fit, frame.sportsCar().x()) - SportsCarFrames.MIDDLE_COLUMN;
+                    float left = (car + first) * PixelguyGrid.cell(fit), right = (car + end) * PixelguyGrid.cell(fit);
+                    assert left >= 0 && right <= screen[0] : "from " + left + " to " + right + " on " + screen[0] + "x" + screen[1] + ", " + frame.sportsCar();
                 }
             }
         }
-        assert tail > -100 : "its tail is cut by " + -tail + " of the 104 cells before its middle";
-        assert nose < 90 - 36 : "its nose is cut by " + nose + " cells, and its window ends 54 before it";
     }
 
     /** As each comes and goes nothing of it is on any usual screen, swayed either way: the yellow car comes from the left, the orange one from the right, and they part the other way. */

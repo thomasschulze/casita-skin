@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.CrashedCars;
 import io.github.thomasschulze.casita.animation.Parachute;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
@@ -34,6 +35,7 @@ public final class WindTracesTest {
         winterHasFew();
         noneLiesOnHisFace();
         heShakesItOff();
+        noneSticksToACar();
         thoseOnSpritesComeAndGoGently();
         oneShakenOffStaysOff();
         oneTheRoofLetGoStaysOff();
@@ -259,6 +261,31 @@ public final class WindTracesTest {
             assert x > stuckAt[0] + 15 * him.cell() : at + ": still on him after " + tumbles[0] + " s of tumbling";
         });
         assert seen[0] >= 3 : "looked at " + seen[0];
+    }
+
+    /** Neither car catches one, not even under an open parachute, which catches one in every round. */
+    static void noneSticksToACar() {
+        PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
+        Parachute open = Parachute.of(0, 0.3f, Parachute.State.OPEN, 0);
+        SportsCarRenderer yellow = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR), orange = new SportsCarRenderer(SpriteSurface.Kind.OTHER_CAR);
+        ParachuteRenderer parachute = new ParachuteRenderer();
+        yellow.draw(new CasitaRendererTest.Recorder(), CrashedCars.whole(0), FIT, light, Edges.NONE);
+        orange.draw(new CasitaRendererTest.Recorder(), CrashedCars.orange(0), FIT, light, Edges.NONE);
+        parachute.draw(new CasitaRendererTest.Recorder(), open, FIT, light);
+        SpriteSurface[] sprites = {yellow.surface(), orange.surface(), parachute.surface()};
+        for (SpriteSurface sprite : sprites) assert sprite.showing() : sprite.kind();
+        int[] seen = new int[3];
+        WindTraces traces = new WindTraces();
+        for (int i = 0; i < 600; i++) {
+            ShowFrame frame = frame(Weather.WINDY, STEP * i).parachute(open).build();
+            if (!prepare(traces, frame)) continue;
+            for (int k = 0; k < 3; k++) {
+                Marks marks = new Marks(1280, 800);
+                traces.onSprite(marks, frame, sprites[k]);
+                if (!marks.all.isEmpty()) seen[k]++;
+            }
+        }
+        assert seen[0] == 0 && seen[1] == 0 && seen[2] > 100 : "on the yellow car, the orange one and the parachute in " + Arrays.toString(seen) + " frames";
     }
 
     /** How strongly a leaf on a sprite shows, 0 for none. */

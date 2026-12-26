@@ -22,7 +22,7 @@ says anything about his hair.
   strand that swings toward the sun turns up to 10 % lighter in two steps, by day at most 10 levels of a channel, as his hair is dark.
 - It streams as he runs and in the car, as far as the window shows it, is blown back as he jogs and skates, swings
   forward as he stops, lifts as he falls, flutters under the parachute, is pressed down as he lands and hangs in his
-  handstands and somersaults. A new act or a new move gets all that without a line about hair.
+  handstands and somersaults and as the crash test dummy topples from his head. A new act or a new move gets all that without a line about hair.
 - `HairSwing` belongs to `ShowAnimator` (ADR 0001). It steps through the act in ticks of 10 ms, and from the act's start
   when the act changes or the moment lies before the last one, so his hair depends on the act and the moment only: the
   same at any frame rate, and the same in a single picture.

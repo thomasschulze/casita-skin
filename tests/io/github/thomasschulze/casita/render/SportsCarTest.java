@@ -5,6 +5,7 @@ import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
 
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.CrashedCars;
 import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
@@ -55,6 +56,7 @@ public final class SportsCarTest {
         theGoldTakesNoMoreRectangles();
         theGoldRunsOnFromRectangleToRectangle();
         theGoldLiesOnHimAsOnTheCar();
+        hisHeadStandsInTheLightOfItsPlace();
         System.out.println("SportsCarTest passed");
     }
 
@@ -398,5 +400,32 @@ public final class SportsCarTest {
             golden.add(gold.ends.get(i)[0]);
         }
         assert golden.size() >= 3 && golden.size() <= PixelguyTest.SKIN.size() : golden.size() + " golden tones of his skin";
+    }
+
+    /** From wherever a low sun shines, each tone of his skin is the one a cell of the car would show there. */
+    static void hisHeadStandsInTheLightOfItsPlace() {
+        SportsCar car = CrashedCars.whole(0);
+        float cell = PixelguyGrid.cell(FIT), left = PixelguyGrid.column(FIT, 0) - SportsCarFrames.MIDDLE_COLUMN, top = PixelguyGrid.floor(FIT) / cell - SportsCarFrames.FLOOR_ROW - 1;
+        Gilded plain = gilded(car, PLAIN);
+        for (int degrees = 0; degrees < 360; degrees += 45) {
+            PropLight light = SUNSET.onTurned(degrees);
+            LayerColors ofTheCar = LayerColors.of(PixelguyFrames.PALETTE, light, SportsCarFrames.MIDDLE_COLUMN, SportsCarRenderer.MIDDLE_ROW, SportsCarRenderer.HALF_LENGTH, SportsCarRenderer.HALF_HEIGHT);
+            Gilded gold = gilded(car, light);
+            int seen = 0;
+            for (int i = 0; i < gold.ends.size(); i++) {
+                float[] box = plain.boxes.get(i);
+                float column = (box[0] + box[2]) / 2 / cell - left, row = (box[1] + box[3]) / 2 / cell - top;
+                // Around the middle of his head: it takes one tone all over.
+                if (!PixelguyTest.SKIN.contains(plain.ends.get(i)[0]) || Math.abs(column - 106) > 4 || Math.abs(row - 18) > 4) continue;
+                int skin = 1;
+                while (PixelguyFrames.PALETTE[skin] != plain.ends.get(i)[0]) skin++;
+                PixelguyTest.Cells one = new PixelguyTest.Cells();
+                ofTheCar.fill(one, skin, column - 0.5f, row - 0.5f, column + 0.5f, row + 0.5f, 0, 0, 1);
+                int apart = apart(gold.ends.get(i)[0], (int) one.rects.get(0)[4]);
+                assert apart <= 7 : "off by " + apart + " levels in a light turned by " + degrees + " at " + column + ", " + row;
+                seen++;
+            }
+            assert seen > 5 : "looked at " + seen;
+        }
     }
 }

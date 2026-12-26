@@ -174,8 +174,9 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   widths.
 - **In the crash test the yellow car does not all fit, and may cover part of an eye.** It crashes into the house's left
   wall, where a 1024x768 screen cuts up to 93 cells off its tail, and comes down at the right one, where it cuts up to 51
-  off its nose; its window, where the dummy flies out and turns up again, is in the picture on every usual screen. In the
-  air it is before part of an eye for up to 0.27 seconds in all, while the house looks at just that car.
+  off its nose. Its window is whole in the picture on every usual screen as the dummy flies out of it and as he turns up
+  there again; while the empty wreck rests at the wall a narrow screen cuts up to 13 of its 58 columns. In the
+  air the car is before part of an eye for up to 0.27 seconds in all, while the house looks at just that car.
 - **Both flights go over the roof.** The dummy flies on one bow 234 cells high from a start 42 above the floor, the wreck
   on one 241 high, once round. So the face stays free, and the eyes have something to follow. As the wreck rises above the top
   edge of a landscape screen by up to 22 cells for a moment, a higher bow would show less of it and a lower one lead
@@ -210,8 +211,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   blend that steps there from one color to the next, so the light takes no rectangle more: at most 125 of his and 170 of the
   parachute's are blends.
   `SportsCarRenderer` places the car's frames and the smoke's, which `PixelLayers` reads and paints in `LayerColors`,
-  `SportsCarDriver` his head at its window, `TumblingCarRenderer` the wreck in the air and `BrokenGlass` the 18 pieces of
-  its windscreen, each on a parabola that follows from the time alone.
+  `SportsCarDriver` his head at its window, `TumblingCarRenderer` the wreck in the air and `BrokenGlass` the 18 pieces
+  that burst out of its windscreen at either crash, each on a parabola that follows from the time alone.
 - Pixelguy, his parachute, his sports car and its smoke are the pixel sprites whose cells are authored ahead. Pixel
   Casita and the disguise ride the house's bend and its live face, so their cells are sampled from their shapes each
   frame (ADR 0027, ADR 0028); Pixelguy is carried by the house but never bends with it, so nothing in him needs sampling
@@ -260,13 +261,14 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   side, and his skin to one golden tone a color.
 - `CrashedCarsTest` holds the orange car to the yellow one's cells mirrored, the dummy's suit and his rising head to the
   window, the wreck to its twelve angles, its gold to the standing wreck's, the glass to the grid, the floor and 0.9 seconds,
-  the weather to the drawn cells of a car on its wheels and each car's to itself, and the cars to at most 1,150 rectangles for
+  the weather to the drawn cells of a car on its wheels, each car's to itself and what has let go of one to its fall as that is
+  thrown, the low sun's gold to both cars and the glass, and the cars to at most 1,150 rectangles for
   the orange one, 1,500 for the wreck in the air with its glass and 1,300 with the dummy at the wheel.
 - `EdgesTest` holds both cars, their smoke and their glass, all through both acts on three screens, to exactly those rectangles
   that touch the screen, and `RestingLightTest` a scene that has drawn before to what a new one draws after each change of the light.
 - `PixelguyCrashTestTest` holds the wreck's nose to the wall, the dummy's start to the car's window and his way to clear of
   the roof until he is past its tip, the orange nose under the wreck's, the landed wreck over 85 % of him, him on every
-  usual screen, both cars off them at their ends, the face clear but for the moments above, and the cars and him to
+  usual screen, the car's window whole on them as he flies out and as he turns up again, both cars off them at their ends, the face clear but for the moments above, and the cars and him to
   at most 3,300 rectangles in all. They take up to 3,124, nearly twice the 1,665 the drive-in's car and smoke take.
 - `CasitaRendererTest.everyActStaysInsideTheFigure` holds how far the leaping house's roof rises past the figure's room, and
   `theRisingRoofIsNotCutOffOnAnyScreen` that so high a roof still lies on every usual screen.

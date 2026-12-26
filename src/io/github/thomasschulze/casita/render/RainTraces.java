@@ -37,6 +37,8 @@ final class RainTraces implements WeatherTraces {
         sprites.draw(painter, sprite, sprite.kind() != SpriteSurface.Kind.PARACHUTE || open, frame.seconds(), frame.wetness(), rainfall, look);
     }
 
+    @Override public void offSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) { sprites.drawFalling(painter, sprite, frame.seconds(), look); }
+
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) {
         glass.draw(painter, screen, fit, frame.wetness(), look);
     }

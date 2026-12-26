@@ -58,6 +58,9 @@ final class SportsCarRenderer {
         if (crash.isInTheAir()) {
             TumblingCarRenderer.draw(painter, Frames.CAR, crash, middle * cell, floor, cell, light, colors(SportsCarFrames.PALETTE, light, edges));
             BrokenGlass.draw(painter, crash, fit, light);
+            // Nothing lands on it there, but what has let go of it falls on.
+            surface.leave(column * cell, floor - (SportsCarFrames.FLOOR_ROW + 1) * cell, cell);
+            surface.on(floor);
             return;
         }
         float top = floor - (SportsCarFrames.FLOOR_ROW + 1 + PixelguyGrid.cells(crash.lift())) * cell;

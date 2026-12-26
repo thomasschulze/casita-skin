@@ -16,6 +16,9 @@ public final class CrashedCars {
     /** The yellow car, whole, with Pixelguy at the wheel. */
     public static SportsCar whole(float x) { return standing(x); }
 
+    /** That one with both its wheels spinning, as the orange one's do. */
+    public static SportsCar racing(float x) { return SportsCar.of(x, 0, 0, 0, false, true, true, TireSmoke.NONE); }
+
     /** The wreck on its wheels, nobody in it. */
     public static SportsCar wreck(float x) { return standing(x).with(CarCrash.WRECK); }
 

@@ -1,6 +1,6 @@
 # Which crash test dummies are known, and how Pixelguy's costume keeps apart from them
 
-Research notes, December 2026. The question: Pixelguy appears as a crash test dummy, orange from head to foot. Which
+Research notes, December 2026. The question: Pixelguy appears as a crash test dummy, orange but for his black sneakers. Which
 known figures look like that, and what must his costume leave out to be a design of its own?
 
 **Status.** The costume is drawn: `tools/pixelguy/author.py` has its suit (`build_suit`) and `head_dummy.txt` its head.
@@ -53,7 +53,7 @@ actor [6]; and Crash, Splice, Crunch and Gyro of the animated shorts of 2004 [7]
 
 ## How near it still is
 
-- **To the Crash Tester in color.** Both are orange from head to foot, and somebody who knows the game may think of it at
+- **To the Crash Tester in color.** Both are orange all over, ours but for his black sneakers, and somebody who knows the game may think of it at
   first glance. The rest differs: ours is a slim figure in profile with a nose, hollow eyes, windblown black hair, a
   steel neck, a ring and a measuring tape.
 - **To Spin and Daryl in color too.** They share yellow and orange clothes with ours, not the head, the hair or the

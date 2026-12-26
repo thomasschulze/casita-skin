@@ -25,8 +25,13 @@ final class AllTraces implements WeatherTraces {
     }
 
     @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {
+        if (sprite.gone()) offSprite(painter, frame, sprite);
         if (!sprite.showing() || sprite.kind() == SpriteSurface.Kind.PIXELGUY && frame.parachute().sheltering()) return;
         for (int i = 0; i < count; i++) showing[i].onSprite(painter, frame, sprite);
+    }
+
+    @Override public void offSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {
+        for (int i = 0; i < count; i++) showing[i].offSprite(painter, frame, sprite);
     }
 
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) {

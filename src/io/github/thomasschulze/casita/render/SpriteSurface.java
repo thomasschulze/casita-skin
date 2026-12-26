@@ -29,6 +29,8 @@ final class SpriteSurface {
     private int columns, rows;
     private float left, top, cell, floor;
     private boolean placed, read;
+    /** Whether the sprite has left the place its cells are counted from. */
+    private boolean gone;
     private int[] topAt = new int[0], underAt = new int[0];
     private int first, last, highest, lowest;
     /** From which column on, to which side, the sprite's face looks out. */
@@ -54,7 +56,7 @@ final class SpriteSurface {
         this.top = top;
         this.cell = cell;
         placed = true;
-        read = false;
+        read = gone = false;
         faceSide = 0;
         held = false;
         floor = top + rows * cell;
@@ -66,6 +68,15 @@ final class SpriteSurface {
         this.layers = layers;
         this.frame = frame;
         this.mirrored = mirrored;
+    }
+
+    /**
+     * Takes the sprite as gone from where it stood, as a car that is thrown: it has no cell for the weather there, only what has let go of it before still
+     * falls, by the grid whose corner is at {@code left}, {@code top} on the screen, each cell {@code cell} wide.
+     */
+    void leave(float left, float top, float cell) {
+        place(null, 0, 0, left, top, cell);
+        gone = true;
     }
 
     /** Puts the floor under it there on the screen. */
@@ -83,6 +94,9 @@ final class SpriteSurface {
     boolean mirrored() { return mirrored; }
     /** Whether it holds on to the house, with the house's front beside and under it. */
     boolean held() { return held; }
+
+    /** Whether it has {@link #leave left} its place in this frame, so that nothing new lands on it. */
+    boolean gone() { return placed && gone; }
 
     /** Whether any of it was painted in this frame. */
     boolean showing() {

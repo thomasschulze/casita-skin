@@ -3,6 +3,8 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.CrashedCars;
+import io.github.thomasschulze.casita.animation.Pixelguy;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
@@ -33,7 +35,9 @@ public final class SnowTracesTest {
         theGlassKeepsClearOfTheFace();
         noneLiesOnHisFaceOrHands();
         heIsBareUnderHisParachute();
+        heLeavesHisCarAsBareAsHeSatInIt();
         itLiesOnHisCarAndHisParachute();
+        itLiesAlikeOnBothCars();
         aFewCallsAreEnough();
         System.out.println("SnowTracesTest passed");
     }
@@ -267,6 +271,23 @@ public final class SnowTracesTest {
         assert bare > 10 : bare;
     }
 
+    /** The crash test dummy has a roof over him until he flies out, so he leaves the car without snow; it gathers on him as he lies there. */
+    static void heLeavesHisCarAsBareAsHeSatInIt() {
+        ActStage stage = new ActStage(Act.PIXELGUY_CRASH_TEST, new Random(3), 20);
+        stage.animator().setWeather(Weather.SNOW);
+        int flew = 0;
+        float most = 0;
+        for (ShowFrame shown : stage.actFrames()) {
+            if (!shown.pixelguy().showing()) continue;
+            if (shown.pixelguy().move() == Pixelguy.Move.DUMMY_FLY) {
+                flew++;
+                assert shown.snowCover().onPixelguy() == 0 : shown.snowCover().onPixelguy() + " of it on him as he flies, at " + shown.seconds();
+            }
+            most = Math.max(most, shown.snowCover().onPixelguy());
+        }
+        assert flew > 60 && most > 0.5f : "looked at " + flew + ", later up to " + most;
+    }
+
     static void itLiesOnHisCarAndHisParachute() {
         for (Act act : new Act[] {Act.PIXELGUY_DRIVE_IN, Act.PIXELGUY_PARACHUTE}) {
             int seen = 0, lying = 0;
@@ -287,6 +308,23 @@ public final class SnowTracesTest {
             }
             assert seen > 10 && lying > 0.8 * seen : act + ": on " + lying + " of " + seen;
         }
+    }
+
+    /** The orange car carries as much as the yellow one over time. */
+    static void itLiesAlikeOnBothCars() {
+        double[] lies = new double[2];
+        for (float seconds = 0; seconds < 400; seconds += 1.7f) {
+            for (int i = 0; i < 2; i++) {
+                SportsCarRenderer car = new SportsCarRenderer(i == 0 ? SpriteSurface.Kind.SPORTS_CAR : SpriteSurface.Kind.OTHER_CAR);
+                car.draw(new CasitaRendererTest.Recorder(), i == 0 ? CrashedCars.whole(0) : CrashedCars.orange(0), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT), Edges.NONE);
+                assert car.surface().showing();
+                ShowFrame frame = frame(Weather.SNOW, seconds).build();
+                Marks marks = new Marks(WIDTH, HEIGHT);
+                traces(frame).onSprite(marks, frame, car.surface());
+                for (Marks.Mark mark : marks.all) lies[i] += mark.wide() * mark.tall() / PixelguyGrid.cell(FIT) / PixelguyGrid.cell(FIT);
+            }
+        }
+        assert lies[0] > 10_000 && Math.abs(lies[1] / lies[0] - 1) < 0.1 : lies[0] + " cells on the yellow car and " + lies[1] + " on the orange one";
     }
 
     static void aFewCallsAreEnough() {

@@ -144,13 +144,15 @@ public final class ShowAnimator {
         Pixelguy guy = choreography.pixelguyAt(into);
         Parachute chute = choreography.parachuteAt(into);
         Hair hair = hairSwing.at(choreography, into);
-        return weathered(frame, cue, pose.build(), guy, chute.sheltering()).act(cue.act())
+        SportsCar car = choreography.sportsCarAt(into);
+        boolean inTheCar = car.showing() && !guy.showing() && car.crash().driver() != CarCrash.Driver.NOBODY;
+        return weathered(frame, cue, pose.build(), guy, chute.sheltering() || inTheCar).act(cue.act())
                 .shootingStar(choreography.shootingStarAt(into)).pixelguy(guy.withHair(hair))
-                .rope(choreography.ropeAt(into)).parachute(chute).spell(choreography.spellAt(into)).sportsCar(choreography.sportsCarAt(into).withHair(hair))
+                .rope(choreography.ropeAt(into)).parachute(chute).spell(choreography.spellAt(into)).sportsCar(car.withHair(hair))
                 .otherCar(choreography.otherCarAt(into)).build();
     }
 
-    /** Puts the house in {@code shown} into {@code frame} with what the weather has left on it by then, and on {@code guy}, {@code sheltered} under his parachute. */
+    /** Puts the house in {@code shown} into {@code frame} with what the weather has left on it by then, and on {@code guy}, {@code sheltered} under his parachute or in his car. */
     private ShowFrame.Builder weathered(ShowFrame.Builder frame, ShowSchedule.Cue cue, Pose shown, Pixelguy guy, boolean sheltered) {
         float seconds = cue.seconds(), step = cue.stepSeconds();
         hailing = hailing.then(weather == Weather.HAIL, seconds, step);
