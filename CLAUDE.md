@@ -107,4 +107,5 @@ To iterate on one test class, name it, as in `python3 tools/test.py render.RainT
 - **Whenever a merge into `main` changes what the package holds** (`src/`, `assets/`, `kiosk-satellite-plugin.json`,
   `LICENSE`), visible or not, **ask the user whether to publish a release**, and show the draft release notes (English)
   with the question. Publish only after a yes to that question. Any other merge needs no release and no question.
+  The raise for a release already agreed to needs no new question.
 - Before you propose, raise or publish a version, read `docs/releasing.md`.
