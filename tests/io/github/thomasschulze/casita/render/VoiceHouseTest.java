@@ -47,11 +47,10 @@ public final class VoiceHouseTest {
     /** The sun on the horizon, the thought bubbles, the sound waves and the "z" take the body's own color, with no gold in it. */
     static void noAccentIsGildedAtSunset() {
         SunPosition sunset = SunPosition.setting(0);
-        String blue = "15A3D2";
         for (Object[] accent : new Object[][] {{Phase.THINKING, "circle "}, {Phase.LISTENING, "strokeArc "}, {Phase.SLEEPING, "outline "}}) {
             Phase phase = (Phase) accent[0];
             Pose pose = poseIn(phase);
-            String color = phase == Phase.SLEEPING ? CasitaRendererTest.Recorder.hex(LightTint.lit(LIT.bodyColorAt(pose.sleepiness()), VoiceLight.at(sunset))).substring(2) : blue;
+            String color = CasitaRendererTest.Recorder.hex(LightTint.lit(LIT.bodyColorAt(pose.sleepiness()), VoiceLight.at(sunset))).substring(2);
             List<String> calls = draw(new VoiceHouse(), LIT, pose, sunset);
             long drawn = calls.stream().filter(call -> call.startsWith((String) accent[1]) && call.endsWith(color)).count();
             assert drawn >= 2 : phase + ": " + accent[1] + "in " + color + ", not in " + calls;

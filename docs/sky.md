@@ -81,7 +81,7 @@ house. A color takes as much of it as it has little red: the default blue all of
 90 %, a violet about half (a blue violet such as `#7A4FD0`; a pink violet, whose red is its brightest channel, as little
 as a red), and a red, orange, yellow or the sleeping grey 15 %, only a touch brighter toward the sun. Under the sheen
 such a color also takes that much less of the light's hue, so the default blue stays blue under the gold rather than
-turning teal (`#15A3D2` at sunset instead of `#1A989A`). While the sheen glows the light keeps to the sun; it turns to
+turning teal (`#15A3D2` at sunset instead of `#189DB3`). While the sheen glows the light keeps to the sun; it turns to
 the moon only as the sheen fades through dusk, mostly while the sun sinks from about −7° to −11°. Light clouds leave
 about 70 % of the sheen, dense clouds, fog, rain, snow and storms none; a flash of lightning is white, not gold.
 

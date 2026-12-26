@@ -33,7 +33,7 @@ such a control: laid over the color on the lit side, while the rest of the house
   red, orange, yellow, grey or white to all of it for the default blue; a navy takes nine tenths or more, a green 70 to
   90 % and a blue violet such as `#7A4FD0` about half. It is measured on the color as the light shows it.
 - **The tint under it.** Under the sheen a color with little red takes that much less of the light's hue: the default
-  blue at sunset takes none, so it stays its own blue (`#15A3D2`, not `#1A989A`) and only the scene's brightness dims it.
+  blue at sunset takes none, so it stays its own blue (`#15A3D2`, not `#189DB3`) and only the scene's brightness dims it.
   The sheen carries the light's warmth instead. The voice skin spares a cool color just as far, by the same hours and
   the same strength, with no sheen over it (`HouseLight.coolSpared`, which `VoiceLight` sets with `sparingCool`), so
   there the default blue shows the sunset by dimming alone (ADR 0010).

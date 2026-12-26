@@ -2,9 +2,10 @@
 package io.github.thomasschulze.casita.render;
 
 import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.channel;
 import static io.github.thomasschulze.casita.render.SkyGradientTest.green;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.hue;
 import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
-import static io.github.thomasschulze.casita.render.VoiceLightTest.hue;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
 
@@ -211,8 +212,6 @@ public final class SkyLightTest {
         HouseLight light = light(sun, 1, 0);
         return ShadingTest.blend(LightTint.lit(body, light), light).argbs[0];
     }
-
-    private static int channel(int argb, int shift) { return (argb >>> shift) & 0xFF; }
 
     /** Red minus blue: how warm a color is. */
     static int warmth(int argb) { return ((argb >> 16) & 0xFF) - (argb & 0xFF); }

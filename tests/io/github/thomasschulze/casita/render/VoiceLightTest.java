@@ -3,7 +3,9 @@ package io.github.thomasschulze.casita.render;
 
 import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
 import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.channel;
 import static io.github.thomasschulze.casita.render.SkyGradientTest.green;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.hue;
 import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
 
 import io.github.thomasschulze.casita.animation.SunPosition;
@@ -76,13 +78,10 @@ public final class VoiceLightTest {
         assert blue == 0xFF15A3D2 : "the default blue at sunset: " + Integer.toHexString(blue);
         for (int body : new int[] {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A}) {
             int lit = lit(body, SunPosition.setting(0));
-            float turned = Math.abs(SkyGradientTest.hue(lit) - SkyGradientTest.hue(body));
+            float turned = Math.abs(hue(lit) - hue(body));
             assert turned < 6 : Integer.toHexString(body) + " to " + Integer.toHexString(lit) + ": " + turned + " degrees";
         }
     }
-
-    /** How far from red toward yellow, in degrees, a warm color's hue lies. */
-    static float hue(int warm) { return 60f * (green(warm) - blue(warm)) / (red(warm) - blue(warm)); }
 
     static void itDimsAndCoolsByNight() {
         HouseLight day = VoiceLight.at(SunPosition.TYPICAL_DAY), dusk = VoiceLight.at(SunPosition.setting(-4)), night = VoiceLight.at(SunPosition.TYPICAL_NIGHT);
@@ -154,6 +153,4 @@ public final class VoiceLightTest {
     private static int far(int body, SunPosition sun) { return Shading.farColor(lit(body, sun), VoiceLight.at(sun)); }
 
     private static int warmth(SunPosition sun) { return SkyLightTest.warmth(VoiceLight.at(sun).color()); }
-
-    private static int channel(int argb, int shift) { return (argb >>> shift) & 0xFF; }
 }
