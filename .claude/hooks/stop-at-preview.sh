@@ -23,7 +23,7 @@ paths = [path.strip() for path in re.findall(r"^Preview: (.+)$", output, re.MULT
 if not paths:
     sys.exit()
 if "agent_id" in call:
-    answer = {"decision": "block", "reason": "A subagent does not show previews. Give the main session your report with the paths: it shows both and waits for the owner."}
+    answer = {"decision": "block", "reason": "A subagent does not show previews. Hand over your report with the paths, as the preview skill says under \"Show the owner\": the main session shows both and waits for the owner."}
 else:
     answer = {"continue": False, "stopReason": "Preview ready: " + ", ".join(paths) + ". Answer any questions above, and tell Claude what to change or to go on."}
 print(json.dumps(answer))
