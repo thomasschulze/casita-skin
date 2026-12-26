@@ -89,9 +89,10 @@ To iterate on one test class, name it, as in `python3 tools/test.py render.RainT
 
 ## Issues
 
-- What stays open is a GitHub issue of this repo, never a file in it. File a finding (a real error, risk or limit
-  somebody would notice) at once, without asking, unless an open or closed issue covers it: where, what, the effect,
-  why it was left.
+- What stays open is a GitHub issue of this repo, never a file in it. File a finding at once, without asking, unless an
+  open or closed issue covers it: where, what, the effect, why it was left. Worth one is what somebody can see in everyday
+  use, or what can lose or damage something, open a security hole or give a wrong result unnoticed. A rare edge case that
+  does no harm gets none: if a user of a tool has to know it, one sentence in its `--help` or docs says so.
 - Known already are the open issues and the closed ones labelled `wontfix`, which are accepted. Read both before a
   simplify, a review or a docs check.
 - Labels: `bug`, `enhancement`, `documentation`, `question` for what the user has to decide or try, `wontfix`.
