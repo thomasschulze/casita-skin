@@ -61,7 +61,6 @@ public final class CrashedCarsTest {
         theWeatherComesBackSlowlyOnTheLandedWreck();
         noRunBeginsHalfwayAlongTheLandedWreck();
         noBurstBeginsHalfwayOnTheLandedWreck();
-        noFlakeBeginsHalfwayDownToTheLandedWreck();
         System.out.println("CrashedCarsTest passed");
     }
 
@@ -576,30 +575,6 @@ public final class CrashedCarsTest {
         SteppedSky sky = DrawnSprite.sky(frame);
         rain.draw(marks, surface, false, frame.seconds(), frame.wetness(), sky.look().rainfall, new WaterLook());
         return marks.all.stream().filter(mark -> mark.wide() < 1.5f * CELL).map(Marks.Mark::toString).collect(Collectors.toSet());
-    }
-
-    /** A flake that settles on the landed wreck is seen all the way down, some 34 cells: none that was on its way as the wreck landed turns up lower. */
-    static void noFlakeBeginsHalfwayDownToTheLandedWreck() {
-        List<SpriteSurface> car = thrownInTheAct();
-        int landed = landing(car), seen = 0;
-        for (int clock = 0; clock < 40; clock++) {
-            AllTraces traces = new AllTraces();
-            List<Marks.Mark> last = new ArrayList<>();
-            for (int i = 0; i < car.size(); i++) {
-                SpriteSurface wreck = car.get(i);
-                float seconds = 10 + 1.37f * clock + 0.02f * i;
-                List<Marks.Mark> now = left(traces, frame(Weather.SNOW, seconds), wreck);
-                for (Marks.Mark flake : now) {
-                    // What lies on the car is no higher than its roof.
-                    if (i < landed || flake.bottom > wreck.y(wreck.highest()) - CELL) continue;
-                    seen++;
-                    float above = (wreck.y(wreck.topAt(wreck.columnAt(flake.left))) - flake.top) / CELL;
-                    assert above > 28 || among(last, flake, 4) : "at " + seconds + ", " + 0.02f * (i - landed) + " s after the landing a flake begins " + above + " cells above the car: " + flake;
-                }
-                last = now;
-            }
-        }
-        assert seen > 500 : seen + " times a flake";
     }
 
     /** Water runs along the car from its roof, so none is halfway down the bonnet as the wreck lands: each bead was near by just before, or is where the runs start. */

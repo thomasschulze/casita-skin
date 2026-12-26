@@ -7,7 +7,7 @@ import io.github.thomasschulze.casita.animation.SnowCover;
 /**
  * What snow leaves: a cap on Casita's roof that slides off it, patches on the pixel sprites, and flakes that melt on the
  * glass. In sleet it is slush, beside what the rain in it leaves ({@link RainTraces}). It follows the {@link SnowCover}, so
- * it gathers as it snows and goes after it; only the flakes that settle stop with the snowfall. Main thread only.
+ * it gathers as it snows and goes after it; only the flakes that settle on the roof stop with the snowfall. Main thread only.
  */
 final class SnowTraces implements WeatherTraces {
     private final SnowLook look = new SnowLook();
@@ -32,10 +32,8 @@ final class SnowTraces implements WeatherTraces {
         if (sprite.kind() == SpriteSurface.Kind.PARACHUTE && !frame.parachute().sheltering()) return;
         SnowCover snow = frame.snowCover();
         float share = snow.amount() * (sprite.kind() == SpriteSurface.Kind.PIXELGUY ? snow.onPixelguy() : sprite.carries());
-        if (share > 0) sprites.draw(painter, sprite, frame.seconds(), share, snow.slushShare(), falling, look);
+        if (share > 0) sprites.draw(painter, sprite, frame.seconds(), share, snow.slushShare(), look);
     }
-
-    @Override public void offSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) { sprites.miss(sprite, frame.seconds()); }
 
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) { glass.draw(painter, screen, fit, frame.seconds(), frame.snowCover(), look, water); }
 }
