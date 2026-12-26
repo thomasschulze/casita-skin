@@ -35,5 +35,7 @@ final class SnowTraces implements WeatherTraces {
         if (share > 0) sprites.draw(painter, sprite, frame.seconds(), share, snow.slushShare(), falling, look);
     }
 
+    @Override public void offSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) { sprites.miss(sprite, frame.seconds()); }
+
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) { glass.draw(painter, screen, fit, frame.seconds(), frame.snowCover(), look, water); }
 }

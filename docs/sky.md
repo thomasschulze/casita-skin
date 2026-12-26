@@ -195,7 +195,7 @@ waits, lets go and is caught again, joins small drops that lie on its way and le
 scene drops burst on Casita's roof, beads run down its slopes, a drop falls from each eave every 1.4 (`pouring`) to 3.3 seconds (sleet) and
 thin, pale trickles run down the front, 1 in sleet up to 4 when `pouring` or in a storm. When Casita hops, shakes or spins, the water runs off up to
 seven times as fast. Drops burst and drip as pixels on Pixelguy, his parachute and the sports cars, whose roof and
-bonnet they run down, and on pixel Casita too, and slip down his rope; a drop falls from a sprite only if it was seen to hang there. Under his open parachute Pixelguy stays dry. No drop lies or runs
+bonnet they run down, and on pixel Casita too, and slip down his rope; a drop falls from Pixelguy or his parachute only if it was seen to hang there. Under his open parachute Pixelguy stays dry. No drop lies or runs
 on the glass where Casita's face rests, and none runs over its face or drips over Pixelguy's. The water comes within 8 seconds of rain and dries within 12 after it; when the screensaver starts
 in the rain, all is wet at once (ADR 0035).
 

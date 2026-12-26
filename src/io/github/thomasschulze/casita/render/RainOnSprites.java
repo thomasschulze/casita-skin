@@ -40,6 +40,8 @@ final class RainOnSprites {
     private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
     /** The runs along a car that had not let go of it as it was thrown, or began in its flight: nothing comes of them once it is down, and the next begins at its roof. */
     private final SpentRounds ended = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
+    /** The bursts that a car did not carry yet, as it gathers them anew after its flight: each begins with its next drop, never halfway. */
+    private final SpentRounds missed = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     private SpriteSurface sprite;
     private float lean;
 
@@ -59,12 +61,16 @@ final class RainOnSprites {
                 falling = Math.round(wet.mix(1, 3, 6, 5));
                 break;
             default:
-                splashes = Math.round(wet.mix(2, 5, 10, 9) * sprite.carries());
+                splashes = Math.round(wet.mix(2, 5, 10, 9));
                 falling = Math.round(wet.mix(1, 2, 4, 3));
                 break;
         }
-        int lanes = LANES * sprite.kind().ordinal();
-        if (rainfall != Rainfall.NONE) for (int i = 0; i < splashes; i++) splash(seconds, i, lanes + i);
+        int lanes = LANES * sprite.kind().ordinal(), bursting = Math.round(splashes * sprite.carries());
+        for (int i = 0; rainfall != Rainfall.NONE && i < splashes; i++) {
+            bursts(seconds, lanes + i);
+            if (i >= bursting) missed.spend(lanes + i, rounds.number());
+            else if (!missed.isSpent(lanes + i, rounds.number())) splash(i, lanes + i);
+        }
         for (int i = 0; drips && i < falling; i++) {
             if (sprite.kind().isCar()) runAlong(seconds, i, lanes + i);
             else drip(seconds, i, lanes + i);
@@ -115,9 +121,11 @@ final class RainOnSprites {
     /** A column between the sprite's first and last, {@code share} of the way across, 0 to 1. */
     private int columnAt(float share) { return sprite.first() + 1 + (int) (share * Math.max(0, sprite.last() - sprite.first() - 2)); }
 
-    /** The {@code i}th drop bursts on the topmost cell of a column, with the noise of {@code lane}. */
-    private void splash(double seconds, int i, int lane) {
-        rounds.at(seconds, 0.62f + 0.4f * Easing.noise(lane, Salt.WET_SPRITE, 0), Easing.noise(lane, Salt.WET_SPRITE, 1));
+    /** Takes {@link #rounds} to where the drop of that {@code lane} that comes down and bursts is. */
+    private void bursts(double seconds, int lane) { rounds.at(seconds, 0.62f + 0.4f * Easing.noise(lane, Salt.WET_SPRITE, 0), Easing.noise(lane, Salt.WET_SPRITE, 1)); }
+
+    /** The {@code i}th drop bursts on the topmost cell of a column, where {@link #rounds} has it, with the noise of {@code lane}. */
+    private void splash(int i, int lane) {
         float age = rounds.age() - FALL_S;
         if (age > SPLASH_S) return;
         int column = columnAt(Easing.fraction(i * 0.618f + 0.5f * Easing.noise(rounds.seed(lane), Salt.WET_SPRITE, 2))), row = sprite.topAt(column);
