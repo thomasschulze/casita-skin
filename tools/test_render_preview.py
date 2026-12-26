@@ -1,9 +1,13 @@
-"""Check what render_preview.py makes of the name of an act, its weather, its date and its times, without drawing one, and that
-SHEETS.md of the preview skill has a row for every picture of a full render."""
+"""Check what render_preview.py makes of the name of an act, its weather, its date and its times, without drawing one, that
+ended by SIGTERM it clears up after itself, and that SHEETS.md of the preview skill has a row for every picture of a full
+render."""
+import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -52,6 +56,25 @@ class RenderActTest(unittest.TestCase):
         for option in (['--weather', 'rain'], ['--night'], ['--date', '10-27'], ['--at', '40']):
             with self.subTest(option):
                 self.assertIn('--weather, --night, --date and --at need --act', self.refusal(*option))
+
+
+class ClearUpTest(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', 'Windows ends a process without a signal')
+    def test_ended_by_sigterm_it_leaves_nothing_behind(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp, out = Path(directory) / 'temp', Path(directory) / 'out'
+            temp.mkdir()
+            run = subprocess.Popen([sys.executable, str(SCRIPT), '--act', 'wink', '--out', str(out)],
+                                   env={**os.environ, 'TMPDIR': str(temp)},
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+            # Once javac writes the first classes, its own folder and the script's are both there.
+            deadline = time.monotonic() + 60
+            while not list(temp.glob('casita-preview-*/io')) and run.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.05)
+            run.send_signal(signal.SIGTERM)
+            said = run.communicate(timeout=30)[0]
+            self.assertEqual(run.returncode, 143, said)
+            self.assertEqual([*temp.iterdir(), *out.iterdir()], [])
 
 
 class SheetsTest(unittest.TestCase):

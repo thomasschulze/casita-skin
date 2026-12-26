@@ -57,11 +57,13 @@ wrong one lists them all.
   its frame starts, one every 40 ms: 1210 gives `…-1200ms.png`. The times are those that `frames.py` takes and
   `compare.py --acts` prints.
 
-Read frames of the animation by their time in ms, one every 40 ms:
+Read frames of the animation by their time in ms, one every 40 ms. `<own-folder>`, here and below, is a new folder of your own
+in the scratchpad (`mktemp -d -p <scratchpad>`): agents of one session share the scratchpad and would overwrite each other's
+pictures.
 
 ```bash
-python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <scratchpad>/frames.png            # 12 moments
-python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <scratchpad>/frame.png 5600        # one, full size
+python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <own-folder>/frames.png            # 12 moments
+python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <own-folder>/frame.png 5600        # one, full size
 ```
 
 Without times it shows 12 moments, evenly from the first frame to the last, four in a row; with several, the frame at each
@@ -70,7 +72,7 @@ in the order given. It prints the times of each row.
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 
 ```bash
-python3 -c "from PIL import Image; Image.open('dist/preview/screensaver-acts.png').crop((0, 600, 1920, 750)).save('<scratchpad>/row.png')"
+python3 -c "from PIL import Image; Image.open('dist/preview/screensaver-acts.png').crop((0, 600, 1920, 750)).save('<own-folder>/row.png')"
 ```
 
 What to check, in every picture you read:
@@ -112,9 +114,11 @@ python3 .claude/skills/preview/scripts/compare.py --acts            # or --acts 
 ```
 
 It renders each act of both sides as `--act` does, 1280×800 every 40 ms, and touches neither `dist/preview/` nor the
-checked-in images, nor the images of a comparison of the sheets, so both can run at once. It takes 2 minutes with 16
-processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Bash stops a command after 2 minutes by
-default, so run it in the background or with a timeout of 10 minutes. It prints:
+checked-in images, nor the images of a comparison of the sheets, so one of each can run at once. It takes 2 minutes with 16
+processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Run it with `run_in_background`, one
+comparison per command and only one with `--acts` at a time: look at its images before you start the next, which deletes
+them. Meanwhile go on with work that leaves `src/` and `tools/preview/` alone, as an edit there can get into the comparison.
+A notification brings the result, so do not wait for it with `sleep`. The script prints:
 
 - `Compared N acts, … 0 differ`: no act changed.
 - Each differing act with the number of its differing frames, the time of the first and the last in ms, and one image in
@@ -167,5 +171,6 @@ python3 .claude/skills/preview/scripts/show.py dist/preview/act-pixelguy-drop-in
   only: go on with that, ask the rest again, and do none of it before it is answered.
 - For an act, show the `--act` animation. For new sprites or drawings, show them before anything is built on them.
 - Without a display (a cloud session, SSH) it only names the files, and the turn ends all the same.
-- **A subagent never runs `show.py`.** It gives its "Report" and the absolute paths to the main session, which shows the
-  pictures and writes the report out, as the owner sees neither a subagent's report nor your thinking.
+- **A subagent never runs `show.py`.** It writes its "Report" into the file its brief names, or without one into its answer,
+  and gives the main session the absolute paths of the pictures. The main session shows them and writes the report out, as
+  the owner sees neither a subagent's report nor your thinking.
