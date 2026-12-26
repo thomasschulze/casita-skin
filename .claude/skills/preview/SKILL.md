@@ -57,11 +57,13 @@ wrong one lists them all.
   its frame starts, one every 40 ms: 1210 gives `…-1200ms.png`. The times are those that `frames.py` takes and
   `compare.py --acts` prints.
 
-Read frames of the animation by their time in ms, one every 40 ms:
+Read frames of the animation by their time in ms, one every 40 ms. `<own-folder>`, here and below, is a new folder of your own
+in the scratchpad (`mktemp -d -p <scratchpad>`): agents of one session share the scratchpad and would overwrite each other's
+pictures.
 
 ```bash
-python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <scratchpad>/frames.png            # 12 moments
-python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <scratchpad>/frame.png 5600        # one, full size
+python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <own-folder>/frames.png            # 12 moments
+python3 .claude/skills/preview/scripts/frames.py dist/preview/act-pixelguy-drop-in.webp <own-folder>/frame.png 5600        # one, full size
 ```
 
 Without times it shows 12 moments, evenly from the first frame to the last, four in a row; with several, the frame at each
@@ -70,7 +72,7 @@ in the order given. It prints the times of each row.
 Large sheets get scaled down when you read them. For detail, crop first and read the crop, e.g. the fifth act row:
 
 ```bash
-python3 -c "from PIL import Image; Image.open('dist/preview/screensaver-acts.png').crop((0, 600, 1920, 750)).save('<scratchpad>/row.png')"
+python3 -c "from PIL import Image; Image.open('dist/preview/screensaver-acts.png').crop((0, 600, 1920, 750)).save('<own-folder>/row.png')"
 ```
 
 What to check, in every picture you read:
@@ -115,7 +117,7 @@ It renders each act of both sides as `--act` does, 1280×800 every 40 ms, and to
 checked-in images, nor the images of a comparison of the sheets, so both can run at once. It takes 2 minutes with 16
 processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Run it with `run_in_background`, one
 comparison per command, and go on with other work: a notification brings the result, so do not wait for it with `sleep`.
-It prints:
+The script prints:
 
 - `Compared N acts, … 0 differ`: no act changed.
 - Each differing act with the number of its differing frames, the time of the first and the last in ms, and one image in

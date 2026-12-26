@@ -65,7 +65,7 @@ class ClearUpTest(unittest.TestCase):
             temp, out = Path(directory) / 'temp', Path(directory) / 'out'
             temp.mkdir()
             run = subprocess.Popen([sys.executable, str(SCRIPT), '--act', 'wink', '--out', str(out)],
-                                   env={**os.environ, **dict.fromkeys(('TMPDIR', 'TEMP', 'TMP'), str(temp))},
+                                   env={**os.environ, 'TMPDIR': str(temp)},
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
             # Once javac writes the first classes, its own folder and the script's are both there.
             deadline = time.monotonic() + 60
