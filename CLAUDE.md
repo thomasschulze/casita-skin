@@ -89,16 +89,12 @@ To iterate on one test class, name it, as in `python3 tools/test.py render.RainT
 
 ## Issues
 
-- What stays open is a GitHub issue of this repo, never a file in it. File a finding (a real error, risk or limit
-  somebody would notice) at once, without asking, unless an open or closed issue covers it: where, what, the effect,
-  why it was left.
-- Known already are the open issues and the closed ones labelled `wontfix`, which are accepted. Read both before a
-  simplify, a review or a docs check.
-- Labels: `bug`, `enhancement`, `documentation`, `question` for what the user has to decide or try, `wontfix`.
+- Open points are GitHub issues of this repo, never a file in it; known are the open ones and the closed ones labelled
+  `wontfix`, which are accepted.
 - The repo is public: a security hole that can be exploited, private paths or names, and anything about a private repo
-  go to the user instead.
-- Cloud sessions refuse `gh issue` and `gh pr`: use `gh api repos/thomasschulze/casita-skin/issues` there. It lists
-  pull requests too.
+  go to the user, never into an issue, a commit or a pull request.
+- Cloud sessions refuse `gh issue` and `gh pr`: use `gh api` there, as in `gh api repos/thomasschulze/casita-skin/issues`,
+  which lists pull requests too.
 
 ## Versions and releases
 
