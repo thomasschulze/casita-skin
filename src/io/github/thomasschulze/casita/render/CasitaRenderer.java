@@ -26,8 +26,8 @@ public final class CasitaRenderer {
     }
 
     /**
-     * The same, but pixel Casita and the disguise in {@code still}, the light on the house at rest, so no cell of theirs changes its
-     * tone because the house sways across the screen.
+     * The same, but pixel Casita and the disguise in {@code still}, the light on the house at rest, so no cell of
+     * theirs changes its tone because the house sways across the screen.
      */
     void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, HouseLight light, PropLight still) {
         paint(painter, pose, style, fit.centerX(), fit.centerY(), fit.houseWidth(), light, still);
