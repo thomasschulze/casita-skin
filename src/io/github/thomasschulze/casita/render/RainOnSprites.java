@@ -28,6 +28,8 @@ final class RainOnSprites {
     private static final int ROOM = 9;
     /** How many drops of one kind each sprite has numbers for. */
     private static final int LANES = 20;
+    /** How many runs of water a car has at the most, as many as the wettest rain gives it in {@link #draw}. */
+    private static final int RUNS = 4;
     /** How often a drop falls from one place, in seconds: rarely enough that it reaches the floor from high up. */
     private static final float DRIP_S = 2.1f;
     /** How long it takes the water to run along the car, and in all until the next, in seconds. */
@@ -79,9 +81,10 @@ final class RainOnSprites {
             if (i >= bursting) missed.spend(lanes + i, rounds.number());
             else if (!missed.isSpent(lanes + i, rounds.number())) splash(i, lanes + i);
         }
-        for (int i = 0; drips && i < LANES; i++) {
-            if (sprite.kind().isCar()) runAlong(seconds, i, lanes + i, i < falling);
-            else if (i < falling) drip(seconds, i, lanes + i);
+        boolean car = sprite.kind().isCar();
+        for (int i = 0; drips && i < (car ? RUNS : falling); i++) {
+            if (car) runAlong(seconds, i, lanes + i, i < falling);
+            else drip(seconds, i, lanes + i);
         }
         paint(painter, look);
     }
@@ -90,7 +93,7 @@ final class RainOnSprites {
     void drawFalling(Painter painter, SpriteSurface sprite, float seconds, WaterLook look) {
         this.sprite = sprite;
         drops.start();
-        for (int i = 0; i < LANES; i++) {
+        for (int i = 0; i < RUNS; i++) {
             int lane = LANES * sprite.kind().ordinal() + i;
             runsAlong(seconds, i, lane);
             if (loose.falls(lane, rounds.number(), seconds, sprite)) fallFromNose(lane, rounds.age() - RUNS_S);

@@ -323,8 +323,10 @@ public final class SnowTracesTest {
                 ShowFrame frame = frame(Weather.SNOW, seconds).build();
                 Marks marks = new Marks(WIDTH, HEIGHT);
                 traces(frame).onSprite(marks, frame, car.surface());
-                for (Marks.Mark mark : marks.all) assertLies(car.surface(), mark, "standing, at " + seconds);
-                for (Marks.Mark mark : marks.all) lies[i] += mark.wide() * mark.tall() / PixelguyGrid.cell(FIT) / PixelguyGrid.cell(FIT);
+                for (Marks.Mark mark : marks.all) {
+                    assertLies(car.surface(), mark, "standing, at " + seconds);
+                    lies[i] += mark.wide() * mark.tall() / PixelguyGrid.cell(FIT) / PixelguyGrid.cell(FIT);
+                }
             }
         }
         assert lies[0] > 10_000 && Math.abs(lies[1] / lies[0] - 1) < 0.1 : lies[0] + " cells on the yellow car and " + lies[1] + " on the orange one";

@@ -580,8 +580,7 @@ public final class CrashedCarsTest {
     /** Water runs along the car from its roof, so none is halfway down the bonnet as the wreck lands: each bead was near by just before, or is where the runs start. */
     static void noRunBeginsHalfwayAlongTheLandedWreck() {
         SpriteSurface thrown = surface(CrashedCars.tossed(X, 0.1f, 0)), wreck = surface(CrashedCars.wreck(X));
-        int roof = wreck.first(), nose = wreck.last() - 3, seen = 0;
-        while (wreck.topAt(roof) != wreck.highest()) roof++;
+        int nose = wreck.last() - 3, seen = 0;
         for (int go = 0; go < 160; go++) {
             float landsAt = 11 + 0.113f * go;
             AllTraces traces = new AllTraces();
@@ -594,7 +593,7 @@ public final class CrashedCarsTest {
                     for (Marks.Mark bead : now) {
                         if (bead.top >= wreck.y(wreck.underAt(nose))) continue;
                         seen++;
-                        float way = (wreck.columnAt(bead.left) - roof) / (float) (nose - roof);
+                        float way = RainTracesTest.alongItsRun(wreck, bead);
                         assert way <= 0.37f || among(last, bead, 11) : "landed at " + landsAt + ", " + 0.02f * i + " s later a run begins at " + way + " of its way: " + bead;
                     }
                 }

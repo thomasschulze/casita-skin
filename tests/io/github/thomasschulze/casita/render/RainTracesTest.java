@@ -399,6 +399,13 @@ public final class RainTracesTest {
         return frames;
     }
 
+    /** How far a {@code bead} is on its way over {@code car}, 0 at its roof and 1 at its nose; a run begins in the first 0.35 of it. */
+    static float alongItsRun(SpriteSurface car, Marks.Mark bead) {
+        int ahead = car.mirrored() ? -1 : 1, roof = ahead > 0 ? car.first() : car.last(), nose = (ahead > 0 ? car.last() : car.first()) - 3 * ahead;
+        while (car.topAt(roof) != car.highest()) roof += ahead;
+        return (car.columnAt(bead.left) - roof) / (float) (nose - roof);
+    }
+
     /** As it begins to pour or the rain grows, the water that is added to a car runs from its roof, and none turns up further along it or below its nose. */
     static void noRunBeginsHalfwayAsTheRainGrows() {
         SportsCar[] cars = {CrashedCars.whole(-0.3f), CrashedCars.orange(-0.3f)};
@@ -408,8 +415,6 @@ public final class RainTracesTest {
             renderer.draw(new CasitaRendererTest.Recorder(), cars[k], FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT), Edges.NONE);
             SpriteSurface car = renderer.surface();
             assert car.showing() && car.mirrored() == (k == 1) : kinds[k];
-            int ahead = car.mirrored() ? -1 : 1, roof = ahead > 0 ? car.first() : car.last(), nose = (ahead > 0 ? car.last() : car.first()) - 3 * ahead;
-            while (car.topAt(roof) != car.highest()) roof += ahead;
             for (Weather from : new Weather[] {Weather.SUNNY, Weather.RAIN}) {
                 int seen = 0;
                 for (int go = 0; go < 20; go++) {
@@ -423,7 +428,7 @@ public final class RainTracesTest {
                         if (before != null) {
                             for (Marks.Mark bead : marks.all) {
                                 seen++;
-                                float way = (car.columnAt(bead.left) - roof) / (float) (nose - roof);
+                                float way = alongItsRun(car, bead);
                                 assert way <= 0.37f || cameDown(before, bead, car.cell()) : "from " + from + " to pouring, go " + go + ": at " + shown.seconds() + " a run on the " + kinds[k] + " begins at " + way + " of its way: " + bead;
                             }
                         }
@@ -438,13 +443,13 @@ public final class RainTracesTest {
     /** As it begins to pour or the rain grows, a bead that is added to the rope comes down from the top of the screen. */
     static void noBeadBeginsHalfwayDownTheRope() {
         float cell = PixelguyGrid.cell(FIT);
+        ShowFrame hanging = new ShowFrame.Builder().pose(Pose.NEUTRAL).rope(Rope.of(0.8f, 0.8f, 0, 0)).build();
         for (Weather from : new Weather[] {Weather.SUNNY, Weather.RAIN}) {
             int seen = 0;
             for (int go = 0; go < 20; go++) {
                 AllTraces traces = new AllTraces();
                 List<Marks.Mark> before = null;
                 for (ShowFrame shown : turningToPouring(from, 3000 + 130 * go)) {
-                    ShowFrame hanging = new ShowFrame.Builder().pose(Pose.NEUTRAL).rope(Rope.of(0.8f, 0.8f, 0, 0)).build();
                     List<Marks.Mark> now = onRope(traces, hanging, shown.seconds(), shown.wetness());
                     if (before != null) {
                         for (Marks.Mark bead : now) {
