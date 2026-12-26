@@ -4,8 +4,8 @@ The Pixel act turns Casita into pixel Casita, a pixel sprite of itself, gaping a
 so does Pixelguy's spell in Pixelguy casts a spell. The owner
 chose a sprite as in an old video game over a mosaic of the smooth drawing, shaded as in a study of pixel-art shading
 they showed: a ramp of tones from a pale
-highlight to a deep, purple shade, dithered between, with a dark outline; and pixels no coarser than 32 across the
-house. `Painter` has no offscreen canvas to draw small and scale up, so the sprite is drawn as cells.
+highlight to a deep, purple shade, dithered between; and pixels no coarser than 32 across the house. The sprite has no
+outline. `Painter` has no offscreen canvas to draw small and scale up, so the sprite is drawn as cells.
 
 - **The grid lies in the body**, inside `BodyFrame.enter`, so it leans, bends, squashes and stretches with the house.
   Its columns lie on the middle and the walls, as every step has an even number of them, and its rows on the floor, so
@@ -17,9 +17,9 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
   its own color, to 30 % toward white and 66 % toward a warm cream: the shades shift cool and the highlights warm, as
   pixel artists shift hue along a ramp. A cell's tone follows how far it lies toward the light across the house, the
   ramp climbing 4.6 tones from the far side to the near one, so the house's own color holds the middle; where one tone
-  gives way to the next, a checkerboard two cells wide dithers between them. The cells just inside an edge that faces
-  the light take a tone more, a highlight along that edge, and the edge itself, the first cell all round, is the
-  house's color mixed 78 % toward a darker indigo. The light keeps its own direction, but the house's lean turns it
+  gives way to the next, a checkerboard two cells wide dithers between them. The cells on an edge that faces
+  the light take a tone more, a highlight one cell wide along that edge. The sprite has no outline: every other cell on
+  the edge has the tone of its place. The light keeps its own direction, but the house's lean turns it
   only in steps of 15°, as on the disguise (`PropLight.inBody`, ADR 0028), so the
   tones hold still as the house breathes and sways; the squash is left out for the same reason. The mixes are fixed, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
   keeps its shading, lit from the top right as the props are. At sunset it takes neither the smooth house's sheen
@@ -39,15 +39,16 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
 
 ## Consequences
 
-- The sprite has an outline, which the smooth house has not (ADR 0009): it is part of the sprite's look and shows only
-  in these two acts.
-- The cells inside the house and the stepped outline are found once for each shape and step and kept for the last 64
-  shapes, as the house meets the same ones again while it leans back and forth; the tones and the face each frame. The Pixel act draws the sprite for about 5 of its 6.2 seconds, Pixelguy casts a spell for 4.7 of its 10.7.
+- Like the smooth house, the sprite has no outline (ADR 0009), so a color close to the sky's can blend in at its edge. The
+  highlight along the edge toward the light is a step of the sprite's own tones, which the smooth house's soft light has
+  not.
+- The cells inside the house, the way out at its edge and the stepped outline of its cells are found once for each
+  shape and step and kept for the last 64 shapes, as the house meets the same ones again while it leans back and forth; the tones and the face each frame. The Pixel act draws the sprite for about 5 of its 6.2 seconds, Pixelguy casts a spell for 4.7 of its 10.7.
 - Each step is a visible jump, on purpose; the cells never shimmer as the house breathes or sways, because they move
   with it.
 - The tests that measure the house by its outline (`CasitaRendererTest.TurnedExtent`) measure the pose drawn smooth;
   `PixelCasitaTest` keeps the sprite on its smooth house.
-- The user has tested it on a device in the Pixel act, not yet in Pixelguy casts a spell.
+- The look without an outline is not yet tested on a device, in either act.
 
 ## Considered options
 
@@ -60,5 +61,8 @@ house. `Painter` has no offscreen canvas to draw small and scale up, so the spri
 - **The soft shading in steps.** Rejected: its blend is 8 % deep by day and fades by night, so its steps would vanish.
 - **Two or three flat tones in a band along the edge.** The first version; the owner asked for the shading of pixel
   art instead.
+- **A dark outline**, the first cell all round in the house's color mixed 78 % toward a darker indigo, with the highlight
+  just inside it. Built first, after the study; by day it showed as a black border, and the owner wanted it gone.
+- **No highlight either.** Rejected: the lit roof slope melted into the day sky, and the top tone was left as stray cells.
 - **Coarser steps, down to 18 cells across.** The first version; too raw for the owner.
 - **A face drawn for the sprite alone.** Rejected: it would copy `FaceRenderer` and drift from it.

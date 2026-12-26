@@ -297,7 +297,7 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   taken: standing, he would be 11 to 21 rows tall, too few for realistic proportions, a face or a cartwheel. His cells
   are a quarter to an eighth of theirs, which pixel artists avoid within one picture; he shares the screen with
   another pixel sprite only while Casita is under his spell.
-- **Tones and edge from `PixelRamp`**, five tones toward indigo and cream, a checkerboard dither between them and an
-  edge mixed 78 % toward `#180A2C`, as on pixel Casita and the disguise. Not taken: at about 2 px a cell on a
-  1280x800 screen the checkerboard blurs into a flat middle tone, and an indigo edge would outline the white hoodie in
+- **Tones and edge from `PixelRamp`**, five tones toward indigo and cream and a checkerboard dither between them, as on
+  pixel Casita and the disguise, and an edge mixed 78 % toward `#180A2C`, as on the disguise only. Not taken: at
+  about 2 px a cell on a 1280x800 screen the checkerboard blurs into a flat middle tone, and an indigo edge would outline the white hoodie in
   purple.

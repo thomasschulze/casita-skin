@@ -202,8 +202,8 @@ _Avoid_: Pixel art, 8-bit, mosaic
 
 **Pixel Casita**:
 Casita as a **pixel sprite** of itself, as the Pixel act and, under Pixelguy's **spell**, Pixelguy casts a spell show
-it: square cells in the body, in a dithered ramp of tones of its color with a dark edge, its face in cells too (ADR
-0027).
+it: square cells in the body, in a dithered ramp of tones of its color, without an outline, its face in cells too
+(ADR 0027).
 _Avoid_: Pixelated Casita, the pixel sprite
 
 **Pixelguy**:
