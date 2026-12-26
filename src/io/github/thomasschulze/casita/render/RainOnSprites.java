@@ -41,10 +41,15 @@ final class RainOnSprites {
     private final Rounds rounds = new Rounds();
     private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
     private final LooseDrops fromRope = new LooseDrops(ROPE_LANES);
-    /** The runs along a car that had not let go of it as it was thrown, or began in its flight: nothing comes of them once it is down, and the next begins at its roof. */
+    /**
+     * The runs along a car that began while there was too little water for them, that had not let go of it as it was thrown, or that began in its
+     * flight: nothing comes of them once there is more or it is down, and the next begins at its roof.
+     */
     private final SpentRounds ended = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     /** The bursts that a car did not carry yet, as it gathers them anew after its flight: each begins with its next drop, never halfway. */
     private final SpentRounds missed = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
+    /** The beads that would have come down the rope, had there been water enough for them as they began: the next begins at its top. */
+    private final SpentRounds notOnRope = new SpentRounds(ROPE_LANES);
     private SpriteSurface sprite;
     private float lean;
 
@@ -74,9 +79,9 @@ final class RainOnSprites {
             if (i >= bursting) missed.spend(lanes + i, rounds.number());
             else if (!missed.isSpent(lanes + i, rounds.number())) splash(i, lanes + i);
         }
-        for (int i = 0; drips && i < falling; i++) {
-            if (sprite.kind().isCar()) runAlong(seconds, i, lanes + i);
-            else drip(seconds, i, lanes + i);
+        for (int i = 0; drips && i < LANES; i++) {
+            if (sprite.kind().isCar()) runAlong(seconds, i, lanes + i, i < falling);
+            else if (i < falling) drip(seconds, i, lanes + i);
         }
         paint(painter, look);
     }
@@ -99,8 +104,11 @@ final class RainOnSprites {
         drops.start();
         float cell = PixelguyGrid.cell(fit), floor = PixelguyGrid.floor(fit);
         int end = PixelguyGrid.cells(rope.end()), top = (int) Math.ceil(floor / cell), middle = PixelguyGrid.column(fit, 0);
-        for (int i = 0; i < Math.round(wet.mix(1, 1, 2, 2)); i++) {
+        int count = Math.round(wet.mix(1, 1, 2, 2));
+        for (int i = 0; i < ROPE_LANES; i++) {
             rounds.at(seconds, ROPE_PERIOD_S, 0.5 * i);
+            if (i >= count) notOnRope.spend(i, rounds.number());
+            if (notOnRope.isSpent(i, rounds.number())) continue;
             float t = rounds.age(), fall = t - SLIPS_S - WAITS_S;
             int column, row, high = DROP + 1;
             if (t < SLIPS_S) {
@@ -174,9 +182,10 @@ final class RainOnSprites {
         if (!sprite.before(column, row - 1, size)) add(column, row, size);
     }
 
-    /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose. */
-    private void runAlong(float seconds, int i, int lane) {
+    /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose, if there is {@code enough} of it for this run. */
+    private void runAlong(float seconds, int i, int lane, boolean enough) {
         runsAlong(seconds, i, lane);
+        if (!enough) ended.spend(lane, rounds.number());
         if (ended.isSpent(lane, rounds.number())) return;
         float t = rounds.age(), p = t / RUNS_S;
         int ahead = sprite.mirrored() ? -1 : 1, roof = ahead > 0 ? sprite.first() : sprite.last(), front = ahead > 0 ? sprite.last() : sprite.first(), nose = front - 3 * ahead;

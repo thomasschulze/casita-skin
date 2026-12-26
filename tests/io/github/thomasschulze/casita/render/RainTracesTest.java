@@ -4,10 +4,15 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.ActsShowing;
+import io.github.thomasschulze.casita.animation.CrashedCars;
 import io.github.thomasschulze.casita.animation.Disguise;
 import io.github.thomasschulze.casita.animation.Parachute;
 import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.Rope;
+import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.ShowProgram;
+import io.github.thomasschulze.casita.animation.SportsCar;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import io.github.thomasschulze.casita.animation.Wetness;
@@ -38,6 +43,8 @@ public final class RainTracesTest {
         aLooseDropFallsStraightFromHim();
         noDropBeginsInMidAir();
         aDropFromTheRopeFallsStraight();
+        noRunBeginsHalfwayAsTheRainGrows();
+        noBeadBeginsHalfwayDownTheRope();
         dropsFromTheParachuteReachTheFloor();
         aLooseDropLeavesTheHouse();
         theDeckCatchesWhatFallsOnIt();
@@ -377,6 +384,79 @@ public final class RainTracesTest {
             }
         }
         assert seen > 1000 : "looked at " + seen;
+    }
+
+    /** Every 20 ms of a show in which the weather {@code from} turns to pouring rain after {@code ms}, until all is as wet as it gets and every round has begun anew. */
+    private static List<ShowFrame> turningToPouring(Weather from, long ms) {
+        ShowAnimator animator = new ShowAnimator(new Random(3));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 60_000));
+        animator.setWeather(from);
+        List<ShowFrame> frames = new ArrayList<>();
+        for (long at = 0; at < ms + 11_000; at += 20) {
+            if (at >= ms) animator.setWeather(Weather.POURING);
+            frames.add(animator.frameAt(at));
+        }
+        return frames;
+    }
+
+    /** As it begins to pour or the rain grows, the water that is added to a car runs from its roof, and none turns up further along it or below its nose. */
+    static void noRunBeginsHalfwayAsTheRainGrows() {
+        SportsCar[] cars = {CrashedCars.whole(-0.3f), CrashedCars.orange(-0.3f)};
+        SpriteSurface.Kind[] kinds = {SpriteSurface.Kind.SPORTS_CAR, SpriteSurface.Kind.OTHER_CAR};
+        for (int k = 0; k < cars.length; k++) {
+            SportsCarRenderer renderer = new SportsCarRenderer(kinds[k]);
+            renderer.draw(new CasitaRendererTest.Recorder(), cars[k], FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT), Edges.NONE);
+            SpriteSurface car = renderer.surface();
+            assert car.showing() && car.mirrored() == (k == 1) : kinds[k];
+            int ahead = car.mirrored() ? -1 : 1, roof = ahead > 0 ? car.first() : car.last(), nose = (ahead > 0 ? car.last() : car.first()) - 3 * ahead;
+            while (car.topAt(roof) != car.highest()) roof += ahead;
+            for (Weather from : new Weather[] {Weather.SUNNY, Weather.RAIN}) {
+                int seen = 0;
+                for (int go = 0; go < 20; go++) {
+                    AllTraces traces = new AllTraces();
+                    List<Marks.Mark> before = null;
+                    for (ShowFrame shown : turningToPouring(from, 3000 + 140 * go)) {
+                        // Under the sun nothing bursts on the car, so all that is seen on it runs.
+                        ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.SUNNY).sun(SunPosition.TYPICAL_DAY).seconds(shown.seconds()).wetness(shown.wetness()).build();
+                        Marks marks = new Marks(WIDTH, HEIGHT);
+                        if (traces.prepare(frame, DrawnSprite.sky(frame))) traces.onSprite(marks, frame, car);
+                        if (before != null) {
+                            for (Marks.Mark bead : marks.all) {
+                                seen++;
+                                float way = (car.columnAt(bead.left) - roof) / (float) (nose - roof);
+                                assert way <= 0.37f || cameDown(before, bead, car.cell()) : "from " + from + " to pouring, go " + go + ": at " + shown.seconds() + " a run on the " + kinds[k] + " begins at " + way + " of its way: " + bead;
+                            }
+                        }
+                        before = marks.all;
+                    }
+                }
+                assert seen > 10_000 : from + ": looked at " + seen;
+            }
+        }
+    }
+
+    /** As it begins to pour or the rain grows, a bead that is added to the rope comes down from the top of the screen. */
+    static void noBeadBeginsHalfwayDownTheRope() {
+        float cell = PixelguyGrid.cell(FIT);
+        for (Weather from : new Weather[] {Weather.SUNNY, Weather.RAIN}) {
+            int seen = 0;
+            for (int go = 0; go < 20; go++) {
+                AllTraces traces = new AllTraces();
+                List<Marks.Mark> before = null;
+                for (ShowFrame shown : turningToPouring(from, 3000 + 130 * go)) {
+                    ShowFrame hanging = new ShowFrame.Builder().pose(Pose.NEUTRAL).rope(Rope.of(0.8f, 0.8f, 0, 0)).build();
+                    List<Marks.Mark> now = onRope(traces, hanging, shown.seconds(), shown.wetness());
+                    if (before != null) {
+                        for (Marks.Mark bead : now) {
+                            seen++;
+                            assert bead.top < 6 * cell || cameDown(before, bead, cell) : "from " + from + " to pouring, go " + go + ": at " + shown.seconds() + " a bead begins " + bead.top / cell + " cells down the rope: " + bead;
+                        }
+                    }
+                    before = now;
+                }
+            }
+            assert seen > 5000 : from + ": looked at " + seen;
+        }
     }
 
     static void dropsFromTheParachuteReachTheFloor() {
