@@ -36,6 +36,7 @@ public final class PixelCasitaTest {
         theHighlightStaysOffTheSlopeAwayFromTheLightAsTheHouseLeans();
         theHighlightIsWholeAlongTheEdgeTowardTheLightAsTheHouseLeans();
         theHighlightHoldsStillAsTheHouseDucks();
+        theHighlightStaysOffTheSlopeAwayFromTheLightAsTheTipDips();
         theRoundMouthIsARingAtEveryStep();
         theEyesShutSquintAndLookAroundInPixels();
         theFaceHasNoNubs();
@@ -256,16 +257,26 @@ public final class PixelCasitaTest {
      * the slope does. At 63° and 117° the lean takes the slope itself past where the highlight begins, and it still stays off.
      */
     static void theHighlightStaysOffTheSlopeAwayFromTheLightAsTheHouseLeans() {
-        for (float fromRight : LIGHTS) {
-            int away = fromRight < 90 ? -1 : 1;
-            for (Pose pose : leans()) {
-                Fills fills = draw(pose, SOFT, light(fromRight));
-                for (int row = SLOPE_FROM; row < SLOPE_TO; row++) {
-                    int edge = edge(fills, row, away);
-                    assert Colors.luminance(fills.at(edge, row, COARSEST)) <= Colors.luminance(fills.at(edge - 2 * away, row, COARSEST))
-                            : "lit from " + fromRight + "°, bent " + pose.bend() + "°, no highlight at " + edge + ", " + row;
-                }
-            }
+        for (float fromRight : LIGHTS) for (Pose pose : leans()) assertNoHighlightAwayFromTheLight(pose, fromRight);
+    }
+
+    /**
+     * A dip of the roof's tip makes the slopes flatter; near 65.4° and 114.6°, where the far slope of a house at rest takes the
+     * highlight, as on tall portrait screens, it still stays off.
+     */
+    static void theHighlightStaysOffTheSlopeAwayFromTheLightAsTheTipDips() {
+        for (float fromRight : new float[] {64, 65, 115, 116}) {
+            for (Pose pose : leans()) assertNoHighlightAwayFromTheLight(pose.toBuilder().roofDip(Pose.MAX_ROOF_DIP).build(), fromRight);
+        }
+    }
+
+    private static void assertNoHighlightAwayFromTheLight(Pose pose, float fromRight) {
+        int away = fromRight < 90 ? -1 : 1;
+        Fills fills = draw(pose, SOFT, light(fromRight));
+        for (int row = SLOPE_FROM; row < SLOPE_TO; row++) {
+            int edge = edge(fills, row, away);
+            assert Colors.luminance(fills.at(edge, row, COARSEST)) <= Colors.luminance(fills.at(edge - 2 * away, row, COARSEST))
+                    : "lit from " + fromRight + "°, bent " + pose.bend() + "°, dipped by " + pose.roofDip() + ", no highlight at " + edge + ", " + row;
         }
     }
 

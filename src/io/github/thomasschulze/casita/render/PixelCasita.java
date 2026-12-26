@@ -96,7 +96,8 @@ final class PixelCasita {
          * Finds the way out of the cell {@code at} with its middle at {@code x}, {@code y}: square to the stretch of the
          * {@code resting} house's outline that lies nearest once {@code bent} as the house is, as that stretch runs at rest. So a
          * whole wall or slope faces one way and keeps its highlight, or goes without, however the house bends, bows its walls or
-         * dips its tip; bow and dip are too small to bring another wall or slope nearer. The cells round it do not tell the
+         * dips its tip; bow and dip are too small to bring another wall or slope nearer. Only the cell at its end, where a round
+         * corner begins, may switch, as a bend can bring the corner's stretch nearer. The cells round a cell do not tell the
          * way: on a bent slope's longer steps they lie outside above alone, as on a level roof.
          */
         private void findWayOut(int at, float[] resting, float[] bent, float x, float y) {

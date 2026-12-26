@@ -94,7 +94,10 @@ final class HouseShape {
 
     /** The outline, to fill. */
     Outline outline() { return outline; }
-    /** Points along the outline, as {@link CasitaGeometry#HOUSE_POINTS} are along the resting one. Do not change them. */
+    /**
+     * Points along the outline, in order around it: at rest {@link CasitaGeometry#HOUSE_POINTS}, along a bent or bowed edge
+     * eight, so further apart. Do not change them.
+     */
     float[] points() {
         if (points == null) points = CasitaGeometry.points(outline);
         return points;

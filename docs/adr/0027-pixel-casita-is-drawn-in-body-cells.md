@@ -20,7 +20,8 @@ outline. `Painter` has no offscreen canvas to draw small and scale up, so the sp
   gives way to the next, a checkerboard two cells wide dithers between them. The cells on an edge that faces
   the light take a tone more, a highlight one cell wide along that edge. Which way a cell on the edge faces is taken
   from the stretch of the outline nearest to it, as it runs on the house at rest, so a wall or a slope has its
-  highlight whole or not at all, and neither a bend nor a duck switches it. The sprite has no outline: every other cell on
+  highlight whole or not at all, and neither a bend nor a duck switches it, but for the cell at its end, where a round
+  corner begins, which may switch with a bend. The sprite has no outline: every other cell on
   the edge has the tone of its place. The light keeps its own direction, but the house's lean turns it
   only in steps of 15°, as on the disguise (`PropLight.inBody`, ADR 0028), so the
   tones hold still as the house breathes and sways; the squash is left out for the same reason. The mixes are fixed, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
