@@ -2,10 +2,11 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * The disguise as a pixel sprite, shaded as pixel Casita is: its parts are sampled into a {@link PixelGrid}
+ * The disguise as a pixel sprite, in the tones of pixel Casita: its parts are sampled into a {@link PixelGrid}
  * that lies in the body, each by its number, and each cell then takes a tone of its part's material on a
  * {@link PixelRamp}, by how far the cell lies toward the light across its part, dithered between tones, a tone up
- * inside the edge that faces the light, and a dark edge one cell wide where a part meets the face or a part behind it.
+ * inside the edge that faces the light. Where a part meets the face or a part behind it, it has a dark edge one cell
+ * wide, which pixel Casita has not.
  * The lenses instead mirror a landscape in bands down them, the sky, the horizon and the ground, and the glints are
  * the brightest tone of the part they lie on, or the bulb's white on a lens. The cells are filled in {@link PixelRuns}. Reused from frame to frame on the main
  * thread.

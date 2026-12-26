@@ -56,7 +56,8 @@ bulb's cap and the disguise, take the light's tint too and are shaded from its s
 brightness, not its hue, so they stay black, grey and white by moonlight and, but for that slight gold, at sunset; the bulb's glass keeps its
 white and is only shaded from the light's side; the shoes' black soles and the grey rims keep their color so they show
 on the night sky, the steam is painted nearly white in any light, a slight cream toward a low sun, and the bulb's glow is a light of its own. Off,
-Casita is flat and untinted, and its props keep their form, lit from the top right.
+Casita is flat and untinted; its props, pixel Casita and the solid house in the spins of the dance party and the moonwalk
+keep their form, lit from the top right.
 
 In the voice skin, full screen and docked, this light follows the time of day, by the same sun as the screensaver's
 sky (see [Day and night](sky.md#day-and-night)), while the backdrop and the card stay as they are:

@@ -110,7 +110,7 @@ final class DewOnHouse {
         else round(x, y, r, r * (1 + 0.35f * longer));
     }
 
-    /** Adds the house's cell {@code under} rows below its outline there. */
+    /** Adds the house's cell {@code under} rows below the two left free under the roof's edge there. */
     private void cell(float out, int under) {
         int column = cells.columnAt(out), rows = cells.rowsIn(column);
         if (rows > under + 3) cells.add(light, column, rows - 3 - under);

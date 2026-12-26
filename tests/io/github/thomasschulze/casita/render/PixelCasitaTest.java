@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-/** Pixel Casita, the house drawn as a pixel sprite: whole cells on a grid in the body, a dithered ramp of tones, a darker edge and its face in pixels. */
+/** Pixel Casita, the house drawn as a pixel sprite: whole cells on a grid in the body, a dithered ramp of tones, no outline and its face in pixels. */
 public final class PixelCasitaTest {
     private static final int BODY = 0xFF2A7FD4;
     private static final int WHITE = CasitaStyle.FEATURE_COLOR;
@@ -26,7 +26,8 @@ public final class PixelCasitaTest {
         aBreathLeavesThePixelsAlone();
         itsTonesHoldStillAsTheHouseSwaysALittle();
         aShapeMetAgainIsNotMeasuredAgain();
-        shadedInARampOfTonesWithADitherAndADarkerEdge();
+        shadedInARampOfTonesWithADitherAndNoOutline();
+        theHighlightRunsAlongTheRoofsSlopeTowardTheLight();
         theRoundMouthIsARingAtEveryStep();
         theEyesShutSquintAndLookAroundInPixels();
         theFaceHasNoNubs();
@@ -184,10 +185,10 @@ public final class PixelCasitaTest {
 
     /**
      * Shaded as pixel art: five tones of the house's color, lighter toward the light at the top right and darker away
-     * from it, its own color in the middle, a checkerboard where one tone gives way to the next, and a darker edge all
-     * round.
+     * from it, its own color in the middle, a checkerboard where one tone gives way to the next, a highlight one cell wide
+     * along the edge that faces the light and no outline.
      */
-    static void shadedInARampOfTonesWithADitherAndADarkerEdge() {
+    static void shadedInARampOfTonesWithADitherAndNoOutline() {
         Fills fills = draw(pixel(1));
         Set<Integer> colors = new HashSet<>();
         for (int row = 0; row < ACROSS; row++) {
@@ -196,34 +197,62 @@ public final class PixelCasitaTest {
                 if (color != 0 && color != WHITE) colors.add(color);
             }
         }
-        assert colors.size() == PixelRamp.TONES + 1 : "five tones and the edge: " + colors.size();
-        int edge = fills.at(0, 0, COARSEST), middle = fills.at(0.03f, -0.05f, COARSEST);
+        PixelRamp ramp = new PixelRamp().of(BODY);
+        assert colors.equals(tones(ramp)) : "the five tones and no outline in a color of its own: " + colors.size();
+        int middle = fills.at(0.03f, -0.05f, COARSEST);
         assert middle == BODY : "the house's own color in the middle: " + hex(middle);
-        assert fills.at(0.5f - COARSEST / 2, 0.1f, COARSEST) == edge && fills.at(-0.5f + COARSEST / 2, 0.1f, COARSEST) == edge
-                && fills.at(0, -0.48f + COARSEST, COARSEST) == edge : "the edge runs all round";
-        for (int color : colors) assert color == edge || Colors.luminance(color) > Colors.luminance(edge) : "the edge is darkest";
-        float nearLight = meanLuminance(fills, edge, 1), farFromIt = meanLuminance(fills, edge, -1);
+        float wall = 0.5f - COARSEST / 2, floor = CasitaGeometry.FLOOR_Y - COARSEST / 2;
+        for (int in = 0; in < 3; in++) {
+            assert fills.at(-wall + in * COARSEST, 0.3f, COARSEST) == ramp.tone(0) : "the wall away from the light in the tone inside it, " + in + " cells in";
+            assert fills.at(0, floor - in * COARSEST, COARSEST) == ramp.tone(1) : "and the floor, " + in + " cells in";
+        }
+        assert fills.at(wall, 0.1f, COARSEST) == ramp.tone(4) && fills.at(wall - COARSEST, 0.1f, COARSEST) == ramp.tone(3) : "a tone up on the edge facing the light, one cell wide";
+        float nearLight = meanLuminance(fills, 1), farFromIt = meanLuminance(fills, -1);
         assert nearLight > Colors.luminance(BODY) + 0.05f && farFromIt < Colors.luminance(BODY) - 0.05f
                 : "lighter toward the light at the top right, darker away: " + nearLight + ", " + farFromIt;
         int checkers = 0;
         for (int row = 1; row < ACROSS - 1; row++) {
             for (int column = -ACROSS / 2 + 1; column < ACROSS / 2 - 3; column++) {
                 int a = fills.at(column, row, COARSEST), b = fills.at(column + 1, row, COARSEST);
-                if (a != b && a == fills.at(column + 2, row, COARSEST) && b == fills.at(column + 3, row, COARSEST) && a != WHITE && b != WHITE && a != edge && b != edge) checkers++;
+                if (a != b && a == fills.at(column + 2, row, COARSEST) && b == fills.at(column + 3, row, COARSEST) && a != WHITE && b != WHITE) checkers++;
             }
         }
         assert checkers > 5 : "a checkerboard between tones: " + checkers;
     }
 
-    /** How bright the body's cells are on average, leaving out the face and the edge: on the top right ({@code side} 1) or the bottom left (-1). */
-    private static float meanLuminance(Fills fills, int edge, int side) {
+    /**
+     * Without it the lit slope melts into the day sky. Each row's outermost cell is held against the one two cells in, which
+     * the dither's checkerboard treats alike.
+     */
+    static void theHighlightRunsAlongTheRoofsSlopeTowardTheLight() {
+        Fills fills = draw(pixel(1));
+        PixelRamp ramp = new PixelRamp().of(BODY);
+        // The rows of the straight slopes, above the eaves and below the round tip.
+        for (int row = ACROSS / 2; row < 28; row++) {
+            int edge = 0;
+            while (fills.at(edge + 1, row, COARSEST) != 0) edge++;
+            assert fills.at(edge, row, COARSEST) == ramp.tone(4) && fills.at(edge - 2, row, COARSEST) == ramp.tone(3)
+                    : "a tone up on the slope toward the light, in row " + row;
+            assert Colors.luminance(fills.at(-1 - edge, row, COARSEST)) <= Colors.luminance(fills.at(1 - edge, row, COARSEST))
+                    : "and none on the slope away from it, in row " + row;
+        }
+    }
+
+    private static Set<Integer> tones(PixelRamp ramp) {
+        Set<Integer> tones = new HashSet<>();
+        for (int i = 0; i < PixelRamp.TONES; i++) tones.add(ramp.tone(i));
+        return tones;
+    }
+
+    /** How bright the body's cells are on average, leaving out the face: on the top right ({@code side} 1) or the bottom left (-1). */
+    private static float meanLuminance(Fills fills, int side) {
         float sum = 0;
         int count = 0;
         for (int row = 0; row < ACROSS; row++) {
             for (int column = -ACROSS / 2; column < ACROSS / 2; column++) {
                 int color = fills.at(column, row, COARSEST);
                 float x = (column + 0.5f) * COARSEST, y = CasitaGeometry.FLOOR_Y - (row + 0.5f) * COARSEST;
-                if (color == 0 || color == WHITE || color == edge || (x - y) * side < 0.2f) continue;
+                if (color == 0 || color == WHITE || (x - y) * side < 0.2f) continue;
                 sum += Colors.luminance(color);
                 count++;
             }
@@ -395,16 +424,14 @@ public final class PixelCasitaTest {
         return cells.toString();
     }
 
-    /** Pixel Casita is the house, not a prop: at sunset too it shows only its ramp, its edge and its face. */
+    /** Pixel Casita is the house, not a prop: at sunset too it shows only its ramp and its face. */
     static void aLowSunsGoldLeavesItAlone() {
         CasitaStyle style = CasitaStyle.of(BODY).withSoftLight(true);
         HouseLight sunset = LightTintTest.sunset(1);
         Fills fills = new Fills();
         new CasitaRenderer().draw(fills, pixel(1), style, FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING), sunset);
         PixelRamp ramp = new PixelRamp().of(PropLight.of(style, sunset).lit(BODY));
-        Set<Integer> own = new HashSet<>();
-        for (int i = 0; i < PixelRamp.TONES; i++) own.add(ramp.tone(i));
-        own.add(ramp.edge());
+        Set<Integer> own = tones(ramp);
         own.add(WHITE);
         for (Fill fill : fills.rects) assert own.contains(fill.argb) : "a tone of its own: " + Integer.toHexString(fill.argb);
     }

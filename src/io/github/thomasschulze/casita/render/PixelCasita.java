@@ -10,20 +10,20 @@ import java.util.Map;
  * bends, squashes and stretches with it, and a cell belongs to the house if its middle lies inside the house's outline.
  * It is shaded as pixel art is: a ramp of five tones of the house's color from a pale highlight toward the light to a
  * deep shade away from it, the highlights shifted warm and the shades toward indigo, a checkerboard dither where one
- * tone gives way to the next, a highlight along the edge that faces the light, and a dark edge one cell wide all
- * round. The face is drawn in cells too, through a {@link PixelGrid}. The grid's columns lie on the middle and the walls
- * and its rows on the floor, so the sprite stands where the house stood. Reused from frame to frame on the main thread.
+ * tone gives way to the next, and a highlight one cell wide along the edge that faces the light. It has no outline. The
+ * face is drawn in cells too, through a {@link PixelGrid}. The grid's columns lie on the middle and the walls and its
+ * rows on the floor, so the sprite stands where the house stood. Reused from frame to frame on the main thread.
  */
 final class PixelCasita {
     /** How many cells across the house each step of pixelation has, from the first step to the coarsest. */
     private static final int[] CELLS_ACROSS = {64, 48, 32};
-    /** How squarely the edge must face the light for the cells inside it to take the next tone up. */
+    /** How squarely the edge must face the light for the cells on it to take the next tone up. */
     private static final float FACING = 0.35f;
-    /** The neighbours a sweep down the rows has passed already, and those a sweep back up has, as row and column steps. */
-    private static final int[][] SWEPT_BEFORE = {{0, -1}, {-1, -1}, {-1, 0}, {-1, 1}}, SWEPT_AFTER = {{0, 1}, {1, -1}, {1, 0}, {1, 1}};
+    /** The eight cells round a cell, as row and column steps. */
+    private static final int[][] AROUND = {{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}};
 
     private final PixelGrid face = new PixelGrid();
-    /** The tones of the house's color and its edge. */
+    /** The tones of the house's color. */
     private final PixelRamp ramp = new PixelRamp();
     /**
      * Each shape's {@link Measured} at each step, found once and kept, as the house meets the same shapes again while it
@@ -38,12 +38,14 @@ final class PixelCasita {
     private static final class Measured {
         /** The grid's size and its first column. */
         final int columns, rows, firstColumn;
-        /** For each cell, how many cells in it lies from the outside: 0 outside, 1 the edge. */
-        final int[] depth;
+        /** Whether each cell is the house's. */
+        final boolean[] in;
+        /** For each cell on the edge, the way out of the house, one long; 0, 0 for any other, and where the ways out cancel. */
+        final float[] outX, outY;
         /** The cells of the house as one stepped outline, filled in its own color under the cells of a solid sprite. */
         final Outline underlay;
 
-        /** Sizes the grid around {@code shape}, finds each cell's depth and traces the underlay. */
+        /** Sizes the grid around {@code shape}, finds the house's cells and the way out at its edge, and traces the underlay. */
         Measured(HouseShape shape, float cell) {
             float[] points = shape.points();
             float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minY = Float.MAX_VALUE;
@@ -55,34 +57,33 @@ final class PixelCasita {
             firstColumn = (int) Math.floor(minX / cell);
             columns = (int) Math.ceil(maxX / cell) - firstColumn;
             rows = (int) Math.ceil((CasitaGeometry.FLOOR_Y - minY) / cell - 1e-3f);
-            depth = new int[columns * rows];
+            in = new boolean[columns * rows];
+            outX = new float[columns * rows];
+            outY = new float[columns * rows];
             float left = firstColumn * cell, top = CasitaGeometry.FLOOR_Y - rows * cell;
             for (int row = 0; row < rows; row++) {
                 for (int column = 0; column < columns; column++) {
-                    boolean in = PixelGrid.inside(points, left + (column + 0.5f) * cell, top + (row + 0.5f) * cell);
-                    depth[row * columns + column] = in ? Integer.MAX_VALUE : 0;
+                    in[row * columns + column] = PixelGrid.inside(points, left + (column + 0.5f) * cell, top + (row + 0.5f) * cell);
                 }
             }
-            // Two sweeps of the chamfer distance, with every step one cell, find each cell's distance from the outside.
             for (int row = 0; row < rows; row++) {
-                for (int column = 0; column < columns; column++) relax(row, column, SWEPT_BEFORE);
-            }
-            for (int row = rows - 1; row >= 0; row--) {
-                for (int column = columns - 1; column >= 0; column--) relax(row, column, SWEPT_AFTER);
+                for (int column = 0; column < columns; column++) if (inAt(row, column)) findWayOut(row, column);
             }
             underlay = trace(left, top, cell);
         }
 
-        /** Lowers the cell's depth to one more than that of its neighbours already swept, the {@code swept} ones. */
-        private void relax(int row, int column, int[][] swept) {
-            int at = row * columns + column;
-            if (depth[at] == 0) return;
-            int least = depth[at];
-            for (int[] step : swept) {
-                int next = depthAt(row + step[0], column + step[1]);
-                if (next != Integer.MAX_VALUE) least = Math.min(least, next + 1);
+        /** Finds the cell's way out: toward those of the eight round it that lie outside. */
+        private void findWayOut(int row, int column) {
+            int x = 0, y = 0;
+            for (int[] step : AROUND) {
+                if (inAt(row + step[0], column + step[1])) continue;
+                y += step[0];
+                x += step[1];
             }
-            depth[at] = least;
+            if (x == 0 && y == 0) return;
+            float length = (float) Math.sqrt(x * x + y * y);
+            outX[row * columns + column] = x / length;
+            outY[row * columns + column] = y / length;
         }
 
         /** The outline around the house's cells, down its right side and up its left, a row's cells being one run. */
@@ -92,7 +93,7 @@ final class PixelCasita {
             for (int row = 0; row < rows; row++) {
                 int first = -1, last = -1;
                 for (int column = 0; column < columns; column++) {
-                    if (depth[row * columns + column] == 0) continue;
+                    if (!in[row * columns + column]) continue;
                     if (first < 0) first = column;
                     last = column;
                 }
@@ -112,7 +113,7 @@ final class PixelCasita {
             return Outline.roundedPolygon(points, new float[4 * count]);
         }
 
-        int depthAt(int row, int column) { return onGrid(row, column) ? depth[row * columns + column] : 0; }
+        private boolean inAt(int row, int column) { return onGrid(row, column) && in[row * columns + column]; }
 
         boolean onGrid(int row, int column) { return row >= 0 && row < rows && column >= 0 && column < columns; }
     }
@@ -160,11 +161,11 @@ final class PixelCasita {
 
     /**
      * Colors each cell: its tone on the ramp by how far it lies toward {@code light}, as the body sees it, across the
-     * house's {@code points}, dithered between tones, a tone up inside an edge facing the light, the edge
-     * itself dark, then the face over it. The squash is left out, so a breath never moves a tone.
+     * house's {@code points}, dithered between tones, a tone up on an edge facing the light, then the face over it.
+     * The squash is left out, so a breath never moves a tone.
      */
     private void color(int body, PropLight light, float[] points, float cell) {
-        int edge = ramp.of(body).edge();
+        ramp.of(body);
         float lightX = light.towardX(), lightY = light.towardY();
         // How far toward the light the house reaches either way from its middle.
         float reach = 0;
@@ -173,26 +174,17 @@ final class PixelCasita {
         float left = cells.firstColumn * cell, top = CasitaGeometry.FLOOR_Y - cells.rows * cell;
         for (int row = 0; row < cells.rows; row++) {
             for (int column = 0; column < cells.columns; column++) {
-                int at = row * cells.columns + column, deep = cells.depth[at], tone = 0;
-                if (deep == 1) {
-                    tone = edge;
-                } else if (deep > 1) {
+                int at = row * cells.columns + column, tone = 0;
+                if (cells.in[at]) {
                     float toward = reach > 0 ? ((left + (column + 0.5f) * cell) * lightX + (top + (row + 0.5f) * cell) * lightY) / reach : 0;
                     // Dithered on a checkerboard of the house's columns, the same cells on every frame.
                     int step = PixelRamp.shaded(toward, dither, row, cells.firstColumn + column);
-                    if (deep == 2 && facesTheLight(row, column, lightX, lightY)) step++;
+                    if (cells.outX[at] * lightX + cells.outY[at] * lightY > FACING) step++;
                     tone = ramp.tone(step);
                 }
                 colors[at] = nub(row, column) ? tone : Colors.over(tone, face.color(column, row));
             }
         }
-    }
-
-    /** Whether the edge next to the cell faces the light: out is where the depth falls. */
-    private boolean facesTheLight(int row, int column, float lightX, float lightY) {
-        float outX = cells.depthAt(row, column - 1) - cells.depthAt(row, column + 1), outY = cells.depthAt(row - 1, column) - cells.depthAt(row + 1, column);
-        float length = (float) Math.sqrt(outX * outX + outY * outY);
-        return length > 0 && (outX * lightX + outY * lightY) / length > FACING;
     }
 
     /**
@@ -217,7 +209,7 @@ final class PixelCasita {
     private boolean covered(int row, int column) { return cells.onGrid(row, column) && face.color(column, row) != 0; }
 
     /**
-     * Fills a solid sprite's cells, over the cells.underlay in the house's own color, in runs of one color, each run reaching
+     * Fills a solid sprite's cells, over the underlay in the house's own color, in runs of one color, each run reaching
      * into the row below where that row goes on in its color: wherever two cells meet, the seam between them shows the
      * color of one of them or the house's own, never the sky.
      */

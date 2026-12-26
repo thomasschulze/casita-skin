@@ -15,9 +15,9 @@ disguise is pixel art on the smooth house, shaded as pixel Casita is (ADR 0027):
   checkerboard dither 2 cells wide where one tone gives way to the next. The cells just inside the edge that faces
   the light take one tone more. A low sun lays the props' slight gold (ADR 0024) on the tones, the more the higher a
   tone, most on the pale highlights and none on the deepest shade; the edges and the lenses take none.
-- **A dark edge.** The hair, the nose's wings, the nose and the frame each have an edge one cell wide, the pixel
-  sprite's: the material mixed 78 % toward a deep indigo, `#180A2C`. It lies where the part meets the face or a part
-  behind it, in the order hair, wings, nose, frame and lenses from back to front. The lenses and the glints have no
+- **A dark edge.** The hair, the nose's wings, the nose and the frame each have an edge one cell wide, the
+  material mixed 78 % toward a deep indigo, `#180A2C`; pixel Casita has none (ADR 0027). It lies
+  where the part meets the face or a part behind it, in the order hair, wings, nose, frame and lenses from back to front. The lenses and the glints have no
   edge.
 - **Lenses that mirror a landscape.** Each lens shows five bands down it, a blue sky, a pale sky, a bright horizon,
   brown ground and deep ground, dithered where one band gives way to the next, and a glint up in its sky in the bulb's
