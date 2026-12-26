@@ -19,6 +19,11 @@ public final class PixelCasitaTest {
     /** How many cells across the house the coarsest step has, and how wide they are. */
     private static final int ACROSS = 32;
     private static final float COARSEST = 1f / ACROSS;
+    /** The rows of the roof's straight slopes, above the eaves and below the round tip, however the house leans. */
+    private static final int SLOPE_FROM = ACROSS / 2 + 1, SLOPE_TO = 28;
+    private static final CasitaStyle SOFT = CasitaStyle.of(BODY).withSoftLight(true);
+    /** Where the light stands as the house leans, in degrees up from the right. */
+    private static final float[] LIGHTS = {40, 51, 63, 117, 129, 140};
 
     public static void main(String[] args) {
         stepsGetCoarserAndHold();
@@ -28,6 +33,10 @@ public final class PixelCasitaTest {
         aShapeMetAgainIsNotMeasuredAgain();
         shadedInARampOfTonesWithADitherAndNoOutline();
         theHighlightRunsAlongTheRoofsSlopeTowardTheLight();
+        theHighlightStaysOffTheSlopeAwayFromTheLightAsTheHouseLeans();
+        theHighlightIsWholeAlongTheEdgeTowardTheLightAsTheHouseLeans();
+        theHighlightHoldsStillAsTheHouseDucks();
+        theHighlightStaysOffTheSlopeAwayFromTheLightAsTheTipDips();
         theRoundMouthIsARingAtEveryStep();
         theEyesShutSquintAndLookAroundInPixels();
         theFaceHasNoNubs();
@@ -98,6 +107,12 @@ public final class PixelCasitaTest {
         Fills fills = new Fills();
         new CasitaRenderer().draw(fills, pose, CasitaStyle.of(BODY), 0, 0, 1);
         assert fills.depth == 0;
+        return fills;
+    }
+
+    private static Fills draw(Pose pose, CasitaStyle style, HouseLight light) {
+        Fills fills = new Fills();
+        new CasitaRenderer().draw(fills, pose, style, FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING), light);
         return fills;
     }
 
@@ -227,15 +242,98 @@ public final class PixelCasitaTest {
     static void theHighlightRunsAlongTheRoofsSlopeTowardTheLight() {
         Fills fills = draw(pixel(1));
         PixelRamp ramp = new PixelRamp().of(BODY);
-        // The rows of the straight slopes, above the eaves and below the round tip.
-        for (int row = ACROSS / 2; row < 28; row++) {
-            int edge = 0;
-            while (fills.at(edge + 1, row, COARSEST) != 0) edge++;
+        // Upright, the straight slopes begin a row lower than on a house that leans.
+        for (int row = SLOPE_FROM - 1; row < SLOPE_TO; row++) {
+            int edge = edge(fills, row, 1);
             assert fills.at(edge, row, COARSEST) == ramp.tone(4) && fills.at(edge - 2, row, COARSEST) == ramp.tone(3)
                     : "a tone up on the slope toward the light, in row " + row;
             assert Colors.luminance(fills.at(-1 - edge, row, COARSEST)) <= Colors.luminance(fills.at(1 - edge, row, COARSEST))
                     : "and none on the slope away from it, in row " + row;
         }
+    }
+
+    /**
+     * Where a lean makes the far slope's steps two cells wide, their cells lie open upward alone, yet they face away as
+     * the slope does. At 63° and 117° the lean takes the slope itself past where the highlight begins, and it still stays off.
+     */
+    static void theHighlightStaysOffTheSlopeAwayFromTheLightAsTheHouseLeans() {
+        for (float fromRight : LIGHTS) for (Pose pose : leans()) assertNoHighlightAwayFromTheLight(pose, fromRight);
+    }
+
+    /**
+     * A dip of the roof's tip makes the slopes flatter; near 65.4° and 114.6°, where the far slope of a house at rest takes the
+     * highlight, as on tall portrait screens, it still stays off.
+     */
+    static void theHighlightStaysOffTheSlopeAwayFromTheLightAsTheTipDips() {
+        for (float fromRight : new float[] {64, 65, 115, 116}) {
+            for (Pose pose : leans()) assertNoHighlightAwayFromTheLight(pose.toBuilder().roofDip(Pose.MAX_ROOF_DIP).build(), fromRight);
+        }
+    }
+
+    private static void assertNoHighlightAwayFromTheLight(Pose pose, float fromRight) {
+        int away = fromRight < 90 ? -1 : 1;
+        Fills fills = draw(pose, SOFT, light(fromRight));
+        for (int row = SLOPE_FROM; row < SLOPE_TO; row++) {
+            int edge = edge(fills, row, away);
+            assert Colors.luminance(fills.at(edge, row, COARSEST)) <= Colors.luminance(fills.at(edge - 2 * away, row, COARSEST))
+                    : "lit from " + fromRight + "°, bent " + pose.bend() + "°, dipped by " + pose.roofDip() + ", no highlight at " + edge + ", " + row;
+        }
+    }
+
+    /** Up the wall, from above the round corner at the floor, and up the slope, no cell of the lit edge misses its highlight. */
+    static void theHighlightIsWholeAlongTheEdgeTowardTheLightAsTheHouseLeans() {
+        for (float fromRight : LIGHTS) {
+            int toward = fromRight < 90 ? 1 : -1, top = new PixelRamp().of(PropLight.of(SOFT, light(fromRight)).lit(BODY)).tone(PixelRamp.TONES - 1);
+            for (Pose pose : leans()) {
+                Fills fills = draw(pose, SOFT, light(fromRight));
+                for (int row = 2; row < SLOPE_TO; row++) {
+                    int edge = edge(fills, row, toward);
+                    int color = fills.at(edge, row, COARSEST), inside = fills.at(edge - 2 * toward, row, COARSEST);
+                    // On a slope's longer steps the highlight takes the third cell too, all in the top tone.
+                    assert color == top || Colors.luminance(color) > Colors.luminance(inside)
+                            : "lit from " + fromRight + "°, bent " + pose.bend() + "°, a highlight at " + edge + ", " + row;
+                }
+            }
+        }
+    }
+
+    /**
+     * A duck bows the walls, so each stretch of them faces a little otherwise; near 69° and 111°, where the highlight on an
+     * upright wall ends, as on tall portrait screens, the wall still keeps it whole.
+     */
+    static void theHighlightHoldsStillAsTheHouseDucks() {
+        for (float fromRight : new float[] {51, 63, 66, 69, 72, 108, 111, 114, 117}) {
+            String upright = draw(pixel(1), SOFT, light(fromRight)).picture(COARSEST);
+            for (int percent = 1; percent <= 6; percent++) {
+                float duck = percent / 100f;
+                Pose ducking = pixel(1).toBuilder().scale(1 / (1 - duck), 1 - duck).build();
+                assert draw(ducking, SOFT, light(fromRight)).picture(COARSEST).equals(upright)
+                        : "lit from " + fromRight + "°, ducking by " + duck + ", the highlight as on the upright house";
+            }
+        }
+    }
+
+    /** The coarsest sprite bent as far as the acts bend it, either way. */
+    private static List<Pose> leans() {
+        List<Pose> leans = new ArrayList<>();
+        for (float bend = -8; bend <= 8; bend += 0.5f) leans.add(pixel(1).toBuilder().bend(bend).build());
+        return leans;
+    }
+
+    /** A light {@code fromRight} degrees up from the right. */
+    private static HouseLight light(float fromRight) {
+        double angle = Math.toRadians(fromRight);
+        return HouseLight.toward((float) Math.cos(angle), -(float) Math.sin(angle), HouseLight.WARM_WHITE, 0.5f, 1, HouseLight.VOICE_FILL);
+    }
+
+    /** The house's outermost column in {@code row}, on the right ({@code side} 1) or the left (-1). */
+    private static int edge(Fills fills, int row, int side) {
+        int edge = side * ACROSS;
+        while (fills.at(edge, row, COARSEST) == 0) {
+            edge -= side;
+            assert Math.abs(edge) <= ACROSS : "a cell of the house in row " + row;
+        }
+        return edge;
     }
 
     private static Set<Integer> tones(PixelRamp ramp) {
@@ -407,17 +505,15 @@ public final class PixelCasitaTest {
     /** Without a soft light the scene's light leaves the sprite's shading alone: it stays lit from the top right, as the props are. */
     static void withoutSoftLightTheSpriteIsLitFromTheTopRight() {
         HouseLight fromTheLeft = HouseLight.toward(-1, -1.25f, HouseLight.WARM_WHITE, 0.5f, 1, HouseLight.VOICE_FILL);
-        CasitaStyle flat = CasitaStyle.of(BODY), soft = flat.withSoftLight(true);
+        CasitaStyle flat = CasitaStyle.of(BODY);
         assert cells(flat, fromTheLeft).equals(cells(flat, HouseLight.TOP_RIGHT)) : "a flat house's sprite keeps its light";
-        assert !cells(soft, fromTheLeft).equals(cells(soft, HouseLight.TOP_RIGHT)) : "a soft light turns the sprite's shading with it";
+        assert !cells(SOFT, fromTheLeft).equals(cells(SOFT, HouseLight.TOP_RIGHT)) : "a soft light turns the sprite's shading with it";
     }
 
     /** Every cell the sprite fills, where and in which color, for a house in {@code style} under {@code light}. */
     private static String cells(CasitaStyle style, HouseLight light) {
-        Fills fills = new Fills();
-        new CasitaRenderer().draw(fills, pixel(1), style, FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING), light);
         StringBuilder cells = new StringBuilder();
-        for (Fill fill : fills.rects) {
+        for (Fill fill : draw(pixel(1), style, light).rects) {
             cells.append(fill.left).append(',').append(fill.top).append(',').append(fill.right).append(',').append(fill.bottom)
                     .append(' ').append(Integer.toHexString(fill.argb)).append('\n');
         }
@@ -426,13 +522,10 @@ public final class PixelCasitaTest {
 
     /** Pixel Casita is the house, not a prop: at sunset too it shows only its ramp and its face. */
     static void aLowSunsGoldLeavesItAlone() {
-        CasitaStyle style = CasitaStyle.of(BODY).withSoftLight(true);
         HouseLight sunset = LightTintTest.sunset(1);
-        Fills fills = new Fills();
-        new CasitaRenderer().draw(fills, pixel(1), style, FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING), sunset);
-        PixelRamp ramp = new PixelRamp().of(PropLight.of(style, sunset).lit(BODY));
+        PixelRamp ramp = new PixelRamp().of(PropLight.of(SOFT, sunset).lit(BODY));
         Set<Integer> own = tones(ramp);
         own.add(WHITE);
-        for (Fill fill : fills.rects) assert own.contains(fill.argb) : "a tone of its own: " + Integer.toHexString(fill.argb);
+        for (Fill fill : draw(pixel(1), SOFT, sunset).rects) assert own.contains(fill.argb) : "a tone of its own: " + Integer.toHexString(fill.argb);
     }
 }

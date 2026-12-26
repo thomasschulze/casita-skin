@@ -40,7 +40,8 @@ final class CasitaGeometry {
 
     /**
      * Points along the house's outline, in order around it, as x, y pairs: eight along each rounded corner and at most
-     * {@link #POINT_STEP} apart along the edges, close enough to find where the shading's blend starts and ends on a bent house.
+     * {@link #POINT_STEP} apart along the edges, but for the left slope, which closes the outline and has none between its
+     * ends; close enough to find where the shading's blend starts and ends on a bent house.
      */
     static final float[] HOUSE_POINTS = points(HOUSE);
 
@@ -53,7 +54,7 @@ final class CasitaGeometry {
                 -HALF_WIDTH, FLOOR_Y, -HALF_WIDTH, EAVE_Y}, CORNER_CUTS, new float[] {0, 0, bow, 0, bow});
     }
 
-    /** Points along {@code outline}, a house's, as {@link #HOUSE_POINTS} are along the resting one. */
+    /** Points along {@code outline}, a house's, found as {@link #HOUSE_POINTS} are; a bent or bowed edge is a curve and has eight, as a corner. */
     static float[] points(Outline outline) { return outline.points(8, POINT_STEP); }
 
     /** The area inside {@code outline}, a house's, traced finely enough that its curves count. */
