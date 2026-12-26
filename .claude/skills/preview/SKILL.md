@@ -148,9 +148,9 @@ Each set of options has its own folder, such as `dist/preview-diff-acts/snow-nig
 the last one with the same options, whatever its base. So several can go into one background command, one line after the
 other. Never run two at the same time, for time and memory.
 
-In rain or snow it takes 3 minutes instead of 2, and up to 1.3 GB in the temp folder. `Played on neither side: HAPPY`
-names the acts that do not play in this weather or under this sun, which are not counted. The script refuses a base that does
-not know an option, and names that option.
+In rain or snow it takes 3 minutes instead of 2, and up to 1.3 GB in the temp folder; at 1080x1920 it takes 4 minutes, and
+up to 0.9 GB. `Played on neither side: HAPPY` names the acts that do not play in this weather or under this sun, which are
+not counted. The script refuses a base that does not know an option, and names that option.
 
 Done when every difference is explained by the change, or fixed.
 
