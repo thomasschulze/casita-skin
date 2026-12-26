@@ -5,8 +5,8 @@
 Ask the user when to raise it, e.g. before a release or a package for their device, and propose the step: minor if the
 unreleased changes add a feature or act, patch if they only fix. One raise covers everything since the last release.
 
-Before you show the user the draft notes, have a subagent check them against the diff of the package (`src/`, `assets/`,
-`kiosk-satellite-plugin.json`, `LICENSE`) since the last release and against the spec pages, and correct them.
+Before you show the user the draft notes, have a subagent check them against the diff of the package since the last
+release and against the spec pages, and correct them.
 
 After the yes, change `version` in `kiosk-satellite-plugin.json` on a branch `release-<version>`, and nothing else. The commit
 is `Release: <what stands out> (<version>)`. It reaches `main` through a pull request like any other change.
@@ -16,7 +16,7 @@ The raise needs no simplify, review or docs check by agents. Look at it yourself
 - `git diff -U0 origin/main...HEAD` shows only the `version` line, with the version agreed to.
 - `git ls-remote --tags origin v<version>` prints nothing.
 
-Merge once the user has agreed to the merge and `Check` is green. Wait for it yourself: GitHub would merge without it.
+Merge once the user has agreed to the merge and `Check` is green, which GitHub does not enforce.
 
 ## Publish
 

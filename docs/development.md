@@ -9,8 +9,7 @@ python3 tools/test.py
 python3 tools/build.py --android-platform 35 --version <version>-dev
 ```
 
-For `<version>` put the one in `kiosk-satellite-plugin.json`. The `-dev` keeps a local ZIP apart from a release, which GitHub
-Actions builds.
+`<version>` is the one in `kiosk-satellite-plugin.json`; `-dev` keeps a local ZIP apart from a release.
 
 `python3 tools/test.py render.RainTest` runs only the Java test classes named; the package may be shortened or left
 out.
