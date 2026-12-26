@@ -63,8 +63,9 @@ outline. `Painter` has no offscreen canvas to draw small and scale up, so the sp
 - **The light's direction itself in steps of 15°.** The first version. Not kept: the top-right light points 51° up,
   1.2° from the edge of its step, so the act's 1.5° lean to the right flipped every tone and its lean back flipped
   them again.
-- **The light on the swaying house.** Not kept: its direction turns by up to 7° as the house sways across the screen, so on
-  portrait screens a whole slope or wall took or lost its highlight from one frame to the next.
+- **The light on the swaying house.** Not kept: its direction turns by up to 8° as the house sways across the screen, so a
+  whole slope, wall or floor took or lost its highlight from one frame to the next, on tall portrait screens by day and
+  by night, on every screen under a low sun.
 - **A highlight that holds on for a few degrees past its limit.** Rejected: it would have to remember the frame before
   (ADR 0001).
 - **The soft shading in steps.** Rejected: its blend is 8 % deep by day and fades by night, so its steps would vanish.

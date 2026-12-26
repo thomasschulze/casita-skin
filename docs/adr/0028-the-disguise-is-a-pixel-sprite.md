@@ -56,7 +56,8 @@ it covers about a quarter as many cells.
   asked for the disguise's style, not Casita's.
 - **The light's direction itself in steps of 15°, as pixel Casita first took it.** Not taken: the top-right light points
   51° up, 1.2° from the edge of its step, so the wobble after the pop would flip every tone back and forth.
-- **The light on the swaying house.** Not kept: its direction turns by up to 7° as the house sways across the screen, so on
-  some screens up to 37 cells changed their tone from one frame to the next.
+- **The light on the swaying house.** Not kept: its direction turns by up to 8° as the house sways across the screen, so up
+  to 37 cells changed their tone from one frame to the next, on some screens by day and by night, on every one under a
+  low sun.
 - **Lenses that let the eyes show through.** Not taken: in the model the lenses hide the eyes, and see-through lenses
   would muddy the house's color with the glass's.
