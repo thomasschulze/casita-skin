@@ -176,9 +176,10 @@ The soft golden light a low sun lays on the side of the house facing it, in the 
 _Avoid_: Shine, glow
 
 **Gold**:
-The much slighter light of the same color that the low sun lays, in the screensaver only, on the **props**, on **Pixelguy** and on his
-**rope**, his **parachute**, the **sports cars** and the **tire smoke** at the same time, on their side facing it or, on a
-small accent, all over; in the code a color is gilded (ADR 0024). The face, the bulb's glass and **pixel Casita** take none.
+The much slighter light of the same color that the low sun lays, in the screensaver only, on the **props**, on **Pixelguy**
+and on his **rope**, his **parachute**, the **sports cars**, the bits of a windscreen and the **tire smoke** at the same
+time, on their side facing it or, on a small accent and those bits, all over; in the code a color is gilded (ADR 0024). The
+face, the bulb's glass and **pixel Casita** take none.
 _Avoid_: Sheen for anything but the house
 
 **Solid house**:
@@ -194,10 +195,10 @@ _Avoid_: Torsion, wring, drag; bend for a twist. The Dance party's twist is a mo
 **Pixel sprite**:
 Anything drawn as in an old video game, in square cells shaded as pixel art is, its cells filled in runs along each row:
 **pixel Casita**, the disguise (ADR 0028), **Pixelguy**, his **rope**, his **parachute**, the **sparks** of his
-**spell**, the **sports cars** and the **tire smoke**: the rope in strips, each spark one square, the cars and the smoke
-through `PixelLayers`, the others through `PixelRuns`. Pixel Casita's and the disguise's cells are sampled from their
-shapes each frame, in the body, so they bend with the house; Pixelguy's frames, his parachute's, the cars' and the
-smoke's are authored ahead (ADR 0030).
+**spell**, the **sports cars**, the bits of a car's windscreen and the **tire smoke**: the rope in strips, each spark
+and each bit of the windscreen one square, the cars and the smoke through `PixelLayers`, the others through `PixelRuns`.
+Pixel Casita's and the disguise's cells are sampled from their shapes each frame, in the body, so they bend with the
+house; Pixelguy's frames, his parachute's, the cars' and the smoke's are authored ahead (ADR 0030).
 _Avoid_: Pixel art, 8-bit, mosaic
 
 **Pixel Casita**:
@@ -249,10 +250,11 @@ burst on its front.
 _Avoid_: Stars, particles, glitter
 
 **Sports car**:
-What Pixelguy races in with in Pixelguy drives in and Pixelguy does a crash test, flat, wedge-shaped and yellow, of no make:
-a **pixel sprite** in his cells with him at the wheel, drawn with the scene like the rope. In the crash test there are two:
-the **yellow car**, his, which its first **crash** turns into the **wreck**, and the **orange car**, with nobody to be seen
-in it. It **revs**, the engine shaking its body and lifting its nose, and leaves with a **burnout** (ADR 0030).
+What Pixelguy races in with in Pixelguy drives in and Pixelguy does a crash test, flat, wedge-shaped and yellow, of no
+make: a **pixel sprite** in his cells with him at the wheel, drawn with the scene like the rope. In Pixelguy drives in
+it **revs**, the engine shaking its body and lifting its nose, and leaves with a **burnout**. In the crash test there
+are two: the **yellow car**, his, which its first **crash** turns into the **wreck**, and the **orange car**, with
+nobody to be seen in it (ADR 0030).
 _Avoid_: Any make or model, supercar, racing car, vehicle; for the wreck: scrap, broken car
 
 **Burnout**:

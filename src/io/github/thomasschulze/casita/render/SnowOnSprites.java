@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
 
 /**
- * Snow on Pixelguy, his car and his parachute, in their cells: patches on the topmost ones that wax and wane slowly, and
+ * Snow on Pixelguy, the sports cars and his parachute, in their cells: patches on the topmost ones that wax and wane slowly, and
  * a flake or two that settles. On him it lies on his hair, his shoulders and his hood, never on his arms, his hands or before his face.
  * It reads all places off the {@link SpriteSurface}. Two fills for each thing. Main thread only.
  */

@@ -8,8 +8,8 @@ import io.github.thomasschulze.casita.animation.Salt;
 import io.github.thomasschulze.casita.animation.Wetness;
 
 /**
- * The rain on Pixelguy and his things, in his cells: drops that burst on the topmost cells of a sprite, drops that gather
- * where it hangs free and fall, water that runs along his car to its nose, and drops that slip down his rope. It reads
+ * The rain on Pixelguy and what comes with him, in his cells: drops that burst on the topmost cells of a sprite, drops that gather
+ * where it hangs free and fall, water that runs along a car to its nose, and drops that slip down his rope. It reads
  * all places off the {@link SpriteSurface}, so it knows nothing of what a frame shows. One fill for each thing. Main
  * thread only.
  */

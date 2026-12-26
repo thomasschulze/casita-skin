@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
 
-/** Cells of dew that glint on the upper part of Pixelguy, his car and his parachute, and fade again. One fill for each thing. Main thread only. */
+/** Cells of dew that glint on the upper part of Pixelguy, the sports cars and his parachute, and fade again. One fill for each thing. Main thread only. */
 final class DewOnSprites {
     private static final int ON_HIM = 6, ON_THINGS = 14;
     /** How far down it lies, as a share of the thing's height, and for which share of its round a cell shows. */

@@ -6,7 +6,7 @@ import io.github.thomasschulze.casita.animation.Easing;
 import io.github.thomasschulze.casita.animation.Salt;
 
 /**
- * Hailstones that hop off Pixelguy, his car and his parachute, in their cells. Off him they hop away from the side he looks
+ * Hailstones that hop off Pixelguy, the sports cars and his parachute, in their cells. Off him they hop away from the side he looks
  * to, so none passes his face. It reads all places off the {@link SpriteSurface}. Two fills for each thing. Main thread only.
  */
 final class HailOnSprites {

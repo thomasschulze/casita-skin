@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * The light on Pixelguy and what he brings: as it falls on the house at rest, so the bands of light on a sprite's cells
+ * The light on Pixelguy and what comes with him: as it falls on the house at rest, so the bands of light on a sprite's cells
  * hold still while the house sways. Kept while the house's style, the sky's colors, the layout and the lightning's flash stay, so
  * most frames work it out no more, nor anything that is kept for this very light. Main thread only.
  */

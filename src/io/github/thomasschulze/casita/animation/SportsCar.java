@@ -5,9 +5,9 @@ import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 
 /**
- * Pixelguy's sports car in front of the house, with him at the wheel: where it is, how far its nose is up, how far he has
- * turned to us and the look of his face and hair, whether it shakes, which wheels spin, the smoke of its burnout and what a {@link CarCrash} makes of
- * it. Like him on foot it belongs to the scene, not to the house. Immutable.
+ * A sports car in front of the house, Pixelguy's with him at the wheel or, in the crash test, also the orange one, in which
+ * nobody is seen: where it is, how far its nose is up, how far he has turned to us and the look of his face and hair, whether
+ * it shakes, which wheels spin, the smoke of its burnout and what a {@link CarCrash} makes of it. Like him on foot it belongs to the scene, not to the house. Immutable.
  */
 public final class SportsCar {
     /** No car at all. */

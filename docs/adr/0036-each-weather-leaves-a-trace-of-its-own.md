@@ -18,7 +18,7 @@ weathers in which nothing falls leave nothing.
   never on his arms, hands or face, which the palette's indices of his topmost cells tell. He shakes it off as he tumbles.
 - **Sleet leaves both,** what the rain in it does and slush, which is half as thick as snow, greyer, and creeps.
 - **Hail bounces off and leaves nothing,** so all of it is read off the clock: seven stones on the roof in turn, three on
-  the glass, two on Pixelguy and six on each of his things. A stone that has left the roof or a sprite is on its own, as a lump is. The drawing
+  the glass, two on Pixelguy and six on each of his things and on the other car. A stone that has left the roof or a sprite is on its own, as a lump is. The drawing
   remembers which have found nothing to hit, so that none starts in midair, and off a sprite they fall behind it, so that none passes a face.
 - **What comes in rounds asks whether its round began in its weather.** `Bouts` holds when it hailed and when it was windy, the last
   time and the one before. A stone thrown while it hailed ends its fall after that, and none shows that would have been thrown before. So

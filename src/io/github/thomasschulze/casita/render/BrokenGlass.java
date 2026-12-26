@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.CarCrash;
 
 /**
  * The glass that bursts out of the sports car's windscreen: square pieces in Pixelguy's cells that fly up and ahead, fall
- * and are gone at the floor. Each keeps to a parabola of its own that follows from the time alone. One fill for each.
+ * and are gone at the floor, the fastest just above it. Each keeps to a parabola of its own that follows from the time alone. One fill for each.
  */
 final class BrokenGlass {
     /** How long after the crash any of it shows, in milliseconds. */
