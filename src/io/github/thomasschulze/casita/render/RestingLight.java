@@ -2,8 +2,8 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * The light on Pixelguy and what comes with him: as it falls on the house at rest, so the bands of light on a sprite's cells
- * hold still while the house sways. Kept while the house's style, the sky's colors, the layout and the lightning's flash stay, so
+ * The light on the pixel sprites, Pixelguy and what comes with him, pixel Casita and the disguise: as it falls on the house at rest,
+ * so the tones of a sprite's cells hold still while the house sways. Kept while the house's style, the sky's colors, the layout and the lightning's flash stay, so
  * most frames work it out no more, nor anything that is kept for this very light. Main thread only.
  */
 final class RestingLight {

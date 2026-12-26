@@ -22,7 +22,15 @@ public final class CasitaRenderer {
 
     /** Draws the house where {@code fit} places it. If the style has a soft light, it is {@code light}. */
     void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, HouseLight light) {
-        paint(painter, pose, style, fit.centerX(), fit.centerY(), fit.houseWidth(), light);
+        draw(painter, pose, style, fit, light, PropLight.of(style, light));
+    }
+
+    /**
+     * The same, but pixel Casita and the disguise in {@code still}, the light on the house at rest, so no cell of theirs changes its
+     * tone because the house sways across the screen.
+     */
+    void draw(Painter painter, Pose pose, CasitaStyle style, FigureFit fit, HouseLight light, PropLight still) {
+        paint(painter, pose, style, fit.centerX(), fit.centerY(), fit.houseWidth(), light, still);
     }
 
     /**
@@ -32,7 +40,7 @@ public final class CasitaRenderer {
      * top right.
      */
     public void draw(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth) {
-        paint(painter, pose, style, centerX, centerY, houseWidth, HouseLight.TOP_RIGHT);
+        paint(painter, pose, style, centerX, centerY, houseWidth, HouseLight.TOP_RIGHT, PropLight.of(style, HouseLight.TOP_RIGHT));
     }
 
     /** The surface of the house {@link #draw} has just drawn, in {@code pose} where {@code fit} places it, for the weather to land on. Good until the next frame. */
@@ -41,7 +49,8 @@ public final class CasitaRenderer {
         return surface;
     }
 
-    private void paint(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth, HouseLight light) {
+    private void paint(Painter painter, Pose pose, CasitaStyle style, float centerX, float centerY, float houseWidth, HouseLight light,
+                       PropLight still) {
         // The soft light tints the house's color, and what is drawn in it, its accents and thought bubbles, with it; the face keeps its white.
         PropLight props = PropLight.of(style, light);
         int body = props.lit(style.bodyColorAt(pose.sleepiness()));
@@ -66,9 +75,9 @@ public final class CasitaRenderer {
             face.draw(painter, pose, style.featureColor(), frame);
         }
         if (pixels > 0) {
-            pixelCasita.draw(painter, frame, pose, body, props, pixels, face, style.featureColor());
+            pixelCasita.draw(painter, frame, pose, body, still, pixels, face, style.featureColor());
         }
-        disguise.draw(painter, pose, frame, props);
+        disguise.draw(painter, pose, frame, still);
         accents.draw(painter, pose, body, frame, props);
         painter.restore();
         // The bulb and the thoughts hang in the scene before the house.

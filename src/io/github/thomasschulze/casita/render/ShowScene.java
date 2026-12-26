@@ -64,11 +64,11 @@ public final class ShowScene {
 
         FigureFit fit = layout.houseAt(frame.sway());
         HouseLight light = SkyLight.at(colors.sun(), layout, fit, sky, look.skyLight, flash);
+        PropLight still = restingLight.at(style, colors, layout, flash);
         weather.drawAround(painter, screen, frame, colors, Layer.BEHIND_HOUSE);
-        casita.draw(painter, frame.pose(), style, fit, light);
+        casita.draw(painter, frame.pose(), style, fit, light, still);
         boolean traced = traces.prepare(frame, colors);
         if (traced) traces.onHouse(painter, frame, casita.surface(frame.pose(), fit));
-        PropLight still = restingLight.at(style, colors, layout, flash);
         if (frame.rope().showing()) {
             rope.draw(painter, frame.rope(), fit, still);
             if (traced) traces.onRope(painter, frame, fit);

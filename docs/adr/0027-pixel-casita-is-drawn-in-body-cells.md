@@ -22,7 +22,8 @@ outline. `Painter` has no offscreen canvas to draw small and scale up, so the sp
   from the stretch of the outline nearest to it, as it runs on the house at rest, so a wall or a slope has its
   highlight whole or not at all, and neither a bend nor a duck switches it, but for the cell at its end, where a round
   corner begins, which may switch with a bend. The sprite has no outline: every other cell on
-  the edge has the tone of its place. The light keeps its own direction, but the house's lean turns it
+  the edge has the tone of its place. The light is that on the house at rest (`RestingLight`, ADR 0030), so its direction
+  does not turn as the house sways across the screen, and the house's lean turns it
   only in steps of 15°, as on the disguise (`PropLight.inBody`, ADR 0028), so the
   tones hold still as the house breathes and sways; the squash is left out for the same reason. The mixes are fixed, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
   keeps its shading, lit from the top right as the props are. At sunset it takes neither the smooth house's sheen
@@ -62,6 +63,10 @@ outline. `Painter` has no offscreen canvas to draw small and scale up, so the sp
 - **The light's direction itself in steps of 15°.** The first version. Not kept: the top-right light points 51° up,
   1.2° from the edge of its step, so the act's 1.5° lean to the right flipped every tone and its lean back flipped
   them again.
+- **The light on the swaying house.** Not kept: its direction turns by up to 7° as the house sways across the screen, so on
+  portrait screens a whole slope or wall took or lost its highlight from one frame to the next.
+- **A highlight that holds on for a few degrees past its limit.** Rejected: it would have to remember the frame before
+  (ADR 0001).
 - **The soft shading in steps.** Rejected: its blend is 8 % deep by day and fades by night, so its steps would vanish.
 - **Two or three flat tones in a band along the edge.** The first version; the owner asked for the shading of pixel
   art instead.
