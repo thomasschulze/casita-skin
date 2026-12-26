@@ -41,6 +41,7 @@ public final class JumpTest {
         hops(Act.PIXELGUY_SKATE, PixelguySkateAct.FIRST_HOP_AT_MS, PixelguySkateAct.SECOND_HOP_AT_MS);
         hops(Act.PIXELGUY_PARACHUTE, PixelguyParachuteAct.HOP_AT_MS);
         hops(Act.PIXELGUY_DRIVE_IN, PixelguyDriveInAct.GASP_AT_MS, PixelguyDriveInAct.HOPS_AT_MS);
+        hops(Act.PIXELGUY_CRASH_TEST, PixelguyCrashTestAct.HOPS_AT_MS);
     }
 
     /** The acts that stay on the floor. */

@@ -4,6 +4,7 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.SportsCar;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.Random;
@@ -22,22 +23,23 @@ final class DrawnSprite {
     static void inEveryAct(Weather weather, SpriteSurface.Kind kind, int stepMs, Supplier<WeatherTraces> traces, Check check) {
         for (Act act : Act.values()) {
             PixelguyRenderer guy = new PixelguyRenderer();
-            SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
+            SportsCarRenderer car = new SportsCarRenderer(kind);
             ParachuteRenderer parachute = new ParachuteRenderer();
             WeatherTraces left = traces.get();
             PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
             for (ShowFrame shown : new ActStage(act, new Random(3), stepMs).actFrames()) {
                 ShowFrame frame = new ShowFrame.Builder().weather(weather).sun(SunPosition.TYPICAL_DAY).seconds(shown.seconds()).pose(shown.pose())
-                        .pixelguy(shown.pixelguy()).parachute(shown.parachute()).sportsCar(shown.sportsCar()).build();
+                        .pixelguy(shown.pixelguy()).parachute(shown.parachute()).sportsCar(shown.sportsCar()).otherCar(shown.otherCar()).build();
                 CasitaRendererTest.Recorder off = new CasitaRendererTest.Recorder();
                 SpriteSurface sprite;
                 if (kind == SpriteSurface.Kind.PIXELGUY) {
                     if (!frame.pixelguy().showing() || frame.parachute().sheltering()) continue;
                     guy.draw(off, frame.pixelguy(), frame.pose(), DrawnHouse.FIT, light);
                     sprite = guy.surface();
-                } else if (kind == SpriteSurface.Kind.SPORTS_CAR) {
-                    if (!frame.sportsCar().showing()) continue;
-                    car.draw(off, frame.sportsCar(), DrawnHouse.FIT, light);
+                } else if (kind.isCar()) {
+                    SportsCar drives = kind == SpriteSurface.Kind.SPORTS_CAR ? frame.sportsCar() : frame.otherCar();
+                    if (!drives.showing()) continue;
+                    car.draw(off, drives, DrawnHouse.FIT, light);
                     sprite = car.surface();
                 } else {
                     if (!frame.parachute().showing()) continue;

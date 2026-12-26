@@ -517,9 +517,12 @@ public final class PixelguyTest {
         throw new AssertionError("he waves in his act");
     }
 
-    /** Each of his acts on foot brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way. */
+    /**
+     * Each of his acts on foot brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way.
+     * But the crash test, to which he comes in a car and from which he goes in one: PixelguyCrashTestTest asks it of the cars.
+     */
     static void hisActsStartAndEndOffEveryScreen() {
-        for (Act act : ActsShowing.pixelguyOnFoot()) startsAndEndsOffEveryScreen(act);
+        for (Act act : ActsShowing.pixelguyOnFoot()) if (act != Act.PIXELGUY_CRASH_TEST) startsAndEndsOffEveryScreen(act);
     }
 
     private static void startsAndEndsOffEveryScreen(Act act) {

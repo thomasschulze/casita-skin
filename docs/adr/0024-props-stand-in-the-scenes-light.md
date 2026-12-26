@@ -20,7 +20,7 @@ have to as well.
   takes less, by the square of it, so black trousers, shoes and grip stay black. At sunset the white sock goes from
   `#D6D6D6` to `#E6D7BA` toward the sun, the leather from `#393939` to `#413E3B`. A gleam's white goes up to 30 % toward
   the gold. The accents take it too, as ADR 0026 has them, the disguise in its tones (ADR 0028), and Pixelguy, his skateboard,
-  his parachute, his rope's light strip and his sports car with its smoke (ADR 0030). From 15° up, by
+  his parachute, his rope's light strip and the sports cars, the yellow and the orange one, and the smoke (ADR 0030). From 15° up, by
   night and without a soft light there is none, and nothing changes. In the voice skin, which has no sheen, the thought
   bubbles, the sound waves and the "z" never take it.
 - **Black, grey and white clothes take only the light's brightness.** The trousers, their stripe, the socks and the
@@ -49,7 +49,7 @@ have to as well.
   gilded by day, by night or without a soft light, `SkateboardTest`, `LegsTest`, `IdeaTest`, `DisguiseTest`,
   `SportsCarTest`, `PixelguyLightTest`, `PixelguyParachuteTest`, `PixelguyDropInTest` and `CasitaRendererTest` each prop and accent under it, the face without it, `VoiceHouseTest` the voice skin's accents without it, and `PixelCasitaTest` pixel Casita without it.
 - The gold costs no fill: while it shows, a part's one blend runs through six colors instead of two, a leg's through five;
-  of the sports car and its smoke, flat by day, the large rectangles become blends of nine, and of his parachute the
+  of the sports cars and the smoke, flat by day, the large rectangles become blends of nine, and of his parachute the
   rows that cross a border between two bands of light blends that step there, as Pixelguy's own do at any hour (ADR 0030).
 - A frame with a prop draws several fills for it. On the user's kiosk that runs smoothly.
 - The props have classes of their own: `ThoughtBubbles`, and Ponder's `SteamPlume` and `IdeaBulb`, beside

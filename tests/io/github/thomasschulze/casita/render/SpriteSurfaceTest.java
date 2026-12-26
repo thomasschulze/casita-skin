@@ -3,6 +3,7 @@ package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.CarCrash;
 import io.github.thomasschulze.casita.animation.ShowFrame;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -78,7 +79,8 @@ public final class SpriteSurfaceTest {
                 if (frame.parachute().showing()) parachute.draw(boxes, frame.parachute(), FIT, light);
                 seen += boxes.lieUnder(parachute.surface(), act);
                 boxes = new Boxes();
-                if (frame.sportsCar().showing() && !frame.sportsCar().smoke().showing()) {
+                // Smoke and glass fly above the car, and nothing lands on them.
+                if (frame.sportsCar().showing() && !frame.sportsCar().smoke().showing() && !hasFlyingGlass(frame.sportsCar().crash())) {
                     car.draw(boxes, frame.sportsCar(), FIT, light);
                     seen += boxes.lieUnder(car.surface(), act);
                 }
@@ -86,6 +88,8 @@ public final class SpriteSurfaceTest {
         }
         assert seen > 100 : "looked at " + seen;
     }
+
+    private static boolean hasFlyingGlass(CarCrash crash) { return crash.hasGlass() && crash.glassMillis() <= BrokenGlass.LASTS_MS; }
 
     private static final class Boxes extends CasitaRendererTest.Recorder {
         final List<Rectangle2D.Float> all = new ArrayList<>();

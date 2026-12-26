@@ -7,6 +7,7 @@ import static io.github.thomasschulze.casita.animation.Pixelguy.Face.FOCUS;
 import static io.github.thomasschulze.casita.animation.Pixelguy.Face.FRIGHT;
 import static io.github.thomasschulze.casita.animation.Pixelguy.Face.JOY;
 import static io.github.thomasschulze.casita.animation.Pixelguy.Face.MISCHIEF;
+import static io.github.thomasschulze.casita.animation.Pixelguy.Face.NEUTRAL;
 import static io.github.thomasschulze.casita.animation.Pixelguy.Face.SMILE;
 import static io.github.thomasschulze.casita.animation.Pixelguy.Face.WINK;
 
@@ -40,6 +41,8 @@ public final class PixelguyFacesTest {
         expect(Act.PIXELGUY_SPELL, SMILE, MISCHIEF, FOCUS, EFFORT, JOY);
         expect(Act.PIXELGUY_PARACHUTE, FRIGHT, JOY, FOCUS, EFFORT, JOY, SMILE, FOCUS, EFFORT, SMILE);
         expect(Act.PIXELGUY_DRIVE_IN, JOY, EFFORT, SMILE, WINK, JOY, MISCHIEF, JOY);
+        // As a crash test dummy he has the one face, whatever happens to him.
+        expect(Act.PIXELGUY_CRASH_TEST, NEUTRAL);
     }
     /** What he does as he may blink: he stands or sits, facing the house or us. */
     private static final Set<Move> RESTS = EnumSet.of(Move.STAND, Move.LOOK_UP, Move.SIT, Move.LOOK_LEFT, Move.LOOK_RIGHT);

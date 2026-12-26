@@ -15,6 +15,6 @@ public enum MouthShape {
     FROWN,
     /** A round "O" of surprise, a ring that grows as it opens. Only the screensaver's {@link PixelAct}, {@link PixelguyClimbAct},
      * {@link PixelguyDropInAct}, {@link PixelguyRunThroughAct}, {@link PixelguySkateAct}, {@link PixelguyParachuteAct},
-     * {@link PixelguySpellAct} and {@link PixelguyDriveInAct} make it. */
+     * {@link PixelguySpellAct}, {@link PixelguyDriveInAct} and {@link PixelguyCrashTestAct} make it. */
     ROUND
 }

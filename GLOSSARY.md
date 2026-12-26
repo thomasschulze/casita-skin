@@ -177,7 +177,7 @@ _Avoid_: Shine, glow
 
 **Gold**:
 The much slighter light of the same color that the low sun lays, in the screensaver only, on the **props**, on **Pixelguy** and on his
-**rope**, his **parachute** and his **sports car** with its **tire smoke** at the same time, on their side facing it or, on a
+**rope**, his **parachute**, the **sports cars** and the **tire smoke** at the same time, on their side facing it or, on a
 small accent, all over; in the code a color is gilded (ADR 0024). The face, the bulb's glass and **pixel Casita** take none.
 _Avoid_: Sheen for anything but the house
 
@@ -194,9 +194,9 @@ _Avoid_: Torsion, wring, drag; bend for a twist. The Dance party's twist is a mo
 **Pixel sprite**:
 Anything drawn as in an old video game, in square cells shaded as pixel art is, its cells filled in runs along each row:
 **pixel Casita**, the disguise (ADR 0028), **Pixelguy**, his **rope**, his **parachute**, the **sparks** of his
-**spell** and his **sports car** with its **tire smoke**: the rope in strips, each spark one square, the car and the smoke
+**spell**, the **sports cars** and the **tire smoke**: the rope in strips, each spark one square, the cars and the smoke
 through `PixelLayers`, the others through `PixelRuns`. Pixel Casita's and the disguise's cells are sampled from their
-shapes each frame, in the body, so they bend with the house; Pixelguy's frames, his parachute's, his car's and its
+shapes each frame, in the body, so they bend with the house; Pixelguy's frames, his parachute's, the cars' and the
 smoke's are authored ahead (ADR 0030).
 _Avoid_: Pixel art, 8-bit, mosaic
 
@@ -207,19 +207,19 @@ it: square cells in the body, in a dithered ramp of tones of its color, without 
 _Avoid_: Pixelated Casita, the pixel sprite
 
 **Pixelguy**:
-The boy in a white hoodie who runs, tumbles and waves in front of Casita in the Pixelguy act, climbs it in Pixelguy
-climbs, comes down on it in Pixelguy drops in, runs past it in Pixelguy runs through, skates past it in Pixelguy skates,
-lands beside it in Pixelguy parachutes, turns it into **pixel Casita** in Pixelguy casts a spell and stops his **sports
-car** before it in Pixelguy drives in, drawn as pixel art on the house's floor line, on its roof, on his **rope**, on his
-**parachute** or at the wheel, his frames authored by `tools/pixelguy/author.py`. His head is a layer over them, on foot
-and at the wheel: it wears his **expression** and his **hair**. He is drawn with the scene, not with
-Casita, so he is not a **prop** (ADR 0030).
+The boy in a white hoodie who runs, tumbles and waves in front of Casita in the Pixelguy act, climbs it in Pixelguy climbs,
+comes down on it in Pixelguy drops in, runs past it in Pixelguy runs through, skates past it in Pixelguy skates, lands
+beside it in Pixelguy parachutes, turns it into **pixel Casita** in Pixelguy casts a spell, stops his **sports car** before
+it in Pixelguy drives in and runs into it as a **crash test dummy** in Pixelguy does a crash test, drawn as pixel art on the
+house's floor line, on its roof, on his **rope**, on his **parachute** or at the wheel, his frames authored by
+`tools/pixelguy/author.py`. His head is a layer over them, on foot and at the wheel: it wears his **expression** and his
+**hair**. He is drawn with the scene, not with Casita, so he is not a **prop** (ADR 0030).
 _Avoid_: Sailor, walker, character, guest
 
 **Expression**:
 Which of Pixelguy's nine faces he wears, by what he does at the moment: neutral, smile, joy, effort, fright, mischief,
-focus, wink or blink. Neutral shows in no act. In the code a `Face`: his move's own unless a leg of his
-route wears another; at the wheel `SportsCarRide` gives it (ADR 0030).
+focus, wink or blink. Neutral shows only on the **crash test dummy**, whose face never moves. In the code a `Face`: his
+move's own unless a leg of his route wears another; at the wheel `SportsCarRide` gives it (ADR 0030).
 _Avoid_: Mood, emotion
 
 **Hair**:
@@ -249,15 +249,25 @@ burst on its front.
 _Avoid_: Stars, particles, glitter
 
 **Sports car**:
-What Pixelguy races in with in Pixelguy drives in, flat, wedge-shaped and yellow, of no make: a **pixel sprite** in his
-cells with him at the wheel, drawn with the scene like the rope. It **revs**, the engine shaking its body and lifting its
-nose, and leaves with a **burnout** (ADR 0030).
-_Avoid_: Any make or model, supercar, racing car, vehicle
+What Pixelguy races in with in Pixelguy drives in and Pixelguy does a crash test, flat, wedge-shaped and yellow, of no make:
+a **pixel sprite** in his cells with him at the wheel, drawn with the scene like the rope. In the crash test there are two:
+the **yellow car**, his, which its first **crash** turns into the **wreck**, and the **orange car**, with nobody to be seen
+in it. It **revs**, the engine shaking its body and lifting its nose, and leaves with a **burnout** (ADR 0030).
+_Avoid_: Any make or model, supercar, racing car, vehicle; for the wreck: scrap, broken car
 
 **Burnout**:
 The sports car's rear wheels spinning on the spot, in a cloud of white **tire smoke** that hangs where it rose as the
 car shoots off.
 _Avoid_: Drift, wheelspin, exhaust; for the smoke: fumes, steam, cloud
+
+**Crash**:
+A **sports car** running into Casita or into the other car, both in Pixelguy does a crash test (ADR 0030).
+_Avoid_: Bump, which is Casita's; accident, collision
+
+**Crash test dummy**:
+What Pixelguy is in Pixelguy does a crash test, the **dummy** for short: orange but for his black sneakers, a molded head without eyes
+under Pixelguy's own **hair**, stiff from head to hip. A thing, so he has one **expression** and makes no gesture (ADR 0030).
+_Avoid_: Robot, mannequin, mask
 
 **Bump**:
 The push Casita gives Pixelguy with its side in Pixelguy drops in, swinging its hips.

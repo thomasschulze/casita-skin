@@ -9,6 +9,7 @@ import io.github.thomasschulze.casita.animation.ShowProgram;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -212,26 +213,40 @@ public final class HailTracesTest {
         int[] thrown = {0};
         for (SpriteSurface.Kind kind : SpriteSurface.Kind.values()) {
             float[] last = {-1};
-            Marks[] before = {null};
-            List<Marks.Mark> fresh = new ArrayList<>();
+            List<float[]> before = new ArrayList<>(), fresh = new ArrayList<>();
             DrawnSprite.inEveryAct(Weather.HAIL, kind, 20, HailTraces::new, (frame, sprite, marks, at) -> {
-                boolean next = before[0] != null && Math.abs(frame.seconds() - last[0] - 0.02f) < 0.005f;
+                boolean next = Math.abs(frame.seconds() - last[0] - 0.02f) < 0.005f;
                 float cell = sprite.cell();
-                for (Marks.Mark stone : fresh) {
-                    if (!next || nearest(marks, stone.x, stone.y) > 20 * cell) continue;
+                List<float[]> stones = places(sprite, marks);
+                for (float[] stone : fresh) {
+                    if (!next || !among(stones, stone, 20 * cell)) continue;
                     thrown[0]++;
                     // It goes along with what it is about to hit.
                     boolean falls = false;
-                    for (Marks.Mark now : marks.all) falls |= now.y > stone.y + 3 * cell && now.y < stone.y + 24 * cell && Math.abs(now.x - stone.x) < 40 * cell;
-                    assert falls : at + ": one that has not been thrown on the " + kind + ": " + stone;
+                    for (float[] now : stones) falls |= now[1] > stone[1] + 3 * cell && now[1] < stone[1] + 24 * cell && Math.abs(now[0] - stone[0]) < 40 * cell;
+                    assert falls : at + ": one that has not been thrown on the " + kind + ": " + Arrays.toString(stone);
                 }
                 fresh.clear();
-                if (next) for (Marks.Mark stone : marks.all) if (nearest(before[0], stone.x, stone.y) > 20 * cell) fresh.add(stone);
-                before[0] = marks;
+                if (next) for (float[] stone : stones) if (!among(before, stone, 20 * cell)) fresh.add(stone);
+                before.clear();
+                before.addAll(stones);
                 last[0] = frame.seconds();
             });
         }
         assert thrown[0] > 100 : "looked at " + thrown[0];
+    }
+
+    /** Where each stone is, as x and y on the screen and from the corner of the sprite's canvas. */
+    private static List<float[]> places(SpriteSurface sprite, Marks marks) {
+        List<float[]> places = new ArrayList<>();
+        for (Marks.Mark mark : marks.all) places.add(new float[] {mark.x, mark.y, mark.x - sprite.x(0), mark.y - sprite.y(0)});
+        return places;
+    }
+
+    /** Whether one of the {@code stones} of the frame before or after may be this one: hardly further on, or gone along with the sprite, as Pixelguy may fall 13 cells from one frame to the next. */
+    private static boolean among(List<float[]> stones, float[] stone, float reach) {
+        for (float[] other : stones) if (Math.min(Math.hypot(other[0] - stone[0], other[1] - stone[1]), Math.hypot(other[2] - stone[2], other[3] - stone[3])) <= reach) return true;
+        return false;
     }
 
     /** How far the nearest mark is from there. */
