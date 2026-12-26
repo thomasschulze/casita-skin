@@ -15,7 +15,7 @@ the notes were written for:
 
 ```bash
 git fetch origin
-git log --first-parent --oneline <commit>..origin/main -- src assets kiosk-satellite-plugin.json LICENSE
+git log --first-parent --oneline <commit>..origin/main -- :/src :/assets :/kiosk-satellite-plugin.json :/LICENSE
 ```
 
 If it lists more than the raise, add that to the notes and ask the user again. Then:
