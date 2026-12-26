@@ -19,6 +19,9 @@ public final class PixelCasitaTest {
     /** How many cells across the house the coarsest step has, and how wide they are. */
     private static final int ACROSS = 32;
     private static final float COARSEST = 1f / ACROSS;
+    /** The rows of the roof's straight slopes, above the eaves and below the round tip, however the house leans. */
+    private static final int SLOPE_FROM = ACROSS / 2 + 1, SLOPE_TO = 28;
+    private static final CasitaStyle SOFT = CasitaStyle.of(BODY).withSoftLight(true);
 
     public static void main(String[] args) {
         stepsGetCoarserAndHold();
@@ -28,6 +31,8 @@ public final class PixelCasitaTest {
         aShapeMetAgainIsNotMeasuredAgain();
         shadedInARampOfTonesWithADitherAndNoOutline();
         theHighlightRunsAlongTheRoofsSlopeTowardTheLight();
+        theHighlightStaysOffTheSlopeAwayFromTheLightAsTheHouseLeans();
+        theHighlightIsWholeAlongTheEdgeTowardTheLightAsTheHouseLeans();
         theRoundMouthIsARingAtEveryStep();
         theEyesShutSquintAndLookAroundInPixels();
         theFaceHasNoNubs();
@@ -236,6 +241,67 @@ public final class PixelCasitaTest {
             assert Colors.luminance(fills.at(-1 - edge, row, COARSEST)) <= Colors.luminance(fills.at(1 - edge, row, COARSEST))
                     : "and none on the slope away from it, in row " + row;
         }
+    }
+
+    /**
+     * Where a lean makes the far slope's steps two cells wide, their cells lie open upward alone, yet they face away as
+     * the slope does. At 63° and 117° the lean takes the slope itself past where the highlight begins, and it still stays off.
+     */
+    static void theHighlightStaysOffTheSlopeAwayFromTheLightAsTheHouseLeans() {
+        for (float fromRight : new float[] {40, 51, 63, 117, 129, 140}) {
+            int away = fromRight < 90 ? -1 : 1;
+            for (Pose pose : leans()) {
+                Fills fills = lit(pose, fromRight);
+                for (int row = SLOPE_FROM; row < SLOPE_TO; row++) {
+                    int edge = edge(fills, row, away);
+                    assert Colors.luminance(fills.at(edge, row, COARSEST)) <= Colors.luminance(fills.at(edge - 2 * away, row, COARSEST))
+                            : "lit from " + fromRight + "°, bent " + pose.bend() + "°, no highlight at " + edge + ", " + row;
+                }
+            }
+        }
+    }
+
+    /** Up the wall, from above the round corner at the floor, and up the slope, no cell of the lit edge misses its highlight. */
+    static void theHighlightIsWholeAlongTheEdgeTowardTheLightAsTheHouseLeans() {
+        for (float fromRight : new float[] {40, 51, 63, 117, 129, 140}) {
+            int toward = fromRight < 90 ? 1 : -1, top = new PixelRamp().of(PropLight.of(SOFT, light(fromRight)).lit(BODY)).tone(PixelRamp.TONES - 1);
+            for (Pose pose : leans()) {
+                Fills fills = lit(pose, fromRight);
+                for (int row = 2; row < SLOPE_TO; row++) {
+                    int edge = edge(fills, row, toward);
+                    int color = fills.at(edge, row, COARSEST), inside = fills.at(edge - 2 * toward, row, COARSEST);
+                    // On a slope's longer steps the highlight takes the third cell too, all in the top tone.
+                    assert color == top || Colors.luminance(color) > Colors.luminance(inside)
+                            : "lit from " + fromRight + "°, bent " + pose.bend() + "°, a highlight at " + edge + ", " + row;
+                }
+            }
+        }
+    }
+
+    /** The coarsest sprite bent as far as the acts bend it, either way. */
+    private static List<Pose> leans() {
+        List<Pose> leans = new ArrayList<>();
+        for (float bend = -8; bend <= 8; bend += 0.5f) leans.add(pixel(1).toBuilder().bend(bend).build());
+        return leans;
+    }
+
+    /** The sprite in {@code pose} under a soft light {@code fromRight} degrees up from the right. */
+    private static Fills lit(Pose pose, float fromRight) {
+        Fills fills = new Fills();
+        new CasitaRenderer().draw(fills, pose, SOFT, FigureFit.within(0, 0, 400, 400, FigureFit.FULL_SCREEN_PADDING), light(fromRight));
+        return fills;
+    }
+
+    private static HouseLight light(float fromRight) {
+        double angle = Math.toRadians(fromRight);
+        return HouseLight.toward((float) Math.cos(angle), -(float) Math.sin(angle), HouseLight.WARM_WHITE, 0.5f, 1, HouseLight.VOICE_FILL);
+    }
+
+    /** The house's outermost column in {@code row}, on the right ({@code side} 1) or the left (-1). */
+    private static int edge(Fills fills, int row, int side) {
+        int edge = side * ACROSS;
+        while (fills.at(edge, row, COARSEST) == 0) edge -= side;
+        return edge;
     }
 
     private static Set<Integer> tones(PixelRamp ramp) {
