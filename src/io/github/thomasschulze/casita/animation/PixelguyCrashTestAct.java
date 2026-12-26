@@ -24,7 +24,7 @@ final class PixelguyCrashTestAct implements Choreography {
     /** How long he sticks there, topples over, bounces once, lies still and gets up. */
     private static final long STICKS_MS = 110, TOPPLES_MS = 330, BOUNCES_MS = 150, LIES_MS = 650, GETS_UP_MS = 1500;
     /** Where he lies, and where his hip is as he stands: over his feet, which stay where they are while he gets up. */
-    private static final float LIES_X = 180 * CELL, STANDS_X = LIES_X + 27 * CELL;
+    private static final float LIES_X = 180 * CELL, STANDS_X = LIES_X + Move.DUMMY_ROCK.placedAhead() * CELL;
     /** How long he takes to rock back and forth once, and how long he lies again, knocked flat, before the wreck hides him. */
     private static final long ROCKS_MS = 720, FLOORED_MS = 100;
     /** When he lands on his head. */

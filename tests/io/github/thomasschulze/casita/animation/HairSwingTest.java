@@ -21,6 +21,8 @@ public final class HairSwingTest {
         itIsTheSameAtAnyFrameRate();
         theShowHasIt();
         itIsStillAtRest();
+        itHangsStillAsTheDummyGetsToHisFeet();
+        noMoveStartsElsewhere();
         itStreamsAsHeRunsAndTrailsAsHeJogs();
         itSwingsForwardAsHeStopsAndSettles();
         itLiftsAsHeFallsAndIsPressedAsHeLands();
@@ -92,6 +94,34 @@ public final class HairSwingTest {
         assert during(climbs, PixelguyClimbAct.SITS_AT_MS + 700, PixelguyClimbAct.GETS_UP_AT_MS).equals(EnumSet.of(Hair.STILL)) : "still as he sits";
         assert during(casts, PixelguySpellAct.CONJURES_AT_MS + 200, PixelguySpellAct.GIGGLES_AT_MS + 2000).equals(EnumSet.of(Hair.STILL)) : "still as he casts and giggles";
     }
+
+    /** He straightens up over his feet, which stay where they are: nothing there jerks his head, until he has rocked for a while. */
+    static void itHangsStillAsTheDummyGetsToHisFeet() {
+        long getsUp = CrashTestRide.FLIES_OUT_AT_MS + PixelguyCrashTestAct.ROUTE.startOf(Move.DUMMY_GET_UP);
+        List<Hair> shapes = shapes(Act.PIXELGUY_CRASH_TEST.choreography());
+        for (long ms = getsUp + 200; ms < getsUp + 2300; ms += TICK_MS) assert shapes.get((int) (ms / TICK_MS)) == Hair.STILL : shapes.get((int) (ms / TICK_MS)) + " at " + ms;
+    }
+
+    /** As one move follows on another on foot, he is where he was, once it is counted how far ahead of him a move has his place: a step there would be a jerk to his hair. */
+    static void noMoveStartsElsewhere() {
+        int changes = 0;
+        for (Act act : ActsShowing.pixelguyOnFoot()) {
+            Pixelguy last = Pixelguy.NONE;
+            for (long ms = 0; ms < act.durationMillis(); ms += TICK_MS) {
+                Pixelguy guy = act.choreography().pixelguyAt(ms);
+                if (guy.showing() && last.showing() && guy.move() != last.move()) {
+                    changes++;
+                    float step = Math.abs(cellsAcross(guy) - cellsAcross(last));
+                    assert step <= 5 : act + ": " + step + " cells from " + last + " to " + guy + " at " + ms;
+                }
+                last = guy;
+            }
+        }
+        assert changes > 40 : changes + " changes of his move";
+    }
+
+    /** Where he is across, in cells, wherever the frames of his move are drawn about. */
+    private static float cellsAcross(Pixelguy guy) { return guy.x() * Pixelguy.CELLS_PER_HOUSE - (guy.facingLeft() ? -1 : 1) * guy.move().placedAhead(); }
 
     static void itStreamsAsHeRunsAndTrailsAsHeJogs() {
         List<Hair> runs = shapes(Act.PIXELGUY_RUN_THROUGH.choreography());

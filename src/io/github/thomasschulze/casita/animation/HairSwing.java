@@ -48,7 +48,7 @@ final class HairSwing {
     /** The act it swings in and the last tick of it it has swung through, or -1 before the first. */
     private Choreography act;
     private long tick = -1;
-    /** Whether he is there at the end of that tick, his place in cells, and his move and his turn in it, clockwise as he faces right, in radians. */
+    /** Whether he is there at the end of that tick, his place in cells, as the moves around his own have it, and his move and his turn in it, clockwise as he faces right, in radians. */
     private boolean there;
     private float x, height, turn;
     private Move move;
@@ -126,11 +126,11 @@ final class HairSwing {
         SportsCar car = guy.showing() ? SportsCar.NONE : act.sportsCarAt(ms);
         there = guy.showing() || car.showing();
         if (!there) return;
-        x = (guy.showing() ? guy.x() : car.x()) * Pixelguy.CELLS_PER_HOUSE;
         height = guy.lift() * Pixelguy.CELLS_PER_HOUSE + bob(guy);
         move = guy.move();
         turn = (float) Math.toRadians(move.turnAt(guy.progress()));
         facingLeft = guy.facingLeft();
+        x = (guy.showing() ? guy.x() : car.x()) * Pixelguy.CELLS_PER_HOUSE - side() * move.placedAhead();
     }
 
     private static float bob(Pixelguy guy) {

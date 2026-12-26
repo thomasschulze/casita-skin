@@ -28,8 +28,11 @@ says anything about his hair.
   same at any frame rate, and the same in a single picture.
 - A move that turns him says how far it has turned him at each moment, `Move.turnAt`, which `PixelguyHeadTest` holds to
   his frames.
-- `HairSwingTest` holds the shapes to their beats, his hair to rest where he rests, each shape to 0.1 seconds and the
-  swing to any frame rate and either way he faces.
+- A move whose frames are drawn about another point than those before and after it says how many cells his place steps ahead with
+  it, `Move.placedAhead`, 27 as the dummy rocks on his feet, so the step is no jerk to his hair.
+  `HairSwingTest.noMoveStartsElsewhere` holds every change of moves on foot to at most 5 cells beside it.
+- `HairSwingTest` holds the shapes to their beats, his hair to rest where he rests and as the dummy gets to his feet, each shape
+  to 0.1 seconds and the swing to any frame rate and either way he faces.
 - The user has not tested it on a device.
 
 ## Considered options
@@ -38,6 +41,8 @@ says anything about his hair.
   the swing past and back would have to be faked by hand.
 - **Hair drawn into each frame of a move.** Not taken: the same run ends in a skid, a leap or beyond the screen, and
   only the way he goes tells them apart.
+- **A step too long for one tick taken for no movement.** Not taken: a hidden threshold, which would also swallow the 12 cells
+  from the car's middle to its windscreen as the dummy flies out.
 - **Strands bent at run time.** Not taken: at two pixels a cell a computed strand breaks into single cells, while a
   pixeled shape keeps its form.
 - **A calmer swing,** `STRENGTH` 0.5, which leaves only the smaller shapes. Not taken so far; the user has
