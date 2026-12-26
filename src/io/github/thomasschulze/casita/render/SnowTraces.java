@@ -31,7 +31,7 @@ final class SnowTraces implements WeatherTraces {
         // As a parachute falls in, it sheds what lay on it.
         if (sprite.kind() == SpriteSurface.Kind.PARACHUTE && !frame.parachute().sheltering()) return;
         SnowCover snow = frame.snowCover();
-        float share = snow.amount() * (sprite.kind() == SpriteSurface.Kind.PIXELGUY ? snow.onPixelguy() : 1);
+        float share = snow.amount() * (sprite.kind() == SpriteSurface.Kind.PIXELGUY ? snow.onPixelguy() : sprite.carries());
         if (share > 0) sprites.draw(painter, sprite, frame.seconds(), share, snow.slushShare(), falling, look);
     }
 

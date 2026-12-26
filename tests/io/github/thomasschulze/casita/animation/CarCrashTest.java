@@ -13,6 +13,7 @@ public final class CarCrashTest {
         inTheAirItIsTurnedByTwelfthsOfATurn();
         hoppingOnItsWheelsItIsNotInTheAir();
         theGlassFliesFromTheCrashOn();
+        thrownItLosesWhatTheWeatherLeftOnIt();
         refusesWhatCannotBe();
         System.out.println("CarCrashTest passed");
     }
@@ -59,12 +60,21 @@ public final class CarCrashTest {
         assert shattered.tossed(0.1f, 1).hasGlass() && shattered.withDummy(1).hasGlass() && shattered.hopping(0).hasGlass() : "whatever else happens to the car";
     }
 
+    static void thrownItLosesWhatTheWeatherLeftOnIt() {
+        for (CarCrash stands : new CarCrash[] {CarCrash.NONE, CarCrash.WRECK, CarCrash.ORANGE}) assert stands.carries() == 1 : "all of it on a car that stands: " + stands;
+        assert CarCrash.WRECK.tossed(0.5f, 4).carries() == 0 && CarCrash.WRECK.tossed(0.5f, 4).hopping(0).carries() == 0 : "none in the air, nor as it comes down";
+        CarCrash gathers = CarCrash.WRECK.carrying(0.3f);
+        assert gathers.carries() == 0.3f && gathers.isWrecked() && CarCrash.WRECK.carries() == 1;
+        assert gathers.hopping(0.1f).carries() == 0.3f && gathers.withDummy(1).carries() == 0.3f && gathers.shattered(0, 5).carries() == 0.3f : "whatever else happens to the car";
+    }
+
     static void refusesWhatCannotBe() {
         for (Runnable bad : Arrays.<Runnable>asList(
                 () -> CarCrash.NONE.tossed(0.1f, 1), () -> CarCrash.ORANGE.tossed(0.1f, 1), () -> CarCrash.NONE.hopping(0.1f),
                 () -> CarCrash.WRECK.tossed(-0.1f, 1), () -> CarCrash.WRECK.tossed(Float.NaN, 1), () -> CarCrash.WRECK.hopping(Float.POSITIVE_INFINITY),
                 () -> CarCrash.NONE.withDummy(1.1f), () -> CarCrash.NONE.withDummy(Float.NaN), () -> CarCrash.ORANGE.withDummy(1),
-                () -> CarCrash.WRECK.shattered(Float.NaN, 0), () -> CarCrash.ORANGE.shattered(0, 0), () -> car().with(null))) {
+                () -> CarCrash.WRECK.shattered(Float.NaN, 0), () -> CarCrash.ORANGE.shattered(0, 0),
+                () -> CarCrash.WRECK.carrying(-0.1f), () -> CarCrash.WRECK.carrying(1.1f), () -> CarCrash.WRECK.carrying(Float.NaN), () -> car().with(null))) {
             try {
                 bad.run();
             } catch (IllegalArgumentException expected) {

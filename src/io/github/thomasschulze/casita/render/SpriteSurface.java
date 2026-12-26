@@ -36,6 +36,7 @@ final class SpriteSurface {
     /** From which column on, to which side, the sprite's face looks out. */
     private int faceColumn, faceSide;
     private boolean held;
+    private float carries;
 
     SpriteSurface(Kind kind) { this.kind = kind; }
 
@@ -59,6 +60,7 @@ final class SpriteSurface {
         read = gone = false;
         faceSide = 0;
         held = false;
+        carries = 1;
         floor = top + rows * cell;
     }
 
@@ -82,6 +84,9 @@ final class SpriteSurface {
     /** Puts the floor under it there on the screen. */
     void on(float floor) { this.floor = floor; }
 
+    /** It carries only {@code share} of what the weather leaves on it, 0 to 1, as it has just lost all of it; without a word it carries all. */
+    void carry(float share) { carries = share; }
+
     /** Its face looks to the right of {@code x} on the screen, or to the left of it, and {@code held} as it holds on to the house. */
     void faces(float x, boolean toTheLeft, boolean held) {
         faceColumn = Math.round((x - left) / cell);
@@ -94,6 +99,8 @@ final class SpriteSurface {
     boolean mirrored() { return mirrored; }
     /** Whether it holds on to the house, with the house's front beside and under it. */
     boolean held() { return held; }
+    /** How much it carries of what the weather leaves on such a sprite, 0 to 1. */
+    float carries() { return carries; }
 
     /** Whether it has {@link #leave left} its place in this frame, so that nothing new lands on it. */
     boolean gone() { return placed && gone; }

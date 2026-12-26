@@ -20,8 +20,10 @@ final class SnowFollower {
     private static final float BEND = 0.7f;
     /** How long slush and dry snow lie at least before they slip of themselves, and how much longer at the most, in seconds. */
     private static final float SLUSH_LIES = 7, SLUSH_LONGER = 7, SNOW_LIES = 50, SNOW_LONGER = 40;
-    /** How fast a tumble shakes the snow off Pixelguy, in shares a second, and how fast it gathers on him again, in seconds. */
-    private static final float SHAKES_OFF = 5, GATHERS = 2.5f;
+    /** How fast a tumble shakes the snow off Pixelguy, in shares a second. */
+    private static final float SHAKES_OFF = 5;
+    /** How fast it gathers on him again, and on a car that has flown, as the seconds it takes to about two thirds. */
+    static final float GATHERS = 2.5f;
 
     private final SnowCover.Slope[] slopes = {new SnowCover.Slope(), new SnowCover.Slope()};
     /** How long each slope's cap has lain. */

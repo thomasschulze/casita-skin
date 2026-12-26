@@ -1546,6 +1546,8 @@ public final class ShowAnimatorTest {
                 highest = Math.max(highest, state.lift());
             } else assert state.twelfths() == 0 : "on its wheels, at " + ms;
             if (ms >= lands + 340) assert state.lift() == 0 : "it has bounced, at " + ms;
+            if (ms < toss) assert state.carries() == 1 : "the weather lies on it until it is thrown, at " + ms;
+            else assert ms <= lands ? state.carries() == 0 : state.carries() >= last.crash().carries() : "thrown off, then it gathers again, at " + ms + ": " + state.carries();
             last = car;
         }
         assert last.x() > 2 : "beyond the right edge: " + last;
@@ -1555,6 +1557,7 @@ public final class ShowAnimatorTest {
         assert act.sportsCarAt(lands + 110).crash().lift() > 4 * cell && act.sportsCarAt(lands + 280).crash().lift() > cell : "it bounces twice";
         assert act.sportsCarAt(rises).crash().risen() == 0 && act.sportsCarAt(rises + 225).crash().risen() == 0.5f && act.sportsCarAt(rises + 450).crash().risen() == 1 : "his head rises";
         assert act.sportsCarAt(leaves).x() == act.sportsCarAt(lands).x() && act.sportsCarAt(leaves + 50).x() > act.sportsCarAt(lands).x() : "then he drives off";
+        assert Math.abs(act.sportsCarAt(leaves).crash().carries() - 0.5f) < 0.05f : "half of what the weather leaves lies on it by then: " + act.sportsCarAt(leaves).crash().carries();
         assert !shakes(act, 0, leaves - 450) && shakes(act, leaves - 450, 100) : "his engine shakes it from just before that on";
         for (long bursts : new long[] {crash, toss}) {
             assert act.sportsCarAt(bursts).crash().glassMillis() == 0 && act.sportsCarAt(bursts + 700).crash().glassMillis() == 700 : "glass bursts at " + bursts;
@@ -1563,7 +1566,7 @@ public final class ShowAnimatorTest {
 
         for (long ms = 0; ms <= act.durationMillis(); ms++) {
             SportsCar car = act.otherCarAt(ms);
-            assert !car.showing() || car.crash().isOrange() : car;
+            assert !car.showing() || car.crash().isOrange() && car.crash().carries() == 1 : car;
             if (car.showing() && other.showing()) assert Math.abs(other.x() - car.x() - 0.0021f) < 1e-5f : "to the left at one speed, at " + ms;
             else if (car.showing()) assert car.x() > 2 && ms > 5000 : "from beyond the right edge: " + car + " at " + ms;
             else if (other.showing()) assert other.x() < -2 && ms > toss : "beyond the left edge: " + other + " at " + ms;

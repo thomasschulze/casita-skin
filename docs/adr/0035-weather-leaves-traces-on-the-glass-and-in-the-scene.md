@@ -25,8 +25,9 @@ leave is in ADR 0036.
   next. From an eave it does so by the clock, as the height of a resting eave is known. A sprite's next frame has other edges,
   so `LooseDrops` remembers the place for the length of the fall. A drop under a sprite falls only if it was seen to hang until it
   let go, and once it is out of sight, as before his face, nothing more comes of it in its round (`LooseDrops.forget`): none begins in mid-air.
-  Nothing lands on a sports car in the air, but what has let go of it before it was thrown falls on (`SpriteSurface.leave`). A drop
-  that comes due at its nose meanwhile never falls, not even once the car is down again, for which `SpentRounds` remembers it. The
+  Nothing lands on a sports car in the air, but what has let go of it before it was thrown falls on (`SpriteSurface.leave`). The water
+  still running along it ends with the throw, which `SpentRounds` remembers, and once the car is down again the next run begins at its
+  roof, within 2.8 seconds. The
   drawing of the rain has no other state.
 - **The face stays free.** No drop clings to the glass or runs down it where Casita's face rests; the runs on the wall pass
   beside the eyes, and beside the disguise. No drop hangs or falls before Pixelguy's face.
@@ -43,7 +44,8 @@ leave is in ADR 0036.
   Pixelguy clear of theirs, him dry under his open parachute, and that nothing lands on the house after the rain. `WetnessTest`
   holds that no change of weather jumps and no clock runs back, `HouseSurfaceTest` and `SpriteSurfaceTest` that the
   surfaces lie where the drawing ends. `RainTracesTest.noDropBeginsInMidAir` plays every act with Pixelguy on foot by 20 clocks and
-  follows each drop of him and his parachute back to where it hung. `SkyBudgetTest` looks at each rain, at snow, at hail, at fog and at wind giving way to each weather, as what
+  follows each drop of him and his parachute back to where it hung; `CrashedCarsTest` holds the drops of a thrown car to where they let go,
+  and that neither a run nor a drop begins halfway as it lands. `SkyBudgetTest` looks at each rain, at snow, at hail, at fog and at wind giving way to each weather, as what
   the first left is still there.
 - A weather to come adds a value of its own beside `Wetness`, with its follower, an implementation of `WeatherTraces`
   and a line in `AllTraces`.

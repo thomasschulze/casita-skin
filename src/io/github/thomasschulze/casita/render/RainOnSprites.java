@@ -38,7 +38,7 @@ final class RainOnSprites {
     private final ShapeBatch drops = new ShapeBatch();
     private final Rounds rounds = new Rounds();
     private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
-    /** The runs along a car whose drop came due while it was gone: it never hung there, so it does not fall once the car is back. */
+    /** The runs along a car that had not let go of it as it was thrown, or began in its flight: nothing comes of them once it is down, and the next begins at its roof. */
     private final SpentRounds missed = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     private SpriteSurface sprite;
     private float lean;
@@ -59,7 +59,7 @@ final class RainOnSprites {
                 falling = Math.round(wet.mix(1, 3, 6, 5));
                 break;
             default:
-                splashes = Math.round(wet.mix(2, 5, 10, 9));
+                splashes = Math.round(wet.mix(2, 5, 10, 9) * sprite.carries());
                 falling = Math.round(wet.mix(1, 2, 4, 3));
                 break;
         }
@@ -72,15 +72,15 @@ final class RainOnSprites {
         paint(painter, look);
     }
 
-    /** Draws the drops that fell from the nose of a car that is {@link SpriteSurface#gone gone} and have not reached the floor yet, {@code seconds} into the show. */
+    /** Draws the drops that fell from the nose of a car that is {@link SpriteSurface#gone gone} and have not reached the floor yet, {@code seconds} into the show. All other water on it ends its run. */
     void drawFalling(Painter painter, SpriteSurface sprite, float seconds, WaterLook look) {
         this.sprite = sprite;
         drops.start();
         for (int i = 0; i < LANES; i++) {
             int lane = LANES * sprite.kind().ordinal() + i;
             runsAlong(seconds, i, lane);
-            if (loose.falls(lane, rounds.number(), seconds, sprite)) fallFromNose(lane, rounds.age() - RUNS_S);
-            else if (rounds.age() >= RUNS_S) missed.spend(lane, rounds.number());
+            if (rounds.age() >= RUNS_S && loose.falls(lane, rounds.number(), seconds, sprite)) fallFromNose(lane, rounds.age() - RUNS_S);
+            else missed.spend(lane, rounds.number());
         }
         paint(painter, look);
     }
@@ -160,6 +160,7 @@ final class RainOnSprites {
     /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose. */
     private void runAlong(float seconds, int i, int lane) {
         runsAlong(seconds, i, lane);
+        if (missed.isSpent(lane, rounds.number())) return;
         float t = rounds.age(), p = t / RUNS_S;
         int ahead = sprite.mirrored() ? -1 : 1, roof = ahead > 0 ? sprite.first() : sprite.last(), front = ahead > 0 ? sprite.last() : sprite.first(), nose = front - 3 * ahead;
         while (sprite.topAt(roof) != sprite.highest()) roof += ahead;
@@ -172,7 +173,6 @@ final class RainOnSprites {
             }
             return;
         }
-        if (missed.isSpent(lane, rounds.number())) return;
         if (!loose.falls(lane, rounds.number(), seconds, sprite)) loose.hang(lane, rounds.number(), seconds, sprite, nose, sprite.underAt(nose));
         fallFromNose(lane, t - RUNS_S);
     }

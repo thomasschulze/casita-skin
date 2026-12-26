@@ -5,6 +5,8 @@ import static io.github.thomasschulze.casita.render.PixelguyTest.column;
 import static io.github.thomasschulze.casita.render.PixelguyTest.key;
 import static io.github.thomasschulze.casita.render.PixelguyTest.row;
 
+import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.CrashedCars;
 import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 import io.github.thomasschulze.casita.animation.Pose;
@@ -12,6 +14,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SportsCar;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
+import io.github.thomasschulze.casita.animation.Wetness;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -19,6 +22,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -54,6 +58,8 @@ public final class CrashedCarsTest {
         theWaterRunsToTheNoseOfEach();
         whatHasLetGoOfTheCarFallsOnAsItIsThrown();
         noDropBeginsBelowTheNoseAsTheWreckLands();
+        theWeatherComesBackSlowlyOnTheLandedWreck();
+        noRunBeginsHalfwayAlongTheLandedWreck();
         System.out.println("CrashedCarsTest passed");
     }
 
@@ -468,7 +474,7 @@ public final class CrashedCarsTest {
             AllTraces traces = new AllTraces();
             SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
             List<Marks.Mark> last = new ArrayList<>();
-            for (int i = -70; i < 100; i++) {
+            for (int i = -70; i < 250; i++) {
                 car.draw(new CasitaRendererTest.Recorder(), i < 0 ? CrashedCars.tossed(X, -0.01f * i, 0) : CrashedCars.wreck(X), FIT, PLAIN, Edges.NONE);
                 List<Marks.Mark> now = left(traces, frame(Weather.POURING, landsAt + 0.02f * i), car.surface());
                 if (i >= 0) {
@@ -484,6 +490,68 @@ public final class CrashedCarsTest {
             }
         }
         assert fell > 1000 : fell + " seen to fall";
+    }
+
+    /** In the act the wreck comes down bare, and what the weather leaves gathers on it again: a little by the time the dummy turns up, more as he drives off. */
+    static void theWeatherComesBackSlowlyOnTheLandedWreck() {
+        List<ShowFrame> act = new ActStage(Act.PIXELGUY_CRASH_TEST, new Random(3), 20).actFrames();
+        int tossed = 0;
+        while (!act.get(tossed).sportsCar().crash().isInTheAir()) tossed++;
+        int landed = tossed;
+        while (act.get(landed).sportsCar().crash().isInTheAir()) landed++;
+        for (Weather weather : new Weather[] {Weather.SNOW, Weather.SLEET, Weather.POURING, Weather.FOG}) {
+            int before = 0, first = 0, soon = 0, later = 0;
+            for (int clock = 0; clock < 40; clock++) {
+                AllTraces traces = new AllTraces();
+                SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
+                for (int i = tossed - 1; i <= landed + 90; i++) {
+                    car.draw(new CasitaRendererTest.Recorder(), act.get(i).sportsCar(), FIT, PLAIN, Edges.NONE);
+                    int marks = left(traces, frame(weather, 10 + 1.37f * clock + 0.02f * i), car.surface()).size();
+                    if (i == tossed - 1) before += marks;
+                    if (i == landed) first += marks;
+                    if (i == landed + 40) soon += marks;
+                    if (i == landed + 90) later += marks;
+                }
+            }
+            String seen = weather + ": " + before + " marks before it is thrown, " + first + " as it lands, " + soon + " and " + later + " after 0.8 and 1.8 seconds";
+            assert before > 200 && first <= 0.1f * before : seen;
+            assert soon > first && soon < 0.5f * before && later > soon && later > 0.2f * before : seen;
+        }
+    }
+
+    /** Water runs along the car from its roof, so none is halfway down the bonnet as the wreck lands: each bead was near by just before, or is where the runs start. */
+    static void noRunBeginsHalfwayAlongTheLandedWreck() {
+        int seen = 0;
+        for (int go = 0; go < 160; go++) {
+            float landsAt = 11 + 0.113f * go;
+            AllTraces traces = new AllTraces();
+            SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
+            List<Marks.Mark> last = new ArrayList<>();
+            for (int i = -70; i < 250; i++) {
+                car.draw(new CasitaRendererTest.Recorder(), i < 0 ? CrashedCars.tossed(X, -0.01f * i, 0) : CrashedCars.wreck(X), FIT, PLAIN, Edges.NONE);
+                // After the rain the water still runs, but nothing bursts on the car any more.
+                float seconds = landsAt + 0.02f * i;
+                List<Marks.Mark> now = left(traces, wetFrame(seconds), car.surface());
+                if (i >= 0) {
+                    SpriteSurface wreck = car.surface();
+                    int roof = wreck.first(), nose = wreck.last() - 3;
+                    while (wreck.topAt(roof) != wreck.highest()) roof++;
+                    for (Marks.Mark bead : now) {
+                        if (bead.top >= wreck.y(wreck.underAt(nose))) continue;
+                        seen++;
+                        float way = (wreck.columnAt(bead.left) - roof) / (float) (nose - roof);
+                        assert way <= 0.37f || among(last, bead, 11) : "landed at " + landsAt + ", " + 0.02f * i + " s later a run begins at " + way + " of its way: " + bead;
+                    }
+                }
+                last = now;
+            }
+        }
+        assert seen > 10_000 : seen + " beads";
+    }
+
+    /** Wet from pouring rain that is over. */
+    private static ShowFrame wetFrame(float seconds) {
+        return new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.SUNNY).sun(SunPosition.TYPICAL_DAY).seconds(seconds).wetness(Wetness.settled(Weather.POURING, seconds)).build();
     }
 
     /** Whether one of the {@code marks} is within so many cells of this one. */
