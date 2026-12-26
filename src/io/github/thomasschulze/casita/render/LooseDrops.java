@@ -4,7 +4,7 @@ package io.github.thomasschulze.casita.render;
 /**
  * Where on the screen the drops that fall from a sprite have let go of it. The sprite's next frame has other edges in
  * other places, and only the drawing knows them, so nothing but the frame in which a drop let go tells where it falls:
- * what the rain has to remember (ADR 0035). Main thread only.
+ * what the rain has to remember (ADR 0035). One that was not seen to let go does not fall. Main thread only.
  */
 final class LooseDrops {
     /** After a gap longer than this, in seconds, or for a cell of another size, what was remembered no longer counts. */
@@ -30,6 +30,9 @@ final class LooseDrops {
         x[i] = sprite.x(column);
         y[i] = sprite.y(row);
     }
+
+    /** Drop {@code i} is no longer drawn in this round: it does not fall unless it hangs again. */
+    void forget(int i) { seen[i] = Float.NEGATIVE_INFINITY; }
 
     /** Whether drop {@code i} of its {@code round} was seen just before {@code seconds}, and so has let go at {@link #x}, {@link #y}. */
     boolean falls(int i, int round, float seconds, SpriteSurface sprite) {

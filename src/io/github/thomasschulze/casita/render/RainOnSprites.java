@@ -186,28 +186,39 @@ final class RainOnSprites {
         if (row + DROP <= sprite.ground()) add(sprite.columnAt(loose.x(lane)), row, DROP);
     }
 
-    /** A drop gathers under a cell that hangs free, such as a hand's, a hem's or the canopy's rim, and falls to the floor. */
+    /**
+     * A drop gathers under a cell that hangs free, such as a hand's, a hem's or the canopy's rim, and falls to the floor. It falls only if it was
+     * seen to hang until it let go, and once it is out of sight nothing more comes of it in its round.
+     */
     private void drip(float seconds, int i, int lane) {
         rounds.at(seconds, DRIP_S, 0.618 * i + Easing.noise(lane, Salt.WET_SPRITE, 3));
         float t = rounds.age() - 0.25f;
         if (t < 0) return;
         int round = rounds.number();
-        if (t < 0.35f || !loose.falls(lane, round, seconds, sprite)) {
-            int free = freeColumn(rounds.seed(lane), sprite.kind() == SpriteSurface.Kind.PARACHUTE);
-            if (free < 0) return;
-            loose.hang(lane, round, seconds, sprite, free, sprite.underAt(free));
-        }
-        int column = sprite.columnAt(loose.x(lane)), from = sprite.rowAt(loose.y(lane)), ground = sprite.ground();
         if (t < 0.35f) {
-            add(column, from, t < 0.15f ? 1 : DROP);
+            int free = freeColumn(rounds.seed(lane), sprite.kind() == SpriteSurface.Kind.PARACHUTE);
+            if (free < 0) {
+                loose.forget(lane);
+                return;
+            }
+            loose.hang(lane, round, seconds, sprite, free, sprite.underAt(free));
+            add(free, sprite.underAt(free), t < 0.15f ? 1 : DROP);
             return;
         }
+        if (!loose.falls(lane, round, seconds, sprite)) return;
+        int column = sprite.columnAt(loose.x(lane)), from = sprite.rowAt(loose.y(lane)), ground = sprite.ground();
         float fall = t - 0.35f, down = 0.5f * GRAVITY * fall * fall;
-        if (sprite.held() && down > FALLS_HELD) return;
+        if (sprite.held() && down > FALLS_HELD) {
+            loose.forget(lane);
+            return;
+        }
         int row = from + 1 + Math.round(down);
         if (row + DROP + 1 <= ground) {
             // He may have turned his face to where it falls.
-            if (overFace(column, row) || overFace(column + DROP - 1, row)) return;
+            if (overFace(column, row) || overFace(column + DROP - 1, row)) {
+                loose.forget(lane);
+                return;
+            }
             add(column, row, DROP);
             add(column, row + 1, DROP);
             return;
