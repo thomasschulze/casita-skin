@@ -104,6 +104,7 @@ To iterate on one test class, name it, as in `python3 tools/test.py render.RainT
 
 - The version lives only in `kiosk-satellite-plugin.json`. **Never raise it on your own**, not per feature, act or fix: ask
   the user. Docs name a version only once it is raised.
-- **Whenever something is merged into `main`, ask the user whether to publish a release**, and show the draft release
-  notes (English) with the question. Publish only after a yes to that question.
+- **Whenever a merge into `main` changes what the package holds** (`src/`, `assets/`, `kiosk-satellite-plugin.json`,
+  `LICENSE`), visible or not, **ask the user whether to publish a release**, and show the draft release notes (English)
+  with the question. Publish only after a yes to that question. Tools, tests and docs alone need no release and no question.
 - Before you propose, raise or publish a version, read `docs/releasing.md`.

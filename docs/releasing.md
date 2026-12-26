@@ -10,12 +10,12 @@ is `Release: <what stands out> (<version>)`. It reaches `main` through a pull re
 
 ## Publish
 
-Once the user has agreed to the notes and the raise is merged, look at what was merged since the commit the notes were
-written for:
+Once the user has agreed to the notes and the raise is merged, look at what was merged into the package since the commit
+the notes were written for:
 
 ```bash
 git fetch origin
-git log --first-parent --oneline <commit>..origin/main
+git log --first-parent --oneline <commit>..origin/main -- src assets kiosk-satellite-plugin.json LICENSE
 ```
 
 If it lists more than the raise, add that to the notes and ask the user again. Then:
