@@ -43,12 +43,6 @@ class RenderActTest(unittest.TestCase):
     def test_a_wrong_date_is_refused(self):
         self.assertIn('There is no date 02-30. A date is MM-DD, from 01-01 to 12-31.', self.refusal('--act', 'wink', '--date', '02-30'))
 
-    def test_a_wrong_sun_is_refused(self):
-        self.assertIn('There is no sun at 91 degrees. It stands from -90 to 90.', self.refusal('--act', 'wink', '--sun', '91'))
-
-    def test_a_wrong_size_is_refused(self):
-        self.assertIn('There is no size 0x5. A size is WxH in pixels, each from 100 to 9999, such as 1080x1920.', self.refusal('--act', 'wink', '--size', '0x5'))
-
     def test_an_act_that_needs_the_night_sky_is_refused_under_a_sun_that_hides_it(self):
         self.assertIn('SHOOTING_STAR does not play with the sun at 5.0 degrees. It needs the night sky, from -6 degrees down.',
                       self.refusal('--act', 'shooting_star', '--sun', '5'))

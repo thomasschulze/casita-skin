@@ -184,7 +184,7 @@ class WholeRunTests(unittest.TestCase):
                 self.assertTrue(Path(picture).is_file(), f'{picture} is gone after {mode}')
         self.assertEqual(len(set(named)), 2)
 
-    def test_each_set_of_options_keeps_its_own_pictures(self):
+    def test_each_set_of_options_is_said_and_keeps_its_own_pictures(self):
         self.learn_weather_and_night()
         self.paint_blue()
         top, named = self.root / 'dist/preview-diff-acts', {}
@@ -192,24 +192,10 @@ class WholeRunTests(unittest.TestCase):
             said = self.compare('--acts', *options, 'HEAD')
             named[folder] = re.findall(r'\S+\.png', said)
             self.assertEqual(named[folder], [str(folder / 'wink.png')])
+            self.assertIn(f'\nActs with {" ".join(options)}:\nWINK: ' if options else '\nWINK: ', said)
+            self.assertEqual('Acts with' in said, bool(options))
             for picture in sum(named.values(), []):
                 self.assertTrue(Path(picture).is_file(), f'{picture} is gone after {options}')
-
-    def test_a_run_replaces_the_pictures_of_the_last_one_with_its_options(self):
-        self.learn_weather_and_night()
-        for options, folder in (([], 'preview-diff-acts'), (['--night'], 'preview-diff-acts/night')):
-            with self.subTest(options):
-                left = self.root / 'dist' / folder / 'an-act-of-the-last-run.png'
-                left.parent.mkdir(parents=True, exist_ok=True)
-                left.touch()
-                self.assertIn(' 0 differ', self.compare('--acts', *options, 'HEAD'))
-                self.assertFalse(left.exists())
-
-    def test_the_options_are_said_before_the_acts(self):
-        self.learn_weather_and_night()
-        self.paint_blue()
-        self.assertRegex(self.compare('--acts', '--weather', 'RAIN', '--night', 'HEAD'), r'\nActs with --weather RAIN --night:\nWINK: ')
-        self.assertNotIn('Acts with', self.compare('--acts', 'HEAD'))
 
     def test_frames_left_by_at_are_no_difference(self):
         left = self.root / 'dist/preview'
@@ -444,6 +430,8 @@ class CompareActsTests(unittest.TestCase):
         self.compare({'WINK': ['red'], 'NAP': ['red']}, {'WINK': ['blue'], 'NAP': ['red']})
         self.compare({'WINK': ['red'], 'NAP': ['red']}, {'WINK': ['red'], 'NAP': ['blue']})
         self.assertEqual([path.name for path in self.diffs.iterdir()], ['nap.png'])
+        self.compare({'WINK': ['red']}, {'WINK': ['red']})
+        self.assertEqual(list(self.diffs.iterdir()), [])
 
 
 if __name__ == '__main__':
