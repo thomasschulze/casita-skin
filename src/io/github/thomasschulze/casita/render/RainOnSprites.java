@@ -127,7 +127,7 @@ final class RainOnSprites {
                 if (down >= FALLS_FROM_ROPE || !fromRope.falls(i, rounds.number(), seconds, cell)) continue;
                 row = Math.round((floor - fromRope.y(i)) / cell) - Math.round(down);
                 if (row <= 6) continue;
-                // The knot still rushes down, faster than the drop, and has passed it.
+                // The knot comes down faster than the drop, as the rope rushes in or bounces, and has passed it.
                 if (row > end + RopeRenderer.KNOT) {
                     fromRope.forget(i);
                     continue;

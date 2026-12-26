@@ -387,11 +387,12 @@ public final class RainTracesTest {
         assert seen > 1000 : "looked at " + seen;
     }
 
-    /** The rope falls in faster than a drop that has let go of its knot: once the knot has passed it, it is gone for good, not left behind up on the rope. */
+    /** The rope rushes in and bounces faster than a drop that has let go of its knot falls: it may touch the knot, but once that has passed it, it is gone for good, not left behind up on the rope. */
     static void noDropStaysBehindUpOnTheRope() {
         List<ShowFrame> frames = new ActStage(Act.PIXELGUY_DROP_IN, new Random(3), 20).actFrames();
         float cell = PixelguyGrid.cell(FIT);
         int seen = 0;
+        float highest = 0;
         for (int clock = 0; clock < 200; clock++) {
             AllTraces traces = new AllTraces();
             // Rain has one drop at a time on the rope. It gathers at the knot as a single cell, and from then on it no longer slips down.
@@ -406,11 +407,14 @@ public final class RainTracesTest {
                     hung = there && hung || drop.tall() < 1.5f * cell;
                     if (!hung || drop.bottom < 0) continue;
                     seen++;
-                    assert drop.top > end - (RopeRenderer.KNOT + 0.1f) * cell : at + (end - drop.top) / cell + " cells up on the rope: " + drop;
+                    float up = (end - drop.top) / cell;
+                    assert up < RopeRenderer.KNOT + 0.1f : at + up + " cells up on the rope: " + drop;
+                    highest = Math.max(highest, up);
                 }
                 there = !now.isEmpty();
             }
         }
+        assert highest > RopeRenderer.KNOT - 0.1f : "none touches the knot higher than " + highest + " cells up";
         assert seen > 1000 : "looked at " + seen;
     }
 

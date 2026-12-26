@@ -2,9 +2,9 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * Where on the screen the drops that fall from a sprite, or from the rope, have let go of it, and where hailstones have hit a
- * sprite. The next frame has other edges in other places, and only the drawing knows them, so nothing but the frame in which a
- * drop let go or a stone hit tells where it falls: what the rain and the hail have to remember (ADR 0035, ADR 0036). It tells of each
+ * Where on the screen the drops that fall from a sprite, or from the rope, have let go of it, and where hailstones are about to
+ * hit a sprite. The next frame has other edges in other places, and only the drawing knows them, so nothing but the frame in which a
+ * drop let go, or the last before a stone hit, tells where it goes on from: what the rain and the hail have to remember (ADR 0035, ADR 0036). It tells of each
  * whether it was seen to do so; what comes of one that was not is up to whoever draws it. Main thread only.
  */
 final class LooseDrops {
