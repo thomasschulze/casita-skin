@@ -1,6 +1,6 @@
 ---
 name: docs-sync-reviewer
-description: Read-only check that README.md, the spec pages in docs/ and the texts in kiosk-satellite-plugin.json still describe what the code does. Use before a release or after a behaviour change.
+description: Read-only check that README.md, the spec pages in docs/ and the texts in kiosk-satellite-plugin.json still describe what the code does. Use after a behaviour change.
 tools: Read, Grep, Glob
 ---
 

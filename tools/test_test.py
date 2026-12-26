@@ -1,4 +1,4 @@
-"""Check which tests the suite runs for the names it is given, without starting one: a real run would start this file again."""
+"""Check which tests the suite runs for the names it is given and whose output it shows, without starting one: a real run would start this file again."""
 import contextlib
 import io
 from pathlib import Path
@@ -25,13 +25,13 @@ class NamedTestsTest(unittest.TestCase):
         return patch.start()
 
     def finished(self, command, **_):
-        return subprocess.CompletedProcess(command, self.exit_code, stdout='', stderr='')
+        return subprocess.CompletedProcess(command, self.exit_code, stdout=f'output of {command[-1]}\n', stderr='')
 
     def started(self, *names):
         """What the suite starts for {names}: the last word of each command, a test class or the path of a script."""
         self.run.reset_mock()
-        self.errors = io.StringIO()
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(self.errors):
+        self.output, self.errors = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(self.output), contextlib.redirect_stderr(self.errors):
             suite.main(list(names))
         return sorted(call.args[0][-1] for call in self.run.call_args_list)
 
@@ -62,11 +62,19 @@ class NamedTestsTest(unittest.TestCase):
         self.assertEqual({name.rsplit('.', 1)[-1] for name in started if not name.endswith('.py')}, {path.stem for path in classes})
         self.assertEqual({name for name in started if name.endswith('.py')}, {str(path) for path in scripts})
 
+    def test_a_passed_class_shows_its_output_only_if_it_was_named(self):
+        self.started('RainTest')
+        self.assertEqual(self.output.getvalue(), f'ok   {RAIN}\noutput of {RAIN}\n')
+        self.started()
+        self.assertIn(f'ok   {RAIN}\n', self.output.getvalue())
+        self.assertNotIn(f'output of {RAIN}\n', self.output.getvalue())
+
     def test_a_named_class_that_fails_fails_the_run(self):
         self.exit_code = 1
         with self.assertRaises(SystemExit) as stopped:
             self.started('RainTest')
         self.assertEqual(stopped.exception.code, '1 of 1 tests failed.')
+        self.assertEqual(self.output.getvalue().count(f'output of {RAIN}\n'), 1)
 
 
 if __name__ == '__main__':

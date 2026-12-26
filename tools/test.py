@@ -26,7 +26,7 @@ def main(arguments=None):
     scripts = [path.name for path in sorted((root / 'tools').glob('test_*.py'))]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('names', nargs='*', metavar='class',
-                        help='Java test class to run alone, such as RainTest or render.RainTest; without one, every test runs')
+                        help='Java test class to run alone and show the output of, such as RainTest or render.RainTest; without one, every test runs')
     names = parser.parse_args(arguments).names
     if names:
         unknown = [name for name in names if not named(tests, name)]
@@ -54,11 +54,11 @@ def main(arguments=None):
         commands = [[*java, test] for test in tests] + [[sys.executable, str(root / 'tools' / script)] for script in scripts]
         with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
             results = list(zip(tests + scripts, pool.map(run, commands), strict=True))
-        # The results come in the order of the names, whichever finished first; the output only of the scripts and of those that failed.
+        # The results come in the order of the names, whichever finished first; the output only of the scripts, of the classes named and of those that failed.
         failed = [test for test, result in results if result.returncode != 0]
         for test, result in results:
             print(('FAIL ' if result.returncode else 'ok   ') + test)
-            if test in scripts and not result.returncode:
+            if (names or test in scripts) and not result.returncode:
                 print(result.stdout, end='')
         for test, result in results:
             if result.returncode:
