@@ -42,15 +42,7 @@ public final class PixelguyCrashTestTest {
         return shows;
     }
 
-    private static PixelguyTest.Cells draw(SportsCar car, FigureFit fit) {
-        PixelguyTest.Cells cells = new PixelguyTest.Cells();
-        if (car.showing()) new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR).draw(cells, car, fit, PixelguyTest.PLAIN);
-        return cells;
-    }
-
-    private static PixelguyTest.Cells drawnDummy(ShowFrame frame) {
-        return frame.pixelguy().showing() ? PixelguyClimbTest.draw(frame.pixelguy(), frame.pose(), FIT) : new PixelguyTest.Cells();
-    }
+    private static PixelguyTest.Cells draw(SportsCar car, FigureFit fit) { return SportsCarTest.draw(car, fit, PixelguyTest.PLAIN); }
 
     /** The columns, from the house's resting middle, and the rows, from the floor up, of the cells drawn. */
     private static Set<Long> cells(PixelguyTest.Cells drawn) { return drawn.grid(CELL, FLOOR).keySet(); }
@@ -61,7 +53,7 @@ public final class PixelguyCrashTestTest {
     /** Where the nose of the yellow car ends, in cells from the house's resting middle: on the surface for the weather, to which its flying glass does not belong. */
     private static float noseOf(SportsCar car) {
         SportsCarRenderer renderer = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
-        renderer.draw(new CasitaRendererTest.Recorder(), car, FIT, PixelguyTest.PLAIN);
+        renderer.draw(new CasitaRendererTest.Recorder(), car, FIT, PixelguyTest.PLAIN, Edges.NONE);
         assert renderer.surface().showing() : "on its wheels: " + car;
         return cellsFromMiddle(renderer.surface().x(renderer.surface().last() + 1));
     }
@@ -99,20 +91,20 @@ public final class PixelguyCrashTestTest {
             List<ShowFrame> flight = show.stream().filter(frame -> frame.pixelguy().showing() && frame.pixelguy().move() == Move.DUMMY_FLY).collect(Collectors.toList());
             assert flight.size() == 1400 / STEP_MS : flight.size() + " frames";
             ShowFrame first = flight.get(0), last = flight.get(flight.size() - 1);
-            PixelguyTest.Cells out = drawnDummy(first);
+            PixelguyTest.Cells out = PixelguyClimbTest.drawnIn(first);
             float car = first.sportsCar().x() * Pixelguy.CELLS_PER_HOUSE, feet = (FLOOR - out.bottom()) / CELL;
             assert cellsFromMiddle(out.left()) > car - 40 && cellsFromMiddle(out.right()) < car + 50 && feet > 37 && feet < 54 : "out of the car's window, his feet " + feet + " cells up";
             for (ShowFrame frame : flight) {
                 if (frame.pixelguy().x() > 0.25f) break;
                 BodyFrame house = new BodyFrame(frame.pose(), FIT.centerX(), FIT.centerY(), FIT.houseWidth());
-                for (float[] rect : drawnDummy(frame).rects) {
+                for (float[] rect : PixelguyClimbTest.drawnIn(frame).rects) {
                     float x = (rect[2] - FIT.centerX()) / FIT.houseWidth(), up = CasitaGeometry.FLOOR_Y - (rect[3] - FIT.centerY()) / FIT.houseWidth();
                     float wall = house.sceneX(-RoofLine.EAVE_X, Math.max(0, Math.min(up, RoofLine.EAVE))), resting = x - house.roofShiftX(x);
                     assert x < wall || up > RoofLine.heightAt(resting) - house.roofShiftY(resting) : "before the house at " + frame.pixelguy() + ": " + x + ", " + up;
                 }
             }
             BodyFrame house = new BodyFrame(last.pose(), FIT.centerX(), FIT.centerY(), FIT.houseWidth());
-            assert drawnDummy(last).left() > FIT.centerX() + (house.sceneX(CasitaGeometry.HALF_WIDTH, 0.1f) - 0.04f) * FIT.houseWidth() : "beside the right wall: " + last.pixelguy();
+            assert PixelguyClimbTest.drawnIn(last).left() > FIT.centerX() + (house.sceneX(CasitaGeometry.HALF_WIDTH, 0.1f) - 0.04f) * FIT.houseWidth() : "beside the right wall: " + last.pixelguy();
         }
     }
 
@@ -128,7 +120,7 @@ public final class PixelguyCrashTestTest {
                     seen++;
                 }
                 if (before.pixelguy().showing() && !now.pixelguy().showing()) {
-                    Set<Long> dummy = cells(drawnDummy(before)), wreck = cells(draw(now.sportsCar(), FIT));
+                    Set<Long> dummy = cells(PixelguyClimbTest.drawnIn(before)), wreck = cells(draw(now.sportsCar(), FIT));
                     long hidden = dummy.stream().filter(wreck::contains).count();
                     assert before.sportsCar().crash().isInTheAir() && !now.sportsCar().crash().isInTheAir() && hidden > 0.85f * dummy.size() : "it hides " + hidden + " of his " + dummy.size() + " cells";
                     seen++;
@@ -185,7 +177,7 @@ public final class PixelguyCrashTestTest {
         for (List<ShowFrame> show : SHOWS) {
             int overTheMouth = 0, overAnEye = 0;
             for (ShowFrame frame : show) {
-                PixelguyTest.Cells dummy = drawnDummy(frame), yellow = draw(frame.sportsCar(), FIT), orange = draw(frame.otherCar(), FIT);
+                PixelguyTest.Cells dummy = PixelguyClimbTest.drawnIn(frame), yellow = draw(frame.sportsCar(), FIT), orange = draw(frame.otherCar(), FIT);
                 assert !PixelguyClimbTest.coversAnEye(frame.pose(), dummy) && !PixelguyClimbTest.coversTheMouth(frame.pose(), dummy) : "the dummy is before the face: " + frame.pixelguy();
                 assert !PixelguyClimbTest.coversAnEye(frame.pose(), orange) : "the orange car is before an eye: " + frame.otherCar();
                 assert !PixelguyClimbTest.coversTheMouth(frame.pose(), yellow) : "the yellow car is before the mouth: " + frame.sportsCar();
@@ -201,7 +193,7 @@ public final class PixelguyCrashTestTest {
     static void aFrameTakesFewRectangles() {
         int most = 0;
         for (ShowFrame frame : SHOWS.get(0)) {
-            most = Math.max(most, draw(frame.sportsCar(), FIT).rects.size() + draw(frame.otherCar(), FIT).rects.size() + drawnDummy(frame).rects.size());
+            most = Math.max(most, draw(frame.sportsCar(), FIT).rects.size() + draw(frame.otherCar(), FIT).rects.size() + PixelguyClimbTest.drawnIn(frame).rects.size());
         }
         assert most <= MOST_RECTANGLES : most;
     }

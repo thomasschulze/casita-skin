@@ -23,8 +23,8 @@ public final class PixelguyHeadTest {
     /** Every pixel of his frames before the head was a layer of its own, the {@link #FRAMES_THEN} there were. */
     private static final long NEUTRAL_THEN = 0x7D6E36F8L;
     private static final int FRAMES_THEN = 169;
-    /** The crash test dummy's frames and the view of its head, by their places in {@link PixelguyFrames} and {@link PixelguyHeads}. */
-    private static final int DUMMY_FRAMES = 16, DUMMY_VIEW = 4;
+    /** How many frames the crash test dummy has. */
+    private static final int DUMMY_FRAMES = 16;
 
     public static void main(String[] args) {
         hisMovesTurnAsTheyAreDrawn();
@@ -156,9 +156,9 @@ public final class PixelguyHeadTest {
         Set<Integer> dummys = dummyFrames();
         assert dummys.size() == DUMMY_FRAMES : "the dummy's frames: " + dummys;
         for (int frame = 0; frame < PixelguyFrames.NAMES.length; frame++) {
-            assert PixelguyFrames.HEADS[frame][0] == DUMMY_VIEW == dummys.contains(frame) : PixelguyFrames.NAMES[frame] + " wears view " + PixelguyFrames.HEADS[frame][0];
+            assert PixelguyFrames.HEADS[frame][0] == SportsCarDriver.DUMMY == dummys.contains(frame) : PixelguyFrames.NAMES[frame] + " wears view " + PixelguyFrames.HEADS[frame][0];
         }
-        assert Arrays.equals(PixelguyHeads.HAIR[DUMMY_VIEW], PixelguyHeads.HAIR[SportsCarDriver.SIDE]) : "his own hair, not a copy";
+        assert Arrays.equals(PixelguyHeads.HAIR[SportsCarDriver.DUMMY], PixelguyHeads.HAIR[SportsCarDriver.SIDE]) : "his own hair, not a copy";
     }
 
     /** Whatever expression a move, an act or a blink asks for, not a cell of the dummy changes, in any shape of his hair. */

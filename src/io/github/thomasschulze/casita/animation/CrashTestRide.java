@@ -2,17 +2,17 @@
 package io.github.thomasschulze.casita.animation;
 
 import static io.github.thomasschulze.casita.animation.PixelguyRoute.CELL;
+import static io.github.thomasschulze.casita.animation.SportsCarRide.COMES_FROM;
+import static io.github.thomasschulze.casita.animation.SportsCarRide.GOES_TO;
 
 /**
  * How the two {@link SportsCar}s move in {@link PixelguyCrashTestAct}: the yellow one, the dummy at the wheel, races in from the
  * left and into the house's wall, which pushes the wreck back; the orange one races in from the right, slips its low nose
  * under the wreck's and drives on, and the wreck flies over the roof, once round, and comes down on its wheels on the other side.
- * There the dummy's head turns up in its window, and he drives off to the right. Lengths are in house widths from the
+ * There the dummy's head turns up in its window, and he drives off to the right. Both come from and go to where the car of {@link SportsCarRide} does. Lengths are in house widths from the
  * house's resting middle.
  */
 final class CrashTestRide {
-    /** Beyond the edge of every usual screen, all of a car's length: where the yellow one comes from, and on the other side where both go to and come from. */
-    private static final float COMES_FROM = -2.2f, GOES_TO = 2.2f;
     /** How far a car's nose is ahead of its middle, and a wreck's. */
     private static final float NOSE = 104 * CELL, CRUMPLED_NOSE = 90 * CELL;
 
@@ -44,7 +44,7 @@ final class CrashTestRide {
     private static final long RISE_MS = 450;
     static final long LEAVES_AT_MS = RISES_AT_MS + RISE_MS + 550;
     private static final long STARTS_AT_MS = LEAVES_AT_MS - 450;
-    static final long GONE_AT_MS = LEAVES_AT_MS + Math.round(1000 * Math.sqrt((GOES_TO - LANDS_X) / SportsCarRide.LAUNCH));
+    static final long GONE_AT_MS = LEAVES_AT_MS + SportsCarRide.launchMs(GOES_TO - LANDS_X);
     /** How long after he drives off the front wheels turn too fast to see their holes. */
     private static final long BLURS_AFTER_MS = 200;
 
@@ -55,8 +55,7 @@ final class CrashTestRide {
         if (ms < CRASH_AT_MS) return COMES_FROM + SPEED * Math.max(0, ms) / 1000f;
         if (ms < TOSS_AT_MS) return PixelguyCrashTestAct.leftWallAt(Math.min(ms, CRASH_AT_MS + PixelguyCrashTestAct.SPRUNG_BACK_MS)) - CRUMPLED_NOSE;
         if (ms < LANDS_AT_MS) return Easing.mix(RESTS_X, LANDS_X, tossed(ms));
-        float since = Math.max(0, Math.min(ms, GONE_AT_MS) - LEAVES_AT_MS) / 1000f;
-        return LANDS_X + SportsCarRide.LAUNCH * since * since;
+        return SportsCarRide.launched(LANDS_X, Math.max(0, Math.min(ms, GONE_AT_MS) - LEAVES_AT_MS));
     }
 
     /** How far the wreck is on its way through the air, 0 to 1. */
@@ -69,20 +68,20 @@ final class CrashTestRide {
         return SportsCar.of(yellowXAt(ms), ms, 0, 0, ms >= STARTS_AT_MS, comes || ms > LEAVES_AT_MS, comes || ms > LEAVES_AT_MS + BLURS_AFTER_MS, TireSmoke.NONE).with(crashAt(ms));
     }
 
-    private static CarCrash crashAt(long ms) {
+    /** What the crash has made of the yellow car {@code ms} into the act. */
+    static CarCrash crashAt(long ms) {
         if (ms < CRASH_AT_MS) return CarCrash.NONE.withDummy(1);
         if (ms < TOSS_AT_MS) return (ms < FLIES_OUT_AT_MS ? CarCrash.WRECK.withDummy(1) : CarCrash.WRECK).shattered(HITS_X, ms - CRASH_AT_MS);
         if (ms < LANDS_AT_MS) {
-            float share = tossed(ms);
-            return CarCrash.WRECK.tossed(PixelguyRoute.bowOf(TOSS_MS) * Easing.arc(share), Math.round(12 * share)).shattered(RESTS_X + SPLINTERS, ms - TOSS_AT_MS);
+            return CarCrash.WRECK.tossed(bow(ms - TOSS_AT_MS, TOSS_MS), Math.round(CarCrash.TWELFTHS * tossed(ms))).shattered(RESTS_X + SPLINTERS, ms - TOSS_AT_MS);
         }
         CarCrash standing = ms < RISES_AT_MS ? CarCrash.WRECK : CarCrash.WRECK.withDummy(Easing.smooth((ms - RISES_AT_MS) / (float) RISE_MS));
         long since = ms - LANDS_AT_MS;
-        return standing.hopping(bounce(since, BOUNCE_MS) + bounce(since - BOUNCE_MS, SECOND_BOUNCE_MS));
+        return standing.hopping(bow(since, BOUNCE_MS) + bow(since - BOUNCE_MS, SECOND_BOUNCE_MS));
     }
 
-    /** How high a bounce of {@code lengthMs} has the car {@code ms} after it began. */
-    private static float bounce(long ms, long lengthMs) { return PixelguyRoute.bowOf(lengthMs) * Easing.arc(ms / (float) lengthMs); }
+    /** How high a bow of {@code lengthMs}, the toss or a bounce, has the wreck {@code ms} after it left the floor. */
+    private static float bow(long ms, long lengthMs) { return PixelguyRoute.bowOf(lengthMs) * Easing.arc(ms / (float) lengthMs); }
 
     /** Where the orange car is, or would be before it comes and once it is gone: it never brakes. */
     static float orangeXAt(long ms) { return GOES_TO - OTHER_SPEED * (ms - OTHER_AT_MS) / 1000f; }

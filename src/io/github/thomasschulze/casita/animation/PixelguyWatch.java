@@ -22,6 +22,9 @@ final class PixelguyWatch {
         return Easing.backOut(afterMs / 250f) * (1 - Easing.smooth((afterMs - 700) / 600f));
     }
 
+    /** How far its body has turned to him {@code afterMs} after its eyes began to, 0 to 1. */
+    static float bodyNoticed(long afterMs) { return Easing.smooth((afterMs - BODY_BEHIND_MS) / 250f); }
+
     /** How far the house is squashed {@code afterMs} after he has sat down on its roof. */
     static float givesUnderHim(long afterMs) { return Easing.keyed(GIVES_AT_MS, GIVES, afterMs); }
 

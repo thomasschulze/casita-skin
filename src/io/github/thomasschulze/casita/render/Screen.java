@@ -6,11 +6,13 @@ final class Screen {
     final float width, height;
     /** How long its shorter side is, which most things in the sky are measured in. */
     final float side;
+    final Edges edges;
 
     private Screen(float width, float height) {
         this.width = width;
         this.height = height;
         side = Math.min(width, height);
+        edges = Edges.of(width);
     }
 
     static Screen of(float width, float height) { return new Screen(width, height); }

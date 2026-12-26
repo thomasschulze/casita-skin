@@ -94,9 +94,10 @@ final class PixelguyCrashTestAct implements Choreography {
     @Override public void shape(long ms, Pose.Builder pose) {
         if (ms <= NOTICES_AT_MS) return;
         float on = Easing.window(ms, DURATION_MS, 300, 600);
-        look(ms, Easing.smooth((ms - NOTICES_AT_MS) / (float) DARTS_MS) * on, pose);
+        float noticed = Easing.smooth((ms - NOTICES_AT_MS) / (float) DARTS_MS) * on;
+        look(ms, noticed, pose);
         move(ms, on, pose);
-        feel(ms, on, pose);
+        feel(ms, noticed, on, pose);
         shutEyes(ms, pose);
     }
 
@@ -112,18 +113,18 @@ final class PixelguyCrashTestAct implements Choreography {
         y = Easing.mix(y, 0.7f, onOrange);
         float onWreck = Easing.smooth(sinceToss(ms) / (float) TURNS_SHUT_MS);
         x = Easing.mix(x, yellow, onWreck);
-        y = Easing.mix(y, Math.max(-1, 0.8f - 2.6f * CrashTestRide.yellowAt(ms).crash().lift()), onWreck);
+        y = Easing.mix(y, Math.max(-1, 0.8f - 2.6f * CrashTestRide.crashAt(ms).lift()), onWreck);
         pose.look(Easing.mix(pose.lookX(), x, noticed), Easing.mix(pose.lookY(), y, noticed));
     }
 
     /** Its body: it leans after its eyes, is shoved by the first crash, leans out of the way of the orange car and hops as the wreck shakes the ground. */
     private static void move(long ms, float on, Pose.Builder pose) {
         long hit = sinceCrash(ms), toss = sinceToss(ms), landed = sinceLanding(ms);
-        float noticed = Easing.smooth((ms - NOTICES_AT_MS - PixelguyWatch.BODY_BEHIND_MS) / 250f);
+        float bodyNoticed = PixelguyWatch.bodyNoticed(ms - NOTICES_AT_MS);
         float struck = Easing.smooth(hit / 200f), settled = Easing.smooth((hit - 700) / 500f);
         float after = Easing.smooth((ms - ON_HIS_HEAD_AT_MS + 250) / 500f);
         float away = Easing.smooth((toss + 420) / 300f) * (1 - Easing.smooth((toss - 550) / 600f));
-        PixelguyWatch.leanToward(pose, -noticed * (1 - struck) + (2 * after - 1 - 1.3f * away) * settled * on);
+        PixelguyWatch.leanToward(pose, -bodyNoticed * (1 - struck) + (2 * after - 1 - 1.3f * away) * settled * on);
 
         pose.offset(pose.offsetX() + Easing.keyed(SHOVED_AT, SHOVES, hit), pose.offsetY());
         pose.counterBend(pose.counterBend() + Easing.keyed(HIPS_AT, HIPS, hit));
@@ -132,15 +133,15 @@ final class PixelguyCrashTestAct implements Choreography {
         Hop.shape(ms - HOPS_AT_MS, 0.55f, pose);
     }
 
-    /** Its face: startled by each car, shocked after each crash, worried until the dummy turns up, and then it laughs. */
-    private static void feel(long ms, float on, Pose.Builder pose) {
+    /** Its face, its brows up by {@code noticed}, 0 to 1: startled by each car, shocked after each crash, worried until the dummy turns up, and then it laughs. */
+    private static void feel(long ms, float noticed, float on, Pose.Builder pose) {
         long hit = sinceCrash(ms), toss = sinceToss(ms), landed = sinceLanding(ms), turnsUp = ms - CrashTestRide.RISES_AT_MS;
         // Each crash wipes the start off its face while its eyes close.
         float crashed = Easing.smooth(hit / 60f);
         float startled = Math.max(PixelguyWatch.startled(ms - NOTICES_AT_MS) * (1 - crashed), PixelguyWatch.startled(ms - HEARS_AT_MS) * (1 - Easing.smooth(toss / 60f)));
         float shocked = Math.max(Easing.backOut((hit - 180) / 250f) * (1 - Easing.smooth((hit - 1700) / 600f)), Easing.backOut((toss - 60) / 250f) * (1 - Easing.smooth((landed - 700) / 500f)));
         float relieved = Easing.smooth((turnsUp - 420) / 250f), worried = Easing.smooth((hit - 180) / 250f) * (1 - relieved);
-        pose.brows(Easing.smooth((ms - NOTICES_AT_MS) / (float) DARTS_MS) * on).browLift(Math.max(Math.max(startled, shocked), 0.6f * worried));
+        pose.brows(noticed).browLift(Math.max(Math.max(startled, shocked), 0.6f * worried));
         pose.eyeSize(pose.eyeSize() * (1 + Math.max(STARTLED_EYES * startled, Math.max(SHOCKED_EYES * shocked, WORRIED_EYES * worried))));
         pose.eyeSmile(Math.max(pose.eyeSmile(), 0.85f * relieved * on));
 

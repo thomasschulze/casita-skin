@@ -35,6 +35,7 @@ public final class ShowScene {
     private final SportsCarRenderer otherCar = new SportsCarRenderer(SpriteSurface.Kind.OTHER_CAR);
     private final AllTraces traces = new AllTraces();
     private final SteppedSky colors = new SteppedSky();
+    private final RestingLight restingLight = new RestingLight();
     private ShowLayout layout;
 
     /** Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver. */
@@ -67,8 +68,7 @@ public final class ShowScene {
         casita.draw(painter, frame.pose(), style, fit, light);
         boolean traced = traces.prepare(frame, colors);
         if (traced) traces.onHouse(painter, frame, casita.surface(frame.pose(), fit));
-        // As the light falls on the house at rest, so the bands of light on a sprite's cells hold still while it sways.
-        PropLight still = PropLight.of(style, SkyLight.at(colors.sun(), layout, layout.houseAt(0), sky, look.skyLight, flash));
+        PropLight still = restingLight.at(style, colors, layout, flash);
         if (frame.rope().showing()) {
             rope.draw(painter, frame.rope(), fit, still);
             if (traced) traces.onRope(painter, frame, fit);
@@ -83,11 +83,11 @@ public final class ShowScene {
             if (traced) traces.onSprite(painter, frame, pixelguy.surface());
         }
         if (frame.sportsCar().showing()) {
-            sportsCar.draw(painter, frame.sportsCar(), fit, still);
+            sportsCar.draw(painter, frame.sportsCar(), fit, still, screen.edges);
             if (traced) traces.onSprite(painter, frame, sportsCar.surface());
         }
         if (frame.otherCar().showing()) {
-            otherCar.draw(painter, frame.otherCar(), fit, still);
+            otherCar.draw(painter, frame.otherCar(), fit, still, screen.edges);
             if (traced) traces.onSprite(painter, frame, otherCar.surface());
         }
         weather.drawAround(painter, screen, frame, colors, Layer.IN_FRONT);

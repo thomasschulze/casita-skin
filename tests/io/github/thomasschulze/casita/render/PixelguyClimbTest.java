@@ -156,7 +156,7 @@ public final class PixelguyClimbTest {
     static boolean coversTheMouth(ShowFrame frame) { return coversTheMouth(frame.pose(), drawnIn(frame)); }
 
     /** What is drawn of him in {@code frame} beside the house on {@link #FIT}, if anything. */
-    private static PixelguyTest.Cells drawnIn(ShowFrame frame) {
+    static PixelguyTest.Cells drawnIn(ShowFrame frame) {
         return frame.pixelguy().showing() ? draw(frame.pixelguy(), frame.pose(), FIT) : new PixelguyTest.Cells();
     }
 

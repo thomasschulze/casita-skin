@@ -140,9 +140,11 @@ def flare(u, v, rear, front):
     return None
 
 
-def edge_of(char):
-    """The char of the dark edge around the body where it ends in this one."""
-    return 'X' if char in PAINT else 'D'
+def edged(cells):
+    """The cells of a body, chars by their column and row, with the dark edge drawn into it: each cell beside which it ends."""
+    def ends_at(x, y):
+        return any(near not in cells for near in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+    return {at: ('X' if char in PAINT else 'D') if ends_at(*at) else char for at, char in cells.items()}
 
 
 def body(pitch):
@@ -154,18 +156,15 @@ def body(pitch):
         fill(grid, pitch, char, points)
     for char, points in MIRROR:
         fill(grid, pitch, char, points)
+    cells = {}
     for x, y in car:
         u, v = middle(x, y, pitch)
         rear, front = math.hypot(u - REAR_AXLE, v - TIRE), math.hypot(u - FRONT_AXLE, v - TIRE)
-        if in_an_arch(u, v, front):
-            grid[y][x] = '.'
-        else:
-            grid[y][x] = flare(u, v, rear, front) or grid[y][x]
+        if not in_an_arch(u, v, front):
+            cells[x, y] = flare(u, v, rear, front) or grid[y][x]
     out = [['.'] * W for _ in range(H)]
-    for x, y in car:
-        edge = any((a, b) not in car or grid[b][a] == '.' for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
-        if grid[y][x] != '.':
-            out[y][x] = edge_of(grid[y][x]) if edge else grid[y][x]
+    for (x, y), char in edged(cells).items():
+        out[y][x] = char
     for char, points in WING:
         fill(out, pitch, char, points)
     return out
@@ -290,16 +289,16 @@ def wreck(turn=0):
     counterclockwise about its middle, wheels and all, that point in the middle of a canvas of TALL rows."""
     rows = TALL if turn else H
     cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-    cells = {}
+    of_body, others = {}, {}
     for y in range(rows):
         for x in range(W):
             right, up = x + 0.5 - W / 2, rows / 2 - (y + 0.5)
             point = (LENGTH / 2 + right * cos + up * sin, HEIGHT / 2 - right * sin + up * cos) if turn else middle(x, y)
-            cells[x, y] = wreck_at(*point, wheels=turn != 0)
+            char, is_body = wreck_at(*point, wheels=turn != 0)
+            (of_body if is_body else others)[x, y] = char
     out = [['.'] * W for _ in range(rows)]
-    for (x, y), (char, is_body) in cells.items():
-        edge = is_body and not all(cells.get(near, ('.', False))[1] for near in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
-        out[y][x] = edge_of(char) if edge else char
+    for (x, y), char in [*others.items(), *edged(of_body).items()]:
+        out[y][x] = char
     return [''.join(r) for r in author.tidy(out)]
 
 
@@ -338,10 +337,6 @@ def render_all():
     whole = [[''.join(r) for r in author.tidy(grid)] for grid in grids]
     halves = [half for picture in map(wreck, TUMBLES) for half in (picture[:HALF_ROWS + 1], picture[HALF_ROWS:])]
     return [*whole, wreck(), *halves, dark()]
-
-
-def java_colors(palette, chars):
-    return '{0, ' + ', '.join('0xFF%02X%02X%02X' % palette[c] for c in chars) + '}'
 
 
 def java_source(layouts, chars):
@@ -385,9 +380,9 @@ def java_source(layouts, chars):
         '    /** How many cells above the floor the middle lies about which the wreck is turned. */',
         f'    static final int TURNS_ABOUT = {HEIGHT // 2};',
         '    /** The colors of the orange car, in the order of {@link #PALETTE}. */',
-        f'    static final int[] ORANGE = {java_colors(ORANGE, chars)};',
+        f'    static final int[] ORANGE = {author.java_array(chars, ORANGE)};',
         "    /** The same of a body with the crash test dummy at its wheel, whose suit shows where Pixelguy's hood does. */",
-        f'    static final int[] DUMMYS = {java_colors(DUMMYS, chars)};',
+        f'    static final int[] DUMMYS = {author.java_array(chars, DUMMYS)};',
         '    /** The colors of the glass of its windscreen, by their index in {@link #PALETTE}. */',
         f"    static final int[] GLASS = {{{', '.join(str(chars.index(c) + 1) for c in GLASS)}}};",
         *layers.java_tables(layouts, chars, PAL),

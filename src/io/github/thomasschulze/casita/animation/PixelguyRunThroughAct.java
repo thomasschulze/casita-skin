@@ -29,7 +29,7 @@ final class PixelguyRunThroughAct implements Choreography {
         if (seen <= 0) return;
         float on = Easing.window(ms, DURATION_MS, 500, 700);
         float noticed = Easing.smooth(seen / 160f) * on;
-        float bodyNoticed = Easing.smooth((seen - PixelguyWatch.BODY_BEHIND_MS) / 250f) * on;
+        float bodyNoticed = PixelguyWatch.bodyNoticed(seen) * on;
         float startled = PixelguyWatch.startled(seen);
         // Once he is gone it keeps looking and bending to where he went until the act lets go.
         PixelguyWatch.lookAt(pose, ROUTE.lastSeenAt(ms), noticed);

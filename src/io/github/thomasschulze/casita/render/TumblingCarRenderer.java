@@ -16,10 +16,10 @@ final class TumblingCarRenderer {
 
     private TumblingCarRenderer() {}
 
-    /** Draws the wreck from the {@code frames} of the car, its middle at {@code x} and, were it level and not raised, its wheels on the {@code floor}. */
-    static void draw(Painter painter, PixelLayers frames, CarCrash crash, float x, float floor, float cell, PropLight light) {
+    /** Draws the wreck from the {@code frames} of the car, its middle at {@code x} and, were it level and not raised, its wheels on the {@code floor}, in the colors {@code ofCar}, worked out in {@code light}. */
+    static void draw(Painter painter, PixelLayers frames, CarCrash crash, float x, float floor, float cell, PropLight light, LayerColors ofCar) {
         float y = floor - (SportsCarFrames.TURNS_ABOUT + PixelguyGrid.cells(crash.lift())) * cell;
-        LayerColors colors = colors(crash.twelfths(), light);
+        LayerColors colors = turned(ofCar, light, crash.twelfths());
         // The nearest quarter turn, and what is left to it: none or 30 degrees either way.
         int quarters = (crash.twelfths() + 1) / 3, left = crash.twelfths() - 3 * quarters;
         if (left == 0) {
@@ -33,8 +33,8 @@ final class TumblingCarRenderer {
     }
 
     /** The car's colors, the light laid across its length and its height as across the standing car's, from where it falls on the turned one. */
-    private static LayerColors colors(int twelfths, PropLight light) {
+    private static LayerColors turned(LayerColors ofCar, PropLight light, int twelfths) {
         int degrees = STEP_DEGREES * twelfths;
-        return LayerColors.of(SportsCarFrames.PALETTE, light.onTurned(-degrees), 0, SportsCarRenderer.MIDDLE_ROW - MIDDLE_ROW, SportsCarRenderer.HALF_LENGTH, SportsCarRenderer.HALF_HEIGHT).turned(degrees);
+        return ofCar.laid(light.onTurned(-degrees), 0, SportsCarRenderer.MIDDLE_ROW - MIDDLE_ROW, SportsCarRenderer.HALF_LENGTH, SportsCarRenderer.HALF_HEIGHT).turned(degrees);
     }
 }

@@ -24,7 +24,7 @@ final class PixelguyDriveInAct implements Choreography {
     static final long LOOKS_IT_OVER_AT_MS = GASP_AT_MS + 800, LOOKS_IT_OVER_MS = 1200;
     private static final float ALONG = 0.45f;
     /** When the car passes the middle, and how long the body takes to swing after it. */
-    static final long PASSES_AT_MS = LAUNCH_AT_MS + Math.round(1000 * Math.sqrt(-SportsCarRide.STOP_X / SportsCarRide.LAUNCH));
+    static final long PASSES_AT_MS = LAUNCH_AT_MS + SportsCarRide.launchMs(-SportsCarRide.STOP_X);
     private static final long SWING_MS = 350;
     /** When it hops for joy. */
     static final long HOPS_AT_MS = PASSES_AT_MS + 700;
@@ -51,7 +51,7 @@ final class PixelguyDriveInAct implements Choreography {
         // The eyes stay on the car, but for the look along it; the body follows, a moment later.
         float x = SportsCarRide.xAt(ms) + ALONG * Easing.bump((ms - LOOKS_IT_OVER_AT_MS) / (float) LOOKS_IT_OVER_MS);
         pose.look(Easing.mix(pose.lookX(), PixelguyWatch.aside(x), noticed), Easing.mix(pose.lookY(), 0.5f, noticed));
-        float bodyNoticed = Easing.smooth((heard - PixelguyWatch.BODY_BEHIND_MS) / 250f) * on;
+        float bodyNoticed = PixelguyWatch.bodyNoticed(heard) * on;
         float away = Easing.smooth((ms - BURNOUT_AT_MS) / 250f);
         float swung = Easing.backOut((ms - PASSES_AT_MS - 50) / (float) SWING_MS);
         PixelguyWatch.leanToward(pose, (-1 + 1.9f * away + 0.4f * swung) * bodyNoticed);

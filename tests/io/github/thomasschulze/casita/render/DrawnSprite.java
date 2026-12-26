@@ -39,7 +39,7 @@ final class DrawnSprite {
                 } else if (kind.isCar()) {
                     SportsCar drives = kind == SpriteSurface.Kind.SPORTS_CAR ? frame.sportsCar() : frame.otherCar();
                     if (!drives.showing()) continue;
-                    car.draw(off, drives, DrawnHouse.FIT, light);
+                    car.draw(off, drives, DrawnHouse.FIT, light, Edges.NONE);
                     sprite = car.surface();
                 } else {
                     if (!frame.parachute().showing()) continue;

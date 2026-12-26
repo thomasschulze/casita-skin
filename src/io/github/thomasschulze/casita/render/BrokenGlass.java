@@ -9,7 +9,7 @@ import io.github.thomasschulze.casita.animation.CarCrash;
  */
 final class BrokenGlass {
     /** How long after the crash any of it shows, in milliseconds. */
-    static final long LASTS_MS = 900;
+    private static final long LASTS_MS = 900;
     private static final int PIECES = 18;
     /** The smallest piece, in cells, and how many sizes there are. */
     private static final int SMALLEST = 3, SIZES = 3;
@@ -22,20 +22,23 @@ final class BrokenGlass {
 
     private BrokenGlass() {}
 
+    /** Whether any of the glass that burst in {@code crash} may still be in the air. */
+    static boolean flies(CarCrash crash) { return crash.hasGlass() && crash.glassMillis() <= LASTS_MS; }
+
     /** Draws what is still in the air of the glass that burst in {@code crash}, beside the house that {@code fit} places. */
     static void draw(Painter painter, CarCrash crash, FigureFit fit, PropLight light) {
-        if (!crash.hasGlass() || crash.glassMillis() > LASTS_MS) return;
+        if (!flies(crash)) return;
         float cell = PixelguyGrid.cell(fit), floor = PixelguyGrid.floor(fit), seconds = crash.glassMillis() / 1000f;
         int from = PixelguyGrid.column(fit, crash.glassX());
-        int[] tones = SportsCarFrames.GLASS;
+        int[] tones = new int[SportsCarFrames.GLASS.length];
+        for (int i = 0; i < tones.length; i++) tones[i] = light.gildedWhole(light.lit(SportsCarFrames.PALETTE[SportsCarFrames.GLASS[i]]));
         for (int i = 0; i < PIECES; i++) {
             // Two orders that mix the fast and the slow ones, each number once.
             float ahead = LEAST_AHEAD + MORE_AHEAD * (i * 7 % PIECES), up = LEAST_UP + MORE_UP * (i * 5 % PIECES);
             float height = UP + up * seconds - GRAVITY / 2 * seconds * seconds;
             if (height < 0) continue;
             int size = SMALLEST + i % SIZES, column = from + Math.round(AHEAD + APART * (i % PLACES) + ahead * seconds), row = Math.round(height);
-            int color = light.gildedWhole(light.lit(SportsCarFrames.PALETTE[tones[i % tones.length]]));
-            painter.fillRoundRect(column * cell, floor - (row + size) * cell, (column + size) * cell, floor - row * cell, 0, color);
+            painter.fillRoundRect(column * cell, floor - (row + size) * cell, (column + size) * cell, floor - row * cell, 0, tones[i % tones.length]);
         }
     }
 }

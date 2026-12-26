@@ -107,7 +107,10 @@ public final class PixelguyTest {
         }
     }
 
-    private static long key(int column, int row) { return (long) column << 32 | (row & 0xFFFFFFFFL); }
+    /** A cell in {@link Cells#grid}, and its column and its row. */
+    static long key(int column, int row) { return (long) column << 32 | (row & 0xFFFFFFFFL); }
+    static int column(long key) { return (int) (key >> 32); }
+    static int row(long key) { return (int) key; }
 
     public static void main(String[] args) {
         everyFrameFillsItsBox();

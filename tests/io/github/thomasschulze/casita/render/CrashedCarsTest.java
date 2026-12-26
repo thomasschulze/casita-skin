@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.PixelguyTest.column;
+import static io.github.thomasschulze.casita.render.PixelguyTest.key;
+import static io.github.thomasschulze.casita.render.PixelguyTest.row;
+
 import io.github.thomasschulze.casita.animation.CrashedCars;
 import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 import io.github.thomasschulze.casita.animation.Pose;
@@ -22,8 +26,7 @@ public final class CrashedCarsTest {
     private static final PropLight PLAIN = PixelguyTest.PLAIN;
     private static final FigureFit FIT = PixelguyClimbTest.FIT;
     private static final float CELL = PixelguyGrid.cell(FIT), FLOOR = PixelguyGrid.floor(FIT);
-    private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
-    private static final PropLight SUNSET = PropLight.of(STYLE, LightTintTest.sunset(1));
+    private static final PropLight SUNSET = SportsCarTest.SUNSET;
     /** Where the cars stand in most tests, in house widths, and the column of the screen's grid on whose left edge their middle lies there. */
     private static final float X = -0.3f;
     private static final int MIDDLE = PixelguyGrid.column(FIT, X);
@@ -46,11 +49,7 @@ public final class CrashedCarsTest {
         System.out.println("CrashedCarsTest passed");
     }
 
-    private static PixelguyTest.Cells draw(SportsCar car, PropLight light) {
-        PixelguyTest.Cells cells = new PixelguyTest.Cells();
-        new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR).draw(cells, car, FIT, light);
-        return cells;
-    }
+    private static PixelguyTest.Cells draw(SportsCar car, PropLight light) { return SportsCarTest.draw(car, FIT, light); }
 
     /** The color of each of the car's cells, by its column from the car's middle and its row from the floor up. */
     private static Map<Long, Integer> cells(SportsCar car) { return cells(car, PLAIN); }
@@ -61,9 +60,8 @@ public final class CrashedCarsTest {
         return cells;
     }
 
-    private static long key(int column, int row) { return (long) column << 32 | (row & 0xFFFFFFFFL); }
-    private static int column(long key) { return (int) (key >> 32); }
-    private static int row(long key) { return (int) key; }
+    /** Whether the windows of the yellow car, whole or a wreck, may show a cell. */
+    private static boolean inTheWindow(int column, int row) { return column >= -24 && column < 36 && row >= 37 && row < 54; }
 
     /** The first and the last column, and the lowest and the highest row with a cell. */
     private static int[] box(Map<Long, Integer> cells) {
@@ -107,8 +105,7 @@ public final class CrashedCarsTest {
         int hood = 0, head = 0;
         for (Map.Entry<Long, Integer> cell : his.entrySet()) {
             int column = column(cell.getKey()), row = row(cell.getKey()), now = dummys.get(cell.getKey());
-            boolean inTheWindow = column >= -24 && column < 36 && row >= 37 && row < 54;
-            if (!inTheWindow) assert now == cell.getValue() : "nothing else of the car changes: " + column + ", " + row;
+            if (!inTheWindow(column, row)) assert now == cell.getValue() : "nothing else of the car changes: " + column + ", " + row;
             else if (cell.getValue() == 0xFFE8ECF2) {
                 hood++;
                 assert now != 0xFFE8ECF2 : "white at " + column + ", " + row;
@@ -141,7 +138,7 @@ public final class CrashedCarsTest {
                 if (cell.getValue().equals(empty.get(cell.getKey()))) continue;
                 seen++;
                 int column = column(cell.getKey()), row = row(cell.getKey());
-                assert column >= -24 && column < 36 && row >= 37 && row < 54 : "in the window: " + column + ", " + row;
+                assert inTheWindow(column, row) : "in the window: " + column + ", " + row;
             }
             assert now.keySet().equals(empty.keySet()) && seen >= most : seen + " cells after " + most + " at " + risen;
             most = seen;
@@ -195,7 +192,7 @@ public final class CrashedCarsTest {
         for (SportsCar car : new SportsCar[] {CrashedCars.withDummy(X), CrashedCars.orange(X), CrashedCars.wreck(X), CrashedCars.hopping(CrashedCars.wreck(X), 12f / 256), CrashedCars.orange(X)}) {
             Map<Long, Integer> cells = cells(car);
             int[] box = box(cells);
-            renderer.draw(new CasitaRendererTest.Recorder(), car, FIT, PLAIN);
+            renderer.draw(new CasitaRendererTest.Recorder(), car, FIT, PLAIN, Edges.NONE);
             SpriteSurface surface = renderer.surface();
             assert surface.showing() && surface.kind() == SpriteSurface.Kind.OTHER_CAR && surface.mirrored() == car.crash().isOrange() : car;
             for (int column = surface.first(); column <= surface.last(); column++) {
@@ -205,7 +202,7 @@ public final class CrashedCarsTest {
             }
             assert Math.round(surface.x(surface.first()) / CELL) - MIDDLE == box[0] && Math.round(surface.x(surface.last()) / CELL) - MIDDLE == box[1] : car;
             assert Math.round((FLOOR - surface.y(surface.ground())) / CELL) == 0 : "what falls off it falls to the floor";
-            renderer.draw(new CasitaRendererTest.Recorder(), CrashedCars.tossed(X, 0.1f, 0), FIT, PLAIN);
+            renderer.draw(new CasitaRendererTest.Recorder(), CrashedCars.tossed(X, 0.1f, 0), FIT, PLAIN, Edges.NONE);
             assert !renderer.surface().showing() : "nothing hangs where it was";
         }
     }
@@ -275,11 +272,7 @@ public final class CrashedCarsTest {
         assert orange <= 1150 && tossed <= 1500 && driven <= 1300 : orange + " for the orange car, " + tossed + " for the wreck in the air, " + driven + " with the dummy at the wheel";
     }
 
-    private static PixelguyTest.Cells scene(SportsCar car, SportsCar other) {
-        PixelguyTest.Cells cells = new PixelguyTest.Cells();
-        new ShowScene().draw(cells, new ShowFrame.Builder().pose(Pose.NEUTRAL).sportsCar(car).otherCar(other).build(), CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), 1280, 800);
-        return cells;
-    }
+    private static PixelguyTest.Cells scene(SportsCar car, SportsCar other) { return SportsCarTest.scene(car, other, CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR)); }
 
     /** The scene draws the orange car last, so it passes in front of the yellow one. */
     static void theOtherCarIsInFrontOfAllElse() {
@@ -295,11 +288,11 @@ public final class CrashedCarsTest {
             SportsCarRenderer one = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR), other = new SportsCarRenderer(SpriteSurface.Kind.OTHER_CAR);
             int seen = 0;
             for (float seconds = 10; seconds < 20; seconds += 0.04f) {
-                ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(SunPosition.TYPICAL_DAY).seconds(seconds).build();
-                one.draw(new CasitaRendererTest.Recorder(), CrashedCars.wreck(X), FIT, PLAIN);
-                other.draw(new CasitaRendererTest.Recorder(), CrashedCars.orange(X + 0.5f), FIT, PLAIN);
-                List<String> both = left(ofBoth, frame, one.surface(), other.surface()), alone = left(ofOne, frame, one.surface());
-                alone.addAll(left(ofOther, frame, other.surface()));
+                ShowFrame frame = frame(weather, seconds);
+                one.draw(new CasitaRendererTest.Recorder(), CrashedCars.wreck(X), FIT, PLAIN, Edges.NONE);
+                other.draw(new CasitaRendererTest.Recorder(), CrashedCars.orange(X + 0.5f), FIT, PLAIN, Edges.NONE);
+                List<String> both = named(left(ofBoth, frame, one.surface(), other.surface())), alone = named(left(ofOne, frame, one.surface()));
+                alone.addAll(named(left(ofOther, frame, other.surface())));
                 assert both.equals(alone) : weather + " at " + seconds;
                 seen += both.size();
             }
@@ -308,11 +301,15 @@ public final class CrashedCarsTest {
     }
 
     /** What the weather leaves on these, one after the other. */
-    private static List<String> left(AllTraces traces, ShowFrame frame, SpriteSurface... surfaces) {
+    private static List<Marks.Mark> left(AllTraces traces, ShowFrame frame, SpriteSurface... surfaces) {
         Marks marks = new Marks(1280, 800);
         if (traces.prepare(frame, DrawnSprite.sky(frame))) for (SpriteSurface surface : surfaces) traces.onSprite(marks, frame, surface);
-        return marks.all.stream().map(Marks.Mark::toString).collect(Collectors.toList());
+        return marks.all;
     }
+
+    private static List<String> named(List<Marks.Mark> marks) { return marks.stream().map(Marks.Mark::toString).collect(Collectors.toList()); }
+
+    private static ShowFrame frame(Weather weather, float seconds) { return new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(weather).sun(SunPosition.TYPICAL_DAY).seconds(seconds).build(); }
 
     /** In the rain drops fall to the floor from under the nose of each car, and from nowhere else. */
     static void theWaterRunsToTheNoseOfEach() {
@@ -322,11 +319,9 @@ public final class CrashedCarsTest {
             int[] box = box(cells(car));
             int fell = 0;
             for (float seconds = 10; seconds < 25; seconds += 0.02f) {
-                ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.POURING).sun(SunPosition.TYPICAL_DAY).seconds(seconds).build();
-                renderer.draw(new CasitaRendererTest.Recorder(), car, FIT, PLAIN);
-                Marks marks = new Marks(1280, 800);
-                if (traces.prepare(frame, DrawnSprite.sky(frame))) traces.onSprite(marks, frame, renderer.surface());
-                for (Marks.Mark drop : marks.all) {
+                ShowFrame frame = frame(Weather.POURING, seconds);
+                renderer.draw(new CasitaRendererTest.Recorder(), car, FIT, PLAIN, Edges.NONE);
+                for (Marks.Mark drop : left(traces, frame, renderer.surface())) {
                     if ((FLOOR - drop.y) / CELL > 6) continue;
                     fell++;
                     float column = drop.x / CELL - MIDDLE, fromTheNose = car.crash().isOrange() ? column - box[0] : box[1] + 1 - column;

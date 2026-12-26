@@ -33,9 +33,9 @@ final class SportsCarDriver {
     /**
      * Paints his head at the window of the car's {@code body}, whose canvas's top left corner is at {@code x}, {@code y},
      * each cell {@code cell} wide, in {@code light}; his head has {@code risen} there so far, 0 (out of sight) to 1. Under a low sun he takes the light {@code share} of the way across the
-     * car as a whole, as he is a small part of it.
+     * car as a whole, as he is a small part of it. What lies beside the screen's {@code edges} is left out.
      */
-    void paint(Painter painter, int body, int view, float risen, Face face, Hair hair, float x, float y, float cell, PropLight light, float share) {
+    void paint(Painter painter, int body, int view, float risen, Face face, Hair hair, float x, float y, float cell, PropLight light, float share, Edges edges) {
         compose(body, view, Math.round(OUT_OF_SIGHT * (1 - risen)), face, hair);
         if (right == 0) return;
         int columns = right - left, rows = bottom - top;
@@ -44,7 +44,7 @@ final class SportsCarDriver {
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) colors[row * columns + column] = lit[cells[(top + row) * SportsCarFrames.WIDTH + left + column]];
         }
-        PixelRuns.fill(painter, colors, columns, rows, x + left * cell, y + top * cell, cell);
+        PixelRuns.fill(painter, colors, colors, columns, rows, x + left * cell, y + top * cell, cell, edges);
     }
 
     private void compose(int body, int view, int below, Face face, Hair hair) {

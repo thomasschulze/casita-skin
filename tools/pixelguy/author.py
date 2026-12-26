@@ -1381,14 +1381,18 @@ def palette_of(pal, *pictures):
     return palette
 
 
+def java_array(palette, pal):
+    """A Java array of the colors that the chars of `palette` have in `pal`, from index 1; index 0 is no color."""
+    return '{0, ' + ', '.join('0xFF%02X%02X%02X' % pal[c] for c in palette) + '}'
+
+
 def java_colors(palette, pal):
     """The Java constants of the runs' first char and of the colors."""
-    colors = ', '.join('0xFF%02X%02X%02X' % pal[c] for c in palette)
     return [
         '    /** The first char of a run. */',
         f"    static final char RUN_BASE = '{RUN_BASE}';",
         '    /** The colors, opaque ARGB, from index 1; index 0 is no cell. */',
-        f'    static final int[] PALETTE = {{0, {colors}}};',
+        f'    static final int[] PALETTE = {java_array(palette, pal)};',
     ]
 
 

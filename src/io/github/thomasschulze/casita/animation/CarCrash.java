@@ -10,7 +10,7 @@ public final class CarCrash {
     public enum Driver { PIXELGUY, DUMMY, NOBODY }
 
     /** Into how many steps a full turn in the air is cut. */
-    private static final int TWELFTHS = 12;
+    static final int TWELFTHS = 12;
 
     /** The yellow car, whole, on its wheels, with Pixelguy at the wheel. */
     public static final CarCrash NONE = new CarCrash(false, false, Driver.PIXELGUY, 1, false, 0, 0, 0, -1);
@@ -59,11 +59,11 @@ public final class CarCrash {
         return new CarCrash(false, true, driver, risen, inTheAir, lift, twelfths, glassX, glassMs);
     }
 
-    /** The same with the glass that burst out of the windscreen {@code ms} ago, when the car's middle was at {@code carX}; none before that. */
-    CarCrash shattered(float carX, long ms) {
+    /** The same with the glass that burst out of the windscreen {@code ms} ago, its pieces flying from the windscreen of a whole car whose middle is at {@code fromX}; none before that. */
+    CarCrash shattered(float fromX, long ms) {
         if (orange) throw new IllegalArgumentException("the orange car keeps its windscreen");
-        if (!Float.isFinite(carX)) throw new IllegalArgumentException("the car was somewhere: " + carX);
-        return new CarCrash(false, wrecked, driver, risen, inTheAir, lift, twelfths, carX, Math.max(-1, ms));
+        if (!Float.isFinite(fromX)) throw new IllegalArgumentException("the glass flies from somewhere: " + fromX);
+        return new CarCrash(false, wrecked, driver, risen, inTheAir, lift, twelfths, fromX, Math.max(-1, ms));
     }
 
     /** Whether it is the orange car, which faces left, not the yellow one. */
@@ -81,7 +81,7 @@ public final class CarCrash {
     public int twelfths() { return twelfths; }
     /** Whether glass has burst out of the windscreen. */
     public boolean hasGlass() { return glassMs >= 0; }
-    /** Where the car's middle was as the glass burst, in house widths from the house's resting middle, positive right. */
+    /** From where the glass flies, given as the middle of a whole car with its windscreen there, in house widths from the house's resting middle, positive right. */
     public float glassX() { return glassX; }
     /** How long ago it burst, in milliseconds. */
     public long glassMillis() { return glassMs; }

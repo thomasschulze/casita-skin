@@ -164,6 +164,11 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   18 % or more of the way across, at most 120 in a frame, is a blend, so no edge shows in the gold; the blacks, which
   hardly take any light, are never one. His head at the window takes the light of its place in the car in one tone for
   each color. By day and by night every color is only tinted.
+- **What of a car lies beside the screen is not painted.** Both cars come from and go to far beyond it, and on a narrow screen
+  the wreck rests with its tail there. `Edges` leaves out every rectangle that touches no pixel: 17 % of all painter
+  calls in the crash test on 1280x800, 33 % on 1024x768. The weather still gets the whole car, so its drops and stones stay the same.
+- **The light on him and on what he brings is kept while nothing changes it.** `RestingLight` holds it until the style, the sky's colors, the
+  screen or a flash changes, and `LightBands` and `SportsCarRenderer` keep the colors they worked out for it.
 - **It stops where all of it fits.** Its middle stands 0.49 house widths left of the house's, its tail 3 cells from the
   edge of a 1024x768 screen at the far end of the sway, its nose below the mouth. It comes from and goes to 2.2 house
   widths.
@@ -257,6 +262,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   window, the wreck to its twelve angles, its gold to the standing wreck's, the glass to the grid, the floor and 0.9 seconds,
   the weather to the drawn cells of a car on its wheels and each car's to itself, and the cars to at most 1,150 rectangles for
   the orange one, 1,500 for the wreck in the air with its glass and 1,300 with the dummy at the wheel.
+- `EdgesTest` holds both cars, their smoke and their glass, all through both acts on three screens, to exactly those rectangles
+  that touch the screen, and `RestingLightTest` a scene that has drawn before to what a new one draws after each change of the light.
 - `PixelguyCrashTestTest` holds the wreck's nose to the wall, the dummy's start to the car's window and his way to clear of
   the roof until he is past its tip, the orange nose under the wreck's, the landed wreck over 85 % of him, him on every
   usual screen, both cars off them at their ends, the face clear but for the moments above, and the cars and him to

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.LongToDoubleFunction;
 
 public final class ShowAnimatorTest {
     public static void main(String[] args) {
@@ -1674,21 +1675,26 @@ public final class ShowAnimatorTest {
 
         // Up, over the roof and down after him, as wide as they get.
         Choreography choreography = act.choreography();
-        float last = -1;
-        boolean overTheRoof = false;
-        for (long ms = crash + 260; ms < lands; ms += 5) {
-            Pose pose = shaped(act, ms);
-            assert pose.lookX() >= last - 1e-5f : "along with him to the right, at " + ms;
-            if (choreography.pixelguyAt(ms).lift() > 0.7f) assert pose.lookY() < -0.95f : "up to him, at " + ms;
-            overTheRoof |= pose.lookY() < -0.95f && Math.abs(pose.lookX()) < 0.1f && pose.eyeSize() > 1.25f && pose.mouth() == MouthShape.ROUND;
-            last = pose.lookX();
-        }
-        assert overTheRoof : "wide eyes and an o as he is over the roof";
+        looksAfterWhatFliesOverIt(act, crash + 260, lands, ms -> choreography.pixelguyAt(ms).lift());
         for (long ms = lands + 200; ms < 5500; ms += 100) {
             Pose pose = shaped(act, ms);
             assert pose.lookX() > 0.95f && pose.lookY() > 0.2f && pose.eyeOpenness() == 1 && pose.mouth() == MouthShape.ROUND && pose.browLift() > 0.5f : "its eyes on him, worried, at " + ms;
             if (ms > lands + 300) assert pose.bend() > 5.9f : "bent toward him, at " + ms;
         }
+    }
+
+    /** From {@code fromMs} to {@code toMs} its eyes go along to the right with what flies so high over it, up to that, and are wide open over an o as that is over the roof. */
+    private static void looksAfterWhatFliesOverIt(Act act, long fromMs, long toMs, LongToDoubleFunction liftAt) {
+        float last = -1;
+        boolean overTheRoof = false;
+        for (long ms = fromMs; ms < toMs; ms += 5) {
+            Pose pose = shaped(act, ms);
+            assert pose.lookX() >= last - 1e-5f : "along with it to the right, at " + ms;
+            if (liftAt.applyAsDouble(ms) > 0.7f) assert pose.lookY() < -0.95f : "up to it, at " + ms;
+            overTheRoof |= pose.lookY() < -0.95f && Math.abs(pose.lookX()) < 0.1f && pose.eyeSize() > 1.25f && pose.mouth() == MouthShape.ROUND;
+            last = pose.lookX();
+        }
+        assert overTheRoof : "wide eyes and an o as it is over the roof";
     }
 
     /**
@@ -1705,16 +1711,10 @@ public final class ShowAnimatorTest {
             assert shaped(act, hit - 40).eyeOpenness() == 1 && shaped(act, hit + 40).eyeOpenness() < 0.05f && shaped(act, hit + 300).eyeOpenness() == 1 : "its eyes shut at " + hit;
         }
         Choreography choreography = act.choreography();
-        float last = -1, highest = 0;
-        boolean overTheRoof = false;
-        for (long ms = toss + 200; ms < lands; ms += 5) {
-            Pose pose = shaped(act, ms);
-            assert pose.lookX() >= last - 1e-5f && pose.offsetX() == 0 : "along with the wreck to the right, at " + ms;
-            if (choreography.sportsCarAt(ms).crash().lift() > 0.7f) assert pose.lookY() < -0.95f : "up to it, at " + ms;
-            overTheRoof |= pose.lookY() < -0.95f && Math.abs(pose.lookX()) < 0.1f && pose.eyeSize() > 1.25f && pose.mouth() == MouthShape.ROUND;
-            last = pose.lookX();
-        }
-        assert overTheRoof && shaped(act, lands).lookY() > 0.6f : "and down with it: " + shaped(act, lands).lookY();
+        looksAfterWhatFliesOverIt(act, toss + 200, lands, ms -> choreography.sportsCarAt(ms).crash().lift());
+        for (long ms = toss + 200; ms < lands; ms += 5) assert shaped(act, ms).offsetX() == 0 : "it stays where it is, at " + ms;
+        assert shaped(act, lands).lookY() > 0.6f : "and down with it: " + shaped(act, lands).lookY();
+        float highest = 0;
         for (long ms = lands; ms < lands + 450; ms += 5) highest = Math.max(highest, -shaped(act, ms).offsetY());
         assert Math.abs(highest - 0.077f) < 0.002f : "the ground throws it up: " + highest;
         for (long ms = lands + 340; ms < rises; ms += 20) {

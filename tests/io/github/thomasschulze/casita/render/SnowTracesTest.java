@@ -274,7 +274,7 @@ public final class SnowTracesTest {
                 PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
                 SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
                 ParachuteRenderer parachute = new ParachuteRenderer();
-                if (shown.sportsCar().showing()) car.draw(new CasitaRendererTest.Recorder(), shown.sportsCar(), FIT, light);
+                if (shown.sportsCar().showing()) car.draw(new CasitaRendererTest.Recorder(), shown.sportsCar(), FIT, light, Edges.NONE);
                 if (shown.parachute().sheltering()) parachute.draw(new CasitaRendererTest.Recorder(), shown.parachute(), FIT, light);
                 SpriteSurface thing = act == Act.PIXELGUY_DRIVE_IN ? car.surface() : parachute.surface();
                 if (!thing.showing()) continue;
