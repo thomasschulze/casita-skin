@@ -113,8 +113,9 @@ python3 .claude/skills/preview/scripts/compare.py --acts            # or --acts 
 
 It renders each act of both sides as `--act` does, 1280×800 every 40 ms, and touches neither `dist/preview/` nor the
 checked-in images, nor the images of a comparison of the sheets, so both can run at once. It takes 2 minutes with 16
-processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Bash stops a command after 2 minutes by
-default, so run it in the background or with a timeout of 10 minutes. It prints:
+processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Run it with `run_in_background`, one
+comparison per command, and go on with other work: a notification brings the result, so do not wait for it with `sleep`.
+It prints:
 
 - `Compared N acts, … 0 differ`: no act changed.
 - Each differing act with the number of its differing frames, the time of the first and the last in ms, and one image in
