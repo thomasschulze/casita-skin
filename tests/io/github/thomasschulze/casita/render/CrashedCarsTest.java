@@ -5,6 +5,8 @@ import static io.github.thomasschulze.casita.render.PixelguyTest.column;
 import static io.github.thomasschulze.casita.render.PixelguyTest.key;
 import static io.github.thomasschulze.casita.render.PixelguyTest.row;
 
+import io.github.thomasschulze.casita.animation.Act;
+import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.CrashedCars;
 import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 import io.github.thomasschulze.casita.animation.Pose;
@@ -12,6 +14,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SportsCar;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
+import io.github.thomasschulze.casita.animation.Wetness;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -19,6 +22,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -54,6 +58,10 @@ public final class CrashedCarsTest {
         theWaterRunsToTheNoseOfEach();
         whatHasLetGoOfTheCarFallsOnAsItIsThrown();
         noDropBeginsBelowTheNoseAsTheWreckLands();
+        theWeatherComesBackSlowlyOnTheLandedWreck();
+        noRunBeginsHalfwayAlongTheLandedWreck();
+        noBurstBeginsHalfwayOnTheLandedWreck();
+        noFlakeBeginsHalfwayDownToTheLandedWreck();
         System.out.println("CrashedCarsTest passed");
     }
 
@@ -385,6 +393,15 @@ public final class CrashedCarsTest {
         return named(marks.of("shape"));
     }
 
+    /** The yellow {@code car} for the weather to land on. It is good for every frame that shows the car like this, as the weather only reads it. */
+    private static SpriteSurface surface(SportsCar car) {
+        SportsCarRenderer renderer = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
+        renderer.draw(new CasitaRendererTest.Recorder(), car, FIT, PLAIN, Edges.NONE);
+        // It looks at its cells only when asked whether any shows, and tells their columns and rows only after that.
+        renderer.surface().showing();
+        return renderer.surface();
+    }
+
     /** What the weather leaves on these, one after the other. */
     private static List<Marks.Mark> left(AllTraces traces, ShowFrame frame, SpriteSurface... surfaces) {
         Marks marks = new Marks(1280, 800);
@@ -462,18 +479,15 @@ public final class CrashedCarsTest {
 
     /** A drop falls only if it was seen to let go of the nose, so none is halfway down as the wreck lands; the next ones fall as ever. */
     static void noDropBeginsBelowTheNoseAsTheWreckLands() {
-        int fell = 0;
+        SpriteSurface thrown = surface(CrashedCars.tossed(X, 0.1f, 0)), wreck = surface(CrashedCars.wreck(X));
+        int nose = wreck.last() - 3, fell = 0;
         for (int go = 0; go < 160; go++) {
             float landsAt = 11 + 0.113f * go;
             AllTraces traces = new AllTraces();
-            SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
             List<Marks.Mark> last = new ArrayList<>();
-            for (int i = -70; i < 100; i++) {
-                car.draw(new CasitaRendererTest.Recorder(), i < 0 ? CrashedCars.tossed(X, -0.01f * i, 0) : CrashedCars.wreck(X), FIT, PLAIN, Edges.NONE);
-                List<Marks.Mark> now = left(traces, frame(Weather.POURING, landsAt + 0.02f * i), car.surface());
+            for (int i = -70; i < 250; i++) {
+                List<Marks.Mark> now = left(traces, frame(Weather.POURING, landsAt + 0.02f * i), i < 0 ? thrown : wreck);
                 if (i >= 0) {
-                    SpriteSurface wreck = car.surface();
-                    int nose = wreck.last() - 3;
                     for (Marks.Mark mark : now) {
                         if (Math.abs(mark.left - wreck.x(nose)) > 0.5f * CELL || mark.top < wreck.y(wreck.underAt(nose)) + 1.5f * CELL) continue;
                         fell++;
@@ -484,6 +498,140 @@ public final class CrashedCarsTest {
             }
         }
         assert fell > 1000 : fell + " seen to fall";
+    }
+
+    /** In the act the wreck comes down bare, and what the weather leaves gathers on it again: a little by the time the dummy turns up, more as he drives off. */
+    static void theWeatherComesBackSlowlyOnTheLandedWreck() {
+        List<SpriteSurface> car = thrownInTheAct();
+        int landed = landing(car);
+        for (Weather weather : new Weather[] {Weather.SNOW, Weather.SLEET, Weather.POURING, Weather.FOG}) {
+            int before = 0, first = 0, soon = 0, later = 0;
+            for (int clock = 0; clock < 40; clock++) {
+                AllTraces traces = new AllTraces();
+                for (int i = 0; i < car.size(); i++) {
+                    int marks = left(traces, frame(weather, 10 + 1.37f * clock + 0.02f * i), car.get(i)).size();
+                    if (i == 0) before += marks;
+                    if (i == landed) first += marks;
+                    if (i == landed + 40) soon += marks;
+                    if (i == landed + 90) later += marks;
+                }
+            }
+            String seen = weather + ": " + before + " marks before it is thrown, " + first + " as it lands, " + soon + " and " + later + " after 0.8 and 1.8 seconds";
+            assert before > 200 && first <= 0.1f * before : seen;
+            assert soon > first && soon < 0.5f * before && later > soon && later > 0.2f * before : seen;
+        }
+    }
+
+    /** The yellow car in the act, every 20 ms from just before it is thrown until 1.8 seconds after it has landed. */
+    private static List<SpriteSurface> thrownInTheAct() {
+        List<ShowFrame> act = new ActStage(Act.PIXELGUY_CRASH_TEST, new Random(3), 20).actFrames();
+        int tossed = 0;
+        while (!act.get(tossed).sportsCar().crash().isInTheAir()) tossed++;
+        int landed = tossed;
+        while (act.get(landed).sportsCar().crash().isInTheAir()) landed++;
+        List<SpriteSurface> car = new ArrayList<>();
+        for (int i = tossed - 1; i <= landed + 90; i++) car.add(surface(act.get(i).sportsCar()));
+        return car;
+    }
+
+    /** Which of those is the first that is down again. */
+    private static int landing(List<SpriteSurface> car) {
+        int landed = 1;
+        while (car.get(landed).gone()) landed++;
+        return landed;
+    }
+
+    /**
+     * More and more drops burst on the landed wreck, and none turns up halfway through: a burst keeps its cells for 0.07 seconds, so any that show now, and
+     * just before on a wreck that carries all there is, showed just before on this one too.
+     */
+    static void noBurstBeginsHalfwayOnTheLandedWreck() {
+        List<SpriteSurface> car = thrownInTheAct(), full = thrownInTheAct();
+        int landed = landing(car);
+        for (SpriteSurface wreck : full) wreck.carry(1);
+        for (Weather weather : new Weather[] {Weather.SLEET, Weather.RAIN, Weather.POURING, Weather.STORM}) {
+            int seen = 0;
+            for (int clock = 0; clock < 40; clock++) {
+                RainOnSprites rain = new RainOnSprites(), onFull = new RainOnSprites();
+                Set<String> last = new HashSet<>(), lastOnFull = new HashSet<>();
+                for (int i = landed; i < car.size(); i++) {
+                    float seconds = 10 + 1.37f * clock + 0.02f * i;
+                    Set<String> now = bursts(rain, frame(weather, seconds), car.get(i));
+                    for (String mark : now) {
+                        if (!lastOnFull.contains(mark)) continue;
+                        seen++;
+                        assert last.contains(mark) : weather + " at " + seconds + ", " + 0.02f * (i - landed) + " s after the landing a burst begins halfway: " + mark;
+                    }
+                    last = now;
+                    lastOnFull = bursts(onFull, frame(weather, seconds), full.get(i));
+                }
+            }
+            assert seen > 500 : weather + ": " + seen + " cells that stay";
+        }
+    }
+
+    /** The small cells of what bursts on this in the {@code rain}, which each burst has and no drop on its way down. */
+    private static Set<String> bursts(RainOnSprites rain, ShowFrame frame, SpriteSurface surface) {
+        Marks marks = new Marks(1280, 800);
+        SteppedSky sky = DrawnSprite.sky(frame);
+        rain.draw(marks, surface, false, frame.seconds(), frame.wetness(), sky.look().rainfall, new WaterLook());
+        return marks.all.stream().filter(mark -> mark.wide() < 1.5f * CELL).map(Marks.Mark::toString).collect(Collectors.toSet());
+    }
+
+    /** A flake that settles on the landed wreck is seen all the way down, some 34 cells: none that was on its way as the wreck landed turns up lower. */
+    static void noFlakeBeginsHalfwayDownToTheLandedWreck() {
+        List<SpriteSurface> car = thrownInTheAct();
+        int landed = landing(car), seen = 0;
+        for (int clock = 0; clock < 40; clock++) {
+            AllTraces traces = new AllTraces();
+            List<Marks.Mark> last = new ArrayList<>();
+            for (int i = 0; i < car.size(); i++) {
+                SpriteSurface wreck = car.get(i);
+                float seconds = 10 + 1.37f * clock + 0.02f * i;
+                List<Marks.Mark> now = left(traces, frame(Weather.SNOW, seconds), wreck);
+                for (Marks.Mark flake : now) {
+                    // What lies on the car is no higher than its roof.
+                    if (i < landed || flake.bottom > wreck.y(wreck.highest()) - CELL) continue;
+                    seen++;
+                    float above = (wreck.y(wreck.topAt(wreck.columnAt(flake.left))) - flake.top) / CELL;
+                    assert above > 28 || among(last, flake, 4) : "at " + seconds + ", " + 0.02f * (i - landed) + " s after the landing a flake begins " + above + " cells above the car: " + flake;
+                }
+                last = now;
+            }
+        }
+        assert seen > 500 : seen + " times a flake";
+    }
+
+    /** Water runs along the car from its roof, so none is halfway down the bonnet as the wreck lands: each bead was near by just before, or is where the runs start. */
+    static void noRunBeginsHalfwayAlongTheLandedWreck() {
+        SpriteSurface thrown = surface(CrashedCars.tossed(X, 0.1f, 0)), wreck = surface(CrashedCars.wreck(X));
+        int roof = wreck.first(), nose = wreck.last() - 3, seen = 0;
+        while (wreck.topAt(roof) != wreck.highest()) roof++;
+        for (int go = 0; go < 160; go++) {
+            float landsAt = 11 + 0.113f * go;
+            AllTraces traces = new AllTraces();
+            List<Marks.Mark> last = new ArrayList<>();
+            for (int i = -70; i < 250; i++) {
+                // After the rain the water still runs, but nothing bursts on the car any more.
+                float seconds = landsAt + 0.02f * i;
+                List<Marks.Mark> now = left(traces, wetFrame(seconds), i < 0 ? thrown : wreck);
+                if (i >= 0) {
+                    for (Marks.Mark bead : now) {
+                        if (bead.top >= wreck.y(wreck.underAt(nose))) continue;
+                        seen++;
+                        float way = (wreck.columnAt(bead.left) - roof) / (float) (nose - roof);
+                        assert way <= 0.37f || among(last, bead, 11) : "landed at " + landsAt + ", " + 0.02f * i + " s later a run begins at " + way + " of its way: " + bead;
+                    }
+                }
+                last = now;
+            }
+        }
+        assert seen > 10_000 : seen + " beads";
+    }
+
+    /** Wet from pouring rain that is over. */
+    private static ShowFrame wetFrame(float seconds) {
+        return new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.SUNNY).sun(SunPosition.TYPICAL_DAY).seconds(seconds).wetness(Wetness.settled(Weather.POURING, seconds)).build();
     }
 
     /** Whether one of the {@code marks} is within so many cells of this one. */

@@ -23,7 +23,7 @@ interface WeatherTraces {
     /** Draws what is on a sprite that shows, one of {@link SpriteSurface.Kind}. {@link AllTraces} asks for none on Pixelguy while his open parachute is above him: no weather reaches him there. */
     void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite);
 
-    /** Draws what has let go of a sprite that is {@link SpriteSurface#gone gone} and still falls: of most kinds nothing does. */
+    /** Draws what has let go of a sprite that is {@link SpriteSurface#gone gone} and still falls, if anything does, and ends what was still on its way to it. */
     default void offSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) {}
 
     /** Draws what is on the glass of {@code screen}, before all else, clear of the face of the house that {@code fit} places at rest. */

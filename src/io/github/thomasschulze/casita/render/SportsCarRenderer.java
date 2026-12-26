@@ -85,6 +85,7 @@ final class SportsCarRenderer {
         }
         BrokenGlass.draw(painter, crash, fit, light);
         place(body, false, column * cell, bodyTop, cell, floor);
+        surface.carry(crash.carries());
         drawSmoke(painter, car.smoke(), TireSmokeFrames.COUNT, fit, floor, cell, ofSmoke);
     }
 

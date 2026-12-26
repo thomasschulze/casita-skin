@@ -5,7 +5,8 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 
 /**
  * What the fog leaves: mist on the glass, and dew on the house and on the pixel sprites. All of it follows {@link
- * ShowFrame#mist}, so it comes with the fog and goes after it. Main thread only.
+ * ShowFrame#mist}, so it comes with the fog and goes after it; on a car that has been thrown the dew gathers anew. Main
+ * thread only.
  */
 final class FogTraces implements WeatherTraces {
     private final WaterLook look = new WaterLook();
@@ -23,7 +24,7 @@ final class FogTraces implements WeatherTraces {
 
     @Override public void onHouse(Painter painter, ShowFrame frame, HouseSurface surface) { house.draw(painter, surface, frame.seconds(), frame.mist(), look); }
 
-    @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) { sprites.draw(painter, sprite, frame.seconds(), frame.mist(), look); }
+    @Override public void onSprite(Painter painter, ShowFrame frame, SpriteSurface sprite) { sprites.draw(painter, sprite, frame.seconds(), frame.mist() * sprite.carries(), look); }
 
     @Override public void onGlass(Painter painter, ShowFrame frame, Screen screen, FigureFit fit) { glass.draw(painter, screen, fit, frame.seconds(), frame.mist(), sky, look); }
 }

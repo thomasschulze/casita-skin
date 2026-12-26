@@ -195,7 +195,7 @@ waits, lets go and is caught again, joins small drops that lie on its way and le
 scene drops burst on Casita's roof, beads run down its slopes, a drop falls from each eave every 1.4 (`pouring`) to 3.3 seconds (sleet) and
 thin, pale trickles run down the front, 1 in sleet up to 4 when `pouring` or in a storm. When Casita hops, shakes or spins, the water runs off up to
 seven times as fast. Drops burst and drip as pixels on Pixelguy, his parachute and the sports cars, whose roof and
-bonnet they run down, and on pixel Casita too, and slip down his rope. Under his open parachute Pixelguy stays dry. No drop lies or runs
+bonnet they run down, and on pixel Casita too, and slip down his rope; a drop falls from Pixelguy or his parachute only if it was seen to hang there. Under his open parachute Pixelguy stays dry. No drop lies or runs
 on the glass where Casita's face rests, and none runs over its face or drips over Pixelguy's. The water comes within 8 seconds of rain and dries within 12 after it; when the screensaver starts
 in the rain, all is wet at once (ADR 0035).
 
@@ -206,7 +206,7 @@ than 7.5° to a side, a bend counting for 70 %, the one on that side does, and e
 eave in under a second and breaks into lumps that crumble as they fall; then the slope gathers snow anew. On pixel Casita the cap and the lumps
 are whole cells. Patches of snow lie on Pixelguy's hair, his shoulders and his hood, on the sports cars and on his open parachute, under which he
 stays bare, as he does in his car; he shakes it off in a cartwheel, a flick-flack, a somersault, a heelflip, a leap, a landing or a skid and as Casita bumps him off,
-and it is back within a few seconds. As the crash test dummy he leaves his car bare, and snow gathers on him only once he gets up, until the wreck falls on him. No snow, water, hail or dew stays on a car while it flies through the air; drops and stones that have let go of it before fall on. Up to 6 flakes at a time land on the glass as small stars, one place every 12 to 17 seconds; each lies for about
+and it is back within a few seconds. As the crash test dummy he leaves his car bare, and snow gathers on him only once he gets up, until the wreck falls on him. No snow, water, hail or dew stays on a car while it flies through the air; drops and stones that have let go of it before fall on. Once it is down, snow, bursting drops and dew gather on it again, about two thirds within 2.5 seconds, and the next water runs down from its roof within 2.8. Up to 6 flakes at a time land on the glass as small stars, one place every 12 to 17 seconds; each lies for about
 2 seconds, melts into a drop within 3 more, which slips a little way and dries. No snow lies on Casita's face or Pixelguy's, nor on the dummy's face and hands. In sleet it is slush,
 beside what the rain in it leaves: half as thick, a little greyer, it creeps off the roof in 1.4 seconds after 7 to 14 of lying, and up to 4 flakes
 on the glass lie for 0.7 seconds and melt within 1.4. Snow comes within 8 seconds of the weather, and what lies melts within 10

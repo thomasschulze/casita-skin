@@ -77,7 +77,7 @@ final class CrashTestRide {
         }
         CarCrash standing = ms < RISES_AT_MS ? CarCrash.WRECK : CarCrash.WRECK.withDummy(Easing.smooth((ms - RISES_AT_MS) / (float) RISE_MS));
         long since = ms - LANDS_AT_MS;
-        return standing.hopping(bow(since, BOUNCE_MS) + bow(since - BOUNCE_MS, SECOND_BOUNCE_MS));
+        return standing.carrying(1 - (float) Math.exp(-since / (1000 * SnowFollower.GATHERS))).hopping(bow(since, BOUNCE_MS) + bow(since - BOUNCE_MS, SECOND_BOUNCE_MS));
     }
 
     /** How high a bow of {@code lengthMs}, the toss or a bounce, has the wreck {@code ms} after it left the floor. */

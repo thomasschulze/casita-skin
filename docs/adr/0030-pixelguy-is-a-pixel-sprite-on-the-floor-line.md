@@ -138,10 +138,10 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   hair of the moment, cut off by the window. A wheel is painted at each axle before the body, so the two turn apart in the burnout. The shaking moves
   the body, not the wheels, a cell down or up every 40 ms.
 - **What the crash test makes of the car is a value of its own.** `CarCrash` in `SportsCar` says whether it is the orange
-  car, who sits at the wheel, whether it is a wreck, how that flies and when its glass burst; `CarCrash.NONE` for every
+  car, who sits at the wheel, whether it is a wreck, how that flies, how much of what the weather leaves it carries and when its glass burst; `CarCrash.NONE` for every
   other act. The orange car is the same one mirrored, in seven colors of its own, `ShowFrame.otherCar`, drawn in front of him and his. The
   dummy's head can rise into the window by 28 cells, and his suit shows where Pixelguy's white hood does. Each car has a
-  `SpriteSurface.Kind`, as the weather remembers its drops and stones by it.
+  `SpriteSurface.Kind`, as the weather remembers its drops, flakes and stones by it.
 - **The wreck in the air is drawn anew at 30 degrees either way and turned on by quarters.** With the level one that
   gives twelve angles from three pictures, and every cell stays on the one grid. A picture is 156 rows high, more than the
   128 of a frame, so it is two frames, the upper a row longer, so no seam shows between them. A low sun gilds the wreck as it

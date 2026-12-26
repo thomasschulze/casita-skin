@@ -36,6 +36,7 @@ public final class RainTracesTest {
         noDropRunsOverHisFace();
         noTwoRunnersShareALane();
         aLooseDropFallsStraightFromHim();
+        noDropBeginsInMidAir();
         dropsFromTheParachuteReachTheFloor();
         aLooseDropLeavesTheHouse();
         theDeckCatchesWhatFallsOnIt();
@@ -185,7 +186,7 @@ public final class RainTracesTest {
         for (ShowFrame shown : new ActStage(Act.PIXELGUY_PARACHUTE, new Random(3), 100).actFrames()) {
             if (!shown.pixelguy().showing()) continue;
             boolean open = shown.parachute().sheltering();
-            int drops = onHim(shown);
+            int drops = drops(new AllTraces(), shown, shown.seconds(), new PixelguyRenderer()).size();
             if (open) assert drops == 0 : "wet under it at " + shown.seconds();
             if (open) dry++;
             else if (drops > 0) wet++;
@@ -193,45 +194,42 @@ public final class RainTracesTest {
         assert dry > 10 && wet > 10 : dry + " dry frames, " + wet + " wet ones";
     }
 
-    private static int onHim(ShowFrame shown) { return drops(shown).size(); }
-
-    private static List<Marks.Mark> drops(ShowFrame shown) {
-        ShowFrame frame = new ShowFrame.Builder().pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute()).weather(Weather.POURING).seconds(shown.seconds()).build();
-        PixelguyRenderer guy = new PixelguyRenderer();
+    /** What pouring rain leaves on him in {@code shown} at {@code seconds} on the clock, him drawn by {@code guy}; what has let go of him falls on only if {@code traces} have drawn the frames before. */
+    private static List<Marks.Mark> drops(AllTraces traces, ShowFrame shown, float seconds, PixelguyRenderer guy) {
+        ShowFrame frame = new ShowFrame.Builder().pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute()).weather(Weather.POURING).seconds(seconds).build();
         guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
         Marks marks = new Marks(WIDTH, HEIGHT);
-        SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(WIDTH, HEIGHT), 0);
-        AllTraces traces = new AllTraces();
-        traces.prepare(frame, sky);
+        traces.prepare(frame, DrawnSprite.sky(frame));
         traces.onSprite(marks, frame, guy.surface());
         return marks.all;
     }
 
-    /** Whatever he does, no drop hangs or falls before the upper half of him on the side he looks to, but for what bursts on his head. */
+    /** Whatever he does, no drop hangs or falls before the upper half of him on the side he looks to, but for what bursts on his head. At a single clock none would come near his face as it falls. */
     static void noDropRunsOverHisFace() {
-        int seen = 0;
-        for (Act act : Act.values()) {
-            for (ShowFrame frame : new ActStage(act, new Random(3), 90).actFrames()) {
-                if (!frame.pixelguy().showing()) continue;
+        int seen = 0, fell = 0;
+        for (Act act : ActsShowing.pixelguyOnFoot()) {
+            List<ShowFrame> frames = new ActStage(act, new Random(3), 90).actFrames();
+            for (int clock = 0; clock < 10; clock++) {
+                AllTraces traces = new AllTraces();
                 PixelguyRenderer guy = new PixelguyRenderer();
-                guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
-                SpriteSurface him = guy.surface();
-                if (!him.showing()) continue;
-                ShapeBatch corner = new ShapeBatch();
-                him.addCells(corner, 0, 0, 1);
-                Marks first = new Marks(WIDTH, HEIGHT);
-                corner.paint(first, false, -1);
-                float left = first.all.get(0).left, top = first.all.get(0).top, cell = PixelguyGrid.cell(FIT);
-                for (Marks.Mark drop : drops(frame)) {
-                    seen++;
-                    int column = (int) Math.floor((drop.x - left) / cell), row = (int) Math.floor((drop.y - top) / cell);
-                    if (him.topAt(column) < 0 || row <= him.topAt(column) + 1) continue;
-                    assert !him.beforeFace(column, row) : act + " at " + frame.seconds() + ": a drop on his face at " + column + ", " + row;
+                for (ShowFrame frame : frames) {
+                    if (!frame.pixelguy().showing()) continue;
+                    float seconds = frame.seconds() + 1.37f * clock;
+                    List<Marks.Mark> drops = drops(traces, frame, seconds, guy);
+                    SpriteSurface him = guy.surface();
+                    if (!him.showing()) continue;
+                    float cell = him.cell();
+                    for (Marks.Mark drop : drops) {
+                        seen++;
+                        int column = (int) Math.floor((drop.x - him.x(0)) / cell), row = (int) Math.floor((drop.y - him.y(0)) / cell);
+                        if (him.topAt(column) < 0 || row <= him.topAt(column) + 1) continue;
+                        if (row > him.underAt(column) + 3) fell++;
+                        assert !him.beforeFace(column, row) : act + " at " + seconds + ", clock " + clock + ": a drop on his face at " + column + ", " + row;
+                    }
                 }
             }
         }
-        assert seen > 500 : "looked at " + seen;
+        assert seen > 20_000 && fell > 1000 : "looked at " + seen + ", of which " + fell + " had let go of him";
     }
 
     static void noTwoRunnersShareALane() {
@@ -287,6 +285,64 @@ public final class RainTracesTest {
             }
         }
         assert seen > 100 : "looked at " + seen;
+    }
+
+    /** A drop of him or of his parachute falls only if it was seen to hang there first, and one that is out of sight does not turn up again further down. */
+    static void noDropBeginsInMidAir() {
+        int clocks = 20, seen = 0;
+        PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
+        for (Act act : ActsShowing.pixelguyOnFoot()) {
+            PixelguyRenderer guy = new PixelguyRenderer();
+            ParachuteRenderer parachute = new ParachuteRenderer();
+            List<AllTraces> traces = new ArrayList<>();
+            List<List<Marks.Mark>> before = new ArrayList<>();
+            for (int clock = 0; clock < clocks; clock++) {
+                traces.add(new AllTraces());
+                before.add(new ArrayList<>());
+            }
+            for (ShowFrame shown : new ActStage(act, new Random(3), 20).actFrames()) {
+                List<SpriteSurface> sprites = new ArrayList<>();
+                if (shown.parachute().sheltering()) {
+                    parachute.draw(new CasitaRendererTest.Recorder(), shown.parachute(), FIT, light);
+                    sprites.add(parachute.surface());
+                }
+                if (shown.pixelguy().showing()) {
+                    guy.draw(new CasitaRendererTest.Recorder(), shown.pixelguy(), shown.pose(), FIT, light);
+                    sprites.add(guy.surface());
+                }
+                for (int clock = 0; clock < clocks; clock++) {
+                    // After the rain it still drips, but nothing bursts on him any more.
+                    float seconds = shown.seconds() + 1.37f * clock;
+                    ShowFrame frame = new ShowFrame.Builder().pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute()).weather(Weather.SUNNY)
+                            .sun(SunPosition.TYPICAL_DAY).seconds(seconds).wetness(Wetness.settled(Weather.POURING, seconds)).build();
+                    traces.get(clock).prepare(frame, DrawnSprite.sky(frame));
+                    List<Marks.Mark> now = new ArrayList<>();
+                    for (SpriteSurface sprite : sprites) {
+                        Marks marks = new Marks(WIDTH, HEIGHT);
+                        traces.get(clock).onSprite(marks, frame, sprite);
+                        now.addAll(marks.all);
+                        for (Marks.Mark drop : marks.all) {
+                            seen++;
+                            assert hangs(sprite, drop) || cameDown(before.get(clock), drop, sprite.cell()) : act + " at " + seconds + ", clock " + clock + ": in mid-air below the " + sprite.kind() + " begins " + drop;
+                        }
+                    }
+                    before.set(clock, now);
+                }
+            }
+        }
+        assert seen > 50_000 : "looked at " + seen;
+    }
+
+    /** Whether {@code drop} is at the edge under which it hangs. */
+    private static boolean hangs(SpriteSurface sprite, Marks.Mark drop) {
+        int column = sprite.columnAt(drop.left);
+        return sprite.topAt(column) >= 0 && Math.abs(drop.top - sprite.y(sprite.underAt(column))) < 2.5f * sprite.cell();
+    }
+
+    /** Whether one was a little above it in the frame {@code before}; a drop falls up to 16 cells a frame and bursts to both sides. */
+    private static boolean cameDown(List<Marks.Mark> before, Marks.Mark drop, float cell) {
+        for (Marks.Mark other : before) if (Math.abs(other.x - drop.x) < 3.6f * cell && drop.y - other.y < 18 * cell && drop.y - other.y > -3.6f * cell) return true;
+        return false;
     }
 
     static void dropsFromTheParachuteReachTheFloor() {

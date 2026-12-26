@@ -16,6 +16,9 @@ weathers in which nothing falls leave nothing.
   `LooseDrops` does for the rain (ADR 0035).
 - **On Pixelguy snow lies where he does not move it himself:** on his hair and, behind his head, on his shoulders and his hood,
   never on his arms, hands or face, which the palette's indices of his topmost cells tell. He shakes it off as he tumbles.
+- **A car that has been thrown comes down bare** and gathers snow, dew and bursting drops again at his pace, about two thirds within 2.5 seconds.
+  How much it carries follows from the act's time since the landing alone, `CarCrash.carries`, which its `SpriteSurface` hands to the traces.
+  A flake that would have been on its way to it as it flew does not settle (`SpentRounds`), so none turns up halfway down.
 - **Sleet leaves both,** what the rain in it does and slush, which is half as thick as snow, greyer, and creeps.
 - **Hail bounces off and leaves nothing,** so all of it is read off the clock: seven stones on the roof in turn, three on
   the glass, two on Pixelguy and six on each of his things and on the other car. A stone that has left the roof or a sprite is on its own, as a lump is. The drawing
@@ -40,6 +43,8 @@ weathers in which nothing falls leave nothing.
 - `SnowTracesTest` holds the cap to the drawn roof in every act and every turn, the faces and Pixelguy's skin free, the
   slab to an area that never jumps from one frame to the next, and the calls to their number. `SnowCoverTest` holds when a
   slope lets go and that no change of weather jumps.
+- `CrashedCarsTest.theWeatherComesBackSlowlyOnTheLandedWreck` holds the wreck to at most a tenth of what lay on it as it comes down, and to more and more after
+  that, in snow, sleet, pouring rain and fog, `noFlakeBeginsHalfwayDownToTheLandedWreck` its flakes to their whole way down.
 - `HailTracesTest` holds the stones out of the house in every act and every turn and off the faces, and that they come and go
   one by one with the weather; `BoutsTest` holds when it hailed.
 - `FogTracesTest` holds the dew on the drawn house in every act and every turn, the mist and its drops off the face on three screens
@@ -53,6 +58,8 @@ weathers in which nothing falls leave nothing.
 ## Considered options
 
 - **A cap read off the clock,** which lets go every so often. Not taken: one that stays put through a hop looks glued on.
+- **What a car carries stepped from frame to frame,** as `SnowFollower` does it for Pixelguy, with a share each for the snow, the water and the dew.
+  Not taken: the act's time gives all three without remembering anything, so they are right in a single picture too.
 - **A crest of snow drawn once and moved with the house.** Not taken: it stands off the roof as soon as the house bends or turns.
 - **Snow on the rope, and a pile on the floor.** Not taken: nothing stays on a rope that swings, and Casita floats, so there
   is no floor to pile on.

@@ -60,6 +60,12 @@ public final class Pixelguy {
         }
 
         /**
+         * How many cells ahead of him, the way he faces, his place lies in this move, compared with the moves before and after it: its
+         * frames are drawn about another point, so his place steps by that as it begins and ends, while he stays where he is.
+         */
+        int placedAhead() { return this == DUMMY_ROCK ? 27 : 0; }
+
+        /**
          * Whether the move repeats, so its progress counts cycles from 0: steps for a gait, so the feet follow the
          * distance and never slide, a hand's grips down the rope or on the cloth he gathers, and swings for the wave, for
          * the legs as he sits, for the arms as he slides, for the leg that pushes the skateboard on, a push each two, and
