@@ -20,7 +20,8 @@ def compile_java(sources, classes, classpath=()):
         argfile = Path(folder) / 'sources.txt'
         argfile.write_text(argfile_text(sources), encoding='utf-8')
         # javac reads the file in its JVM's default charset, which is UTF-8 only from JDK 18 on.
-        command = [java_tool('javac'), '-J-Dfile.encoding=UTF-8', '-encoding', 'UTF-8', '--release', '8']
+        # Java 8 is meant, so javac need not warn that it is old.
+        command = [java_tool('javac'), '-J-Dfile.encoding=UTF-8', '-encoding', 'UTF-8', '--release', '8', '-Xlint:-options']
         if classpath:
             command += ['-cp', os.pathsep.join(map(str, classpath))]
         subprocess.run([*command, '-d', str(classes), f'@{argfile}'], check=True)

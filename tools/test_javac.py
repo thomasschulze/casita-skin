@@ -1,5 +1,7 @@
-"""Check that javac reads its sources from a file, so a deep checkout stays under Windows' command line limit."""
+"""Check that javac reads its sources from a file, so a deep checkout stays under Windows' command line limit,
+and that it warns of the code, not of Java 8."""
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +41,16 @@ class JavacTests(unittest.TestCase):
             (sources / 'Umlaut.java').write_text('class Umlaut {}\n', encoding='utf-8')
             compile_java([sources / 'Umlaut.java'], classes)
             self.assertTrue((classes / 'Umlaut.class').is_file())
+
+    def test_javac_warns_of_the_code_but_not_that_java_8_is_old(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'Source.java'
+            source.write_text('class Source { String s = String.format("%s", null); }\n', encoding='utf-8')
+            # javac writes past sys.stderr, so only a process of its own shows what it says. Its words are in the system's language.
+            compiled = subprocess.run([sys.executable, '-c', 'import sys, javac; javac.compile_java(sys.argv[1:2], sys.argv[2])', str(source), directory],
+                                      cwd=Path(__file__).resolve().parent, check=True, stderr=subprocess.PIPE, text=True, errors='replace')
+            self.assertIn('Source.java:1:', compiled.stderr)
+            self.assertNotIn('[options]', compiled.stderr)
 
 
 if __name__ == '__main__':
