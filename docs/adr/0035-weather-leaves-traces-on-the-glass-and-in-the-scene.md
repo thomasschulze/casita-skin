@@ -27,11 +27,11 @@ leave is in ADR 0036.
   was seen to hang until it let go, and once it is out of sight, as before his face, or the knot has passed it as the rope rushes in, nothing more comes of it in its round
   (`LooseDrops.forget`): none begins in mid-air. At a car's nose it falls as the clock has it.
 - **Water that is added begins at the top.** As rain begins or grows, more water runs along a car and more drops slip down the rope. `SpentRounds` remembers
-  the round that each of them was in while there was too little water for it, so it begins with its next one: at the car's roof within 2.8 seconds, at the
-  rope's top within 2.6.
+  the round that each of them was in while there was too little water for it, so it begins with its next one: on the car's roof or windscreen,
+  in the first 35 % of its way, within 2.8 seconds, at the rope's top within 2.6.
 - **A car in the air carries no water.** Nothing lands on a sports car in the air, but what has let go of it before it was thrown falls on (`SpriteSurface.leave`). The water
-  still running along it ends with the throw, which `SpentRounds` remembers too, and once the car is down again the next run begins at its
-  roof, within 2.8 seconds. `SpentRounds` also holds back a burst that the car did not carry yet as its drop came, so none shows halfway through. The
+  still running along it ends with the throw, which `SpentRounds` remembers too, and once the car is down again the next run begins as
+  one that is added does, within 2.8 seconds. `SpentRounds` also holds back a burst that the car did not carry yet as its drop came, so none shows halfway through. The
   drawing of the rain has no other state.
 - **The face stays free.** No drop clings to the glass or runs down it where Casita's face rests; the runs on the wall pass
   beside the eyes, and beside the disguise. No drop hangs or falls before Pixelguy's face.

@@ -10,8 +10,8 @@ import io.github.thomasschulze.casita.animation.Wetness;
 /**
  * The rain on Pixelguy and what comes with him, in his cells: drops that burst on the topmost cells of a sprite, drops that gather
  * where it hangs free and fall, water that runs along a car to its nose, and drops that slip down his rope. It reads
- * all places off the {@link SpriteSurface}, so it knows nothing of what a frame shows. One fill for each thing. Main
- * thread only.
+ * all places on a sprite off the {@link SpriteSurface}, so it knows nothing of what its frame shows, and those on the
+ * rope off the {@link Rope}. One fill for each thing. Main thread only.
  */
 final class RainOnSprites {
     /** How many cells wide and high a drop is. */
@@ -45,7 +45,7 @@ final class RainOnSprites {
     private final LooseDrops fromRope = new LooseDrops(ROPE_LANES);
     /**
      * The runs along a car that began while there was too little water for them, that had not let go of it as it was thrown, or that began in its
-     * flight: nothing comes of them once there is more or it is down, and the next begins at its roof.
+     * flight: nothing comes of them once there is more or it is down, and the next begins on its roof or windscreen.
      */
     private final SpentRounds ended = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     /** The bursts that a car did not carry yet, as it gathers them anew after its flight: each begins with its next drop, never halfway. */
@@ -190,7 +190,7 @@ final class RainOnSprites {
         if (!sprite.before(column, row - 1, size)) add(column, row, size);
     }
 
-    /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose, if there is {@code enough} of it for this run. */
+    /** Water runs from the car's roof or windscreen along its topmost cells, over the bonnet, and falls from its nose, if there is {@code enough} of it for this run. */
     private void runAlong(float seconds, int i, int lane, boolean enough) {
         runsAlong(seconds, i, lane);
         if (!enough) ended.spend(lane, rounds.number());
