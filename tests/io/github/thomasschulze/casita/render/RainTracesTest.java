@@ -186,7 +186,7 @@ public final class RainTracesTest {
         for (ShowFrame shown : new ActStage(Act.PIXELGUY_PARACHUTE, new Random(3), 100).actFrames()) {
             if (!shown.pixelguy().showing()) continue;
             boolean open = shown.parachute().sheltering();
-            int drops = drops(new AllTraces(), shown, new PixelguyRenderer()).size();
+            int drops = drops(new AllTraces(), shown, shown.seconds(), new PixelguyRenderer()).size();
             if (open) assert drops == 0 : "wet under it at " + shown.seconds();
             if (open) dry++;
             else if (drops > 0) wet++;
@@ -194,40 +194,42 @@ public final class RainTracesTest {
         assert dry > 10 && wet > 10 : dry + " dry frames, " + wet + " wet ones";
     }
 
-    /** What pouring rain leaves on him in {@code shown}, him drawn by {@code guy}; what has let go of him falls on only if {@code traces} have drawn the frames before. */
-    private static List<Marks.Mark> drops(AllTraces traces, ShowFrame shown, PixelguyRenderer guy) {
-        ShowFrame frame = new ShowFrame.Builder().pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute()).weather(Weather.POURING).seconds(shown.seconds()).build();
+    /** What pouring rain leaves on him in {@code shown} at {@code seconds} on the clock, him drawn by {@code guy}; what has let go of him falls on only if {@code traces} have drawn the frames before. */
+    private static List<Marks.Mark> drops(AllTraces traces, ShowFrame shown, float seconds, PixelguyRenderer guy) {
+        ShowFrame frame = new ShowFrame.Builder().pose(shown.pose()).pixelguy(shown.pixelguy()).parachute(shown.parachute()).weather(Weather.POURING).seconds(seconds).build();
         guy.draw(new CasitaRendererTest.Recorder(), frame.pixelguy(), frame.pose(), FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT));
         Marks marks = new Marks(WIDTH, HEIGHT);
-        SteppedSky sky = new SteppedSky();
-        sky.update(frame.sun(), frame.weather(), frame.timeOfYear(), ShowLayout.of(WIDTH, HEIGHT), 0);
-        traces.prepare(frame, sky);
+        traces.prepare(frame, DrawnSprite.sky(frame));
         traces.onSprite(marks, frame, guy.surface());
         return marks.all;
     }
 
-    /** Whatever he does, no drop hangs or falls before the upper half of him on the side he looks to, but for what bursts on his head. */
+    /** Whatever he does, no drop hangs or falls before the upper half of him on the side he looks to, but for what bursts on his head. At a single clock none would come near his face as it falls. */
     static void noDropRunsOverHisFace() {
         int seen = 0, fell = 0;
         for (Act act : ActsShowing.pixelguyOnFoot()) {
-            AllTraces traces = new AllTraces();
-            PixelguyRenderer guy = new PixelguyRenderer();
-            for (ShowFrame frame : new ActStage(act, new Random(3), 90).actFrames()) {
-                if (!frame.pixelguy().showing()) continue;
-                List<Marks.Mark> drops = drops(traces, frame, guy);
-                SpriteSurface him = guy.surface();
-                if (!him.showing()) continue;
-                float cell = him.cell();
-                for (Marks.Mark drop : drops) {
-                    seen++;
-                    int column = (int) Math.floor((drop.x - him.x(0)) / cell), row = (int) Math.floor((drop.y - him.y(0)) / cell);
-                    if (him.topAt(column) < 0 || row <= him.topAt(column) + 1) continue;
-                    if (row > him.underAt(column) + 3) fell++;
-                    assert !him.beforeFace(column, row) : act + " at " + frame.seconds() + ": a drop on his face at " + column + ", " + row;
+            List<ShowFrame> frames = new ActStage(act, new Random(3), 90).actFrames();
+            for (int clock = 0; clock < 10; clock++) {
+                AllTraces traces = new AllTraces();
+                PixelguyRenderer guy = new PixelguyRenderer();
+                for (ShowFrame frame : frames) {
+                    if (!frame.pixelguy().showing()) continue;
+                    float seconds = frame.seconds() + 1.37f * clock;
+                    List<Marks.Mark> drops = drops(traces, frame, seconds, guy);
+                    SpriteSurface him = guy.surface();
+                    if (!him.showing()) continue;
+                    float cell = him.cell();
+                    for (Marks.Mark drop : drops) {
+                        seen++;
+                        int column = (int) Math.floor((drop.x - him.x(0)) / cell), row = (int) Math.floor((drop.y - him.y(0)) / cell);
+                        if (him.topAt(column) < 0 || row <= him.topAt(column) + 1) continue;
+                        if (row > him.underAt(column) + 3) fell++;
+                        assert !him.beforeFace(column, row) : act + " at " + seconds + ", clock " + clock + ": a drop on his face at " + column + ", " + row;
+                    }
                 }
             }
         }
-        assert seen > 2000 && fell > 100 : "looked at " + seen + ", of which " + fell + " had let go of him";
+        assert seen > 20_000 && fell > 1000 : "looked at " + seen + ", of which " + fell + " had let go of him";
     }
 
     static void noTwoRunnersShareALane() {

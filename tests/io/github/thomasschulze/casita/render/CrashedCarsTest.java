@@ -391,6 +391,15 @@ public final class CrashedCarsTest {
         return named(marks.of("shape"));
     }
 
+    /** The yellow {@code car} for the weather to land on. It is good for every frame that shows the car like this, as the weather only reads it. */
+    private static SpriteSurface surface(SportsCar car) {
+        SportsCarRenderer renderer = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
+        renderer.draw(new CasitaRendererTest.Recorder(), car, FIT, PLAIN, Edges.NONE);
+        // It looks at its cells only when asked whether any shows, and tells their columns and rows only after that.
+        renderer.surface().showing();
+        return renderer.surface();
+    }
+
     /** What the weather leaves on these, one after the other. */
     private static List<Marks.Mark> left(AllTraces traces, ShowFrame frame, SpriteSurface... surfaces) {
         Marks marks = new Marks(1280, 800);
@@ -468,18 +477,15 @@ public final class CrashedCarsTest {
 
     /** A drop falls only if it was seen to let go of the nose, so none is halfway down as the wreck lands; the next ones fall as ever. */
     static void noDropBeginsBelowTheNoseAsTheWreckLands() {
-        int fell = 0;
+        SpriteSurface thrown = surface(CrashedCars.tossed(X, 0.1f, 0)), wreck = surface(CrashedCars.wreck(X));
+        int nose = wreck.last() - 3, fell = 0;
         for (int go = 0; go < 160; go++) {
             float landsAt = 11 + 0.113f * go;
             AllTraces traces = new AllTraces();
-            SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
             List<Marks.Mark> last = new ArrayList<>();
             for (int i = -70; i < 250; i++) {
-                car.draw(new CasitaRendererTest.Recorder(), i < 0 ? CrashedCars.tossed(X, -0.01f * i, 0) : CrashedCars.wreck(X), FIT, PLAIN, Edges.NONE);
-                List<Marks.Mark> now = left(traces, frame(Weather.POURING, landsAt + 0.02f * i), car.surface());
+                List<Marks.Mark> now = left(traces, frame(Weather.POURING, landsAt + 0.02f * i), i < 0 ? thrown : wreck);
                 if (i >= 0) {
-                    SpriteSurface wreck = car.surface();
-                    int nose = wreck.last() - 3;
                     for (Marks.Mark mark : now) {
                         if (Math.abs(mark.left - wreck.x(nose)) > 0.5f * CELL || mark.top < wreck.y(wreck.underAt(nose)) + 1.5f * CELL) continue;
                         fell++;
@@ -499,14 +505,14 @@ public final class CrashedCarsTest {
         while (!act.get(tossed).sportsCar().crash().isInTheAir()) tossed++;
         int landed = tossed;
         while (act.get(landed).sportsCar().crash().isInTheAir()) landed++;
+        List<SpriteSurface> car = new ArrayList<>();
+        for (int i = tossed - 1; i <= landed + 90; i++) car.add(surface(act.get(i).sportsCar()));
         for (Weather weather : new Weather[] {Weather.SNOW, Weather.SLEET, Weather.POURING, Weather.FOG}) {
             int before = 0, first = 0, soon = 0, later = 0;
             for (int clock = 0; clock < 40; clock++) {
                 AllTraces traces = new AllTraces();
-                SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
                 for (int i = tossed - 1; i <= landed + 90; i++) {
-                    car.draw(new CasitaRendererTest.Recorder(), act.get(i).sportsCar(), FIT, PLAIN, Edges.NONE);
-                    int marks = left(traces, frame(weather, 10 + 1.37f * clock + 0.02f * i), car.surface()).size();
+                    int marks = left(traces, frame(weather, 10 + 1.37f * clock + 0.02f * i), car.get(i - tossed + 1)).size();
                     if (i == tossed - 1) before += marks;
                     if (i == landed) first += marks;
                     if (i == landed + 40) soon += marks;
@@ -521,21 +527,18 @@ public final class CrashedCarsTest {
 
     /** Water runs along the car from its roof, so none is halfway down the bonnet as the wreck lands: each bead was near by just before, or is where the runs start. */
     static void noRunBeginsHalfwayAlongTheLandedWreck() {
-        int seen = 0;
+        SpriteSurface thrown = surface(CrashedCars.tossed(X, 0.1f, 0)), wreck = surface(CrashedCars.wreck(X));
+        int roof = wreck.first(), nose = wreck.last() - 3, seen = 0;
+        while (wreck.topAt(roof) != wreck.highest()) roof++;
         for (int go = 0; go < 160; go++) {
             float landsAt = 11 + 0.113f * go;
             AllTraces traces = new AllTraces();
-            SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
             List<Marks.Mark> last = new ArrayList<>();
             for (int i = -70; i < 250; i++) {
-                car.draw(new CasitaRendererTest.Recorder(), i < 0 ? CrashedCars.tossed(X, -0.01f * i, 0) : CrashedCars.wreck(X), FIT, PLAIN, Edges.NONE);
                 // After the rain the water still runs, but nothing bursts on the car any more.
                 float seconds = landsAt + 0.02f * i;
-                List<Marks.Mark> now = left(traces, wetFrame(seconds), car.surface());
+                List<Marks.Mark> now = left(traces, wetFrame(seconds), i < 0 ? thrown : wreck);
                 if (i >= 0) {
-                    SpriteSurface wreck = car.surface();
-                    int roof = wreck.first(), nose = wreck.last() - 3;
-                    while (wreck.topAt(roof) != wreck.highest()) roof++;
                     for (Marks.Mark bead : now) {
                         if (bead.top >= wreck.y(wreck.underAt(nose))) continue;
                         seen++;

@@ -39,7 +39,7 @@ final class RainOnSprites {
     private final Rounds rounds = new Rounds();
     private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
     /** The runs along a car that had not let go of it as it was thrown, or began in its flight: nothing comes of them once it is down, and the next begins at its roof. */
-    private final SpentRounds missed = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
+    private final SpentRounds ended = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     private SpriteSurface sprite;
     private float lean;
 
@@ -79,8 +79,8 @@ final class RainOnSprites {
         for (int i = 0; i < LANES; i++) {
             int lane = LANES * sprite.kind().ordinal() + i;
             runsAlong(seconds, i, lane);
-            if (rounds.age() >= RUNS_S && loose.falls(lane, rounds.number(), seconds, sprite)) fallFromNose(lane, rounds.age() - RUNS_S);
-            else missed.spend(lane, rounds.number());
+            if (loose.falls(lane, rounds.number(), seconds, sprite)) fallFromNose(lane, rounds.age() - RUNS_S);
+            else ended.spend(lane, rounds.number());
         }
         paint(painter, look);
     }
@@ -160,7 +160,7 @@ final class RainOnSprites {
     /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose. */
     private void runAlong(float seconds, int i, int lane) {
         runsAlong(seconds, i, lane);
-        if (missed.isSpent(lane, rounds.number())) return;
+        if (ended.isSpent(lane, rounds.number())) return;
         float t = rounds.age(), p = t / RUNS_S;
         int ahead = sprite.mirrored() ? -1 : 1, roof = ahead > 0 ? sprite.first() : sprite.last(), front = ahead > 0 ? sprite.last() : sprite.first(), nose = front - 3 * ahead;
         while (sprite.topAt(roof) != sprite.highest()) roof += ahead;

@@ -99,7 +99,7 @@ public final class HairSwingTest {
     static void itHangsStillAsTheDummyGetsToHisFeet() {
         long getsUp = CrashTestRide.FLIES_OUT_AT_MS + PixelguyCrashTestAct.ROUTE.startOf(Move.DUMMY_GET_UP);
         List<Hair> shapes = shapes(Act.PIXELGUY_CRASH_TEST.choreography());
-        for (long ms = getsUp + 200; ms < getsUp + 2300; ms += TICK_MS) assert shapes.get((int) (ms / TICK_MS)) == Hair.STILL : shapes.get((int) (ms / TICK_MS)) + " at " + ms;
+        assert during(shapes, getsUp + 200, getsUp + 2300).equals(EnumSet.of(Hair.STILL)) : "still as he gets up: " + during(shapes, getsUp + 200, getsUp + 2300);
     }
 
     /** As one move follows on another on foot, he is where he was, once it is counted how far ahead of him a move has his place: a step there would be a jerk to his hair. */

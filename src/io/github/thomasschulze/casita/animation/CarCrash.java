@@ -51,15 +51,15 @@ public final class CarCrash {
     }
 
     /** The wreck in the air, its wheels {@code lift} house widths above the floor were it level, turned about its middle by so many {@code twelfths} of a turn, counterclockwise. Nobody shows in it there, and it {@link #carries} nothing. */
-    CarCrash tossed(float lift, int twelfths) { return raised(true, lift, Math.floorMod(twelfths, TWELFTHS), 0); }
+    CarCrash tossed(float lift, int twelfths) { return raised(true, lift, Math.floorMod(twelfths, TWELFTHS)); }
 
     /** The wreck hopping on its wheels, {@code lift} house widths up: level, and what lies on it stays. */
-    CarCrash hopping(float lift) { return raised(false, lift, 0, carries); }
+    CarCrash hopping(float lift) { return raised(false, lift, 0); }
 
-    private CarCrash raised(boolean inTheAir, float lift, int twelfths, float carries) {
+    private CarCrash raised(boolean inTheAir, float lift, int twelfths) {
         if (!wrecked) throw new IllegalArgumentException("only the wreck leaves the floor");
         if (!(lift >= 0 && lift < Float.POSITIVE_INFINITY)) throw new IllegalArgumentException("it is on the floor or above it: " + lift);
-        return new CarCrash(false, true, driver, risen, inTheAir, lift, twelfths, glassX, glassMs, carries);
+        return new CarCrash(false, true, driver, risen, inTheAir, lift, twelfths, glassX, glassMs, inTheAir ? 0 : carries);
     }
 
     /** The same with the glass that burst out of the windscreen {@code ms} ago, its pieces flying from the windscreen of a whole car whose middle is at {@code fromX}; none before that. */
