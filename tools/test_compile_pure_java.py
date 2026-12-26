@@ -12,7 +12,9 @@ CODE = 'src/io/github/thomasschulze/casita'
 FILES = {f'{CODE}/animation/Wink.java': 'package io.github.thomasschulze.casita.animation;\npublic class Wink {}\n',
          f'{CODE}/render/Eye.java': 'package io.github.thomasschulze.casita.render;\n'
                                     'import io.github.thomasschulze.casita.animation.Wink;\nclass Eye { Wink wink; }\n'}
-GIT = ('git', '-c', 'user.name=Casita', '-c', 'user.email=casita@example.org', '-c', 'commit.gpgsign=false')
+# Its maintenance, which a commit starts in the background, can delete a worktree that is just being added.
+GIT = ('git', '-c', 'user.name=Casita', '-c', 'user.email=casita@example.org', '-c', 'commit.gpgsign=false',
+       '-c', 'maintenance.auto=false')
 
 
 @unittest.skipUnless(shutil.which('bash'), 'the hooks need bash')
@@ -34,7 +36,7 @@ class CompilePureJavaTest(unittest.TestCase):
         self.git('worktree', 'add', '--quiet', '--detach', str(self.worktree))
 
     def git(self, *arguments):
-        subprocess.run([*GIT, *arguments], cwd=self.main, check=True, capture_output=True)
+        subprocess.run([*GIT, *arguments], cwd=self.main, check=True, stdout=subprocess.DEVNULL)
 
     def break_wink(self, checkout):
         (checkout / CODE / 'animation/Wink.java').write_text('class Wink { broken }\n', encoding='utf-8')

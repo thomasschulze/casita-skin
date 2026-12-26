@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 
 HOOK = Path(__file__).resolve().parent.parent / '.claude/hooks/protect-sdk.sh'
-GIT = ('git', '-c', 'user.name=Casita', '-c', 'user.email=casita@example.org', '-c', 'commit.gpgsign=false')
+# Its maintenance, which a commit starts in the background, can delete a worktree that is just being added.
+GIT = ('git', '-c', 'user.name=Casita', '-c', 'user.email=casita@example.org', '-c', 'commit.gpgsign=false',
+       '-c', 'maintenance.auto=false')
 
 
 @unittest.skipUnless(shutil.which('bash'), 'the hooks need bash')
@@ -30,7 +32,7 @@ class ProtectSdkTest(unittest.TestCase):
         self.git('worktree', 'add', '--quiet', '--detach', str(self.worktree))
 
     def git(self, *arguments):
-        subprocess.run([*GIT, *arguments], cwd=self.main, check=True, capture_output=True)
+        subprocess.run([*GIT, *arguments], cwd=self.main, check=True, stdout=subprocess.DEVNULL)
 
     def run_hook(self, sent, project=None, path=None):
         """The hook's exit code and message for {sent} on stdin, in a session that was started in {project}."""
