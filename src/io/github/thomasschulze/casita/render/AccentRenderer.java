@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * Draws what floats around the house: listening sound waves, z's as it sleeps and, for the screensaver, music notes, all
  * in its color, and hearts, a tear, glints of amazement and a drop of sweat: all flat, in one color each, with no ink
- * or shading, but for the soft gold of a low sun, which lies on the hearts' side toward it and on every other accent as
+ * or shading, but for the soft gold of the screensaver's low sun, which lies on the hearts' side toward it and on every other accent as
  * a whole. The thoughts, steam and bulb have classes of their own
  * ({@link ThoughtBubbles}, {@link SteamPlume}, {@link IdeaBulb}). Everything stays inside the figure's room, {@link CasitaGeometry#FIGURE_WIDTH} by {@link CasitaGeometry#FIGURE_HEIGHT}, but the
  * music notes, which rise about 0.002 house widths above it just before each third of their cycle: they play only in

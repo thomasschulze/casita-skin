@@ -172,11 +172,11 @@ bubbles and the music notes are drawn in Casita's color, as the ESP32-S3-Box dra
 _Avoid_: Accessory
 
 **Sheen**:
-The soft golden light a low sun lays on the side of the house facing it (ADR 0011).
+The soft golden light a low sun lays on the side of the house facing it, in the screensaver only (ADR 0011).
 _Avoid_: Shine, glow
 
 **Gold**:
-The much slighter light of the same color that the low sun lays on the **props**, on **Pixelguy** and on his
+The much slighter light of the same color that the low sun lays, in the screensaver only, on the **props**, on **Pixelguy** and on his
 **rope**, his **parachute** and his **sports car** with its **tire smoke** at the same time, on their side facing it or, on a
 small accent, all over; in the code a color is gilded (ADR 0024). The face, the bulb's glass and **pixel Casita** take none.
 _Avoid_: Sheen for anything but the house

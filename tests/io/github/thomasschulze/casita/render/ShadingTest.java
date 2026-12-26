@@ -124,8 +124,8 @@ public final class ShadingTest {
 
     /** The default blue, a navy, a green and a violet: cool colors a low sun's red light would only grey. */
     private static final int[] COOL = {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A, 0xFF2E9E5B, 0xFF7A4FD0};
-    /** The sheen's color at sunset, as the voice skin's light gives it, so the tests see the gold Casita is shown in. */
-    private static final int SUNSET_GOLD = VoiceLight.at(SunPosition.setting(0)).sheen().color();
+    /** The sheen's color at sunset under a clear sky, so the tests see the gold Casita is shown in. */
+    private static final int SUNSET_GOLD = HourLight.sheenColor(SunPosition.setting(0), SkyGradient.at(SunPosition.setting(0), 1));
 
     /** Still one fill: at the top right a warm gold over the blue, which becomes the plain shading further on. */
     static void aLowSunLaysAGoldenSheenOnTheLitSide() {

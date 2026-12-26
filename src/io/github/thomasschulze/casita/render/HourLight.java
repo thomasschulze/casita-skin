@@ -64,7 +64,8 @@ final class HourLight {
     static float exposure(SunPosition sun) { return Easing.mix(NIGHT_EXPOSURE, 1, sun.dayness()); }
 
     /**
-     * How strong the low sun's sheen is, 0 to 1: none from {@link #WARM_FROM_DEGREES} up, growing along a smooth curve to
+     * How strong the low sun's sheen is in the screensaver, 0 to 1, and how far the voice skin, which has none, spares a
+     * color with little red the low sun's hue: none from {@link #WARM_FROM_DEGREES} up, growing along a smooth curve to
      * its full by 3 degrees, holding to {@link #SHEEN_FULL_DOWN_TO_DEGREES} and fading out by {@link
      * SunPosition#DARK_DEGREES}; a rising sun's at most {@link #MORNING_SHEEN}.
      */
@@ -77,9 +78,10 @@ final class HourLight {
     }
 
     /**
-     * The sheen's color with the sun at {@code sun} in {@code sky}: its low color lifted toward {@link #HONEY}, then, while
-     * the sun is up, a little toward {@link #PALE}, so a pale peach by morning and a pale honey by evening. Below the
-     * horizon it is lifted ever less, along a smooth curve, and not at all by {@link #UNLIFTED_BY_DEGREES}.
+     * The color of the screensaver's sheen with the sun at {@code sun} in {@code sky}: its low color lifted toward
+     * {@link #HONEY}, then, while the sun is up, a little toward {@link #PALE}, so a pale peach by morning and a pale honey
+     * by evening. Below the horizon it is lifted ever less, along a smooth curve, and not at all by
+     * {@link #UNLIFTED_BY_DEGREES}.
      */
     static int sheenColor(SunPosition sun, SkyGradient sky) {
         float set = Easing.smooth(sun.elevation() / UNLIFTED_BY_DEGREES);

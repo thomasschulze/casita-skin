@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.thomasschulze.casita.render;
 
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.green;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
+import static io.github.thomasschulze.casita.render.VoiceLightTest.hue;
+
 import io.github.thomasschulze.casita.animation.SunPosition;
 
 public final class SkyLightTest {
@@ -16,6 +21,10 @@ public final class SkyLightTest {
         aLowSunLaysItsSheenFacingWhereItStands();
         theLightTurnsToTheMoonOnlyAsTheSheenFades();
         cloudsAndLightningTakeTheSheenAway();
+        theLowSunLaysAGoldenSheen();
+        theSheenStaysGoldOverACoolColor();
+        theAfterglowLaysAWarmerGold();
+        theSheenComesAndGoesWithoutAJump();
         System.out.println("SkyLightTest passed");
     }
 
@@ -124,9 +133,86 @@ public final class SkyLightTest {
         assert light(sun, 1, 1).sheen().strength() == 0 && Math.abs(light(sun, 1, 0.5f).sheen().strength() - clear / 2) < 0.01f : "lightning";
     }
 
+    /** None by day or by night; full at sunset, a little softer and rosier at sunrise, a pale honey gold, fading through dusk. */
+    static void theLowSunLaysAGoldenSheen() {
+        for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(15), SunPosition.rising(15), SunPosition.setting(-12), SunPosition.TYPICAL_NIGHT}) {
+            assert light(sun, 1, 0).sheen().strength() == 0 : "no sheen at " + sun;
+        }
+        HouseLight sunset = light(SunPosition.setting(0), 1, 0), sunrise = light(SunPosition.rising(0), 1, 0);
+        assert sunset.sheen().strength() > 0.95f && sunrise.sheen().strength() < sunset.sheen().strength() && sunrise.sheen().strength() > 0.7f : sunset.sheen().strength() + ", " + sunrise.sheen().strength();
+        float dusk = light(SunPosition.setting(-6), 1, 0).sheen().strength(), late = light(SunPosition.setting(-10), 1, 0).sheen().strength();
+        assert dusk > 0.5f && dusk < sunset.sheen().strength() && late < 0.3f && late > 0 : "fading through dusk: " + dusk + ", " + late;
+        assert light(SunPosition.setting(10), 1, 0).sheen().strength() > 0.2f && light(SunPosition.setting(10), 1, 0).sheen().strength() < 0.7f : "growing from 15 degrees down";
+        float evening = hue(sunset.sheen().color()), morning = hue(sunrise.sheen().color());
+        assert evening > 30 && evening < 50 && Colors.luminance(sunset.sheen().color()) > 0.75f : "a light honey gold: " + Integer.toHexString(sunset.sheen().color());
+        assert morning < evening : "rosier in the morning: " + Integer.toHexString(sunrise.sheen().color());
+        float saturation = SkyGradientTest.saturation(sunset.sheen().color());
+        assert saturation <= 0.42f : "a pale gold, not a saturated honey: " + saturation;
+    }
+
+    /**
+     * The default blue, a navy and a green: cool colors the low sun's sheen turns gold at the top right. A violet is left
+     * out, as under the sheen it turns lilac, as it should.
+     */
+    private static final int[] GOLDEN_UNDER_THE_SHEEN = {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A, 0xFF2E9E5B};
+
+    /**
+     * At sunset, the sheen at its full, the top right of the default blue, a navy and a green is a warm gold, not a
+     * khaki or a grey: red its strongest channel and blue its weakest, a hue of at most 55 degrees, and its weakest
+     * channel at most 85 % of its strongest. A fainter sheen over a blue mixes toward the grey between the two.
+     */
+    static void theSheenStaysGoldOverACoolColor() {
+        for (int body : GOLDEN_UNDER_THE_SHEEN) {
+            int top = top(body, SunPosition.setting(0));
+            assert red(top) >= green(top) && green(top) >= blue(top) : "warm: " + Integer.toHexString(top);
+            float hue = hue(top), saturation = SkyGradientTest.saturation(top);
+            assert hue <= 55 && saturation >= 0.15f : Integer.toHexString(top) + ": " + hue + " degrees, " + saturation;
+        }
+    }
+
+    /**
+     * Once the sun has set, the sheen's color is lifted ever less toward the warm white, so the afterglow keeps a warm
+     * gold over a blue: at -4 degrees the top right of the default blue, a navy and a green has its weakest channel at
+     * most 75 % of its strongest, and at -6 degrees, the sheen fading, the default blue's at most 88 %. At sunset, with
+     * the sun on the horizon, the sheen is still the pale gold.
+     */
+    static void theAfterglowLaysAWarmerGold() {
+        for (int body : GOLDEN_UNDER_THE_SHEEN) {
+            int top = top(body, SunPosition.setting(-4));
+            assert red(top) >= blue(top) && SkyGradientTest.saturation(top) >= 0.25f : "warm at -4 degrees: " + Integer.toHexString(top);
+        }
+        int dusk = top(CasitaStyle.DEFAULT_BODY_COLOR, SunPosition.setting(-6));
+        assert red(dusk) >= blue(dusk) && SkyGradientTest.saturation(dusk) >= 0.12f : "still warm at -6 degrees: " + Integer.toHexString(dusk);
+        SkyGradient sunset = SkyGradient.at(SunPosition.setting(0), 1);
+        assert HourLight.sheenColor(SunPosition.setting(0), sunset) == HourLight.sheenColor(SunPosition.setting(1), sunset) : "pale while the sun is up";
+    }
+
+    /** A tenth of a degree changes the sheen by at most 3 % of its full strength, and its color by at most 3 steps. */
+    static void theSheenComesAndGoesWithoutAJump() {
+        for (boolean rising : new boolean[] {true, false}) {
+            HouseLight last = light(SunPosition.of(-25, rising), 1, 0);
+            for (int tenth = -249; tenth <= 250; tenth++) {
+                HouseLight next = light(SunPosition.of(tenth / 10f, rising), 1, 0);
+                assert Math.abs(next.sheen().strength() - last.sheen().strength()) <= 0.03f : "at " + tenth / 10f;
+                if (next.sheen().strength() > 0 && last.sheen().strength() > 0) {
+                    for (int shift = 0; shift <= 16; shift += 8) assert Math.abs(channel(next.sheen().color(), shift) - channel(last.sheen().color(), shift)) <= 3 : "at " + tenth / 10f;
+                }
+                last = next;
+            }
+        }
+    }
+
     private static HouseLight light(SunPosition sun, float skyLight, float flash) {
         return SkyLight.at(sun, LAYOUT, LAYOUT.houseAt(0), SkyGradient.at(sun, skyLight), skyLight, flash);
     }
+
+    /** The color of the resting house at its point nearest the light, where a low sun's sheen falls. */
+    private static int top(int body, SunPosition sun) {
+        HouseLight light = light(sun, 1, 0);
+        return ShadingTest.blend(LightTint.lit(body, light), light).argbs[0];
+    }
+
+    private static int channel(int argb, int shift) { return (argb >>> shift) & 0xFF; }
 
     /** Red minus blue: how warm a color is. */
     static int warmth(int argb) { return ((argb >> 16) & 0xFF) - (argb & 0xFF); }

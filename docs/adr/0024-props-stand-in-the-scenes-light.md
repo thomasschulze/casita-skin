@@ -11,7 +11,7 @@ have to as well.
   30 % toward the shading's dark, and the light's direction, so each prop is lit on the side the house is. A prop may
   ask for another depth: the steam's shade goes 12 % of the way, as light shines into it; the bulb's contact under its
   cap is darker.
-- **A low sun lays a slight gold on them** (`Gilding`), while the house wears its sheen (ADR 0011), of the same color and
+- **In the screensaver a low sun lays a slight gold on them** (`Gilding`), while the house wears its sheen (ADR 0011), of the same color and
   as strong by the same hours and weather. The owner asked for a "much slighter golden lightning on pixelguy and
   everything else (bubbles, ...)": it shows on a second look and leaves every thing its own color. Nearest the light it
   is fullest, and it is gone 75 % of the way across, along a smooth curve. At its full it takes 10 % of a color's blue
@@ -21,7 +21,8 @@ have to as well.
   `#D6D6D6` to `#E6D7BA` toward the sun, the leather from `#393939` to `#413E3B`. A gleam's white goes up to 30 % toward
   the gold. The accents take it too, as ADR 0026 has them, the disguise in its tones (ADR 0028), and Pixelguy, his skateboard,
   his parachute, his rope's light strip and his sports car with its smoke (ADR 0030). From 15° up, by
-  night and without a soft light there is none, and nothing changes.
+  night and without a soft light there is none, and nothing changes. In the voice skin, which has no sheen, the thought
+  bubbles, the sound waves and the "z" never take it.
 - **Black, grey and white clothes take only the light's brightness.** The trousers, their stripe, the socks and the
   shoes' leather keep their hue and shade toward plain black, but for the slight gold (ADR 0029).
 - **Off means flat colors.** With soft light off a prop keeps its form, lit from the top right, but takes no tint: its
@@ -46,7 +47,7 @@ have to as well.
   darken by night.
 - `GildingTest` holds how slight the gold is, `PropLightTest` that it comes and goes without a jump and that nothing is
   gilded by day, by night or without a soft light, `SkateboardTest`, `LegsTest`, `IdeaTest`, `DisguiseTest`,
-  `SportsCarTest`, `PixelguyLightTest`, `PixelguyParachuteTest`, `PixelguyDropInTest` and `CasitaRendererTest` each prop and accent under it, the face without it, and `PixelCasitaTest` pixel Casita without it.
+  `SportsCarTest`, `PixelguyLightTest`, `PixelguyParachuteTest`, `PixelguyDropInTest` and `CasitaRendererTest` each prop and accent under it, the face without it, `VoiceHouseTest` the voice skin's accents without it, and `PixelCasitaTest` pixel Casita without it.
 - The gold costs no fill: while it shows, a part's one blend runs through six colors instead of two, a leg's through five;
   of the sports car and its smoke, flat by day, the large rectangles become blends of nine, and of his parachute the
   rows that cross a border between two bands of light blends that step there, as Pixelguy's own do at any hour (ADR 0030).

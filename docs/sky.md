@@ -50,12 +50,8 @@ With **Soft light** on, this sky also tints and shades Casita, its props and Pix
 day and from the moon by night, blended through twilight, so from the top right while they stand in their corner and
 from the lower right while a low sun sinks toward the bottom edge, more steeply on a portrait screen. By day it is a
 warm white; below 15° it warms toward the color of the low sky, most at the horizon, so Casita turns warmer at sunrise
-and sunset. The low sun also lays the voice skin's golden sheen (see [Soft light](voice-skin.md#soft-light)) on the side
-facing it, by the same hours and strength, but from where the sun really stands: on the lower right as it sets, along
-the floor on a portrait screen, turning with the sun and the house as it leans, jumps and flips. While the sheen glows
-the light keeps to the sun; it turns to the moon only as the sheen fades through dusk, mostly while the sun sinks from
-about −7° to −11°. The props, Pixelguy with his rope, his parachute and his sports car with its smoke, and what floats around Casita take a much slighter gold on the same side or, where they are small, all over. Light clouds leave about 70 % of the sheen, dense clouds, fog, rain, snow and storms none; a flash
-of lightning is white, not gold. By night it is a pale, cool moonlight, about two thirds as strong. Dense clouds, fog, rain, sleet, hail and
+and sunset. The low sun also lays a golden sheen on the side facing it (below), which the voice skin
+does not have. By night it is a pale, cool moonlight, about two thirds as strong. Dense clouds, fog, rain, sleet, hail and
 snow make it greyer and fainter, to about 60 % of its strength and to about half in a downpour or a storm; light clouds
 dim it only a little, wind not at all. A flash of lightning makes it bright white for the length of the flash. The
 shading follows the light's strength: 8 % each way on a clear day, about 5 % by night or under dense clouds (about 3 %
@@ -67,6 +63,37 @@ red under the moon, only darker and cooler. The side away from the light
 leans 35 % toward the color the top of the sky gives it, and not at all in a flash. Only in the spins of the dance party
 and the moonwalk does each side of the house also take a tone of its own by the way it faces: up to 11 % lighter toward
 the light, the walls up to 66 % toward a dark tone of its color, the front and back at most 25 %.
+
+A blue Casita, with hardly any red for a low sun's orange light to light up, would only turn teal in it. So the low sun
+lays a soft **golden sheen** on the side facing it, from where the sun really stands: on the lower right as it sets, along
+the floor on a portrait screen, turning with the sun and the house as it leans, jumps and flips. It is strongest at the
+point nearest the sun and fades along a wide curve, flat at that point and flatter still where it starts, so it shows
+strongly on about a fifth of the house and rises out of the blue with no line, gone by the middle. Its color is the low
+sky's lifted halfway to a light honey, `#FFE08A`, then three tenths of the way to a warm white, `#FFF8F0`, a pale gold,
+through a pale rose, so the blue under it turns lilac on the way rather than green. While the sun is below the horizon,
+at dusk and at dawn, the gold is lifted ever less toward the white, not at all by −6°, so the afterglow lays a warmer
+gold and the blue under it stays warm. Where the gold and the blue cancel, the side toward the sun passes through a pale,
+greyish light: by evening at about 5° to 6° and at about −7°, by morning, under the softer sheen, from about 5° down to
+−6°. A fainter sheen, as it comes and goes, keeps closer to the sun. It grows from 15° down, is nearly full by 3°, full
+down to −2° and gone by −12°; a rising sun's is at most 85 % as strong and its color peach rather than honey. It lies at
+most 80 % over the color, in the same fill as the shading, under the face, and it leans, bends and squashes with the
+house. A color takes as much of it as it has little red: the default blue all of it, a navy nine tenths, a green 70 to
+90 %, a violet about half (a blue violet such as `#7A4FD0`; a pink violet, whose red is its brightest channel, as little
+as a red), and a red, orange, yellow or the sleeping grey 15 %, only a touch brighter toward the sun. Under the sheen
+such a color also takes that much less of the light's hue, so the default blue stays blue under the gold rather than
+turning teal (`#15A3D2` at sunset instead of `#1A989A`). While the sheen glows the light keeps to the sun; it turns to
+the moon only as the sheen fades through dusk, mostly while the sun sinks from about −7° to −11°. Light clouds leave
+about 70 % of the sheen, dense clouds, fog, rain, snow and storms none; a flash of lightning is white, not gold.
+
+While the sheen shows, what is drawn around Casita takes a slight gold of the same color, seen only on a second look:
+the thought bubbles, the hearts, the skateboard, the legs, the bulb's cap, the steam, the disguise, Pixelguy with his
+skateboard, his parachute, his sports car and its smoke, on their side toward the light, gone three quarters of the way
+across, on Pixelguy a little sooner; of his rope only the strip of light on it takes any. The car and its smoke also turn
+about 7 % lighter toward the sun and as much dimmer away from it, the parachute about 6 % lighter and 5 % dimmer. The
+sound waves, the "z", the music notes, the tear, the drop of sweat and the sparkles are too small for sides and take
+about two thirds of it all over. At its fullest it mixes a color 17 % toward the gold, a blue about a quarter toward a
+rosier one; the darker a thing, the less it takes, so black trousers stay black. The face, the bulb's glass, the
+landscape in the disguise's lenses and pixel Casita take none.
 
 The screensaver learns where the sun stands from the Home Assistant **Sun entity**, `sun.sun` by default, which Home
 Assistant creates by itself. It reads the entity's state (`above_horizon` or `below_horizon`) and its attributes: the

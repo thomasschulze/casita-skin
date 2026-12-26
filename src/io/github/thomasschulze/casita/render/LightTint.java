@@ -10,9 +10,10 @@ import io.github.thomasschulze.casita.animation.Easing;
  * it, by night and under clouds. The side away from the light leans toward the color the light that fills it gives it
  * ({@link HouseLight#fill()}), the sky's. Two caps keep the color a person chose for the house recognizable:
  * the light's hue takes no channel below {@link #TINT_FLOOR} of what it was, and the house stays at least
- * {@link #MIN_LUMINANCE} as bright as its own color. Under a low sun's sheen ({@link HouseLight#sheen()}), which carries
- * the light's warmth onto the lit side, a color with little red ({@link #redless}) takes that much less of the light's
- * hue, so the orange light does not turn a blue house teal underneath the gold. Stateless.
+ * {@link #MIN_LUMINANCE} as bright as its own color. Under a low sun a color with little red ({@link #redless}) takes less
+ * of the light's hue, as far as the light spares it ({@link HouseLight#coolSpared()}), so the orange light does not turn a
+ * blue house teal: in the screensaver, where the sheen carries the light's warmth onto the lit side, and in the voice
+ * skin, which has no sheen. Stateless.
  */
 final class LightTint {
     /** How much of the light's hue colors the house; the rest of the light is white. */
@@ -32,7 +33,7 @@ final class LightTint {
     static int lit(int body, HouseLight light) {
         int color = light.color();
         float luminance = Colors.luminance(color), exposure = light.exposure();
-        float share = TINT_SHARE * (1 - light.sheen().strength() * redless(body));
+        float share = TINT_SHARE * (1 - light.coolSpared() * redless(body));
         int lit = Colors.scaled(body, tint(color, 16, luminance, share) * exposure, tint(color, 8, luminance, share) * exposure,
                 tint(color, 0, luminance, share) * exposure);
         float floor = MIN_LUMINANCE * Colors.luminance(body), seen = Colors.luminance(lit);

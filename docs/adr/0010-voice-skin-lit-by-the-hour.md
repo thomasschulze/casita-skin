@@ -18,6 +18,9 @@ The voice skin's light, full screen and docked, follows the same sun as the scre
   hour. `VoiceLight` moves the light's color half of the rest of the way to the low sky's, growing from 15° to the
   horizon, full down to −6° and gone at −12°. The low sky's share of the light goes from 47 % to 73 % at the horizon,
   and from 23 % to 62 % at −6°, where `HourLight` is already mostly moonlight.
+- **No sheen; a color with little red keeps its hue.** The golden sheen of ADR 0011 is the screensaver's, as no sky here
+  explains a gold on one side. `VoiceLight` still spares a color with little red the light's hue as far as that sheen is
+  strong, so a blue dims through the sunset and does not turn teal.
 - **From the top right, without weather.** Nothing on the backdrop or the card shows where a low sun would stand, and
   a light from below would only make the face look odd; clouds nobody sees would look like a fault.
 - **A sun that jumps glides,** by the same `SunGlide`, since Home Assistant's first state can arrive while Casita
@@ -27,13 +30,12 @@ The voice skin's light, full screen and docked, follows the same sun as the scre
 
 ## Consequences
 
-- With the sheen of ADR 0011 the default blue shows as `#19BBDF` by day, `#15A3D2` at sunset
-  (under a sheen from `#D3C8A3` at the top right), `#1288B0` at −6° and `#1185BA` by night; a red `#F14F33`,
+- The default blue shows as `#19BBDF` by day, `#15A3D2` at sunset, `#1288B0` at −6° and `#1185BA` by night; a red `#F14F33`,
   `#F84023`, `#CC3526`, `#A5392C` and a yellow `#FDC32C`, `#FF9F1E`, `#D68321`, `#AB8F26`. `VoiceLightTest` holds that day, sunset, dusk and night each differ on a blue, a red and a
-  yellow house, that each stays the color it is, and that no tenth of a degree shows as a step.
+  yellow house, the blue from −6° to the night mainly on its shaded side, that each stays the color it is, and that no tenth of a degree shows as a step.
 - The caps of ADR 0008 hold. The 72 % floor on the brightness takes over between about −6° (the default
   blue) and −8° (a red), so from there to the night only the hue and the shading still change. A tint cannot make a
-  blue house orange; the golden sheen of ADR 0011 gives it the sunset's warmth instead.
+  blue house orange, so a blue shows the sunset by dimming alone.
 - The colors come from `SkyGradient`, so a repainted sky changes the voice skin's light below 15° with it. The
   painted sky of ADR 0012 is pale yellow at its very bottom, which would turn the default blue sea green at sunset, so
   the low sky's color is taken 92 % of the way down, between that gold and the band over it (`HourLight.lowSky`): an
