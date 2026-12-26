@@ -7,6 +7,7 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.TimeOfYear;
 import io.github.thomasschulze.casita.animation.Weather;
+import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -27,6 +28,13 @@ public final class RenderPreviewTest {
         theLeapDayIsTheLastOfFebruary();
         aWrongDateIsRefused();
         everyFrameOfAnActHasItsDate();
+        aSunIsASettingOneAtItsDegrees();
+        aSunBeyondTheSkyIsRefused();
+        everyFrameOfAnActHasTheSunAskedFor();
+        anActThatNeedsTheNightSkyPlaysFromItsFirstMomentOn();
+        anActThatNeedsTheNightSkySaysFromWhichSunOnItPlays();
+        aSizeIsWidthByHeight();
+        aWrongSizeIsRefused();
         aTimeGivesTheFrameThatIsShownThen();
         System.out.println("RenderPreviewTest passed");
     }
@@ -59,7 +67,7 @@ public final class RenderPreviewTest {
 
     static void everyActPlaysByDayAtItsOwnPace() {
         for (Act act : Act.values()) {
-            ActStage stage = RenderPreview.stageFor(act, null, false, TimeOfYear.NONE);
+            ActStage stage = RenderPreview.stageFor(act, null, null, TimeOfYear.NONE);
             List<ShowFrame> frames = RenderPreview.animationFrames(stage);
             for (ShowFrame frame : frames) assert frame.daylight().isDay() != act.needsNightSky() : act + " is shown in the wrong light";
             long shown = frames.size() * 40L, meant = act.durationMillis() + 600;
@@ -71,7 +79,7 @@ public final class RenderPreviewTest {
         for (Act act : Act.values()) {
             for (Weather weather : Weather.values()) {
                 if (!act.suits(weather)) continue;
-                for (ShowFrame frame : RenderPreview.animationFrames(RenderPreview.stageFor(act, weather, true, TimeOfYear.NONE))) {
+                for (ShowFrame frame : RenderPreview.animationFrames(RenderPreview.stageFor(act, weather, SunPosition.TYPICAL_NIGHT, TimeOfYear.NONE))) {
                     assert frame.weather() == weather : act + " in " + weather + " is shown in " + frame.weather();
                     assert frame.sun().equals(SunPosition.TYPICAL_NIGHT) : act + " in " + weather + " is shown under " + frame.sun();
                 }
@@ -86,9 +94,9 @@ public final class RenderPreviewTest {
         }
     }
 
-    /** The sun over an act that plays by day and at night, in {@code weather} and without a word about the night. */
+    /** The sun over an act that plays by day and at night, in {@code weather} and without a word about the sun. */
     private static SunPosition sunOver(Weather weather) {
-        return RenderPreview.animationFrames(RenderPreview.stageFor(Act.WINK, weather, false, TimeOfYear.NONE)).get(0).sun();
+        return RenderPreview.animationFrames(RenderPreview.stageFor(Act.WINK, weather, null, TimeOfYear.NONE)).get(0).sun();
     }
 
     static void anActWithAMoodNamesItsWeathers() {
@@ -117,9 +125,58 @@ public final class RenderPreviewTest {
 
     static void everyFrameOfAnActHasItsDate() {
         for (TimeOfYear year : new TimeOfYear[] {RenderPreview.timeOfYearOn("10-27"), TimeOfYear.NONE}) {
-            for (ShowFrame frame : RenderPreview.animationFrames(RenderPreview.stageFor(Act.WINK, null, false, year))) {
+            for (ShowFrame frame : RenderPreview.animationFrames(RenderPreview.stageFor(Act.WINK, null, null, year))) {
                 assert frame.timeOfYear().equals(year) : "Shown in " + frame.timeOfYear() + " instead of " + year;
             }
+        }
+    }
+
+    static void aSunIsASettingOneAtItsDegrees() {
+        assert RenderPreview.sunAt("5").equals(SunPosition.setting(5)) : RenderPreview.sunAt("5");
+        assert RenderPreview.sunAt("-5").equals(SunPosition.setting(-5)) : RenderPreview.sunAt("-5");
+        assert RenderPreview.sunAt("26.7").equals(SunPosition.setting(26.7f)) : RenderPreview.sunAt("26.7");
+    }
+
+    static void aSunBeyondTheSkyIsRefused() {
+        for (String degrees : new String[] {"91", "-91", "nan", "inf"}) {
+            String message = refusal(() -> RenderPreview.sunAt(degrees));
+            assert message.equals("There is no sun at " + degrees + " degrees. It stands from -90 to 90.") : message;
+        }
+    }
+
+    static void everyFrameOfAnActHasTheSunAskedFor() {
+        SunPosition sun = SunPosition.setting(5);
+        for (Weather weather : new Weather[] {null, Weather.RAIN, Weather.CLEAR_NIGHT}) {
+            for (ShowFrame frame : RenderPreview.animationFrames(RenderPreview.stageFor(Act.WINK, weather, sun, TimeOfYear.NONE))) {
+                assert frame.sun().equals(sun) : "In " + weather + " shown under " + frame.sun();
+            }
+        }
+    }
+
+    static void anActThatNeedsTheNightSkyPlaysFromItsFirstMomentOn() {
+        SunPosition dusk = SunPosition.setting(-6);
+        assert RenderPreview.playsUnder(Act.SHOOTING_STAR, dusk) : "Refused at dusk";
+        for (ShowFrame frame : RenderPreview.animationFrames(RenderPreview.stageFor(Act.SHOOTING_STAR, null, dusk, TimeOfYear.NONE))) {
+            assert frame.sun().equals(dusk) : "Shown under " + frame.sun();
+        }
+        assert !RenderPreview.playsUnder(Act.SHOOTING_STAR, SunPosition.setting(-5.9f)) : "Plays before the night sky is out";
+        assert RenderPreview.playsUnder(Act.WINK, SunPosition.setting(5)) : "An act for any sky is refused";
+    }
+
+    static void anActThatNeedsTheNightSkySaysFromWhichSunOnItPlays() {
+        String message = RenderPreview.notPlayingUnder(Act.SHOOTING_STAR, SunPosition.setting(5));
+        assert message.equals("SHOOTING_STAR does not play with the sun at 5.0 degrees. It needs the night sky, from -6 degrees down.") : message;
+    }
+
+    static void aSizeIsWidthByHeight() {
+        assert RenderPreview.sizeNamed("1080x1920").equals(new Dimension(1080, 1920)) : RenderPreview.sizeNamed("1080x1920");
+        assert RenderPreview.sizeNamed("100x9999").equals(new Dimension(100, 9999)) : RenderPreview.sizeNamed("100x9999");
+    }
+
+    static void aWrongSizeIsRefused() {
+        for (String size : new String[] {"0x5", "99x800", "10000x800", "1080X1920", "1080", "-1080x1920", ""}) {
+            String message = refusal(() -> RenderPreview.sizeNamed(size));
+            assert message.equals("There is no size " + size + ". A size is WxH in pixels, each from 100 to 9999, such as 1080x1920.") : message;
         }
     }
 

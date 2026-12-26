@@ -22,6 +22,7 @@ import io.github.thomasschulze.casita.render.ShowScene;
 import io.github.thomasschulze.casita.render.SkinPalette;
 import io.github.thomasschulze.casita.render.VoiceHouse;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -41,6 +42,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -53,16 +55,17 @@ import javax.imageio.ImageIO;
  * there with the code. Only the sheet of the seasons has a date, each column its own; the others are in no season, so they
  * are the same whenever they are drawn. Not part of the plugin package.
  *
- * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}, or for the frames of a single act alone, at 1280 by 800,
- * {@code RenderPreview --act <name> <frames dir> [--weather <name>] [--night] [--date <mm-dd>] [--at <ms>...]}: by day, in the
- * {@link ActStage}'s own weather and in no season unless asked otherwise (see {@link #stageFor}), and with {@code --at}, which
- * comes last, only the frames shown at those times.
+ * <p>Usage: {@code RenderPreview <preview dir> <assets dir>}, or for the frames of a single act alone
+ * {@code RenderPreview --act <name> <frames dir> [--weather <name>] [--night | --sun <degrees>] [--date <mm-dd>]
+ * [--size <w>x<h>] [--no-soft-light] [--at <ms>...]}: by day, in the {@link ActStage}'s own weather and in no season unless
+ * asked otherwise (see {@link #stageFor}), at 1280 by 800, and with {@code --at}, which comes last, only the frames shown at
+ * those times.
  */
 public final class RenderPreview {
     private static final CasitaRenderer RENDERER = new CasitaRenderer();
     /** The house as users see it by default: its own blue, with the soft light on. */
     private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
-    /** The flat house, the original look, for the plugin icon. */
+    /** The flat house, the original look and that with the setting Soft light off, for the plugin icon and {@code --no-soft-light}. */
     private static final CasitaStyle FLAT_STYLE = STYLE.withSoftLight(false);
     private static final VoiceHouse VOICE = new VoiceHouse();
     private static final ShowScene SHOW = new ShowScene();
@@ -106,28 +109,41 @@ public final class RenderPreview {
         writeReadmeActFrames(new File(previews, "readme-acts"));
     }
 
-    /** The exit code for an act that does not play in the weather asked for, which the preview skill's {@code compare.py} reads. */
+    /** The exit code for an act that does not play in the weather or under the sun asked for, which the preview skill's {@code compare.py} reads. */
     private static final int DOES_NOT_PLAY = 2;
 
     /**
-     * The frames of the act called {@code name} at 1280 by 800 into {@code dir}, as {@code options}, the arguments after
-     * these two, ask for it. What cannot be drawn ends the program before {@code dir} is made.
+     * The frames of the act called {@code name} into {@code dir}, as {@code options}, the arguments after these two, ask for
+     * it. What cannot be drawn ends the program before {@code dir} is made.
      */
     private static void writeSingleAct(String name, File dir, List<String> options) throws IOException {
         Act act = orExit(() -> actNamed(name));
-        Weather weather = options.contains("--weather") ? orExit(() -> weatherNamed(options.get(options.indexOf("--weather") + 1))) : null;
-        TimeOfYear year = options.contains("--date") ? orExit(() -> timeOfYearOn(options.get(options.indexOf("--date") + 1))) : TimeOfYear.NONE;
+        Weather weather = valueOf("--weather", options, RenderPreview::weatherNamed, null);
+        SunPosition sun = valueOf("--sun", options, RenderPreview::sunAt, options.contains("--night") ? SunPosition.TYPICAL_NIGHT : null);
+        TimeOfYear year = valueOf("--date", options, RenderPreview::timeOfYearOn, TimeOfYear.NONE);
+        Dimension size = valueOf("--size", options, RenderPreview::sizeNamed, new Dimension(1280, 800));
+        CasitaStyle style = options.contains("--no-soft-light") ? FLAT_STYLE : STYLE;
+        List<Long> times = !options.contains("--at") ? null
+                : orExit(() -> options.subList(options.indexOf("--at") + 1, options.size()).stream().map(RenderPreview::timeNamed).collect(Collectors.toList()));
         if (weather != null && !act.suits(weather)) {
             System.err.println(notPlayingIn(act, weather));
             System.exit(DOES_NOT_PLAY);
         }
-        List<ShowFrame> frames = animationFrames(stageFor(act, weather, options.contains("--night"), year));
-        if (!options.contains("--at")) {
-            writeActFrames(dir, frames, 1280, 800);
+        if (sun != null && !playsUnder(act, sun)) {
+            System.err.println(notPlayingUnder(act, sun));
+            System.exit(DOES_NOT_PLAY);
+        }
+        List<ShowFrame> frames = animationFrames(stageFor(act, weather, sun, year));
+        if (times == null) {
+            writeActFrames(dir, frames, style, size.width, size.height);
             return;
         }
-        List<Long> times = orExit(() -> options.subList(options.indexOf("--at") + 1, options.size()).stream().map(RenderPreview::timeNamed).collect(Collectors.toList()));
-        writeActFramesAt(orExit(() -> frameIndices(times, frames.size(), act)), dir, frames, 1280, 800);
+        writeActFramesAt(orExit(() -> frameIndices(times, frames.size(), act)), dir, frames, style, size.width, size.height);
+    }
+
+    /** What {@code reader} makes of the argument after {@code option}, or {@code otherwise} if {@code options} lack it. */
+    private static <T> T valueOf(String option, List<String> options, Function<String, T> reader, T otherwise) {
+        return options.contains(option) ? orExit(() -> reader.apply(options.get(options.indexOf(option) + 1))) : otherwise;
     }
 
     /** What {@code argument} gives, or the end of the program with the reason why it is refused. */
@@ -144,6 +160,16 @@ public final class RenderPreview {
     /** What to say of {@code act}, which does not play in {@code weather}: where it does. */
     static String notPlayingIn(Act act, Weather weather) {
         return act + " does not play in " + weather + ". It plays in " + namesOf(Arrays.stream(Weather.values()).filter(act::suits)) + ".";
+    }
+
+    /** Whether {@code act} plays under {@code sun}: an act that needs the night sky only once that is out. */
+    static boolean playsUnder(Act act, SunPosition sun) {
+        return !act.needsNightSky() || sun.hasNightSky();
+    }
+
+    /** What to say of {@code act}, which does not play under {@code sun}: from where on it does. */
+    static String notPlayingUnder(Act act, SunPosition sun) {
+        return act + " does not play with the sun at " + sun.elevation() + " degrees. It needs the night sky, from -6 degrees down.";
     }
 
     /** The time {@code ms} says; one too large for a {@code long} is refused like any other without a frame. */
@@ -177,6 +203,15 @@ public final class RenderPreview {
         return constantNamed(name, "weather", Weather.values());
     }
 
+    /** The setting sun {@code degrees} above the horizon, or below it if negative. */
+    static SunPosition sunAt(String degrees) {
+        try {
+            return SunPosition.setting(Float.parseFloat(degrees));
+        } catch (IllegalArgumentException error) {
+            throw new IllegalArgumentException("There is no sun at " + degrees + " degrees. It stands from -90 to 90.");
+        }
+    }
+
     /** The time of year in the north as the day {@code date}, a month and a day such as 10-27, starts; 02-29 is 02-28. */
     static TimeOfYear timeOfYearOn(String date) {
         try {
@@ -185,6 +220,15 @@ public final class RenderPreview {
         } catch (DateTimeException error) {
             throw new IllegalArgumentException("There is no date " + date + ". A date is MM-DD, from 01-01 to 12-31.");
         }
+    }
+
+    /** The screen {@code size} names, its width and height in pixels, such as 1080x1920. */
+    static Dimension sizeNamed(String size) {
+        if (!size.matches("[1-9]\\d{2,3}x[1-9]\\d{2,3}")) {
+            throw new IllegalArgumentException("There is no size " + size + ". A size is WxH in pixels, each from 100 to 9999, such as 1080x1920.");
+        }
+        String[] sides = size.split("x");
+        return new Dimension(Integer.parseInt(sides[0]), Integer.parseInt(sides[1]));
     }
 
     /** The one of {@code constants}, each of them a {@code kind}, that is called {@code name}, in any case. */
@@ -199,13 +243,14 @@ public final class RenderPreview {
 
     /**
      * {@code act} alone on a stage at the time of year {@code year}, in {@code weather} or, if that is null, in the stage's
-     * own: by day, but at night if {@code night} says so, the act needs the night sky or the weather itself tells the night.
+     * own, and under {@code sun} or, if that is null, by day, but at night if the act needs the night sky or the weather
+     * itself tells the night.
      */
-    static ActStage stageFor(Act act, Weather weather, boolean night, TimeOfYear year) {
+    static ActStage stageFor(Act act, Weather weather, SunPosition sun, TimeOfYear year) {
         ActStage stage = stage(act, 3);
         if (weather != null) stage.animator().setWeather(weather);
         Daylight told = weather == null ? Daylight.DAY : weather.daylight().orElse(Daylight.DAY);
-        stage.animator().setDaylight(night || act.needsNightSky() ? Daylight.NIGHT : told);
+        stage.animator().setSun(sun != null ? sun : SunPosition.typical(act.needsNightSky() ? Daylight.NIGHT : told));
         stage.animator().setTimeOfYear(year);
         return stage;
     }
@@ -224,14 +269,14 @@ public final class RenderPreview {
 
     /** The {@link #animationFrames} of {@code stage} at {@code width} by {@code height}. */
     private static void writeActFrames(File dir, ActStage stage, int width, int height) throws IOException {
-        writeActFrames(dir, animationFrames(stage), width, height);
+        writeActFrames(dir, animationFrames(stage), STYLE, width, height);
     }
 
-    private static void writeActFrames(File dir, List<ShowFrame> frames, int width, int height) throws IOException {
+    private static void writeActFrames(File dir, List<ShowFrame> frames, CasitaStyle style, int width, int height) throws IOException {
         dir.mkdirs();
         int index = 0;
         for (ShowFrame frame : frames) {
-            ImageIO.write(show(width, height, frame), "png", new File(dir, String.format("f%04d.png", index++)));
+            ImageIO.write(show(width, height, frame, style), "png", new File(dir, String.format("f%04d.png", index++)));
         }
     }
 
@@ -240,10 +285,10 @@ public final class RenderPreview {
      * them are drawn too, since a drop that falls from a sprite keeps the place where it let go: alone, a wet frame can
      * look different.
      */
-    private static void writeActFramesAt(SortedSet<Integer> wanted, File dir, List<ShowFrame> frames, int width, int height) throws IOException {
+    private static void writeActFramesAt(SortedSet<Integer> wanted, File dir, List<ShowFrame> frames, CasitaStyle style, int width, int height) throws IOException {
         dir.mkdirs();
         for (int index = 0; index <= wanted.last(); index++) {
-            BufferedImage image = show(width, height, frames.get(index));
+            BufferedImage image = show(width, height, frames.get(index), style);
             if (wanted.contains(index)) ImageIO.write(image, "png", new File(dir, String.format("f%04d.png", index)));
         }
     }
@@ -593,10 +638,15 @@ public final class RenderPreview {
         }
     }
 
+    /** The screensaver's {@code frame} with the house as users see it by default. */
     private static BufferedImage show(int width, int height, ShowFrame frame) {
+        return show(width, height, frame, STYLE);
+    }
+
+    private static BufferedImage show(int width, int height, ShowFrame frame, CasitaStyle style) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = graphics(image);
-        SHOW.draw(new Java2DPainter(g), frame, STYLE, width, height);
+        SHOW.draw(new Java2DPainter(g), frame, style, width, height);
         g.dispose();
         return image;
     }

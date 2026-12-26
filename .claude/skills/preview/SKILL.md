@@ -1,7 +1,7 @@
 ---
 name: preview
 description: Render Casita without a device and look at it, or prove a change left every picture identical. Use after a change under animation/ or render/, for a refactor that must leave pixels alone, or when asked how the voice skin or screensaver looks.
-argument-hint: "[compare [--acts [--weather NAME] [--night] [--date MM-DD]] [BASE_REF]]"
+argument-hint: "[compare [--acts [OPTIONS]] [BASE_REF]]"
 ---
 
 # Preview Casita
@@ -39,20 +39,28 @@ python3 tools/render_preview.py --act PIXELGUY_DROP_IN                          
 python3 tools/render_preview.py --act PIXELGUY_DROP_IN --weather rain --night   # act-pixelguy-drop-in-rain-night.webp
 python3 tools/render_preview.py --act PIXELGUY_DROP_IN --night --at 1200 5600   # act-pixelguy-drop-in-night-1200ms.png, …-5600ms.png
 python3 tools/render_preview.py --act PIXELGUY_DROP_IN --date 10-27             # act-pixelguy-drop-in-10-27.webp
+python3 tools/render_preview.py --act PIXELGUY_DROP_IN --sun 5                  # act-pixelguy-drop-in-sun5.webp
+python3 tools/render_preview.py --act PIXELGUY_DROP_IN --size 1080x1920         # act-pixelguy-drop-in-1080x1920.webp
 ```
 
-Each writes only the files named, in `dist/preview/`. The animation is the act and 0.6 s of the pause after it at
-1280×800, 25 fps, in half a minute for an act of 11 s. The name is the act's constant in the `Act` enum, in any case; a
-wrong one lists them all.
+Each writes only the files named, in `dist/preview/`. The animation is the act and 0.6 s of the pause after it at 25 fps,
+in half a minute for an act of 11 s. The name is the act's constant in the `Act` enum, in any
+case; a wrong one lists them all.
 
 - `--weather` takes a constant of the `Weather` enum in the same way. Without it there is no weather, but sun for `HAPPY`
   and rain for `SAD`, which play only in weather of their mood; in any other the script names those they play in.
 - `--night` puts the sun at −30°, as in the night columns of the weather sheet. It is not the night rest, which only
-  `screensaver-acts.png` shows. Without it, it is day, but night for an act that needs the night sky and in `CLEAR_NIGHT`.
+  `screensaver-acts.png` shows. Without it and without `--sun`, it is day, but night for an act that needs the night sky and in
+  `CLEAR_NIGHT`.
+- `--sun` puts the setting sun at so many degrees, -90 to 90: 30 is the day without it, 1 the sunset, -5 dusk; the light on the
+  house changes most below 15. Not with `--night`. Morning light is only on the sheets. An act that needs the night sky plays
+  from -6 down.
 - `--date` takes a day as MM-DD and shows its season in the north, 02-29 as 02-28. Without it there is
   none: no lone leaf, and in `WINDY` petals and leaves of all four seasons at once. It moves neither the sun nor the moon.
   It shows most under an open sky (no weather, `SUNNY`, `CLEAR_NIGHT`, `PARTLY_CLOUDY`) and in `WINDY`; a closed sky leaves
   little of its tone, and only `CLOUDY` the lone leaf.
+- `--size` draws on another screen, such as `1080x1920`; without it 1280x800.
+- `--no-soft-light` draws as with the setting Soft light off.
 - `--at` writes the frames shown at these times in ms as lossless PNGs instead of the animation. A file is named by when
   its frame starts, one every 40 ms: 1210 gives `…-1200ms.png`. The times are those that `frames.py` takes and
   `compare.py --acts` prints.
@@ -113,12 +121,11 @@ well:
 python3 .claude/skills/preview/scripts/compare.py --acts            # or --acts HEAD~1, or any ref
 ```
 
-It renders each act of both sides as `--act` does, 1280×800 every 40 ms, and touches neither `dist/preview/` nor the
-checked-in images, nor the images of a comparison of the sheets, so one of each can run at once. It takes 2 minutes with 16
-processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Run it with `run_in_background`, one
-comparison per command and only one with `--acts` at a time: look at its images before you start the next, which deletes
-them. Meanwhile go on with work that leaves `src/` and `tools/preview/` alone, as an edit there can get into the comparison.
-A notification brings the result, so do not wait for it with `sleep`. The script prints:
+It renders each act of both sides as `--act` does, every 40 ms, and touches neither `dist/preview/` nor the checked-in
+images, nor the images of a comparison of the sheets, so one of each can run at once. It takes 2 minutes with 16
+processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Run it with `run_in_background`. Meanwhile go on
+with work that leaves `src/` and `tools/preview/` alone, as an edit there can get into the comparison. A notification brings
+the result, so do not wait for it with `sleep`. The script prints:
 
 - `Compared N acts, … 0 differ`: no act changed.
 - Each differing act with the number of its differing frames, the time of the first and the last in ms, and one image in
@@ -134,9 +141,16 @@ python3 .claude/skills/preview/scripts/compare.py --acts --weather snow --night 
 python3 .claude/skills/preview/scripts/compare.py --acts --date 10-27
 ```
 
+**For a change to the light**, run it twice more: with a low sun, `--sun 5`, and on a portrait screen, `--size 1080x1920`, where
+the light falls more steeply. Add `--night`, a weather or `--no-soft-light` only if the change touches just that.
+
+Each set of options has its own folder, such as `dist/preview-diff-acts/snow-night/`, and a run replaces only the pictures of
+the last one with the same options, whatever its base. So several can go into one background command, one line after the
+other. Never run two at the same time, for time and memory.
+
 In rain or snow it takes 3 minutes instead of 2, and up to 1.3 GB in the temp folder. `Played on neither side: HAPPY`
-names the acts that do not play in this weather, which are not counted. The script refuses a base that does not
-know an option, and names that option.
+names the acts that do not play in this weather or under this sun, which are not counted. The script refuses a base that does
+not know an option, and names that option.
 
 Done when every difference is explained by the change, or fixed.
 
