@@ -26,7 +26,7 @@ def main(arguments=None):
     scripts = [path.name for path in sorted((root / 'tools').glob('test_*.py'))]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('names', nargs='*', metavar='class',
-                        help='Java test class to run alone, such as RainTest or render.RainTest; without one, every test runs')
+                        help='Java test class to run alone and show the output of, such as RainTest or render.RainTest; without one, every test runs')
     names = parser.parse_args(arguments).names
     if names:
         unknown = [name for name in names if not named(tests, name)]

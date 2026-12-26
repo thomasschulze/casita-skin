@@ -74,6 +74,7 @@ class NamedTestsTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as stopped:
             self.started('RainTest')
         self.assertEqual(stopped.exception.code, '1 of 1 tests failed.')
+        self.assertEqual(self.output.getvalue().count(f'output of {RAIN}\n'), 1)
 
 
 if __name__ == '__main__':

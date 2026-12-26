@@ -10,9 +10,10 @@ python3 tools/build.py --android-platform 35 --version <version>-dev
 ```
 
 `<version>` is the one in `kiosk-satellite-plugin.json`; `-dev` keeps a local ZIP apart from a release.
+It counts as older than the release of that number, even if its code is newer.
 
-`python3 tools/test.py render.RainTest` runs only the Java test classes named; the package may be shortened or left
-out.
+`python3 tools/test.py render.RainTest` runs only the Java test classes named and shows what they print; the
+package may be shortened or left out.
 
 The tests of the preview tools need Pillow and are skipped without it. To run every test, install the version that the
 `Check` action uses, which needs Python 3.11 or newer:

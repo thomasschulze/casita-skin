@@ -24,8 +24,8 @@ The scripts find the Android SDK under `ANDROID_HOME`, else `~/android-sdk`.
 
 To iterate on one test class, name it, as in `python3 tools/test.py render.RainTest`; finish with the full suite.
 
-To measure something in the code, put a `ProbeTest` that prints it into `tests/` of a copy of the repo and run it by name,
-which also shows its output. In the project itself it would join the full suite.
+To measure something in the code, put a `ProbeTest` that prints it to `System.out` into `tests/` of a copy of the repo
+and run it by name, which also shows that output. In the project itself it would join the full suite.
 
 **In a cloud session** there is no SDK yet: before the first `test.py` or `build.py`, install it with the commands in
 `docs/cloud-setup.md`.
@@ -107,5 +107,6 @@ which also shows its output. In the project itself it would join the full suite.
 - **Whenever a merge into `main` changes what the package holds** (`src/`, `assets/`, `kiosk-satellite-plugin.json`,
   `LICENSE`), visible or not, **ask the user whether to publish a release**, and show the draft release notes (English)
   with the question. Publish only after a yes to that question. Any other merge needs no release and no question.
-  The raise for a release already agreed to needs no new question.
+  The raise for a release already agreed to sets off no second release question, but merging it and publishing each
+  still need the user's yes.
 - Before you ask about a release, or propose, raise or publish a version, read `docs/releasing.md`.

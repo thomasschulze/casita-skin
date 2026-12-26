@@ -8,8 +8,9 @@ unreleased changes add a feature or act, patch if they only fix. One raise cover
 Before you show the user the draft notes, have a subagent check them against the diff of the package since the last
 release and against the spec pages, and correct them.
 
-After the yes, change `version` in `kiosk-satellite-plugin.json` on a branch `release-<version>`, and nothing else. The commit
-is `Release: <what stands out> (<version>)`. It reaches `main` through a pull request like any other change.
+After the yes to the step, change `version` in `kiosk-satellite-plugin.json` on a branch `release-<version>`, and
+nothing else. The commit is `Release: <what stands out> (<version>)`. It reaches `main` through a pull request like any
+other change.
 
 The raise needs no simplify, review or docs check by agents. Look at it yourself instead, after a `git fetch origin`:
 
@@ -20,8 +21,8 @@ Merge once the user has agreed to the merge and `Check` is green, which GitHub d
 
 ## Publish
 
-Once the user has agreed to the notes and the raise is merged, look at what was merged into the package since the commit
-the notes were written for:
+Once the user has agreed to publish with these notes and the raise is merged, look at what was merged into the package
+since the commit the notes were written for:
 
 ```bash
 git fetch origin
