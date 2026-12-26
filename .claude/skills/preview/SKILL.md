@@ -114,10 +114,11 @@ python3 .claude/skills/preview/scripts/compare.py --acts            # or --acts 
 ```
 
 It renders each act of both sides as `--act` does, 1280×800 every 40 ms, and touches neither `dist/preview/` nor the
-checked-in images, nor the images of a comparison of the sheets, so both can run at once. It takes 2 minutes with 16
+checked-in images, nor the images of a comparison of the sheets, so one of each can run at once. It takes 2 minutes with 16
 processor threads and longer with fewer, and up to 0.7 GB in the temp folder. Run it with `run_in_background`, one
-comparison per command, and go on with other work: a notification brings the result, so do not wait for it with `sleep`.
-The script prints:
+comparison per command and only one with `--acts` at a time: look at its images before you start the next, which deletes
+them. Meanwhile go on with work that leaves `src/` and `tools/preview/` alone, as an edit there can get into the comparison.
+A notification brings the result, so do not wait for it with `sleep`. The script prints:
 
 - `Compared N acts, … 0 differ`: no act changed.
 - Each differing act with the number of its differing frames, the time of the first and the last in ms, and one image in
@@ -170,5 +171,6 @@ python3 .claude/skills/preview/scripts/show.py dist/preview/act-pixelguy-drop-in
   only: go on with that, ask the rest again, and do none of it before it is answered.
 - For an act, show the `--act` animation. For new sprites or drawings, show them before anything is built on them.
 - Without a display (a cloud session, SSH) it only names the files, and the turn ends all the same.
-- **A subagent never runs `show.py`.** It gives its "Report" and the absolute paths to the main session, which shows the
-  pictures and writes the report out, as the owner sees neither a subagent's report nor your thinking.
+- **A subagent never runs `show.py`.** It writes its "Report" into the file its brief names, or without one into its answer,
+  and gives the main session the absolute paths of the pictures. The main session shows them and writes the report out, as
+  the owner sees neither a subagent's report nor your thinking.
