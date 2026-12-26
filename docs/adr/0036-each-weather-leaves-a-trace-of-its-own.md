@@ -59,7 +59,7 @@ weathers in which nothing falls leave nothing.
 
 - **A cap read off the clock,** which lets go every so often. Not taken: one that stays put through a hop looks glued on.
 - **What a car carries stepped from frame to frame,** as `SnowFollower` does it for Pixelguy, with a share each for the snow, the water and the dew.
-  Not taken: the act's time gives all three without remembering anything, so a single picture is right too.
+  Not taken: the act's time gives all three without remembering anything, so they are right in a single picture too.
 - **A crest of snow drawn once and moved with the house.** Not taken: it stands off the roof as soon as the house bends or turns.
 - **Snow on the rope, and a pile on the floor.** Not taken: nothing stays on a rope that swings, and Casita floats, so there
   is no floor to pile on.

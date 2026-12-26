@@ -94,7 +94,7 @@ public final class CarCrash {
     public float glassX() { return glassX; }
     /** How long ago it burst, in milliseconds. */
     public long glassMillis() { return glassMs; }
-    /** How much the car carries of the snow, the water and the dew that the weather leaves on one that has stood for a while, 0 to 1: a flight throws all of it off. */
+    /** How much the car carries of the snow, the bursting drops and the dew that the weather leaves on one that has stood for a while, 0 to 1: a flight throws all of it off. The water that runs along it keeps to its own rounds. */
     public float carries() { return carries; }
 
     @Override public String toString() {

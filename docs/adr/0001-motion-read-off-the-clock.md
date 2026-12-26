@@ -15,9 +15,11 @@ moment without playing the frames before it.
 
 ## Consequences
 
-- One thing outside the animators remembers: where on the screen a drop let go of a pixel sprite (`LooseDrops`, ADR 0035).
-  Only the drawing knows the sprite's outline. A wet picture drawn alone lets the drop fall from where the sprite hangs
-  free in it; every dry one follows from its moment alone.
+- Outside the animators only the drawing of the traces (ADR 0035 and 0036) remembers what happened, as only it knows the
+  outlines: where a thing let go of a sprite or left the roof (`LooseDrops`, `OffTheEave`), what is over early
+  (`SpentRounds`) and what sticks (`StuckLeaf`, `LeavesOnSprites`). So a picture with traces drawn alone may lack some, such
+  as the drops that fall from Pixelguy and the hailstones that have hopped off a sprite, or show one that is over in the
+  show. Every other picture follows from its moment alone.
 - Anything that must react to what happened a moment ago (easing toward a new target, a spring, the body's trail) goes
   into an animator, not into a gesture or an act.
 - Variation is drawn from `Easing.noise` with a salt per use, and `Salt` lists them all with the numbers each takes. A

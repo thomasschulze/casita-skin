@@ -9,7 +9,7 @@ import java.util.Arrays;
  * looks at them only when asked. Main thread only.
  */
 final class SpriteSurface {
-    /** What the sprite is of. Each may show once in a frame, as what the weather remembers of its drops and stones goes by this. */
+    /** What the sprite is of. Each may show once in a frame, as what the weather remembers of its drops, flakes, stones and leaves goes by this. */
     enum Kind {
         PIXELGUY, PARACHUTE, SPORTS_CAR, OTHER_CAR;
 

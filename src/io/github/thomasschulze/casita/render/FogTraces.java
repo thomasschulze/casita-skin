@@ -5,7 +5,8 @@ import io.github.thomasschulze.casita.animation.ShowFrame;
 
 /**
  * What the fog leaves: mist on the glass, and dew on the house and on the pixel sprites. All of it follows {@link
- * ShowFrame#mist}, so it comes with the fog and goes after it. Main thread only.
+ * ShowFrame#mist}, so it comes with the fog and goes after it; on a car that has been thrown the dew gathers anew. Main
+ * thread only.
  */
 final class FogTraces implements WeatherTraces {
     private final WaterLook look = new WaterLook();
