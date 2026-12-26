@@ -38,6 +38,8 @@ final class RainOnSprites {
     private final ShapeBatch drops = new ShapeBatch();
     private final Rounds rounds = new Rounds();
     private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
+    /** The runs along a car whose drop came due while it was gone: it never hung there, so it does not fall once the car is back. */
+    private final SpentRounds missed = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     private SpriteSurface sprite;
     private float lean;
 
@@ -78,6 +80,7 @@ final class RainOnSprites {
             int lane = LANES * sprite.kind().ordinal() + i;
             runsAlong(seconds, i, lane);
             if (loose.falls(lane, rounds.number(), seconds, sprite)) fallFromNose(lane, rounds.age() - RUNS_S);
+            else if (rounds.age() >= RUNS_S) missed.spend(lane, rounds.number());
         }
         paint(painter, look);
     }
@@ -169,6 +172,7 @@ final class RainOnSprites {
             }
             return;
         }
+        if (missed.isSpent(lane, rounds.number())) return;
         if (!loose.falls(lane, rounds.number(), seconds, sprite)) loose.hang(lane, rounds.number(), seconds, sprite, nose, sprite.underAt(nose));
         fallFromNose(lane, t - RUNS_S);
     }

@@ -271,7 +271,7 @@ public final class SnowTracesTest {
         assert bare > 10 : bare;
     }
 
-    /** The crash test dummy has a roof over him until he flies out, so he leaves the car without snow; it gathers on him as he lies there. */
+    /** The crash test dummy has a roof over him until he flies out, so he leaves the car without snow; it gathers on him once he gets up. */
     static void heLeavesHisCarAsBareAsHeSatInIt() {
         ActStage stage = new ActStage(Act.PIXELGUY_CRASH_TEST, new Random(3), 20);
         stage.animator().setWeather(Weather.SNOW);

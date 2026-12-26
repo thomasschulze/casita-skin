@@ -23,8 +23,10 @@ leave is in ADR 0036.
   turns, which so shakes the water off. Neither ever runs back.
 - **A drop that has let go is on its own.** It falls straight down where it let go, whatever the house or the sprite does
   next. From an eave it does so by the clock, as the height of a resting eave is known. A sprite's next frame has other edges,
-  so `LooseDrops` remembers the place for the length of the fall, the one state in the drawing of the rain.
-  Nothing lands on a sports car in the air, but what has let go of it before it was thrown falls on (`SpriteSurface.leave`).
+  so `LooseDrops` remembers the place for the length of the fall.
+  Nothing lands on a sports car in the air, but what has let go of it before it was thrown falls on (`SpriteSurface.leave`). A drop
+  that comes due at its nose meanwhile never falls, not even once the car is down again, for which `SpentRounds` remembers it. The
+  drawing of the rain has no other state.
 - **The face stays free.** No drop clings to the glass or runs down it where Casita's face rests; the runs on the wall pass
   beside the eyes, and beside the disguise. No drop hangs or falls before Pixelguy's face.
 - **Water on the wall is pale and soft.** A run is a small bead with a shaded underside and a gleam, and over it a wet

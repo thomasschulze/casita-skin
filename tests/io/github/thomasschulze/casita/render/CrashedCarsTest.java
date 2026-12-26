@@ -53,6 +53,7 @@ public final class CrashedCarsTest {
         theSceneLaysTheWeatherOnBothCars();
         theWaterRunsToTheNoseOfEach();
         whatHasLetGoOfTheCarFallsOnAsItIsThrown();
+        noDropBeginsBelowTheNoseAsTheWreckLands();
         System.out.println("CrashedCarsTest passed");
     }
 
@@ -457,6 +458,32 @@ public final class CrashedCarsTest {
             }
             assert fell > 10 : weather + ": " + fell + " fell on";
         }
+    }
+
+    /** A drop falls only if it was seen to let go of the nose, so none is halfway down as the wreck lands; the next ones fall as ever. */
+    static void noDropBeginsBelowTheNoseAsTheWreckLands() {
+        int fell = 0;
+        for (int go = 0; go < 160; go++) {
+            float landsAt = 11 + 0.113f * go;
+            AllTraces traces = new AllTraces();
+            SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
+            List<Marks.Mark> last = new ArrayList<>();
+            for (int i = -70; i < 100; i++) {
+                car.draw(new CasitaRendererTest.Recorder(), i < 0 ? CrashedCars.tossed(X, -0.01f * i, 0) : CrashedCars.wreck(X), FIT, PLAIN, Edges.NONE);
+                List<Marks.Mark> now = left(traces, frame(Weather.POURING, landsAt + 0.02f * i), car.surface());
+                if (i >= 0) {
+                    SpriteSurface wreck = car.surface();
+                    int nose = wreck.last() - 3;
+                    for (Marks.Mark mark : now) {
+                        if (Math.abs(mark.left - wreck.x(nose)) > 0.5f * CELL || mark.top < wreck.y(wreck.underAt(nose)) + 1.5f * CELL) continue;
+                        fell++;
+                        assert among(last, mark, 11) : "landed at " + landsAt + ", " + 0.02f * i + " s later a drop begins in the air: " + mark;
+                    }
+                }
+                last = now;
+            }
+        }
+        assert fell > 1000 : fell + " seen to fall";
     }
 
     /** Whether one of the {@code marks} is within so many cells of this one. */

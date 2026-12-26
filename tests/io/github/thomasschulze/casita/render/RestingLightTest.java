@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** The light on Pixelguy and what he brings is kept while nothing changes it, and is never an old one. */
+/** The light on Pixelguy and what comes with him is kept while nothing changes it, and is never an old one. */
 public final class RestingLightTest {
     private static final CasitaStyle SOFT = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true), FLAT = SOFT.withSoftLight(false);
     private static final ShowLayout WIDE = ShowLayout.of(1280, 800), TALL = ShowLayout.of(800, 1280);
