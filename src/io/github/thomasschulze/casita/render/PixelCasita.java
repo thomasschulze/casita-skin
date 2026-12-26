@@ -209,7 +209,7 @@ final class PixelCasita {
     private boolean covered(int row, int column) { return cells.onGrid(row, column) && face.color(column, row) != 0; }
 
     /**
-     * Fills a solid sprite's cells, over the cells.underlay in the house's own color, in runs of one color, each run reaching
+     * Fills a solid sprite's cells, over the underlay in the house's own color, in runs of one color, each run reaching
      * into the row below where that row goes on in its color: wherever two cells meet, the seam between them shows the
      * color of one of them or the house's own, never the sky.
      */
