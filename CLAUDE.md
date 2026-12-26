@@ -15,13 +15,17 @@ contradicts one.
   Android platform. Without Pillow (`pip install -r requirements-test.txt`) it skips the tests of the preview tools.
 - `python3 tools/lint.py` – Checkstyle over our Java, Ruff over our Python. Needs Java 21 and
   `pip install -r requirements-lint.txt`; the first run downloads Checkstyle.
-- `python3 tools/build.py` – packages `dist/casita-skin-<version>.zip` for a local check. Also needs build-tools.
+- `python3 tools/build.py --version <version>-dev` – packages `dist/casita-skin-<version>-dev.zip` for a local
+  check, `<version>` being the manifest's. Without `-dev` the ZIP would have a release's name. Also needs build-tools.
 - `python3 tools/render_preview.py` – draws the figure with a JDK and Pillow alone. Run it through the `preview`
   skill.
 
 The scripts find the Android SDK under `ANDROID_HOME`, else `~/android-sdk`.
 
 To iterate on one test class, name it, as in `python3 tools/test.py render.RainTest`; finish with the full suite.
+
+To measure something in the code, write a `ProbeTest` that prints it under `tests/` in a copy of the repo and name it in the
+same way: a class that passes shows its output only if it is named. In the project itself it would join the full suite.
 
 **In a cloud session** there is no SDK yet: before the first `test.py` or `build.py`, install it with the commands in
 `docs/cloud-setup.md`.
@@ -101,7 +105,7 @@ To iterate on one test class, name it, as in `python3 tools/test.py render.RainT
 - The version lives only in `kiosk-satellite-plugin.json`. **Never raise it on your own**, not per feature, act or fix: ask
   the user. Docs name a version only once it is raised.
 - **Whenever a merge into `main` changes what the package holds** (`src/`, `assets/`, `kiosk-satellite-plugin.json`,
-  `LICENSE`), visible or not, **ask the user whether to publish a release**, and show the draft release notes (English)
-  with the question. Publish only after a yes to that question. Any other merge needs no release and no question.
-  The raise for a release already agreed to needs no new question.
-- Before you propose, raise or publish a version, read `docs/releasing.md`.
+  `LICENSE`), visible or not, **ask the user whether to publish a release**, and show the draft release notes (English),
+  checked as `docs/releasing.md` says, with the question. Publish only after a yes to that question. Any other merge needs
+  no release and no question. The raise for a release already agreed to needs no new question.
+- Before you ask about a release, or propose, raise or publish a version, read `docs/releasing.md`.

@@ -86,6 +86,9 @@ the one the preview draws alone.
 - `screensaver.md`, the acts table: a new last row `| <Title> | <what happens> |`, as vivid as its neighbours.
 - `screensaver.md`, "Music", for a dance: the number and names of the dances.
 - `sky.md`, "Weather", for an act with a mood: the table of moods.
+- `sky.md`, "Weather", and ADR 0015, for an act that plays by day: roughly how often a mood comes, the number of acts that
+  can come up × (their mean length + 15 seconds of pause), and in the ADR that number too. Count those that come up by day
+  in one weather, so with only one of the two moods, and without music.
 - `screensaver.md`, "Night rest", for an act that plays then: the quiet acts named there.
 - `development.md`, "Structure", for new classes other than the act itself: the package's row.
 

@@ -6,8 +6,11 @@ Python 3.10 or newer, JDK 17 or newer and an Android SDK with a platform and bui
 
 ```sh
 python3 tools/test.py
-python3 tools/build.py --android-platform 35
+python3 tools/build.py --android-platform 35 --version <version>-dev
 ```
+
+For `<version>` put the one in `kiosk-satellite-plugin.json`. The `-dev` keeps a local ZIP apart from a release, which GitHub
+Actions builds.
 
 `python3 tools/test.py render.RainTest` runs only the Java test classes named; the package may be shortened or left
 out.
@@ -46,7 +49,7 @@ car's frames, its wreck's and the orange car's too, and its smoke's into `Sports
 
 ## Install a ZIP
 
-For testing, you can install a self-built ZIP (`dist/casita-skin-<version>.zip`) directly under
+For testing, you can install a self-built ZIP (`dist/casita-skin-<version>-dev.zip`) directly under
 **Plugin Manager > Developer tools > Install from ZIP**. It cannot replace a Casita installed from GitHub; that one has
 to be uninstalled first, and its settings are lost.
 
