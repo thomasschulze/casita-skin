@@ -83,6 +83,27 @@ final class PixelLayers {
         return LayerColors.of(palette, light, middleX, middleY, halfX, halfY);
     }
 
+    /** Paints {@code frame} in {@code colors}, mirrored left to right, so that the point {@code aboutX}, {@code aboutY} of its canvas lies at {@code x}, {@code y}, from where {@code colors} count their cells. */
+    void paintMirrored(Painter painter, int frame, float aboutX, float aboutY, float x, float y, float cell, LayerColors colors) {
+        paint(painter, frame, aboutX, aboutY, -1, 0, 0, 1, x, y, cell, colors);
+    }
+
+    /** The same, but turned about that point by so many {@code quarters} of a turn, counterclockwise. */
+    void paintTurned(Painter painter, int frame, int quarters, float aboutX, float aboutY, float x, float y, float cell, LayerColors colors) {
+        int quarter = Math.floorMod(quarters, 4), cos = quarter == 0 ? 1 : quarter == 2 ? -1 : 0, sin = quarter == 1 ? 1 : quarter == 3 ? -1 : 0;
+        paint(painter, frame, aboutX, aboutY, cos, sin, -sin, cos, x, y, cell, colors);
+    }
+
+    /** Paints {@code frame} about a point, a cell to the right of it going {@code rightX}, {@code rightY} and one below it {@code downX}, {@code downY}. */
+    private void paint(Painter painter, int frame, float aboutX, float aboutY, int rightX, int downX, int rightY, int downY, float x, float y, float cell, LayerColors colors) {
+        float[] of = frames[frame];
+        for (int i = 0; i < of.length; i += SIZE) {
+            float left = of[i + 1] - aboutX, top = of[i + 2] - aboutY, right = of[i + 3] - aboutX, bottom = of[i + 4] - aboutY;
+            float x0 = left * rightX + top * downX, y0 = left * rightY + top * downY, x1 = right * rightX + bottom * downX, y1 = right * rightY + bottom * downY;
+            colors.fill(painter, (int) of[i], Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1), x, y, cell);
+        }
+    }
+
     /** Paints {@code frame} in {@code colors}, the canvas's top left corner at {@code left}, {@code top}, each cell {@code cell} wide. */
     void paint(Painter painter, int frame, float left, float top, float cell, LayerColors colors) {
         float[] of = frames[frame];

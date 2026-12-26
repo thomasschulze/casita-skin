@@ -45,8 +45,8 @@ final class SnowOnSprites {
             if (sprite.faceSide() > 0) patches(seconds, sprite.first(), first - 1, lowest, first, 5, 0.3f + less, 7);
             else patches(seconds, last + 1, sprite.last(), lowest, last, 5, 0.3f + less, 7);
         } else {
-            boolean car = sprite.kind() == SpriteSurface.Kind.SPORTS_CAR;
-            patches(seconds, sprite.first(), sprite.last(), lowest, sprite.first(), 4, (car ? 0.24f : 0.36f) + less, car ? 2 : 1);
+            boolean car = sprite.kind().isCar();
+            patches(seconds, sprite.first(), sprite.last(), lowest, sprite.first(), 4, (car ? 0.24f : 0.36f) + less, sprite.kind().ordinal());
         }
         if (falling) for (int i = 0; i < 2; i++) settle(seconds, i, lowest);
         shade.paint(painter, false, look.shade());

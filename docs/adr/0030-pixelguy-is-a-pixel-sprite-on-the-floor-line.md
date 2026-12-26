@@ -122,11 +122,21 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - **The sports car is a scene element of its own, his head put on at its window.** `SportsCar` says where it is, how far its
   nose is up, how far he has turned to us, his face and his hair, whether the engine shakes it, which wheels spin and what smoke hangs behind
   it; `ShowScene` draws it after the house and in front of it, before the weather. `tools/pixelguy/sports_car.py` draws
-  a flat yellow wedge of no make, 208 by 58 cells, in 11 frames of 18 colors: the body pitched from two cells down to
-  two up, its seat empty, and the wheel, four rolling and two spinning. With them it writes where his neck is and which
+  a flat yellow wedge of no make, 208 by 58 cells, in 17 frames of 18 colors: the body pitched from two cells down to
+  two up, its seat empty, the wheel, four rolling and two spinning, and for the crash test five of the wreck and the body
+  with dark windows. With them it writes where his neck is and which
   cells the window shows at each pitch, and `SportsCarDriver` puts the head he has on foot there, in the face and the
   hair of the moment, cut off by the window. A wheel is painted at each axle before the body, so the two turn apart in the burnout. The shaking moves
   the body, not the wheels, a cell down or up every 40 ms.
+- **What the crash test makes of the car is a value of its own.** `CarCrash` in `SportsCar` says whether it is the orange
+  car, who sits at the wheel, whether it is a wreck, how that flies and when its glass burst; `CarCrash.NONE` for every
+  other act. The orange car is the same one mirrored, in seven colors of its own, `ShowFrame.otherCar`, drawn last. The
+  dummy's head can rise into the window by 28 cells, and his suit shows where Pixelguy's white hood does. Each car has a
+  `SpriteSurface.Kind`, as the weather remembers its drops and stones by it.
+- **The wreck in the air is drawn anew at 30 degrees either way and turned on by quarters.** With the level one that
+  gives twelve angles from three pictures, and every cell stays on the one grid. A picture is 156 rows high, more than the
+  128 of a frame, so it is two frames, the upper a row longer, so no seam shows between them. A low sun gilds the wreck as it
+  gilds the standing car, the light turned back into it. In the air nothing the weather leaves stays on it.
 - **The smoke stays where it rose.** `tools/pixelguy/tire_smoke.py` draws every 50 ms of it, 51 frames of what billows
   up behind the car and as many of the low smoke before its rear tire, in three tones. It is placed by where the car
   stood, so it hangs there as the car shoots off, and the tool knows the car's way to let the last puffs follow the
@@ -172,7 +182,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   blend that steps there from one color to the next, so the light takes no rectangle more: at most 125 of his and 170 of the
   parachute's are blends.
   `SportsCarRenderer` places the car's frames and the smoke's, which `PixelLayers` reads and paints in `LayerColors`,
-  and `SportsCarDriver` his head at its window.
+  `SportsCarDriver` his head at its window, `TumblingCarRenderer` the wreck in the air and `BrokenGlass` the 18 pieces of
+  its windscreen, each on a parabola that follows from the time alone.
 - Pixelguy, his parachute, his sports car and its smoke are the pixel sprites whose cells are authored ahead. Pixel
   Casita and the disguise ride the house's bend and its live face, so their cells are sampled from their shapes each
   frame (ADR 0027, ADR 0028); Pixelguy is carried by the house but never bends with it, so nothing in him needs sampling
@@ -219,6 +230,10 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   and the scene's order. Under a low sun it holds both to the rectangles they take by day, at most 120 of them blends, the
   gold on the car to steps of at most 12 levels, the three channels added up, where two rectangles of one color meet side by
   side, and his skin to one golden tone a color.
+- `CrashedCarsTest` holds the orange car to the yellow one's cells mirrored, the dummy's suit and his rising head to the
+  window, the wreck to its twelve angles, its gold to the standing wreck's, the glass to the grid, the floor and 0.9 seconds,
+  the weather to the drawn cells of a car on its wheels and each car's to itself, and the cars to at most 1,150 rectangles for
+  the orange one, 1,500 for the wreck in the air with its glass and 1,300 with the dummy at the wheel.
 - `CasitaRendererTest.everyActStaysInsideTheFigure` holds how far the leaping house's roof rises past the figure's room, and
   `theRisingRoofIsNotCutOffOnAnyScreen` that so high a roof still lies on every usual screen.
 - `PixelguyLightTest` holds his bands to three tones, lighter toward the light whichever way he faces, his hair and trousers to

@@ -53,6 +53,13 @@ final class LayerColors {
     /** The same for a part of the sprite whose own canvas lies {@code columns} to the right of the sprite's. */
     LayerColors forPartAt(float columns) { return new LayerColors(lit, across, blends, middleX - columns, middleY, perColumn, perRow); }
 
+    /** The same for a sprite painted turned by {@code degrees} counterclockwise about the place its cells are counted from: the light is laid across it as across the upright one. */
+    LayerColors turned(float degrees) {
+        double turn = Math.toRadians(degrees);
+        float cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
+        return new LayerColors(lit, across, blends, middleX * cos + middleY * sin, middleY * cos - middleX * sin, perColumn * cos + perRow * sin, perRow * cos - perColumn * sin);
+    }
+
     /**
      * Paints a rectangle in the palette's color {@code index}, its sides given in cells of a canvas whose top left corner is
      * at {@code x}, {@code y}, each cell {@code cell} wide.

@@ -146,7 +146,8 @@ public final class ShowAnimator {
         Hair hair = hairSwing.at(choreography, into);
         return weathered(frame, cue, pose.build(), guy, chute.sheltering()).act(cue.act())
                 .shootingStar(choreography.shootingStarAt(into)).pixelguy(guy.withHair(hair))
-                .rope(choreography.ropeAt(into)).parachute(chute).spell(choreography.spellAt(into)).sportsCar(choreography.sportsCarAt(into).withHair(hair)).build();
+                .rope(choreography.ropeAt(into)).parachute(chute).spell(choreography.spellAt(into)).sportsCar(choreography.sportsCarAt(into).withHair(hair))
+                .otherCar(choreography.otherCarAt(into)).build();
     }
 
     /** Puts the house in {@code shown} into {@code frame} with what the weather has left on it by then, and on {@code guy}, {@code sheltered} under his parachute. */

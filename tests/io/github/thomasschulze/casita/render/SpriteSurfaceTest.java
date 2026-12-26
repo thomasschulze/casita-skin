@@ -68,7 +68,7 @@ public final class SpriteSurfaceTest {
         for (Act act : Act.values()) {
             PixelguyRenderer guy = new PixelguyRenderer();
             ParachuteRenderer parachute = new ParachuteRenderer();
-            SportsCarRenderer car = new SportsCarRenderer();
+            SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
             for (ShowFrame frame : new ActStage(act, new Random(3), 230).actFrames()) {
                 PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
                 Boxes boxes = new Boxes();

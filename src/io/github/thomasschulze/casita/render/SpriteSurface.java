@@ -9,16 +9,23 @@ import java.util.Arrays;
  * looks at them only when asked. Main thread only.
  */
 final class SpriteSurface {
-    /** What the sprite is of. */
-    enum Kind { PIXELGUY, PARACHUTE, SPORTS_CAR }
+    /** What the sprite is of. Each may show once in a frame, as what the weather remembers of its drops and stones goes by this. */
+    enum Kind {
+        PIXELGUY, PARACHUTE, SPORTS_CAR, OTHER_CAR;
+
+        boolean isCar() { return this == SPORTS_CAR || this == OTHER_CAR; }
+    }
 
     private final Kind kind;
     private int[] cells;
     /** Where to read the cells once something asks for them, if they are not there yet. */
     private PixelLayers layers;
     private int frame;
-    /** The cells last read. */
+    /** Whether the cells were painted mirrored left to right. */
+    private boolean mirrored;
+    /** The cells last read, and whether as mirrored ones. */
     private int[] lastRead;
+    private boolean lastMirrored;
     private int columns, rows;
     private float left, top, cell, floor;
     private boolean placed, read;
@@ -40,6 +47,7 @@ final class SpriteSurface {
     void place(int[] cells, int columns, int rows, float left, float top, float cell) {
         this.cells = cells;
         layers = null;
+        mirrored = false;
         this.columns = columns;
         this.rows = rows;
         this.left = left;
@@ -52,11 +60,12 @@ final class SpriteSurface {
         floor = top + rows * cell;
     }
 
-    /** Takes {@code frame} of {@code layers}, painted there, as {@link #place(int[], int, int, float, float, float)} does its cells. */
-    void place(PixelLayers layers, int frame, int columns, int rows, float left, float top, float cell) {
+    /** Takes {@code frame} of {@code layers}, painted there and {@code mirrored} left to right or not, as {@link #place(int[], int, int, float, float, float)} does its cells. */
+    void place(PixelLayers layers, int frame, boolean mirrored, int columns, int rows, float left, float top, float cell) {
         place(null, columns, rows, left, top, cell);
         this.layers = layers;
         this.frame = frame;
+        this.mirrored = mirrored;
     }
 
     /** Puts the floor under it there on the screen. */
@@ -70,6 +79,8 @@ final class SpriteSurface {
     }
 
     Kind kind() { return kind; }
+    /** Whether it was painted mirrored: a car then faces left. */
+    boolean mirrored() { return mirrored; }
     /** Whether it holds on to the house, with the house's front beside and under it. */
     boolean held() { return held; }
 
@@ -84,9 +95,10 @@ final class SpriteSurface {
         if (layers != null) {
             cells = layers.cells(frame, columns, rows);
             // The layers' cells never change, so what was found in them still holds.
-            if (cells == lastRead) return;
+            if (cells == lastRead && mirrored == lastMirrored) return;
         }
         lastRead = cells;
+        lastMirrored = mirrored;
         if (topAt.length < columns) {
             topAt = new int[columns];
             underAt = new int[columns];
@@ -110,7 +122,7 @@ final class SpriteSurface {
         }
     }
 
-    private boolean filled(int column, int row) { return cells[row * columns + column] != 0; }
+    private boolean filled(int column, int row) { return cells[row * columns + (mirrored ? columns - 1 - column : column)] != 0; }
 
     /** The first and the last column with a cell. */
     int first() { return first; }

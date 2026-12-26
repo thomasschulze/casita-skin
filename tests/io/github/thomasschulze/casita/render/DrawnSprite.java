@@ -22,7 +22,7 @@ final class DrawnSprite {
     static void inEveryAct(Weather weather, SpriteSurface.Kind kind, int stepMs, Supplier<WeatherTraces> traces, Check check) {
         for (Act act : Act.values()) {
             PixelguyRenderer guy = new PixelguyRenderer();
-            SportsCarRenderer car = new SportsCarRenderer();
+            SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
             ParachuteRenderer parachute = new ParachuteRenderer();
             WeatherTraces left = traces.get();
             PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);

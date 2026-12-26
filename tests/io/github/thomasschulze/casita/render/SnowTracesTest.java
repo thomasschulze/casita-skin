@@ -272,7 +272,7 @@ public final class SnowTracesTest {
             int seen = 0, lying = 0;
             for (ShowFrame shown : new ActStage(act, new Random(3), 100).actFrames()) {
                 PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
-                SportsCarRenderer car = new SportsCarRenderer();
+                SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
                 ParachuteRenderer parachute = new ParachuteRenderer();
                 if (shown.sportsCar().showing()) car.draw(new CasitaRendererTest.Recorder(), shown.sportsCar(), FIT, light);
                 if (shown.parachute().sheltering()) parachute.draw(new CasitaRendererTest.Recorder(), shown.parachute(), FIT, light);

@@ -64,7 +64,7 @@ final class RainOnSprites {
         int lanes = LANES * sprite.kind().ordinal();
         if (rainfall != Rainfall.NONE) for (int i = 0; i < splashes; i++) splash(seconds, i, lanes + i);
         for (int i = 0; drips && i < falling; i++) {
-            if (sprite.kind() == SpriteSurface.Kind.SPORTS_CAR) runAlong(seconds, i, lanes + i);
+            if (sprite.kind().isCar()) runAlong(seconds, i, lanes + i);
             else drip(seconds, i, lanes + i);
         }
         paint(painter, look);
@@ -146,12 +146,15 @@ final class RainOnSprites {
     private void runAlong(float seconds, int i, int lane) {
         rounds.at(seconds, RUN_PERIOD_S, 0.618 * i + 0.2 * Easing.noise(lane, Salt.WET_SPRITE, 5));
         float t = rounds.age(), p = t / RUNS_S;
-        int roof = sprite.first(), nose = sprite.last() - 3;
-        while (sprite.topAt(roof) != sprite.highest()) roof++;
+        int ahead = sprite.mirrored() ? -1 : 1, roof = ahead > 0 ? sprite.first() : sprite.last(), front = ahead > 0 ? sprite.last() : sprite.first(), nose = front - 3 * ahead;
+        while (sprite.topAt(roof) != sprite.highest()) roof += ahead;
         if (p < 1) {
-            float from = roof + 0.35f * (sprite.last() - roof) * Easing.noise(rounds.seed(lane), Salt.WET_SPRITE, 6);
+            float from = roof + 0.35f * (front - roof) * Easing.noise(rounds.seed(lane), Salt.WET_SPRITE, 6);
             int column = Math.round(Easing.mix(from, nose, p * (0.4f + 0.6f * p)));
-            for (int k = 0; k < 3; k++) if (column - k > roof && sprite.topAt(column - k) >= 0) add(column - k, sprite.topAt(column - k), k == 0 ? DROP : 1);
+            for (int k = 0; k < 3; k++) {
+                int at = column - k * ahead;
+                if ((at - roof) * ahead > 0 && sprite.topAt(at) >= 0) add(at, sprite.topAt(at), k == 0 ? DROP : 1);
+            }
             return;
         }
         if (!loose.falls(lane, rounds.number(), seconds, sprite)) loose.hang(lane, rounds.number(), seconds, sprite, nose, sprite.underAt(nose));

@@ -73,7 +73,7 @@ public final class SportsCarTest {
 
     private static PixelguyTest.Cells draw(SportsCar car, FigureFit fit, PropLight light) {
         PixelguyTest.Cells cells = new PixelguyTest.Cells();
-        if (car.showing()) new SportsCarRenderer().draw(cells, car, fit, light);
+        if (car.showing()) new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR).draw(cells, car, fit, light);
         return cells;
     }
 
@@ -122,11 +122,11 @@ public final class SportsCarTest {
 
     /**
      * In every look and view he has the head he has on foot, as much of it as the window shows, whichever way the car's
-     * nose goes, and in the act he drives in every view, with his hair swinging.
+     * nose goes, and so has the crash test dummy; in the act he drives in every view, with his hair swinging.
      */
     static void hisHeadIsAtTheWindowAsItIsOnFoot() {
         PixelguyFigure onFoot = new PixelguyFigure();
-        int[] frames = {PixelguyFrames.of(Move.STAND)[0], PixelguyFrames.of(Move.SIT)[0], PixelguyFrames.of(Move.LOOK_RIGHT)[0]};
+        int[] frames = {PixelguyFrames.of(Move.STAND)[0], PixelguyFrames.of(Move.SIT)[0], PixelguyFrames.of(Move.LOOK_RIGHT)[0], PixelguyFrames.of(Move.DUMMY_ROCK)[1]};
         PropLight flat = PropLight.of(CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), HouseLight.TOP_RIGHT);
         for (int frame : frames) {
             int[] head = PixelguyFrames.HEADS[frame], neck = SportsCarFrames.NECKS[head[0]];
@@ -136,7 +136,7 @@ public final class SportsCarTest {
                     for (Hair hair : Hair.values()) {
                         onFoot.compose(frame, face, hair);
                         PixelguyTest.Cells cells = new PixelguyTest.Cells();
-                        new SportsCarDriver().paint(cells, body, head[0], face, hair, 0, 0, 1, flat, 0.5f);
+                        new SportsCarDriver().paint(cells, body, head[0], 1, face, hair, 0, 0, 1, flat, 0.5f);
                         Map<Long, Integer> seen = cells.grid(1, SportsCarFrames.FLOOR_ROW + 1);
                         int compared = 0;
                         // Above the hood of his hoodie, which lies over his neck on foot.
@@ -305,7 +305,7 @@ public final class SportsCarTest {
 
     private static Gilded gilded(SportsCar car, PropLight light) {
         Gilded gilded = new Gilded();
-        if (car.showing()) new SportsCarRenderer().draw(gilded, car, FIT, light);
+        if (car.showing()) new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR).draw(gilded, car, FIT, light);
         return gilded;
     }
 

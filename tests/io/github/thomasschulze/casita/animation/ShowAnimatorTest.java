@@ -318,7 +318,7 @@ public final class ShowAnimatorTest {
             assert frames.get(frames.size() - 1).pixelguy() == Pixelguy.NONE : act + " leaves no Pixelguy behind";
             assert frames.get(frames.size() - 1).rope() == Rope.NONE : act + " leaves no rope behind";
             assert frames.get(frames.size() - 1).parachute() == Parachute.NONE : act + " leaves no parachute behind";
-            assert frames.get(frames.size() - 1).sportsCar() == SportsCar.NONE : act + " leaves no sports car behind";
+            assert frames.get(frames.size() - 1).sportsCar() == SportsCar.NONE && frames.get(frames.size() - 1).otherCar() == SportsCar.NONE : act + " leaves no sports car behind";
         }
     }
 
@@ -2086,6 +2086,7 @@ public final class ShowAnimatorTest {
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).pixelguy(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).parachute(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).sportsCar(null).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).otherCar(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).rope(null).build(),
                 () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Act.class), 0))) {

@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+package io.github.thomasschulze.casita.animation;
+
+/**
+ * What the crash test asks of a {@link SportsCar} beyond how it drives: which of the two cars it is, who sits at its wheel, whether
+ * it is a wreck, how that is tossed through the air, and the glass that flew out of its windscreen. Immutable.
+ */
+public final class CarCrash {
+    /** Who sits at the wheel. */
+    public enum Driver { PIXELGUY, DUMMY, NOBODY }
+
+    /** Into how many steps a full turn in the air is cut. */
+    private static final int TWELFTHS = 12;
+
+    /** The yellow car, whole, on its wheels, with Pixelguy at the wheel. */
+    public static final CarCrash NONE = new CarCrash(false, false, Driver.PIXELGUY, 1, false, 0, 0, 0, -1);
+    /** The yellow car as a wreck, on its wheels, its nose crumpled, its windscreen gone and nobody at the wheel. Its nose neither rises nor dives any more. */
+    static final CarCrash WRECK = new CarCrash(false, true, Driver.NOBODY, 1, false, 0, 0, 0, -1);
+    /** The orange car, which faces left. Its windows are dark, so nobody is seen in it, and its nose neither rises nor dives. */
+    static final CarCrash ORANGE = new CarCrash(true, false, Driver.NOBODY, 1, false, 0, 0, 0, -1);
+
+    private final boolean orange, wrecked;
+    private final Driver driver;
+    private final float risen;
+    private final boolean inTheAir;
+    private final float lift;
+    private final int twelfths;
+    private final float glassX;
+    private final long glassMs;
+
+    private CarCrash(boolean orange, boolean wrecked, Driver driver, float risen, boolean inTheAir, float lift, int twelfths, float glassX, long glassMs) {
+        this.orange = orange;
+        this.wrecked = wrecked;
+        this.driver = driver;
+        this.risen = risen;
+        this.inTheAir = inTheAir;
+        this.lift = lift;
+        this.twelfths = twelfths;
+        this.glassX = glassX;
+        this.glassMs = glassMs;
+    }
+
+    /** The same with the crash test dummy at the wheel, his head {@code risen} so far into the window, 0 (out of sight) to 1. */
+    CarCrash withDummy(float risen) {
+        if (orange) throw new IllegalArgumentException("nobody is seen in the orange car");
+        if (!(risen >= 0 && risen <= 1)) throw new IllegalArgumentException("he rises from 0 to 1: " + risen);
+        return new CarCrash(false, wrecked, Driver.DUMMY, risen, inTheAir, lift, twelfths, glassX, glassMs);
+    }
+
+    /** The wreck in the air, its wheels {@code lift} house widths above the floor were it level, turned about its middle by so many {@code twelfths} of a turn, counterclockwise. Nobody shows in it there. */
+    CarCrash tossed(float lift, int twelfths) { return raised(true, lift, Math.floorMod(twelfths, TWELFTHS)); }
+
+    /** The wreck hopping on its wheels, {@code lift} house widths up: level, and what lies on it stays. */
+    CarCrash hopping(float lift) { return raised(false, lift, 0); }
+
+    private CarCrash raised(boolean inTheAir, float lift, int twelfths) {
+        if (!wrecked) throw new IllegalArgumentException("only the wreck leaves the floor");
+        if (!(lift >= 0 && lift < Float.POSITIVE_INFINITY)) throw new IllegalArgumentException("it is on the floor or above it: " + lift);
+        return new CarCrash(false, true, driver, risen, inTheAir, lift, twelfths, glassX, glassMs);
+    }
+
+    /** The same with the glass that burst out of the windscreen {@code ms} ago, when the car's middle was at {@code carX}; none before that. */
+    CarCrash shattered(float carX, long ms) {
+        if (orange) throw new IllegalArgumentException("the orange car keeps its windscreen");
+        if (!Float.isFinite(carX)) throw new IllegalArgumentException("the car was somewhere: " + carX);
+        return new CarCrash(false, wrecked, driver, risen, inTheAir, lift, twelfths, carX, Math.max(-1, ms));
+    }
+
+    /** Whether it is the orange car, which faces left, not the yellow one. */
+    public boolean isOrange() { return orange; }
+    /** Whether the car is a wreck. */
+    public boolean isWrecked() { return wrecked; }
+    public Driver driver() { return driver; }
+    /** How far the dummy's head has come up in the window, 0 to 1. */
+    public float risen() { return risen; }
+    /** Whether the wreck flies, so that nothing the weather leaves stays on it. */
+    public boolean isInTheAir() { return inTheAir; }
+    /** How high the wreck is above the floor, in house widths. */
+    public float lift() { return lift; }
+    /** How far the wreck is turned about its middle, counterclockwise, in twelfths of a turn, 0 to 11. */
+    public int twelfths() { return twelfths; }
+    /** Whether glass has burst out of the windscreen. */
+    public boolean hasGlass() { return glassMs >= 0; }
+    /** Where the car's middle was as the glass burst, in house widths from the house's resting middle, positive right. */
+    public float glassX() { return glassX; }
+    /** How long ago it burst, in milliseconds. */
+    public long glassMillis() { return glassMs; }
+
+    @Override public String toString() {
+        return (orange ? "orange" : wrecked ? "wreck" : "whole") + ", " + driver + (inTheAir ? ", in the air" : "") + ", " + lift + " up, turned " + twelfths + "/" + TWELFTHS;
+    }
+}
