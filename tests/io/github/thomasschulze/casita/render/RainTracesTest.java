@@ -4,10 +4,15 @@ package io.github.thomasschulze.casita.render;
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
 import io.github.thomasschulze.casita.animation.ActsShowing;
+import io.github.thomasschulze.casita.animation.CrashedCars;
 import io.github.thomasschulze.casita.animation.Disguise;
 import io.github.thomasschulze.casita.animation.Parachute;
 import io.github.thomasschulze.casita.animation.Pose;
+import io.github.thomasschulze.casita.animation.Rope;
+import io.github.thomasschulze.casita.animation.ShowAnimator;
 import io.github.thomasschulze.casita.animation.ShowFrame;
+import io.github.thomasschulze.casita.animation.ShowProgram;
+import io.github.thomasschulze.casita.animation.SportsCar;
 import io.github.thomasschulze.casita.animation.SunPosition;
 import io.github.thomasschulze.casita.animation.Weather;
 import io.github.thomasschulze.casita.animation.Wetness;
@@ -37,6 +42,10 @@ public final class RainTracesTest {
         noTwoRunnersShareALane();
         aLooseDropFallsStraightFromHim();
         noDropBeginsInMidAir();
+        aDropFromTheRopeFallsStraight();
+        noDropStaysBehindUpOnTheRope();
+        noRunBeginsHalfwayAsTheRainGrows();
+        noDropBeginsHalfwayDownTheRope();
         dropsFromTheParachuteReachTheFloor();
         aLooseDropLeavesTheHouse();
         theDeckCatchesWhatFallsOnIt();
@@ -343,6 +352,148 @@ public final class RainTracesTest {
     private static boolean cameDown(List<Marks.Mark> before, Marks.Mark drop, float cell) {
         for (Marks.Mark other : before) if (Math.abs(other.x - drop.x) < 3.6f * cell && drop.y - other.y < 18 * cell && drop.y - other.y > -3.6f * cell) return true;
         return false;
+    }
+
+    /** The traces' water on the rope in {@code shown} at {@code seconds} on the clock, by {@code wet}; it reads as after the rain, which changes nothing on a rope. */
+    private static List<Marks.Mark> onRope(AllTraces traces, ShowFrame shown, float seconds, Wetness wet) {
+        if (!shown.rope().showing()) return new ArrayList<>();
+        ShowFrame frame = new ShowFrame.Builder().pose(shown.pose()).rope(shown.rope()).weather(Weather.SUNNY).sun(SunPosition.TYPICAL_DAY).seconds(seconds).wetness(wet).build();
+        Marks marks = new Marks(WIDTH, HEIGHT);
+        if (traces.prepare(frame, DrawnSprite.sky(frame))) traces.onRope(marks, frame, FIT);
+        return marks.all;
+    }
+
+    /** Whether the rope swings or is pulled up again: a drop that has let go of its knot falls on where it was. */
+    static void aDropFromTheRopeFallsStraight() {
+        List<ShowFrame> frames = new ActStage(Act.PIXELGUY_DROP_IN, new Random(3), 20).actFrames();
+        float cell = PixelguyGrid.cell(FIT);
+        int seen = 0;
+        for (int clock = 0; clock < 40; clock++) {
+            AllTraces traces = new AllTraces();
+            List<Marks.Mark> before = new ArrayList<>();
+            for (ShowFrame shown : frames) {
+                float seconds = shown.seconds() + 1.37f * clock, end = PixelguyGrid.floor(FIT) - PixelguyGrid.cells(shown.rope().end()) * cell;
+                List<Marks.Mark> now = onRope(traces, shown, seconds, Wetness.settled(Weather.POURING, seconds));
+                for (Marks.Mark drop : now) {
+                    if (drop.bottom < 0 || drop.top < end + 0.5f * cell) continue;
+                    seen++;
+                    boolean fell = false;
+                    for (Marks.Mark other : before) fell |= Math.abs(other.x - drop.x) < 0.1 && other.top < drop.top + 0.1;
+                    assert fell : "at " + seconds + ", clock " + clock + ": it was not straight above just before: " + drop + ", but " + before;
+                }
+                before = now;
+            }
+        }
+        assert seen > 1000 : "looked at " + seen;
+    }
+
+    /** The rope rushes in and bounces faster than a drop that has let go of its knot falls: it may touch the knot, but once that has passed it, it is gone for good, not left behind up on the rope. */
+    static void noDropStaysBehindUpOnTheRope() {
+        List<ShowFrame> frames = new ActStage(Act.PIXELGUY_DROP_IN, new Random(3), 20).actFrames();
+        float cell = PixelguyGrid.cell(FIT);
+        int seen = 0;
+        float highest = 0;
+        for (int clock = 0; clock < 200; clock++) {
+            AllTraces traces = new AllTraces();
+            // Rain has one drop at a time on the rope. It gathers at the knot as a single cell, and from then on it no longer slips down.
+            boolean there = false, hung = false;
+            for (ShowFrame shown : frames) {
+                float seconds = shown.seconds() + 1.37f * clock, end = PixelguyGrid.floor(FIT) - PixelguyGrid.cells(shown.rope().end()) * cell;
+                List<Marks.Mark> now = onRope(traces, shown, seconds, Wetness.settled(Weather.RAIN, seconds));
+                assert now.size() <= 1 : now;
+                for (Marks.Mark drop : now) {
+                    String at = "at " + shown.seconds() + ", clock " + clock + ": ";
+                    assert there || drop.top < 6 * cell : at + "it begins " + drop.top / cell + " cells down the screen: " + drop;
+                    hung = there && hung || drop.tall() < 1.5f * cell;
+                    if (!hung || drop.bottom < 0) continue;
+                    seen++;
+                    float up = (end - drop.top) / cell;
+                    assert up < RopeRenderer.KNOT + 0.1f : at + up + " cells up on the rope: " + drop;
+                    highest = Math.max(highest, up);
+                }
+                there = !now.isEmpty();
+            }
+        }
+        assert highest > RopeRenderer.KNOT - 0.1f : "none touches the knot higher than " + highest + " cells up";
+        assert seen > 1000 : "looked at " + seen;
+    }
+
+    /** Every 20 ms of a show in which the weather {@code from} turns to pouring rain after {@code ms}, until all is as wet as it gets and every round has begun anew. */
+    private static List<ShowFrame> turningToPouring(Weather from, long ms) {
+        ShowAnimator animator = new ShowAnimator(new Random(3));
+        animator.setProgram(new ShowProgram(EnumSet.noneOf(Act.class), 60_000));
+        animator.setWeather(from);
+        List<ShowFrame> frames = new ArrayList<>();
+        for (long at = 0; at < ms + 11_000; at += 20) {
+            if (at >= ms) animator.setWeather(Weather.POURING);
+            frames.add(animator.frameAt(at));
+        }
+        return frames;
+    }
+
+    /** How far a {@code drop} is on its way over {@code car}, 0 at its roof and 1 at its nose; a run begins in the first 0.35 of it. */
+    static float alongItsRun(SpriteSurface car, Marks.Mark drop) {
+        int ahead = car.mirrored() ? -1 : 1, roof = ahead > 0 ? car.first() : car.last(), nose = (ahead > 0 ? car.last() : car.first()) - 3 * ahead;
+        while (car.topAt(roof) != car.highest()) roof += ahead;
+        return (car.columnAt(drop.left) - roof) / (float) (nose - roof);
+    }
+
+    /** As it begins to pour or the rain grows, the water that is added to a car runs from its roof, and none turns up further along it or below its nose. */
+    static void noRunBeginsHalfwayAsTheRainGrows() {
+        SportsCar[] cars = {CrashedCars.whole(-0.3f), CrashedCars.orange(-0.3f)};
+        SpriteSurface.Kind[] kinds = {SpriteSurface.Kind.SPORTS_CAR, SpriteSurface.Kind.OTHER_CAR};
+        for (int k = 0; k < cars.length; k++) {
+            SportsCarRenderer renderer = new SportsCarRenderer(kinds[k]);
+            renderer.draw(new CasitaRendererTest.Recorder(), cars[k], FIT, PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT), Edges.NONE);
+            SpriteSurface car = renderer.surface();
+            assert car.showing() && car.mirrored() == (k == 1) : kinds[k];
+            for (Weather from : new Weather[] {Weather.SUNNY, Weather.RAIN}) {
+                int seen = 0;
+                for (int go = 0; go < 20; go++) {
+                    AllTraces traces = new AllTraces();
+                    List<Marks.Mark> before = null;
+                    for (ShowFrame shown : turningToPouring(from, 3000 + 140 * go)) {
+                        // Under the sun nothing bursts on the car, so all that is seen on it runs.
+                        ShowFrame frame = new ShowFrame.Builder().pose(Pose.NEUTRAL).weather(Weather.SUNNY).sun(SunPosition.TYPICAL_DAY).seconds(shown.seconds()).wetness(shown.wetness()).build();
+                        Marks marks = new Marks(WIDTH, HEIGHT);
+                        if (traces.prepare(frame, DrawnSprite.sky(frame))) traces.onSprite(marks, frame, car);
+                        if (before != null) {
+                            for (Marks.Mark drop : marks.all) {
+                                seen++;
+                                float way = alongItsRun(car, drop);
+                                assert way <= 0.37f || cameDown(before, drop, car.cell()) : "from " + from + " to pouring, go " + go + ": at " + shown.seconds() + " a run on the " + kinds[k] + " begins at " + way + " of its way: " + drop;
+                            }
+                        }
+                        before = marks.all;
+                    }
+                }
+                assert seen > 10_000 : from + ": looked at " + seen;
+            }
+        }
+    }
+
+    /** As it begins to pour or the rain grows, a drop that is added to the rope comes down from the top of the screen. */
+    static void noDropBeginsHalfwayDownTheRope() {
+        float cell = PixelguyGrid.cell(FIT);
+        ShowFrame hanging = new ShowFrame.Builder().pose(Pose.NEUTRAL).rope(Rope.of(0.8f, 0.8f, 0, 0)).build();
+        for (Weather from : new Weather[] {Weather.SUNNY, Weather.RAIN}) {
+            int seen = 0;
+            for (int go = 0; go < 20; go++) {
+                AllTraces traces = new AllTraces();
+                List<Marks.Mark> before = null;
+                for (ShowFrame shown : turningToPouring(from, 3000 + 130 * go)) {
+                    List<Marks.Mark> now = onRope(traces, hanging, shown.seconds(), shown.wetness());
+                    if (before != null) {
+                        for (Marks.Mark drop : now) {
+                            seen++;
+                            assert drop.top < 6 * cell || cameDown(before, drop, cell) : "from " + from + " to pouring, go " + go + ": at " + shown.seconds() + " a drop begins " + drop.top / cell + " cells down the rope: " + drop;
+                        }
+                    }
+                    before = now;
+                }
+            }
+            assert seen > 5000 : from + ": looked at " + seen;
+        }
     }
 
     static void dropsFromTheParachuteReachTheFloor() {

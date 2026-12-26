@@ -94,7 +94,8 @@ Water that runs down an edge or a wall of Casita's as a small drop, on the slope
 _Avoid_: Tear, sweat, which are signs of a mood
 
 **Run**:
-A bead that trickles down Casita's front, with its pale wet **track**.
+A bead that trickles down Casita's front, with its pale wet **track**. On a **sports car**, the water that runs along it to
+its nose, which is no bead and leaves no track.
 _Avoid_: Streak, tear; Run on its own for Pixelguy's running
 
 **Drip**:

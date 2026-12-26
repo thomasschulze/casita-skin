@@ -10,8 +10,8 @@ import io.github.thomasschulze.casita.animation.Wetness;
 /**
  * The rain on Pixelguy and what comes with him, in his cells: drops that burst on the topmost cells of a sprite, drops that gather
  * where it hangs free and fall, water that runs along a car to its nose, and drops that slip down his rope. It reads
- * all places off the {@link SpriteSurface}, so it knows nothing of what a frame shows. One fill for each thing. Main
- * thread only.
+ * all places on a sprite off the {@link SpriteSurface}, so it knows nothing of what its frame shows, and those on the
+ * rope off the {@link Rope}. One fill for each thing. Main thread only.
  */
 final class RainOnSprites {
     /** How many cells wide and high a drop is. */
@@ -28,20 +28,30 @@ final class RainOnSprites {
     private static final int ROOM = 9;
     /** How many drops of one kind each sprite has numbers for. */
     private static final int LANES = 20;
+    /** How many runs of water a car has at the most, as many as the wettest rain gives it in {@link #draw}. */
+    private static final int RUNS = 4;
     /** How often a drop falls from one place, in seconds: rarely enough that it reaches the floor from high up. */
     private static final float DRIP_S = 2.1f;
     /** How long it takes the water to run along the car, and in all until the next, in seconds. */
     private static final float RUNS_S = 2.3f, RUN_PERIOD_S = 2.8f;
     /** How long a drop takes down the rope, waits at its knot, and in all until the next, in seconds. */
     private static final float SLIPS_S = 1.7f, WAITS_S = 0.4f, ROPE_PERIOD_S = 2.6f;
+    /** How many drops the rope has at the most. */
+    private static final int ROPE_LANES = 2;
 
     private final ShapeBatch drops = new ShapeBatch();
     private final Rounds rounds = new Rounds();
     private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
-    /** The runs along a car that had not let go of it as it was thrown, or began in its flight: nothing comes of them once it is down, and the next begins at its roof. */
+    private final LooseDrops fromRope = new LooseDrops(ROPE_LANES);
+    /**
+     * The runs along a car that began while there was too little water for them, that had not let go of it as it was thrown, or that began in its
+     * flight: nothing comes of them once there is more or it is down, and the next begins on its roof or windscreen.
+     */
     private final SpentRounds ended = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     /** The bursts that a car did not carry yet, as it gathers them anew after its flight: each begins with its next drop, never halfway. */
     private final SpentRounds missed = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
+    /** The drops that would have come down the rope, had there been water enough for them as they began: the next begins at its top. */
+    private final SpentRounds notOnRope = new SpentRounds(ROPE_LANES);
     private SpriteSurface sprite;
     private float lean;
 
@@ -71,8 +81,9 @@ final class RainOnSprites {
             if (i >= bursting) missed.spend(lanes + i, rounds.number());
             else if (!missed.isSpent(lanes + i, rounds.number())) splash(i, lanes + i);
         }
-        for (int i = 0; drips && i < falling; i++) {
-            if (sprite.kind().isCar()) runAlong(seconds, i, lanes + i);
+        boolean car = sprite.kind().isCar();
+        for (int i = 0; drips && i < (car ? RUNS : falling); i++) {
+            if (car) runAlong(seconds, i, lanes + i, i < falling);
             else drip(seconds, i, lanes + i);
         }
         paint(painter, look);
@@ -82,7 +93,7 @@ final class RainOnSprites {
     void drawFalling(Painter painter, SpriteSurface sprite, float seconds, WaterLook look) {
         this.sprite = sprite;
         drops.start();
-        for (int i = 0; i < LANES; i++) {
+        for (int i = 0; i < RUNS; i++) {
             int lane = LANES * sprite.kind().ordinal() + i;
             runsAlong(seconds, i, lane);
             if (loose.falls(lane, rounds.number(), seconds, sprite)) fallFromNose(lane, rounds.age() - RUNS_S);
@@ -91,24 +102,38 @@ final class RainOnSprites {
         paint(painter, look);
     }
 
-    /** Draws the drops that slip down {@code rope} over the house {@code fit} places, gather at its knot and fall. */
+    /** Draws the drops that slip down {@code rope} over the house {@code fit} places, gather at its knot and fall, each straight down from where the knot was as it was last seen to hang there. */
     void drawOnRope(Painter painter, Rope rope, FigureFit fit, float seconds, Wetness wet, WaterLook look) {
         drops.start();
         float cell = PixelguyGrid.cell(fit), floor = PixelguyGrid.floor(fit);
         int end = PixelguyGrid.cells(rope.end()), top = (int) Math.ceil(floor / cell), middle = PixelguyGrid.column(fit, 0);
-        for (int i = 0; i < Math.round(wet.mix(1, 1, 2, 2)); i++) {
+        int count = Math.round(wet.mix(1, 1, 2, 2));
+        for (int i = 0; i < ROPE_LANES; i++) {
             rounds.at(seconds, ROPE_PERIOD_S, 0.5 * i);
-            float t = rounds.age();
-            int row, high = DROP + 1;
+            if (i >= count) notOnRope.spend(i, rounds.number());
+            if (notOnRope.isSpent(i, rounds.number())) continue;
+            float t = rounds.age(), fall = t - SLIPS_S - WAITS_S;
+            int column, row, high = DROP + 1;
             if (t < SLIPS_S) {
                 row = Math.round(Easing.mix(top, end + RopeRenderer.KNOT - 1, t / SLIPS_S)) + high;
-            } else {
-                float fall = Math.max(0, t - SLIPS_S - WAITS_S), down = 0.5f * GRAVITY * fall * fall;
-                row = end - Math.round(down);
-                if (row <= 6 || down >= FALLS_FROM_ROPE) continue;
+                column = middle + RopeRenderer.swing(rope, Math.max(end, row));
+            } else if (fall < 0) {
+                row = end;
+                column = middle + RopeRenderer.swing(rope, end);
+                fromRope.hang(i, rounds.number(), seconds, cell, column * cell, floor - row * cell);
                 if (t < SLIPS_S + WAITS_S / 2) high = 1;
+            } else {
+                float down = 0.5f * GRAVITY * fall * fall;
+                if (down >= FALLS_FROM_ROPE || !fromRope.falls(i, rounds.number(), seconds, cell)) continue;
+                row = Math.round((floor - fromRope.y(i)) / cell) - Math.round(down);
+                if (row <= 6) continue;
+                // The knot comes down faster than the drop, as the rope rushes in or bounces, and has passed it.
+                if (row > end + RopeRenderer.KNOT) {
+                    fromRope.forget(i);
+                    continue;
+                }
+                column = Math.round(fromRope.x(i) / cell);
             }
-            int column = middle + RopeRenderer.swing(rope, Math.max(end, row));
             drops.box(column * cell, floor - row * cell, (column + DROP) * cell, floor - (row - high) * cell);
         }
         paint(painter, look);
@@ -165,9 +190,10 @@ final class RainOnSprites {
         if (!sprite.before(column, row - 1, size)) add(column, row, size);
     }
 
-    /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose. */
-    private void runAlong(float seconds, int i, int lane) {
+    /** Water runs from the car's roof or windscreen along its topmost cells, over the bonnet, and falls from its nose, if there is {@code enough} of it for this run. */
+    private void runAlong(float seconds, int i, int lane, boolean enough) {
         runsAlong(seconds, i, lane);
+        if (!enough) ended.spend(lane, rounds.number());
         if (ended.isSpent(lane, rounds.number())) return;
         float t = rounds.age(), p = t / RUNS_S;
         int ahead = sprite.mirrored() ? -1 : 1, roof = ahead > 0 ? sprite.first() : sprite.last(), front = ahead > 0 ? sprite.last() : sprite.first(), nose = front - 3 * ahead;

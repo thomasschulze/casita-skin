@@ -5,8 +5,8 @@ import java.util.Arrays;
 
 /**
  * Of a few things that each come round after round ({@link Rounds}), the last round of each in which nothing more is to
- * come of it, as it found nothing to land on or to hang from, has ended early or came before a car carried it again.
- * Main thread only.
+ * come of it, as it found nothing to land on or to hang from, has ended early or came before a car carried it again or
+ * before the rain had water enough for it. Main thread only.
  */
 final class SpentRounds {
     private final int[] spent;

@@ -16,7 +16,7 @@ moment without playing the frames before it.
 ## Consequences
 
 - Outside the animators only the drawing of the traces (ADR 0035 and 0036) remembers what happened, as only it knows the
-  outlines: where a thing let go of a sprite or left the roof (`LooseDrops`, `OffTheEave`), what is over early
+  outlines: where a thing let go of a sprite or the rope or left the roof (`LooseDrops`, `OffTheEave`), what is over early
   (`SpentRounds`) and what sticks (`StuckLeaf`, `LeavesOnSprites`). So a picture with traces drawn alone may lack some, such
   as the drops that fall from Pixelguy and the hailstones that have hopped off a sprite, or show one that is over in the
   show. Every other picture follows from its moment alone.

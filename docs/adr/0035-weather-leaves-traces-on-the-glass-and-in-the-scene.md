@@ -21,14 +21,17 @@ leave is in ADR 0036.
 - **Two clocks run the water** on the glass and on the house; that on a pixel sprite keeps to the show's. The glass's runs 1.4 times as fast in a storm and 1.5 times when pouring. The house's
   runs at 0.7 (sleet) to 1.6 times (pouring) its usual speed and up to 7 times as fast again while the house hops, shakes or
   turns, which so shakes the water off. Neither ever runs back.
-- **A drop that has let go is on its own.** It falls straight down where it let go, whatever the house or the sprite does
-  next. From an eave it does so by the clock, as the height of a resting eave is known. A sprite's next frame has other edges,
-  so `LooseDrops` remembers the place for the length of the fall. A drop under Pixelguy or his parachute falls only if it
-  was seen to hang until it let go, and once it is out of sight, as before his face, nothing more comes of it in its round
-  (`LooseDrops.forget`): none begins in mid-air. At a car's nose it falls as the clock has it, so one that is added as rain begins or grows may begin on its way.
-  Nothing lands on a sports car in the air, but what has let go of it before it was thrown falls on (`SpriteSurface.leave`). The water
-  still running along it ends with the throw, which `SpentRounds` remembers, and once the car is down again the next run begins at its
-  roof, within 2.8 seconds. `SpentRounds` also holds back a burst that the car did not carry yet as its drop came, so none shows halfway through. The
+- **A drop that has let go is on its own.** It falls straight down where it let go, whatever the house, the sprite or the rope does
+  next. From an eave it does so by the clock, as the height of a resting eave is known. A sprite's next frame has other edges, and the rope
+  swings and is pulled up, so `LooseDrops` remembers the place for the length of the fall. A drop under Pixelguy, his parachute or the rope's knot falls only if it
+  was seen to hang until it let go, and once it is out of sight, as before his face, or the knot has passed it as the rope rushes in or bounces, nothing more comes of it in its round
+  (`LooseDrops.forget`): none begins in mid-air. At a car's nose it falls as the clock has it.
+- **Water that is added begins at the top.** As rain begins or grows, more water runs along a car and more drops slip down the rope. `SpentRounds` remembers
+  the round that each of them was in while there was too little water for it, so it begins with its next one: on the car's roof or windscreen,
+  in the first 35 % of its way, within 2.8 seconds, at the rope's top within 2.6.
+- **A car in the air carries no water.** Nothing lands on a sports car in the air, but what has let go of it before it was thrown falls on (`SpriteSurface.leave`). The water
+  still running along it ends with the throw, which `SpentRounds` remembers too, and once the car is down again the next run begins as
+  one that is added does, within 2.8 seconds. `SpentRounds` also holds back a burst that the car did not carry yet as its drop came, so none shows halfway through. The
   drawing of the rain has no other state.
 - **The face stays free.** No drop clings to the glass or runs down it where Casita's face rests; the runs on the wall pass
   beside the eyes, and beside the disguise. No drop hangs or falls before Pixelguy's face.
@@ -45,7 +48,8 @@ leave is in ADR 0036.
   Pixelguy clear of theirs, him dry under his open parachute, and that nothing lands on the house after the rain. `WetnessTest`
   holds that no change of weather jumps and no clock runs back, `HouseSurfaceTest` and `SpriteSurfaceTest` that the
   surfaces lie where the drawing ends. `RainTracesTest.noDropBeginsInMidAir` plays every act with Pixelguy on foot by 20 clocks and
-  follows each drop of him and his parachute back to where it hung; `CrashedCarsTest` holds the drops of a thrown car to where they let go,
+  follows each drop of him and his parachute back to where it hung, `aDropFromTheRopeFallsStraight` each that falls from the rope, `noDropStaysBehindUpOnTheRope` that the knot leaves none above it,
+  and `noRunBeginsHalfwayAsTheRainGrows` and `noDropBeginsHalfwayDownTheRope` the water that a car and the rope gain as it begins to pour; `CrashedCarsTest` holds the drops of a thrown car to where they let go,
   and that no run, drop or burst begins halfway once it is down. `SkyBudgetTest` looks at each rain, at snow, at hail, at fog and at wind giving way to each weather, as what
   the first left is still there.
 - A weather to come adds a value of its own beside `Wetness`, with its follower, an implementation of `WeatherTraces`

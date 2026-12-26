@@ -237,23 +237,25 @@ public final class SnowTracesTest {
         }
     }
 
+    /** Snow on a sprite lies in or right on the topmost cell of each column it covers and rises up to 2 cells over it: none of it is in the air. */
+    private static void assertLies(SpriteSurface sprite, Marks.Mark mark, String at) {
+        int row = sprite.rowAt(mark.bottom) - 1, highest = sprite.rowAt(mark.top);
+        for (int column = sprite.columnAt(mark.left); column < sprite.columnAt(mark.right); column++) {
+            int over = sprite.topAt(column) - row;
+            assert sprite.topAt(column) >= 0 && over >= 0 && over <= 1 : at + ": not on the " + sprite.kind() + " in column " + column + ", row " + row + ", its top at " + sprite.topAt(column);
+            assert sprite.topAt(column) - highest <= 2 : at + ": " + (sprite.topAt(column) - highest) + " cells high on the " + sprite.kind() + " in column " + column;
+        }
+    }
+
     /** Whatever he does, what lies on him lies on the top of a column, and never on his skin. */
     static void noneLiesOnHisFaceOrHands() {
         int[] seen = {0};
         inEveryAct((frame, him, snow) -> {
-            ShapeBatch corner = new ShapeBatch();
-            him.addCells(corner, 0, 0, 1);
-            Marks first = new Marks(WIDTH, HEIGHT);
-            corner.paint(first, false, -1);
-            float left = first.all.get(0).left, top = first.all.get(0).top, cell = PixelguyGrid.cell(FIT);
             for (Marks.Mark mark : snow) {
                 seen[0]++;
-                for (int column = Math.round((mark.left - left) / cell); column < Math.round((mark.right - left) / cell); column++) {
-                    int row = Math.round((mark.bottom - top) / cell) - 1;
-                    if (him.topAt(column) < 0 || row < him.topAt(column) - 2) continue;
-                    assert row <= him.topAt(column) : frame.act() + " at " + frame.seconds() + ": " + (row - him.topAt(column)) + " cells down him in column " + column;
-                    assert !him.skinAtTop(column) : frame.act() + " at " + frame.seconds() + ", " + frame.pixelguy() + ": on his skin at " + column + ", " + row;
-                }
+                String at = frame.act() + " at " + frame.seconds() + ", " + frame.pixelguy();
+                assertLies(him, mark, at);
+                for (int column = him.columnAt(mark.left); column < him.columnAt(mark.right); column++) assert !him.skinAtTop(column) : at + ": on his skin in column " + column;
             }
         });
         assert seen[0] > 500 : "looked at " + seen[0];
@@ -303,6 +305,7 @@ public final class SnowTracesTest {
                 Marks marks = new Marks(WIDTH, HEIGHT);
                 traces(frame).onSprite(marks, frame, thing);
                 assert marks.cost.calls <= 2 : marks.cost.calls + " calls";
+                for (Marks.Mark mark : marks.all) assertLies(thing, mark, act + " at " + shown.seconds());
                 seen++;
                 if (marks.all.size() >= 6) lying++;
             }
@@ -321,7 +324,10 @@ public final class SnowTracesTest {
                 ShowFrame frame = frame(Weather.SNOW, seconds).build();
                 Marks marks = new Marks(WIDTH, HEIGHT);
                 traces(frame).onSprite(marks, frame, car.surface());
-                for (Marks.Mark mark : marks.all) lies[i] += mark.wide() * mark.tall() / PixelguyGrid.cell(FIT) / PixelguyGrid.cell(FIT);
+                for (Marks.Mark mark : marks.all) {
+                    assertLies(car.surface(), mark, "standing, at " + seconds);
+                    lies[i] += mark.wide() * mark.tall() / PixelguyGrid.cell(FIT) / PixelguyGrid.cell(FIT);
+                }
             }
         }
         assert lies[0] > 10_000 && Math.abs(lies[1] / lies[0] - 1) < 0.1 : lies[0] + " cells on the yellow car and " + lies[1] + " on the orange one";

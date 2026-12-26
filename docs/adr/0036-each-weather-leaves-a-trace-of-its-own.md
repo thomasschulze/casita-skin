@@ -16,9 +16,10 @@ weathers in which nothing falls leave nothing.
   `LooseDrops` does for the rain (ADR 0035).
 - **On Pixelguy snow lies where he does not move it himself:** on his hair and, behind his head, on his shoulders and his hood,
   never on his arms, hands or face, which the palette's indices of his topmost cells tell. He shakes it off as he tumbles.
+- **A sprite has patches of snow and no flakes.** The patches on him, the cars and the parachute grow and thin where they lie; no flake is seen to come down on
+  them. The snow falls behind the house and in front of it, and single flakes settle on the roof and the glass.
 - **A car that has been thrown comes down bare** and gathers snow, dew and bursting drops again at his pace, about two thirds within 2.5 seconds.
   How much it carries follows from the act's time since the landing alone, `CarCrash.carries`, which its `SpriteSurface` hands to the traces.
-  A flake that would have been on its way to it as it flew does not settle (`SpentRounds`), so none turns up halfway down.
 - **Sleet leaves both,** what the rain in it does and slush, which is half as thick as snow, greyer, and creeps.
 - **Hail bounces off and leaves nothing,** so all of it is read off the clock: seven stones on the roof in turn, three on
   the glass, two on Pixelguy and six on each of his things and on the other car. A stone that has left the roof or a sprite is on its own, as a lump is. The drawing
@@ -40,11 +41,11 @@ weathers in which nothing falls leave nothing.
 
 ## Consequences
 
-- `SnowTracesTest` holds the cap to the drawn roof in every act and every turn, the faces and Pixelguy's skin free, the
+- `SnowTracesTest` holds the cap to the drawn roof in every act and every turn, the faces and Pixelguy's skin free, what lies on a sprite to its topmost cells, the
   slab to an area that never jumps from one frame to the next, and the calls to their number. `SnowCoverTest` holds when a
   slope lets go and that no change of weather jumps.
 - `CrashedCarsTest.theWeatherComesBackSlowlyOnTheLandedWreck` holds the wreck to at most a tenth of what lay on it as it comes down, and to more and more after
-  that, in snow, sleet, pouring rain and fog, `noFlakeBeginsHalfwayDownToTheLandedWreck` its flakes to their whole way down.
+  that, in snow, sleet, pouring rain and fog.
 - `HailTracesTest` holds the stones out of the house in every act and every turn and off the faces, and that they come and go
   one by one with the weather; `BoutsTest` holds when it hailed.
 - `FogTracesTest` holds the dew on the drawn house in every act and every turn, the mist and its drops off the face on three screens
@@ -61,6 +62,9 @@ weathers in which nothing falls leave nothing.
 - **What a car carries stepped from frame to frame,** as `SnowFollower` does it for Pixelguy, with a share each for the snow, the water and the dew.
   Not taken: the act's time gives all three without remembering anything, so they are right in a single picture too.
 - **A crest of snow drawn once and moved with the house.** Not taken: it stands off the roof as soon as the house bends or turns.
+- **Flakes of their own that settle on the sprites.** Not taken: a flake comes down for 1.3 seconds, and a sprite does not wait for it. Aimed at the
+  place where the sprite was as it set out, 72 % of those meant for Pixelguy on foot (457 of 639 in 40 shows) end in the air before Casita, as he has gone on.
+  Aimed anew in every frame, they fly sideways along with him or a car and turn up halfway down.
 - **Snow on the rope, and a pile on the floor.** Not taken: nothing stays on a rope that swings, and Casita floats, so there
   is no floor to pile on.
 - **Hail that fades in and out.** Not taken: a stone that grows pale in the air is no stone.
