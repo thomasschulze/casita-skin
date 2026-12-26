@@ -65,8 +65,8 @@ final class HourLight {
 
     /**
      * How strong the low sun's sheen is in the screensaver, 0 to 1, and how far the voice skin, which has none, spares a
-     * color with little red the low sun's hue: none from {@link #WARM_FROM_DEGREES} up, growing along a smooth curve to
-     * its full by 3 degrees, holding to {@link #SHEEN_FULL_DOWN_TO_DEGREES} and fading out by {@link
+     * color with little red the low sun's hue: none from {@link #WARM_FROM_DEGREES} up, growing along a smooth curve,
+     * nearly full by 3 degrees, holding to {@link #SHEEN_FULL_DOWN_TO_DEGREES} and fading out by {@link
      * SunPosition#DARK_DEGREES}; a rising sun's at most {@link #MORNING_SHEEN}.
      */
     static float sheen(SunPosition sun) {
