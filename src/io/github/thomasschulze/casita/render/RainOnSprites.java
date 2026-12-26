@@ -50,7 +50,7 @@ final class RainOnSprites {
     private final SpentRounds ended = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     /** The bursts that a car did not carry yet, as it gathers them anew after its flight: each begins with its next drop, never halfway. */
     private final SpentRounds missed = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
-    /** The beads that would have come down the rope, had there been water enough for them as they began: the next begins at its top. */
+    /** The drops that would have come down the rope, had there been water enough for them as they began: the next begins at its top. */
     private final SpentRounds notOnRope = new SpentRounds(ROPE_LANES);
     private SpriteSurface sprite;
     private float lean;
@@ -127,6 +127,11 @@ final class RainOnSprites {
                 if (down >= FALLS_FROM_ROPE || !fromRope.falls(i, rounds.number(), seconds, cell)) continue;
                 row = Math.round((floor - fromRope.y(i)) / cell) - Math.round(down);
                 if (row <= 6) continue;
+                // The knot still rushes down, faster than the drop, and has passed it.
+                if (row > end + RopeRenderer.KNOT) {
+                    fromRope.forget(i);
+                    continue;
+                }
                 column = Math.round(fromRope.x(i) / cell);
             }
             drops.box(column * cell, floor - row * cell, (column + DROP) * cell, floor - (row - high) * cell);

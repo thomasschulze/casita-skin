@@ -237,12 +237,13 @@ public final class SnowTracesTest {
         }
     }
 
-    /** Snow on a sprite lies on the topmost cell of each column it covers, up to 2 cells high: none of it is in the air. */
+    /** Snow on a sprite lies in or right on the topmost cell of each column it covers and rises up to 2 cells over it: none of it is in the air. */
     private static void assertLies(SpriteSurface sprite, Marks.Mark mark, String at) {
-        int row = sprite.rowAt(mark.bottom) - 1;
+        int row = sprite.rowAt(mark.bottom) - 1, highest = sprite.rowAt(mark.top);
         for (int column = sprite.columnAt(mark.left); column < sprite.columnAt(mark.right); column++) {
             int over = sprite.topAt(column) - row;
-            assert sprite.topAt(column) >= 0 && over >= 0 && over <= 2 : at + ": not on the " + sprite.kind() + " in column " + column + ", row " + row + ", its top at " + sprite.topAt(column);
+            assert sprite.topAt(column) >= 0 && over >= 0 && over <= 1 : at + ": not on the " + sprite.kind() + " in column " + column + ", row " + row + ", its top at " + sprite.topAt(column);
+            assert sprite.topAt(column) - highest <= 2 : at + ": " + (sprite.topAt(column) - highest) + " cells high on the " + sprite.kind() + " in column " + column;
         }
     }
 

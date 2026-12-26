@@ -577,7 +577,7 @@ public final class CrashedCarsTest {
         return marks.all.stream().filter(mark -> mark.wide() < 1.5f * CELL).map(Marks.Mark::toString).collect(Collectors.toSet());
     }
 
-    /** Water runs along the car from its roof, so none is halfway down the bonnet as the wreck lands: each bead was near by just before, or is where the runs start. */
+    /** Water runs along the car from its roof, so none is halfway down the bonnet as the wreck lands: each drop was near by just before, or is where the runs start. */
     static void noRunBeginsHalfwayAlongTheLandedWreck() {
         SpriteSurface thrown = surface(CrashedCars.tossed(X, 0.1f, 0)), wreck = surface(CrashedCars.wreck(X));
         int nose = wreck.last() - 3, seen = 0;
@@ -590,17 +590,17 @@ public final class CrashedCarsTest {
                 float seconds = landsAt + 0.02f * i;
                 List<Marks.Mark> now = left(traces, wetFrame(seconds), i < 0 ? thrown : wreck);
                 if (i >= 0) {
-                    for (Marks.Mark bead : now) {
-                        if (bead.top >= wreck.y(wreck.underAt(nose))) continue;
+                    for (Marks.Mark drop : now) {
+                        if (drop.top >= wreck.y(wreck.underAt(nose))) continue;
                         seen++;
-                        float way = RainTracesTest.alongItsRun(wreck, bead);
-                        assert way <= 0.37f || among(last, bead, 11) : "landed at " + landsAt + ", " + 0.02f * i + " s later a run begins at " + way + " of its way: " + bead;
+                        float way = RainTracesTest.alongItsRun(wreck, drop);
+                        assert way <= 0.37f || among(last, drop, 11) : "landed at " + landsAt + ", " + 0.02f * i + " s later a run begins at " + way + " of its way: " + drop;
                     }
                 }
                 last = now;
             }
         }
-        assert seen > 10_000 : seen + " beads";
+        assert seen > 10_000 : seen + " drops";
     }
 
     /** Wet from pouring rain that is over. */
