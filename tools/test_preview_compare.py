@@ -15,7 +15,9 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / '.claude/skills/preview/scripts/compare.py'
-GIT = ('git', '-c', 'user.name=Casita', '-c', 'user.email=casita@example.org', '-c', 'commit.gpgsign=false')
+# Its maintenance, which a commit starts in the background, can delete a worktree that is just being added.
+GIT = ('git', '-c', 'user.name=Casita', '-c', 'user.email=casita@example.org', '-c', 'commit.gpgsign=false',
+       '-c', 'maintenance.auto=false')
 
 
 def compare_module():
@@ -69,7 +71,7 @@ class DefaultBaseTests(unittest.TestCase):
         self.commit('On the branch')
 
     def git(self, *arguments):
-        return subprocess.run([*GIT, *arguments], cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
+        return subprocess.run([*GIT, *arguments], cwd=self.root, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
 
     def commit(self, title):
         self.git('commit', '--quiet', '--allow-empty', '-m', title)
@@ -101,7 +103,7 @@ class DefaultBaseTests(unittest.TestCase):
                 clone = self.root / name
                 self.git('clone', '--quiet', *options, '--branch', 'topic', self.root.as_uri(), str(clone))
                 command = re.search('`git (.+)`', self.hint(clone)).group(1)
-                subprocess.run(['git', *command.split()], cwd=clone, check=True, capture_output=True)
+                subprocess.run([*GIT, *command.split(), '--quiet'], cwd=clone, check=True)
                 self.assertEqual(compare_module().merge_base(clone), self.branch_point)
 
     def test_without_a_common_commit_in_the_whole_history_no_fetch_is_named(self):
@@ -153,7 +155,7 @@ class WholeRunTests(unittest.TestCase):
         self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
 
     def git(self, *arguments):
-        return subprocess.run([*GIT, *arguments], cwd=self.root, check=True, capture_output=True, text=True).stdout
+        return subprocess.run([*GIT, *arguments], cwd=self.root, check=True, stdout=subprocess.PIPE, text=True).stdout
 
     def paint_blue(self):
         act = self.root / self.ACT
