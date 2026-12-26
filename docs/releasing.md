@@ -2,8 +2,8 @@
 
 ## Raise the version
 
-Ask the user when to raise it, e.g. before a release or a package for their device, and propose the step: minor if the
-unreleased changes add a feature or act, patch if they only fix. One raise covers everything since the last release.
+Ask the user when to raise it, e.g. before a release, and propose the step: minor if the unreleased changes add a
+feature or act, patch if they only fix. One raise covers everything since the last release.
 
 Before you show the user the draft notes, have a subagent check them against the diff of the package since the last
 release and against the spec pages, and correct them.
@@ -38,7 +38,7 @@ gh release create v<version> --target "$(git rev-parse origin/main)" --title "Ca
 Publishing it makes the `Release` action (`.github/workflows/build.yml`) test, build and attach the package. Never attach
 files by hand: KS installs only what GitHub Actions attached.
 
-The action takes up to 3 minutes. Wait for it in the background; the first command prints nothing until the run has started:
+The action takes up to 5 minutes. Wait for it in the background; the first command prints nothing until the run has started:
 
 ```bash
 gh run list --workflow build.yml --branch v<version> --limit 1 --json databaseId --jq '.[].databaseId'
