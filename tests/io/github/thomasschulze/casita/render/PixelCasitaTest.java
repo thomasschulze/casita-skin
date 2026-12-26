@@ -27,6 +27,7 @@ public final class PixelCasitaTest {
         itsTonesHoldStillAsTheHouseSwaysALittle();
         aShapeMetAgainIsNotMeasuredAgain();
         shadedInARampOfTonesWithADitherAndNoOutline();
+        theHighlightRunsAlongTheRoofsSlopeTowardTheLight();
         theRoundMouthIsARingAtEveryStep();
         theEyesShutSquintAndLookAroundInPixels();
         theFaceHasNoNubs();
@@ -217,6 +218,24 @@ public final class PixelCasitaTest {
             }
         }
         assert checkers > 5 : "a checkerboard between tones: " + checkers;
+    }
+
+    /**
+     * Without it the lit slope melts into the day sky. Each row's outermost cell is held against the one two cells in, which
+     * the dither's checkerboard treats alike.
+     */
+    static void theHighlightRunsAlongTheRoofsSlopeTowardTheLight() {
+        Fills fills = draw(pixel(1));
+        PixelRamp ramp = new PixelRamp().of(BODY);
+        // The rows of the straight slopes, above the eaves and below the round tip.
+        for (int row = ACROSS / 2; row < 28; row++) {
+            int edge = 0;
+            while (fills.at(edge + 1, row, COARSEST) != 0) edge++;
+            assert fills.at(edge, row, COARSEST) == ramp.tone(4) && fills.at(edge - 2, row, COARSEST) == ramp.tone(3)
+                    : "a tone up on the slope toward the light, in row " + row;
+            assert Colors.luminance(fills.at(-1 - edge, row, COARSEST)) <= Colors.luminance(fills.at(1 - edge, row, COARSEST))
+                    : "and none on the slope away from it, in row " + row;
+        }
     }
 
     private static Set<Integer> tones(PixelRamp ramp) {

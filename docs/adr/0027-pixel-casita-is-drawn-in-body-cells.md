@@ -62,7 +62,8 @@ outline. `Painter` has no offscreen canvas to draw small and scale up, so the sp
 - **Two or three flat tones in a band along the edge.** The first version; the owner asked for the shading of pixel
   art instead.
 - **A dark outline**, the first cell all round in the house's color mixed 78 % toward a darker indigo, with the highlight
-  just inside it. Built first, after the study; by day it showed as a black border, and the owner wanted it gone.
+  just inside it. Built with the ramp of tones, after the study; by day it showed as a black border, and the
+  owner wanted it gone.
 - **No highlight either.** Rejected: the lit roof slope melted into the day sky, and the top tone was left as stray cells.
 - **Coarser steps, down to 18 cells across.** The first version; too raw for the owner.
 - **A face drawn for the sprite alone.** Rejected: it would copy `FaceRenderer` and drift from it.
