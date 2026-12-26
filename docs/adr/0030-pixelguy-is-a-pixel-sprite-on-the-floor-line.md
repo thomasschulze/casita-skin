@@ -20,12 +20,14 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   head seen from the side, looking up, from the front and halfway between front and side, the cuffed hood from the side
   and from behind, the waving hand, the hand with its fingers spread and the hand over his mouth. The spread hand is
   pixeled level and halfway up and only mirrored or turned by quarters, so its cells stay as they were drawn. That makes
-  169 frames for 37 moves.
+  185 frames for 42 moves.
 - **The head is a layer, put on before the light.** Each frame is drawn without its head and says which head it wears,
   where its neck is, and how the head turns or is mirrored. A head is three stamps, one over the other: the skull with
-  the ear, a face, and hair with the fringe over the brow. Each view has nine faces; from the side and looking up his
-  hair has eight shapes, facing us and halfway five, which stand in for the rest. `Pixelguy.looking` picks both. An
-  arm, the hood or a hand that lies over the head is marked in the frame, so the head goes behind it. `PixelguyFigure`
+  the ear, a face, and hair with the fringe over the brow. Each of his four views has nine faces; from the side and
+  looking up his hair has eight shapes, facing us and halfway five, which stand in for the rest. `Pixelguy.looking` picks
+  both. A fifth view, the molded head of the crash test dummy, is a skull alone, which holds its one face for all nine,
+  under the side view's hair. An arm, the hood or a hand that lies over the head is marked in the frame, so the head goes
+  behind it; so are the cells that close the molded head's outline where turning it tears it open. `PixelguyFigure`
   puts body and head together as color indices, and only then does the light tint them, so the figure has one outline
   and one light. It has eight rows of room below the canvas for hair that hangs down as he stands on his hands.
 - **His face matches what he does, beat by beat.** Each move has the face that suits it, effort in a cartwheel, mischief
@@ -34,13 +36,13 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   for at least 0.2 seconds. He winks at us, from the roof's tip and from his car; at Casita he grins. From the side a smile is
   close to neutral and a wink to mischief at his size, so there joy, effort, fright and mischief carry the story.
 - **His hair swings after his head** on two springs; its shapes are authored, its motion is not (ADR 0034).
-- **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 24
+- **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 29
   colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs, and `PixelguyHeads.java`
   with the stamps of the heads. A string a frame stays under Java's 64 KB per constant and per method. The factors of
   the shears that turn a head are in the source too, so the device turns each cell exactly where the tool does.
   `tools/test_pixelguy_author.py` draws everything again and fails while a Java source differs.
 - **Shading drawn in, the scene's light laid over it in three bands.** The tones are in the frames. The light tints each
-  of the 24 colors (`PropLight.lit`), so by moonlight Pixelguy darkens with the house, and `LightBands` lays it across
+  of the 29 colors (`PropLight.lit`), so by moonlight Pixelguy darkens with the house, and `LightBands` lays it across
   the whole figure, head and body in one, by day and by night too: three flat bands of whole cells, square to the light,
   5 % lighter toward it, 1 % lighter round his middle and 5 % dimmer away from it, less in a fainter light. Under a low
   sun they take the slight gold of ADR 0024, his hair and his trousers next to none. The bands lie about his hip and
@@ -189,8 +191,10 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   0.45 seconds and never over an eye, though the eyes are 15 % bigger just then: starting, the house stretches 6 %,
   which lifts them two cells clear of his head.
 - `PixelguyHeadTest` holds every frame in each face and each shape of the hair to the check sums the tool writes into
-  `PixelguyLooks`, the 169 frames with a neutral face and still hair to their cells before the head was a layer, none cut
-  off, the mirror image, and at most 850 rectangles, but for 876 as he pops the skateboard with his hair on end.
+  `PixelguyLooks`, the first 169 frames with a neutral face and still hair to their cells before the head was a layer,
+  none cut off, the mirror image, and at most 850 rectangles, but for 876 as he pops the skateboard with his hair on end.
+  It holds the dummy's 16 frames to one face whatever he should look like, and the top of its head to hair or its
+  outline, on which nothing the weather leaves lies.
 - `PixelguyFacesTest` holds the faces of each act in their order, those that must fall on a beat to it, how long each
   shows, his blinks as he stands or sits, and his two winks.
 - `PixelguyClimbTest` holds the roof's line to the drawn outline, his place on it as the house bends, squashes and dips,

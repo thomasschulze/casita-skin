@@ -21,7 +21,7 @@ final class SportsCarFrames {
     /** The frame of the level body, those with the nose a cell or two up after it and down before it. */
     static final int LEVEL = 2;
     /** The cell his neck is in, column and row, for each view of his head in the order of {@link PixelguyHeads}. */
-    static final int[][] NECKS = {{108, 26}, {109, 26}, {104, 26}, {104, 26}};
+    static final int[][] NECKS = {{108, 26}, {109, 26}, {104, 26}, {104, 26}, {108, 27}};
     /** For each body, the window's first row, then for each row the first column of the window and the one after its last. */
     static final int[][] WINDOWS = {{10, 92, 112, 91, 114, 90, 116, 90, 118, 89, 119, 88, 121, 88, 123, 87, 125, 86, 126, 86, 128, 85, 130, 85, 132, 84, 134, 83, 135, 83, 137, 82, 139, 132, 141}, {10, 92, 112, 91, 114, 90, 116, 90, 118, 89, 120, 88, 121, 88, 123, 87, 125, 87, 127, 86, 129, 85, 130, 85, 132, 84, 134, 83, 136, 83, 138, 82, 139}, {10, 92, 112, 91, 114, 90, 116, 90, 118, 89, 120, 89, 122, 88, 123, 87, 125, 87, 127, 86, 129, 85, 131, 85, 133, 84, 135, 84, 136, 83, 138, 82, 140}, {10, 92, 113, 91, 114, 91, 116, 90, 118, 89, 120, 89, 122, 88, 124, 87, 126, 87, 128, 86, 129, 86, 131, 85, 133, 84, 135, 84, 137, 83, 139, 82, 141}, {10, 92, 113, 91, 115, 91, 116, 90, 118, 89, 120, 89, 122, 88, 124, 88, 126, 87, 128, 86, 130, 86, 132, 85, 134, 84, 136, 84, 138, 83, 139, 83, 132}};
     /** The first frames of the wheel, rolling through a fifth of a turn and spinning, and how many there are of each. */

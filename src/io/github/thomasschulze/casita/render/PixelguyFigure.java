@@ -96,8 +96,12 @@ final class PixelguyFigure {
         return index > PixelguyFrames.OVER_HEAD ? index - PixelguyFrames.OVER_HEAD : index;
     }
 
-    /** Whether a color's index in the palette is one of his skin's, or of his hair's. */
-    static boolean isSkin(int index) { return index >= 1 && index <= 4; }
+    /** The outline of his head and hands as a crash test dummy, by its color's index in the palette. */
+    private static final int DUMMY_OUTLINE = 29;
+
+    /** Whether nothing the weather leaves lies on a color, by its index in the palette: his skin, or the dummy's outline. */
+    static boolean isSkin(int index) { return index >= 1 && index <= 4 || index == DUMMY_OUTLINE; }
+    /** Whether a color's index in the palette is one of his hair's. */
     static boolean isHair(int index) { return index >= 5 && index <= 8; }
 
     /** The first column with a cell. */

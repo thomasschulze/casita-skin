@@ -46,6 +46,9 @@ PAL = {
     'E': (0xF4, 0xF1, 0xEA), 'P': (0x1B, 0x17, 0x26),
     # pack, the red of his parachute
     'v': (0x8F, 0x1D, 0x2E), 'V': (0xCB, 0x34, 0x3D),
+    # the crash test dummy: the outline and the orange of its suit, and the outline of its head and hands, a color of its
+    # own, as PixelguyFigure.isSkin tells by it where nothing the weather leaves lies
+    'A': (0x9A, 0x3D, 0x22), 'a': (0xD9, 0x66, 0x2C), 'b': (0xF5, 0x8F, 0x3C), 'B': (0xFF, 0xB8, 0x66), 'C': (0x86, 0x32, 0x1C),
 }
 
 # material: (outline, fill tones deepest..lightest, own tone index)
@@ -63,6 +66,12 @@ MAT = {
     'bolt': ('G', 'G', 0),
     'pack': ('v', 'vV', 1),
     'strap': ('Q', 'qu', 1),
+    # the crash test dummy: its suit, its molded hands, its joints and neck, and the white and the ticks of its markings
+    'suit': ('A', 'abB', 1),
+    'mold': ('C', 'abB', 1),
+    'steel': ('O', 'Gg', 1),
+    'mark': ('W', 'W', 0),
+    'tick': ('n', 'n', 0),
 }
 
 LIGHT = (0.6, -0.8)    # toward the light, y down: top right
@@ -500,6 +509,32 @@ for i, (dy, lean) in enumerate([(0.0, 2), (1.3, 7)]):
     p['far_arm'] = reach(p, 4.6, -4.4, near=False)
     pose(f'giggle{i}', **p)
 
+# --- as a crash test dummy: trunk, neck and head are one stiff piece, the arms hang straight and never gesture; only what
+# hits him, his weight and the ground move him, and his legs, which bring him up again ---
+
+
+def dummy(name, arms, far_arms, **p):
+    """A pose of the dummy, whose arms hang straight at these angles, the near one and the far one."""
+    pose(f'dummy_{name}', **p, suit=True, head='dummy', near_arm=(arms, arms), far_arm=(far_arms, far_arms))
+
+
+HANGING = (0, -5)                        # its arms as it stands, lies or gets up
+RIGID = dict(CLOSED, grounded=True)      # straight from head to foot, its lowest cell on the floor row
+for k, spin in enumerate(range(60, 181, 30)):       # head first through the air until it stands on its head
+    dummy(f'fly{k}', 8, 14, **RIGID, spin=spin)
+for k, spin in enumerate((210, 240)):               # like a felled tree, from its head onto its back
+    dummy(f'topple{k}', 16, 22, **RIGID, spin=spin)
+dummy('lie0', 24, 30, legs='rel', near=(5.0, 20.4, 0), far=(3.6, 20.8, 0), spin=-90, grounded=True)     # knocked up by the fall
+dummy('lie1', *HANGING, **RIGID, spin=-90)
+# up again, its feet where they were as it lay: it sits, draws them in, crouches and is half up
+dummy('get_up0', *HANGING, lean=-14, dx=6, dy=19.0, legs='rel', near=(20.6, 4.2, 0), far=(19.4, 4.6, 0))
+dummy('get_up1', *HANGING, lean=4, dx=6, dy=19.0, legs='rel', near=(13.5, 4.2, 0), far=(11.5, 4.6, 0))
+dummy('get_up2', *HANGING, lean=18, dx=15, dy=10.0, near=(5.0, 0, 0), far=(1.0, -0.6, 12))
+dummy('get_up3', *HANGING, lean=12, dx=17, dy=4.0, near=(3.0, 0, 0), far=(-2.5, 0, 0))
+dummy('rock0', *HANGING, **RIGID, spin=-7)          # dazed, tipping back and forth about its feet
+dummy('rock1', *HANGING, **RIGID, spin=5)
+dummy('stand', *HANGING, dy=0, near=(1.2, 0, 0), far=(-1.2, 0, 0))
+
 NAMES = [n for n, _ in POSES]
 
 
@@ -546,11 +581,17 @@ MOVES = {
     'CARRY': frames_named('carry'),
     'CONJURE': frames_named('conjure'),
     'GIGGLE': frames_named('giggle'),
+    'DUMMY_FLY': frames_named('dummy_fly'),
+    'DUMMY_TOPPLE': ['dummy_fly4', 'dummy_topple0', 'dummy_topple1'],
+    'DUMMY_LIE': frames_named('dummy_lie'),
+    'DUMMY_GET_UP': frames_named('dummy_get_up'),
+    'DUMMY_ROCK': ['dummy_rock0', 'dummy_stand', 'dummy_rock1', 'dummy_stand'],
 }
 
 
 def hip(p):
-    """Where the pose has his hip, which the canvas pins to HIP_COLUMN but for a pose that swings about his hands."""
+    """Where the pose has his hip, which the canvas pins to HIP_COLUMN but for a pose that swings about his hands and for the dummy
+    getting up on its feet."""
     return HIP_X + p.get('dx', 0), HIP_Y + p.get('dy', 0)
 
 
@@ -560,6 +601,50 @@ def pivot(p):
     return hx, hy - 6.0
 
 
+def placing(p):
+    """The list of a pose's parts, as (z, material, Shape), empty yet, and what adds one to it: placed by its turns, then by the
+    whole figure's spin, outermost."""
+    parts = []
+    spin = [(*pivot(p), p['spin'])] if p.get('spin') else []
+
+    def add(z, mat, test, turns=()):
+        parts.append((z, mat, Shape(test, [*turns, *spin])))
+    return parts, add
+
+
+def leg_bones(p, near):
+    """A leg's hip, knee and ankle, each as x, y, and how far its shoe is pitched, toe down positive."""
+    hx, hy = hip(p)
+    adx, ady, pitch = p['near' if near else 'far']
+    sx = hx + (0.6 if near else -0.6)
+    rel = p.get('legs') == 'rel'      # the ankle placed from the hip, not from the floor
+    ax, ay = hx + adx, (hy if rel else ANKLE_Y) + ady
+    kx, ky = ik(sx, hy, ax, ay, THIGH, SHIN)
+    if rel:      # the shoe follows the shin's direction
+        pitch += math.degrees(math.atan2(-(ax - kx), ay - ky))
+    return (sx, hy), (kx, ky), (ax, ay), pitch
+
+
+def add_shoe(add, z, ankle, pitch, top, front):
+    """A sneaker on its sole, which begins `top` above the ankle and goes `front` before it, its toe apart."""
+    ax, ay = ankle
+    turns = [(ax, ay, pitch)]
+    add(z, 'shoe', union(rrect(ax - 3.2, ay - top, ax + front, ay + 3.0, 1.6), ellipse(ax + 3.4, ay + 1.7, 2.6, 1.5)), turns)
+    add(z + 0.1, 'sole', rrect(ax - 3.4, ay + 2.6, ax + 6.0, ay + 3.8, 0.5), turns)
+
+
+def arm_bones(p, near):
+    """An arm's shoulder, elbow and wrist, each as x, y before the lean, and the x and y of one unit along its forearm."""
+    hx, hy = hip(p)
+    up, fore = (math.radians(angle) for angle in p['near_arm' if near else 'far_arm'])
+    stretch = p.get('stretch', 1)
+    upper_arm, length = UPPER * stretch, (CAST_FORE if p.get('cast') else FORE) * stretch
+    ox, oy = hx + 0.6 + (0.4 if near else -1.0), hy - 14.0
+    ex, ey = ox + upper_arm * math.sin(up), oy + upper_arm * math.cos(up)
+    dx, dy = math.sin(fore), math.cos(fore)
+    return (ox, oy), (ex, ey), (ex + length * dx, ey + length * dy), (dx, dy)
+
+
 def build(p):
     """The figure's shapes, as (z, material, Shape), and the hands to stamp, the far one first, each as its
     wrist in units and the way it points, clockwise from right. `sleeves` says how far each sleeve, the near and the far
@@ -567,60 +652,40 @@ def build(p):
     round over the near arm."""
     lean = p.get('lean', 0)
     hx, hy = hip(p)
-    parts = []
+    parts, add = placing(p)
     hands = []
-    spin = [(*pivot(p), p['spin'])] if p.get('spin') else []
 
-    def add(z, mat, test, turns=()):
-        parts.append((z, mat, Shape(test, list(turns) + spin)))   # the spin turns last, outermost
+    def leg(z, near):
+        top, knee, (ax, ay), pitch = leg_bones(p, near)
+        add(z, 'jeans', union(capsule(*top, *knee, 3.6, 3.4), capsule(*knee, ax, ay - 3.4, 3.4, 3.8)))
+        add_shoe(add, z + 0.2, (ax, ay), pitch, 1.0, 4.2)
+        add(z + 0.4, 'jeans', capsule(ax - 1.0, ay - 3.2, ax + 0.6, ay - 3.0, 3.6))    # the hem stacks over the top of the shoe
 
-    def leg(z, ankle, near):
-        adx, ady, pitch = ankle
-        sx = hx + (0.6 if near else -0.6)
-        rel = p.get('legs') == 'rel'      # the ankle placed from the hip, not from the floor
-        ax, ay = hx + adx, (hy if rel else ANKLE_Y) + ady
-        kx, ky = ik(sx, hy, ax, ay, THIGH, SHIN)
-        add(z, 'jeans', union(capsule(sx, hy, kx, ky, 3.6, 3.4), capsule(kx, ky, ax, ay - 3.4, 3.4, 3.8)))
-        # the hem stacks over the top of the shoe; the shoe follows the shin's direction in relative poses
-        if rel:
-            pitch += math.degrees(math.atan2(-(ax - kx), ay - ky))
-        turns = [(ax, ay, pitch)]
-        add(z + 0.2, 'shoe', union(rrect(ax - 3.2, ay - 1.0, ax + 4.2, ay + 3.0, 1.6),
-                                   ellipse(ax + 3.4, ay + 1.7, 2.6, 1.5)), turns)
-        add(z + 0.3, 'sole', rrect(ax - 3.4, ay + 2.6, ax + 6.0, ay + 3.8, 0.5), turns)
-        add(z + 0.4, 'jeans', capsule(ax - 1.0, ay - 3.2, ax + 0.6, ay - 3.0, 3.6))
-
-    leg(2, p['far'], False)
-    leg(6, p['near'], True)
+    leg(2, False)
+    leg(6, True)
 
     body = [(hx, hy, lean)]
-    sx, sy = hx + 0.6, hy - 14.0     # shoulder
+    sy = hy - 14.0     # shoulder
 
-    def arm(z, angles, near):
-        up, fore = angles
-        stretch = p.get('stretch', 1)
-        upper_arm, length = UPPER * stretch, (CAST_FORE if p.get('cast') else FORE) * stretch
-        ox = sx + (0.4 if near else -1.0)
-        ex, ey = ox + upper_arm * math.sin(math.radians(up)), sy + upper_arm * math.cos(math.radians(up))
-        wx, wy = ex + length * math.sin(math.radians(fore)), ey + length * math.cos(math.radians(fore))
+    def arm(z, near):
+        shoulder, (ex, ey), (wx, wy), (dx, dy) = arm_bones(p, near)
         bare = p.get('sleeves', (0, 0))[0 if near else 1]
-        hand = ellipse(wx + 1.3 * math.sin(math.radians(fore)), wy + 1.3 * math.cos(math.radians(fore)), 1.7, 1.7)
+        hand = ellipse(wx + 1.3 * dx, wy + 1.3 * dy, 1.7, 1.7)
         if bare:
             # the sleeve ends in a bunch of folds, and the bare forearm comes out of it, all one with the hand
             back, girth = 0.15 + 0.8 * bare, 2.2 + 0.6 * bare
             cx, cy = wx + (ex - wx) * back, wy + (ey - wy) * back
-            fx, fy = 0.6 * math.sin(math.radians(fore)), 0.6 * math.cos(math.radians(fore))
+            fx, fy = 0.6 * dx, 0.6 * dy
             forearm = capsule(ex, ey, wx, wy, 2.0, 1.4)
             stamped = p.get('cast') or near and p.get('giggle')
             add(z, 'skin', forearm if stamped else union(forearm, hand), body)
-            add(z + 0.1, 'hoodie', union(capsule(ox, sy, ex, ey, 2.9, 2.8), capsule(ex, ey, cx, cy, 2.8, girth)), body)
+            add(z + 0.1, 'hoodie', union(capsule(*shoulder, ex, ey, 2.9, 2.8), capsule(ex, ey, cx, cy, 2.8, girth)), body)
             add(z + 0.2, 'hoodie', capsule(cx - fx, cy - fy, cx + fx, cy + fy, girth), body)
         else:
-            add(z, 'hoodie', union(capsule(ox, sy, ex, ey, 2.9, 2.8), capsule(ex, ey, wx, wy, 2.8, 2.6)), body)
-            cx, cy = ex + (length - 1.0) * math.sin(math.radians(fore)), ey + (length - 1.0) * math.cos(math.radians(fore))
-            add(z + 0.1, 'hoodie', capsule(cx, cy, wx, wy, 2.1), body)
+            add(z, 'hoodie', union(capsule(*shoulder, ex, ey, 2.9, 2.8), capsule(ex, ey, wx, wy, 2.8, 2.6)), body)
+            add(z + 0.1, 'hoodie', capsule(wx - dx, wy - dy, wx, wy, 2.1), body)
         if p.get('cast') or near and p.get('wave'):
-            hands.append((*rot(wx, wy, hx, hy, lean), 90 - fore + lean))
+            hands.append((*rot(wx, wy, hx, hy, lean), 90 - p['near_arm' if near else 'far_arm'][1] + lean))
             return
         if p.get('pockets'):
             return
@@ -629,7 +694,7 @@ def build(p):
         elif not bare:
             add(z + 0.2, 'skin', hand, body)
 
-    arm(1, p['far_arm'], False)
+    arm(1, False)
 
     # hoodie body: roomy, round over the shoulders, ribbed band at the hips, kangaroo pocket in front
     add(8, 'hoodie', union(ellipse(hx + 0.4, sy + 3.4, 6.4, 5.6), rrect(hx - 6.0, sy + 1.4, hx + 6.6, hy + 0.8, 3.0)), body)
@@ -647,10 +712,56 @@ def build(p):
             add(12.6, 'strap', union(capsule(hx - 3.6, sy - 1.2, hx + 1.4, sy - 1.6, 0.9), capsule(hx + 1.4, sy - 1.6, hx + 4.4, sy + 1.2, 0.9),
                                      capsule(hx + 4.4, sy + 1.2, hx + 4.4, sy + 5.0, 0.9)), body)
             add(8.3, 'strap', capsule(hx + 3.0, sy + 7.6, hx - 6.0, sy + 9.4, 0.7), body)
-    arm(12, p['near_arm'], True)
+    arm(12, True)
     if 'board' in p:
         add_board(add, p['board'])
     return parts, hands
+
+
+TAPE_ROWS = 4          # the dummy's belt, a measuring tape: its cells from top to bottom
+
+
+def build_suit(p):
+    """The crash test dummy's shapes, as build() gives them, on the same skeleton: a snug suit with round steel joints, a ring
+    on the shoulder and a measuring tape for a belt, a steel neck, and molded hands without fingers, so none to stamp."""
+    hx, hy = hip(p)
+    parts, add = placing(p)
+    body = [(hx, hy, p.get('lean', 0))]
+    sy = hy - 14.0     # shoulder
+
+    def leg(z, near):
+        top, knee, (ax, ay), pitch = leg_bones(p, near)
+        add(z, 'suit', union(capsule(*top, *knee, 3.3, 2.7), capsule(*knee, ax, ay - 1.0, 2.7, 2.3)))
+        add(z + 0.1, 'steel', ellipse(*knee, 2.0, 2.0))
+        add_shoe(add, z + 0.2, (ax, ay), pitch, 1.8, 3.6)
+
+    def arm(z, near):
+        shoulder, elbow, (wx, wy), (dx, dy) = arm_bones(p, near)
+        add(z, 'suit', union(capsule(*shoulder, *elbow, 2.6, 2.1), capsule(*elbow, wx, wy, 2.1, 1.9)), body)
+        add(z + 0.1, 'steel', ellipse(*elbow, 1.7, 1.7), body)
+        add(z + 0.2, 'mold', ellipse(wx + 1.6 * dx, wy + 1.6 * dy, 1.8, 1.8), body)
+        if near:     # the ring, the suit showing in its middle
+            ox, oy = shoulder[0], shoulder[1] + 0.8
+            add(z + 0.3, 'mark', lambda x, y: 1.45 ** 2 < (x - ox) ** 2 + (y - oy) ** 2 <= 3.1 ** 2, body)
+
+    def tape(ticks):
+        """The tape's ticks, every third cell, by turns three rows and two high, or the white between them."""
+        def test(x, y):
+            column, row = math.floor((x - hx) * SCALE), math.floor((y - hy + 2.0) * SCALE)
+            tick = column % 3 == 0 and row >= (1 if column % 6 == 0 else 2)
+            return hx - 4.8 <= x <= hx + 5.4 and 0 <= row < TAPE_ROWS and tick == ticks
+        return test
+
+    leg(2, False)
+    leg(6, True)
+    arm(1, False)
+    nx, ny = hx + 1.8, sy - 1.6
+    add(7.9, 'steel', rrect(nx - 1.9, ny - 3.8, nx + 1.5, ny + 1.2, 0.4), body)
+    add(8, 'suit', union(ellipse(hx + 0.4, sy + 2.8, 5.4, 5.0), rrect(hx - 4.8, sy + 1.4, hx + 5.4, hy + 2.6, 2.6)), body)
+    add(8.3, 'mark', tape(False), body)
+    add(8.3, 'tick', tape(True), body)
+    arm(12, True)
+    return parts, []
 
 
 class HeadPlace(NamedTuple):
@@ -942,19 +1053,39 @@ def load_stamps(name):
     return stamps
 
 
-# Each view's stamps, all placed on the skull's grid, and the skull's cell that sits on the neck, column and row.
-HEADS = {'side': (load_stamps('head_side.txt'), 16, 20), 'up': (load_stamps('head_up.txt'), 17, 19),
-         'front': (load_stamps('head_front.txt'), 12, 21), 'quarter': (load_stamps('head_quarter.txt'), 12, 21)}
+class HeadView(NamedTuple):
+    """A view of the head: its stamps, all placed on the skull's grid, and the skull's cell that sits on the neck, column and
+    row. `hair_of` names the view whose hair it wears if it is molded: its one still face, for every expression, is then
+    part of its skull, its only stamp."""
+    stamps: dict
+    neck_column: int
+    neck_row: int
+    hair_of: str = ''
+
+
+HEADS = {'side': HeadView(load_stamps('head_side.txt'), 16, 20), 'up': HeadView(load_stamps('head_up.txt'), 17, 19),
+         'front': HeadView(load_stamps('head_front.txt'), 12, 21), 'quarter': HeadView(load_stamps('head_quarter.txt'), 12, 21),
+         'dummy': HeadView(load_stamps('head_dummy.txt'), 16, 20, hair_of='side')}
+
+
+def hair_stamp(view, shape):
+    """The view that has the hair a view wears in this shape, and the name of its stamp there."""
+    view = HEADS[view].hair_of or view
+    return view, f'hair {shape if f"hair {shape}" in HEADS[view].stamps else HAIR_FACING[shape]}'
+
+
+def face_stamp(view, face):
+    """The name of a view's stamp that holds this face."""
+    return 'skull' if HEADS[view].hair_of else f'face {face}'
 
 
 @functools.lru_cache(maxsize=None)
 def head(view, face='neutral', hair='still'):
     """A head put together: the skull with the ear, the face over it, and over both the hair, its fringe above the brow.
     Returns the picture and the cell of it that sits on the neck, column and row."""
-    stamps, neck_column, neck_row = HEADS[view]
-    if f'hair {hair}' not in stamps:
-        hair = HAIR_FACING[hair]
-    layers = [stamps[name] for name in ('skull', f'face {face}', f'hair {hair}')]
+    stamps, neck_column, neck_row, _ = HEADS[view]
+    hair_view, hair = hair_stamp(view, hair)
+    layers = [stamps['skull'], stamps[face_stamp(view, face)], HEADS[hair_view].stamps[hair]]
     top, left = min(row for _, row, _ in layers), min(column for _, _, column in layers)
     height = max(row + len(rows) for rows, row, _ in layers) - top
     width = max(column + len(rows[0]) for rows, _, column in layers) - left
@@ -1085,7 +1216,8 @@ def draw(f):
         for picture, row, column in under:
             stamp(out, picture, row, column)
         return Headless(out, set(), place, [(*s, ()) for s in over])
-    parts, hands = build(p)
+    suit = p.get('suit')
+    parts, hands = build_suit(p) if suit else build(p)
     grid = rasterize(parts)
     out = tidy(shade(grid))
     if 'board' in p:
@@ -1098,7 +1230,7 @@ def draw(f):
     arm = {(x, y) for y in range(H) for x in range(W) if grid[y][x] and grid[y][x][0] >= 12}
     # the cuffed hood lies over the top of the shoulder, behind the arm only below it
     hood, hc, hr = rot_grid(HOOD, spin, len(HOOD[0]) - 1 - HOOD_AT[0], -HOOD_AT[1])
-    over = [(hood, nr - hr, nc - hc, {c for c in arm if c[1] > nr + 3} if not spin else arm)]
+    over = [] if suit else [(hood, nr - hr, nc - hc, {c for c in arm if c[1] > nr + 3} if not spin else arm)]
     if p.get('cast'):
         over.append((*cast_hand(hands[1]), ()))
     elif p.get('giggle'):
@@ -1106,11 +1238,30 @@ def draw(f):
     elif hands:
         wx, wy, _ = hands[0]
         over.append((HAND_WAVE, round((wy + OFFY) * SCALE) - HAND_WRIST[1], round((wx + OFFX) * SCALE) - HAND_WRIST[0], ()))
-    drawn = Headless(out, arm, HeadPlace(p.get('head', 'side'), nr, nc, spin), over)
+    turn = spin + p.get('lean', 0) if suit else spin     # the dummy's head is one piece with its trunk
+    drawn = Headless(out, arm, HeadPlace(p.get('head', 'side'), nr, nc, turn), over)
+    if suit:
+        over.extend(outline_gaps(drawn))
     if not p.get('grounded'):
         return drawn
     # a pose turned about its middle rests its lowest cell on the floor row, whatever his hair does
     return drawn._replace(shift=FLOOR_ROW - max(y for y, r in enumerate(wear(drawn)) if r.strip('.')))
+
+
+def outline_gaps(drawn):
+    """What closes the outline of the dummy's head where the turn has torn it, as cells to lay over the head: each of its other
+    cells with the sky beside it, but where hair may hang over it."""
+    outline, place, view = MAT['mold'][0], drawn.head, HEADS[drawn.head.view]
+    skull, column, row = rot_grid(view.stamps['skull'][0], place.spin, view.neck_column, view.neck_row)
+    looks = [wear(drawn, hair=hair) for hair in HAIR]
+    gaps = []
+    for y, line in enumerate(skull, place.row - row):
+        for x, c in enumerate(line, place.column - column):
+            if c in ('.', SCALP, outline) or (x, y) in drawn.arm or any(look[y][x] != c for look in looks):
+                continue
+            if any(look[y + dy][x + dx] == '.' for look in looks for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                gaps.append(([outline], y, x, ()))
+    return gaps
 
 
 def wear(drawn, face='neutral', hair='still'):
@@ -1274,7 +1425,7 @@ OVER_HEAD = 32         # what a body's cell adds to its color's index where it l
 
 def head_palette(frames):
     """His colors, for the frames wear() gives, and for the stamps, which use no others."""
-    return palette_of(PAL, *frames, *(without_scalp(rows) for stamps, _, _ in HEADS.values() for rows, _, _ in stamps.values()))
+    return palette_of(PAL, *frames, *(without_scalp(rows) for view in HEADS.values() for rows, _, _ in view.stamps.values()))
 
 
 def without_scalp(rows):
@@ -1295,7 +1446,7 @@ def java_heads(palette):
     check_constants('Face', FACES)
     check_constants('Hair', HAIR)
     names, boxes, runs = [], [], []
-    for view, (stamps, neck_column, neck_row) in HEADS.items():
+    for view, (stamps, neck_column, neck_row, _) in HEADS.items():
         for name, (rows, row, column) in stamps.items():
             (left, top, w, h), cells = boxed_runs(without_scalp(rows), palette)
             names.append(f'{view} {name}')
@@ -1304,10 +1455,6 @@ def java_heads(palette):
 
     def index(view, name):
         return names.index(f'{view} {name}')
-
-    def hair(view):
-        stamps = HEADS[view][0]
-        return [index(view, f'hair {shape if f"hair {shape}" in stamps else HAIR_FACING[shape]}') for shape in HAIR]
 
     def table(rows):
         return '{' + ', '.join('{' + ', '.join(map(str, row)) + '}' for row in rows) + '};'
@@ -1318,17 +1465,19 @@ def java_heads(palette):
         '',
         '/**',
         " * The stamps Pixelguy's head is put together from in each of its views, facing right or us: " + ', '.join(HEADS) + '.',
-        ' * The skull comes first, with the ear, the face over it, and over both the hair. The cells are runs as in',
-        ' * {@link PixelguyFrames}, in its colors, each box counted from the cell that sits on the neck.',
+        ' * The skull comes first, with the ear, the face over it, and over both the hair. The dummy, which faces right, is the',
+        " * crash test dummy he once is: it wears the side view's hair, and its one face is part of its skull, which stands for",
+        ' * all of them. The cells are runs as in {@link PixelguyFrames}, in its colors, each box counted from the cell that sits',
+        ' * on the neck.',
         ' */',
         'final class PixelguyHeads {',
         *java_cells('stamp', names, 'from the neck', boxes, runs),
         "    /** Each view's skull. */",
         '    static final int[] SKULLS = {' + ', '.join(str(index(view, 'skull')) for view in HEADS) + '};',
         "    /** Each view's faces, in the order of {@code Pixelguy.Face}. */",
-        '    static final int[][] FACES = ' + table([index(view, f'face {face}') for face in FACES] for view in HEADS),
+        '    static final int[][] FACES = ' + table([index(view, face_stamp(view, face)) for face in FACES] for view in HEADS),
         "    /** Each view's shapes of the hair, in the order of {@code Pixelguy.Hair}; some views use one for two. */",
-        '    static final int[][] HAIR = ' + table(hair(view) for view in HEADS),
+        '    static final int[][] HAIR = ' + table([index(*hair_stamp(view, shape)) for shape in HAIR] for view in HEADS),
         '',
         '    private PixelguyHeads() { }',
         '}',

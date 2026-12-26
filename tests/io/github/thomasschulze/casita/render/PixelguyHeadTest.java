@@ -6,8 +6,11 @@ import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
 import io.github.thomasschulze.casita.animation.Pose;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.zip.CRC32;
 
 /** Pixelguy's head: any face and any shape of his hair on any of his frames, put together before the light. */
@@ -20,6 +23,8 @@ public final class PixelguyHeadTest {
     /** Every pixel of his frames before the head was a layer of its own, the {@link #FRAMES_THEN} there were. */
     private static final long NEUTRAL_THEN = 0x7D6E36F8L;
     private static final int FRAMES_THEN = 169;
+    /** The crash test dummy's frames and the view of its head, by their places in {@link PixelguyFrames} and {@link PixelguyHeads}. */
+    private static final int DUMMY_FRAMES = 16, DUMMY_VIEW = 4;
 
     public static void main(String[] args) {
         hisMovesTurnAsTheyAreDrawn();
@@ -30,6 +35,9 @@ public final class PixelguyHeadTest {
         noLookTakesTooManyRectangles();
         facingLeftEveryLookIsMirrored();
         onHisHandsHisHairHangsBelowTheFloorLine();
+        asADummyHeHasTheMoldedHeadInHisOwnHair();
+        noExpressionMovesTheDummysFace();
+        nothingFindsHoldOnTheDummysHead();
         System.out.println("PixelguyHeadTest passed");
     }
 
@@ -141,6 +149,60 @@ public final class PixelguyHeadTest {
         PixelguyTest.Cells cells = new PixelguyTest.Cells();
         new PixelguyRenderer().draw(cells, guy, Pose.NEUTRAL, FIT, DAY);
         return cells.bottom();
+    }
+
+    /** The frames of the dummy's moves, and no others, wear its head, turned with the body as one piece, in the hair of the side view. */
+    static void asADummyHeHasTheMoldedHeadInHisOwnHair() {
+        Set<Integer> dummys = dummyFrames();
+        assert dummys.size() == DUMMY_FRAMES : "the dummy's frames: " + dummys;
+        for (int frame = 0; frame < PixelguyFrames.NAMES.length; frame++) {
+            assert PixelguyFrames.HEADS[frame][0] == DUMMY_VIEW == dummys.contains(frame) : PixelguyFrames.NAMES[frame] + " wears view " + PixelguyFrames.HEADS[frame][0];
+        }
+        assert Arrays.equals(PixelguyHeads.HAIR[DUMMY_VIEW], PixelguyHeads.HAIR[SportsCarDriver.SIDE]) : "his own hair, not a copy";
+    }
+
+    /** Whatever expression a move, an act or a blink asks for, not a cell of the dummy changes, in any shape of his hair. */
+    static void noExpressionMovesTheDummysFace() {
+        PixelguyFigure figure = new PixelguyFigure();
+        byte[] still = new byte[PixelguyFigure.WIDTH * PixelguyFigure.HEIGHT], other = new byte[still.length];
+        for (int frame : dummyFrames()) {
+            for (Hair hair : Hair.values()) {
+                cellsOf(figure, frame, Face.NEUTRAL, hair, still);
+                for (Face face : Face.values()) {
+                    assert Arrays.equals(still, cellsOf(figure, frame, face, hair, other)) : PixelguyFrames.NAMES[frame] + " with " + face + ", " + hair;
+                }
+            }
+        }
+    }
+
+    /** However the dummy's head is turned and its hair swings, each column of the head begins with hair or with the outline, on which no snow, hail or dew lies. */
+    static void nothingFindsHoldOnTheDummysHead() {
+        PixelguyFigure figure = new PixelguyFigure();
+        byte[][] bodies = PixelFrames.read(PixelguyFrames.NAMES, PixelguyFrames.BOXES, PixelguyFrames.RUN_BASE, PixelguyFrames.RUNS);
+        for (int frame : dummyFrames()) {
+            int[] box = PixelguyFrames.BOXES[frame];
+            for (Hair hair : Hair.values()) {
+                figure.compose(frame, Face.NEUTRAL, hair);
+                int outlined = 0;
+                for (int column = figure.left(); column < figure.left() + figure.columns(); column++) {
+                    int row = figure.top();
+                    while (row < figure.top() + figure.rows() && figure.indexAt(column, row) == 0) row++;
+                    int x = column - box[0], y = row - box[1];
+                    boolean body = x >= 0 && x < box[2] && y >= 0 && y < box[3] && bodies[frame][y * box[2] + x] != 0;
+                    int color = figure.indexAt(column, row);
+                    if (body || PixelguyFigure.isHair(color)) continue;
+                    assert PixelguyFigure.isSkin(color) : PixelguyFrames.NAMES[frame] + ", " + hair + ": color " + color + " on top at " + column + ", " + row;
+                    outlined++;
+                }
+                if ("dummy_lie1".equals(PixelguyFrames.NAMES[frame])) assert outlined > 0 : "on his back his face lies open to the sky";
+            }
+        }
+    }
+
+    private static Set<Integer> dummyFrames() {
+        Set<Integer> frames = new TreeSet<>();
+        for (Move move : Move.values()) if (move.name().startsWith("DUMMY_")) for (int frame : PixelguyFrames.of(move)) frames.add(frame);
+        return frames;
     }
 
     /** Each move turns by as much as its frames do, in the middle of each: his hair, which swings after his head, relies on it. */

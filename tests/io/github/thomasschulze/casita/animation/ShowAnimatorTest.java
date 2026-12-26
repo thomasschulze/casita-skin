@@ -175,6 +175,8 @@ public final class ShowAnimatorTest {
                     Pixelguy.Move.SLIDE, Pixelguy.Move.PUSH, Pixelguy.Move.MANUAL, Pixelguy.Move.GATHER, Pixelguy.Move.CARRY, Pixelguy.Move.GIGGLE).contains(move);
             assert move.loops() == loops : move + ": the gaits, the wave, the sitting, the pushing, the manual, the gathering and the giggle count cycles, every other move runs once";
             if (loops) assert Pixelguy.of(0, 0, false, move, 7.5f).progress() == 7.5f : move + " counts past 1";
+            boolean dummyThrown = EnumSet.of(Pixelguy.Move.DUMMY_FLY, Pixelguy.Move.DUMMY_TOPPLE, Pixelguy.Move.DUMMY_LIE).contains(move);
+            if (move.name().startsWith("DUMMY_")) assert move.shakesOff() == dummyThrown : move + ": in the air, falling and hitting the ground the dummy loses what lies on it, getting up and rocking it does not";
         }
         for (Runnable bad : Arrays.<Runnable>asList(
                 () -> Pixelguy.of(Float.NaN, 0, false, Pixelguy.Move.STAND, 0),
