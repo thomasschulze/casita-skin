@@ -37,6 +37,7 @@ public final class RainTracesTest {
         noTwoRunnersShareALane();
         aLooseDropFallsStraightFromHim();
         noDropBeginsInMidAir();
+        aDropFromTheRopeFallsStraight();
         dropsFromTheParachuteReachTheFloor();
         aLooseDropLeavesTheHouse();
         theDeckCatchesWhatFallsOnIt();
@@ -343,6 +344,39 @@ public final class RainTracesTest {
     private static boolean cameDown(List<Marks.Mark> before, Marks.Mark drop, float cell) {
         for (Marks.Mark other : before) if (Math.abs(other.x - drop.x) < 3.6f * cell && drop.y - other.y < 18 * cell && drop.y - other.y > -3.6f * cell) return true;
         return false;
+    }
+
+    /** The traces' water on the rope in {@code shown} at {@code seconds} on the clock, by {@code wet}; it reads as after the rain, which changes nothing on a rope. */
+    private static List<Marks.Mark> onRope(AllTraces traces, ShowFrame shown, float seconds, Wetness wet) {
+        if (!shown.rope().showing()) return new ArrayList<>();
+        ShowFrame frame = new ShowFrame.Builder().pose(shown.pose()).rope(shown.rope()).weather(Weather.SUNNY).sun(SunPosition.TYPICAL_DAY).seconds(seconds).wetness(wet).build();
+        Marks marks = new Marks(WIDTH, HEIGHT);
+        if (traces.prepare(frame, DrawnSprite.sky(frame))) traces.onRope(marks, frame, FIT);
+        return marks.all;
+    }
+
+    /** Whether the rope swings or is pulled up again: a drop that has let go of its knot falls on where it was. */
+    static void aDropFromTheRopeFallsStraight() {
+        List<ShowFrame> frames = new ActStage(Act.PIXELGUY_DROP_IN, new Random(3), 20).actFrames();
+        float cell = PixelguyGrid.cell(FIT);
+        int seen = 0;
+        for (int clock = 0; clock < 40; clock++) {
+            AllTraces traces = new AllTraces();
+            List<Marks.Mark> before = new ArrayList<>();
+            for (ShowFrame shown : frames) {
+                float seconds = shown.seconds() + 1.37f * clock, end = PixelguyGrid.floor(FIT) - PixelguyGrid.cells(shown.rope().end()) * cell;
+                List<Marks.Mark> now = onRope(traces, shown, seconds, Wetness.settled(Weather.POURING, seconds));
+                for (Marks.Mark drop : now) {
+                    if (drop.bottom < 0 || drop.top < end + 0.5f * cell) continue;
+                    seen++;
+                    boolean fell = false;
+                    for (Marks.Mark other : before) fell |= Math.abs(other.x - drop.x) < 0.1 && other.top < drop.top + 0.1;
+                    assert fell : "at " + seconds + ", clock " + clock + ": it was not straight above just before: " + drop + ", but " + before;
+                }
+                before = now;
+            }
+        }
+        assert seen > 1000 : "looked at " + seen;
     }
 
     static void dropsFromTheParachuteReachTheFloor() {

@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 /**
- * Where on the screen the drops that fall from a sprite have let go of it. The sprite's next frame has other edges in
+ * Where on the screen the drops that fall from a sprite, or from the rope, have let go of it. Its next frame has other edges in
  * other places, and only the drawing knows them, so nothing but the frame in which a drop let go tells where it falls:
  * what the rain has to remember (ADR 0035). It tells of each whether it was seen to let go; what comes of one that was not is up to
  * whoever draws it. Main thread only.
@@ -24,20 +24,26 @@ final class LooseDrops {
     }
 
     /** Drop {@code i} of its {@code round} hangs, or lets go, at {@code column} and {@code row} of {@code sprite}, {@code seconds} into the show. */
-    void hang(int i, int round, float seconds, SpriteSurface sprite, int column, int row) {
+    void hang(int i, int round, float seconds, SpriteSurface sprite, int column, int row) { hang(i, round, seconds, sprite.cell(), sprite.x(column), sprite.y(row)); }
+
+    /** The same at {@code x}, {@code y} on the screen, in cells {@code cell} wide. */
+    void hang(int i, int round, float seconds, float cell, float x, float y) {
         this.round[i] = round;
         seen[i] = seconds;
-        cell[i] = sprite.cell();
-        x[i] = sprite.x(column);
-        y[i] = sprite.y(row);
+        this.cell[i] = cell;
+        this.x[i] = x;
+        this.y[i] = y;
     }
 
     /** Drop {@code i} is no longer drawn in this round: it does not fall unless it hangs again. */
     void forget(int i) { seen[i] = Float.NEGATIVE_INFINITY; }
 
     /** Whether drop {@code i} of its {@code round} was seen just before {@code seconds}, and so has let go at {@link #x}, {@link #y}. */
-    boolean falls(int i, int round, float seconds, SpriteSurface sprite) {
-        if (this.round[i] != round || cell[i] != sprite.cell() || !(seconds >= seen[i] && seconds - seen[i] < LONGEST_STEP)) return false;
+    boolean falls(int i, int round, float seconds, SpriteSurface sprite) { return falls(i, round, seconds, sprite.cell()); }
+
+    /** The same of one that hung in cells {@code cell} wide. */
+    boolean falls(int i, int round, float seconds, float cell) {
+        if (this.round[i] != round || this.cell[i] != cell || !(seconds >= seen[i] && seconds - seen[i] < LONGEST_STEP)) return false;
         seen[i] = seconds;
         return true;
     }

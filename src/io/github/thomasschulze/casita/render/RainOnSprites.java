@@ -34,10 +34,13 @@ final class RainOnSprites {
     private static final float RUNS_S = 2.3f, RUN_PERIOD_S = 2.8f;
     /** How long a drop takes down the rope, waits at its knot, and in all until the next, in seconds. */
     private static final float SLIPS_S = 1.7f, WAITS_S = 0.4f, ROPE_PERIOD_S = 2.6f;
+    /** How many drops the rope has at the most. */
+    private static final int ROPE_LANES = 2;
 
     private final ShapeBatch drops = new ShapeBatch();
     private final Rounds rounds = new Rounds();
     private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
+    private final LooseDrops fromRope = new LooseDrops(ROPE_LANES);
     /** The runs along a car that had not let go of it as it was thrown, or began in its flight: nothing comes of them once it is down, and the next begins at its roof. */
     private final SpentRounds ended = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     /** The bursts that a car did not carry yet, as it gathers them anew after its flight: each begins with its next drop, never halfway. */
@@ -91,24 +94,30 @@ final class RainOnSprites {
         paint(painter, look);
     }
 
-    /** Draws the drops that slip down {@code rope} over the house {@code fit} places, gather at its knot and fall. */
+    /** Draws the drops that slip down {@code rope} over the house {@code fit} places, gather at its knot and fall, each straight down from where the knot was as it was last seen to hang there. */
     void drawOnRope(Painter painter, Rope rope, FigureFit fit, float seconds, Wetness wet, WaterLook look) {
         drops.start();
         float cell = PixelguyGrid.cell(fit), floor = PixelguyGrid.floor(fit);
         int end = PixelguyGrid.cells(rope.end()), top = (int) Math.ceil(floor / cell), middle = PixelguyGrid.column(fit, 0);
         for (int i = 0; i < Math.round(wet.mix(1, 1, 2, 2)); i++) {
             rounds.at(seconds, ROPE_PERIOD_S, 0.5 * i);
-            float t = rounds.age();
-            int row, high = DROP + 1;
+            float t = rounds.age(), fall = t - SLIPS_S - WAITS_S;
+            int column, row, high = DROP + 1;
             if (t < SLIPS_S) {
                 row = Math.round(Easing.mix(top, end + RopeRenderer.KNOT - 1, t / SLIPS_S)) + high;
-            } else {
-                float fall = Math.max(0, t - SLIPS_S - WAITS_S), down = 0.5f * GRAVITY * fall * fall;
-                row = end - Math.round(down);
-                if (row <= 6 || down >= FALLS_FROM_ROPE) continue;
+                column = middle + RopeRenderer.swing(rope, Math.max(end, row));
+            } else if (fall < 0) {
+                row = end;
+                column = middle + RopeRenderer.swing(rope, end);
+                fromRope.hang(i, rounds.number(), seconds, cell, column * cell, floor - row * cell);
                 if (t < SLIPS_S + WAITS_S / 2) high = 1;
+            } else {
+                float down = 0.5f * GRAVITY * fall * fall;
+                if (down >= FALLS_FROM_ROPE || !fromRope.falls(i, rounds.number(), seconds, cell)) continue;
+                row = Math.round((floor - fromRope.y(i)) / cell) - Math.round(down);
+                if (row <= 6) continue;
+                column = Math.round(fromRope.x(i) / cell);
             }
-            int column = middle + RopeRenderer.swing(rope, Math.max(end, row));
             drops.box(column * cell, floor - row * cell, (column + DROP) * cell, floor - (row - high) * cell);
         }
         paint(painter, look);
