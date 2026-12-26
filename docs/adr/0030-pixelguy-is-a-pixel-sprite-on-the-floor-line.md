@@ -293,7 +293,7 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   pitches would each need cells of their own, while on foot his head is there already.
 - **Runs cut at the borders of the bands.** Built first, as a preview: it looks the same but takes some 80 rectangles more, and he
   already takes 850.
-- **The bands in the light on the swaying house.** Not taken: its direction turns by up to 6° as the house sways, so along
+- **The bands in the light on the swaying house.** Not taken: its direction turns by up to 8° as the house sways, so along
   each border single cells would blink.
 - **The gold on his shading turned as he faces left.** Not taken: his frames would have to be relit, twice as many.
 - **The turned heads generated too.** Not taken: it would add some 60 KB for what a few shears do.

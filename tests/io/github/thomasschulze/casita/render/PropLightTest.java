@@ -66,7 +66,7 @@ public final class PropLightTest {
 
     /**
      * In the body of a pose the light is turned back by the lean in steps of 15°, so a pixel sprite's tones hold still
-     * while the house sways.
+     * while the house leans a little.
      */
     static void inTheBodyTheLeanTurnsTheLightInSteps() {
         PropLight light = PropLight.of(FLAT, HouseLight.TOP_RIGHT);

@@ -2,6 +2,7 @@
 package io.github.thomasschulze.casita.render;
 
 import io.github.thomasschulze.casita.animation.Daylight;
+import io.github.thomasschulze.casita.animation.Disguise;
 import io.github.thomasschulze.casita.animation.MoonPhase;
 import io.github.thomasschulze.casita.animation.Pose;
 import io.github.thomasschulze.casita.animation.ShowFrame;
@@ -65,6 +66,7 @@ public final class ShowSceneTest {
         theTypicalSunIsThePlainDayAndTheDarkNight();
         theWeathersColorsBlendThroughTwilight();
         theHouseIsLitByTheSkyWithASoftLight();
+        itsPixelSpritesHoldTheirTonesWhileItSways();
         System.out.println("ShowSceneTest passed");
     }
 
@@ -89,6 +91,40 @@ public final class ShowSceneTest {
             assert !recorder.calls.get(body + 1).startsWith("outline ") : "and no rim over it";
         }
         assert !bodies[0].equals(bodies[1]) : "moonlight is not daylight";
+    }
+
+    /**
+     * Pixel Casita and the disguise take the light as on the house at rest, so no slope, wall or floor of theirs lights up or
+     * goes dark because the house sways, on any shape of screen and however high the sun stands, by night in the moon's light.
+     */
+    static void itsPixelSpritesHoldTheirTonesWhileItSways() {
+        Pose[] poses = {Pose.NEUTRAL.toBuilder().pixelation(1).build(), Pose.NEUTRAL.toBuilder().disguise(Disguise.of(1, 0)).build()};
+        float[][] screens = {{1280, 800}, {2400, 1080}, {720, 720}, {800, 1280}, {1080, 1920}, {1080, 2400}};
+        for (Pose pose : poses) {
+            for (float[] screen : screens) {
+                for (float elevation : new float[] {30, 8, -30}) {
+                    List<String> atRest = cells(pose, 0, elevation, screen[0], screen[1]);
+                    assert atRest.size() > 50 : "the sprite shows: " + atRest.size() + " runs of cells";
+                    for (float sway : new float[] {-1, -0.5f, 0.5f, 1}) {
+                        assert cells(pose, sway, elevation, screen[0], screen[1]).equals(atRest) : "the tones of "
+                                + (pose.pixelation() > 0 ? "pixel Casita" : "the disguise") + " on " + screen[0] + "x" + screen[1]
+                                + ", the sun at " + elevation + "°, swayed to " + sway;
+                    }
+                }
+            }
+        }
+    }
+
+    /** The cells of the pixel sprite the house shows in {@code pose}, each run's place in the body and color: nothing else in the scene fills a square rectangle then. */
+    private static List<String> cells(Pose pose, float sway, float elevation, float width, float height) {
+        List<String> cells = new ArrayList<>();
+        ShowFrame frame = new ShowFrame.Builder().pose(pose).sway(sway).sun(SunPosition.rising(elevation)).build();
+        new ShowScene().draw(new Recorder() {
+            @Override public void fillRoundRect(float left, float top, float right, float bottom, float radius, int argb) {
+                if (radius == 0) cells.add(left + " " + top + " " + right + " " + bottom + " " + hex(argb));
+            }
+        }, frame, STYLE.withSoftLight(true), width, height);
+        return cells;
     }
 
     static ShowFrame frame(Pose pose, float sway, float shootingStar, float seconds) {

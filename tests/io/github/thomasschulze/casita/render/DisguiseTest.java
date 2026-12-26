@@ -280,7 +280,7 @@ public final class DisguiseTest {
         }
     }
 
-    /** The house's lean turns the light in steps of 15°, so while it sways or wobbles a little no cell changes its tone. */
+    /** The house's lean turns the light in steps of 15°, so while it leans or wobbles a little no cell changes its tone. */
     static void itsTonesHoldStillAsTheHouseSwaysALittle() {
         int[] still = cells(WORN);
         for (float tilt : new float[] {-7, -1.5f, 1.5f, 7}) {

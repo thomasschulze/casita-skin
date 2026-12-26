@@ -6,11 +6,11 @@ have to as well.
 
 `PropLight` gives the props the house's light:
 
-- **One light for all.** `CasitaRenderer` hands the `HouseLight` it lights the body with to the props as a
-  `PropLight`. For a material it gives a lit color, `LightTint.lit` of it, and a shade, `LightTint.shadow` of that moved
-  30 % toward the shading's dark, and the light's direction, so each prop is lit on the side the house is. A prop may
-  ask for another depth: the steam's shade goes 12 % of the way, as light shines into it; the bulb's contact under its
-  cap is darker.
+- **One light for all.** `CasitaRenderer` hands the `HouseLight` it lights the body with to the props as a `PropLight`,
+  but to the disguise the light on the house at rest (ADR 0028). For a material it gives a lit color, `LightTint.lit` of
+  it, and a shade, `LightTint.shadow` of that moved 30 % toward the shading's dark, and the light's direction, so each
+  prop is lit on the side the house is. A prop may ask for another depth: the steam's shade goes 12 % of the way, as
+  light shines into it; the bulb's contact under its cap is darker.
 - **In the screensaver a low sun lays a slight gold on them** (`Gilding`), while the house wears its sheen (ADR 0011), of the same color and
   as strong by the same hours and weather. The owner asked for a "much slighter golden lightning on pixelguy and
   everything else (bubbles, ...)": it shows on a second look and leaves every thing its own color. Nearest the light it

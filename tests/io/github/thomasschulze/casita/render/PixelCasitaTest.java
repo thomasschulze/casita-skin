@@ -172,8 +172,8 @@ public final class PixelCasitaTest {
     }
 
     /**
-     * The house's lean turns the light in steps of 15°, as on the disguise, so while it sways or leans a little no cell
-     * changes its tone; the top-right light lies just 1.2° from the edge of a step of its own direction.
+     * The house's lean turns the light in steps of 15°, as on the disguise, so while it leans a little no cell changes
+     * its tone; the top-right light lies just 1.2° from the edge of a step of its own direction.
      */
     static void itsTonesHoldStillAsTheHouseSwaysALittle() {
         String still = draw(pixel(1)).picture(COARSEST);
