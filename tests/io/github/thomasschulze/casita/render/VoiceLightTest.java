@@ -72,14 +72,20 @@ public final class VoiceLightTest {
         }
     }
 
-    /** At sunset the default blue is #15A3D2, a dimmer blue and no teal, and it and a navy turn by less than 6 degrees in hue. */
+    /**
+     * With the sun on the horizon the default blue is a dimmer blue and no teal, #15A3D2 by evening and #15A2CE by morning,
+     * and it and a navy turn by less than 6 degrees in hue.
+     */
     static void aCoolColorKeepsItsOwnHueInTheLowSun() {
-        int blue = lit(CasitaStyle.DEFAULT_BODY_COLOR, SunPosition.setting(0));
-        assert blue == 0xFF15A3D2 : "the default blue at sunset: " + Integer.toHexString(blue);
-        for (int body : new int[] {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A}) {
-            int lit = lit(body, SunPosition.setting(0));
-            float turned = Math.abs(hue(lit) - hue(body));
-            assert turned < 6 : Integer.toHexString(body) + " to " + Integer.toHexString(lit) + ": " + turned + " degrees";
+        int evening = lit(CasitaStyle.DEFAULT_BODY_COLOR, SunPosition.setting(0)), morning = lit(CasitaStyle.DEFAULT_BODY_COLOR, SunPosition.rising(0));
+        assert evening == 0xFF15A3D2 : "the default blue at sunset: " + Integer.toHexString(evening);
+        assert morning == 0xFF15A2CE : "the default blue at sunrise: " + Integer.toHexString(morning);
+        for (SunPosition sun : new SunPosition[] {SunPosition.setting(0), SunPosition.rising(0)}) {
+            for (int body : new int[] {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A}) {
+                int lit = lit(body, sun);
+                float turned = Math.abs(hue(lit) - hue(body));
+                assert turned < 6 : Integer.toHexString(body) + " to " + Integer.toHexString(lit) + ": " + turned + " degrees at " + sun;
+            }
         }
     }
 
@@ -92,8 +98,8 @@ public final class VoiceLightTest {
     }
 
     /**
-     * Between any two of day, sunset, dusk and night the house's color, its lit top right or its shaded side differs at a
-     * glance. A blue shows late dusk mainly in its shade: from -6 degrees to the night its lit side hardly changes.
+     * Between any two of day, sunset, dusk and night the house's color or its lit top right differs at a glance. Only a blue
+     * shows late dusk mainly in its shade: from -6 degrees to the night its lit side hardly changes, so there the shade counts.
      */
     static void everyHourShowsOnTheHouseAtAGlance() {
         SunPosition[] hours = {SunPosition.TYPICAL_DAY, SunPosition.setting(0), SunPosition.setting(-6), SunPosition.TYPICAL_NIGHT};
@@ -101,7 +107,8 @@ public final class VoiceLightTest {
             for (int i = 0; i < hours.length; i++) {
                 for (int j = 0; j < i; j++) {
                     int apart = Math.max(apart(lit(body, hours[i]), lit(body, hours[j])), apart(top(body, hours[i]), top(body, hours[j])));
-                    apart = Math.max(apart, apart(far(body, hours[i]), far(body, hours[j])));
+                    boolean blueInLateDusk = body == CasitaStyle.DEFAULT_BODY_COLOR && j == 2 && i == 3;
+                    if (blueInLateDusk) apart = apart(far(body, hours[i]), far(body, hours[j]));
                     assert apart >= 24 : String.format("%08X looks alike at %s and %s: %d", body, hours[i], hours[j], apart);
                 }
             }

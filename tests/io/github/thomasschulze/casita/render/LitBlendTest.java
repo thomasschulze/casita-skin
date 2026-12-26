@@ -2,6 +2,9 @@
 package io.github.thomasschulze.casita.render;
 
 import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.blue;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.green;
+import static io.github.thomasschulze.casita.render.SkyGradientTest.red;
 
 /** The blend from the lit side to the far one, with a low sun's sheen over it. */
 public final class LitBlendTest {
@@ -12,6 +15,7 @@ public final class LitBlendTest {
         theSheenIsStrongestTowardTheLightAndGoneHalfWay();
         aFainterSheenKeepsNearerTheLight();
         aColorTakesOnlyItsShareOfTheSheen();
+        fromTheGoldToTheBlueItNeverTurnsGreen();
         System.out.println("LitBlendTest passed");
     }
 
@@ -45,6 +49,14 @@ public final class LitBlendTest {
         Sheen full = Sheen.of(GOLD, 1);
         assert LitBlend.at(NEAR, FAR, full, 0, 0) == plain(0) : "none taken, none shown";
         assert LitBlend.at(NEAR, FAR, full, 0.25f, 0) == Colors.mix(NEAR, GOLD, 0.2f) : "a quarter taken";
+    }
+
+    /** On its way from the gold to the blue, green is nowhere the strongest channel by more than 16 steps, a grey and no green. */
+    static void fromTheGoldToTheBlueItNeverTurnsGreen() {
+        for (float share = 0; share < LitBlend.SHEEN_REACH; share += 0.015625f) {
+            int color = LitBlend.at(NEAR, FAR, Sheen.of(GOLD, 1), 1, share);
+            assert green(color) - Math.max(red(color), blue(color)) <= 16 : "green at " + share + ": " + Integer.toHexString(color);
+        }
     }
 
     private static int plain(float share) { return Colors.mix(NEAR, FAR, share); }

@@ -66,6 +66,8 @@ have to as well.
   toward the light.
 - **The house's sheen on the props.** Rejected: a white, a skin or a yellow takes 15 % of it, which does not show, and
   all of it turns black trousers khaki.
+- **The slight gold on the voice skin's thought bubbles, sound waves and "z" too.** Rejected by the owner together with
+  the sheen there (ADR 0011): it only matched the gold on the house, and without that it would come from nowhere.
 - **A clear and a bold gold**: a narrow golden zone on the sun's side, dark tones going to bronze and light ones to a hot
   cream. Rejected by the owner, who asked for a much slighter one: it browned the trousers and the board's grip.
 - **Shading with strips of light along the edges.** Rejected: ADR 0014 found that such a strip flickers as it moves.

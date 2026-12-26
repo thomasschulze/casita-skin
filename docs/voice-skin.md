@@ -74,12 +74,14 @@ sky (see [Day and night](sky.md#day-and-night)), while the backdrop and the card
 With no sky around to show the sunset, the light takes more of the low sky's color than in the screensaver: at the
 horizon and down to −6° it goes half of the rest of the way to it. The low sky's color is taken just above the
 horizon, 92 % of the way down the sky, where its gold meets the ember, rose or orange band over it. A red or yellow
-Casita glows in it. A blue one, with hardly any red to light up, would only turn teal, so a color with little red takes
-less of the light's hue: the default blue none of it at sunset, so it stays blue and only dims (`#15A3D2`, not
-`#1A989A`). This begins at 15°, is nearly full by 3° and down to −2° and ends at −12°; under a rising sun it goes at most
-85 % as far. By −6° such a blue is nearly as dark as by night (`#1288B0` against `#1185BA`) and changes from there mainly
-in its shade. The golden sheen that a low sun lays on Casita in the screensaver, and the slight gold on what surrounds
-it (see [Day and night](sky.md#day-and-night)), stay out of the voice skin, which shows no sun they could come from.
+Casita glows in it. A blue one, with hardly any red to light up, would only turn teal, so a color with little red
+takes less of the light's hue: the default blue none of it at sunset, so it stays blue and only dims (`#15A3D2`, not
+`#1A989A`). A navy is spared nearly all of it, a green 70 to 90 %, a blue violet such as `#7A4FD0` about half, so it
+still leans toward plum (`#75429D`), and a red, orange, yellow or the sleeping grey none. The sparing begins at 15°,
+is nearly full by 3° and down to −2° and ends at −12°; under a rising sun it goes at most 85 % as far. By −6° such a
+blue is nearly as dark as by night (`#1288B0` against `#1185BA`) and changes from there mainly in its shade. The
+golden sheen that a low sun lays on Casita in the screensaver, and the slight gold on what surrounds it (see [Day and
+night](sky.md#day-and-night)), stay out of the voice skin, which shows no sun they could come from.
 
 The color of the clear sky's top gradually replaces the cool blue in
 the shade from 6° down. Clouds and lightning do not count here; the weather only tells day from night where the sun

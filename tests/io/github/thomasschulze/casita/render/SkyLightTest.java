@@ -42,6 +42,8 @@ public final class SkyLightTest {
         HouseLight noon = light(SunPosition.TYPICAL_DAY, 1, 0), sunset = light(SunPosition.setting(1), 1, 0), night = light(SunPosition.TYPICAL_NIGHT, 1, 0);
         assert noon.color() == HouseLight.WARM_WHITE : "a warm white by day";
         assert warmth(sunset.color()) > warmth(noon.color()) + 30 : "warmer at sunset: " + Integer.toHexString(sunset.color());
+        int low = light(SunPosition.setting(0), 1, 0).color();
+        assert warmth(low) < warmth(noon.color()) + 50 : "but a pale orange, not the low sky's own: " + Integer.toHexString(low);
         assert night.color() == HourLight.MOONLIGHT && night.strength() < noon.strength() : "pale moonlight, fainter";
         assert noon.strength() == HourLight.DAY_STRENGTH && night.strength() == HourLight.NIGHT_STRENGTH;
     }
@@ -85,7 +87,7 @@ public final class SkyLightTest {
         }
     }
 
-    /** The same sheen as the voice skin's, by the hour, but laid from where the sun stands: from the lower right as it sets. */
+    /** The hour's sheen, laid from where the sun stands: from the lower right as it sets. */
     static void aLowSunLaysItsSheenFacingWhereItStands() {
         for (SunPosition sun : new SunPosition[] {SunPosition.TYPICAL_DAY, SunPosition.setting(15), SunPosition.setting(-12), SunPosition.TYPICAL_NIGHT}) {
             assert light(sun, 1, 0).sheen().strength() == 0 : "none at " + sun;
@@ -152,15 +154,15 @@ public final class SkyLightTest {
     }
 
     /**
-     * The default blue, a navy and a green: cool colors the low sun's sheen turns gold at the top right. A violet is left
-     * out, as under the sheen it turns lilac, as it should.
+     * The default blue, a navy and a green: cool colors the low sun's sheen turns gold at the point nearest the sun. A
+     * violet is left out, as under the sheen it turns lilac, as it should.
      */
     private static final int[] GOLDEN_UNDER_THE_SHEEN = {CasitaStyle.DEFAULT_BODY_COLOR, 0xFF1F3A8A, 0xFF2E9E5B};
 
     /**
-     * At sunset, the sheen at its full, the top right of the default blue, a navy and a green is a warm gold, not a
-     * khaki or a grey: red its strongest channel and blue its weakest, a hue of at most 55 degrees, and its weakest
-     * channel at most 85 % of its strongest. A fainter sheen over a blue mixes toward the grey between the two.
+     * At sunset, the sheen at its full, the point nearest the sun on the default blue, a navy and a green is a warm
+     * gold, not a khaki or a grey: red its strongest channel and blue its weakest, a hue of at most 55 degrees, and its
+     * weakest channel at most 85 % of its strongest. A fainter sheen over a blue mixes toward the grey between the two.
      */
     static void theSheenStaysGoldOverACoolColor() {
         for (int body : GOLDEN_UNDER_THE_SHEEN) {
@@ -173,9 +175,9 @@ public final class SkyLightTest {
 
     /**
      * Once the sun has set, the sheen's color is lifted ever less toward the warm white, so the afterglow keeps a warm
-     * gold over a blue: at -4 degrees the top right of the default blue, a navy and a green has its weakest channel at
-     * most 75 % of its strongest, and at -6 degrees, the sheen fading, the default blue's at most 88 %. At sunset, with
-     * the sun on the horizon, the sheen is still the pale gold.
+     * gold over a blue: at -4 degrees the point nearest the sun on the default blue, a navy and a green has its weakest
+     * channel at most 75 % of its strongest, and at -6 degrees, the sheen fading, the default blue's at most 88 %. At
+     * sunset, with the sun on the horizon, the sheen is still the pale gold.
      */
     static void theAfterglowLaysAWarmerGold() {
         for (int body : GOLDEN_UNDER_THE_SHEEN) {
