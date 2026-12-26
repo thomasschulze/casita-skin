@@ -40,7 +40,7 @@ final class PixelCasita {
         final int columns, rows, firstColumn;
         /** Whether each cell is the house's. */
         final boolean[] in;
-        /** For each cell on the edge, the way out of the house, one long, as it was before the house bent; 0, 0 for any other. */
+        /** For each cell on the edge, the way out of the house, one long, as on the house at rest; 0, 0 for any other. */
         final float[] outX, outY;
         /** The cells of the house as one stepped outline, filled in its own color under the cells of a solid sprite. */
         final Outline underlay;
@@ -66,10 +66,10 @@ final class PixelCasita {
                     in[row * columns + column] = PixelGrid.inside(points, left + (column + 0.5f) * cell, top + (row + 0.5f) * cell);
                 }
             }
-            float[] straight = shape.straight().points(), bent = bent(straight, shape.axis());
+            float[] resting = HouseShape.REST.points(), bent = bent(resting, shape.axis());
             for (int row = 0; row < rows; row++) {
                 for (int column = 0; column < columns; column++) {
-                    if (onEdge(row, column)) findWayOut(row * columns + column, straight, bent, left + (column + 0.5f) * cell, top + (row + 0.5f) * cell);
+                    if (onEdge(row, column)) findWayOut(row * columns + column, resting, bent, left + (column + 0.5f) * cell, top + (row + 0.5f) * cell);
                 }
             }
             underlay = trace(left, top, cell);
@@ -93,12 +93,13 @@ final class PixelCasita {
         }
 
         /**
-         * Finds the way out of the cell {@code at} with its middle at {@code x}, {@code y}: square to the stretch of the house's
-         * outline that lies nearest on the {@code bent} house, as that stretch runs on the {@code straight} one. So a whole
-         * wall or slope faces one way and keeps its highlight, or goes without, however the house bends. The cells round it
-         * do not tell the way: on a bent slope's longer steps they lie outside above alone, as on a level roof.
+         * Finds the way out of the cell {@code at} with its middle at {@code x}, {@code y}: square to the stretch of the
+         * {@code resting} house's outline that lies nearest once {@code bent} as the house is, as that stretch runs at rest. So a
+         * whole wall or slope faces one way and keeps its highlight, or goes without, however the house bends, bows its walls or
+         * dips its tip; bow and dip are too small to bring another wall or slope nearer. The cells round it do not tell the
+         * way: on a bent slope's longer steps they lie outside above alone, as on a level roof.
          */
-        private void findWayOut(int at, float[] straight, float[] bent, float x, float y) {
+        private void findWayOut(int at, float[] resting, float[] bent, float x, float y) {
             float nearest = Float.MAX_VALUE, outwardX = 0, outwardY = 0;
             for (int i = 0, n = bent.length / 2, j = n - 1; i < n; j = i++) {
                 float dx = bent[2 * i] - bent[2 * j], dy = bent[2 * i + 1] - bent[2 * j + 1], squared = dx * dx + dy * dy;
@@ -107,8 +108,8 @@ final class PixelCasita {
                 if (distance >= nearest) continue;
                 nearest = distance;
                 // The outline runs clockwise on screen, so out lies to its left.
-                outwardX = straight[2 * i + 1] - straight[2 * j + 1];
-                outwardY = straight[2 * j] - straight[2 * i];
+                outwardX = resting[2 * i + 1] - resting[2 * j + 1];
+                outwardY = resting[2 * j] - resting[2 * i];
             }
             float length = (float) Math.sqrt(outwardX * outwardX + outwardY * outwardY);
             outX[at] = outwardX / length;

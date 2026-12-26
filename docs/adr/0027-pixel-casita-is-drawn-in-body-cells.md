@@ -19,8 +19,8 @@ outline. `Painter` has no offscreen canvas to draw small and scale up, so the sp
   ramp climbing 4.6 tones from the far side to the near one, so the house's own color holds the middle; where one tone
   gives way to the next, a checkerboard two cells wide dithers between them. The cells on an edge that faces
   the light take a tone more, a highlight one cell wide along that edge. Which way a cell on the edge faces is taken
-  from the stretch of the outline nearest to it, as it runs before the house bends, so a wall or a slope has its
-  highlight whole or not at all, and a bend never switches it. The sprite has no outline: every other cell on
+  from the stretch of the outline nearest to it, as it runs on the house at rest, so a wall or a slope has its
+  highlight whole or not at all, and neither a bend nor a duck switches it. The sprite has no outline: every other cell on
   the edge has the tone of its place. The light keeps its own direction, but the house's lean turns it
   only in steps of 15°, as on the disguise (`PropLight.inBody`, ADR 0028), so the
   tones hold still as the house breathes and sways; the squash is left out for the same reason. The mixes are fixed, as the soft shading's own fades toward nothing at night. Without a soft light the sprite
@@ -71,5 +71,7 @@ outline. `Painter` has no offscreen canvas to draw small and scale up, so the sp
   steps they lie above alone, so one or two cells on the slope away from the light took the highlight.
 - **The way out of the bent outline.** Rejected: under a light near the limit, as on a portrait screen, a whole slope's
   highlight came and went as the house leaned.
+- **The way out before the bend alone**, of an outline whose walls still bow and whose tip still dips. Rejected: in a
+  duck the bowed wall's stretches each face another way, so on a tall portrait screen its highlight broke up.
 - **Coarser steps, down to 18 cells across.** The first version; too raw for the owner.
 - **A face drawn for the sprite alone.** Rejected: it would copy `FaceRenderer` and drift from it.

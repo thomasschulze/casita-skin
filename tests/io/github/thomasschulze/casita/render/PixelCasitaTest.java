@@ -35,6 +35,7 @@ public final class PixelCasitaTest {
         theHighlightRunsAlongTheRoofsSlopeTowardTheLight();
         theHighlightStaysOffTheSlopeAwayFromTheLightAsTheHouseLeans();
         theHighlightIsWholeAlongTheEdgeTowardTheLightAsTheHouseLeans();
+        theHighlightHoldsStillAsTheHouseDucks();
         theRoundMouthIsARingAtEveryStep();
         theEyesShutSquintAndLookAroundInPixels();
         theFaceHasNoNubs();
@@ -285,6 +286,22 @@ public final class PixelCasitaTest {
         }
     }
 
+    /**
+     * A duck bows the walls, so each stretch of them faces a little otherwise; near 69° and 111°, where the highlight on an
+     * upright wall ends, as on tall portrait screens, the wall still keeps it whole.
+     */
+    static void theHighlightHoldsStillAsTheHouseDucks() {
+        for (float fromRight : new float[] {51, 63, 66, 69, 72, 108, 111, 114, 117}) {
+            String upright = draw(pixel(1), SOFT, light(fromRight)).picture(COARSEST);
+            for (int percent = 1; percent <= 6; percent++) {
+                float duck = percent / 100f;
+                Pose ducking = pixel(1).toBuilder().scale(1 / (1 - duck), 1 - duck).build();
+                assert draw(ducking, SOFT, light(fromRight)).picture(COARSEST).equals(upright)
+                        : "lit from " + fromRight + "°, ducking by " + duck + ", the highlight as on the upright house";
+            }
+        }
+    }
+
     /** The coarsest sprite bent as far as the acts bend it, either way. */
     private static List<Pose> leans() {
         List<Pose> leans = new ArrayList<>();
@@ -301,7 +318,10 @@ public final class PixelCasitaTest {
     /** The house's outermost column in {@code row}, on the right ({@code side} 1) or the left (-1). */
     private static int edge(Fills fills, int row, int side) {
         int edge = side * ACROSS;
-        while (fills.at(edge, row, COARSEST) == 0) edge -= side;
+        while (fills.at(edge, row, COARSEST) == 0) {
+            edge -= side;
+            assert Math.abs(edge) <= ACROSS : "a cell of the house in row " + row;
+        }
         return edge;
     }
 
