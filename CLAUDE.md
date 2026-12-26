@@ -89,11 +89,12 @@ To iterate on one test class, name it, as in `python3 tools/test.py render.RainT
 
 ## Issues
 
-- Open points are this repo's GitHub issues, never a file in it, and closed ones labelled `wontfix` are accepted.
+- Open points are GitHub issues of this repo, never a file in it; known are the open ones and the closed ones labelled
+  `wontfix`, which are accepted.
 - The repo is public: a security hole that can be exploited, private paths or names, and anything about a private repo
-  go to the user, never into an issue.
-- Cloud sessions refuse `gh issue` and `gh pr`: use `gh api repos/thomasschulze/casita-skin/issues` there. It lists
-  pull requests too.
+  go to the user, never into an issue, a commit or a pull request.
+- Cloud sessions refuse `gh issue` and `gh pr`: use `gh api` there, as in `gh api repos/thomasschulze/casita-skin/issues`,
+  which lists pull requests too.
 
 ## Versions and releases
 
