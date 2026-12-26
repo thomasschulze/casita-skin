@@ -7,7 +7,9 @@ With --act NAME it renders that act alone, into act-<name>.webp, and leaves asse
 import argparse
 from pathlib import Path
 import shutil
+import signal
 import subprocess
+import sys
 import tempfile
 
 from android_sdk import java_tool as tool
@@ -38,6 +40,8 @@ def animation(frame_folder, target):
 base = ROOT / 'src/io/github/thomasschulze/casita'
 # The animation and drawing code have no Android dependency, so plain Java renders them.
 sources = [*sorted((base / 'animation').rglob('*.java')), *sorted((base / 'render').rglob('*.java')), *sorted((ROOT / 'tools/preview').rglob('*.java'))]
+# A time limit ends the script by SIGTERM. As an exception it still clears the classes and the frames away.
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
 with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
     compile_java(sources, classes)
     java = [tool('java'), '-Djava.awt.headless=true', '-cp', classes, 'io.github.thomasschulze.casita.preview.RenderPreview']
