@@ -18,7 +18,7 @@ weathers in which nothing falls leave nothing.
   never on his arms, hands or face, which the palette's indices of his topmost cells tell. He shakes it off as he tumbles.
 - **Sleet leaves both,** what the rain in it does and slush, which is half as thick as snow, greyer, and creeps.
 - **Hail bounces off and leaves nothing,** so all of it is read off the clock: seven stones on the roof in turn, three on
-  the glass, two on Pixelguy and six on each of his things. A stone that has left the roof or a sprite is on its own, as a lump is. The drawing
+  the glass, two on Pixelguy and six on each of his things and on the other car. A stone that has left the roof or a sprite is on its own, as a lump is. The drawing
   remembers which have found nothing to hit, so that none starts in midair, and off a sprite they fall behind it, so that none passes a face.
 - **What comes in rounds asks whether its round began in its weather.** `Bouts` holds when it hailed and when it was windy, the last
   time and the one before. A stone thrown while it hailed ends its fall after that, and none shows that would have been thrown before. So
@@ -30,7 +30,8 @@ weathers in which nothing falls leave nothing.
   hair and on his parachute. `StuckLeaf` remembers what one was as it set out, so a passing season changes none that sticks, and
   where it was torn off, so the house does not drag it along. On the glass they stick only high up or low down, as their way in and off
   runs across the screen.
-- **No weather reaches Pixelguy under his open parachute.** `AllTraces` holds this for all of them.
+- **No weather reaches Pixelguy under his open parachute.** `AllTraces` holds this for all of them. In his car he is as
+  bare of snow, so the crash test dummy brings none as he flies out of it.
 - **All of it keeps to the frame budget** of ADR 0012. Snow takes at most 5 fills on the house, 2 on a sprite and 8 calls on
   the glass, hail 3, 2 and 2, fog 2, 1 and 48, wind 7, 2 and 7.
 

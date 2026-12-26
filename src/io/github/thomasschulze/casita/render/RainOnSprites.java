@@ -8,8 +8,8 @@ import io.github.thomasschulze.casita.animation.Salt;
 import io.github.thomasschulze.casita.animation.Wetness;
 
 /**
- * The rain on Pixelguy and his things, in his cells: drops that burst on the topmost cells of a sprite, drops that gather
- * where it hangs free and fall, water that runs along his car to its nose, and drops that slip down his rope. It reads
+ * The rain on Pixelguy and what comes with him, in his cells: drops that burst on the topmost cells of a sprite, drops that gather
+ * where it hangs free and fall, water that runs along a car to its nose, and drops that slip down his rope. It reads
  * all places off the {@link SpriteSurface}, so it knows nothing of what a frame shows. One fill for each thing. Main
  * thread only.
  */
@@ -38,6 +38,8 @@ final class RainOnSprites {
     private final ShapeBatch drops = new ShapeBatch();
     private final Rounds rounds = new Rounds();
     private final LooseDrops loose = new LooseDrops(LANES * SpriteSurface.Kind.values().length);
+    /** The runs along a car whose drop came due while it was gone: it never hung there, so it does not fall once the car is back. */
+    private final SpentRounds missed = new SpentRounds(LANES * SpriteSurface.Kind.values().length);
     private SpriteSurface sprite;
     private float lean;
 
@@ -64,8 +66,21 @@ final class RainOnSprites {
         int lanes = LANES * sprite.kind().ordinal();
         if (rainfall != Rainfall.NONE) for (int i = 0; i < splashes; i++) splash(seconds, i, lanes + i);
         for (int i = 0; drips && i < falling; i++) {
-            if (sprite.kind() == SpriteSurface.Kind.SPORTS_CAR) runAlong(seconds, i, lanes + i);
+            if (sprite.kind().isCar()) runAlong(seconds, i, lanes + i);
             else drip(seconds, i, lanes + i);
+        }
+        paint(painter, look);
+    }
+
+    /** Draws the drops that fell from the nose of a car that is {@link SpriteSurface#gone gone} and have not reached the floor yet, {@code seconds} into the show. */
+    void drawFalling(Painter painter, SpriteSurface sprite, float seconds, WaterLook look) {
+        this.sprite = sprite;
+        drops.start();
+        for (int i = 0; i < LANES; i++) {
+            int lane = LANES * sprite.kind().ordinal() + i;
+            runsAlong(seconds, i, lane);
+            if (loose.falls(lane, rounds.number(), seconds, sprite)) fallFromNose(lane, rounds.age() - RUNS_S);
+            else if (rounds.age() >= RUNS_S) missed.spend(lane, rounds.number());
         }
         paint(painter, look);
     }
@@ -144,18 +159,30 @@ final class RainOnSprites {
 
     /** Water runs from the car's roof along its topmost cells, over the windscreen and the bonnet, and falls from its nose. */
     private void runAlong(float seconds, int i, int lane) {
-        rounds.at(seconds, RUN_PERIOD_S, 0.618 * i + 0.2 * Easing.noise(lane, Salt.WET_SPRITE, 5));
+        runsAlong(seconds, i, lane);
         float t = rounds.age(), p = t / RUNS_S;
-        int roof = sprite.first(), nose = sprite.last() - 3;
-        while (sprite.topAt(roof) != sprite.highest()) roof++;
+        int ahead = sprite.mirrored() ? -1 : 1, roof = ahead > 0 ? sprite.first() : sprite.last(), front = ahead > 0 ? sprite.last() : sprite.first(), nose = front - 3 * ahead;
+        while (sprite.topAt(roof) != sprite.highest()) roof += ahead;
         if (p < 1) {
-            float from = roof + 0.35f * (sprite.last() - roof) * Easing.noise(rounds.seed(lane), Salt.WET_SPRITE, 6);
+            float from = roof + 0.35f * (front - roof) * Easing.noise(rounds.seed(lane), Salt.WET_SPRITE, 6);
             int column = Math.round(Easing.mix(from, nose, p * (0.4f + 0.6f * p)));
-            for (int k = 0; k < 3; k++) if (column - k > roof && sprite.topAt(column - k) >= 0) add(column - k, sprite.topAt(column - k), k == 0 ? DROP : 1);
+            for (int k = 0; k < 3; k++) {
+                int at = column - k * ahead;
+                if ((at - roof) * ahead > 0 && sprite.topAt(at) >= 0) add(at, sprite.topAt(at), k == 0 ? DROP : 1);
+            }
             return;
         }
+        if (missed.isSpent(lane, rounds.number())) return;
         if (!loose.falls(lane, rounds.number(), seconds, sprite)) loose.hang(lane, rounds.number(), seconds, sprite, nose, sprite.underAt(nose));
-        int row = sprite.rowAt(loose.y(lane)) + Math.round(0.5f * GRAVITY * (t - RUNS_S) * (t - RUNS_S));
+        fallFromNose(lane, t - RUNS_S);
+    }
+
+    /** Takes {@link #rounds} to where the water of the {@code i}th run along a car is. */
+    private void runsAlong(float seconds, int i, int lane) { rounds.at(seconds, RUN_PERIOD_S, 0.618 * i + 0.2 * Easing.noise(lane, Salt.WET_SPRITE, 5)); }
+
+    /** The drop of that {@code lane} falls, {@code t} seconds after it let go of the nose, and is gone at the floor. */
+    private void fallFromNose(int lane, float t) {
+        int row = sprite.rowAt(loose.y(lane)) + Math.round(0.5f * GRAVITY * t * t);
         if (row + DROP <= sprite.ground()) add(sprite.columnAt(loose.x(lane)), row, DROP);
     }
 

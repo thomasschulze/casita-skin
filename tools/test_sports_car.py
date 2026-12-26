@@ -2,6 +2,7 @@
 and tire_smoke.py draw, without a seam between their rectangles, and that body, wheels and driver fit together."""
 import sys
 import unittest
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'pixelguy'))
@@ -11,6 +12,8 @@ import sports_car  # noqa: E402
 import tire_smoke  # noqa: E402
 
 OFFSET = (sports_car.W - sports_car.LENGTH) // 2
+# The whole car's frames, its bodies and its wheels, and the check sum of their pictures.
+WHOLE, WHOLE_THEN = 11, 0x83933E60
 
 
 def seams(rectangles, frame, palette):
@@ -107,6 +110,61 @@ class SportsCarTests(unittest.TestCase):
                     self.assertGreater(changed, 200, f'{name}, {view}, {face}, {hair}')
                     if (face, hair) != ('neutral', 'still') and face != 'neutral':
                         self.assertNotEqual(driven, still, f'{face} shows, {name}, {view}')
+
+    def test_the_whole_cars_frames_are_those_it_has_always_had(self):
+        pictures = '\n'.join(row for name in sports_car.NAMES[:WHOLE] for row in self.frames[name])
+        self.assertEqual(zlib.crc32(pictures.encode()), WHOLE_THEN)
+
+    def test_the_wrecks_nose_ends_14_cells_earlier(self):
+        whole, wreck = author.box(self.frames['body2']), author.box(self.frames['wreck'])
+        self.assertEqual(wreck[0], whole[0], 'its tail stays')
+        self.assertEqual(wreck[0] + wreck[2], whole[0] + whole[2] - 14)
+
+    def test_the_wrecks_window_is_dark_and_its_windscreen_gone(self):
+        wreck, (top, spans) = self.frames['wreck'], sports_car.window(0)
+        dark = sum(row[start:end].count('D') for row, (start, end) in zip(wreck[top:], spans, strict=False))
+        self.assertGreater(dark, 0.6 * sum(end - start for start, end in spans))
+        whole = self.frames['body2']
+        self.assertGreater(sum(row.count('m') for row in whole), 100, 'the whole car has a windscreen')
+        self.assertEqual(sum(row.count('m') for row in wreck), 0)
+
+    def test_the_halves_of_a_tumbling_picture_meet_without_a_gap(self):
+        chars = layers.used(list(self.frames.values()), sports_car.PAL)
+        layouts = dict(zip(sports_car.NAMES, layers.java_layouts(sports_car.JAVA, chars), strict=True))
+        for turn in sports_car.TUMBLES:
+            whole = sports_car.wreck(turn)
+            upper, lower = (layouts[sports_car.tumbling(turn, half)] for half in sports_car.HALVES)
+            both = upper + [(char, left, top + sports_car.HALF_ROWS, width, height, reach) for char, left, top, width, height, reach in lower]
+            self.assertEqual(layers.painted(both, sports_car.W, sports_car.TALL), whole, turn)
+            self.assertEqual(seams(both, whole, sports_car.PAL), [], f'{turn} degrees: a seam shows')
+
+    def test_the_tumbling_wreck_fits_its_canvas_wheels_and_all(self):
+        for turn in sports_car.TUMBLES:
+            left, top, width, height = author.box(sports_car.wreck(turn))
+            self.assertTrue(left > 0 and top > 0 and left + width < sports_car.W and top + height < sports_car.TALL, turn)
+
+    def test_the_orange_car_has_as_many_colors_as_the_yellow_one(self):
+        chars = layers.used(list(self.frames.values()), sports_car.PAL)
+        yellow, orange = ([palette[c] for c in chars] for palette in (sports_car.PAL, sports_car.ORANGE))
+        self.assertEqual((len(set(yellow)), len(set(orange))), (len(chars), len(chars)))
+        self.assertEqual({c for c, one, other in zip(chars, yellow, orange, strict=True) if one != other}, set('XbcyYZa'), 'its paint and its lamp alone')
+
+    def test_nobody_is_seen_in_the_orange_car(self):
+        dark, whole, (top, spans) = self.frames['dark'], self.frames['body2'], sports_car.window(0)
+        for y, (row, other) in enumerate(zip(dark, whole, strict=True)):
+            start, end = spans[y - top] if 0 <= y - top < len(spans) else (0, 0)
+            self.assertLessEqual(set(row[start:end]), set('Dh'), f'row {y}: dark glass and its glint')
+            self.assertEqual(row[:start] + row[end:], other[:start] + other[end:], f'row {y}: else the level car')
+
+    def test_under_the_dummy_no_white_hood_shows(self):
+        chars = layers.used(list(self.frames.values()), sports_car.PAL)
+        hood = {c for c in chars if sports_car.DUMMYS[c] != sports_car.PAL[c]}
+        self.assertEqual({c: sports_car.DUMMYS[c] for c in hood}, {'w': author.PAL['b']})
+        for name in sports_car.BODIES:
+            for y, row in enumerate(self.frames[name]):
+                for x, char in enumerate(row):
+                    if char == 'w':
+                        self.assertTrue(86 <= x - OFFSET < 99 and 37 <= sports_car.FLOOR_ROW + 1 - y < 43, f'{name}: his hood alone is white, not {x}, {y}')
 
     def test_the_palette_has_at_most_24_colors(self):
         self.assertLessEqual(len({c for rows in self.frames.values() for r in rows for c in r} - {'.'}), 24)

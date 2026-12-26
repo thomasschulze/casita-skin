@@ -5,7 +5,7 @@ import java.util.Arrays;
 
 /**
  * Of a few things that each come round after round ({@link Rounds}), the last round of each in which nothing more is to
- * come of it, as it found nothing to land on or has ended early. Main thread only.
+ * come of it, as it found nothing to land on or to hang from or has ended early. Main thread only.
  */
 final class SpentRounds {
     private final int[] spent;

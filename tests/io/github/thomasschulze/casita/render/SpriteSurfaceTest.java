@@ -68,7 +68,7 @@ public final class SpriteSurfaceTest {
         for (Act act : Act.values()) {
             PixelguyRenderer guy = new PixelguyRenderer();
             ParachuteRenderer parachute = new ParachuteRenderer();
-            SportsCarRenderer car = new SportsCarRenderer();
+            SportsCarRenderer car = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
             for (ShowFrame frame : new ActStage(act, new Random(3), 230).actFrames()) {
                 PropLight light = PropLight.of(ShowSceneTest.STYLE, HouseLight.TOP_RIGHT);
                 Boxes boxes = new Boxes();
@@ -78,8 +78,9 @@ public final class SpriteSurfaceTest {
                 if (frame.parachute().showing()) parachute.draw(boxes, frame.parachute(), FIT, light);
                 seen += boxes.lieUnder(parachute.surface(), act);
                 boxes = new Boxes();
-                if (frame.sportsCar().showing() && !frame.sportsCar().smoke().showing()) {
-                    car.draw(boxes, frame.sportsCar(), FIT, light);
+                // Smoke and glass fly above the car, and nothing lands on them.
+                if (frame.sportsCar().showing() && !frame.sportsCar().smoke().showing() && !BrokenGlass.flies(frame.sportsCar().crash())) {
+                    car.draw(boxes, frame.sportsCar(), FIT, light, Edges.NONE);
                     seen += boxes.lieUnder(car.surface(), act);
                 }
             }

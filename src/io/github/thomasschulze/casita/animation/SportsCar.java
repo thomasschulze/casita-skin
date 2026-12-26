@@ -5,13 +5,13 @@ import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 
 /**
- * Pixelguy's sports car in front of the house, with him at the wheel: where it is, how far its nose is up, how far he has
- * turned to us and the look of his face and hair, whether it shakes, which wheels spin and the smoke of its burnout. Like him on foot it belongs to the
- * scene, not to the house. Immutable.
+ * A sports car in front of the house, Pixelguy's with him at the wheel or, in the crash test, also the orange one, in which
+ * nobody is seen: where it is, how far its nose is up, how far he has turned to us and the look of his face and hair, whether
+ * it shakes, which wheels spin, the smoke of its burnout and what a {@link CarCrash} makes of it. Like him on foot it belongs to the scene, not to the house. Immutable.
  */
 public final class SportsCar {
     /** No car at all. */
-    public static final SportsCar NONE = new SportsCar(false, 0, 0, 0, 0, false, false, false, TireSmoke.NONE, Face.NEUTRAL, Hair.STILL);
+    public static final SportsCar NONE = new SportsCar(false, 0, 0, 0, 0, false, false, false, TireSmoke.NONE, Face.NEUTRAL, Hair.STILL, CarCrash.NONE);
     /** How many cells its nose rises or dives at most, the tail going the other way: PITCH in tools/pixelguy/sports_car.py. */
     public static final int MOST_PITCH = 2;
     /** How long each frame of what flickers shows: the shaking body and the spinning wheels. */
@@ -25,9 +25,10 @@ public final class SportsCar {
     private final TireSmoke smoke;
     private final Face face;
     private final Hair hair;
+    private final CarCrash crash;
 
     private SportsCar(boolean showing, float x, long flicker, float pitch, float turnedToUs, boolean shaking, boolean rearSpins, boolean frontSpins,
-            TireSmoke smoke, Face face, Hair hair) {
+            TireSmoke smoke, Face face, Hair hair, CarCrash crash) {
         this.showing = showing;
         this.x = x;
         this.flicker = flicker;
@@ -39,6 +40,7 @@ public final class SportsCar {
         this.smoke = smoke;
         this.face = face;
         this.hair = hair;
+        this.crash = crash;
     }
 
     /**
@@ -56,13 +58,19 @@ public final class SportsCar {
         if (!(Math.abs(pitch) <= MOST_PITCH)) throw new IllegalArgumentException("a pitch is up to " + MOST_PITCH + " cells: " + pitch);
         if (!(turnedToUs >= 0 && turnedToUs <= 1)) throw new IllegalArgumentException("he turns from 0 to 1: " + turnedToUs);
         if (smoke == null) throw new IllegalArgumentException("smoke is required; use TireSmoke.NONE for none");
-        return new SportsCar(true, x, ms / FLICKER_MS, pitch, turnedToUs, shaking, rearSpins, frontSpins, smoke, Face.NEUTRAL, Hair.STILL);
+        return new SportsCar(true, x, ms / FLICKER_MS, pitch, turnedToUs, shaking, rearSpins, frontSpins, smoke, Face.NEUTRAL, Hair.STILL, CarCrash.NONE);
     }
 
     /** The car with him showing this expression, his hair in this shape. */
     SportsCar looking(Face face, Hair hair) {
         if (face == null || hair == null) throw new IllegalArgumentException("Pixelguy always has a face and hair: " + face + ", " + hair);
-        return new SportsCar(showing, x, flicker, pitch, turnedToUs, shaking, rearSpins, frontSpins, smoke, face, hair);
+        return new SportsCar(showing, x, flicker, pitch, turnedToUs, shaking, rearSpins, frontSpins, smoke, face, hair, crash);
+    }
+
+    /** The car with this made of it. */
+    SportsCar with(CarCrash crash) {
+        if (crash == null) throw new IllegalArgumentException("crash is required; use CarCrash.NONE for none");
+        return new SportsCar(showing, x, flicker, pitch, turnedToUs, shaking, rearSpins, frontSpins, smoke, face, hair, crash);
     }
 
     /** The car with his hair in this shape, if there is a car. */
@@ -88,6 +96,8 @@ public final class SportsCar {
     public long spin() { return flicker; }
     /** The smoke of its burnout, or {@link TireSmoke#NONE}. */
     public TireSmoke smoke() { return smoke; }
+    /** What the crash test asks of it, or {@link CarCrash#NONE}. */
+    public CarCrash crash() { return crash; }
 
-    @Override public String toString() { return showing ? "SportsCar(" + x + ", nose up " + pitch + ", " + smoke + ")" : "SportsCar.NONE"; }
+    @Override public String toString() { return showing ? "SportsCar(" + x + ", nose up " + pitch + ", " + smoke + (crash == CarCrash.NONE ? "" : ", " + crash) + ")" : "SportsCar.NONE"; }
 }

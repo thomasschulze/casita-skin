@@ -87,10 +87,10 @@ about 70 % of the sheen, dense clouds, fog, rain, snow and storms none; a flash 
 
 While the sheen shows, what is drawn around Casita takes a slight gold of the same color, seen only on a second look:
 the thought bubbles, the hearts, the skateboard, the legs, the bulb's cap, the steam, the disguise, Pixelguy with his
-skateboard, his parachute, his sports car and its smoke, on their side toward the light, gone three quarters of the way
-across, on Pixelguy a little sooner; of his rope only the strip of light on it takes any. The car and its smoke also turn
+skateboard, his parachute, the sports cars and the smoke, on their side toward the light, gone three quarters of the way
+across, on Pixelguy a little sooner; of his rope only the strip of light on it takes any. A car and the smoke also turn
 about 7 % lighter toward the sun and as much dimmer away from it, the parachute about 6 % lighter and 5 % dimmer. The
-sound waves, the "z", the music notes, the tear, the drop of sweat and the sparkles are too small for sides and take
+sound waves, the "z", the music notes, the tear, the drop of sweat, the sparkles and the bits of a windscreen are too small for sides and take
 about two thirds of it all over. At its fullest it mixes a color 17 % toward the gold, a blue about a quarter toward a
 rosier one; the darker a thing, the less it takes, so black trousers stay black. The face, the bulb's glass, the
 landscape in the disguise's lenses and pixel Casita take none.
@@ -189,12 +189,12 @@ every phase. Through twilight the weather's colors turn gradually from the day's
 night's, from 6° above the horizon down to 12° below it, the same way the overcast sky darkens. Far hail and
 sleet fade to half of their day strength at night, and even so stand out from the dark sky more than by day.
 
-Rain also reaches the glass of the screen, Casita and Pixelguy with what he brings. On the glass 10 (sleet and storm) to 18 small
+Rain also reaches the glass of the screen, Casita and Pixelguy with what comes with him. On the glass 10 (sleet and storm) to 18 small
 drops cling for 15 to 31 seconds, in heavy rain as briefly as 10, and dry, and 1 (sleet), 3 (`rainy`, storm) or 5 larger ones (`pouring`) run down it: each
 waits, lets go and is caught again, joins small drops that lie on its way and leaves a wet trail that dries within 2.4 seconds. In the
 scene drops burst on Casita's roof, beads run down its slopes, a drop falls from each eave every 1.4 (`pouring`) to 3.3 seconds (sleet) and
 thin, pale trickles run down the front, 1 in sleet up to 4 when `pouring` or in a storm. When Casita hops, shakes or spins, the water runs off up to
-seven times as fast. Drops burst and drip as pixels on Pixelguy, his parachute and his sports car, whose roof and
+seven times as fast. Drops burst and drip as pixels on Pixelguy, his parachute and the sports cars, whose roof and
 bonnet they run down, and on pixel Casita too, and slip down his rope. Under his open parachute Pixelguy stays dry. No drop lies or runs
 on the glass where Casita's face rests, and none runs over its face or drips over Pixelguy's. The water comes within 8 seconds of rain and dries within 12 after it; when the screensaver starts
 in the rain, all is wet at once (ADR 0035).
@@ -204,16 +204,16 @@ small drifts that grow together: two thirds of it within 15 seconds on a slope t
 It follows the roof through every hop, bend and turn. When Casita hops, shakes or spins, both slopes let go of their snow; when it leans more
 than 7.5° to a side, a bend counting for 70 %, the one on that side does, and each by itself after 50 to 90 seconds. The snow slides over the
 eave in under a second and breaks into lumps that crumble as they fall; then the slope gathers snow anew. On pixel Casita the cap and the lumps
-are whole cells. Patches of snow lie on Pixelguy's hair, his shoulders and his hood, on his sports car and on his open parachute, under which he
-stays bare; he shakes it off in a cartwheel, a flick-flack, a somersault, a heelflip, a leap, a landing or a skid and as Casita bumps him off, and it is back
-within a few seconds. Up to 6 flakes at a time land on the glass as small stars, one place every 12 to 17 seconds; each lies for about
-2 seconds, melts into a drop within 3 more, which slips a little way and dries. No snow lies on Casita's face or Pixelguy's. In sleet it is slush,
+are whole cells. Patches of snow lie on Pixelguy's hair, his shoulders and his hood, on the sports cars and on his open parachute, under which he
+stays bare, as he does in his car; he shakes it off in a cartwheel, a flick-flack, a somersault, a heelflip, a leap, a landing or a skid and as Casita bumps him off,
+and it is back within a few seconds. As the crash test dummy he leaves his car bare, and snow gathers on him only once he gets up, until the wreck falls on him. No snow, water, hail or dew stays on a car while it flies through the air; drops and stones that have let go of it before fall on. Up to 6 flakes at a time land on the glass as small stars, one place every 12 to 17 seconds; each lies for about
+2 seconds, melts into a drop within 3 more, which slips a little way and dries. No snow lies on Casita's face or Pixelguy's, nor on the dummy's face and hands. In sleet it is slush,
 beside what the rain in it leaves: half as thick, a little greyer, it creeps off the roof in 1.4 seconds after 7 to 14 of lying, and up to 4 flakes
 on the glass lie for 0.7 seconds and melt within 1.4. Snow comes within 8 seconds of the weather, and what lies melts within 10
 after it; when the screensaver starts in snow, the roof is covered at once, to 80 % (ADR 0036).
 
 Hail bounces. Seven stones hit Casita's roof in turn, each every 1.9 to 2.6 seconds: one throws up three tiny chips, hops up to three times, the first time up
-to 8 % of the house's width high, runs down the slope meanwhile and falls over the eave. Two in turn hop off Pixelguy, away from the side he looks to, and six each off his sports car
+to 8 % of the house's width high, runs down the slope meanwhile and falls over the eave. Two in turn hop off Pixelguy, away from the side he looks to, and six each off a sports car
 and his open parachute, each every 0.95 to 1.45 seconds. Three in turn, each every 2.3 to 3.2 seconds, tick against the glass, throw chips around and drop off, never before
 Casita's face or above it. On pixel Casita a stone is one cell. None stays lying. No stone is thrown once the hail is over, and those in the air finish their
 fall, within 2.6 seconds (ADR 0036).
@@ -221,7 +221,7 @@ fall, within 2.6 seconds (ADR 0036).
 Fog settles. The glass mists over along its left and right edge, about 21 % of the screen's shorter side deep, along the lower one, 15 %, and thicker in the
 corners; the middle stays clear. 12 small beads swell in the mist, and one drop at either side runs down it about every 31 seconds, less often on a portrait screen, slower than in rain,
 and wipes a way clear that mists over again within 9 seconds. Up to 54 fine beads of dew lie on Casita just under the edge of the roof. Every 13 seconds a drop runs
-down each slope, takes them along and falls from the eave, and they swell anew. Cells of dew glint on Pixelguy, 6 at the most, and on his sports car and his parachute, 14 at the most each. On
+down each slope, takes them along and falls from the eave, and they swell anew. Cells of dew glint on Pixelguy, 6 at the most, and on a sports car and his parachute, 14 at the most each. On
 pixel Casita the dew is cells too. Mist and dew come within 8 seconds of the fog and are gone 12 seconds after it; as the screensaver starts in fog, all is there at once. Under his open parachute Pixelguy stays dry (ADR 0036).
 
 Wind blows things on. About every 9.5 seconds one of those it carries sticks to the left slope of Casita's roof, the one toward the wind, flutters harder and harder for 2.1 to 3.5
@@ -238,7 +238,7 @@ weather:
 | happy | **Happy**, 6.5 seconds | comes over 0.8 seconds and fades over the last 1.2: a wide, open grin, eyes squeezed shut with joy ("^ ^"), and a hop after 1.2 and after 3.8 seconds; in snow the eyes look up and follow the flakes from side to side |
 | sad | **Sad**, 7 seconds | comes over 1 second and fades over the last 1.2: a sad arc instead of the smile, smaller, tired eyes looking down, Casita sags 4 % and its roof droops 8° to the left, and one tear rolls down the wall from 2 to 4.6 seconds |
 
-With every act on and the default pause of 15 seconds, a mood comes roughly every 9 minutes by day. Neither act plays
+With every act on and the default pause of 15 seconds, a mood comes roughly every 10 minutes by day. Neither act plays
 during [night rest](screensaver.md#night-rest), or while [music](screensaver.md#music) plays and a dance is switched on. An act in progress plays to
 the end when the weather changes.
 

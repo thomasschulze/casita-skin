@@ -18,15 +18,15 @@ final class PixelRuns {
      * {@code painter}, the first cell's corner at {@code left}, {@code top} and each cell {@code cell} wide.
      */
     static void fill(Painter painter, int[] colors, int columns, int rows, float left, float top, float cell) {
-        fill(painter, colors, colors, columns, rows, left, top, cell);
+        fill(painter, colors, colors, columns, rows, left, top, cell, Edges.NONE);
     }
 
     /**
      * The same for cells of a few {@code materials}, 0 where the sprite is not, whose {@code colors} a light changes from
      * place to place: a run goes on through one material, and where its color changes it is filled with a blend that steps
-     * from cell to cell, so the light takes no fill more.
+     * from cell to cell, so the light takes no fill more. What lies beside the screen's {@code edges} is left out.
      */
-    static void fill(Painter painter, int[] materials, int[] colors, int columns, int rows, float left, float top, float cell) {
+    static void fill(Painter painter, int[] materials, int[] colors, int columns, int rows, float left, float top, float cell, Edges edges) {
         for (int row = 0; row < rows; row++) {
             for (int column = 0, end; column < columns; column = end) {
                 int first = row * columns + column, at = first;
@@ -38,10 +38,11 @@ final class PixelRuns {
                 }
                 if (colors[first] == 0) continue;
                 float right = end < columns && colors[at + 1] != 0 ? PixelGrid.RUN_OVERLAP : 0, down = goesOn ? PixelGrid.RUN_OVERLAP : 0;
-                float y = top + row * cell, x = left + end * cell;
+                float y = top + row * cell, from = left + column * cell, x = left + end * cell;
                 boolean strip = right > 0 && down > 0 && !goesOnBelow(colors, columns, rows, row, end);
-                fillRun(painter, colors, first, at, left + column * cell, y, strip ? x : x + right * cell, y + (1 + down) * cell, cell);
-                if (strip) painter.fillRoundRect(x - right * cell, y, x + right * cell, y + cell, 0, colors[at]);
+                float to = strip ? x : x + right * cell;
+                if (!edges.hide(from, to)) fillRun(painter, colors, first, at, from, y, to, y + (1 + down) * cell, cell);
+                if (strip && !edges.hide(x - right * cell, x + right * cell)) painter.fillRoundRect(x - right * cell, y, x + right * cell, y + cell, 0, colors[at]);
             }
         }
     }

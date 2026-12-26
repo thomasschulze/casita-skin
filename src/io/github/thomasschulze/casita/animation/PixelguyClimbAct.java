@@ -91,7 +91,7 @@ final class PixelguyClimbAct implements Choreography {
 
         float startled = PixelguyWatch.startled(ms - GRAB_AT_MS);
         float puzzled = noticed * (1 - Easing.smooth((ms - SMILES_AT_MS) / 500f));
-        float bodyNoticed = Easing.smooth((ms - GRAB_AT_MS - PixelguyWatch.BODY_BEHIND_MS) / 250f);
+        float bodyNoticed = PixelguyWatch.bodyNoticed(ms - GRAB_AT_MS);
         float side = PixelguyWatch.bodySide(ROUTE, ms) * bodyNoticed * on;
         PixelguyWatch.leanToward(pose, side);
         pose.brows(noticed * on).browLift(on * Math.max(startled, 0.6f * puzzled));

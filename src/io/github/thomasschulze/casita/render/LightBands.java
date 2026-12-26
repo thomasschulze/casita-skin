@@ -18,6 +18,8 @@ final class LightBands {
     private final float[] shares;
     /** Each band's color of each palette entry. */
     private final int[][] tones;
+    /** The light the tones are worked out for. */
+    private PropLight toned;
     /** The colors of the cells being painted. */
     private int[] colors = new int[0];
     private float middleX;
@@ -42,8 +44,11 @@ final class LightBands {
 
     /** Lays the bands in {@code light} across a sprite that reaches {@code halfX}, {@code halfY} cells from {@code middleX}, {@code middleY} on its canvas. */
     void lay(PropLight light, float middleX, float middleY, float halfX, float halfY) {
-        for (int band = 0; band < shares.length; band++) {
-            for (int i = 1; i < palette.length; i++) tones[band][i] = atAnyHour ? light.shaded(palette[i], shares[band]) : light.across(palette[i], shares[band]);
+        if (light != toned) {
+            toned = light;
+            for (int band = 0; band < shares.length; band++) {
+                for (int i = 1; i < palette.length; i++) tones[band][i] = atAnyHour ? light.shaded(palette[i], shares[band]) : light.across(palette[i], shares[band]);
+            }
         }
         this.middleX = middleX;
         this.middleY = middleY;
@@ -64,7 +69,7 @@ final class LightBands {
                 colors[row * columns + column] = index == 0 ? 0 : tones[bandAt(left + column + 0.5f, top + row + 0.5f)][index];
             }
         }
-        PixelRuns.fill(painter, cells, colors, columns, rows, x + left * cell, y + top * cell, cell);
+        PixelRuns.fill(painter, cells, colors, columns, rows, x + left * cell, y + top * cell, cell, Edges.NONE);
     }
 
     private int bandAt(float column, float row) {

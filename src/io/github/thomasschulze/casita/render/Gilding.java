@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.Easing;
 
 /**
  * The soft gold a low sun lays on what surrounds the house, its props, its accents and Pixelguy with
- * what he brings: far slighter than the {@link Sheen}
+ * what comes with him: far slighter than the {@link Sheen}
  * {@link LitBlend} lays on the house itself. It is fullest at the point nearest the light and gone {@link #REACH} of the way
  * across, warms a color a little and mixes it a little toward the sheen's own. The darker a color, the less it takes, so
  * black cloth never turns brown. Stateless.

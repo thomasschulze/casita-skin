@@ -36,7 +36,7 @@ final class LeavesOnSprites {
     /** Draws the one on {@code sprite} in {@code frame}, in {@code light}. */
     void draw(Painter painter, SpriteSurface sprite, ShowFrame frame, int light) {
         boolean him = sprite.kind() == SpriteSurface.Kind.PIXELGUY;
-        if (sprite.kind() == SpriteSurface.Kind.SPORTS_CAR) return;
+        if (sprite.kind().isCar()) return;
         rounds.at(frame.seconds(), EVERY_S, 0.45 * sprite.kind().ordinal());
         float t = rounds.age();
         if (!rounds.beganIn(frame.blowing(), frame.seconds())) return;

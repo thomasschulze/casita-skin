@@ -5,6 +5,7 @@ import static io.github.thomasschulze.casita.render.SkyGradientTest.apart;
 
 import io.github.thomasschulze.casita.animation.Act;
 import io.github.thomasschulze.casita.animation.ActStage;
+import io.github.thomasschulze.casita.animation.CrashedCars;
 import io.github.thomasschulze.casita.animation.Pixelguy.Face;
 import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
 import io.github.thomasschulze.casita.animation.Pixelguy.Move;
@@ -24,11 +25,11 @@ import java.util.stream.Collectors;
 public final class SportsCarTest {
     /** As many rectangles as the car with its wheels and as the smoke may take in a frame. */
     private static final int MOST_FOR_THE_CAR = 1300, MOST_FOR_THE_SMOKE = 375;
-    private static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
+    static final CasitaStyle STYLE = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR).withSoftLight(true);
     private static final PropLight LIGHT = PropLight.of(STYLE, HouseLight.TOP_RIGHT);
     /** No light, so that each color tells what it belongs to. */
     private static final PropLight PLAIN = PixelguyTest.PLAIN;
-    private static final PropLight SUNSET = PropLight.of(STYLE, LightTintTest.sunset(1));
+    static final PropLight SUNSET = PropLight.of(STYLE, LightTintTest.sunset(1));
     /** As many of a frame's rectangles as may be a blend, which costs more than a plain fill. */
     private static final int MOST_BLENDS = 120;
     private static final FigureFit FIT = PixelguyClimbTest.FIT;
@@ -55,6 +56,7 @@ public final class SportsCarTest {
         theGoldTakesNoMoreRectangles();
         theGoldRunsOnFromRectangleToRectangle();
         theGoldLiesOnHimAsOnTheCar();
+        hisHeadStandsInTheLightOfItsPlace();
         System.out.println("SportsCarTest passed");
     }
 
@@ -71,9 +73,12 @@ public final class SportsCarTest {
         return frame -> frame.sportsCar().showing() && frame.sportsCar().x() == stop;
     }
 
-    private static PixelguyTest.Cells draw(SportsCar car, FigureFit fit, PropLight light) {
+    /** All of {@code car}, beside every screen too; nothing for no car. */
+    static PixelguyTest.Cells draw(SportsCar car, FigureFit fit, PropLight light) { return draw(car, fit, light, Edges.NONE); }
+
+    static PixelguyTest.Cells draw(SportsCar car, FigureFit fit, PropLight light, Edges edges) {
         PixelguyTest.Cells cells = new PixelguyTest.Cells();
-        if (car.showing()) new SportsCarRenderer().draw(cells, car, fit, light);
+        if (car.showing()) new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR).draw(cells, car, fit, light, edges);
         return cells;
     }
 
@@ -122,11 +127,11 @@ public final class SportsCarTest {
 
     /**
      * In every look and view he has the head he has on foot, as much of it as the window shows, whichever way the car's
-     * nose goes, and in the act he drives in every view, with his hair swinging.
+     * nose goes, and so has the crash test dummy; in the act he drives in every view, with his hair swinging.
      */
     static void hisHeadIsAtTheWindowAsItIsOnFoot() {
         PixelguyFigure onFoot = new PixelguyFigure();
-        int[] frames = {PixelguyFrames.of(Move.STAND)[0], PixelguyFrames.of(Move.SIT)[0], PixelguyFrames.of(Move.LOOK_RIGHT)[0]};
+        int[] frames = {PixelguyFrames.of(Move.STAND)[0], PixelguyFrames.of(Move.SIT)[0], PixelguyFrames.of(Move.LOOK_RIGHT)[0], PixelguyFrames.of(Move.DUMMY_ROCK)[1]};
         PropLight flat = PropLight.of(CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR), HouseLight.TOP_RIGHT);
         for (int frame : frames) {
             int[] head = PixelguyFrames.HEADS[frame], neck = SportsCarFrames.NECKS[head[0]];
@@ -136,7 +141,7 @@ public final class SportsCarTest {
                     for (Hair hair : Hair.values()) {
                         onFoot.compose(frame, face, hair);
                         PixelguyTest.Cells cells = new PixelguyTest.Cells();
-                        new SportsCarDriver().paint(cells, body, head[0], face, hair, 0, 0, 1, flat, 0.5f);
+                        new SportsCarDriver().paint(cells, body, head[0], 1, face, hair, 0, 0, 1, flat, 0.5f, Edges.NONE);
                         Map<Long, Integer> seen = cells.grid(1, SportsCarFrames.FLOOR_ROW + 1);
                         int compared = 0;
                         // Above the hood of his hoodie, which lies over his neck on foot.
@@ -256,16 +261,17 @@ public final class SportsCarTest {
     static void itIsBeforeTheHouse() {
         SportsCar car = SHOW.stream().filter(STANDS).findFirst().get().sportsCar();
         CasitaStyle flat = CasitaStyle.of(CasitaStyle.DEFAULT_BODY_COLOR);
-        PixelguyTest.Cells plain = scene(SportsCar.NONE, flat), visited = scene(car, flat);
+        PixelguyTest.Cells plain = scene(SportsCar.NONE, SportsCar.NONE, flat), visited = scene(car, SportsCar.NONE, flat);
         PixelguyTest.Cells alone = draw(car, FIT, PropLight.of(flat, HouseLight.TOP_RIGHT));
         assert visited.rects.size() == plain.rects.size() + alone.rects.size() : "the car and nothing else";
         int last = visited.calls.size() - alone.calls.size();
         assert visited.calls.subList(last, visited.calls.size()).equals(alone.calls) : "the car last, over the house";
     }
 
-    private static PixelguyTest.Cells scene(SportsCar car, CasitaStyle style) {
+    /** What the scene draws with these two cars before a house at rest. */
+    static PixelguyTest.Cells scene(SportsCar car, SportsCar other, CasitaStyle style) {
         PixelguyTest.Cells cells = new PixelguyTest.Cells();
-        new ShowScene().draw(cells, new ShowFrame.Builder().pose(Pose.NEUTRAL).sportsCar(car).build(), style, 1280, 800);
+        new ShowScene().draw(cells, new ShowFrame.Builder().pose(Pose.NEUTRAL).sportsCar(car).otherCar(other).build(), style, 1280, 800);
         return cells;
     }
 
@@ -305,7 +311,7 @@ public final class SportsCarTest {
 
     private static Gilded gilded(SportsCar car, PropLight light) {
         Gilded gilded = new Gilded();
-        if (car.showing()) new SportsCarRenderer().draw(gilded, car, FIT, light);
+        if (car.showing()) new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR).draw(gilded, car, FIT, light, Edges.NONE);
         return gilded;
     }
 
@@ -394,5 +400,32 @@ public final class SportsCarTest {
             golden.add(gold.ends.get(i)[0]);
         }
         assert golden.size() >= 3 && golden.size() <= PixelguyTest.SKIN.size() : golden.size() + " golden tones of his skin";
+    }
+
+    /** From wherever a low sun shines, each tone of his skin is the one a cell of the car would show there. */
+    static void hisHeadStandsInTheLightOfItsPlace() {
+        SportsCar car = CrashedCars.whole(0);
+        float cell = PixelguyGrid.cell(FIT), left = PixelguyGrid.column(FIT, 0) - SportsCarFrames.MIDDLE_COLUMN, top = PixelguyGrid.floor(FIT) / cell - SportsCarFrames.FLOOR_ROW - 1;
+        Gilded plain = gilded(car, PLAIN);
+        for (int degrees = 0; degrees < 360; degrees += 45) {
+            PropLight light = SUNSET.onTurned(degrees);
+            LayerColors ofTheCar = LayerColors.of(PixelguyFrames.PALETTE, light, SportsCarFrames.MIDDLE_COLUMN, SportsCarRenderer.MIDDLE_ROW, SportsCarRenderer.HALF_LENGTH, SportsCarRenderer.HALF_HEIGHT);
+            Gilded gold = gilded(car, light);
+            int seen = 0;
+            for (int i = 0; i < gold.ends.size(); i++) {
+                float[] box = plain.boxes.get(i);
+                float column = (box[0] + box[2]) / 2 / cell - left, row = (box[1] + box[3]) / 2 / cell - top;
+                // Around the middle of his head: it takes one tone all over.
+                if (!PixelguyTest.SKIN.contains(plain.ends.get(i)[0]) || Math.abs(column - 106) > 4 || Math.abs(row - 18) > 4) continue;
+                int skin = 1;
+                while (PixelguyFrames.PALETTE[skin] != plain.ends.get(i)[0]) skin++;
+                PixelguyTest.Cells one = new PixelguyTest.Cells();
+                ofTheCar.fill(one, skin, column - 0.5f, row - 0.5f, column + 0.5f, row + 0.5f, 0, 0, 1);
+                int apart = apart(gold.ends.get(i)[0], (int) one.rects.get(0)[4]);
+                assert apart <= 7 : "off by " + apart + " levels in a light turned by " + degrees + " at " + column + ", " + row;
+                seen++;
+            }
+            assert seen > 5 : "looked at " + seen;
+        }
     }
 }

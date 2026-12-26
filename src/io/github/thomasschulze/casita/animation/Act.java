@@ -62,7 +62,9 @@ public enum Act {
     /** Is turned into pixels by Pixelguy, who sneaks up, casts a spell on it, giggles and runs off, and turns smooth again once he is gone. */
     PIXELGUY_SPELL("actPixelguy", new PixelguySpellAct()),
     /** Gasps at the sports car Pixelguy races in with, flinches at its burnout and grins after it. */
-    PIXELGUY_DRIVE_IN("actPixelguy", new PixelguyDriveInAct());
+    PIXELGUY_DRIVE_IN("actPixelguy", new PixelguyDriveInAct()),
+    /** Is run into by Pixelguy, a crash test dummy at the wheel of his sports car, watches him and then the car fly over its roof, and laughs as he drives off unmoved. */
+    PIXELGUY_CRASH_TEST("actPixelguy", new PixelguyCrashTestAct());
 
     private final String settingsKey;
     private final Choreography choreography;

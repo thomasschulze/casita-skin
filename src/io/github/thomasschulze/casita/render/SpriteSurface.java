@@ -9,19 +9,28 @@ import java.util.Arrays;
  * looks at them only when asked. Main thread only.
  */
 final class SpriteSurface {
-    /** What the sprite is of. */
-    enum Kind { PIXELGUY, PARACHUTE, SPORTS_CAR }
+    /** What the sprite is of. Each may show once in a frame, as what the weather remembers of its drops and stones goes by this. */
+    enum Kind {
+        PIXELGUY, PARACHUTE, SPORTS_CAR, OTHER_CAR;
+
+        boolean isCar() { return this == SPORTS_CAR || this == OTHER_CAR; }
+    }
 
     private final Kind kind;
     private int[] cells;
     /** Where to read the cells once something asks for them, if they are not there yet. */
     private PixelLayers layers;
     private int frame;
-    /** The cells last read. */
+    /** Whether the cells were painted mirrored left to right. */
+    private boolean mirrored;
+    /** The cells last read, and whether as mirrored ones. */
     private int[] lastRead;
+    private boolean lastMirrored;
     private int columns, rows;
     private float left, top, cell, floor;
     private boolean placed, read;
+    /** Whether the sprite has left the place its cells are counted from. */
+    private boolean gone;
     private int[] topAt = new int[0], underAt = new int[0];
     private int first, last, highest, lowest;
     /** From which column on, to which side, the sprite's face looks out. */
@@ -40,23 +49,34 @@ final class SpriteSurface {
     void place(int[] cells, int columns, int rows, float left, float top, float cell) {
         this.cells = cells;
         layers = null;
+        mirrored = false;
         this.columns = columns;
         this.rows = rows;
         this.left = left;
         this.top = top;
         this.cell = cell;
         placed = true;
-        read = false;
+        read = gone = false;
         faceSide = 0;
         held = false;
         floor = top + rows * cell;
     }
 
-    /** Takes {@code frame} of {@code layers}, painted there, as {@link #place(int[], int, int, float, float, float)} does its cells. */
-    void place(PixelLayers layers, int frame, int columns, int rows, float left, float top, float cell) {
+    /** Takes {@code frame} of {@code layers}, painted there and {@code mirrored} left to right or not, as {@link #place(int[], int, int, float, float, float)} does its cells. */
+    void place(PixelLayers layers, int frame, boolean mirrored, int columns, int rows, float left, float top, float cell) {
         place(null, columns, rows, left, top, cell);
         this.layers = layers;
         this.frame = frame;
+        this.mirrored = mirrored;
+    }
+
+    /**
+     * Takes the sprite as gone from where it stood, as a car that is thrown: it has no cell for the weather there, only what has let go of it before still
+     * falls, by the grid whose corner is at {@code left}, {@code top} on the screen, each cell {@code cell} wide.
+     */
+    void leave(float left, float top, float cell) {
+        place(null, 0, 0, left, top, cell);
+        gone = true;
     }
 
     /** Puts the floor under it there on the screen. */
@@ -70,8 +90,13 @@ final class SpriteSurface {
     }
 
     Kind kind() { return kind; }
+    /** Whether it was painted mirrored: a car then faces left. */
+    boolean mirrored() { return mirrored; }
     /** Whether it holds on to the house, with the house's front beside and under it. */
     boolean held() { return held; }
+
+    /** Whether it has {@link #leave left} its place in this frame, so that nothing new lands on it. */
+    boolean gone() { return placed && gone; }
 
     /** Whether any of it was painted in this frame. */
     boolean showing() {
@@ -84,9 +109,10 @@ final class SpriteSurface {
         if (layers != null) {
             cells = layers.cells(frame, columns, rows);
             // The layers' cells never change, so what was found in them still holds.
-            if (cells == lastRead) return;
+            if (cells == lastRead && mirrored == lastMirrored) return;
         }
         lastRead = cells;
+        lastMirrored = mirrored;
         if (topAt.length < columns) {
             topAt = new int[columns];
             underAt = new int[columns];
@@ -110,7 +136,7 @@ final class SpriteSurface {
         }
     }
 
-    private boolean filled(int column, int row) { return cells[row * columns + column] != 0; }
+    private boolean filled(int column, int row) { return cells[row * columns + (mirrored ? columns - 1 - column : column)] != 0; }
 
     /** The first and the last column with a cell. */
     int first() { return first; }
@@ -122,7 +148,7 @@ final class SpriteSurface {
     int topAt(int column) { return column < 0 || column >= columns ? -1 : topAt[column]; }
     /** Whether a column has a topmost cell and it lies in the upper {@code share} of the sprite. */
     boolean topWithin(int column, float share) { return topAt(column) >= 0 && topAt(column) <= highest + share * (lowest - highest); }
-    /** Whether a column's topmost cell is Pixelguy's hair, or his skin; false for any other sprite. */
+    /** Whether a column's topmost cell is Pixelguy's hair, or his skin, which the dummy's outline stands for; false for any other sprite. */
     boolean hairAtTop(int column) { return PixelguyFigure.isHair(hisAtTop(column)); }
     boolean skinAtTop(int column) { return PixelguyFigure.isSkin(hisAtTop(column)); }
     private int hisAtTop(int column) { return kind == Kind.PIXELGUY && topAt(column) >= 0 ? cells[topAt[column] * columns + column] : 0; }

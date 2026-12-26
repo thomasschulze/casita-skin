@@ -222,7 +222,7 @@ def java_tables(layouts, chars, palette):
     """The Java constants PixelLayers reads: the colors and the frames' rectangles."""
     return [
         '    /** The colors, opaque ARGB, from index 1; index 0 is no color. */',
-        '    static final int[] PALETTE = {0, ' + ', '.join('0xFF%02X%02X%02X' % palette[c] for c in chars) + '};',
+        f'    static final int[] PALETTE = {author.java_array(chars, palette)};',
         "    /** Each frame's rectangles in the order they are painted, as {@link PixelLayers} reads them. */",
         '    static final String[] RECTANGLES = {',
         *[f'        {author.java_string(encode(rectangles, chars))},' for rectangles in layouts],

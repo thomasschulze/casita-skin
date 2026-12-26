@@ -4,7 +4,8 @@ The Pixelguy act has a boy run, tumble and wave in front of the house, in Pixelg
 the tip, in Pixelguy drops in he comes down a rope onto the tip, slides down the roof and is bumped off, in Pixelguy
 runs through he runs past it from the left to the right, in Pixelguy skates he does so on a skateboard, in Pixelguy
 parachutes he sinks down beside it on a parachute, packs it and strolls off, in Pixelguy casts a spell he turns it into
-pixel Casita, and in Pixelguy drives in he stops a sports car before it, burns its tires and shoots off. Pixelguy is an
+pixel Casita, in Pixelguy drives in he stops a sports car before it, burns its tires and shoots off, and in Pixelguy
+does a crash test he is a dummy that runs into it with that car, until another one throws the car on top of him. Pixelguy is an
 original character of about eight: straight black hair, tousled over the forehead and the top of the ear, a baggy white
 hoodie with a cuffed hood, baggy black jeans and black sneakers on black soles. He is drawn with realistic proportions,
 in the look of the early VGA adventure games, so he is pixel art, drawn with the scene:
@@ -20,12 +21,14 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   head seen from the side, looking up, from the front and halfway between front and side, the cuffed hood from the side
   and from behind, the waving hand, the hand with its fingers spread and the hand over his mouth. The spread hand is
   pixeled level and halfway up and only mirrored or turned by quarters, so its cells stay as they were drawn. That makes
-  169 frames for 37 moves.
+  185 frames for 42 moves.
 - **The head is a layer, put on before the light.** Each frame is drawn without its head and says which head it wears,
   where its neck is, and how the head turns or is mirrored. A head is three stamps, one over the other: the skull with
-  the ear, a face, and hair with the fringe over the brow. Each view has nine faces; from the side and looking up his
-  hair has eight shapes, facing us and halfway five, which stand in for the rest. `Pixelguy.looking` picks both. An
-  arm, the hood or a hand that lies over the head is marked in the frame, so the head goes behind it. `PixelguyFigure`
+  the ear, a face, and hair with the fringe over the brow. Each of his four views has nine faces; from the side and
+  looking up his hair has eight shapes, facing us and halfway five, which stand in for the rest. `Pixelguy.looking` picks
+  both. A fifth view, the molded head of the crash test dummy, is a skull alone, which holds its one face for all nine,
+  under the side view's hair. An arm, the hood or a hand that lies over the head is marked in the frame, so the head goes
+  behind it; so are the cells that close the molded head's outline where turning it tears it open. `PixelguyFigure`
   puts body and head together as color indices, and only then does the light tint them, so the figure has one outline
   and one light. It has eight rows of room below the canvas for hair that hangs down as he stands on his hands.
 - **His face matches what he does, beat by beat.** Each move has the face that suits it, effort in a cartwheel, mischief
@@ -33,14 +36,22 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   as he tips over the eave, joy once a landing holds. Apart from a blink of 0.12 seconds and a wink of 0.45, a face shows
   for at least 0.2 seconds. He winks at us, from the roof's tip and from his car; at Casita he grins. From the side a smile is
   close to neutral and a wink to mischief at his size, so there joy, effort, fright and mischief carry the story.
+- **But as the crash test dummy he is a thing, and the house has the feelings.** There his one molded face never changes,
+  whatever happens to him: all nine faces of the dummy's view are the same, so neither a move nor a blink can change it.
+  Trunk, neck and head are one stiff piece, and his arms hang at his sides. That he is dazed shows in his body alone: he
+  lies a while, gets up in four pictures of 0.375 seconds and rocks 7° back and 5° forward about his feet.
+- **The dummy is orange but for his sneakers, with Pixelguy's hair.** A snug suit on the same skeleton, joints and neck of steel, a
+  white ring on the shoulder, a measuring tape for a belt, and a head of its own in the suit's orange, with hollows for
+  eyes, a seam and a bolt for an ear. The hair is his, the same stamps swinging on the same springs. The hair and the
+  markings keep him apart from the known dummies (`docs/research/crash-test-dummies.md`).
 - **His hair swings after his head** on two springs; its shapes are authored, its motion is not (ADR 0034).
-- **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 24
+- **Generated Java, one string per frame.** `src/` loads no files, so the tool writes `PixelguyFrames.java`: the 29
   colors, each frame's box in a canvas 120 by 150 cells, and its cells as one string of runs, and `PixelguyHeads.java`
   with the stamps of the heads. A string a frame stays under Java's 64 KB per constant and per method. The factors of
   the shears that turn a head are in the source too, so the device turns each cell exactly where the tool does.
   `tools/test_pixelguy_author.py` draws everything again and fails while a Java source differs.
 - **Shading drawn in, the scene's light laid over it in three bands.** The tones are in the frames. The light tints each
-  of the 24 colors (`PropLight.lit`), so by moonlight Pixelguy darkens with the house, and `LightBands` lays it across
+  of the 29 colors (`PropLight.lit`), so by moonlight Pixelguy darkens with the house, and `LightBands` lays it across
   the whole figure, head and body in one, by day and by night too: three flat bands of whole cells, square to the light,
   5 % lighter toward it, 1 % lighter round his middle and 5 % dimmer away from it, less in a fainter light. Under a low
   sun they take the slight gold of ADR 0024, his hair and his trousers next to none. The bands lie about his hip and
@@ -120,11 +131,21 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - **The sports car is a scene element of its own, his head put on at its window.** `SportsCar` says where it is, how far its
   nose is up, how far he has turned to us, his face and his hair, whether the engine shakes it, which wheels spin and what smoke hangs behind
   it; `ShowScene` draws it after the house and in front of it, before the weather. `tools/pixelguy/sports_car.py` draws
-  a flat yellow wedge of no make, 208 by 58 cells, in 11 frames of 18 colors: the body pitched from two cells down to
-  two up, its seat empty, and the wheel, four rolling and two spinning. With them it writes where his neck is and which
+  a flat yellow wedge of no make, 208 by 58 cells, in 17 frames of 18 colors: the body pitched from two cells down to
+  two up, its seat empty, the wheel, four rolling and two spinning, and for the crash test five of the wreck and the body
+  with dark windows. With them it writes where his neck is and which
   cells the window shows at each pitch, and `SportsCarDriver` puts the head he has on foot there, in the face and the
   hair of the moment, cut off by the window. A wheel is painted at each axle before the body, so the two turn apart in the burnout. The shaking moves
   the body, not the wheels, a cell down or up every 40 ms.
+- **What the crash test makes of the car is a value of its own.** `CarCrash` in `SportsCar` says whether it is the orange
+  car, who sits at the wheel, whether it is a wreck, how that flies and when its glass burst; `CarCrash.NONE` for every
+  other act. The orange car is the same one mirrored, in seven colors of its own, `ShowFrame.otherCar`, drawn in front of him and his. The
+  dummy's head can rise into the window by 28 cells, and his suit shows where Pixelguy's white hood does. Each car has a
+  `SpriteSurface.Kind`, as the weather remembers its drops and stones by it.
+- **The wreck in the air is drawn anew at 30 degrees either way and turned on by quarters.** With the level one that
+  gives twelve angles from three pictures, and every cell stays on the one grid. A picture is 156 rows high, more than the
+  128 of a frame, so it is two frames, the upper a row longer, so no seam shows between them. A low sun gilds the wreck as it
+  gilds the standing car, the light turned back into it. In the air nothing the weather leaves stays on it.
 - **The smoke stays where it rose.** `tools/pixelguy/tire_smoke.py` draws every 50 ms of it, 51 frames of what billows
   up behind the car and as many of the low smoke before its rear tire, in three tones. It is placed by where the car
   stood, so it hangs there as the car shoots off, and the tool knows the car's way to let the last puffs follow the
@@ -143,9 +164,29 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   18 % or more of the way across, at most 120 in a frame, is a blend, so no edge shows in the gold; the blacks, which
   hardly take any light, are never one. His head at the window takes the light of its place in the car in one tone for
   each color. By day and by night every color is only tinted.
+- **What of a car lies beside the screen is not painted.** Both cars come from and go to far beyond it, and on a narrow screen
+  the wreck rests with its tail there. `Edges` leaves out every rectangle that touches no pixel: 17 % of all painter
+  calls in the crash test on 1280x800, 33 % on 1024x768. The weather still gets the whole car, so its drops and stones stay the same.
+- **The light on him and on what comes with him is kept while nothing changes it.** `RestingLight` holds it until the style, the sky's colors, the
+  screen or a flash changes, and `LightBands` and `SportsCarRenderer` keep the colors they worked out for it.
 - **It stops where all of it fits.** Its middle stands 0.49 house widths left of the house's, its tail 3 cells from the
   edge of a 1024x768 screen at the far end of the sway, its nose below the mouth. It comes from and goes to 2.2 house
   widths.
+- **In the crash test the yellow car does not all fit, and may cover part of an eye.** It crashes into the house's left
+  wall, where a 1024x768 screen cuts up to 93 cells off its tail, and comes down at the right one, where it cuts up to 51
+  off its nose. Its window is whole in the picture on every usual screen as the dummy flies out of it and as he turns up
+  there again; while the empty wreck rests at the wall a narrow screen cuts up to 13 of its 58 columns. In the
+  air the car is before part of an eye for up to 0.27 seconds in all, while the house looks at just that car. The orange one
+  passes before the mouth for up to 0.38 seconds, never before an eye.
+- **Both flights go over the roof.** The dummy flies on one bow 234 cells high from a start 42 above the floor, the wreck
+  on one 241 high, once round. So the face stays free, and the eyes have something to follow. As the wreck rises above the top
+  edge of a landscape screen by up to 22 cells for a moment, a higher bow would show less of it and a lower one lead
+  through the roof.
+- **The orange car throws the wreck up and backward, over itself.** Its flat nose slips 22 cells under the wreck's, as a
+  bull's horn would. It is a cartoon's physics: a plain push from the right would send the wreck to the left, away from the
+  dummy it has to fall on.
+- **The wreck's nose stays at the wall** within 3 cells while that gives and springs back, then the wreck rests where
+  the wall has pushed it. `CrashTestRide` takes the wall's way from the act, so the two cannot drift apart.
 - **The bump is timed to touch him.** He brakes and lets go of the house at the eave, so its hips swing out without him,
   and its side reaches his back within six cells as his flight begins, while it still swings and pushes him on to the
   left faster than he fell. From there he flies on one parabola at the gravity of his somersault, split between two
@@ -156,13 +197,14 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - `Pixelguy` holds where his hip is and how high he is in house widths, which way he faces, his move, how far into it he
   is, how firmly he holds on to the house, his face and his hair. The legs of a `PixelguyRoute` give his face, and
   `SportsCarRide` gives it at the wheel. `Choreography.pixelguyAt` gives him, `Pixelguy.NONE` in every act but the
-  seven he is on foot or on his board in. Each of them has a `PixelguyRoute`, and he runs at one pace in all of them,
+  eight he is on foot or on his board in. Each of them has a `PixelguyRoute`, and he runs at one pace in all of them,
   1.23 house widths a second, and jogs at one, 0.67. On the skateboard he rolls at 0.5 and leaves on two wheels at 0.25,
   so the manual can be read on a narrow screen. A flight in which he makes several moves is a `PixelguyRoute.Flight`:
   one parabola at the gravity of his somersault, cut into its parts. `Choreography.ropeAt` gives the rope, `Rope.NONE`
   in every act but one, `Choreography.parachuteAt` the parachute, `Parachute.NONE` in every act but one,
   `Choreography.spellAt` the spell, `Spell.NONE` in every act but one, and `Choreography.sportsCarAt` the sports car,
-  `SportsCar.NONE` in every act but one, whose way `SportsCarRide` holds.
+  `SportsCar.NONE` in every act but two, whose ways `SportsCarRide` and `CrashTestRide` hold. `Choreography.otherCarAt` gives
+  the orange car, `SportsCar.NONE` in every act but the crash test.
 - `PixelguyFrames` holds the generated bodies and `PixelguyHeads` the heads; `PixelguyFigure` puts them together, again
   only when the frame, the face or the hair changes, `PixelguySprite` picks a move's frame and paints the figure in `LightBands`, and
   `PixelguyRenderer` places it on the floor line or the roof. `ParachuteRenderer` does all that for the parachute, whose
@@ -170,8 +212,9 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   blend that steps there from one color to the next, so the light takes no rectangle more: at most 125 of his and 170 of the
   parachute's are blends.
   `SportsCarRenderer` places the car's frames and the smoke's, which `PixelLayers` reads and paints in `LayerColors`,
-  and `SportsCarDriver` his head at its window.
-- Pixelguy, his parachute, his sports car and its smoke are the pixel sprites whose cells are authored ahead. Pixel
+  `SportsCarDriver` his head at its window, `TumblingCarRenderer` the wreck in the air and `BrokenGlass` the 18 pieces
+  that burst out of its windscreen at either crash, each on a parabola that follows from the time alone.
+- Pixelguy, his parachute, the sports cars and the smoke are the pixel sprites whose cells are authored ahead. Pixel
   Casita and the disguise ride the house's bend and its live face, so their cells are sampled from their shapes each
   frame (ADR 0027, ADR 0028); Pixelguy is carried by the house but never bends with it, so nothing in him needs sampling
   at run time.
@@ -184,13 +227,15 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   and compares the cells with the pictures the tools draw.
 - `PixelguyTest` holds the boxes, the floor row, the palette's size, the few lone cells, the floor line, the size, the
   whole cells, the mirror image, the lift, the frames by move, the wave's hand at the eye with sky between, the face
-  kept clear while he stands beside the house, the seated frames' two eyes, even sides and turned head, the ends of
-  his way off every usual screen, the night and the scene's order. Running through, he is over the mouth for less than
-  0.45 seconds and never over an eye, though the eyes are 15 % bigger just then: starting, the house stretches 6 %,
-  which lifts them two cells clear of his head.
+  kept clear while he stands beside the house, the seated frames' two eyes, even sides and turned head, the ends of his
+  way off every usual screen in all acts but the crash test, the night and the scene's order. Running through, he is
+  over the mouth for less than 0.45 seconds and never over an eye, though the eyes are 15 % bigger just then: starting,
+  the house stretches 6 %, which lifts them two cells clear of his head.
 - `PixelguyHeadTest` holds every frame in each face and each shape of the hair to the check sums the tool writes into
-  `PixelguyLooks`, the 169 frames with a neutral face and still hair to their cells before the head was a layer, none cut
-  off, the mirror image, and at most 850 rectangles, but for 876 as he pops the skateboard with his hair on end.
+  `PixelguyLooks`, the first 169 frames with a neutral face and still hair to their cells before the head was a layer,
+  none cut off, the mirror image, and at most 850 rectangles, but for 876 as he pops the skateboard with his hair on end.
+  It holds the dummy's 16 frames to one face whatever he should look like, and the top of its head to hair or its
+  outline, on which nothing the weather leaves lies.
 - `PixelguyFacesTest` holds the faces of each act in their order, those that must fall on a beat to it, how long each
   shows, his blinks as he stands or sits, and his two winks.
 - `PixelguyClimbTest` holds the roof's line to the drawn outline, his place on it as the house bends, squashes and dips,
@@ -215,6 +260,18 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   and the scene's order. Under a low sun it holds both to the rectangles they take by day, at most 120 of them blends, the
   gold on the car to steps of at most 12 levels, the three channels added up, where two rectangles of one color meet side by
   side, and his skin to one golden tone a color.
+- `CrashedCarsTest` holds the orange car to the yellow one's cells mirrored, the dummy's suit and his rising head to the
+  window, the wreck to its twelve angles, its gold to the standing wreck's, the glass to the grid, the floor and 0.9 seconds,
+  the weather to the drawn cells of a car on its wheels, each car's to itself and what has let go of one to its fall as that is
+  thrown, the low sun's gold to both cars and the glass, and the cars to at most 1,150 rectangles for
+  the orange one, 1,500 for the wreck in the air with its glass and 1,300 with the dummy at the wheel.
+- `EdgesTest` holds both cars, their smoke and their glass, all through both acts on three screens, to exactly those rectangles
+  that touch the screen, and `RestingLightTest` a scene that has drawn before to what a new one draws after each change of the light.
+- `PixelguyCrashTestTest` holds the wreck's nose to the wall, the dummy's start to the car's window and his way to clear of
+  the roof until he is past its tip, the orange nose under the wreck's, the landed wreck over 85 % of him, him on every usual
+  screen once he is out of the car, the car's window whole on them as he flies out and as he turns up again, both cars off
+  them at their ends, the face clear but for the moments above, and the cars and him to at most 3,300 rectangles in all. They
+  take up to 3,124, nearly twice the 1,665 the drive-in's car and smoke take.
 - `CasitaRendererTest.everyActStaysInsideTheFigure` holds how far the leaping house's roof rises past the figure's room, and
   `theRisingRoofIsNotCutOffOnAnyScreen` that so high a roof still lies on every usual screen.
 - `PixelguyLightTest` holds his bands to three tones, lighter toward the light whichever way he faces, his hair and trousers to
@@ -222,8 +279,8 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
   takes unlit, at most 130 of them blends. `PixelguyParachuteTest` holds the parachute to its rectangles and, by day and by night,
   to its tint, and `PixelguyDropInTest` the gold to the rope's light strip.
 - The user has tested the Pixelguy act on a device, not yet Pixelguy climbs, Pixelguy drops in, Pixelguy runs through,
-  Pixelguy skates, Pixelguy parachutes, Pixelguy casts a spell nor Pixelguy drives in, whose car takes more fills
-  than he does on foot.
+  Pixelguy skates, Pixelguy parachutes, Pixelguy casts a spell, Pixelguy drives in, whose car takes more fills than he
+  does on foot, nor Pixelguy does a crash test, which takes the most of all.
 
 ## Considered options
 
@@ -268,6 +325,17 @@ in the look of the early VGA adventure games, so he is pixel art, drawn with the
 - **Layers without the reach and the strips.** Not taken: they take fewer rectangles, but the sky or a far color shows
   as a thin line where two of them only touch.
 - **The wheels in the body's frames.** Not taken: every pitch would need a frame for every turn of the wheel.
+- **The dummy climbs out from under the wreck and walks off.** Not taken: some 3 seconds longer, for a weaker ending than his
+  head turning up at the wheel, which the owner chose.
+- **The orange car comes back and pushes the wreck off, him on its bonnet.** Not taken: some 2 seconds longer and once more
+  before the house, with frames of him lying on a car.
+- **The orange car turns beyond the screen and rams the wreck from behind.** Not taken: it would not come from the right,
+  and on a narrow screen the crash would lie outside the picture.
+- **The wreck rebounds to the right side first.** Not taken: there is no room, and it would run the dummy down too early.
+- **The dummy runs into the house on foot.** Not taken: the owner wanted the car.
+- **Pixelguy's own face over the suit.** Not taken: the owner asked for a dummy's head, without any play of features.
+- **Outlined hollows and an outlined mouth on the dummy.** Not taken: they read as a frown, so as an expression.
+- **Quartered discs, checkered bands, dark joints or a face plate on the dummy.** Not taken: known dummies wear them.
 - **The rope through `PixelRuns`.** Not taken: some 2,000 rectangles on a portrait screen.
 - **Climbing hand under hand all the way from above the screen.** Not taken: at a climber's pace a landscape screen
   would show nothing but the rope for seven seconds.

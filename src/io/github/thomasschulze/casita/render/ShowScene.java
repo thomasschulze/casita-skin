@@ -11,7 +11,7 @@ import io.github.thomasschulze.casita.animation.SunPosition;
  * and late in twilight the stars, the moon in its phase top right and now and then a shooting star; and the house floating in it just as large and in the same place as the voice skin draws
  * it full screen, lit by its sky if the style has a soft light (see {@link SkyLight}), with Pixelguy in front of it while
  * one of his acts plays ({@link PixelguyRenderer}), his rope, his parachute or the sparks of his spell behind him
- * ({@link RopeRenderer}, {@link ParachuteRenderer}, {@link SpellRenderer}), or his sports car ({@link SportsCarRenderer}). The sky shows the weather as
+ * ({@link RopeRenderer}, {@link ParachuteRenderer}, {@link SpellRenderer}), or his sports car, and in front of that another one ({@link SportsCarRenderer}). The sky shows the weather as
  * its {@link WeatherLook} says: clouds, always a far bank of them low on the horizon, fog, rain, snow, hail, wind or a
  * storm, which grey the day and dim the night; the sun's light lies over the clouds that drift before it (see {@link
  * Sun#drawThroughClouds}). What the weather leaves on the house, on what stands before it and on the glass is drawn right after each (see {@link
@@ -31,9 +31,11 @@ public final class ShowScene {
     private final RopeRenderer rope = new RopeRenderer();
     private final ParachuteRenderer parachute = new ParachuteRenderer();
     private final SpellRenderer spell = new SpellRenderer();
-    private final SportsCarRenderer sportsCar = new SportsCarRenderer();
+    private final SportsCarRenderer sportsCar = new SportsCarRenderer(SpriteSurface.Kind.SPORTS_CAR);
+    private final SportsCarRenderer otherCar = new SportsCarRenderer(SpriteSurface.Kind.OTHER_CAR);
     private final AllTraces traces = new AllTraces();
     private final SteppedSky colors = new SteppedSky();
+    private final RestingLight restingLight = new RestingLight();
     private ShowLayout layout;
 
     /** Fills the box from 0, 0 to {@code width}, {@code height} with one frame of the screensaver. */
@@ -66,8 +68,7 @@ public final class ShowScene {
         casita.draw(painter, frame.pose(), style, fit, light);
         boolean traced = traces.prepare(frame, colors);
         if (traced) traces.onHouse(painter, frame, casita.surface(frame.pose(), fit));
-        // As the light falls on the house at rest, so the bands of light on a sprite's cells hold still while it sways.
-        PropLight still = PropLight.of(style, SkyLight.at(colors.sun(), layout, layout.houseAt(0), sky, look.skyLight, flash));
+        PropLight still = restingLight.at(style, colors, layout, flash);
         if (frame.rope().showing()) {
             rope.draw(painter, frame.rope(), fit, still);
             if (traced) traces.onRope(painter, frame, fit);
@@ -82,8 +83,12 @@ public final class ShowScene {
             if (traced) traces.onSprite(painter, frame, pixelguy.surface());
         }
         if (frame.sportsCar().showing()) {
-            sportsCar.draw(painter, frame.sportsCar(), fit, still);
+            sportsCar.draw(painter, frame.sportsCar(), fit, still, screen.edges);
             if (traced) traces.onSprite(painter, frame, sportsCar.surface());
+        }
+        if (frame.otherCar().showing()) {
+            otherCar.draw(painter, frame.otherCar(), fit, still, screen.edges);
+            if (traced) traces.onSprite(painter, frame, otherCar.surface());
         }
         weather.drawAround(painter, screen, frame, colors, Layer.IN_FRONT);
         if (traced) traces.onGlass(painter, frame, screen, layout.houseAt(0));

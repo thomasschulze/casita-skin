@@ -2,7 +2,7 @@
 package io.github.thomasschulze.casita.animation;
 
 /**
- * Pixelguy, the boy who runs, tumbles, waves and skates in front of the house, climbs its roof, comes down on it on a rope and beside it on a parachute and casts a spell on it: where he stands, how high he
+ * Pixelguy, the boy who runs, tumbles, waves and skates in front of the house, climbs its roof, comes down on it on a rope and beside it on a parachute, casts a spell on it and is thrown over it as a crash test dummy: where he stands, how high he
  * is, which way he faces, the move he makes, how far into it he is, how firmly he holds on to the house, and the look of
  * his face and hair. He is drawn with the scene, not with the house, as he runs out of the figure's room. Immutable.
  */
@@ -20,7 +20,10 @@ public final class Pixelguy {
         SLIDE(true, Face.JOY), TOSSED(false, Face.FRIGHT, 0, 22), PUSH(true, Face.SMILE), RIDE(false, Face.SMILE),
         FAKIE(false, Face.JOY), POP(false, Face.FOCUS), SKATE_TURN(false, Face.EFFORT), HEELFLIP(false, Face.EFFORT),
         MANUAL(true, Face.FOCUS), PARACHUTE(false, Face.JOY), GATHER(true, Face.EFFORT), SHOULDER(false, Face.EFFORT),
-        CARRY(true, Face.SMILE), CONJURE(false, Face.FOCUS), GIGGLE(true, Face.JOY);
+        CARRY(true, Face.SMILE), CONJURE(false, Face.FOCUS), GIGGLE(true, Face.JOY),
+        // As a crash test dummy, whose one face never changes: through the air head first, over from his head onto his back, lying, getting up, rocking on his feet.
+        DUMMY_FLY(false, Face.NEUTRAL, 60, 90, 120, 150, 180), DUMMY_TOPPLE(false, Face.NEUTRAL, 180, 210, 240),
+        DUMMY_LIE(false, Face.NEUTRAL, -90, -90), DUMMY_GET_UP(false, Face.NEUTRAL, -14, 4, 18, 12), DUMMY_ROCK(false, Face.NEUTRAL, -7, 0, 5, 0);
 
         private final boolean loops;
         private final Face face;
@@ -36,7 +39,8 @@ public final class Pixelguy {
         /** Whether he throws himself about so that nothing the weather leaves stays on him. */
         public boolean shakesOff() {
             switch (this) {
-                case CARTWHEEL: case FLICK_FLACK: case SOMERSAULT: case TOSSED: case LEAP: case LAND: case SKID: case HEELFLIP: return true;
+                case CARTWHEEL: case FLICK_FLACK: case SOMERSAULT: case TOSSED: case LEAP: case LAND: case SKID: case HEELFLIP:
+                case DUMMY_FLY: case DUMMY_TOPPLE: case DUMMY_LIE: return true;
                 default: return false;
             }
         }

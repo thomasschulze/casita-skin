@@ -29,7 +29,7 @@ final class SnowFollower {
     private float snow, slush, onPixelguy = 1;
     private Pose last;
 
-    /** The snow {@code step} seconds after the last frame, {@code seconds} into the show, the house in {@code pose} and {@code guy} before it, {@code sheltered} under his parachute; as the show starts, all that {@code weather} leaves. */
+    /** The snow {@code step} seconds after the last frame, {@code seconds} into the show, the house in {@code pose} and {@code guy} before it, {@code sheltered} under his parachute or in his car; as the show starts, all that {@code weather} leaves. */
     SnowCover follow(Weather weather, float seconds, float step, Pose pose, Pixelguy guy, boolean sheltered) {
         SnowCover settled = SnowCover.settled(weather);
         if (last == null || seconds == 0 && step == 0) {
@@ -48,7 +48,7 @@ final class SnowFollower {
             slush = Easing.toward(slush, settled.slush(), step / COMES);
             float speed = HouseMotion.speed(last, pose, step), lean = pose.tilt() + BEND * pose.bend();
             for (int side = 0; side < 2; side++) follow(side, step, speed > SHAKEN || (side == 0 ? -lean : lean) > LEANS);
-            // Under it he is as bare as he is dry.
+            // There he is as bare as he is dry.
             if (sheltered) onPixelguy = 0;
             else if (!guy.showing()) onPixelguy = 1;
             else if (guy.move().shakesOff()) onPixelguy = Math.max(0, onPixelguy - SHAKES_OFF * step);

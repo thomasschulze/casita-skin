@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Author the frames of Pixelguy's sports car: its body, pitched nose up and nose down, and its wheel, rolling and
 spinning, and the window at which his head shows, which is author.py's and put on as the car is drawn. The body is flat
-panels, each in the tone its slant gives it toward the light, with a dark edge around it.
+panels, each in the tone its slant gives it toward the light, with a dark edge around it. For the crash test there are
+the wreck it becomes, level and tumbling, and the body behind whose dark windows nobody is seen, for the orange car.
 
 Writes src/.../render/SportsCarFrames.java, which the screensaver draws from. Run it again after changing a frame;
 tools/test_sports_car.py fails while the Java source is out of date.
@@ -35,6 +36,13 @@ PAL = {
     **{c: author.PAL[c] for c in 'KksSDdhHEPOGgwW'},
 }
 PAINT = 'XbcyYZr'
+# The orange car's colors: its own six tones of paint and a pale lamp, the rest as on the yellow one.
+ORANGE = {**PAL, 'X': (0x3E, 0x12, 0x0A), 'b': (0x8A, 0x2A, 0x10), 'c': (0xBC, 0x44, 0x12), 'y': (0xE0, 0x5E, 0x18), 'Y': (0xF6, 0x7E, 0x30), 'Z': (0xFF, 0xB8, 0x7C),
+          'a': (0xFF, 0xF4, 0xA8)}
+# The colors of a body with the crash test dummy at its wheel: his suit shows where Pixelguy's hood does, the only white of the body.
+DUMMYS = {**PAL, 'w': author.PAL['b']}
+# The tones of the windscreen's glass as it bursts.
+GLASS = 'wMg'
 
 
 def inside(points, x, y):
@@ -120,6 +128,25 @@ def fill(grid, pitch, char, points):
                 grid[y][x] = char
 
 
+def in_an_arch(u, v, front):
+    """Whether a point, so far from the front axle, lies in a wheel's arch, where the body is open."""
+    return front < TIRE + 1 or inside(REAR_ARCH, u, v)
+
+
+def flare(u, v, rear, front):
+    """The char of the arches' flares at a point so far from the rear and the front axle, or None beside them."""
+    if front < TIRE + 3.6 and v > 9 or rear < TIRE + 6 and v > (9 if u > REAR_AXLE else 30):
+        return 'Y' if u - (FRONT_AXLE if front < rear else REAR_AXLE) + v - TIRE > 6 else 'y' if v > TIRE + 2 else 'c'
+    return None
+
+
+def edged(cells):
+    """The cells of a body, chars by their column and row, with the dark edge drawn into it: each cell beside which it ends."""
+    def ends_at(x, y):
+        return any(near not in cells for near in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+    return {at: ('X' if char in PAINT else 'D') if ends_at(*at) else char for at, char in cells.items()}
+
+
 def body(pitch):
     """The body, his seat empty, slanted by the pitch: every column stays upright."""
     grid = [['.'] * W for _ in range(H)]
@@ -129,18 +156,15 @@ def body(pitch):
         fill(grid, pitch, char, points)
     for char, points in MIRROR:
         fill(grid, pitch, char, points)
+    cells = {}
     for x, y in car:
         u, v = middle(x, y, pitch)
         rear, front = math.hypot(u - REAR_AXLE, v - TIRE), math.hypot(u - FRONT_AXLE, v - TIRE)
-        if front < TIRE + 1 or inside(REAR_ARCH, u, v):
-            grid[y][x] = '.'
-        elif front < TIRE + 3.6 and v > 9 or rear < TIRE + 6 and v > (9 if u > REAR_AXLE else 30):     # the arches' flares
-            grid[y][x] = 'Y' if u - (FRONT_AXLE if front < rear else REAR_AXLE) + v - TIRE > 6 else 'y' if v > TIRE + 2 else 'c'
+        if not in_an_arch(u, v, front):
+            cells[x, y] = flare(u, v, rear, front) or grid[y][x]
     out = [['.'] * W for _ in range(H)]
-    for x, y in car:
-        edge = any((a, b) not in car or grid[b][a] == '.' for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
-        if grid[y][x] != '.':
-            out[y][x] = grid[y][x] if not edge else 'X' if grid[y][x] in PAINT else 'D'
+    for (x, y), char in edged(cells).items():
+        out[y][x] = char
     for char, points in WING:
         fill(out, pitch, char, points)
     return out
@@ -209,22 +233,110 @@ def wheel(face, turn):
     return grid
 
 
+# --- the wreck: its nose crumpled, its windscreen gone, nobody in it ---
+
+CRUMPLES_AT, CRUMPLED = 172, 22       # from where on its nose is crumpled, and how long that part then is
+FOLDS_UP, FOLD_ENDS = 7, 0.7          # how high the bonnet is folded up in the middle of the fold, and how far along the crumpled part the fold goes
+TIP_DROOPS = 3                        # how far the tip hangs down in front of the fold
+STAYS_FLAT = 12                       # below it nothing is folded, so the nose keeps clear of the floor
+SCREEN = [(109.5, 53), (112, 60), (142, 48), (139, 37)]     # where the windscreen was
+SPLINTERS = [[(109, 53), (109, 58), (113, 53)], [(139, 37), (139, 46), (133, 41)], [(127, 44), (130, 50), (131, 42)]]     # what sticks in its frame
+# No hood shows and nothing glints, and all of the window is dark.
+WRECK_PANELS = [('D' if points is WINDOW else char, points) for char, points in PANELS if char not in 'wM']
+
+# Tumbling it is drawn anew at these angles, in degrees counterclockwise; quarter turns of them and of the level one give the others.
+TUMBLES = (30, -30)
+# Such a picture is higher than the 128 rows a frame may have, so it is laid out in two halves. The upper one goes on for
+# one row under the lower, so no seam shows between them.
+HALVES = ('upper', 'lower')
+HALF_ROWS = 78
+TALL = 2 * HALF_ROWS
+
+
+def crumple(u, v):
+    """The point of the whole car that lies at a point of the wreck."""
+    if u <= CRUMPLES_AT:
+        return u, v
+    along = (u - CRUMPLES_AT) / CRUMPLED
+    if along < FOLD_ENDS:
+        up = FOLDS_UP * (1 - abs(2 * along - FOLD_ENDS) / FOLD_ENDS)
+    else:
+        up = -TIP_DROOPS * (along - FOLD_ENDS) / (1 - FOLD_ENDS)
+    return CRUMPLES_AT + along * (LENGTH - CRUMPLES_AT), v - (up if v > STAYS_FLAT else 0)
+
+
+def wreck_at(u, v, wheels):
+    """The char of the wreck at a point, from the tail and from the floor, before its edge is drawn, and whether that is its body."""
+    rear, front = math.hypot(u - REAR_AXLE, v - TIRE), math.hypot(u - FRONT_AXLE, v - TIRE)
+    whole = crumple(u, v)
+    solid = inside(BODY, *whole) and not inside(SCREEN, *whole)
+    if solid and not in_an_arch(u, v, front):
+        return flare(u, v, rear, front) or next((char for char, points in reversed(WRECK_PANELS) if inside(points, *whole)), 'y'), True
+    for char, points in [('M', splinter) for splinter in SPLINTERS] + WING[::-1]:
+        if inside(points, u, v):
+            return char, False
+    if wheels:
+        for axle, r in ((REAR_AXLE, rear), (FRONT_AXLE, front)):
+            if r <= TIRE:
+                return rim(u - axle, v - TIRE, 0) if r <= RIM else 'D' if r > TIRE - 1 else 'd', False
+        if solid and v > 9:
+            return 'D', False     # the dark of the arch behind the wheel
+    return '.', False
+
+
+def wreck(turn=0):
+    """The wreck as rows of chars: level on the car's canvas, its wheels left out, or turned by so many degrees
+    counterclockwise about its middle, wheels and all, that point in the middle of a canvas of TALL rows."""
+    rows = TALL if turn else H
+    cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    of_body, others = {}, {}
+    for y in range(rows):
+        for x in range(W):
+            right, up = x + 0.5 - W / 2, rows / 2 - (y + 0.5)
+            point = (LENGTH / 2 + right * cos + up * sin, HEIGHT / 2 - right * sin + up * cos) if turn else middle(x, y)
+            char, is_body = wreck_at(*point, wheels=turn != 0)
+            (of_body if is_body else others)[x, y] = char
+    out = [['.'] * W for _ in range(rows)]
+    for (x, y), char in [*others.items(), *edged(of_body).items()]:
+        out[y][x] = char
+    return [''.join(r) for r in author.tidy(out)]
+
+
+def tumbling(turn, half):
+    """The name of a half of the picture of the wreck turned by so many degrees."""
+    return f'tumbling{turn:+d}_{half}'
+
+
+# --- the orange car: the level body, in whose dark windows nobody is seen ---
+
+GLINT = 4           # how many cells wide the glint in them is
+GLINT_BACK = 34     # how many cells it begins behind the window's front end in the first row, one less in each row below
+GLINT_ENDS = 4      # over how many rows at the bottom there is none
+
+
+def dark():
+    """The level body as rows of chars, its windows dark but for the glint."""
+    grid, (top, spans) = author.tidy(body(0)), window(0)
+    for i, (start, end) in enumerate(spans):
+        glint = end - GLINT_BACK + i
+        for x in range(start, end):
+            grid[top + i][x] = 'h' if glint <= x < glint + GLINT and i < len(spans) - GLINT_ENDS else 'D'
+    return [''.join(r) for r in grid]
+
+
 BODIES = {f'body{i}': i - PITCH for i in range(2 * PITCH + 1)}
 ROLLS, SPINS = 4, 2     # frames of the wheel's way through a fifth of a turn, after which its five holes look alike
 WHEELS = {f'roll{i}': (rim, -72 / ROLLS * i) for i in range(ROLLS)}
 WHEELS.update({f'blur{i}': (blurred_rim, -72 / SPINS * i) for i in range(SPINS)})
-NAMES = [*BODIES, *WHEELS]
-
-
-def render(name):
-    """A frame as H rows of W chars, '.' for no cell."""
-    grid = body(BODIES[name]) if name in BODIES else wheel(*WHEELS[name])
-    return [''.join(r) for r in author.tidy(grid)]
+NAMES = [*BODIES, *WHEELS, 'wreck', *(tumbling(turn, half) for turn in TUMBLES for half in HALVES), 'dark']
 
 
 def render_all():
-    """Every frame, in the order of NAMES."""
-    return [render(n) for n in NAMES]
+    """Every frame, in the order of NAMES, as rows of W chars, '.' for no cell: H of them, or those of a half."""
+    grids = [*map(body, BODIES.values()), *(wheel(*of) for of in WHEELS.values())]
+    whole = [[''.join(r) for r in author.tidy(grid)] for grid in grids]
+    halves = [half for picture in map(wreck, TUMBLES) for half in (picture[:HALF_ROWS + 1], picture[HALF_ROWS:])]
+    return [*whole, wreck(), *halves, dark()]
 
 
 def java_source(layouts, chars):
@@ -237,7 +349,8 @@ def java_source(layouts, chars):
         '/**',
         " * The frames of Pixelguy's sports car, as {@link PixelLayers} reads them: its body, from nose down to nose up, and its wheel,",
         ' * rolling and spinning. A wheel is painted at each axle before the body, which covers its top, and his head over the body, at',
-        f' * the window. The canvas is {W} by {H} cells. They are lit from the top right.',
+        f' * the window. The canvas is {W} by {H} cells. They are lit from the top right. After them come the wreck, level and tumbling,',
+        ' * and the body of the orange car.',
         ' */',
         'final class SportsCarFrames {',
         "    /** The canvas column on whose left edge the car's middle lies, or a wheel's. */",
@@ -258,6 +371,20 @@ def java_source(layouts, chars):
         f"    static final int[][] WINDOWS = {{{', '.join('{%s}' % ', '.join(map(str, [top, *sum(spans, ())])) for top, spans in map(window, BODIES.values()))}}};",
         '    /** The first frames of the wheel, rolling through a fifth of a turn and spinning, and how many there are of each. */',
         f"    static final int ROLLING = {NAMES.index('roll0')}, ROLLS = {ROLLS}, SPINNING = {NAMES.index('blur0')}, SPINS = {SPINS};",
+        '    /** The wreck, level and without its wheels, and the body whose dark windows show nobody. */',
+        f"    static final int WRECK = {NAMES.index('wreck')}, DARK = {NAMES.index('dark')};",
+        '    /** The wreck with its wheels, turned 30 degrees counterclockwise and clockwise about the middle of its canvas. Each is two frames, its upper and its lower half. */',
+        f"    static final int NOSE_UP = {NAMES.index(tumbling(30, 'upper'))}, NOSE_DOWN = {NAMES.index(tumbling(-30, 'upper'))};",
+        '    /** The row of the whole picture in which its lower half begins, which is its middle. */',
+        f'    static final int HALF_ROWS = {HALF_ROWS};',
+        '    /** How many cells above the floor the middle lies about which the wreck is turned. */',
+        f'    static final int TURNS_ABOUT = {HEIGHT // 2};',
+        '    /** The colors of the orange car, in the order of {@link #PALETTE}. */',
+        f'    static final int[] ORANGE = {author.java_array(chars, ORANGE)};',
+        "    /** The same of a body with the crash test dummy at its wheel, whose suit shows where Pixelguy's hood does. */",
+        f'    static final int[] DUMMYS = {author.java_array(chars, DUMMYS)};',
+        '    /** The colors of the glass of its windscreen, by their index in {@link #PALETTE}. */',
+        f"    static final int[] GLASS = {{{', '.join(str(chars.index(c) + 1) for c in GLASS)}}};",
         *layers.java_tables(layouts, chars, PAL),
         '',
         '    private SportsCarFrames() { }',

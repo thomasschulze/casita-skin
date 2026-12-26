@@ -36,6 +36,8 @@ public final class PixelguyTest {
     /** The four tones of his skin and the white of his eyes, as the author tool's palette has them. */
     static final Set<Integer> SKIN = new HashSet<>(Arrays.asList(0xFFBC745A, 0xFFCF8B66, 0xFFECAF87, 0xFFF8CFAB));
     private static final int EYE_WHITE = 0xFFF4F1EA;
+    /** The outline of the crash test dummy's head and hands, darker than its suit's. */
+    private static final int DUMMY_OUTLINE = 0xFF86321C;
     /** The dark edge of the board's wheels, and of his hoodie. */
     private static final int WHEEL_EDGE = 0xFF666E86;
     /** The most cells of a frame that share their color with none of their four neighbours, as measured. */
@@ -105,13 +107,16 @@ public final class PixelguyTest {
         }
     }
 
-    private static long key(int column, int row) { return (long) column << 32 | (row & 0xFFFFFFFFL); }
+    /** A cell in {@link Cells#grid}, and its column and its row. */
+    static long key(int column, int row) { return (long) column << 32 | (row & 0xFFFFFFFFL); }
+    static int column(long key) { return (int) (key >> 32); }
+    static int row(long key) { return (int) key; }
 
     public static void main(String[] args) {
         everyFrameFillsItsBox();
         everyFrameRestsOnTheFloorRow();
-        itHasAtMost24Colors();
-        itsPaletteBeginsWithSkinAndHair();
+        itHasAtMost29Colors();
+        itsPaletteTellsSkinAndHair();
         itsFramesHaveFewLoneCells();
         itStandsInCellsOnTheFloorLine();
         itIsAThirdAsTallAsTheHouse();
@@ -215,18 +220,18 @@ public final class PixelguyTest {
         assert extent(stand[0])[3] == PixelguyFrames.FLOOR_ROW : "standing, the soles fill the floor row";
     }
 
-    /** Pixel art keeps a small palette: at most 24 colors. */
-    /** The surface tells his skin and his hair by where the author tool puts them in the palette. */
-    static void itsPaletteBeginsWithSkinAndHair() {
+    /** The surface tells his hair, and where nothing lies, his skin and the outline of the dummy's head and hands, by where the author tool puts them in the palette. */
+    static void itsPaletteTellsSkinAndHair() {
         Set<Integer> hair = new HashSet<>(Arrays.asList(0xFF14131B, 0xFF201F2B, 0xFF303040, 0xFF4B4E66));
         for (int i = 0; i < PixelguyFrames.PALETTE.length; i++) {
-            assert PixelguyFigure.isSkin(i) == SKIN.contains(PixelguyFrames.PALETTE[i]) : "skin at " + i;
+            assert PixelguyFigure.isSkin(i) == (SKIN.contains(PixelguyFrames.PALETTE[i]) || PixelguyFrames.PALETTE[i] == DUMMY_OUTLINE) : "skin at " + i;
             assert PixelguyFigure.isHair(i) == hair.contains(PixelguyFrames.PALETTE[i]) : "hair at " + i;
         }
     }
 
-    static void itHasAtMost24Colors() {
-        assert PixelguyFrames.PALETTE.length - 1 <= 24 : "colors: " + (PixelguyFrames.PALETTE.length - 1);
+    /** Pixel art keeps a small palette: at most 29 colors, 5 of them the dummy's. */
+    static void itHasAtMost29Colors() {
+        assert PixelguyFrames.PALETTE.length - 1 <= 29 : "colors: " + (PixelguyFrames.PALETTE.length - 1);
         assert PixelguyFrames.PALETTE[0] == 0 : "index 0 is no cell";
     }
 
@@ -515,9 +520,12 @@ public final class PixelguyTest {
         throw new AssertionError("he waves in his act");
     }
 
-    /** Each of his acts on foot brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way. */
+    /**
+     * Each of his acts on foot brings him from beyond an edge, the top one on a rope or a parachute, and takes him there again, on every usual screen, swayed either way.
+     * But the crash test, to which he comes in a car and from which he goes in one: PixelguyCrashTestTest asks it of the cars.
+     */
     static void hisActsStartAndEndOffEveryScreen() {
-        for (Act act : ActsShowing.pixelguyOnFoot()) startsAndEndsOffEveryScreen(act);
+        for (Act act : ActsShowing.pixelguyOnFoot()) if (act != Act.PIXELGUY_CRASH_TEST) startsAndEndsOffEveryScreen(act);
     }
 
     private static void startsAndEndsOffEveryScreen(Act act) {

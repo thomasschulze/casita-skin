@@ -11,7 +11,7 @@ import io.github.thomasschulze.casita.animation.Pixelguy.Hair;
  */
 final class SportsCarRide {
     /** Where it comes from and goes to: beyond the edge of every usual screen, all of its length. */
-    private static final float COMES_FROM = -2.2f, GOES_TO = 2.2f;
+    static final float COMES_FROM = -2.2f, GOES_TO = 2.2f;
     /** Where it stops: its tail 3 cells from the edge of the narrowest usual screens, its nose below the mouth. */
     static final float STOP_X = -0.49f;
     /** How fast it comes, in house widths a second, and how long it brakes, evenly. */
@@ -33,8 +33,8 @@ final class SportsCarRide {
     /** When it shoots off: LAUNCH_MS in tools/pixelguy/tire_smoke.py after the smoke begins. */
     static final long LAUNCH_AT_MS = SMOKES_AT_MS + 1250;
     /** How far it is after its first second, its way growing with the square of time: LAUNCH in tools/pixelguy/tire_smoke.py. */
-    static final float LAUNCH = 1.7216f;
-    static final long GONE_AT_MS = LAUNCH_AT_MS + Math.round(1000 * Math.sqrt((GOES_TO - STOP_X) / LAUNCH));
+    private static final float LAUNCH = 1.7216f;
+    static final long GONE_AT_MS = LAUNCH_AT_MS + launchMs(GOES_TO - STOP_X);
     /** From how many house widths a second on its wheels turn too fast to see their holes. */
     private static final float BLURS_FROM = 0.6f;
 
@@ -43,11 +43,18 @@ final class SportsCarRide {
 
     private SportsCarRide() {}
 
+    /** Where a car is {@code ms} after it shot off from {@code x}, and how long it takes for so long a {@code way}. */
+    static float launched(float x, long ms) {
+        float seconds = ms / 1000f;
+        return x + LAUNCH * seconds * seconds;
+    }
+    static long launchMs(float way) { return Math.round(1000 * Math.sqrt(way / LAUNCH)); }
+
     /** Where the car is {@code ms} into the act; before it where it comes from, and once it is gone where it went. */
     static float xAt(long ms) {
         if (ms < BRAKES_AT_MS) return COMES_FROM + SPEED * Math.max(0, ms) / 1000f;
-        float since = (Math.min(ms, GONE_AT_MS) - LAUNCH_AT_MS) / 1000f;
-        if (since > 0) return STOP_X + LAUNCH * since * since;
+        long since = Math.min(ms, GONE_AT_MS) - LAUNCH_AT_MS;
+        if (since > 0) return launched(STOP_X, since);
         float left = Math.max(0, STOPS_AT_MS - ms) / (float) BRAKING_MS;
         return STOP_X - (STOP_X - BRAKES_X) * left * left;
     }

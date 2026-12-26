@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.LongToDoubleFunction;
 
 public final class ShowAnimatorTest {
     public static void main(String[] args) {
@@ -70,6 +71,12 @@ public final class ShowAnimatorTest {
         theSportsCarRacesInStopsBurnsItsTiresAndShootsOff();
         thePartsOfTheSportsCarFollowItsWay();
         theHouseGaspsAtTheSportsCarAndHopsForJoyAfterIt();
+        theYellowCarCrashesIntoTheHouseAndIsThrownOverIt();
+        theDummyFliesOverTheRoofGetsUpDazedAndIsBuried();
+        theShowHasBothCars();
+        theHouseTakesTheFirstCrashAndWatchesTheDummy();
+        theHouseWatchesTheCarFlyOverItAndLaughsAtTheDummy();
+        noneOfItsPoseJumpsInTheCrashTest();
         pixelguyJogsAndRunsAtOnePace();
         nightRestStartingDuringMiniCasitaDozesOffSmoothly();
         aMoodFlinchesAtLightningToo();
@@ -175,6 +182,8 @@ public final class ShowAnimatorTest {
                     Pixelguy.Move.SLIDE, Pixelguy.Move.PUSH, Pixelguy.Move.MANUAL, Pixelguy.Move.GATHER, Pixelguy.Move.CARRY, Pixelguy.Move.GIGGLE).contains(move);
             assert move.loops() == loops : move + ": the gaits, the wave, the sitting, the pushing, the manual, the gathering and the giggle count cycles, every other move runs once";
             if (loops) assert Pixelguy.of(0, 0, false, move, 7.5f).progress() == 7.5f : move + " counts past 1";
+            boolean dummyThrown = EnumSet.of(Pixelguy.Move.DUMMY_FLY, Pixelguy.Move.DUMMY_TOPPLE, Pixelguy.Move.DUMMY_LIE).contains(move);
+            if (move.name().startsWith("DUMMY_")) assert move.shakesOff() == dummyThrown : move + ": in the air, falling and hitting the ground the dummy loses what lies on it, getting up and rocking it does not";
         }
         for (Runnable bad : Arrays.<Runnable>asList(
                 () -> Pixelguy.of(Float.NaN, 0, false, Pixelguy.Move.STAND, 0),
@@ -316,7 +325,7 @@ public final class ShowAnimatorTest {
             assert frames.get(frames.size() - 1).pixelguy() == Pixelguy.NONE : act + " leaves no Pixelguy behind";
             assert frames.get(frames.size() - 1).rope() == Rope.NONE : act + " leaves no rope behind";
             assert frames.get(frames.size() - 1).parachute() == Parachute.NONE : act + " leaves no parachute behind";
-            assert frames.get(frames.size() - 1).sportsCar() == SportsCar.NONE : act + " leaves no sports car behind";
+            assert frames.get(frames.size() - 1).sportsCar() == SportsCar.NONE && frames.get(frames.size() - 1).otherCar() == SportsCar.NONE : act + " leaves no sports car behind";
         }
     }
 
@@ -1505,6 +1514,235 @@ public final class ShowAnimatorTest {
         }
     }
 
+    /**
+     * The yellow car runs into the house's left wall and is a wreck, which rests there until the orange car comes from the
+     * right and throws it over the roof, once round; it lands on its wheels, bounces twice, stands empty, has the dummy's head
+     * rise in its window and drives off to the right. The orange car never brakes. Neither jumps.
+     */
+    static void theYellowCarCrashesIntoTheHouseAndIsThrownOverIt() {
+        Choreography act = Act.PIXELGUY_CRASH_TEST.choreography();
+        long crash = 1115, toss = 6455, lands = 7875, rises = 8675, leaves = 9675, gone = 10590;
+        float cell = 1 / Pixelguy.CELLS_PER_HOUSE, rests = act.sportsCarAt(toss - 1).x(), highest = 0;
+        SportsCar last = act.sportsCarAt(0), other = SportsCar.NONE;
+        assert last.x() < -2 : "from beyond the left edge: " + last;
+        for (long ms = 0; ms <= act.durationMillis(); ms++) {
+            SportsCar car = act.sportsCarAt(ms);
+            CarCrash state = car.crash();
+            assert car.showing() == ms < gone : "it shows until it is off, at " + ms;
+            if (!car.showing()) continue;
+            assert !state.isOrange() && state.isWrecked() == ms >= crash : "a wreck from the crash on, at " + ms + ": " + state;
+            assert state.isInTheAir() == (ms >= toss && ms < lands) : "in the air from the second crash until it lands, at " + ms;
+            boolean driven = ms < crash + 50 || ms >= rises;
+            assert state.driver() == (driven ? CarCrash.Driver.DUMMY : CarCrash.Driver.NOBODY) : "the dummy until he flies out and once he turns up again, at " + ms;
+            // Its nose is 14 cells shorter from one frame to the next, and at the wall in the second of them.
+            float step = car.x() - last.x(), ofNose = ms == crash ? step - 14 * cell : step;
+            assert Math.abs(ofNose) < (ms == crash ? 4 * cell : 0.005f) && Math.abs(state.lift() - last.crash().lift()) < 0.006f : "without a jump, at " + ms + ": " + car;
+            if (ms > crash + 200 && ms < toss) assert step <= 0 : "the wall pushes it back, at " + ms;
+            else if (ms > toss || ms < crash) assert step >= 0 : "on to the right, at " + ms;
+            if (ms > crash + 600 && ms < toss) assert car.x() == rests && state.lift() == 0 : "it rests, at " + ms;
+            if (ms >= toss && ms < lands) {
+                int turned = Math.floorMod(state.twelfths() - last.crash().twelfths(), 12);
+                assert turned <= 1 : "it turns one way, a step at a time, at " + ms;
+                highest = Math.max(highest, state.lift());
+            } else assert state.twelfths() == 0 : "on its wheels, at " + ms;
+            if (ms >= lands + 340) assert state.lift() == 0 : "it has bounced, at " + ms;
+            last = car;
+        }
+        assert last.x() > 2 : "beyond the right edge: " + last;
+        assert Math.abs(act.sportsCarAt(crash).x() + 90 * cell + 0.5f) < cell : "its nose at the wall: " + act.sportsCarAt(crash);
+        assert Math.abs(rests + 0.867f) < 0.001f && Math.abs(act.sportsCarAt(lands).x() - 0.76f) < 0.005f : "from " + rests + " to " + act.sportsCarAt(lands);
+        assert Math.abs(highest / cell - 241) < 2 && act.sportsCarAt((toss + lands) / 2).crash().twelfths() == 6 : "upside down at the top, " + highest / cell + " cells up";
+        assert act.sportsCarAt(lands + 110).crash().lift() > 4 * cell && act.sportsCarAt(lands + 280).crash().lift() > cell : "it bounces twice";
+        assert act.sportsCarAt(rises).crash().risen() == 0 && act.sportsCarAt(rises + 225).crash().risen() == 0.5f && act.sportsCarAt(rises + 450).crash().risen() == 1 : "his head rises";
+        assert act.sportsCarAt(leaves).x() == act.sportsCarAt(lands).x() && act.sportsCarAt(leaves + 50).x() > act.sportsCarAt(lands).x() : "then he drives off";
+        assert !shakes(act, 0, leaves - 450) && shakes(act, leaves - 450, 100) : "his engine shakes it from just before that on";
+        for (long bursts : new long[] {crash, toss}) {
+            assert act.sportsCarAt(bursts).crash().glassMillis() == 0 && act.sportsCarAt(bursts + 700).crash().glassMillis() == 700 : "glass bursts at " + bursts;
+        }
+        assert !act.sportsCarAt(crash - 1).crash().hasGlass() : "but not before";
+
+        for (long ms = 0; ms <= act.durationMillis(); ms++) {
+            SportsCar car = act.otherCarAt(ms);
+            assert !car.showing() || car.crash().isOrange() : car;
+            if (car.showing() && other.showing()) assert Math.abs(other.x() - car.x() - 0.0021f) < 1e-5f : "to the left at one speed, at " + ms;
+            else if (car.showing()) assert car.x() > 2 && ms > 5000 : "from beyond the right edge: " + car + " at " + ms;
+            else if (other.showing()) assert other.x() < -2 && ms > toss : "beyond the left edge: " + other + " at " + ms;
+            other = car;
+        }
+        float nose = act.otherCarAt(toss).x() - 104 * cell, before = rests + 90 * cell;
+        assert Math.abs(nose - before + 22 * cell) < cell : "its nose 22 cells under the wreck's: " + nose + ", " + before;
+        assertTraits(Act.PIXELGUY_CRASH_TEST, "actPixelguy", Mood.NEUTRAL, MusicRole.NOT_A_DANCE);
+        assert act.durationMillis() == 11240 : act.durationMillis();
+    }
+
+    /**
+     * The dummy flies out through the windscreen head first and over the roof, lands on his head beside the right wall,
+     * topples onto his back, lies there, gets up slowly and rocks on his feet until the wreck comes down on him. He faces
+     * right all along, whatever happens to him.
+     */
+    static void theDummyFliesOverTheRoofGetsUpDazedAndIsBuried() {
+        Choreography act = Act.PIXELGUY_CRASH_TEST.choreography();
+        long flies = 1165, plants = 2565, topples = 2675, bounces = 3005, lies = 3155, getsUp = 3805, stands = 5305, floored = 7775, buried = 7875;
+        List<Pixelguy.Move> beats = new ArrayList<>();
+        List<Long> starts = new ArrayList<>();
+        Pixelguy last = Pixelguy.NONE;
+        float cell = 1 / Pixelguy.CELLS_PER_HOUSE, highest = 0;
+        for (long ms = 0; ms <= act.durationMillis(); ms++) {
+            Pixelguy guy = act.pixelguyAt(ms);
+            assert guy.showing() == (ms >= flies && ms < buried) : "out of the car from his flight until it buries him, at " + ms;
+            if (!guy.showing()) continue;
+            assert !guy.facingLeft() && guy.grip() == 0 && guy.face() == Pixelguy.Face.NEUTRAL : guy;
+            if (beats.isEmpty() || guy.move() != last.move()) {
+                beats.add(guy.move());
+                starts.add(ms);
+            } else {
+                assert Math.abs(guy.x() - last.x()) < 0.002f && Math.abs(guy.lift() - last.lift()) < 0.006f : "without a jump, at " + ms + ": " + guy;
+            }
+            boolean flying = ms < plants || ms > bounces && ms < lies;
+            assert flying == (guy.lift() > 0) : "off the floor in his flight and as he bounces, at " + ms + ": " + guy;
+            highest = Math.max(highest, guy.lift());
+            last = guy;
+        }
+        assert beats.equals(Arrays.asList(Pixelguy.Move.DUMMY_FLY, Pixelguy.Move.DUMMY_TOPPLE, Pixelguy.Move.DUMMY_LIE, Pixelguy.Move.DUMMY_GET_UP, Pixelguy.Move.DUMMY_ROCK, Pixelguy.Move.DUMMY_LIE))
+                && starts.equals(Arrays.asList(flies, plants, bounces, getsUp, stands, floored)) : beats + " at " + starts;
+        Pixelguy out = act.pixelguyAt(flies), down = act.pixelguyAt(plants), lying = act.pixelguyAt(lies), dazed = act.pixelguyAt(stands);
+        assert Math.abs(out.x() - act.sportsCarAt(flies).x()) < 0.15f && Math.abs(out.lift() / cell - 42) < 1 : "out of the windscreen: " + out;
+        assert highest > 234 * cell && highest < 260 * cell : "over the roof: " + highest / cell + " cells up";
+        assert Math.abs(down.x() - 0.57f) < 0.005f && act.pixelguyAt(topples - 1).equals(down) : "he sticks on his head: " + down;
+        assert Math.abs(lying.x() - 0.70f) < 0.005f && act.pixelguyAt(getsUp - 1).x() == lying.x() : "he lies still: " + lying;
+        assert Math.abs(dazed.x() - 0.81f) < 0.005f && act.pixelguyAt(floored - 1).x() == dazed.x() : "on his feet where they were: " + dazed;
+        for (long cycle = 0; cycle < 3; cycle++) {
+            assert Math.abs(act.pixelguyAt(stands + 720 * cycle + 360).progress() - 0.5f) < 1e-3f : "he rocks back and forth once in 0.72 seconds";
+        }
+    }
+
+    /** The show's frames have the orange car where the act has it, together with the yellow one, and no act but this one has it. */
+    static void theShowHasBothCars() {
+        for (Act act : Act.values()) {
+            List<ShowFrame> frames = new ActStage(act, new Random(5), 20).actFrames();
+            int seen = 0;
+            for (int i = 0; i < frames.size(); i++) {
+                SportsCar shown = frames.get(i).otherCar(), yellow = frames.get(i).sportsCar();
+                if (!shown.showing()) continue;
+                seen++;
+                // The act begins within the step before its first frame.
+                float x = act.choreography().otherCarAt(20L * i).x();
+                assert shown.crash().isOrange() && shown.x() <= x && shown.x() > x - 20 * 0.0021f : act + " at " + 20 * i + ": " + shown + ", not at " + x;
+                assert yellow.showing() && !yellow.crash().isOrange() : "together with the yellow one, at " + 20 * i;
+            }
+            // 4.4 house widths at 2.1 a second.
+            assert act == Act.PIXELGUY_CRASH_TEST ? Math.abs(seen - 4400 / 2.1 / 20) < 2 : seen == 0 : act + " shows it in " + seen + " frames";
+        }
+    }
+
+    /**
+     * Its eyes dart to the car before its body leans toward it. The crash shuts them and shoves it to the right, the hips ahead of
+     * the roof, past its middle and back to rest; then its eyes follow the dummy up over the roof and down, wide open, and
+     * stay on him, worried.
+     */
+    static void theHouseTakesTheFirstCrashAndWatchesTheDummy() {
+        Act act = Act.PIXELGUY_CRASH_TEST;
+        long notices = 200, crash = 1115, lands = 2565;
+        for (long ms = 0; ms <= notices; ms += 10) {
+            Pose pose = shaped(act, ms);
+            assert pose.lookX() == 0 && pose.brows() == 0 && pose.bend() == 0 && pose.mouth() == MouthShape.SMILE : "it suspects nothing at " + ms;
+        }
+        Pose glances = shaped(act, notices + 150), startled = shaped(act, notices + 400), before = shaped(act, crash - 1);
+        assert glances.lookX() < -0.95f && glances.bend() == 0 : "the eyes first: " + glances.lookX() + ", " + glances.bend();
+        assert startled.eyeSize() > 1.12f && startled.browLift() > 0.9f && startled.mouth() == MouthShape.ROUND && startled.bend() < -5.9f : "big eyes, an o, and the body after them";
+        assert before.offsetX() == 0 && before.scaleY() == 1 && before.eyeOpenness() == 1 : "nothing happens before it is hit";
+
+        long widest = 0, hips = 0, roof = 0;
+        float least = 0, sprungBack = 0, furthest = 0;
+        for (long ms = crash; ms < lands; ms++) {
+            Pose pose = shaped(act, ms);
+            if (widest == 0 && pose.offsetX() > 0.084f) widest = ms;
+            if (hips == 0 && pose.counterBend() > 8.9f) hips = ms;
+            if (ms < crash + 600 && pose.bend() > furthest) {
+                roof = ms;
+                furthest = pose.bend();
+            }
+            least = Math.min(least, pose.offsetX());
+            sprungBack = Math.min(sprungBack, pose.bend());
+        }
+        assert widest > 0 && widest <= crash + 100 : "shoved 0.085 house widths at once: " + (widest - crash);
+        assert hips > 0 && hips < crash + 100 && roof > crash + 250 && roof < crash + 360 : "the hips lead, the roof whips after: " + (hips - crash) + ", " + (roof - crash);
+        assert least < -0.01f && least > -0.02f && sprungBack < -1 : "a little past the middle: " + least + ", " + sprungBack;
+        Pose hit = shaped(act, crash + 80), key = shaped(act, crash + 300), rests = shaped(act, crash + 1000);
+        assert hit.eyeOpenness() < 0.05f && hit.scaleY() > 1.05f && hit.counterBend() > 8 : "it squeezes its eyes shut, slimmer: " + hit.eyeOpenness() + ", " + hit.scaleY();
+        assert key.bend() > 6.5f && key.tilt() > 4 && key.offsetX() > 0.05f : "its key pose, bent away from the car: " + key.bend();
+        assert rests.offsetX() == 0 && rests.counterBend() == 0 && rests.scaleY() == 1 : "at rest again";
+
+        // Up, over the roof and down after him, as wide as they get.
+        Choreography choreography = act.choreography();
+        looksAfterWhatFliesOverIt(act, crash + 260, lands, ms -> choreography.pixelguyAt(ms).lift());
+        for (long ms = lands + 200; ms < 5500; ms += 100) {
+            Pose pose = shaped(act, ms);
+            assert pose.lookX() > 0.95f && pose.lookY() > 0.2f && pose.eyeOpenness() == 1 && pose.mouth() == MouthShape.ROUND && pose.browLift() > 0.5f : "its eyes on him, worried, at " + ms;
+            if (ms > lands + 300) assert pose.bend() > 5.9f : "bent toward him, at " + ms;
+        }
+    }
+
+    /** From {@code fromMs} to {@code toMs} its eyes go along to the right with what flies so high over it, up to that, and are wide open over an o as that is over the roof. */
+    private static void looksAfterWhatFliesOverIt(Act act, long fromMs, long toMs, LongToDoubleFunction liftAt) {
+        float last = -1;
+        boolean overTheRoof = false;
+        for (long ms = fromMs; ms < toMs; ms += 5) {
+            Pose pose = shaped(act, ms);
+            assert pose.lookX() >= last - 1e-5f : "along with it to the right, at " + ms;
+            if (liftAt.applyAsDouble(ms) > 0.7f) assert pose.lookY() < -0.95f : "up to it, at " + ms;
+            overTheRoof |= pose.lookY() < -0.95f && Math.abs(pose.lookX()) < 0.1f && pose.eyeSize() > 1.25f && pose.mouth() == MouthShape.ROUND;
+            last = pose.lookX();
+        }
+        assert overTheRoof : "wide eyes and an o as it is over the roof";
+    }
+
+    /**
+     * It hears the orange car and leans out of its way, shuts its eyes as that throws the wreck, follows the wreck over the roof and
+     * down, hops as the ground shakes under it, stares at the empty car and laughs only once the dummy's head shows.
+     */
+    static void theHouseWatchesTheCarFlyOverItAndLaughsAtTheDummy() {
+        Act act = Act.PIXELGUY_CRASH_TEST;
+        long hears = 5564, toss = 6455, lands = 7875, rises = 8675;
+        Pose heard = shaped(act, hears + 150), away = shaped(act, toss - 60);
+        assert heard.lookX() > 0.95f && heard.lookY() > 0.65f && shaped(act, hears + 300).browLift() > 0.95f : "it starts at the orange car: " + heard.lookY();
+        assert away.bend() < -1 && away.offsetX() == 0 && away.lookX() < 0 : "leaning back, its eyes along with the car: " + away.bend() + ", " + away.lookX();
+        for (long hit : new long[] {toss, lands}) {
+            assert shaped(act, hit - 40).eyeOpenness() == 1 && shaped(act, hit + 40).eyeOpenness() < 0.05f && shaped(act, hit + 300).eyeOpenness() == 1 : "its eyes shut at " + hit;
+        }
+        Choreography choreography = act.choreography();
+        looksAfterWhatFliesOverIt(act, toss + 200, lands, ms -> choreography.sportsCarAt(ms).crash().lift());
+        for (long ms = toss + 200; ms < lands; ms += 5) assert shaped(act, ms).offsetX() == 0 : "it stays where it is, at " + ms;
+        assert shaped(act, lands).lookY() > 0.6f : "and down with it: " + shaped(act, lands).lookY();
+        float highest = 0;
+        for (long ms = lands; ms < lands + 450; ms += 5) highest = Math.max(highest, -shaped(act, ms).offsetY());
+        assert Math.abs(highest - 0.077f) < 0.002f : "the ground throws it up: " + highest;
+        for (long ms = lands + 340; ms < rises; ms += 20) {
+            Pose pose = shaped(act, ms);
+            assert pose.eyeOpenness() == 1 && pose.eyeSmile() == 0 && pose.mouth() == MouthShape.ROUND && pose.lookX() > 0.95f && pose.eyeSize() > 1.05f : "aghast at the empty car, at " + ms;
+        }
+        for (long ms = 0; ms < rises + 420; ms += 5) assert shaped(act, ms).eyeSmile() == 0 && shaped(act, ms).mouth() != MouthShape.OPEN : "nothing to laugh about until his head shows, at " + ms;
+        Pose laughs = shaped(act, rises + 1000), after = shaped(act, rises + 1900), end = shaped(act, act.durationMillis());
+        assert laughs.mouth() == MouthShape.OPEN && laughs.mouthOpenness() > 0.4f && laughs.eyeSmile() > 0.8f && laughs.lookX() > 0.95f && laughs.bend() > 5.9f : "it laughs, bent toward him";
+        assert after.eyeSmile() > 0.8f && after.lookX() > 0.95f : "and after him";
+        assert end.brows() == 0 && end.lookX() == 0 && Math.abs(end.bend()) < 0.01f && end.eyeOpenness() == 1 && end.eyeSmile() == 0 && end.eyeSize() == 1 : "at rest by the end";
+    }
+
+    /** From one millisecond to the next no part of it moves further than its fastest movements take it: a squeeze of the eyes in 40 of them. Only a mouth of another shape comes at once. */
+    static void noneOfItsPoseJumpsInTheCrashTest() {
+        Act act = Act.PIXELGUY_CRASH_TEST;
+        Pose last = shaped(act, 0);
+        for (long ms = 1; ms <= act.durationMillis(); ms++) {
+            Pose pose = shaped(act, ms);
+            float[][] parts = {{pose.tilt(), last.tilt(), 0.05f}, {pose.bend(), last.bend(), 0.15f}, {pose.counterBend(), last.counterBend(), 0.2f}, {pose.offsetX(), last.offsetX(), 0.002f},
+                {pose.offsetY(), last.offsetY(), 0.004f}, {pose.scaleX(), last.scaleX(), 0.005f}, {pose.scaleY(), last.scaleY(), 0.005f}, {pose.lookX(), last.lookX(), 0.03f}, {pose.lookY(), last.lookY(), 0.03f},
+                {pose.eyeOpenness(), last.eyeOpenness(), 0.04f}, {pose.eyeSize(), last.eyeSize(), 0.01f}, {pose.eyeSmile(), last.eyeSmile(), 0.01f}, {pose.brows(), last.brows(), 0.02f},
+                {pose.browLift(), last.browLift(), 0.03f}, {pose.mouthOpenness(), pose.mouth() == last.mouth() ? last.mouthOpenness() : pose.mouthOpenness(), 0.01f}, {pose.mouthWidth(), last.mouthWidth(), 0.02f}};
+            for (int i = 0; i < parts.length; i++) assert Math.abs(parts[i][0] - parts[i][1]) < parts[i][2] : "part " + i + " jumps at " + ms + " from " + parts[i][1] + " to " + parts[i][0];
+            last = pose;
+        }
+    }
+
     /** Wherever he jogs or runs, he is as fast and takes as many steps. */
     static void pixelguyJogsAndRunsAtOnePace() {
         assertPace(1.54f / 2.3f, 0.315f, pace(Pixelguy.Move.JOG, PixelguyAct.ROUTE, PixelguyAct.GONE_AT_MS - 1000),
@@ -2084,6 +2322,7 @@ public final class ShowAnimatorTest {
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).pixelguy(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).parachute(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).sportsCar(null).build(),
+                () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).otherCar(null).build(),
                 () -> new ShowFrame.Builder().pose(Pose.NEUTRAL).rope(null).build(),
                 () -> new ShowFrame.Builder().build(),
                 () -> new ShowProgram(EnumSet.allOf(Act.class), 0))) {

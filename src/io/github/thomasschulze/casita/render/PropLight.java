@@ -5,7 +5,7 @@ import io.github.thomasschulze.casita.animation.Pose;
 
 /**
  * The scene's light on what the house rides, wears and thinks of: its skateboard, its legs, socks and shoes, and the
- * bulb, and on Pixelguy and what he brings. Each material shows a lit color toward the light and a shade away from it,
+ * bulb, and on Pixelguy and what comes with him. Each material shows a lit color toward the light and a shade away from it,
  * tinted as the house itself is ({@link LightTint}), so a prop stands in the same sunset or moonlight; black, grey and white clothes take
  * only its brightness ({@link #neutralLit}). A small thing turns away from the
  * light faster than a wall does, so its shade is deeper than the house's. Without a soft light a prop keeps its form,
@@ -58,7 +58,7 @@ final class PropLight {
     PropLight inBody(Pose pose) { return onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP)); }
 
     /**
-     * Whether a low sun lays its gold on the props, the accents and Pixelguy with what he brings ({@link Gilding}): only
+     * Whether a low sun lays its gold on the props, the accents and Pixelguy with what comes with him ({@link Gilding}): only
      * in the screensaver, as the voice skin's light has no sheen.
      */
     boolean gilds() { return tints && light.sheen().strength() > 0; }

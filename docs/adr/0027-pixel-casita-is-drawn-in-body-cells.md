@@ -38,7 +38,8 @@ outline. `Painter` has no offscreen canvas to draw small and scale up, so the sp
   the seam shows one of their colors, never the sky.
 - **The round "O"** is a mouth of its own, `MouthShape.ROUND`: a ring, which in cells still reads as an "O", where the open
   mouth's half disc reads as a "U". The Pixelguy climbs, Pixelguy drops in, Pixelguy runs through, Pixelguy skates,
-  Pixelguy parachutes and Pixelguy drives in acts make it too, on the smooth house, and Pixelguy casts a spell on pixel Casita.
+  Pixelguy parachutes, Pixelguy drives in and Pixelguy does a crash test acts make it too, on the smooth house, and
+  Pixelguy casts a spell on pixel Casita.
 
 ## Consequences
 
