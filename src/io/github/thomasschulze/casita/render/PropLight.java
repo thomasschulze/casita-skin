@@ -53,7 +53,8 @@ final class PropLight {
 
     /**
      * The same light as a pixel sprite in the body of {@code pose} sees it, pixel Casita or the disguise: turned back by the lean in steps of
-     * {@link #LEAN_STEP}, so its tones hold still while the house sways or wobbles.
+     * {@link #LEAN_STEP}, so its tones hold still while the house leans a little or wobbles. While it sways across the screen,
+     * {@link RestingLight} holds them.
      */
     PropLight inBody(Pose pose) { return onTurned(LEAN_STEP * Math.round(pose.tilt() / LEAN_STEP)); }
 
