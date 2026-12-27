@@ -1,4 +1,4 @@
-"""Check what render_preview.py makes of the name of an act, its weather, its date and its times, without drawing one, that
+"""Check what render_preview.py makes of the name of an act, the options for its look and its times, without drawing one, that
 ended by SIGTERM it clears up after itself, and that SHEETS.md of the preview skill has a row for every picture of a full
 render."""
 import os
@@ -43,6 +43,23 @@ class RenderActTest(unittest.TestCase):
     def test_a_wrong_date_is_refused(self):
         self.assertIn('There is no date 02-30. A date is MM-DD, from 01-01 to 12-31.', self.refusal('--act', 'wink', '--date', '02-30'))
 
+    def test_an_act_that_needs_the_night_sky_is_refused_under_a_sun_that_hides_it(self):
+        self.assertIn('SHOOTING_STAR does not play with the sun at 5.0 degrees. It needs the night sky, from -6 degrees down.',
+                      self.refusal('--act', 'shooting_star', '--sun', '5'))
+
+    def test_a_wrong_argument_is_named_before_an_act_that_does_not_play(self):
+        said = self.refusal('--act', 'shooting_star', '--sun', '5', '--size', '0x5')
+        self.assertIn('There is no size 0x5.', said)
+        self.assertNotIn('does not play', said)
+
+    def test_an_animation_that_could_need_more_memory_than_there_is_is_refused(self):
+        # A wrong act, so that nothing is drawn if the limit goes.
+        said = self.refusal('--act', 'winc', '--size', '3840x2160')
+        self.assertIn('error: --size 3840x2160 is too large for an animation: it may have no more pixels than 1200x1920. Use --at for single frames.', said)
+        for allowed in (['1200x1920'], ['3840x2160', '--at', '0']):
+            with self.subTest(allowed):
+                self.assertIn('There is no act winc.', self.refusal('--act', 'winc', '--size', *allowed))
+
     def test_a_time_after_the_end_is_refused(self):
         self.assertIn('There is no frame at 90000 ms: WINK', self.refusal('--act', 'wink', '--night', '--at', '40', '90000'))
 
@@ -52,10 +69,10 @@ class RenderActTest(unittest.TestCase):
     def test_a_second_at_adds_to_the_first(self):
         self.assertIn('There is no frame at 90000 ms: WINK', self.refusal('--act', 'wink', '--at', '90000', '--at', '40'))
 
-    def test_weather_night_date_and_times_need_an_act(self):
-        for option in (['--weather', 'rain'], ['--night'], ['--date', '10-27'], ['--at', '40']):
+    def test_the_options_of_an_act_need_one(self):
+        for option in (['--weather', 'rain'], ['--night'], ['--sun', '-5'], ['--date', '10-27'], ['--size', '1080x1920'], ['--no-soft-light'], ['--at', '40']):
             with self.subTest(option):
-                self.assertIn('--weather, --night, --date and --at need --act', self.refusal(*option))
+                self.assertIn(f'error: {option[0]} needs --act', self.refusal(*option))
 
 
 class ClearUpTest(unittest.TestCase):

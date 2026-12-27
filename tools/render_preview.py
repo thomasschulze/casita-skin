@@ -2,10 +2,12 @@
 """Render the skin off the kiosk: contact sheet, animations, the skin picker thumbnail, the plugin icon and the screensaver.
 
 With --act NAME it renders that act alone, into act-<name>.webp, and leaves assets/, docs/ and the other pictures as they are.
---weather, --night and --date change what it plays in, and --at takes single frames of it as PNGs; the names of the files say so.
+The options for how the acts are drawn change what it plays in, on which screen and in which light, and --at takes single frames
+of it as PNGs; the names of the files say so. An animation may have no more pixels than 1200x1920, single frames may.
 """
 import argparse
 from pathlib import Path
+import re
 import shutil
 import signal
 import subprocess
@@ -14,19 +16,25 @@ import tempfile
 
 from android_sdk import java_tool as tool
 from javac import compile_java
+from preview_act import add_look_options, look_of
 from preview_webp import FRAME_MS, write_webp
 
 ROOT = Path(__file__).resolve().parents[1]
+# How many pixels a frame of an animation may have. All its frames are in memory at once: here the longest act takes about 4 GB.
+MOST_PIXELS = 1200 * 1920
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--out', default=str(ROOT / 'dist/preview'), help='Folder for the sheets, frames and animations')
-parser.add_argument('--act', metavar='NAME', help='Render only this act, a constant of the Act enum in any case, at 1280x800')
-parser.add_argument('--weather', metavar='NAME', help='The weather of the act, a constant of the Weather enum in any case; none by default, or for an act that shows a mood the first that brings it')
-parser.add_argument('--night', action='store_true', help='Render the act at night; by default only one that needs the night sky, or any in CLEAR_NIGHT')
-parser.add_argument('--date', metavar='MM-DD', help='Render the act in the season of this day in the north; in no season by default')
+parser.add_argument('--act', metavar='NAME', help='Render only this act, a constant of the Act enum in any case')
 parser.add_argument('--at', metavar='MS', nargs='+', type=int, action='extend', help='Write only the frames shown at these times, in ms from the start of the animation')
+add_look_options(parser)
 args = parser.parse_args()
-if not args.act and (args.weather is not None or args.night or args.date is not None or args.at):
-    parser.error('--weather, --night, --date and --at need --act')
+look, look_name = look_of(args)
+times = ['--at', *map(str, args.at)] if args.at else []
+if not args.act and (look or times):
+    parser.error(f'{[*look, *times][0]} needs --act')
+size = re.fullmatch(r'(\d{3,4})x(\d{3,4})', args.size or '')  # RenderPreview refuses any other.
+if size and not times and int(size[1]) * int(size[2]) > MOST_PIXELS:
+    parser.error(f'--size {args.size} is too large for an animation: it may have no more pixels than 1200x1920. Use --at for single frames.')
 out = Path(args.out).resolve()
 out.mkdir(parents=True, exist_ok=True)
 
@@ -47,21 +55,9 @@ with tempfile.TemporaryDirectory(prefix='casita-preview-') as classes:
     java = [tool('java'), '-Djava.awt.headless=true', '-cp', classes, 'io.github.thomasschulze.casita.preview.RenderPreview']
     if args.act:
         act_frames = Path(classes) / 'act-frames'
-        command, name = [*java, '--act', args.act, str(act_frames)], f'act-{args.act}'
-        if args.weather is not None:
-            command += ['--weather', args.weather]
-            name += f'-{args.weather}'
-        if args.night:
-            command.append('--night')
-            name += '-night'
-        if args.date is not None:
-            command += ['--date', args.date]
-            name += f'-{args.date}'
-        if args.at:
-            command += ['--at', *map(str, args.at)]
-        if subprocess.run(command).returncode:
+        if subprocess.run([*java, '--act', args.act, str(act_frames), *look, *times]).returncode:
             raise SystemExit(1)
-        name = name.lower().replace('_', '-')
+        name = '-'.join(filter(None, ('act', args.act.lower().replace('_', '-'), look_name)))
         if args.at:
             for frame in sorted(act_frames.glob('f*.png')):
                 target = out / f'{name}-{int(frame.stem[1:]) * FRAME_MS}ms.png'

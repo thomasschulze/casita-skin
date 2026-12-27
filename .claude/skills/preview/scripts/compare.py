@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the previews of a base ref and of the working tree, and say which pictures differ.
 
-Usage: python3 .claude/skills/preview/scripts/compare.py [--acts [--weather NAME] [--night] [--date MM-DD]] [BASE_REF]
+Usage: python3 .claude/skills/preview/scripts/compare.py [--acts [OPTIONS]] [BASE_REF]
 
 The default base is where the branch left origin/main.
 
@@ -12,8 +12,9 @@ side-by-side image (before | after | differences in red) goes to dist/preview-di
 With --acts it compares every frame of every act instead, as render_preview.py --act draws them, and leaves
 dist/preview/, assets/ and docs/ alone. For each act with differing frames, one such image goes to
 dist/preview-diff-acts/; an act that only got longer or shorter has none. Neither mode deletes the images of the other.
---weather, --night and --date are passed on to both sides, so the base must know them. An act that does not play in the weather
-is named and not counted.
+The options for how the acts are drawn are passed on to both sides, so the base must know them. Each set of them has a folder of
+its own in dist/preview-diff-acts/, named after it, whose images only the next run with the same options replaces. An act that
+does not play in the weather or under the sun is named and not counted.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -34,10 +35,11 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.append(str(ROOT / 'tools'))
 from android_sdk import java_tool  # noqa: E402  They lie in tools/.
 from javac import compile_java  # noqa: E402
+from preview_act import add_look_options, look_of  # noqa: E402
 from preview_webp import FRAME_MS  # noqa: E402
 
 CODE = 'src/io/github/thomasschulze/casita'
-# RenderPreview's exit code for an act that does not play in the weather asked for.
+# RenderPreview's exit code for an act that does not play in the weather or under the sun asked for.
 DOES_NOT_PLAY = 2
 # A single frame that render_preview.py --act --at leaves beside the sheets, of which none is named like this.
 SINGLE_FRAME = re.compile(r'act-.+-\d+ms\.png')
@@ -148,9 +150,11 @@ def compare_acts(before, after, render, scratch, diff_dir):
     """Prints how the acts that both {before} and {after} name differ, in {after}'s order.
 
     {render} takes a side, 'base' or 'new', an act and a folder, and writes the act's frames there, or none if
-    it does not play. It is called from several threads at once.
+    it does not play. It is called from several threads at once. The pictures of the last run go from {diff_dir}, not the
+    folders in it, which hold those of other options.
     """
-    shutil.rmtree(diff_dir, ignore_errors=True)
+    for picture in diff_dir.glob('*.png'):
+        picture.unlink()
     shared = [act for act in after if act in before]
     differing, unplayed = 0, []
     with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
@@ -194,10 +198,10 @@ def compile_preview(root, classes):
     compile_java([path for folder in folders for path in sorted(folder.rglob('*.java'))], classes)
 
 
-def compare_every_act(base_ref, scratch, options):
+def compare_every_act(base_ref, scratch, options, diff_dir):
     """Compares the acts of {base_ref} with those of the working tree, frame by frame, in the folder {scratch}.
 
-    {options} go to the preview of both sides: any of --weather with its name, --night and --date with its day.
+    {options} go to the preview of both sides, the pictures of what differs into {diff_dir}.
     """
     classes = {'base': scratch / 'base-classes', 'new': scratch / 'new-classes'}
     with worktree_of(base_ref, scratch / 'base') as worktree:
@@ -207,29 +211,30 @@ def compare_every_act(base_ref, scratch, options):
         compile_preview(worktree, classes['base'])
         compile_preview(ROOT, classes['new'])
 
-    def render_act(side, act, folder):
+    def render_act(side, act, folder, *times):
         """Each act has a JVM of its own, as HouseShape keeps its last shape in a static field."""
         result = subprocess.run([java_tool('java'), '-Xmx512m', '-Djava.awt.headless=true', '-cp', str(classes[side]),
-                                 'io.github.thomasschulze.casita.preview.RenderPreview', '--act', act, str(folder), *options],
+                                 'io.github.thomasschulze.casita.preview.RenderPreview', '--act', act, str(folder), *options, *times],
                                 capture_output=True, text=True, errors='replace')
         if result.returncode not in (0, DOES_NOT_PLAY):
             sys.exit(f'Rendering {act} of the {"base" if side == "base" else "working tree"} failed:\n{result.stdout}{result.stderr}')
 
-    compare_acts(before, after, render_act, scratch, ROOT / 'dist/preview-diff-acts')
+    if options:
+        # A wrong value ends the script here, before the pictures of the right one go: both can have the same folder.
+        render_act('new', after[0], scratch / 'check', '--at', '0')
+        print(f'Acts with {" ".join(options)}:', flush=True)
+    compare_acts(before, after, render_act, scratch, diff_dir)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('base_ref', nargs='?', metavar='BASE_REF', help='the commit to compare with')
     parser.add_argument('--acts', action='store_true', help='compare every frame of every act instead of the sheets')
-    parser.add_argument('--weather', metavar='NAME', help='with --acts: the weather of the acts, a constant of the Weather enum in any case')
-    parser.add_argument('--night', action='store_true', help='with --acts: compare the acts at night')
-    parser.add_argument('--date', metavar='MM-DD', help='with --acts: compare the acts in the season of this day in the north')
+    add_look_options(parser)
     args = parser.parse_args()
-    options = [*(('--weather', args.weather) if args.weather is not None else ()), *(('--night',) if args.night else ()),
-               *(('--date', args.date) if args.date is not None else ())]
+    options, look_name = look_of(args)
     if options and not args.acts:
-        parser.error('--weather, --night and --date need --acts')
+        parser.error(f'{options[0]} needs --acts')
     # A time limit ends the script by SIGTERM. As an exception it still clears the worktree and the frames away.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     base_ref = args.base_ref or merge_base(ROOT)
@@ -238,7 +243,7 @@ def main():
         print('The base is HEAD itself, so only uncommitted changes are compared. Name a BASE_REF for more.', flush=True)
     with tempfile.TemporaryDirectory(prefix='casita-compare-') as scratch:
         if args.acts:
-            compare_every_act(base_ref, Path(scratch), options)
+            compare_every_act(base_ref, Path(scratch), options, ROOT / 'dist/preview-diff-acts' / look_name)
             return
         base_out, new_out = Path(scratch) / 'base-out', ROOT / 'dist/preview'
         # Each render has its own sources and its own folder, so both run at once.

@@ -145,7 +145,7 @@ class WholeRunTests(unittest.TestCase):
         for name, text in self.FILES.items():
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_text(text, encoding='utf-8')
-        for source in (SCRIPT, *(SCRIPT.parents[4] / 'tools' / name for name in ('android_sdk.py', 'javac.py', 'preview_webp.py'))):
+        for source in (SCRIPT, *(SCRIPT.parents[4] / 'tools' / name for name in ('android_sdk.py', 'javac.py', 'preview_act.py', 'preview_webp.py'))):
             target = self.root / source.relative_to(SCRIPT.parents[4])
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(source, target)
@@ -183,6 +183,30 @@ class WholeRunTests(unittest.TestCase):
             for picture in named:
                 self.assertTrue(Path(picture).is_file(), f'{picture} is gone after {mode}')
         self.assertEqual(len(set(named)), 2)
+
+    def test_each_set_of_options_is_said_and_keeps_its_own_pictures(self):
+        self.learn_weather_and_night()
+        self.paint_blue()
+        top, named = self.root / 'dist/preview-diff-acts', {}
+        for options, folder in ((['--weather', 'RAIN', '--night'], top / 'rain-night'), ([], top), (['--night'], top / 'night'), ([], top)):
+            said = self.compare('--acts', *options, 'HEAD')
+            named[folder] = re.findall(r'\S+\.png', said)
+            self.assertEqual(named[folder], [str(folder / 'wink.png')])
+            self.assertIn(f'\nActs with {" ".join(options)}:\nWINK: ' if options else '\nWINK: ', said)
+            self.assertEqual('Acts with' in said, bool(options))
+            for picture in sum(named.values(), []):
+                self.assertTrue(Path(picture).is_file(), f'{picture} is gone after {options}')
+
+    def test_a_refused_value_leaves_the_pictures_of_the_right_one(self):
+        self.learn('Size', ('        java.io.File folder', '        if (java.util.Arrays.asList(args).contains("1080X1920")) {  // "--size"\n'
+                            '            System.err.println("There is no size 1080X1920.");\n            System.exit(1);\n        }\n'
+                            '        java.io.File folder'))
+        self.paint_blue()
+        self.compare('--acts', '--size', '1080x1920', 'HEAD')
+        said, code = self.refusal('--acts', '--size', '1080X1920', 'HEAD')
+        self.assertIn('There is no size 1080X1920.', said)
+        self.assertEqual(code, 1)
+        self.assertTrue((self.root / 'dist/preview-diff-acts/1080x1920/wink.png').is_file())
 
     def test_frames_left_by_at_are_no_difference(self):
         left = self.root / 'dist/preview'
@@ -243,6 +267,8 @@ class WholeRunTests(unittest.TestCase):
         said = self.compare('--acts', '--weather', 'SUNNY', 'HEAD')
         self.assertIn('Played on neither side: WINK\nCompared 0 acts', said)
 
+    EACH_OPTION = (['--weather', 'RAIN'], ['--night'], ['--sun', '-5'], ['--date', '10-27'], ['--size', '1080x1920'], ['--no-soft-light'])
+
     def refusal(self, *arguments):
         """What the script says when it refuses {arguments}, and its exit code."""
         run = self.start(*arguments)
@@ -252,7 +278,7 @@ class WholeRunTests(unittest.TestCase):
         return said, run.returncode
 
     def test_a_base_that_does_not_know_an_option_is_refused(self):
-        for options in (['--weather', 'RAIN'], ['--night'], ['--date', '10-27']):
+        for options in self.EACH_OPTION:
             with self.subTest(options):
                 said, code = self.refusal('--acts', *options, 'HEAD')
                 self.assertIn(f'The base is older than {options[0]}; compare without it, or name a later BASE_REF.', said)
@@ -264,11 +290,11 @@ class WholeRunTests(unittest.TestCase):
         self.assertIn('The base is older than --date; compare without it, or name a later BASE_REF.', said)
         self.assertEqual(code, 1)
 
-    def test_weather_night_and_date_need_acts(self):
-        for options in (['--weather', 'RAIN'], ['--night'], ['--date', '10-27']):
+    def test_the_options_of_the_acts_need_them(self):
+        for options in self.EACH_OPTION:
             with self.subTest(options):
                 said, code = self.refusal(*options)
-                self.assertIn('--weather, --night and --date need --acts', said)
+                self.assertIn(f'error: {options[0]} needs --acts', said)
                 self.assertEqual(code, 2)
 
     def test_a_default_base_that_is_head_is_said(self):
@@ -415,6 +441,8 @@ class CompareActsTests(unittest.TestCase):
         self.compare({'WINK': ['red'], 'NAP': ['red']}, {'WINK': ['blue'], 'NAP': ['red']})
         self.compare({'WINK': ['red'], 'NAP': ['red']}, {'WINK': ['red'], 'NAP': ['blue']})
         self.assertEqual([path.name for path in self.diffs.iterdir()], ['nap.png'])
+        self.compare({'WINK': ['red']}, {'WINK': ['red']})
+        self.assertEqual(list(self.diffs.iterdir()), [])
 
 
 if __name__ == '__main__':

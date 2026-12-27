@@ -39,7 +39,7 @@ Some sections are decided in places the map does not suggest:
 | `sky.md`, "Weather" | `screensaver/WeatherConditions.java` (Home Assistant states), `animation/Weather.java` (moods, and which weather reveals day or night), `animation/HappyAct.java` and `animation/SadAct.java` (the acts that show the moods), `animation/WeatherOverlay.java` (the flinch) |
 | `settings.md` | the manifest, and `animation/ShowSchedule.java` (how far a pause varies) |
 | `privacy.md` | `CasitaPlugin.java`, `skin/VoiceSkinSession.java`, `screensaver/Surroundings.java`, `screensaver/EntityFeed.java`: what is read, logged or sent |
-| `development.md`, "Build and test", `SHEETS.md`, and "Look" in the preview skill | `tools/render_preview.py` and `RenderPreview.java` under `tools/preview/` (files written; size, rows and columns of each sheet; act in each animation; what `--act` draws without options, for which see `animation/ActStage.java` too) |
+| `development.md`, "Build and test", `SHEETS.md`, and "Look" in the preview skill | `tools/render_preview.py`, `tools/preview_act.py` (the options of `--act`, and the files' names after them) and `RenderPreview.java` under `tools/preview/` (files written; size, rows and columns of each sheet; act in each animation; what `--act` draws without options, for which see `animation/ActStage.java` too) |
 | `development.md`, "Structure" | the packages: every class named exists and does what the row says, and no important class is missing |
 
 ## How to check
