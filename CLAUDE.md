@@ -79,6 +79,8 @@ and run it by name, which also shows that output. In the project itself it would
   decision, edit that ADR in place and move the replaced choice into its Considered options; never note the change in
   another ADR. The body and Consequences give today's numbers only, with no "instead of", "before" or "since ADR
   NNNN". An ADR whose decision is wholly gone is deleted, and the later ones are renumbered with every reference.
+  Under Considered options, give a measured value only as an order of magnitude ("dozens of cells"), unless a test holds
+  it; what defines an option, such as its strength or its color, stays exact.
 - **Community Plugins listing.** Before changing the plugin's ID, name or `minAppVersion`, or the README's Installation
   section, read `docs/listing-rules.md`.
 
