@@ -4,13 +4,13 @@ import re
 
 def add_look_options(parser):
     """Adds the options that change how an act looks to {parser}."""
-    look = parser.add_argument_group('how the acts are drawn')
+    look = parser.add_argument_group('how the acts are drawn, only with --act or --acts')
     look.add_argument('--weather', metavar='NAME', help='in this weather, a constant of the Weather enum in any case; none by default, or for an act that shows a mood the first that brings it')
     hour = look.add_mutually_exclusive_group()
     hour.add_argument('--night', action='store_true', help='at night; by default only an act that needs the night sky, or any in CLEAR_NIGHT')
-    hour.add_argument('--sun', metavar='DEGREES', type=float, help='under the setting sun at so many degrees above the horizon, -90 to 90')
+    hour.add_argument('--sun', metavar='DEGREES', type=float, help='under the setting sun at so many degrees above the horizon, -90 to 90; the day without it is 30')
     look.add_argument('--date', metavar='MM-DD', help='in the season of this day in the north; in no season by default')
-    look.add_argument('--size', metavar='WxH', help='on a screen of this size in pixels, such as 1080x1920; 1280x800 by default')
+    look.add_argument('--size', metavar='WxH', help='on a screen of this size in pixels, each side 100 to 9999, such as 1080x1920; 1280x800 by default')
     look.add_argument('--no-soft-light', action='store_true', help='as with the setting Soft light off')
 
 

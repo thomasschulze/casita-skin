@@ -3,7 +3,7 @@
 
 With --act NAME it renders that act alone, into act-<name>.webp, and leaves assets/, docs/ and the other pictures as they are.
 The options for how the acts are drawn change what it plays in, on which screen and in which light, and --at takes single frames
-of it as PNGs; the names of the files say so.
+of it as PNGs; the names of the files say so. An animation may have no more pixels than 1080x1920, single frames may.
 """
 import argparse
 from pathlib import Path
