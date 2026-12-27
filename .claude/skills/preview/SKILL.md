@@ -191,3 +191,5 @@ python3 .claude/skills/preview/scripts/show.py dist/preview/act-pixelguy-drop-in
 - **A subagent never runs `show.py`.** It writes its "Report" into the file its brief names, or without one into its answer,
   and gives the main session the absolute paths of the pictures. The main session shows them and writes the report out, as
   the owner sees neither a subagent's report nor your thinking.
+- An agent with a task from another that runs in a session of its own does not run `show.py` either, as the hook would end its
+  turn before it reports, but names the absolute paths of the pictures in its report.

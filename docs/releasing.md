@@ -12,7 +12,7 @@ After the yes to the step, change `version` in `kiosk-satellite-plugin.json` on 
 nothing else. The commit is `Release: <what stands out> (<version>)`. It reaches `main` through a pull request like any
 other change.
 
-The raise needs no simplify, review or docs check by agents. Look at it yourself instead, after a `git fetch origin`:
+The raise needs no independent review. Look at it yourself instead, after a `git fetch origin`:
 
 - `git diff -U0 origin/main...HEAD` shows only the `version` line, with the version agreed to.
 - `git ls-remote --tags origin v<version>` prints nothing.

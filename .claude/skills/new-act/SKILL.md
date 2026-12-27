@@ -109,6 +109,6 @@ the act are done.
 4. Show the owner the finished act, `act-<name>.webp`, as the `preview` skill's "Show the owner" says: the turn ends
    there. Go on once the owner has agreed.
 
-Then run the built-in `simplify` on the changed code and finish as `CLAUDE.md` says under "Workflow", with the commit
-title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by default; none
+Then simplify your own changes without changing what the house does, and finish as `CLAUDE.md` says under "Workflow", with
+the commit title `Screensaver: <Title>`. The body says what the house does, names the new switch `act<Name>` (on by default; none
 with Pixelguy) and what the tests measure.
