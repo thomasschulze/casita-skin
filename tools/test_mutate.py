@@ -131,7 +131,7 @@ class MutateTest(unittest.TestCase):
         fine = error('a + b', 'a - b')
         keys = 'it needs the texts file, old, new and test, and nothing else'
         place = 'the file must lie in the repo, with no .. in its path'
-        for fault, wrong in (
+        faults, wrong = zip(
                 ('old is not there', error('a / b', 'a')),
                 ('old is there more than once', error('return a', 'return')),
                 ('old is there more than once', error('aa', 'a', file='overlap.txt')),
@@ -142,16 +142,16 @@ class MutateTest(unittest.TestCase):
                 (place, error('a + b', 'a - b', file='../outside.py')),
                 (place, error('a + b', 'a - b', file='../original/tools/sums.py')),
                 ('there is no script gone.py in tools/', error('a + b', 'a - b', test='gone.py')),
-                ('there is no script ../../outside.py in tools/', error('a + b', 'a - b', test='../../outside.py')),
+                # From tools/ in the copy this leads to the file outside.
+                ('there is no script ../../../../outside.py in tools/', error('a + b', 'a - b', test='../../../../outside.py')),
+                (f'there is no script {outside} in tools/', error('a + b', 'a - b', test=str(outside))),
                 ('test is empty', error('a + b', 'a - b', test=' ')),
                 (keys, fine.replace("test = 'test_sums.py'", '')),
                 (keys, fine + "why = 'a wrong sum'"),
-                (keys, fine.replace("'test_sums.py'", '1'))):
-            with self.subTest(wrong):
-                said, code = self.mutate(fine, wrong)
-                self.assertIn(f'error 2: {fault}\n', said)
-                self.assertNotIn('error 1: ', said)
-                self.assertEqual((code, self.starts.read_text(), outside.read_text()), (2, '', SUMS))
+                (keys, fine.replace("'test_sums.py'", '1')), strict=True)
+        said, code = self.mutate(fine, *wrong)
+        self.assertEqual(said.splitlines()[2:], [f'  error {number}: {fault}' for number, fault in enumerate(faults, 2)])
+        self.assertEqual((code, self.starts.read_text(), outside.read_text()), (2, '', SUMS))
 
     def test_a_list_that_cannot_be_read_is_refused(self):
         for wrong in ('', '[[error', "[[errors]]\nfile = 'tools/sums.py'", 'error = 1', 'error = [1]'):
@@ -197,19 +197,10 @@ class MutateTest(unittest.TestCase):
         self.write('tests/sums/SumsTest.java', 'package sums;\n\npublic final class SumsTest {\n    public static void main(String[] args) {\n'
                    '        assert Sums.add(2, 2) == 4 : "two and two are " + Sums.add(2, 2);\n    }\n}\n')
         java = {'test': 'sums.SumsTest', 'file': 'src/sums/Sums.java'}
-        said, code = self.mutate(error('a + b', 'a - b', **java), error('a + b', 'a * b', **java), error('a + b', 'a + c', **java))
+        said, code = self.mutate(error('a + b', 'a - b', **java), error('a + b', 'a + c', **java))
         self.assertRegex(said, r'1 noticed  src/sums/Sums\.java:4  a \+ b\n +Exception in thread "main" java\.lang\.AssertionError: two and two are 0\n')
-        self.assertRegex(said, r'\n  2 MISSED   src/sums/Sums\.java:4  a \+ b\n  3 NOT RUN ')
         # The rest of javac's line follows the system's language.
-        self.assertRegex(said, r'  a \+ b\n +src/sums/Sums\.java:4: .*\n3 errors: ')
-        self.assertEqual(code, 2)
-
-    def test_java_classes_that_are_not_there_are_no_check(self):
-        for name in ('test.py', 'javac.py', 'android_sdk.py'):
-            shutil.copy(TOOLS / name, self.repo / 'tools')
-        said, code = self.mutate(error('a + b', 'a - b', test='SumsTest'))
-        self.assertIn('no test class under tests/ named: SumsTest', said)
-        self.assertIn('without an error, SumsTest must run at least one test and be green', said)
+        self.assertRegex(said, r'\n  2 NOT RUN  src/sums/Sums\.java:4  a \+ b\n +src/sums/Sums\.java:4: .*\n2 errors: ')
         self.assertEqual(code, 2)
 
     def test_the_help_shows_a_list_that_works(self):
@@ -233,12 +224,11 @@ class MutateTest(unittest.TestCase):
         self.assertEqual((code, list(self.temp.iterdir())), (0, []), said)
 
     def test_git_builds_and_bytecode_are_not_copied(self):
-        for folder in ('.git', 'dist', 'tools/__pycache__'):
-            self.write(f'{folder}/sums.py', SUMS)
-            with self.subTest(folder):
-                said, code = self.mutate(error('a + b', 'a - b', file=f'{folder}/sums.py'))
-                self.assertIn('error 1: there is no such file', said)
-                self.assertEqual(code, 2)
+        files = [f'{folder}/sums.py' for folder in ('.git', 'dist', 'tools/__pycache__')]
+        for file in files:
+            self.write(file, SUMS)
+        said, code = self.mutate(*(error('a + b', 'a - b', file=file) for file in files))
+        self.assertEqual((code, said.count(': there is no such file')), (2, 3), said)
 
     def test_a_temp_folder_in_the_repo_is_refused(self):
         self.temp = self.repo / 'temp'

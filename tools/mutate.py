@@ -36,11 +36,6 @@ import tempfile
 import time
 from pathlib import Path
 
-try:
-    import tomllib
-except ImportError:
-    tomllib = None  # Python 3.10
-
 ROOT = Path(__file__).resolve().parents[1]
 # How unittest ends, and how test.py names each class.
 ENDED = re.compile(r'^Ran (\d+) tests? in .*\n\n(OK|FAILED|NO TESTS RAN)(?: \(.*?(?:skipped=(\d+).*)?\))?$', re.MULTILINE)
@@ -58,8 +53,11 @@ def fail(text):
 def read(name):
     """The errors of the list {name}, or of stdin if it is -."""
     try:
+        import tomllib
         text = sys.stdin.buffer.read() if name == '-' else Path(name).read_bytes()
         errors = tomllib.loads(text.decode()).get('error')
+    except ImportError:  # Python 3.10
+        fail('this needs Python 3.11 or newer')
     except (OSError, ValueError) as error:
         fail(f'{name}: {error}')
     if not errors or not isinstance(errors, list) or not all(isinstance(error, dict) for error in errors):
@@ -170,10 +168,7 @@ def main():
     sys.stdout.reconfigure(line_buffering=True, errors='replace')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('list', help='the TOML file with the errors, or - for stdin')
-    name = parser.parse_args().list
-    if tomllib is None:
-        fail('this needs Python 3.11 or newer')
-    errors = read(name)
+    errors = read(parser.parse_args().list)
     if Path(tempfile.gettempdir()).resolve().is_relative_to(ROOT):
         fail('the folder for temporary files must lie outside the repo, or the copy would copy itself')
     # A time limit ends the script by SIGTERM. As an exception it still clears the copies away.
