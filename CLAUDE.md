@@ -24,6 +24,9 @@ The scripts find the Android SDK under `ANDROID_HOME`, else `~/android-sdk`.
 
 To iterate on one test class, name it, as in `python3 tools/test.py render.RainTest`; finish with the full suite.
 
+To see whether the tests notice an error, do not break the code by hand: `python3 tools/mutate.py <list>` puts each error of a
+list into a copy of the repo, runs the test named for it and says which were missed. `--help` shows the list's format.
+
 To measure something in the code, put a `ProbeTest` that prints it to `System.out` into `tests/` of a copy of the repo
 and run it by name, which also shows that output. In the project itself it would join the full suite.
 
@@ -66,7 +69,7 @@ and run it by name, which also shows that output. In the project itself it would
   avoid the words it lists under _Avoid_.
 - **Docs describe behaviour in numbers.** The spec pages and the manifest state durations, defaults and the list of
   weathers. Update them with every behaviour change, and with them its row in `docs/animation.md`, its entry in
-  `GLOSSARY.md`, its package's row in the Structure table of `docs/development.md` and every ADR that states it. Then
+  `GLOSSARY.md`, its entry under "Structure" in `docs/development.md` and every ADR that states it. Then
   have the `docs-sync-reviewer` agent check them, and check `docs/animation.md`, `GLOSSARY.md` and the ADRs yourself, as it
   does not read those. Give it the list of known issues (see Issues), which it cannot read itself.
 - **The `Act` enum is the one list of acts.** The manifest's switches and the acts table in `docs/screensaver.md` follow it,
@@ -79,6 +82,8 @@ and run it by name, which also shows that output. In the project itself it would
   decision, edit that ADR in place and move the replaced choice into its Considered options; never note the change in
   another ADR. The body and Consequences give today's numbers only, with no "instead of", "before" or "since ADR
   NNNN". An ADR whose decision is wholly gone is deleted, and the later ones are renumbered with every reference.
+  Under Considered options, give a measured value only as an order of magnitude ("dozens of cells"), unless a test holds
+  it; what defines an option, such as its strength or its color, stays exact.
 - **Community Plugins listing.** Before changing the plugin's ID, name or `minAppVersion`, or the README's Installation
   section, read `docs/listing-rules.md`.
 
