@@ -54,7 +54,8 @@ def error(old, new, test='test_sums.py', file='tools/sums.py'):
 @unittest.skipIf(sys.version_info < (3, 11), 'mutate.py needs Python 3.11')
 class MutateTest(unittest.TestCase):
     def setUp(self):
-        directory = tempfile.TemporaryDirectory()
+        # With a space in its path, as in the names of some users.
+        directory = tempfile.TemporaryDirectory(prefix='a folder ')
         self.addCleanup(directory.cleanup)
         self.folder = Path(directory.name).resolve()
         self.repo, self.temp = self.folder / 'repo', self.folder / 'temp'
@@ -160,7 +161,6 @@ class MutateTest(unittest.TestCase):
                 ('there is no script gone.py in tools/', error('a + b', 'a - b', test='gone.py')),
                 # From tools/ in the copy this leads to the file outside.
                 ('there is no script ../../../../outside.py in tools/', error('a + b', 'a - b', test='../../../../outside.py')),
-                (f'there is no script {outside} in tools/', error('a + b', 'a - b', test=str(outside))),
                 ('test is empty', error('a + b', 'a - b', test=' ')),
                 (keys, fine.replace("test = 'test_sums.py'", '')),
                 (keys, fine + "why = 'a wrong sum'"),

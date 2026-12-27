@@ -15,7 +15,8 @@ each for a Java class, and of each it says:
 
   noticed   a test turned red; the lines below tell whether for the right reason
   MISSED    the tests ran and stayed green; it says if some were skipped
-  NOT RUN   no test ran, as with code that does not compile, or all were skipped, as some are without Pillow
+  NOT RUN   the tests did not run to their end, as with code that does not compile, or all were skipped, as some are
+            without Pillow
 
 The exit code is 0 if all errors were noticed, 1 if one was missed, 2 if not all could be checked.
 
@@ -24,6 +25,7 @@ makes a loop endless hangs the script until you end it; a Java test that runs at
 and if Java is just being compiled, a folder casita-mutate-* may stay behind among the temporary files.
 A script that compiles Java itself, such as test_render_preview.py, may turn red over code that does not compile, and so may
 one that uses the code in its setUpClass over code that does not load: that counts as noticed, even if no test ran.
+A script has to end with the exit code of unittest and print nothing like the last lines of unittest, or the verdict may be wrong.
 Needs Python 3.11 or newer.
 """
 import argparse
@@ -142,7 +144,7 @@ def attempt(original, number, error):
     (result, why), _ = run(original, error['test'], error)
     text, old = (original / error['file']).read_bytes(), error['old']
     # The line of the text it shows, which may come after line breaks.
-    line = text[:text.index((old.strip() or old).encode(), text.index(old.encode()))].count(b'\n') + 1
+    line = text[:text.index(old.strip().encode(), text.index(old.encode()))].count(b'\n') + 1
     print(f'{number:3} {result:8} {error["file"]}:{line}  {(old.strip() or repr(old)).splitlines()[0]}')
     for reason in why:
         print(f'{"":13}{reason.strip()[:150]}')
