@@ -104,10 +104,10 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
   - `SkateRide` is the ride both board tricks share, `Idea` Ponder's timing that its drawing shares, and `PixelTurn` how
     the house turns into pixel Casita and back in the two acts that show it.
   - `ActStage` plays one act on its own for the tests and the preview.
-- **Dances.** The dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`). The moonwalk's way
-  (`MoonwalkRoute`): glides with `MoonwalkStep`, which says where each foot steps from its hip (`Stride`), spins with
-  `SpinTurn`, which the dance party's spin shares, and a hold and a toe stand, both shared by the moonwalk and the dance
-  party. `MusicBop` is for bopping to the music between the dances.
+- **Dances.** The dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`). The way of the moonwalk and of the
+  dance party's moonwalk (`MoonwalkRoute`): glides with `MoonwalkStep`, which says where each foot steps from its hip
+  (`Stride`), spins with `SpinTurn`, which the dance party's spin shares, and, in the act alone, a hold and a toe stand.
+  `MusicBop` is for bopping to the music between the dances.
 - **Pixelguy.** The boy who runs, tumbles and waves in front of the house, climbs its roof, comes down on it on a rope
   and casts a spell on it, skates past it, comes down beside it on a parachute and runs into it as a crash test dummy
   (`Pixelguy`).
@@ -202,9 +202,9 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
 - **Clouds and fog.** The clouds (`Clouds` with their shapes in `CloudShape` and `CloudLobe`, the overcast ceiling
   `CloudDeck`), the far cloud bank (`CloudBank`) and the haze before it in autumn (`AutumnHaze`), and fog (`FogBands`).
 - **Rain, snow and hail.** Rain (`Rain`, `RainVeil`, `RainSheets`, by its `Rainfall`), snow (`Snow`, `SnowDust`,
-  `SnowCrystal`), sleet's wet flakes (`WetFlakes`) and hail (`Hail`). All that falls leans with the gusts
-  (`LeaningFall`, `Gusts`), fine things far off as a `PatchField`, how many, how fast and how large as a `Swarm`; what
-  the ice and snow share is in `IceLight`.
+  `SnowCrystal`), sleet's wet flakes (`WetFlakes`) and hail (`Hail`). Rain, wet flakes and hail lean with the gusts
+  (`LeaningFall`, `Gusts`), the snow drifts on a faint breeze. Fine things far off are a `PatchField`, how many fall,
+  how fast and how large is a `Swarm`, and what the ice and snow share is in `IceLight`.
 - **Wind and lightning.** Wind (`WindRibbons` along a `WindPath`, `Leaves`) and the single leaf of a calm, dry day or
   night (`LoneLeaf`), the wind's leaves and the single one both of a kind the season lets fly (`SeasonLeaf`); lightning
   (`LightningBolt`, `BoltShape`).
