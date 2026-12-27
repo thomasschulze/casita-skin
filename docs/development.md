@@ -80,7 +80,8 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
   (`Loop`) and the wandering eyes (`Glance`).
 - **Voice.** The level envelope, artificial syllables, and the voices of a pretend conversation, heard and answering, in
   the chat act and the README's animation of a voice turn (`PretendVoice`).
-- **The pose of a frame.** `CasitaAnimator` yields a `Pose` per frame. In it
+- **The pose of a frame.** `CasitaAnimator` yields a `Pose` per frame, blended from phase to phase by `PoseSmoother`. In
+  the pose
   - the extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an
     `Accent`;
   - the skateboard is a `Skateboard`;
@@ -117,8 +118,8 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
   - His rope, how low it hangs and how it swings (`Rope`); his parachute, where it is and whether it is open, falling, a
     heap or being gathered (`Parachute`); the sparks of his spell (`Spell`); his hair swinging after his head
     (`HairSwing`).
-  - The line of the roof he climbs (`RoofLine`), and how the house turns its eyes and its body to him, starts and gives
-    under him (`PixelguyWatch`).
+  - The line of the house's roof (`RoofLine`), which he climbs and from which `render` takes the eaves, and how the
+    house turns its eyes and its body to him, starts and gives under him (`PixelguyWatch`).
 - **Pixelguy's cars.** His sports car (`SportsCar`), what the crash test makes of it (`CarCrash`), its way and his face
   at the wheel (`SportsCarRide`) and the smoke of its burnout (`TireSmoke`); the ways of the yellow car and the orange
   one in the crash test (`CrashTestRide`).
@@ -163,11 +164,11 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
 - **Board, legs and disguise.**
   - `SkateboardRenderer` draws the board seen a little from above, its plies, trucks and bolts, its wheels turning as it
     rolls, also mid-kickflip or tilted in the ollie, with the outlines for each degree of its roll in `BoardView`.
-  - `LegsRenderer` draws the legs in black trousers and socks under the house, the knee curving out, and `Shoe` the
-    shoes, which bend at the ball as the heel comes up.
+  - `LegsRenderer` draws the legs in black trousers and white socks under the house, the knee curving out, and `Shoe`
+    the shoes, which bend at the ball as the heel comes up.
   - `DisguiseRenderer` draws the disguise on the face as pixel art, its parts sampled into a `PixelGrid` in the body
-    that a `DisguiseSprite` holds, which shades them on a `PixelRamp` per material and fills them in runs along each row
-    (`PixelRuns`, which Pixelguy and his parachute share).
+    that a `DisguiseSprite` holds, which shades them on a `PixelRamp` per material, as pixel Casita is shaded, and fills
+    them in runs along each row (`PixelRuns`, which Pixelguy and his parachute share).
 - **Pixel Casita.** `PixelCasita` draws the house as pixel Casita for the Pixel act and under Pixelguy's spell, its face
   sampled into a `PixelGrid`.
 - **Pixelguy.** All of it is drawn in the same cells, on the `PixelguyGrid`.
@@ -197,8 +198,9 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
   - the shooting star (`ShootingStar`).
 - **The weather's look and light.** `WeatherLook` says in one table how each weather looks by day and by night,
   `WeatherTint` gives its colors, blended between day and night through twilight, and `CloudLight` works out the one
-  light all of it shares (with `SunOnClouds`, the sun's light on clouds before it, and `MoonOnCeiling`, the moon behind
-  a closed sky). `WeatherLayers` draws the weather: all that the next three points name.
+  light that clouds, fog, hail and all traces but the wind's share (with `SunOnClouds`, the sun's light on clouds before
+  it, and `MoonOnCeiling`, the moon behind a closed sky). `WeatherLayers` draws the weather: all that the next three
+  points name.
 - **Clouds and fog.** The clouds (`Clouds` with their shapes in `CloudShape` and `CloudLobe`, the overcast ceiling
   `CloudDeck`), the far cloud bank (`CloudBank`) and the haze before it in autumn (`AutumnHaze`), and fog (`FogBands`).
 - **Rain, snow and hail.** Rain (`Rain`, `RainVeil`, `RainSheets`, by its `Rainfall`), snow (`Snow`, `SnowDust`,
@@ -210,16 +212,16 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
   (`LightningBolt`, `BoltShape`).
 - **Traces of the weather.** `WeatherTraces` is what a weather leaves on the glass and on the things in the scene, all
   of them held by `AllTraces`. They lie on the house as it was drawn (`HouseSurface`), on pixel Casita in its
-  `HouseCells`, and on the sprites' cells as they were painted (`SpriteSurface`); the glass before the face is kept free
-  by `FaceClearance`. What comes again and again goes by the rounds of `Rounds`, and many small shapes of one color are
-  gathered in a `ShapeBatch`. What falls off the roof, the snow's lumps, hailstones and dew, is on its own once
-  `OffTheEave`. `SpentRounds` keeps which hailstones and dew drops have found nothing to land on or have ended early,
-  which water on a car ended as that flew, which bursts it did not carry yet once it was down, and which runs along a
-  car and drops on the rope began before there was water enough for them.
+  `HouseCells`, and on the sprites' cells as they were painted (`SpriteSurface`). What comes again and again goes by the
+  rounds of `Rounds`, and many small shapes of one color are gathered in a `ShapeBatch`. Water of every kind, dew and
+  melted flakes too, is in the colors of `WaterLook`. What falls off the roof, the snow's lumps, hailstones and dew, is
+  on its own once `OffTheEave`. `LooseDrops` keeps where drops have let go of a sprite or the rope and where hailstones
+  are about to hit a sprite. `SpentRounds` keeps which hailstones and dew drops have found nothing to land on or have
+  ended early, which water on a car ended as that flew, which bursts it did not carry yet once it was down, and which
+  runs along a car and drops on the rope began before there was water enough for them.
   - Rain, in `RainTraces`: the drops on the glass (`GlassDrops`, each that runs along a `GlassRunner`), the water on the
     house (`RainOnHouse`, `WallRuns`, on pixel Casita `PixelCasitaRain`), with a `ShapeBatch` for each layer of
-    `WaterShapes`, and on Pixelguy and what comes with him (`RainOnSprites`, `LooseDrops`), in the colors of
-    `WaterLook`.
+    `WaterShapes`, and on Pixelguy and what comes with him (`RainOnSprites`).
   - Snow, in `SnowTraces`: the cap on the roof (`SnowOnHouse`), the slab that slides off it (`SnowSlide`), the patches
     on the sprites (`SnowOnSprites`) and the flakes on the glass (`SnowOnGlass`), in the colors of `SnowLook`.
   - Hail, in `HailTraces`: the stones that hop off the roof (`HailOnHouse`), the sprites (`HailOnSprites`) and the glass
@@ -229,4 +231,5 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
   - Wind, in `WindTraces`: what sticks to the roof and the glass (`StuckLeaf`) and to the sprites (`LeavesOnSprites`).
 - **Helpers.** `KeptBlends` keeps the color blends a painter draws with, so a steady frame makes none anew, and
   `Standpoint` moves the canvas from one thing to the next without saving it for each; `FigureFit` fits Casita into a
-  frame, `PanelClearance` knows the room beside Kiosk Satellite's result.
+  frame, `PanelClearance` knows the room beside Kiosk Satellite's result, and `FaceClearance` keeps the near snowflakes
+  and the drops, snow and hail on the glass away from the face.
