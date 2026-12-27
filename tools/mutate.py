@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Show which errors in the code the tests miss: put each error of a list into a copy of the repo and run the tests named for it.
 
-The copy is of the checkout this script lies in, as it is on disk, also what is not committed. The list is TOML; nothing is
-escaped in '...' and in '''...''', which may have several lines:
+The copy is of the checkout this script lies in, as it is on disk, also what is not committed. The list is TOML, as in
+this made-up example; nothing is escaped in '...' and in '''...''', which may have several lines:
 
   [[error]]
   file = 'src/io/github/thomasschulze/casita/render/Drop.java'  # from the root of the repo
