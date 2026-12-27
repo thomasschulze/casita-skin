@@ -118,8 +118,9 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
   - His rope, how low it hangs and how it swings (`Rope`); his parachute, where it is and whether it is open, falling, a
     heap or being gathered (`Parachute`); the sparks of his spell (`Spell`); his hair swinging after his head
     (`HairSwing`).
-  - The line of the house's roof (`RoofLine`), which he climbs and from which `render` takes the eaves, and how the
-    house turns its eyes and its body to him, starts and gives under him (`PixelguyWatch`).
+  - The line of the house's roof (`RoofLine`), which he climbs. By it `render` draws the eaves and keeps him on the
+    moving roof, and by its tip the body trails and the roof dips.
+  - How the house turns its eyes and its body to him, starts and gives under him (`PixelguyWatch`).
 - **Pixelguy's cars.** His sports car (`SportsCar`), what the crash test makes of it (`CarCrash`), its way and his face
   at the wheel (`SportsCarRide`) and the smoke of its burnout (`TireSmoke`); the ways of the yellow car and the orange
   one in the crash test (`CrashTestRide`).
