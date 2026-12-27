@@ -15,6 +15,10 @@ It counts as older than the release of that number, even if its code is newer.
 `python3 tools/test.py render.RainTest` runs only the Java test classes named and shows what they print; the
 package may be shortened or left out.
 
+`python3 tools/mutate.py <list>` shows which errors the tests miss: it puts each error of a TOML list into a copy of the
+repo and runs the test classes or the `tools/test_*.py` script named for it. `--help` explains the list. It needs Python
+3.11 or newer.
+
 The tests of the preview tools need Pillow and are skipped without it. To run every test, install the version that the
 `Check` action uses, which needs Python 3.11 or newer:
 

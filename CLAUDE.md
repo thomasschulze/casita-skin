@@ -24,6 +24,9 @@ The scripts find the Android SDK under `ANDROID_HOME`, else `~/android-sdk`.
 
 To iterate on one test class, name it, as in `python3 tools/test.py render.RainTest`; finish with the full suite.
 
+To see whether the tests notice an error, do not break the code by hand: `python3 tools/mutate.py <list>` puts each error of a
+list into a copy of the repo, runs the test named for it and says which were missed. `--help` shows the list's format.
+
 To measure something in the code, put a `ProbeTest` that prints it to `System.out` into `tests/` of a copy of the repo
 and run it by name, which also shows that output. In the project itself it would join the full suite.
 
