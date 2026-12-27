@@ -20,9 +20,10 @@ each for a Java class, and of each it says:
 The exit code is 0 if all errors were noticed, 1 if one was missed, 2 if not all could be checked.
 
 An error is code that runs with your rights: write none that reaches outside the repo. There is no time limit, so one that
-makes a loop endless hangs the script until you end it; a Java test that runs at that moment goes on and has to be ended too.
-A script that compiles Java itself, such as test_render_preview.py, may turn red over code that does not compile: that
-counts as noticed.
+makes a loop endless hangs the script until you end it; a Java test that runs at that moment goes on and has to be ended too,
+and if Java is just being compiled, a folder casita-mutate-* may stay behind among the temporary files.
+A script that compiles Java itself, such as test_render_preview.py, may turn red over code that does not compile, and so may
+one that uses the code in its setUpClass over code that does not load: that counts as noticed, even if no test ran.
 Needs Python 3.11 or newer.
 """
 import argparse
@@ -39,7 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # How unittest ends, and how test.py names each class.
 ENDED = re.compile(r'^Ran (\d+) tests? in .*\n\n(OK|FAILED|NO TESTS RAN)(?: \(.*?(?:skipped=(\d+).*)?\))?$', re.MULTILINE)
-CLASS = re.compile(r'^(ok  |FAIL) [\w.]+$', re.MULTILINE)
+CLASS = re.compile(r'^(?:ok  |FAIL) [\w.]+$', re.MULTILINE)
 RED = re.compile(r'^(?:(?:FAIL|ERROR): |Exception in thread |[\w.]*Error\b).*', re.MULTILINE)
 # What follows the place in javac's line is in the system's language.
 JAVAC = re.compile(r'^.+\.java:\d+: .*', re.MULTILINE)
@@ -98,15 +99,17 @@ def fault_in(error, original):
     return None
 
 
-def verdict(said, script):
-    """What came of a run of a {script}, or of Java classes, that said {said}: noticed, MISSED or NOT RUN, and the lines that show why."""
+def verdict(said, code, script):
+    """What came of a run of a {script}, or of Java classes, that said {said} and ended with exit code {code}: noticed, MISSED or
+    NOT RUN, and the lines that show why."""
     last = said.strip().splitlines()[-5:]
     if script:
         ran, word, skipped = (ENDED.findall(said) or [('0', '', '')])[-1]
     else:
-        classes = CLASS.findall(said)
-        ran, word, skipped = len(classes), 'FAILED' if 'FAIL' in classes else 'OK', ''
-    if word == 'FAILED':
+        ran, skipped = len(CLASS.findall(said)), ''
+        word = 'OK' if ran else ''
+    # Only the exit code tells red from green: what a test prints may look like the end of unittest and comes after it.
+    if code and word in ('OK', 'FAILED'):
         return 'noticed', RED.findall(said)[:6] or last
     skips = [f'{skipped} of {ran} tests skipped'] if skipped else []
     if int(ran) <= int(skipped or 0):
@@ -125,19 +128,21 @@ def run(original, test, error=None):
     command = [str(copy / 'tools' / script), *words[1:]] if script else [str(copy / 'tools/test.py'), *words]
     # What the tests leave in their temp folder goes with the copies.
     temp.mkdir(exist_ok=True)
-    env = {**os.environ, **dict.fromkeys(('TMPDIR', 'TEMP', 'TMP'), str(temp))}
-    said = subprocess.run([sys.executable, *command], cwd=copy, env=env, stdin=subprocess.DEVNULL,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace').stdout
+    # Bytecode may be kept outside the copy, where the next error would find it, and colors would hide how unittest ends.
+    env = {**os.environ, **dict.fromkeys(('TMPDIR', 'TEMP', 'TMP'), str(temp)), 'PYTHONDONTWRITEBYTECODE': '1', 'PYTHON_COLORS': '0'}
+    ended = subprocess.run([sys.executable, *command], cwd=copy, env=env, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
     shutil.rmtree(copy)
-    said = said.replace(f'{copy}{os.sep}', '')
-    return verdict(said, script), said
+    said = ended.stdout.replace(f'{copy}{os.sep}', '')
+    return verdict(said, ended.returncode, script), said
 
 
 def attempt(original, number, error):
     """Runs the test of an {error} with it in place and prints what came of it. Returns the result."""
     (result, why), _ = run(original, error['test'], error)
     text, old = (original / error['file']).read_bytes(), error['old']
-    line = text[:text.index(old.encode())].count(b'\n') + 1
+    # The line of the text it shows, which may come after line breaks.
+    line = text[:text.index((old.strip() or old).encode(), text.index(old.encode()))].count(b'\n') + 1
     print(f'{number:3} {result:8} {error["file"]}:{line}  {(old.strip() or repr(old)).splitlines()[0]}')
     for reason in why:
         print(f'{"":13}{reason.strip()[:150]}')
@@ -171,7 +176,7 @@ def main():
     errors = read(parser.parse_args().list)
     if Path(tempfile.gettempdir()).resolve().is_relative_to(ROOT):
         fail('the folder for temporary files must lie outside the repo, or the copy would copy itself')
-    # A time limit ends the script by SIGTERM. As an exception it still clears the copies away.
+    # A time limit ends the script by SIGTERM. As an exception it still clears the copies away, but for what a javac that goes on writes.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     try:
         with tempfile.TemporaryDirectory(prefix='casita-mutate-', ignore_cleanup_errors=True) as folder:

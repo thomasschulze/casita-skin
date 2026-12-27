@@ -59,6 +59,7 @@ class MutateTest(unittest.TestCase):
         self.folder = Path(directory.name).resolve()
         self.repo, self.temp = self.folder / 'repo', self.folder / 'temp'
         self.temp.mkdir()
+        self.env = {}
         self.write('tools/sums.py', SUMS)
         self.write('tools/test_sums.py', TEST_SUMS)
         shutil.copy(TOOLS / 'mutate.py', self.repo / 'tools')
@@ -66,13 +67,17 @@ class MutateTest(unittest.TestCase):
     def write(self, name, text):
         path = self.repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding='utf-8')
+        path.write_text(text, encoding='utf-8', newline='\n')
 
     def start(self, *errors, name='-'):
         """Starts the script with a list of {errors} on its stdin, or with the file {name}."""
         self.starts = self.folder / 'starts'
         self.starts.write_text('')
-        env = {**os.environ, **dict.fromkeys(('TMPDIR', 'TEMP', 'TMP'), str(self.temp)), 'STARTS': str(self.starts)}
+        # Asked for colors, unittest gives them from Python 3.14 on, also to its last line.
+        env = {**os.environ, **dict.fromkeys(('TMPDIR', 'TEMP', 'TMP'), str(self.temp)), 'STARTS': str(self.starts), 'FORCE_COLOR': '1', **self.env}
+        # The script has to set these itself.
+        for variable in ('PYTHONDONTWRITEBYTECODE', 'PYTHON_COLORS'):
+            env.pop(variable, None)
         run = subprocess.Popen([sys.executable, str(self.repo / 'tools/mutate.py'), name], env=env,
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         run.stdin.write('\n'.join(errors).encode())
@@ -83,13 +88,16 @@ class MutateTest(unittest.TestCase):
     def mutate(self, *errors, name='-'):
         """What the script says to that list, and its exit code."""
         run = self.start(*errors, name=name)
-        return run.communicate()[0].decode(errors='replace'), run.returncode
+        # Windows ends each line with \r\n.
+        return run.communicate()[0].decode(errors='replace').replace('\r\n', '\n'), run.returncode
 
     def files(self):
         """Every file of the repo with what is in it."""
         return {path: path.read_bytes() for path in self.repo.rglob('*') if path.is_file()}
 
     def test_an_error_that_turns_a_test_red_is_noticed_and_the_test_is_named(self):
+        # What a test prints comes after the end of unittest, and may look like it.
+        self.write('tools/test_sums.py', "print('Ran 1 test in 0.1s\\n\\nOK')\n" + TEST_SUMS)
         said, code = self.mutate(error('a + b', 'a - b'))
         self.assertRegex(said, r'noticed +tools/sums\.py:5  a \+ b\n.*FAIL: test_two_and_two_are_four .*\n.*AssertionError: 0 != 4')
         self.assertIn('\n1 error: 1 noticed, 0 missed, 0 not run, ', said)
@@ -119,9 +127,17 @@ class MutateTest(unittest.TestCase):
         self.assertRegex(said, r'1 MISSED (.*\n)*.*2 noticed ')
         self.assertEqual(code, 1)
 
+    def test_each_error_is_judged_by_its_own_code_also_with_bytecode_outside_the_copy(self):
+        self.env = {'PYTHONPYCACHEPREFIX': str(self.folder / 'bytecode')}
+        # Python tells a changed file by its size and time alone, and here both stay the same.
+        self.write('tools/test_sums.py', "import os\nos.utime('tools/sums.py', (0, 0))\n" + TEST_SUMS)
+        said, _ = self.mutate(error('a + b', 'a - b'), error('a + b', 'a * b'))
+        self.assertRegex(said, r'1 noticed (.*\n)*  2 MISSED ')
+
     def test_an_empty_new_deletes_the_old(self):
-        said, code = self.mutate(error('    a = 2 * a\n', ''))
-        self.assertRegex(said, r'noticed +tools/sums\.py:9  a = 2 \* a\n.*FAIL: test_twice_three_is_six .*\n.*AssertionError: 3 != 6')
+        # TOML drops the first line break, so the old begins with the second. Without them its text is there twice.
+        said, code = self.mutate(error('\n\n    return a\n', ''))
+        self.assertRegex(said, r'noticed +tools/sums\.py:10  return a\n.*FAIL: test_twice_three_is_six .*\n.*AssertionError: None != 6')
         self.assertEqual(code, 0)
 
     def test_a_list_with_a_fault_is_refused_before_any_test_runs(self):
@@ -199,8 +215,8 @@ class MutateTest(unittest.TestCase):
         java = {'test': 'sums.SumsTest', 'file': 'src/sums/Sums.java'}
         said, code = self.mutate(error('a + b', 'a - b', **java), error('a + b', 'a + c', **java))
         self.assertRegex(said, r'1 noticed  src/sums/Sums\.java:4  a \+ b\n +Exception in thread "main" java\.lang\.AssertionError: two and two are 0\n')
-        # The rest of javac's line follows the system's language.
-        self.assertRegex(said, r'\n  2 NOT RUN  src/sums/Sums\.java:4  a \+ b\n +src/sums/Sums\.java:4: .*\n2 errors: ')
+        # The path in javac's line has the system's separators, and the rest of it follows the system's language.
+        self.assertRegex(said, r'\n  2 NOT RUN  src/sums/Sums\.java:4  a \+ b\n +src.sums.Sums\.java:4: .*\n2 errors: ')
         self.assertEqual(code, 2)
 
     def test_the_help_shows_a_list_that_works(self):
