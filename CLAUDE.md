@@ -91,8 +91,7 @@ and run it by name, which also shows that output. In the project itself it would
 
 - **Changes reach `main` only through a pull request.** Start a branch before the first commit. The `Check` action runs
   the lint, the tests and the build on each pull request.
-- **Commit a feature before its code review**, once `tools/lint.py` and `tools/test.py` are both green, and commit any
-  fixes from the review on top.
+- **Commit a change only once `tools/lint.py` and `tools/test.py` are both green.**
 - **Commit title**: short summary, e.g. `Screensaver: Ollie on a skateboard`, with the new version in parentheses only
   on the commit that raises it. The body explains the behaviour in prose.
 
