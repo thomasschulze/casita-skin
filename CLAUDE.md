@@ -66,7 +66,7 @@ and run it by name, which also shows that output. In the project itself it would
   avoid the words it lists under _Avoid_.
 - **Docs describe behaviour in numbers.** The spec pages and the manifest state durations, defaults and the list of
   weathers. Update them with every behaviour change, and with them its row in `docs/animation.md`, its entry in
-  `GLOSSARY.md`, its package's row in the Structure table of `docs/development.md` and every ADR that states it. Then
+  `GLOSSARY.md`, its entry under "Structure" in `docs/development.md` and every ADR that states it. Then
   have the `docs-sync-reviewer` agent check them, and check `docs/animation.md`, `GLOSSARY.md` and the ADRs yourself, as it
   does not read those. Give it the list of known issues (see Issues), which it cannot read itself.
 - **The `Act` enum is the one list of acts.** The manifest's switches and the acts table in `docs/screensaver.md` follow it,

@@ -90,7 +90,8 @@ the one the preview draws alone.
   number of acts to pick from × (their mean length + 15 seconds of pause). ADR 0015 also states that number: all acts but
   those that need the night sky or music, and only one of the two moods.
 - `screensaver.md`, "Night rest", for an act that plays then: the quiet acts named there.
-- `development.md`, "Structure", for new classes other than the act itself: the package's row.
+- `development.md`, "Structure", for new classes other than the act itself: the point on their topic in the package's list, or a
+  new point if none fits.
 
 Done when `tools/test_casita_manifest.py` passes, which checks only the acts table here, and the other bullets that fit
 the act are done.
