@@ -83,9 +83,8 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
 - **The pose of a frame.** `CasitaAnimator` yields a `Pose` per frame. In it
   - the extras (sound waves, thought bubbles, "z", notes, hearts, tear, sparkles, steam, sweat, light bulb) are each an
     `Accent`;
-  - the skateboard is a `Skateboard`, and the ride both board tricks share `SkateRide`;
+  - the skateboard is a `Skateboard`;
   - the disguise's glasses, nose, eyebrows and moustache are a `Disguise`;
-  - Ponder's timing that its drawing shares is `Idea`;
   - the legs the house dances on are `Legs` with a `Foot` each;
   - the lashes are how far they have grown, 0 to 1.
 - **Stepping aside and trailing.** `StepAside` lets the voice skin glide smoothly aside and back. `BodyTrail` lets the
@@ -102,6 +101,8 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
   - `ShowAnimator` yields a `ShowFrame` per frame from the schedule's cue, with Pixelguy as a `Pixelguy`, his rope as a
     `Rope`, his parachute as a `Parachute`, his spell as a `Spell`, and the sports car he drives in with and the one
     that runs into it each as a `SportsCar`.
+  - `SkateRide` is the ride both board tricks share, `Idea` Ponder's timing that its drawing shares, and `PixelTurn` how
+    the house turns into pixel Casita and back in the two acts that show it.
   - `ActStage` plays one act on its own for the tests and the preview.
 - **Dances.** The dance party's moves (`DanceMove`) on the shared beat (`DanceBeat`). The moonwalk's way
   (`MoonwalkRoute`): glides with `MoonwalkStep`, which says where each foot steps from its hip (`Stride`), spins with
@@ -118,7 +119,6 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
     (`HairSwing`).
   - The line of the roof he climbs (`RoofLine`), and how the house turns its eyes and its body to him, starts and gives
     under him (`PixelguyWatch`).
-  - How the house turns into pixel Casita and back in the two acts that show it (`PixelTurn`).
 - **Pixelguy's cars.** His sports car (`SportsCar`), what the crash test makes of it (`CarCrash`), its way and his face
   at the wheel (`SportsCarRide`) and the smoke of its burnout (`TireSmoke`); the ways of the yellow car and the orange
   one in the crash test (`CrashTestRide`).
@@ -137,7 +137,7 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
 
 ### render
 
-- **The house.** `CasitaRenderer` draws a `Pose` through the `Painter` interface, independent of the drawing library.
+- **The house.** `CasitaRenderer` draws a `Pose`.
   - It draws the outline with the roof's tip as far down as it dips, its walls bowed by a squash (`WallBulge`) and its
     body bent along its spine (`BentAxis`), all three in `HouseShape`, and turned about its upright axis as a
     `SolidHouse` with walls, a roof and a back, as deep as `SolidForm` says and twisted as its roof trails.
@@ -209,16 +209,17 @@ it in [research/](research/animation-principles.md) and the decisions in [adr/](
   night (`LoneLeaf`), the wind's leaves and the single one both of a kind the season lets fly (`SeasonLeaf`); lightning
   (`LightningBolt`, `BoltShape`).
 - **Traces of the weather.** `WeatherTraces` is what a weather leaves on the glass and on the things in the scene, all
-  of them held by `AllTraces`. What lies on pixel Casita lies in its `HouseCells`, and the glass before the face is kept
-  free by `FaceClearance`. What falls off the roof, the snow's lumps, hailstones and dew, is on its own once
+  of them held by `AllTraces`. They lie on the house as it was drawn (`HouseSurface`), on pixel Casita in its
+  `HouseCells`, and on the sprites' cells as they were painted (`SpriteSurface`); the glass before the face is kept free
+  by `FaceClearance`. What comes again and again goes by the rounds of `Rounds`, and many small shapes of one color are
+  gathered in a `ShapeBatch`. What falls off the roof, the snow's lumps, hailstones and dew, is on its own once
   `OffTheEave`. `SpentRounds` keeps which hailstones and dew drops have found nothing to land on or have ended early,
   which water on a car ended as that flew, which bursts it did not carry yet once it was down, and which runs along a
   car and drops on the rope began before there was water enough for them.
-  - Rain, in `RainTraces`: the drops on the glass (`GlassDrops`, each that runs along a `GlassRunner`, all by the rounds
-    of `Rounds`), the water on the house (`RainOnHouse`, `WallRuns`, on pixel Casita `PixelCasitaRain`) and on Pixelguy
-    and what comes with him (`RainOnSprites`, `LooseDrops`). The water is in the colors of `WaterLook`, on the house as
-    it was drawn (`HouseSurface`) and the cells as they were painted (`SpriteSurface`), its small shapes gathered in a
-    `ShapeBatch`, on the house one for each layer of `WaterShapes`.
+  - Rain, in `RainTraces`: the drops on the glass (`GlassDrops`, each that runs along a `GlassRunner`), the water on the
+    house (`RainOnHouse`, `WallRuns`, on pixel Casita `PixelCasitaRain`), with a `ShapeBatch` for each layer of
+    `WaterShapes`, and on Pixelguy and what comes with him (`RainOnSprites`, `LooseDrops`), in the colors of
+    `WaterLook`.
   - Snow, in `SnowTraces`: the cap on the roof (`SnowOnHouse`), the slab that slides off it (`SnowSlide`), the patches
     on the sprites (`SnowOnSprites`) and the flakes on the glass (`SnowOnGlass`), in the colors of `SnowLook`.
   - Hail, in `HailTraces`: the stones that hop off the roof (`HailOnHouse`), the sprites (`HailOnSprites`) and the glass
