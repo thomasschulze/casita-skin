@@ -3,7 +3,7 @@
 
 With --act NAME it renders that act alone, into act-<name>.webp, and leaves assets/, docs/ and the other pictures as they are.
 The options for how the acts are drawn change what it plays in, on which screen and in which light, and --at takes single frames
-of it as PNGs; the names of the files say so. An animation may have no more pixels than 1080x1920, single frames may.
+of it as PNGs; the names of the files say so. An animation may have no more pixels than 1200x1920, single frames may.
 """
 import argparse
 from pathlib import Path
@@ -21,7 +21,7 @@ from preview_webp import FRAME_MS, write_webp
 
 ROOT = Path(__file__).resolve().parents[1]
 # How many pixels a frame of an animation may have. All its frames are in memory at once: here the longest act takes about 4 GB.
-MOST_PIXELS = 1080 * 1920
+MOST_PIXELS = 1200 * 1920
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--out', default=str(ROOT / 'dist/preview'), help='Folder for the sheets, frames and animations')
 parser.add_argument('--act', metavar='NAME', help='Render only this act, a constant of the Act enum in any case')
@@ -34,7 +34,7 @@ if not args.act and (look or times):
     parser.error(f'{[*look, *times][0]} needs --act')
 size = re.fullmatch(r'(\d{3,4})x(\d{3,4})', args.size or '')  # RenderPreview refuses any other.
 if size and not times and int(size[1]) * int(size[2]) > MOST_PIXELS:
-    parser.error(f'--size {args.size} is too large for an animation: it may have no more pixels than 1080x1920. Use --at for single frames.')
+    parser.error(f'--size {args.size} is too large for an animation: it may have no more pixels than 1200x1920. Use --at for single frames.')
 out = Path(args.out).resolve()
 out.mkdir(parents=True, exist_ok=True)
 

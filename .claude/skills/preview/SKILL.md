@@ -60,7 +60,7 @@ any case; a wrong one lists them all.
   It shows most under an open sky (no weather, `SUNNY`, `CLEAR_NIGHT`, `PARTLY_CLOUDY`) and in `WINDY`; a closed sky leaves
   little of its tone, and only `CLOUDY` the lone leaf.
 - `--size` draws on another screen, such as `1080x1920`; without it 1280x800. An animation of the longest act takes about
-  4 GB of memory at 1080x1920, so a screen with more pixels than that is refused without `--at`.
+  4 GB of memory at 1200x1920, so a screen with more pixels than that is refused without `--at`.
 - `--no-soft-light` draws as with the setting Soft light off.
 - `--at` writes the frames shown at these times in ms as lossless PNGs instead of the animation. A file is named by when
   its frame starts, one every 40 ms: 1210 gives `…-1200ms.png`. The times are those that `frames.py` takes and
@@ -148,8 +148,8 @@ the light falls more steeply. Add `--night`, a weather or `--no-soft-light` only
 
 Each set of options has its own folder, such as `dist/preview-diff-acts/snow-night/`, and a run replaces only the pictures of
 the last one with the same options, whatever its base. So several can go into one background command, one line after the
-other: the results of each follow a line with its options, such as `Acts with --weather snow --night:`. Never run two with
-`--acts` at the same time, for time and memory.
+other: each starts with its `Base:` line, followed by its options, if any, such as `Acts with --weather snow --night:`. Never
+run two with `--acts` at the same time, for time and memory.
 
 In rain or snow it takes 3 minutes instead of 2, and up to 1.3 GB in the temp folder; at 1080x1920 it takes 4 minutes, and
 up to 0.9 GB. `Played on neither side: HAPPY` names the acts that do not play in this weather or under this sun, which are
