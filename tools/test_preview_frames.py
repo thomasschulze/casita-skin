@@ -47,6 +47,16 @@ class PreviewFramesTests(unittest.TestCase):
             with self.subTest(time):
                 self.assert_sheet(self.frames(time), SIZE, [color])
 
+    def test_one_frame_of_a_wide_screen_keeps_its_size_too(self):
+        from PIL import Image
+
+        from preview_webp import write_webp
+        wide = self.animation.with_name('wide.webp')
+        write_webp([Image.new('RGB', (2560, 100), color) for color in ('red', 'lime')], wide)
+        subprocess.run([sys.executable, str(SCRIPT), str(wide), str(self.sheet), '40'], check=True, capture_output=True)
+        with Image.open(self.sheet) as sheet:
+            self.assertEqual(sheet.size, (2560, 100))
+
     def test_the_sheet_has_up_to_four_columns_and_never_enlarges_a_frame(self):
         self.assert_sheet(self.frames(0, 200), (1280, 400), ['red', 'lime'])
         self.assert_sheet(self.frames(0, 200, 240, 280), (1920, 300), ['red', 'lime', 'yellow', 'black'])

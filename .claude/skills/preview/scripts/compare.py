@@ -211,15 +211,17 @@ def compare_every_act(base_ref, scratch, options, diff_dir):
         compile_preview(worktree, classes['base'])
         compile_preview(ROOT, classes['new'])
 
-    def render_act(side, act, folder):
+    def render_act(side, act, folder, *times):
         """Each act has a JVM of its own, as HouseShape keeps its last shape in a static field."""
         result = subprocess.run([java_tool('java'), '-Xmx512m', '-Djava.awt.headless=true', '-cp', str(classes[side]),
-                                 'io.github.thomasschulze.casita.preview.RenderPreview', '--act', act, str(folder), *options],
+                                 'io.github.thomasschulze.casita.preview.RenderPreview', '--act', act, str(folder), *options, *times],
                                 capture_output=True, text=True, errors='replace')
         if result.returncode not in (0, DOES_NOT_PLAY):
             sys.exit(f'Rendering {act} of the {"base" if side == "base" else "working tree"} failed:\n{result.stdout}{result.stderr}')
 
     if options:
+        # A wrong value ends the script here, before the pictures of the right one go: both can have the same folder.
+        render_act('new', after[0], scratch / 'check', '--at', '0')
         print(f'Acts with {" ".join(options)}:', flush=True)
     compare_acts(before, after, render_act, scratch, diff_dir)
 

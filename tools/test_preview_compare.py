@@ -197,6 +197,17 @@ class WholeRunTests(unittest.TestCase):
             for picture in sum(named.values(), []):
                 self.assertTrue(Path(picture).is_file(), f'{picture} is gone after {options}')
 
+    def test_a_refused_value_leaves_the_pictures_of_the_right_one(self):
+        self.learn('Size', ('        java.io.File folder', '        if (java.util.Arrays.asList(args).contains("1080X1920")) {  // "--size"\n'
+                            '            System.err.println("There is no size 1080X1920.");\n            System.exit(1);\n        }\n'
+                            '        java.io.File folder'))
+        self.paint_blue()
+        self.compare('--acts', '--size', '1080x1920', 'HEAD')
+        said, code = self.refusal('--acts', '--size', '1080X1920', 'HEAD')
+        self.assertIn('There is no size 1080X1920.', said)
+        self.assertEqual(code, 1)
+        self.assertTrue((self.root / 'dist/preview-diff-acts/1080x1920/wink.png').is_file())
+
     def test_frames_left_by_at_are_no_difference(self):
         left = self.root / 'dist/preview'
         (left / 'frames').mkdir(parents=True)

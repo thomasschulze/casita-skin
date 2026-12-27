@@ -29,7 +29,7 @@ def frame_starts(animation):
 def sheet_of(animation, frames):
     """The {frames} of {animation}, by index, row by row in the order given."""
     columns = min(COLUMNS, len(frames))
-    width = min(animation.width, SHEET_WIDTH // columns)
+    width = animation.width if columns == 1 else min(animation.width, SHEET_WIDTH // columns)
     height = round(animation.height * width / animation.width)
     sheet = Image.new('RGB', (width * columns, height * -(-len(frames) // columns)))
     # In ascending order, as going back would decode from the start again.

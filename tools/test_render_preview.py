@@ -52,6 +52,12 @@ class RenderActTest(unittest.TestCase):
         self.assertIn('There is no size 0x5.', said)
         self.assertNotIn('does not play', said)
 
+    def test_an_animation_that_could_need_more_memory_than_there_is_is_refused(self):
+        said = self.refusal('--act', 'wink', '--size', '3840x2160')
+        self.assertIn('error: --size 3840x2160 is too large for an animation: it may have no more pixels than 1080x1920. Use --at for single frames.', said)
+        # Single frames take little memory, so this comes as far as the time.
+        self.assertIn('There is no frame at 90000 ms: WINK', self.refusal('--act', 'wink', '--size', '3840x2160', '--at', '90000'))
+
     def test_a_time_after_the_end_is_refused(self):
         self.assertIn('There is no frame at 90000 ms: WINK', self.refusal('--act', 'wink', '--night', '--at', '40', '90000'))
 
